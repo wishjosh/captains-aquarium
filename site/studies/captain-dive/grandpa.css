@@ -1,0 +1,139 @@
+button,
+.place {
+  touch-action: manipulation;
+}
+#intro,
+#return-note {
+  margin: 0 0 12px;
+}
+#intro,
+#grandpa-note p,
+#puffer-record,
+#radio p {
+  word-break: keep-all;
+}
+#inherited-card {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(100px, 1fr);
+  gap: 8px;
+}
+/* 임시 메모 카드의 종이 질감 */
+#grandpa-note {
+  padding: 12px;
+  border-radius: 5px;
+  color: #463a2f;
+  background: repeating-linear-gradient(0deg, #9b754512 0 1px, transparent 1px 24px), #f4e8cd;
+}
+#grandpa-note canvas,
+.book-slot canvas {
+  display: block;
+  margin: auto;
+}
+#grandpa-note p {
+  color: inherit;
+  margin: 0;
+}
+.book-slot {
+  display: grid;
+  place-items: center;
+  min-height: 58px;
+  padding: 6px;
+  border: 1px dashed #729b90;
+  border-radius: 8px;
+  text-align: center;
+}
+#photo-empty {
+  color: #b8d3c7;
+  font-size: 13px;
+}
+#empty-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 18px;
+}
+#empty-slots .empty {
+  font-size: 1.35rem;
+}
+#places {
+  min-inline-size: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+#places legend {
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+#choices {
+  display: grid;
+  gap: 6px;
+}
+.place {
+  position: relative;
+}
+.place label {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 10px 8px 38px;
+  border: 1px solid #70978c;
+  border-radius: 10px;
+  background: #214f56;
+  cursor: pointer;
+}
+.place input {
+  position: absolute;
+  inset: 0 auto 0 12px;
+  margin: auto 0;
+  accent-color: #103f49;
+  cursor: pointer;
+}
+.place input:checked + label {
+  color: #173b43;
+  background: #d4e7c7;
+  font-weight: 800;
+}
+.place input:focus-visible + label {
+  outline: 3px solid #f2d38c;
+  outline-offset: 2px;
+}
+#depart {
+  width: 100%;
+}
+#radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 5px 14px 14px;
+  background: #d4e7c7;
+  color: #173b43;
+}
+#radio svg {
+  width: 32px;
+  flex: 0 0 32px;
+  animation: radio-signal .65s ease-in-out 3;
+}
+#radio p {
+  color: inherit;
+  margin: 3px 0 0;
+}
+@keyframes radio-signal {
+  50% { opacity: .28; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #radio svg { animation: none; }
+}
+#restart {
+  padding: 7px 12px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #b8d3c7;
+  font-size: .78rem;
+  text-decoration: underline;
+}
