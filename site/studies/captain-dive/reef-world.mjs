@@ -456,7 +456,7 @@ export async function createWorld(canvas, singleChromis = false) {
   scene.add(light);
   const loader = new GLTFLoader();
   const [captainAsset, stones, puffer, snapper] = await Promise.all([
-    loader.loadAsync(new URL("./polyone-captain.glb", import.meta.url).href),
+    loader.loadAsync(asset("runtime/assets/pirate/captain.gltf")),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     singleChromis ? null : loadFish({ kind: "puffer" }),
     singleChromis
@@ -524,10 +524,8 @@ export async function createWorld(canvas, singleChromis = false) {
     }),
   );
   scene.add(dust);
-  const captain = new Swimmer(captainAsset, scene, bottom, null),
+  const captain = new Swimmer(captainAsset, scene, bottom),
     captainShadow = shadow(scene);
-  // The shared character loader fits its models to 2.15 world units.
-  captain.actor.scale.setScalar(1.74 / 2.15);
   const walkPose = captain.base.map(([bone]) => ({
     bone,
     position: v(),
@@ -637,7 +635,6 @@ export async function createWorld(canvas, singleChromis = false) {
     buoy.zone.scale.setScalar(1 + Math.sin(t * 2) * 0.035);
     dust.position.y = Math.sin(t * 0.22) * 0.24;
     const swimPose = waterPose(p.x, p.z);
-    captain.actor.position.y = T.MathUtils.lerp(-1.06, -0.86, swimPose);
     const submerge = T.MathUtils.smoothstep(-p.y, 0.15, 1.4);
     scene.fog.color.copy(skyTint).lerp(seaTint, submerge);
     scene.fog.near = 25 - 11 * submerge;

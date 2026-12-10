@@ -331,6 +331,9 @@ header {
 .mode-actions button {
   word-break: keep-all;
 }
+.mode-actions.single {
+  grid-template-columns: 1fr;
+}
 .compare-next {
   margin-top: 10px;
 }

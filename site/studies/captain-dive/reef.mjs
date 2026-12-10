@@ -31,7 +31,15 @@ const $ = (id) => document.getElementById(id),
   audio = new CaptureAudio();
 const query = new URLSearchParams(location.search);
 const shoal = query.get("study") === "shoal";
-const modes = shoal ? ["circle", "sector", "burst"] : ["bubble", "follow"];
+// The radar ring is the default catch; the bubble stays as a comparison study.
+const catchStudy = query.get("study") === "catch";
+const modes = shoal
+  ? ["circle", "sector", "burst"]
+  : catchStudy
+    ? ["bubble", "follow"]
+    : ["follow"];
+const comparing = modes.length > 1;
+const startLabel = comparing ? null : "잠영 시작";
 const nextMode = () => modes[(modes.indexOf(mode) + 1) % modes.length];
 const key = "captain-dive-jeju-journey-v1";
 let memory = initialRecord(null),
@@ -117,7 +125,8 @@ if (shoal) {
     openModes();
   };
   $("intro").classList.add("shoal");
-  $("shoal-link").hidden = true;
+  $("shoal-link").hidden = $("catch-link").hidden = true;
+  $("follow-start").hidden = false;
   $("choose-mode").hidden = false;
   $("swap").classList.add("primary");
   $("open-book").classList.remove("primary");
@@ -129,6 +138,14 @@ if (shoal) {
   $("start").textContent = modeNames.circle;
   $("follow-start").textContent = modeNames.sector;
 }
+if (catchStudy) {
+  $("instructions").textContent =
+    "바다 쪽으로 끌어 입수하세요. 물고기 앞을 톡 누르거나, 한 마리를 원 안에 두고 함께 헤엄쳐요.";
+  $("follow-start").hidden = false;
+  $("catch-link").hidden = true;
+}
+if (comparing) $("start").parentElement.classList.remove("single");
+else $("again").textContent = "다시 잠영하기";
 const idleTip = () =>
   mode === "bubble"
     ? "물고기가 갈 곳을 톡 눌러요."
@@ -147,7 +164,8 @@ function start(choice) {
   port?.hide();
   mode = choice;
   world.setRangeMode(mode);
-  $("mode-caption").textContent = "캡틴 다이브 · " + modeNames[mode];
+  $("mode-caption").textContent =
+    "캡틴 다이브 · " + (comparing ? modeNames[mode] : "제주");
   lastTrackPlace = null;
   tracked = null;
   trackingTime = 0;
@@ -439,7 +457,9 @@ function finish() {
     record.counts.filter(Boolean).length +
     "/3종" +
     (storageOK ? "" : " · 이 창에서만 기록돼요.");
-  $("result-mode").textContent = modeNames[mode] + " · 귀환";
+  $("result-mode").textContent =
+    (comparing ? modeNames[mode] : "제주 감태숲") + " · 귀환";
+  $("swap").hidden = !comparing;
   $("swap").textContent = modeNames[nextMode()] + " 해보기";
   $("result").hidden = false;
   $("hud").hidden = $("pause").hidden = true;
@@ -751,7 +771,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=polyone1");
+    const { createWorld } = await import("./reef-world.mjs?v=radar1");
     world = await createWorld(canvas, shoal);
     for (const f of world.animals) {
       f.patrol = newPatrol();
@@ -763,7 +783,7 @@ async function prepareWorld() {
     trail = [{ x: player.x, y: player.y, z: player.z }];
     world.follow(player, 0, true);
     stage = "ready";
-    $("start").textContent = modeNames[modes[0]];
+    $("start").textContent = startLabel ?? modeNames[modes[0]];
     $("burst-start").disabled = !shoal;
     $("burst-start").classList.toggle("primary", mode === "burst");
     $("follow-start").disabled = false;
