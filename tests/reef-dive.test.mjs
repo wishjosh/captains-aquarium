@@ -13,6 +13,8 @@ import {
   duelStation,
   rockBlocksTrack,
   newDuel,
+  makeDuelPlan,
+  duelScale,
   advanceDuel,
   baitDuel,
   pufferPlace,
@@ -35,22 +37,22 @@ function run(p, x, z, seconds) {
   for (let i = 0; i < Math.round(seconds * 60); i++) swim(p, x, z, 1 / 60);
 }
 test("duel aims through the widest fan and catches only within each species' own fan", () => {
-  assert.equal(DUEL_REACH, 3);
+  assert.equal(DUEL_REACH, 4);
   const accepts = (degrees, distance, halfAngle, heading) => {
     const angle = heading + degrees * Math.PI / 180;
     return inTrackRange("duel", distance * Math.sin(angle), -distance * Math.cos(angle),
       heading, DUEL_REACH, halfAngle);
   };
   for (const heading of [0, Math.PI / 3, Math.PI]) {
-    for (const [index, degrees] of [55, 45, 32].entries()) {
+    for (const [index, degrees] of [42, 34, 24].entries()) {
       const own = DUEL_HALF_ANGLES[index];
       for (const sign of [-1, 1]) {
-        assert.ok(accepts(sign * degrees, 2.9, own, heading));
-        assert.ok(!accepts(sign * (degrees + 0.1), 2.9, own, heading));
-        assert.ok(accepts(sign * 54, 2.9, DUEL_SEARCH_ANGLE, heading));
+        assert.ok(accepts(sign * degrees, 3.99, own, heading));
+        assert.ok(!accepts(sign * (degrees + 0.1), 3.99, own, heading));
+        assert.ok(accepts(sign * 41, 3.99, DUEL_SEARCH_ANGLE, heading));
       }
       assert.ok(accepts(0, DUEL_STANDOFF, own, heading));
-      assert.ok(!accepts(0, 3.01, own, heading));
+      assert.ok(!accepts(0, 4.01, own, heading));
       assert.ok(!accepts(180, 1, own, heading));
     }
   }
@@ -98,48 +100,97 @@ test("only the duel adds a second puffer, with clear patrol and retreat paths", 
   }
 });
 test("inflation gives warning and grace, then bursts a held bubble", () => {
-  const start = newDuel();
-  const warning = advanceDuel(start, true, DUEL.calmSeconds);
+  const start = newDuel(makeDuelPlan(() => 0));
+  const first = start.plan[0];
+  assert.equal(first.speed, "sudden");
+  const warning = advanceDuel(start, true, first.calm);
   assert.equal(start.fill, 0);
   assert.equal(warning.phase, "warning");
-  const puffed = advanceDuel(warning, true, DUEL.warningSeconds + 0.2);
+  const puffed = advanceDuel(warning, true, first.warning + 0.2);
   assert.equal(puffed.phase, "puffed");
   assert.equal(puffed.outcome, null);
   assert.equal(puffed.fill, warning.fill);
   const burst = advanceDuel(puffed, true, 0.05);
   assert.equal(burst.outcome, "burst");
   assert.equal(burst.fill, 0);
-  assert.equal(advanceDuel(start, true, 10).elapsed, DUEL.calmSeconds + DUEL.warningSeconds + DUEL.graceSeconds);
+  assert.equal(advanceDuel(start, true, 10).elapsed, first.calm + first.warning + DUEL.graceSeconds);
   const released = advanceDuel(puffed, false, 0.3);
   assert.equal(released.heldPuffed, 0);
   assert.equal(released.fill, warning.fill);
 });
 test("releasing through inflation allows capture on the next calm interval", () => {
   for (const hz of [20, 60, 120]) {
-    let duel = newDuel();
+    let duel = newDuel(makeDuelPlan(() => 0.5));
     while (!duel.outcome) duel = advanceDuel(duel, duel.phase === "calm", 1 / hz);
     assert.equal(duel.outcome, "caught");
     assert.ok(duel.elapsed > 4 && duel.elapsed < 4.6);
   }
-  const partial = advanceDuel(newDuel(), true, 0.6);
+  const partial = advanceDuel(newDuel(makeDuelPlan(() => 0.5)), true, 0.6);
   const afterWait = advanceDuel(partial, false, 0.5);
   assert.ok(Math.abs(partial.fill - afterWait.fill - 0.5 * DUEL.drainPerSecond) < 1e-9);
   assert.equal(advanceDuel(afterWait, false, 20).outcome, "timeout");
 });
 test("one bait calms even an inflated puffer, lengthens calm and speeds filling", () => {
-  const puffed = advanceDuel(newDuel(), false, DUEL.calmSeconds + DUEL.warningSeconds);
+  const start = newDuel(makeDuelPlan(() => 0));
+  const puffed = advanceDuel(start, false, start.plan[0].calm + start.plan[0].warning);
   assert.equal(baitDuel(puffed, 0), puffed);
-  const calm = baitDuel(puffed, 1);
+  const calm = baitDuel(puffed, 1, makeDuelPlan(() => 0, puffed));
   assert.equal(puffed.baited, false);
   assert.equal(calm.phase, "calm");
-  assert.equal(calm.remaining, DUEL.baitCalmSeconds);
+  assert.equal(calm.remaining, 2.2);
   assert.equal(baitDuel(calm, 1), calm);
-  const inflated = advanceDuel(calm, false, DUEL.baitCalmSeconds + DUEL.warningSeconds);
+  const inflated = advanceDuel(calm, false, calm.plan[0].calm + calm.plan[0].warning);
   assert.equal(inflated.phase, "puffed");
-  assert.ok(Math.abs(inflated.remaining - DUEL.baitPuffSeconds) < 1e-9);
+  assert.ok(Math.abs(inflated.remaining - 0.5) < 1e-9);
   const caught = advanceDuel(calm, true, 10);
   assert.equal(caught.outcome, "caught");
   assert.ok(Math.abs(caught.elapsed - calm.elapsed - DUEL.fillSeconds / DUEL.baitFillRate) < 1e-9);
+});
+test("plans enforce the speed-run limits, including signals already shown before bait", () => {
+  const check = speeds => {
+    for (let i = 1; i < speeds.length; i++) {
+      assert.ok(!(speeds[i] === "sudden" && speeds[i - 1] === "sudden"));
+      if (i >= 3) assert.ok(new Set(speeds.slice(i - 3, i + 1)).size > 1);
+    }
+  };
+  for (const roll of [0, 0.5, 0.999999]) {
+    const plan = makeDuelPlan(() => roll);
+    check(plan.map(c => c.speed));
+    assert.ok(plan.every(c => c.calm >= 0.8 && c.calm <= 2.4 && c.puff >= 0.7 && c.puff <= 1.4));
+    for (const [index, cycle] of plan.entries()) {
+      for (const phase of ["calm", "warning", "puffed"]) {
+        const state = { ...newDuel(plan), index, phase };
+        const after = makeDuelPlan(() => roll, state);
+        const seen = plan.slice(0, index + (phase === "calm" ? 0 : 1));
+        check([...seen, ...after].map(c => c.speed));
+        assert.ok(after.every(c => c.speed !== "sudden" && c.calm >= 2.2 && c.calm <= 3.4 &&
+          c.puff >= 0.5 && c.puff <= 0.7));
+      }
+      assert.equal(cycle.warning, DUEL.warningSeconds[cycle.speed]);
+    }
+  }
+});
+test("the warning growth follows its actual duration and grows fastest for sudden inflation", () => {
+  const sizes = [0, 0.5, 0.99].map(roll => {
+    const state = newDuel(makeDuelPlan(() => roll));
+    const partial = advanceDuel(state, false, state.remaining + 0.1);
+    assert.equal(partial.phase, "warning");
+    assert.ok(duelScale(partial) > 1 && duelScale(partial) < DUEL.puffScale);
+    assert.equal(duelScale(advanceDuel(partial, false, partial.remaining)), DUEL.puffScale);
+    return duelScale(partial);
+  });
+  assert.ok(sizes[0] > sizes[1] && sizes[1] > sizes[2]);
+});
+test("the same plan replays through multiple cycles regardless of frame subdivision", () => {
+  const state = newDuel(makeDuelPlan(() => 0.3));
+  const replay = advanceDuel(state, false, 11);
+  let stepped = state;
+  for (let i = 0; i < 660; i++) stepped = advanceDuel(stepped, false, 1/60);
+  assert.equal(stepped.index, replay.index);
+  assert.equal(stepped.phase, replay.phase);
+  assert.ok(Math.abs(stepped.remaining - replay.remaining) < 1e-8);
+  assert.equal(advanceDuel(state, false, 13.99).outcome, null);
+  assert.equal(advanceDuel(state, false, 14).outcome, "timeout");
 });
 test("the player can stop or turn back on the shore before wading and diving", () => {
   const p = beachStart();

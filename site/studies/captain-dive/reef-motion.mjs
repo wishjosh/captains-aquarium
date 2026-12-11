@@ -88,30 +88,75 @@ export const TRACK_RADIUS = 1.5;
 export const TRACK_SECONDS = 1.2;
 export const DUEL = Object.freeze({
   hookSeconds: 0.4,
-  calmSeconds: 1.65,
-  warningSeconds: 0.35,
-  puffSeconds: 1.05,
+  calmSeconds: [0.8, 2.4],
+  warningSeconds: { sudden: 0.2, normal: 0.35, slow: 0.8 },
+  speedWeights: { sudden: 0.25, normal: 0.45, slow: 0.30 },
+  maxSpeedRun: 3,
+  puffSeconds: [0.7, 1.4],
   graceSeconds: 0.25,
   fillSeconds: 3,
   drainPerSecond: 0.025,
-  limitSeconds: 12,
+  limitSeconds: 14,
   fleeSeconds: 3,
   puffScale: 1.6,
   baitPerDive: 2,
-  baitCalmSeconds: 3.2,
-  baitPuffSeconds: 0.55,
+  baitCalmSeconds: [2.2, 3.4],
+  baitPuffSeconds: [0.5, 0.7],
   baitFillRate: 1.4,
 });
 
-export function newDuel() {
-  return { phase: "calm", remaining: DUEL.calmSeconds, elapsed: 0,
+// Draw once per encounter (and once on bait). Frame rate and button presses
+// cannot change future rolls. Carry only signals already shown across bait.
+export function makeDuelPlan(random, beforeBait = null) {
+  const seen = beforeBait ? beforeBait.plan.slice(0,
+    beforeBait.index + (beforeBait.phase === "calm" ? 0 : 1)).map(cycle => cycle.speed) : [];
+  const sample = ([low, high]) => low + random() * (high - low);
+  const weights = DUEL.speedWeights;
+  const plan = [];
+  let total = 0;
+  while (total <= DUEL.limitSeconds + 1e-9) {
+    const last = seen.at(-1);
+    // With no consecutive sudden puffs, P(sudden | other) = p / (1 - p)
+    // keeps the long-run sudden share at p.
+    const sudden = beforeBait || last === "sudden" ? 0 :
+      last ? weights.sudden / (1 - weights.sudden) : weights.sudden;
+    const roll = random();
+    let speed;
+    if (roll < sudden) speed = "sudden";
+    else if (seen.length >= DUEL.maxSpeedRun && seen.slice(-DUEL.maxSpeedRun).every(s => s === last))
+      speed = last === "normal" ? "slow" : "normal";
+    else {
+      const normal = weights.normal / (weights.normal + weights.slow);
+      speed = roll < sudden + (1 - sudden) * normal ? "normal" : "slow";
+    }
+    const calm = sample(beforeBait ? DUEL.baitCalmSeconds : DUEL.calmSeconds);
+    const warning = DUEL.warningSeconds[speed];
+    const puff = sample(beforeBait ? DUEL.baitPuffSeconds : DUEL.puffSeconds);
+    plan.push({ speed, calm, warning, puff });
+    total += calm + warning + puff;
+    seen.push(speed);
+  }
+  return plan;
+}
+
+export function newDuel(plan) {
+  return { plan, index: 0, phase: "calm", remaining: plan[0].calm, elapsed: 0,
     fill: 0, heldPuffed: 0, baited: false, outcome: null };
 }
 
 // Bait immediately starts a fresh calm interval, even during inflation.
-export function baitDuel(state, stock) {
+export function baitDuel(state, stock, plan) {
   if (stock <= 0 || state.baited || state.outcome) return state;
-  return { ...state, baited: true, phase: "calm", remaining: DUEL.baitCalmSeconds, heldPuffed: 0 };
+  return { ...state, plan, index: 0, baited: true, phase: "calm", remaining: plan[0].calm, heldPuffed: 0 };
+}
+
+export function duelScale(state) {
+  if (state.phase === "calm") return 1;
+  if (state.phase === "puffed") return DUEL.puffScale;
+  const cycle = state.plan[state.index];
+  const progress = clamp(1 - state.remaining / cycle.warning, 0, 1);
+  const growth = cycle.speed === "sudden" ? Math.sqrt(progress) : progress;
+  return 1 + (DUEL.puffScale - 1) * growth;
 }
 
 export function advanceDuel(state, held, seconds) {
@@ -142,17 +187,21 @@ export function advanceDuel(state, held, seconds) {
         next.outcome = "burst";
       }
     }
-    if (!next.outcome && next.elapsed >= DUEL.limitSeconds) next.outcome = "timeout";
+    if (!next.outcome && next.elapsed >= DUEL.limitSeconds - 1e-9) {
+      next.elapsed = DUEL.limitSeconds;
+      next.outcome = "timeout";
+    }
     if (next.remaining <= 1e-9 && !next.outcome) {
       if (next.phase === "calm") {
         next.phase = "warning";
-        next.remaining = DUEL.warningSeconds;
+        next.remaining = next.plan[next.index].warning;
       } else if (next.phase === "warning") {
         next.phase = "puffed";
-        next.remaining = next.baited ? DUEL.baitPuffSeconds : DUEL.puffSeconds;
+        next.remaining = next.plan[next.index].puff;
       } else {
         next.phase = "calm";
-        next.remaining = next.baited ? DUEL.baitCalmSeconds : DUEL.calmSeconds;
+        next.index++;
+        next.remaining = next.plan[next.index].calm;
         next.heldPuffed = 0;
       }
     }
@@ -168,10 +217,10 @@ export function pufferPlace(entry, patrolTime, fleeLeft) {
 }
 export const SECTOR_REACH = 2;
 export const SECTOR_HALF_ANGLE = (50 * Math.PI) / 180;
-export const DUEL_REACH = 3;
-export const DUEL_HALF_ANGLES = Object.freeze([55, 45, 32].map(degrees => degrees * Math.PI / 180));
+export const DUEL_REACH = 4;
+export const DUEL_HALF_ANGLES = Object.freeze([42, 34, 24].map(degrees => degrees * Math.PI / 180));
 export const DUEL_SEARCH_ANGLE = Math.max(...DUEL_HALF_ANGLES);
-export const DUEL_STANDOFF = 2.55;
+export const DUEL_STANDOFF = 3.3;
 export function rockBlocksTrack(a, b, padding = 0, footprint = 0.9) {
   return rocks.some(([x, z, rx, rz, h]) => {
     const ax = (a.x - x) / (rx + padding), az = (a.z - z) / (rz + padding);

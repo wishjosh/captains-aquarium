@@ -18,6 +18,8 @@ import {
   duelStation,
   rockBlocksTrack,
   newDuel,
+  makeDuelPlan,
+  duelScale,
   advanceDuel,
   baitDuel,
   pufferPlace,
@@ -31,7 +33,7 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=duel2";
+} from "./reef-motion.mjs?v=duel3";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
@@ -379,10 +381,8 @@ function showBait() {
   $("duel-bait").textContent = duel.baited ? "진정했어요" : baitStock ? "미끼 주기" : "미끼 없음";
 }
 function offerBait() {
-  if (!duel) return;
-  const next = baitDuel(duel, baitStock);
-  if (next === duel) return;
-  duel = next;
+  if (!duel || duel.baited || !baitStock) return;
+  duel = baitDuel(duel, baitStock, makeDuelPlan(Math.random, duel));
   baitStock--;
   showBait();
 }
@@ -392,7 +392,7 @@ function beginDuel(fish) {
   keys.clear();
   opponent = fish;
   station = duelStation(fish.node.position, player);
-  duel = newDuel();
+  duel = newDuel(makeDuelPlan(Math.random));
   effect = null;
   $("duel-controls").hidden = false;
   $("duel-meter").hidden = false;
@@ -427,8 +427,7 @@ function updateDuel(dt) {
     endDuel(duel.outcome);
     return;
   }
-  const size = duel.phase === "puffed" ? DUEL.puffScale : duel.phase === "warning"
-    ? 1 + 0.2 * (1 - duel.remaining / DUEL.warningSeconds) : 1;
+  const size = duelScale(duel);
   opponent.node.scale.copy(opponent.baseScale).multiplyScalar(size);
   world.bubble.visible = true;
   world.bubble.position.copy(opponent.node.position);
@@ -607,7 +606,8 @@ function cues() {
   const note =
     duel
       ? duel.phase === "calm" ? "꾹 눌러 물방울을 채워요."
-        : duel.phase === "warning" ? "곧 부풀어요, 손을 떼요." : "부풀었어요, 손을 떼고 기다려요."
+        : duel.phase === "warning" && duel.plan[duel.index].speed !== "sudden"
+          ? "몸이 부풀고 있어요, 손을 떼요." : "부풀었어요, 손을 떼고 기다려요."
       : stage === "surfacing"
       ? "부표 밧줄을 따라 함께 올라가요."
       : homeDwell > 0.05
@@ -919,7 +919,14 @@ for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
     if (holdPointer === e.pointerId) holdPointer = null;
   });
 $("duel-controls").addEventListener("contextmenu", (e) => e.preventDefault());
-$("duel-bait").onclick = offerBait;
+const baitButton = $("duel-bait");
+baitButton.onclick = offerBait;
+// A touch release can arrive without a compatibility click after steering.
+// Keep releases outside the button cancellable and charge the encounter once.
+baitButton.addEventListener("pointerup", e => {
+  if (e.pointerType === "touch" && document.elementFromPoint(e.clientX, e.clientY) === baitButton)
+    offerBait();
+});
 window.addEventListener("keydown", (e) => {
   if (stage !== "diving") return;
   if (duel && (e.code === "Space" || e.code === "KeyB")) {
@@ -984,7 +991,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=duel2");
+    const { createWorld } = await import("./reef-world.mjs?v=duel3");
     world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();
