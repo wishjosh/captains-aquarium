@@ -11,6 +11,11 @@ import {
   waterPose,
   TRACK_RADIUS,
   TRACK_SECONDS,
+  DUEL,
+  newDuel,
+  advanceDuel,
+  baitDuel,
+  pufferPlace,
   inTrackRange,
   isSector,
   newPatrol,
@@ -21,7 +26,7 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=shoal1";
+} from "./reef-motion.mjs?v=duel1";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
@@ -31,6 +36,7 @@ const $ = (id) => document.getElementById(id),
   audio = new CaptureAudio();
 const query = new URLSearchParams(location.search);
 const shoal = query.get("study") === "shoal";
+const duelStudy = query.get("study") === "duel";
 // The radar ring is the default catch; the bubble stays as a comparison study.
 const catchStudy = query.get("study") === "catch";
 const modes = shoal
@@ -80,6 +86,9 @@ let held = null,
   trailClock = 0;
 const keys = new Set(),
   companions = [];
+let duel = null, opponent = null, holdPointer = null, baitStock = 0;
+const isPufferDuel = (fish) => duelStudy && fish?.s === 1;
+const holdButton = $("duel-hold");
 const dist = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
 const ui = (el, x, y) => {
   el.style.left = x.toFixed(1) + "px";
@@ -144,6 +153,14 @@ if (catchStudy) {
   $("follow-start").hidden = false;
   $("catch-link").hidden = true;
 }
+if (duelStudy) {
+  document.title = "감태숲 겨루기 · 캡틴 다이브";
+  $("title").textContent = "가시복과 겨루기";
+  $("instructions").textContent =
+    "바다 쪽으로 끌어 자리돔과 용치놀래기를 원 안에서 따라가요. 가시복을 만나면 꾹 버튼을 누르고 있다가 몸이 부풀면 손을 떼요. 가시복 두 마리 중 한 마리에게 미끼를 줘 보세요.";
+  $("bait-stock").hidden = false;
+  $("shoal-link").hidden = $("catch-link").hidden = true;
+}
 if (comparing) $("start").parentElement.classList.remove("single");
 else $("again").textContent = "다시 잠영하기";
 const idleTip = () =>
@@ -153,6 +170,7 @@ const idleTip = () =>
       ? "자리돔이 갈 쪽으로 몸을 돌려 부채꼴 안에 두세요."
       : "한 마리를 원 안에 두고 따라가요.";
 function clearInput() {
+  releaseHold();
   held = null;
   pointerX = pointerZ = 0;
   keys.clear();
@@ -170,6 +188,12 @@ function start(choice) {
   tracked = null;
   trackingTime = 0;
   world.radar.visible = false;
+  if (duelStudy) {
+    duel = opponent = null;
+    baitStock = DUEL.baitPerDive;
+    $("bait-count").textContent = baitStock + "개";
+    $("duel-controls").hidden = true;
+  }
   $("track-meter").hidden = true;
   $("place").textContent = "감태 해안";
   $("home-text").hidden = true;
@@ -190,6 +214,8 @@ function start(choice) {
     const p = fishPlace(f.e, 0);
     f.node.position.set(p.x, p.y, p.z);
     f.patrol = newPatrol();
+    f.fleeLeft = 0;
+    if (isPufferDuel(f)) f.node.scale.copy(f.baseScale);
     f.caught = false;
     f.slot = -1;
     f.bind = 0;
@@ -212,7 +238,7 @@ function start(choice) {
 function nearestFish(distance, measure) {
   let best = null;
   for (const fish of world.animals) {
-    if (fish.caught) continue;
+    if (fish.caught || fish.fleeLeft > 0) continue;
     const d = measure(fish.node.position);
     if (d < distance) {
       best = fish;
@@ -321,6 +347,75 @@ function moveShot(dt) {
     miss();
   }
 }
+function releaseHold() {
+  const id = holdPointer;
+  holdPointer = null;
+  if (id !== null && holdButton.hasPointerCapture(id)) holdButton.releasePointerCapture(id);
+  keys.delete("Space");
+  holdButton.classList.remove("pressed");
+}
+function showBait() {
+  $("bait-count").textContent = baitStock + "개";
+  $("duel-bait").disabled = duel.baited || !baitStock;
+  $("duel-bait").textContent = duel.baited ? "진정했어요" : baitStock ? "미끼 주기" : "미끼 없음";
+}
+function offerBait() {
+  if (!duel) return;
+  const next = baitDuel(duel, baitStock);
+  if (next === duel) return;
+  duel = next;
+  baitStock--;
+  showBait();
+}
+function beginDuel(fish) {
+  // A resting thumb can stay on the canvas. A fresh drag from here leaves.
+  const steering = held;
+  clearInput();
+  if (steering) {
+    held = { ...steering, x: steering.lastX, y: steering.lastY, mode: "pending" };
+  }
+  opponent = fish;
+  duel = newDuel();
+  effect = null;
+  $("duel-controls").hidden = false;
+  $("duel-fill").value = 0;
+  showBait();
+}
+function endDuel(outcome) {
+  if (!duel) return;
+  const fish = opponent;
+  duel = opponent = null;
+  releaseHold();
+  $("duel-controls").hidden = true;
+  $("duel-fill").value = outcome === "caught" ? 1 : 0;
+  world.bubble.visible = false;
+  fish.node.scale.copy(fish.baseScale);
+  if (outcome === "caught") {
+    capture(fish);
+    lastTrackPlace = { x: player.x, z: player.z };
+  } else {
+    fish.fleeLeft = DUEL.fleeSeconds;
+    if (outcome === "burst") audio.cue("miss");
+    say(outcome === "burst" ? "물방울이 터졌어요! 가시복이 돌아오면 다시 해 봐요." :
+      "가시복이 헤엄쳐 갔어요.", 2.6);
+  }
+}
+function updateDuel(dt) {
+  const pressing = holdPointer !== null || keys.has("Space");
+  duel = advanceDuel(duel, pressing, dt);
+  if (duel.outcome) {
+    endDuel(duel.outcome);
+    return;
+  }
+  const size = duel.phase === "puffed" ? DUEL.puffScale : duel.phase === "warning"
+    ? 1 + 0.2 * (1 - duel.remaining / DUEL.warningSeconds) : 1;
+  opponent.node.scale.copy(opponent.baseScale).multiplyScalar(size);
+  world.bubble.visible = true;
+  world.bubble.position.copy(opponent.node.position);
+  world.bubble.scale.setScalar(0.64 * size + 0.12 * duel.fill);
+  $("duel-fill").value = duel.fill;
+  holdButton.classList.toggle("pressed", pressing);
+}
 function updateTracking(dt) {
   const active =
     mode !== "bubble" &&
@@ -361,19 +456,32 @@ function updateTracking(dt) {
     });
     return blocked ? Infinity : d;
   }
-  tracked ??= nearestFish(Infinity, range);
+  if (!tracked) {
+    tracked = nearestFish(Infinity, range);
+    if (duelStudy && tracked && !isPufferDuel(tracked))
+      say(species[tracked.s].name + " · 원 안에서 따라가요.", TRACK_SECONDS);
+  }
   if (!tracked) return;
   const inside = Number.isFinite(range(tracked.node.position));
+  if (isPufferDuel(tracked) && !inside) {
+    tracked = null;
+    trackingTime = 0;
+    return;
+  }
   if (inside && mode === "burst" && beginDart(tracked.patrol))
     say("자리돔이 방향을 틀어요. 머리가 향하는 쪽을 따라가요.", 1.4);
+  const threshold = isPufferDuel(tracked) ? DUEL.hookSeconds : TRACK_SECONDS;
   trackingTime = clamp(
     trackingTime + (inside ? dt : -dt * 1.8),
     0,
-    TRACK_SECONDS,
+    threshold,
   );
-  if (trackingTime >= TRACK_SECONDS) {
-    capture(tracked);
-    lastTrackPlace = { x: player.x, z: player.z };
+  if (trackingTime >= threshold) {
+    if (isPufferDuel(tracked)) beginDuel(tracked);
+    else {
+      capture(tracked);
+      lastTrackPlace = { x: player.x, z: player.z };
+    }
     tracked = null;
     trackingTime = 0;
   } else if (!trackingTime) tracked = null;
@@ -408,6 +516,12 @@ function updateAnimals(dt) {
         z: lag.z + dz,
       };
       approach = blend(3.4, dt);
+    } else if (isPufferDuel(f)) {
+      if (f === opponent) continue;
+      f.fleeLeft = Math.max(0, f.fleeLeft - dt);
+      f.patrol.time += dt;
+      next = pufferPlace(f.e, f.patrol.time, f.fleeLeft);
+      approach = 1;
     } else {
       next = fishPlace(
         f.e,
@@ -474,7 +588,10 @@ function cues() {
   const homeDistance = dist(player, HOME),
     collected = companions.length > 0;
   const note =
-    stage === "surfacing"
+    duel
+      ? duel.phase === "calm" ? "꾹 눌러 물방울을 채워요."
+        : duel.phase === "warning" ? "곧 부풀어요, 손을 떼요." : "부풀었어요, 손을 떼고 기다려요."
+      : stage === "surfacing"
       ? "부표 밧줄을 따라 함께 올라가요."
       : homeDwell > 0.05
         ? "부표에 도착했어요 · 함께 올라가는 중"
@@ -527,6 +644,7 @@ function cues() {
     : targetFish?.node.position;
   const mark = $("waymark");
   mark.hidden =
+    !!duel ||
     stage !== "diving" ||
     !goal ||
     dist(player, goal) < (routeShown ? 1.6 : 3.65);
@@ -554,6 +672,7 @@ function cues() {
       label = f.label;
     const visible =
       !f.caught &&
+      (!opponent || f === opponent) &&
       dist(player, p) < 6.2 &&
       q.x > 23 &&
       q.x < width - 23 &&
@@ -561,9 +680,13 @@ function cues() {
       q.y < height - 90;
     label.hidden = !visible;
     if (!visible) continue;
-    label.textContent = species[f.s].name;
+    if (duelStudy) {
+      label.classList.toggle("engaged", f === tracked || f === opponent);
+      f.labelInset ??= label.offsetWidth / 2;
+    }
     label.classList.toggle("target", record.target === f.s);
-    ui(label, q.x, q.y - 18);
+    ui(label, duelStudy ? clamp(q.x, f.labelInset, width - f.labelInset) : q.x,
+      q.y - (f === opponent ? 42 : 18));
   }
 }
 function update(dt) {
@@ -576,12 +699,15 @@ function update(dt) {
       pointerZ +
       Number(keys.has("ArrowDown") || keys.has("KeyS")) -
       Number(keys.has("ArrowUp") || keys.has("KeyW"));
-    const nearest = tracked || nearestFish(RANGE + 0.5, (p) => dist(player, p));
+    const nearest = opponent || tracked || nearestFish(RANGE + 0.5, (p) => dist(player, p));
     const autoOffset = nearest
       ? -routeDepth(player.z) - nearest.node.position.y
       : 0;
     player.offset += (autoOffset - player.offset) * blend(4, dt);
-    swim(player, ax, az, dt);
+    if (opponent) {
+      const p = world.onRadarPlane(opponent.node.position, player.y);
+      swim(player, p.x - 0.98 - player.x, p.z + 0.45 - player.z, dt);
+    } else swim(player, ax, az, dt);
     const d = dist(player, HOME);
     if (player.z < HOME.z - 2.8) wentOut = true;
     homeDwell = wentOut && d < 1.16 ? homeDwell + dt : 0;
@@ -606,8 +732,11 @@ function update(dt) {
     }
   }
   updateAnimals(dt);
-  updateTracking(dt);
-  moveShot(dt);
+  if (duel) updateDuel(dt);
+  else {
+    updateTracking(dt);
+    moveShot(dt);
+  }
 }
 function frame(stamp) {
   requestAnimationFrame(frame);
@@ -636,13 +765,14 @@ function frame(stamp) {
     ui(meter, point.x, point.y);
     meter.style.setProperty(
       "--filled",
-      (100 * trackingTime) / TRACK_SECONDS + "%",
+      (100 * trackingTime) / (isPufferDuel(tracked) ? DUEL.hookSeconds : TRACK_SECONDS) + "%",
     );
   }
   world.draw(player, time, dt);
 }
 function pause() {
   if (stage !== "diving") return;
+  endDuel("left");
   stage = "rest";
   clearInput();
   $("rest").hidden = false;
@@ -663,6 +793,8 @@ canvas.addEventListener("pointerdown", (e) => {
     id: e.pointerId,
     x: e.clientX,
     y: e.clientY,
+    lastX: e.clientX,
+    lastY: e.clientY,
     mode: "pending",
   };
   canvas.setPointerCapture(e.pointerId);
@@ -671,11 +803,14 @@ canvas.addEventListener("pointerdown", (e) => {
 });
 canvas.addEventListener("pointermove", (e) => {
   if (!held || held.id !== e.pointerId) return;
+  held.lastX = e.clientX;
+  held.lastY = e.clientY;
   const dx = e.clientX - held.x,
     dy = e.clientY - held.y,
     length = Math.hypot(dx, dy);
   if (held.mode === "pending" && length >= 8) held.mode = "swim";
   if (held.mode === "swim") {
+    endDuel("left");
     const radius = 33,
       divisor = Math.max(radius, length);
     pointerX = dx / divisor;
@@ -715,10 +850,30 @@ const movement = new Set([
   "ArrowDown",
   "ArrowRight",
 ]);
+holdButton.addEventListener("pointerdown", (e) => {
+  if (!duel || holdPointer !== null || e.button !== 0) return;
+  e.preventDefault();
+  holdPointer = e.pointerId;
+  holdButton.setPointerCapture(e.pointerId);
+});
+for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
+  holdButton.addEventListener(event, (e) => {
+    if (holdPointer === e.pointerId) holdPointer = null;
+  });
+$("duel-controls").addEventListener("contextmenu", (e) => e.preventDefault());
+$("duel-bait").onclick = offerBait;
 window.addEventListener("keydown", (e) => {
   if (stage !== "diving") return;
+  if (duel && (e.code === "Space" || e.code === "KeyB")) {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (e.code === "Space") keys.add("Space");
+    else offerBait();
+  }
   if (movement.has(e.code)) {
     e.preventDefault();
+    if (duel && e.repeat) return;
+    endDuel("left");
     keys.add(e.code);
   }
   if (e.code === "Escape") pause();
@@ -771,12 +926,14 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=radar1");
-    world = await createWorld(canvas, shoal);
+    const { createWorld } = await import("./reef-world.mjs?v=duel1");
+    world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();
+      f.fleeLeft = 0;
       f.label = document.createElement("span");
       f.label.className = "tag";
+      f.label.textContent = species[f.s].name + (duelStudy ? (f.s === 1 ? " · 꾹 누르기" : " · 따라붙기") : "");
       f.label.hidden = true;
       $("name-tags").append(f.label);
     }

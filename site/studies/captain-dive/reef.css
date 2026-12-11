@@ -386,3 +386,45 @@ header {
   background: none;
   text-decoration: underline;
 }
+
+#duel-controls {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  width: min(100%, 350px);
+}
+.duel-meter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: #093e49eb;
+  font-size: .8rem;
+}
+#duel-fill { width: 106px; height: 12px; accent-color: #ffdb83; }
+.duel-buttons { display: flex; align-items: center; gap: 12px; }
+.duel-buttons button {
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 22px;
+  min-height: 64px;
+  min-width: 84px;
+  border: 2px solid #baded1;
+  color: #fffbe4;
+  background: #104850;
+}
+#duel-hold {
+  min-width: 100px;
+  height: 76px;
+  background: #ffe09a;
+  border-color: #fff2c6;
+  font-size: 1.65rem;
+  color: #244348;
+}
+#duel-hold.pressed { background: #efbd67; transform: translateY(2px); }
+#duel-bait:disabled { color: #d0e2db; border-color: #80a99d; }
+.tag.engaged { z-index: 1; background: #fff0af; color: #163d44; }

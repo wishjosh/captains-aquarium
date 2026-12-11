@@ -44,6 +44,10 @@ export const entries = [
     offset: -0.22,
   },
 ];
+export const duelEntries = [
+  ...entries,
+  { ...entries[2], x: 0.05, z: -10.15, phase: 2.1 },
+];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
 export const rocks = [
   [-4.5, 7, 1.65, 1.8, 1.42],
@@ -82,6 +86,86 @@ export function beachStart() {
 }
 export const TRACK_RADIUS = 1.5;
 export const TRACK_SECONDS = 1.2;
+export const DUEL = Object.freeze({
+  hookSeconds: 0.4,
+  calmSeconds: 1.65,
+  warningSeconds: 0.35,
+  puffSeconds: 1.05,
+  graceSeconds: 0.25,
+  fillSeconds: 3,
+  drainPerSecond: 0.025,
+  limitSeconds: 12,
+  fleeSeconds: 3,
+  puffScale: 1.6,
+  baitPerDive: 2,
+  baitCalmSeconds: 3.2,
+  baitPuffSeconds: 0.55,
+  baitFillRate: 1.4,
+});
+
+export function newDuel() {
+  return { phase: "calm", remaining: DUEL.calmSeconds, elapsed: 0,
+    fill: 0, heldPuffed: 0, baited: false, outcome: null };
+}
+
+// Bait immediately starts a fresh calm interval, even during inflation.
+export function baitDuel(state, stock) {
+  if (stock <= 0 || state.baited || state.outcome) return state;
+  return { ...state, baited: true, phase: "calm", remaining: DUEL.baitCalmSeconds, heldPuffed: 0 };
+}
+
+export function advanceDuel(state, held, seconds) {
+  if (state.outcome) return state;
+  const next = { ...state };
+  // Split at signals so a frame crossing a boundary obeys both phases.
+  while (seconds > 0 && !next.outcome) {
+    const fillRate = (next.baited ? DUEL.baitFillRate : 1) / DUEL.fillSeconds;
+    let untilOutcome = DUEL.limitSeconds - next.elapsed;
+    if (held && next.phase === "calm")
+      untilOutcome = Math.min(untilOutcome, (1 - next.fill) / fillRate);
+    if (held && next.phase === "puffed")
+      untilOutcome = Math.min(untilOutcome, DUEL.graceSeconds - next.heldPuffed);
+    const dt = Math.min(seconds, next.remaining, untilOutcome);
+    next.elapsed += dt;
+    next.remaining -= dt;
+    seconds -= dt;
+    if (next.phase === "calm") {
+      next.fill = clamp(next.fill + dt * (held ? fillRate : -DUEL.drainPerSecond), 0, 1);
+      if (next.fill >= 1 - 1e-9) {
+        next.fill = 1;
+        next.outcome = "caught";
+      }
+    } else if (next.phase === "puffed") {
+      next.heldPuffed = held ? next.heldPuffed + dt : 0;
+      if (next.heldPuffed >= DUEL.graceSeconds - 1e-9) {
+        next.fill = 0;
+        next.outcome = "burst";
+      }
+    }
+    if (!next.outcome && next.elapsed >= DUEL.limitSeconds) next.outcome = "timeout";
+    if (next.remaining <= 1e-9 && !next.outcome) {
+      if (next.phase === "calm") {
+        next.phase = "warning";
+        next.remaining = DUEL.warningSeconds;
+      } else if (next.phase === "warning") {
+        next.phase = "puffed";
+        next.remaining = next.baited ? DUEL.baitPuffSeconds : DUEL.puffSeconds;
+      } else {
+        next.phase = "calm";
+        next.remaining = next.baited ? DUEL.baitCalmSeconds : DUEL.calmSeconds;
+        next.heldPuffed = 0;
+      }
+    }
+  }
+  return next;
+}
+
+// This excursion starts and ends on the fish's own patrol clock.
+export function pufferPlace(entry, patrolTime, fleeLeft) {
+  const pos = fishPlace(entry, patrolTime);
+  pos.z -= 1.6 * Math.sin(Math.PI * clamp(fleeLeft / DUEL.fleeSeconds, 0, 1)) ** 2;
+  return pos;
+}
 export const SECTOR_REACH = 2;
 export const SECTOR_HALF_ANGLE = (50 * Math.PI) / 180;
 export const isSector = (mode) => mode === "sector" || mode === "burst";

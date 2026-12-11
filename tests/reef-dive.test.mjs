@@ -4,6 +4,12 @@ import {
   HOME,
   RANGE,
   entries,
+  duelEntries,
+  DUEL,
+  newDuel,
+  advanceDuel,
+  baitDuel,
+  pufferPlace,
   rocks,
   bottom,
   newSwimmer,
@@ -22,6 +28,66 @@ import {
 function run(p, x, z, seconds) {
   for (let i = 0; i < Math.round(seconds * 60); i++) swim(p, x, z, 1 / 60);
 }
+test("only the duel adds a second puffer, with clear patrol and retreat paths", () => {
+  assert.equal(entries.filter(e => e.s === 1).length, 1);
+  assert.deepEqual(duelEntries.slice(0, -1), entries);
+  assert.equal(duelEntries.at(-1).s, 1);
+  for (const e of duelEntries.filter(e => e.s === 1)) {
+    for (let t = 0; t < 15; t += 0.1) {
+      assert.deepEqual(pufferPlace(e, t, 0), fishPlace(e, t));
+      assert.deepEqual(pufferPlace(e, t, DUEL.fleeSeconds), fishPlace(e, t));
+      for (const left of [0, 0.75, 1.5, 2.25, 3]) {
+        const p = pufferPlace(e, t, left), before = { ...p };
+        slideRocks(p, 0.4);
+        assert.deepEqual(p, before);
+      }
+    }
+  }
+});
+test("inflation gives warning and grace, then bursts a held bubble", () => {
+  const start = newDuel();
+  const warning = advanceDuel(start, true, DUEL.calmSeconds);
+  assert.equal(start.fill, 0);
+  assert.equal(warning.phase, "warning");
+  const puffed = advanceDuel(warning, true, DUEL.warningSeconds + 0.2);
+  assert.equal(puffed.phase, "puffed");
+  assert.equal(puffed.outcome, null);
+  assert.equal(puffed.fill, warning.fill);
+  const burst = advanceDuel(puffed, true, 0.05);
+  assert.equal(burst.outcome, "burst");
+  assert.equal(burst.fill, 0);
+  assert.equal(advanceDuel(start, true, 10).elapsed, DUEL.calmSeconds + DUEL.warningSeconds + DUEL.graceSeconds);
+  const released = advanceDuel(puffed, false, 0.3);
+  assert.equal(released.heldPuffed, 0);
+  assert.equal(released.fill, warning.fill);
+});
+test("releasing through inflation allows capture on the next calm interval", () => {
+  for (const hz of [20, 60, 120]) {
+    let duel = newDuel();
+    while (!duel.outcome) duel = advanceDuel(duel, duel.phase === "calm", 1 / hz);
+    assert.equal(duel.outcome, "caught");
+    assert.ok(duel.elapsed > 4 && duel.elapsed < 4.6);
+  }
+  const partial = advanceDuel(newDuel(), true, 0.6);
+  const afterWait = advanceDuel(partial, false, 0.5);
+  assert.ok(Math.abs(partial.fill - afterWait.fill - 0.5 * DUEL.drainPerSecond) < 1e-9);
+  assert.equal(advanceDuel(afterWait, false, 20).outcome, "timeout");
+});
+test("one bait calms even an inflated puffer, lengthens calm and speeds filling", () => {
+  const puffed = advanceDuel(newDuel(), false, DUEL.calmSeconds + DUEL.warningSeconds);
+  assert.equal(baitDuel(puffed, 0), puffed);
+  const calm = baitDuel(puffed, 1);
+  assert.equal(puffed.baited, false);
+  assert.equal(calm.phase, "calm");
+  assert.equal(calm.remaining, DUEL.baitCalmSeconds);
+  assert.equal(baitDuel(calm, 1), calm);
+  const inflated = advanceDuel(calm, false, DUEL.baitCalmSeconds + DUEL.warningSeconds);
+  assert.equal(inflated.phase, "puffed");
+  assert.ok(Math.abs(inflated.remaining - DUEL.baitPuffSeconds) < 1e-9);
+  const caught = advanceDuel(calm, true, 10);
+  assert.equal(caught.outcome, "caught");
+  assert.ok(Math.abs(caught.elapsed - calm.elapsed - DUEL.fillSeconds / DUEL.baitFillRate) < 1e-9);
+});
 test("the player can stop or turn back on the shore before wading and diving", () => {
   const p = beachStart();
   const start = p.z;

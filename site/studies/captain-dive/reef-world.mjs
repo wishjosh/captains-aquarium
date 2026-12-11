@@ -10,6 +10,7 @@ import {
   bottom,
   rocks,
   entries,
+  duelEntries,
   HOME,
   blend,
   fishPlace,
@@ -19,7 +20,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=shoal1";
+} from "./reef-motion.mjs?v=duel1";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -433,7 +434,7 @@ function makeSector(parent) {
   fan.add(edge);
   return fan;
 }
-export async function createWorld(canvas, singleChromis = false) {
+export async function createWorld(canvas, singleChromis = false, duelStudy = false) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: false,
@@ -533,7 +534,8 @@ export async function createWorld(canvas, singleChromis = false) {
   }));
   const seaTint = new T.Color("#5aa6b4"),
     skyTint = new T.Color("#a2dccc");
-  const animals = (singleChromis ? entries.slice(0, 1) : entries).map(
+  const roster = singleChromis ? entries.slice(0, 1) : duelStudy ? duelEntries : entries;
+  const animals = roster.map(
     (e, i) => {
       const node =
         e.s === 0
@@ -550,6 +552,7 @@ export async function createWorld(canvas, singleChromis = false) {
         s: e.s,
         i,
         node,
+        baseScale: node.scale.clone(),
         shadow: shadow(scene),
         caught: false,
         slot: -1,
