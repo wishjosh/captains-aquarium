@@ -1,11 +1,27 @@
 import { species } from "./rules.mjs?v=1";
 import { sprite } from "./journey-art.mjs?v=polyone1";
-import { initialRecord as clean } from "./reef-motion.mjs";
+import { initialRecord } from "./reef-motion.mjs?v=fish1";
 import { background, habitats, setupJourneyDive } from "./journey-dive.mjs";
 
 const $ = (id) => document.getElementById(id);
 const tc = $("aquarium").getContext("2d");
 const KEY = "captain-dive-jeju-journey-v1";
+// This 2D page knows the first three species. Later ones, caught in the 3D
+// dive, pass through its saves untouched.
+const OWN = 3;
+let beyond = { counts: [], target: null };
+function clean(raw) {
+  const full = initialRecord(raw);
+  beyond = {
+    counts: full.counts.slice(OWN),
+    target: full.target >= OWN ? full.target : null,
+  };
+  return {
+    ...full,
+    counts: full.counts.slice(0, OWN),
+    target: beyond.target === null ? full.target : null,
+  };
+}
 let record = { counts: [0, 0, 0], target: null, runs: 0 },
   saveOk = true;
 try {
@@ -30,7 +46,14 @@ const dive = setupJourneyDive({
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(record));
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        ...record,
+        counts: [...record.counts, ...beyond.counts],
+        target: record.target ?? beyond.target,
+      }),
+    );
     saveOk = true;
   } catch {
     saveOk = false;

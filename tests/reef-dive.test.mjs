@@ -6,6 +6,7 @@ import {
   entries,
   duelEntries,
   DUEL,
+  DUEL_PROFILES,
   DUEL_REACH,
   DUEL_HALF_ANGLES,
   DUEL_SEARCH_ANGLE,
@@ -15,6 +16,7 @@ import {
   newDuel,
   makeDuelPlan,
   duelScale,
+  duelSignal,
   advanceDuel,
   baitDuel,
   pufferPlace,
@@ -31,8 +33,10 @@ import {
   beginDart,
   advancePatrol,
   closestHit,
+  initialRecord,
   registerReturn,
 } from "../site/studies/captain-dive/reef-motion.mjs";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs";
 function run(p, x, z, seconds) {
   for (let i = 0; i < Math.round(seconds * 60); i++) swim(p, x, z, 1 / 60);
 }
@@ -83,11 +87,26 @@ test("puffer stations keep their distance along clear sight lines near basalt", 
   assert.ok(rockBlocksTrack(a, b));
   assert.ok(!rockBlocksTrack({ ...a, y: 10 }, { ...b, y: 10 }));
 });
-test("only the duel adds a second puffer, with clear patrol and retreat paths", () => {
+test("only the duel adds a second puffer and the new species, with clear patrol and retreat paths", () => {
   assert.equal(entries.filter(e => e.s === 1).length, 1);
-  assert.deepEqual(duelEntries.slice(0, -1), entries);
-  assert.equal(duelEntries.at(-1).s, 1);
-  for (const e of duelEntries.filter(e => e.s === 1)) {
+  assert.ok(entries.every(e => e.s < 3));
+  assert.deepEqual(duelEntries.slice(0, entries.length), entries);
+  assert.equal(duelEntries[entries.length].s, 1);
+  assert.deepEqual(
+    reefSpecies.map((_, s) => duelEntries.filter(e => e.s === s).length),
+    [2, 2, 1, 1, 2, 3],
+  );
+  // Every resident patrols clear of the basalt and inside the swimmer's reach.
+  for (const e of duelEntries) {
+    for (let t = 0; t < 15; t += 0.1) {
+      const p = fishPlace(e, t), before = { ...p };
+      slideRocks(p, 0.4);
+      assert.deepEqual(p, before);
+      assert.ok(Math.abs(p.x) < 5 && p.z > -15.1 + 0.5);
+      assert.ok(p.y > bottom(p.x, p.z) + 0.5);
+    }
+  }
+  for (const e of duelEntries.filter(e => reefSpecies[e.s].gesture === "hold")) {
     for (let t = 0; t < 15; t += 0.1) {
       assert.deepEqual(pufferPlace(e, t, 0), fishPlace(e, t));
       assert.deepEqual(pufferPlace(e, t, DUEL.fleeSeconds), fishPlace(e, t));
@@ -264,16 +283,68 @@ test("a manually aimed bubble strikes the first live fish along its path on the 
 test("return preserves the existing guide, its target and previous catches", () => {
   const r = { counts: [2, 0, 1], runs: 4, target: 1 };
   assert.deepEqual(registerReturn(r, [0, 1]), {
-    counts: [3, 1, 1],
+    counts: [3, 1, 1, 0, 0, 0],
     runs: 5,
     target: 1,
   });
   assert.deepEqual(r, { counts: [2, 0, 1], runs: 4, target: 1 });
   assert.deepEqual(registerReturn(null, []), {
-    counts: [0, 0, 0],
+    counts: [0, 0, 0, 0, 0, 0],
     runs: 1,
     target: null,
   });
+  assert.deepEqual(registerReturn({ counts: [1, 0, 0, 2], target: 5 }, [3, 5, 5]), {
+    counts: [1, 0, 0, 3, 0, 2],
+    runs: 1,
+    target: 5,
+  });
+  assert.equal(initialRecord({ target: 6 }).target, null);
+  assert.equal(initialRecord({ target: 2.5 }).target, null);
+});
+test("each species has its own fan, and a hold species warns in its own way", () => {
+  assert.equal(DUEL_HALF_ANGLES.length, reefSpecies.length);
+  for (const [s, species] of reefSpecies.entries()) {
+    assert.ok(Math.abs(DUEL_HALF_ANGLES[s] - species.halfAngle * Math.PI / 180) < 1e-12);
+    assert.ok(species.gesture === "follow" || DUEL_PROFILES[species.tell]);
+  }
+  assert.equal(DUEL_PROFILES.puff, DUEL);
+});
+test("the rock bream thrashes sooner than the puffer inflates, yet clean play always catches it", () => {
+  // A small seeded generator keeps the trial repeatable.
+  let seed = 20261211;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+  const shake = DUEL_PROFILES.shake;
+  let puffTotal = 0, shakeTotal = 0, slowest = 0;
+  for (let trial = 0; trial < 4000; trial++) {
+    const plan = makeDuelPlan(random, null, shake);
+    assert.ok(plan.every(c => c.calm >= 0.6 && c.calm <= 1.7 && c.puff >= 0.5 && c.puff <= 1.0));
+    assert.ok(plan.every((c, i) => !(i && c.speed === "sudden" && plan[i - 1].speed === "sudden")));
+    let duel = newDuel(plan);
+    while (!duel.outcome) duel = advanceDuel(duel, duel.phase === "calm", 1 / 60);
+    assert.equal(duel.outcome, "caught");
+    slowest = Math.max(slowest, duel.elapsed);
+    shakeTotal += plan[0].calm;
+    puffTotal += makeDuelPlan(random)[0].calm;
+  }
+  assert.ok(slowest < DUEL.limitSeconds - 2);
+  assert.ok(shakeTotal < puffTotal * 0.8);
+});
+test("the warning signal rises from 0 to 1 and the puffer's size follows it", () => {
+  const start = newDuel(makeDuelPlan(() => 0.5));
+  assert.equal(duelSignal(start), 0);
+  const cycle = start.plan[0];
+  let last = 0;
+  for (let i = 1; i <= 10; i++) {
+    const state = advanceDuel(start, false, cycle.calm + cycle.warning * i / 11);
+    const signal = duelSignal(state);
+    assert.ok(signal > last && signal < 1);
+    assert.ok(Math.abs(duelScale(state) - (1 + (DUEL.puffScale - 1) * signal)) < 1e-12);
+    last = signal;
+  }
+  assert.equal(duelSignal(advanceDuel(start, false, cycle.calm + cycle.warning + 0.01)), 1);
 });
 
 test("circle includes the rear while both forward sectors rotate with the swimmer", () => {

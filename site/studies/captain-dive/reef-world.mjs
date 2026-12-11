@@ -1,7 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=tank1";
+import { loadReefModels } from "./reef-fish.mjs?v=fish1";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   bottom,
@@ -17,7 +17,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=duel4";
+} from "./reef-motion.mjs?v=fish1";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -465,11 +465,12 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const light = new T.DirectionalLight("#fff4d2", 1.92);
   light.position.set(-6, 13, 2.5);
   scene.add(light);
+  const roster = singleChromis ? entries.slice(0, 1) : duelStudy ? duelEntries : entries;
   const loader = new GLTFLoader();
   const [captainAsset, stones, makeFish] = await Promise.all([
     loader.loadAsync(asset("runtime/assets/pirate/captain.gltf")),
     loader.loadAsync(asset("assets/rock-modules.glb")),
-    loadReefModels(singleChromis ? [0] : [0, 1, 2]),
+    loadReefModels(roster.map((e) => e.s)),
   ]);
   const floorTime = makeFloor(scene);
   makeCliffs(scene, stones);
@@ -541,7 +542,6 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   }));
   const seaTint = new T.Color("#5aa6b4"),
     skyTint = new T.Color("#a2dccc");
-  const roster = singleChromis ? entries.slice(0, 1) : duelStudy ? duelEntries : entries;
   const animals = roster.map(
     (e, i) => {
       const node = makeFish(e.s);

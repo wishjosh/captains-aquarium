@@ -1,4 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
+import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish1";
 
 export const HOME = { x: 0, z: 6 };
 export const RANGE = 4.9;
@@ -44,9 +45,19 @@ export const entries = [
     offset: -0.22,
   },
 ];
+// The default dive adds a second puffer, a rock bream in the channel between
+// the rocks, two stripeys at the far end of the kelp and three neon damsels.
+const stripey = { s: 4, x: -1.4, z: -13.2, radiusX: 0.75, radiusZ: 0.5, pace: 0.6, phase: 0.4, offset: 0.3 };
+const damsel = { s: 5, x: 1.1, z: -4.2, radiusX: 0.8, radiusZ: 0.5, pace: 0.86, phase: 0, offset: 0.12 };
 export const duelEntries = [
   ...entries,
   { ...entries[2], x: 0.05, z: -10.15, phase: 2.1 },
+  { s: 3, x: 1.0, z: -8.2, radiusX: 0.45, radiusZ: 0.4, pace: 0.46, phase: 1.5, offset: 0.6 },
+  stripey,
+  { ...stripey, phase: 3.5, offset: 0.42 },
+  damsel,
+  { ...damsel, x: 1.22, z: -4.08, phase: 0.55, offset: 0.26 },
+  { ...damsel, x: 0.98, z: -4.3, phase: 1.15, offset: 0.02 },
 ];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
 export const rocks = [
@@ -105,13 +116,24 @@ export const DUEL = Object.freeze({
   baitFillRate: 1.4,
 });
 
+// The rock bream thrashes sooner and more abruptly than the puffer inflates.
+export const DUEL_PROFILES = Object.freeze({
+  puff: DUEL,
+  shake: Object.freeze({
+    ...DUEL,
+    calmSeconds: [0.6, 1.7],
+    puffSeconds: [0.5, 1.0],
+    speedWeights: { sudden: 0.35, normal: 0.45, slow: 0.2 },
+  }),
+});
+
 // Draw once per encounter (and once on bait). Frame rate and button presses
 // cannot change future rolls. Carry only signals already shown across bait.
-export function makeDuelPlan(random, beforeBait = null) {
+export function makeDuelPlan(random, beforeBait = null, profile = DUEL) {
   const seen = beforeBait ? beforeBait.plan.slice(0,
     beforeBait.index + (beforeBait.phase === "calm" ? 0 : 1)).map(cycle => cycle.speed) : [];
   const sample = ([low, high]) => low + random() * (high - low);
-  const weights = DUEL.speedWeights;
+  const weights = profile.speedWeights;
   const plan = [];
   let total = 0;
   while (total <= DUEL.limitSeconds + 1e-9) {
@@ -129,9 +151,9 @@ export function makeDuelPlan(random, beforeBait = null) {
       const normal = weights.normal / (weights.normal + weights.slow);
       speed = roll < sudden + (1 - sudden) * normal ? "normal" : "slow";
     }
-    const calm = sample(beforeBait ? DUEL.baitCalmSeconds : DUEL.calmSeconds);
+    const calm = sample(beforeBait ? DUEL.baitCalmSeconds : profile.calmSeconds);
     const warning = DUEL.warningSeconds[speed];
-    const puff = sample(beforeBait ? DUEL.baitPuffSeconds : DUEL.puffSeconds);
+    const puff = sample(beforeBait ? DUEL.baitPuffSeconds : profile.puffSeconds);
     plan.push({ speed, calm, warning, puff });
     total += calm + warning + puff;
     seen.push(speed);
@@ -150,14 +172,16 @@ export function baitDuel(state, stock, plan) {
   return { ...state, plan, index: 0, baited: true, phase: "calm", remaining: plan[0].calm, heldPuffed: 0 };
 }
 
-export function duelScale(state) {
-  if (state.phase === "calm") return 1;
-  if (state.phase === "puffed") return DUEL.puffScale;
+// How far the warning has come, from 0 (calm) to 1 (release now). Each
+// species shows it in its own way: the puffer inflates, the rock bream shakes.
+export function duelSignal(state) {
+  if (state.phase === "calm") return 0;
+  if (state.phase === "puffed") return 1;
   const cycle = state.plan[state.index];
   const progress = clamp(1 - state.remaining / cycle.warning, 0, 1);
-  const growth = cycle.speed === "sudden" ? Math.sqrt(progress) : progress;
-  return 1 + (DUEL.puffScale - 1) * growth;
+  return cycle.speed === "sudden" ? Math.sqrt(progress) : progress;
 }
+export const duelScale = (state) => 1 + (DUEL.puffScale - 1) * duelSignal(state);
 
 export function advanceDuel(state, held, seconds) {
   if (state.outcome) return state;
@@ -218,7 +242,7 @@ export function pufferPlace(entry, patrolTime, fleeLeft) {
 export const SECTOR_REACH = 2;
 export const SECTOR_HALF_ANGLE = (50 * Math.PI) / 180;
 export const DUEL_REACH = 4;
-export const DUEL_HALF_ANGLES = Object.freeze([21, 17, 12].map(degrees => degrees * Math.PI / 180));
+export const DUEL_HALF_ANGLES = Object.freeze(reefSpecies.map(species => species.halfAngle * Math.PI / 180));
 export const DUEL_SEARCH_ANGLE = Math.max(...DUEL_HALF_ANGLES);
 export const DUEL_STANDOFF = 3.3;
 export function rockBlocksTrack(a, b, padding = 0, footprint = 0.9) {
@@ -386,9 +410,10 @@ export function initialRecord(value) {
   const number = (n) =>
     Number.isFinite(n) ? clamp(Math.floor(n), 0, 999999) : 0;
   return {
-    counts: [0, 1, 2].map((i) => number(value?.counts?.[i])),
+    // Records saved when there were fewer species gain empty counts.
+    counts: Array.from({ length: SPECIES_COUNT }, (_, i) => number(value?.counts?.[i])),
     runs: number(value?.runs),
-    target: [0, 1, 2].includes(value?.target) ? value.target : null,
+    target: isSpeciesId(value?.target) ? value.target : null,
   };
 }
 export function registerReturn(previous, companions) {

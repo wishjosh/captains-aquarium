@@ -172,7 +172,7 @@ h2 {
 #entries {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
+  gap: 6px;
 }
 .slot {
   display: flex;
@@ -184,7 +184,7 @@ h2 {
   text-align: center;
 }
 .slot button {
-  padding: 0 0 9px;
+  padding: 0 0 6px;
   border: 0;
   background: transparent;
   width: 100%;
@@ -192,18 +192,21 @@ h2 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 1px;
 }
 .portrait {
   width: 100%;
-  height: clamp(66px, 10dvh, 98px);
+  height: clamp(42px, 6.2dvh, 60px);
   display: grid;
   place-items: center;
   position: relative;
   background: linear-gradient(155deg, #e2eee4, #bfdcca);
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
+/* Pinned to the box so a tall fish cannot spill over its name. */
 .portrait img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -287,7 +290,7 @@ h3 {
 }
 @media (min-height: 650px) {
   #catalog {
-    min-height: clamp(210px, 32dvh, 272px);
+    min-height: clamp(236px, 31dvh, 290px);
   }
 }
 @media (max-height: 530px) {
@@ -298,7 +301,7 @@ h3 {
     padding-top: 4px;
   }
   .portrait {
-    height: 34px;
+    height: 26px;
   }
   .book-heading {
     margin-bottom: 3px;

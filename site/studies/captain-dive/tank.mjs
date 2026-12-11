@@ -1,5 +1,5 @@
-import { initialRecord } from "./reef-motion.mjs?v=duel4";
-import { tankCollection } from "./tank-rules.mjs?v=tank1";
+import { initialRecord } from "./reef-motion.mjs?v=fish1";
+import { tankCollection } from "./tank-rules.mjs?v=fish1";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -115,7 +115,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeCard();
 });
 const found = cards.filter((c) => c.count > 0).length;
-$("total").textContent = found + "/3종";
+$("total").textContent = found + "/" + cards.length + "종";
 for (const card of cards) {
   const slot = element("div", "slot");
   const button = element("button");
@@ -140,18 +140,12 @@ for (const card of cards) {
   } else {
     portrait.append(element("span", "silhouette", "?"));
     button.append(
-      element("b", "", "아직 만나지 못했어요"),
+      element("b", "", "아직 못 만났어요"),
       element("span", "hint", card.habitat),
     );
   }
+  // Six slots share the space, so "찾으러 가기" lives on the card a slot opens.
   slot.append(button);
-  if (!card.count) {
-    const link = element("a", "find", "찾으러 가기 ↗");
-    link.href = "reef.html";
-    link.setAttribute("aria-label", card.habitat + "로 찾으러 가기");
-    onActivate(link, () => hunt(card.id));
-    slot.append(link);
-  }
   $("entries").append(slot);
 }
 function unavailable() {
@@ -164,7 +158,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=tank1");
+    const { createTank } = await import("./tank-scene.mjs?v=fish1");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

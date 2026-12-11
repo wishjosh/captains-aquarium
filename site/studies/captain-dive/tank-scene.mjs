@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=tank1";
+import { loadReefModels } from "./reef-fish.mjs?v=fish1";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));
@@ -72,36 +72,61 @@ function tankFloor(scene) {
   }
 }
 
+// Each species keeps its own height in the tank, as a share of the view, by species ID.
+const lanes = [0.7, 0.02, -0.46, -0.22, 0.25, 0.47];
+// Where a fish is on its loop: sideways x, rise `bob` around its lane, depth z.
 function swimPose(id, slot, t) {
+  const loop = (a, wide, deep) => ({
+    x: wide * Math.sin(a),
+    z: deep * Math.cos(a),
+    heading: Math.atan2(wide * Math.cos(a), -deep * Math.sin(a)),
+    size: 1,
+  });
   if (id === 0) {
+    // Chromis keep together in a loose row.
     const a = t * 0.46 - slot * 0.23;
-    return {
-      x: 1.45 * Math.sin(a) + (slot - 1) * 0.46,
-      y: 0.87 + 0.14 * Math.sin(a * 2) + slot * 0.17,
-      z: 0.45 * Math.cos(a) - slot * 0.14,
-      heading: Math.atan2(1.45 * Math.cos(a), -0.45 * Math.sin(a)),
-      size: 1,
-    };
+    const pose = loop(a, 1.45, 0.45);
+    pose.x += (slot - 1) * 0.46;
+    pose.z -= slot * 0.14;
+    pose.bob = 0.14 * Math.sin(a * 2) + slot * 0.17;
+    return pose;
   }
   if (id === 1) {
+    // Puffers drift slowly and puff up now and then.
     const a = t * 0.3 + slot * 2.2;
-    const pulse = Math.max(0, Math.cos(a * 2 - 0.8)) ** 26;
-    return {
-      x: 1.25 * Math.sin(a),
-      y: 0.03 + Math.sin(a * 2) * 0.17 + (slot - 1) * 0.16,
-      z: 0.35 * Math.cos(a),
-      heading: Math.atan2(1.25 * Math.cos(a), -0.35 * Math.sin(a)),
-      size: 1 + 0.48 * pulse,
-    };
+    const pose = loop(a, 1.25, 0.35);
+    pose.bob = 0.03 + Math.sin(a * 2) * 0.17 + (slot - 1) * 0.16;
+    pose.size = 1 + 0.48 * Math.max(0, Math.cos(a * 2 - 0.8)) ** 26;
+    return pose;
   }
+  if (id === 3) {
+    // Rock bream patrol slowly on a short beat.
+    const a = t * 0.36 + slot * 2.1;
+    const pose = loop(a, 1.1, 0.3);
+    pose.bob = 0.08 * Math.sin(a * 2) + (slot - 1) * 0.15;
+    return pose;
+  }
+  if (id === 4) {
+    // Stripeys glide one behind the other.
+    const a = t * 0.52 - slot * 0.5;
+    const pose = loop(a, 1.35, 0.4);
+    pose.bob = 0.1 * Math.sin(a * 2) + (slot - 1) * 0.16;
+    return pose;
+  }
+  if (id === 5) {
+    // Neon damsels flit quickly in a tight group.
+    const a = t * 0.95 - slot * 0.34 + 0.2 * Math.sin(t * 2.3 + slot);
+    const pose = loop(a, 1.5, 0.4);
+    pose.x += (slot - 1) * 0.3;
+    pose.z -= slot * 0.12;
+    pose.bob = 0.12 * Math.sin(a * 2.2) + (slot - 1) * 0.14;
+    return pose;
+  }
+  // Wrasse dart along the bottom and change pace.
   const a = t * 0.89 + slot * 1.9 + 0.14 * Math.sin(t * 1.8);
-  return {
-    x: 1.5 * Math.sin(a),
-    y: -0.76 + 0.12 * Math.sin(a * 2) + slot * 0.13,
-    z: 0.33 * Math.cos(a),
-    heading: Math.atan2(1.5 * Math.cos(a), -0.33 * Math.sin(a)),
-    size: 1,
-  };
+  const pose = loop(a, 1.5, 0.33);
+  pose.bob = 0.12 * Math.sin(a * 2) + slot * 0.13;
+  return pose;
 }
 
 export async function createTank(
@@ -216,14 +241,12 @@ export async function createTank(
       r.node.visible = show;
       if (!show) continue;
       if (focused === null) {
-        const lane = [0.5, 0.04, -0.42][r.id];
         const members = collection[r.id].visible;
         const x =
           r.id === 1 && members > 1
             ? (r.slot - (members - 1) / 2) * (3.35 / members) + pose.x * 0.38
             : pose.x;
-        const bob = pose.y - [0.87, 0, -0.76][r.id];
-        r.node.position.set(x, cy + lane * camera.top + bob, pose.z);
+        r.node.position.set(x, cy + lanes[r.id] * camera.top + pose.bob, pose.z);
         r.node.rotation.y = pose.heading;
       } else {
         r.node.position.set(0, 0.035 * Math.sin(t), 0);
