@@ -44,12 +44,12 @@ test("duel aims through the widest fan and catches only within each species' own
       heading, DUEL_REACH, halfAngle);
   };
   for (const heading of [0, Math.PI / 3, Math.PI]) {
-    for (const [index, degrees] of [42, 34, 24].entries()) {
+    for (const [index, degrees] of [21, 17, 12].entries()) {
       const own = DUEL_HALF_ANGLES[index];
       for (const sign of [-1, 1]) {
         assert.ok(accepts(sign * degrees, 3.99, own, heading));
         assert.ok(!accepts(sign * (degrees + 0.1), 3.99, own, heading));
-        assert.ok(accepts(sign * 41, 3.99, DUEL_SEARCH_ANGLE, heading));
+        assert.ok(accepts(sign * 20, 3.99, DUEL_SEARCH_ANGLE, heading));
       }
       assert.ok(accepts(0, DUEL_STANDOFF, own, heading));
       assert.ok(!accepts(0, 4.01, own, heading));

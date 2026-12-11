@@ -218,7 +218,7 @@ export function pufferPlace(entry, patrolTime, fleeLeft) {
 export const SECTOR_REACH = 2;
 export const SECTOR_HALF_ANGLE = (50 * Math.PI) / 180;
 export const DUEL_REACH = 4;
-export const DUEL_HALF_ANGLES = Object.freeze([42, 34, 24].map(degrees => degrees * Math.PI / 180));
+export const DUEL_HALF_ANGLES = Object.freeze([21, 17, 12].map(degrees => degrees * Math.PI / 180));
 export const DUEL_SEARCH_ANGLE = Math.max(...DUEL_HALF_ANGLES);
 export const DUEL_STANDOFF = 3.3;
 export function rockBlocksTrack(a, b, padding = 0, footprint = 0.9) {

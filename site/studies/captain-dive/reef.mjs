@@ -33,7 +33,7 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=duel3";
+} from "./reef-motion.mjs?v=duel4";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
@@ -94,6 +94,8 @@ let held = null,
 const keys = new Set(),
   companions = [];
 let duel = null, opponent = null, holdPointer = null, baitStock = 0;
+// Bait waits for the stage where gear is earned; its rules stay in reef-motion.
+const baitOn = false;
 const isPufferDuel = (fish) => duelStudy && fish?.s === 1;
 const holdButton = $("duel-hold");
 const stick = $("stick");
@@ -172,8 +174,8 @@ if (duelStudy) {
   document.title = "감태숲 겨루기 · 캡틴 다이브";
   $("title").textContent = "가시복과 겨루기";
   $("instructions").textContent =
-    "왼쪽 조이스틱으로 헤엄치며 물고기를 앞쪽 부채꼴 안에 두세요. 가시복이 걸리면 오른쪽 꾹 버튼을 누르고 있다가 몸이 부풀 때 손을 떼요. 미끼를 주면 가시복이 진정해요.";
-  $("bait-stock").hidden = false;
+    "왼쪽 조이스틱으로 헤엄치며 물고기를 앞쪽 부채꼴 안에 두세요. 가시복이 걸리면 오른쪽 꾹 버튼을 누르고 있다가 몸이 부풀 때 손을 떼요.";
+  $("bait-stock").hidden = $("duel-bait").hidden = !baitOn;
   $("shoal-link").hidden = $("catch-link").hidden = true;
 }
 if (comparing) $("start").parentElement.classList.remove("single");
@@ -381,7 +383,7 @@ function showBait() {
   $("duel-bait").textContent = duel.baited ? "진정했어요" : baitStock ? "미끼 주기" : "미끼 없음";
 }
 function offerBait() {
-  if (!duel || duel.baited || !baitStock) return;
+  if (!baitOn || !duel || duel.baited || !baitStock) return;
   duel = baitDuel(duel, baitStock, makeDuelPlan(Math.random, duel));
   baitStock--;
   showBait();
@@ -991,7 +993,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=duel3");
+    const { createWorld } = await import("./reef-world.mjs?v=duel4");
     world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();
