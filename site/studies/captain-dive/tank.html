@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f6f4e9" />
+    <title>수조와 제주 도감 · 캡틴 다이브</title>
+    <link rel="icon" href="../faceted-habitat/jeju-icon-192.png" />
+    <link rel="stylesheet" href="tank.css?v=tank1" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>캡틴 다이브 · 제주</small>
+          <h1>선장의 수조</h1>
+        </div>
+        <a class="dive" href="reef.html"
+          >잠영하러 가기 <span aria-hidden="true">↗</span></a
+        >
+      </header>
+      <section id="glass" aria-label="3D 수조">
+        <canvas
+          id="tank"
+          aria-label="물고기를 누르면 가까이 볼 수 있어요."
+        ></canvas>
+        <div class="light" aria-hidden="true"></div>
+        <div id="arrivals" aria-hidden="true"></div>
+        <p id="tank-status" role="status">수조를 준비하고 있어요.</p>
+        <span id="view-tip" hidden>끌어서 돌려 보세요.</span>
+      </section>
+      <section id="catalog" aria-labelledby="book-name">
+        <div class="book-heading">
+          <h2 id="book-name">제주 도감</h2>
+          <strong id="total">0/3종</strong>
+        </div>
+        <div id="entries"></div>
+        <article id="detail" hidden>
+          <div class="detail-heading">
+            <h3 id="detail-name"></h3>
+            <button id="close" type="button">닫기</button>
+          </div>
+          <p id="description"></p>
+          <p id="method"></p>
+          <a id="find" class="find" href="reef.html" hidden>찾으러 가기 ↗</a>
+        </article>
+        <p id="storage-status" role="status" hidden>
+          이 브라우저에서는 기록을 저장하기 어려워요.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="tank.mjs?v=tank2"></script>
+  </body>
+</html>

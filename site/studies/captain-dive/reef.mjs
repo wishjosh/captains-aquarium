@@ -43,7 +43,7 @@ const $ = (id) => document.getElementById(id),
   audio = new CaptureAudio();
 const query = new URLSearchParams(location.search);
 const shoal = query.get("study") === "shoal";
-const duelStudy = query.get("study") === "duel";
+const duelStudy = !query.has("study") || query.get("study") === "duel";
 // The radar ring is the default catch; the bubble stays as a comparison study.
 const catchStudy = query.get("study") === "catch";
 const modes = shoal
@@ -57,11 +57,15 @@ const nextMode = () => modes[(modes.indexOf(mode) + 1) % modes.length];
 const key = "captain-dive-jeju-journey-v1";
 let memory = initialRecord(null),
   storageOK = true;
+// A tank without writable storage can still point this dive at its selected species.
+const temporaryTarget = duelStudy && /^[012]$/.test(query.get("target") || "") ? Number(query.get("target")) : null;
+memory.target = temporaryTarget;
 function readRecord() {
   if (!storageOK) return memory;
   try {
     const raw = localStorage.getItem(key);
     memory = initialRecord(raw ? JSON.parse(raw) : null);
+    if (temporaryTarget !== null) memory.target = temporaryTarget;
     return memory;
   } catch {
     storageOK = false;
@@ -171,12 +175,15 @@ if (duelStudy) {
   canvas.setAttribute("aria-label", "왼쪽 조이스틱으로 감태숲을 헤엄쳐요.");
   stick.setAttribute("role", "group");
   stick.setAttribute("aria-label", "헤엄치는 방향 조이스틱");
-  document.title = "감태숲 겨루기 · 캡틴 다이브";
-  $("title").textContent = "가시복과 겨루기";
+  document.title = "감태숲 잠영 · 캡틴 다이브";
+  $("title").textContent = "감태숲 잠영";
   $("instructions").textContent =
     "왼쪽 조이스틱으로 헤엄치며 물고기를 앞쪽 부채꼴 안에 두세요. 가시복이 걸리면 오른쪽 꾹 버튼을 누르고 있다가 몸이 부풀 때 손을 떼요.";
   $("bait-stock").hidden = $("duel-bait").hidden = !baitOn;
+  $("tank-link").hidden = false;
   $("shoal-link").hidden = $("catch-link").hidden = true;
+  $("open-book").textContent = "수조와 도감 보기";
+  $("open-tank").hidden = true;
 }
 if (comparing) $("start").parentElement.classList.remove("single");
 else $("again").textContent = "다시 잠영하기";
@@ -577,6 +584,7 @@ function finish() {
     ? "함께 돌아온 " + ids.map((i) => species[i].name).join(" · ")
     : "부표로 돌아왔어요";
   const newSpecies = ids.filter((i) => !previous.counts[i]);
+  if (duelStudy) $("open-book").href = ids.length ? "tank.html?new=" + ids.join(",") : "tank.html";
   $("result-note").textContent =
     (newSpecies.length
       ? "새 도감 카드 · " +
@@ -993,7 +1001,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=duel4");
+    const { createWorld } = await import("./reef-world.mjs?v=tank1");
     world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();
