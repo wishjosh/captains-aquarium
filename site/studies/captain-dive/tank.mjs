@@ -1,5 +1,5 @@
-import { initialRecord } from "./reef-motion.mjs?v=fish1";
-import { tankCollection } from "./tank-rules.mjs?v=fish1";
+import { initialRecord } from "./reef-motion.mjs?v=fish2";
+import { tankCollection } from "./tank-rules.mjs?v=fish2";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -128,10 +128,11 @@ for (const card of cards) {
     portraits.set(card.id, portrait);
     button.append(
       element("b", "", card.name),
-      element("span", "count", "만난 횟수 " + card.count + "회"),
+      element("span", "count", card.count + "회"),
     );
     if (card.fresh) {
-      button.append(element("span", "fresh", "새로 왔어요"));
+      button.classList.add("fresh");
+      button.setAttribute("aria-label", card.name + ", " + card.count + "회 만남, 새로 왔어요");
       const badge = element("span", "arrival", "새로 왔어요");
       badge.hidden = true;
       $("arrivals").append(badge);
@@ -139,12 +140,10 @@ for (const card of cards) {
     }
   } else {
     portrait.append(element("span", "silhouette", "?"));
-    button.append(
-      element("b", "", "아직 못 만났어요"),
-      element("span", "hint", card.habitat),
-    );
+    button.append(element("b", "", "미발견"));
+    button.setAttribute("aria-label", "아직 못 만났어요. " + card.habitat);
   }
-  // Six slots share the space, so "찾으러 가기" lives on the card a slot opens.
+  // Ten slots share the space, so the hint and "찾으러 가기" live on the card a slot opens.
   slot.append(button);
   $("entries").append(slot);
 }
@@ -158,7 +157,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=fish1");
+    const { createTank } = await import("./tank-scene.mjs?v=fish2");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

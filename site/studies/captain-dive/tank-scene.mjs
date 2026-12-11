@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish1";
+import { loadReefModels } from "./reef-fish.mjs?v=fish2";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));
@@ -72,8 +72,27 @@ function tankFloor(scene) {
   }
 }
 
+// The box around what is drawn of a posed fish: only vertices used by a
+// triangle count, so reshaped tails are included and hidden source fins are not.
+function drawnBounds(node) {
+  node.updateMatrixWorld(true);
+  node.traverse((o) => o.skeleton?.update());
+  const box = new T.Box3(),
+    v = new T.Vector3();
+  node.traverse((o) => {
+    if (!o.isMesh) return;
+    const index = o.geometry.index,
+      count = index ? index.count : o.geometry.attributes.position.count;
+    for (let i = 0; i < count; i++) {
+      o.getVertexPosition(index ? index.getX(i) : i, v).applyMatrix4(o.matrixWorld);
+      box.expandByPoint(v);
+    }
+  });
+  return box;
+}
+
 // Each species keeps its own height in the tank, as a share of the view, by species ID.
-const lanes = [0.7, 0.02, -0.46, -0.22, 0.25, 0.47];
+const lanes = [0.6, -0.04, -0.52, -0.2, 0.26, 0.43, -0.34, 0.1, -0.44, 0.8];
 // Where a fish is on its loop: sideways x, rise `bob` around its lane, depth z.
 function swimPose(id, slot, t) {
   const loop = (a, wide, deep) => ({
@@ -120,6 +139,37 @@ function swimPose(id, slot, t) {
     pose.x += (slot - 1) * 0.3;
     pose.z -= slot * 0.12;
     pose.bob = 0.12 * Math.sin(a * 2.2) + (slot - 1) * 0.14;
+    return pose;
+  }
+  if (id === 6) {
+    // Cardinalfish hover together near the rocks on the left.
+    const a = t * 0.31 + slot * 2.1;
+    const pose = loop(a, 0.42, 0.22);
+    pose.x += -1.25 + slot * 0.36;
+    pose.z -= slot * 0.1;
+    pose.bob = 0.05 * Math.sin(a * 2.4) + (slot - 1) * 0.12;
+    return pose;
+  }
+  if (id === 7) {
+    // Opaleyes sweep across in quick, uneven passes.
+    const a = t * 0.78 + slot * 2.6 + 0.22 * Math.sin(t * 1.5 + slot);
+    const pose = loop(a, 1.6, 0.42);
+    pose.bob = 0.1 * Math.sin(a * 2) + slot * 0.2;
+    return pose;
+  }
+  if (id === 8) {
+    // The grouper keeps to a short, slow beat by the rocks on the right.
+    const a = t * 0.2 + 1.2;
+    const pose = loop(a, 0.75, 0.25);
+    pose.x += 0.9;
+    pose.bob = 0.04 * Math.sin(a * 2);
+    return pose;
+  }
+  if (id === 9) {
+    // The yellowtail circles the whole tank near the surface.
+    const a = t * 0.7 + 0.5;
+    const pose = loop(a, 2.0, 0.5);
+    pose.bob = 0.06 * Math.sin(a * 2);
     return pose;
   }
   // Wrasse dart along the bottom and change pace.
@@ -175,12 +225,27 @@ export async function createTank(
   photoCamera.position.set(0, 0.08, 2.6);
   photoCamera.lookAt(0, 0, 0);
   renderer.setSize(180, 108, false);
+  const point = new T.Vector3(),
+    upward = new T.Vector3(0, 1, 0);
   const residents = [];
   for (const card of collection) {
     for (let slot = 0; slot < card.visible; slot++) {
       const node = makeFish(card.id);
+      // Long fish widen the portrait and the close view so the tail stays in frame.
+      const box = drawnBounds(node),
+        size = box.getSize(point),
+        span = Math.max(size.x, size.z),
+        // Where the body's middle sits once the fish is turned for the close view.
+        shift = box.getCenter(new T.Vector3()).applyAxisAngle(upward, -1.18);
       if (slot === 0) {
+        const half = Math.max(0.76, span * 0.56);
+        photoCamera.left = -half;
+        photoCamera.right = half;
+        photoCamera.top = (half * 0.46) / 0.76;
+        photoCamera.bottom = -photoCamera.top;
+        photoCamera.updateProjectionMatrix();
         node.rotation.y = -1.18;
+        node.position.copy(shift).negate();
         photoScene.add(node);
         renderer.render(photoScene, photoCamera);
         onPortrait(card.id, canvas.toDataURL("image/png"));
@@ -190,6 +255,8 @@ export async function createTank(
         id: card.id,
         slot,
         node,
+        span,
+        shift,
         baseScale: node.scale.clone(),
       });
     }
@@ -204,8 +271,8 @@ export async function createTank(
     frame = 0,
     last = 0,
     gesture = null,
+    closeSpan = 0,
     disposed = false;
-  const point = new T.Vector3();
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
@@ -219,7 +286,7 @@ export async function createTank(
     const halfW =
       focused === null
         ? Math.max(2.65, aspect * 1.95)
-        : Math.max(0.87, aspect * 0.62);
+        : Math.max(0.87, aspect * 0.62, closeSpan * 0.56);
     camera.left = -halfW;
     camera.right = halfW;
     camera.top = halfW / aspect;
@@ -249,7 +316,7 @@ export async function createTank(
         r.node.position.set(x, cy + lanes[r.id] * camera.top + pose.bob, pose.z);
         r.node.rotation.y = pose.heading;
       } else {
-        r.node.position.set(0, 0.035 * Math.sin(t), 0);
+        r.node.position.set(0, 0.035 * Math.sin(t), 0).sub(r.shift);
         r.node.rotation.y = -1.18;
       }
       r.node.scale.copy(r.baseScale).multiplyScalar(pose.size);
@@ -291,6 +358,7 @@ export async function createTank(
     if (disposed) return;
     focused = id;
     focusedSlot = slot;
+    closeSpan = residents.find((r) => r.id === id)?.span ?? 0;
     yaw = 0;
     pitch = 0.13;
     scenery.visible = id === null;

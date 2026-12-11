@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish1";
+import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish2";
 
 export const HOME = { x: 0, z: 6 };
 export const RANGE = 4.9;
@@ -46,9 +46,14 @@ export const entries = [
   },
 ];
 // The default dive adds a second puffer, a rock bream in the channel between
-// the rocks, two stripeys at the far end of the kelp and three neon damsels.
+// the rocks, two stripeys at the far end of the kelp and three neon damsels,
+// then three cardinalfish in the shade of the first rock, two opaleyes in the
+// surge on the left, a grouper under the deepest rock and a yellowtail that
+// circles above the middle of the channel.
 const stripey = { s: 4, x: -1.4, z: -13.2, radiusX: 0.75, radiusZ: 0.5, pace: 0.6, phase: 0.4, offset: 0.3 };
 const damsel = { s: 5, x: 1.1, z: -4.2, radiusX: 0.8, radiusZ: 0.5, pace: 0.86, phase: 0, offset: 0.12 };
+const cardinal = { s: 6, x: -1.55, z: 1.5, radiusX: 0.5, radiusZ: 0.34, pace: 0.42, phase: 0.2, offset: 1.0 };
+const opaleye = { s: 7, x: -1.5, z: -4.5, radiusX: 0.9, radiusZ: 0.55, pace: 1.0, phase: 0.9, offset: 0.36 };
 export const duelEntries = [
   ...entries,
   { ...entries[2], x: 0.05, z: -10.15, phase: 2.1 },
@@ -58,6 +63,13 @@ export const duelEntries = [
   damsel,
   { ...damsel, x: 1.22, z: -4.08, phase: 0.55, offset: 0.26 },
   { ...damsel, x: 0.98, z: -4.3, phase: 1.15, offset: 0.02 },
+  cardinal,
+  { ...cardinal, x: -1.43, z: 1.62, phase: 0.75, offset: 1.12 },
+  { ...cardinal, x: -1.66, z: 1.4, phase: 1.4, offset: 0.9 },
+  opaleye,
+  { ...opaleye, phase: 3.6, offset: 0.5 },
+  { s: 8, x: 2.2, z: -12.8, radiusX: 0.35, radiusZ: 0.2, pace: 0.3, phase: 0.6, offset: 0.85 },
+  { s: 9, x: 0, z: -7.2, radiusX: 1.2, radiusZ: 2.6, pace: 0.8, phase: 2.2, offset: -0.75 },
 ];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
 export const rocks = [
@@ -117,6 +129,7 @@ export const DUEL = Object.freeze({
 });
 
 // The rock bream thrashes sooner and more abruptly than the puffer inflates.
+// The grouper is slow and heavy: long calm spells, long stands, few surprises.
 export const DUEL_PROFILES = Object.freeze({
   puff: DUEL,
   shake: Object.freeze({
@@ -124,6 +137,12 @@ export const DUEL_PROFILES = Object.freeze({
     calmSeconds: [0.6, 1.7],
     puffSeconds: [0.5, 1.0],
     speedWeights: { sudden: 0.35, normal: 0.45, slow: 0.2 },
+  }),
+  burrow: Object.freeze({
+    ...DUEL,
+    calmSeconds: [1.2, 2.6],
+    puffSeconds: [1.0, 1.6],
+    speedWeights: { sudden: 0.1, normal: 0.35, slow: 0.55 },
   }),
 });
 

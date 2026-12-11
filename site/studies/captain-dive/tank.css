@@ -171,8 +171,8 @@ h2 {
 }
 #entries {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
 }
 .slot {
   display: flex;
@@ -235,17 +235,26 @@ h2 {
   );
 }
 .slot b {
-  font-size: clamp(0.72rem, 3vw, 0.93rem);
+  font-size: clamp(0.62rem, 2.85vw, 0.86rem);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
 }
 .slot span.count,
 .hint {
   color: #50645d;
   font-size: 0.72rem;
 }
-.fresh {
-  color: #93501d;
-  font-weight: 750;
-  font-size: 0.7rem;
+/* A newly arrived species gets a warm dot on its portrait. */
+.slot button.fresh .portrait::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d9782b;
+  border: 2px solid #fffdf3;
 }
 .find {
   display: block;

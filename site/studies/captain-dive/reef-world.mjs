@@ -1,7 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish1";
+import { loadReefModels } from "./reef-fish.mjs?v=fish2";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   bottom,
@@ -17,7 +17,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish1";
+} from "./reef-motion.mjs?v=fish2";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -693,7 +693,9 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     shadowAt(captainShadow, p, 0.51, 0.31, p.heading);
     for (const f of animals) {
       shadowAt(f.shadow, f.node.position, 0.36, 0.2, f.heading);
-      f.node.userData.update?.(dt * (f.patrol?.darting && !f.caught ? 2.2 : 1));
+      // Fish far beyond the screen keep their place but skip the swim animation.
+      if (f.caught || Math.abs(f.node.position.z - p.z) < 11)
+        f.node.userData.update?.(dt * (f.patrol?.darting && !f.caught ? 2.2 : 1));
     }
     if (bubble.visible) edge.quaternion.copy(camera.quaternion);
     renderer.render(scene, camera);

@@ -11,6 +11,7 @@ import {
   DUEL_HALF_ANGLES,
   DUEL_SEARCH_ANGLE,
   DUEL_STANDOFF,
+  TRACK_SECONDS,
   duelStation,
   rockBlocksTrack,
   newDuel,
@@ -94,7 +95,7 @@ test("only the duel adds a second puffer and the new species, with clear patrol 
   assert.equal(duelEntries[entries.length].s, 1);
   assert.deepEqual(
     reefSpecies.map((_, s) => duelEntries.filter(e => e.s === s).length),
-    [2, 2, 1, 1, 2, 3],
+    [2, 2, 1, 1, 2, 3, 3, 2, 1, 1],
   );
   // Every resident patrols clear of the basalt and inside the swimmer's reach.
   for (const e of duelEntries) {
@@ -283,22 +284,28 @@ test("a manually aimed bubble strikes the first live fish along its path on the 
 test("return preserves the existing guide, its target and previous catches", () => {
   const r = { counts: [2, 0, 1], runs: 4, target: 1 };
   assert.deepEqual(registerReturn(r, [0, 1]), {
-    counts: [3, 1, 1, 0, 0, 0],
+    counts: [3, 1, 1, 0, 0, 0, 0, 0, 0, 0],
     runs: 5,
     target: 1,
   });
   assert.deepEqual(r, { counts: [2, 0, 1], runs: 4, target: 1 });
   assert.deepEqual(registerReturn(null, []), {
-    counts: [0, 0, 0, 0, 0, 0],
+    counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     runs: 1,
     target: null,
   });
   assert.deepEqual(registerReturn({ counts: [1, 0, 0, 2], target: 5 }, [3, 5, 5]), {
-    counts: [1, 0, 0, 3, 0, 2],
+    counts: [1, 0, 0, 3, 0, 2, 0, 0, 0, 0],
     runs: 1,
     target: 5,
   });
-  assert.equal(initialRecord({ target: 6 }).target, null);
+  // A record saved with six species keeps its counts and gains four empty ones.
+  assert.deepEqual(registerReturn({ counts: [1, 2, 3, 4, 5, 6], runs: 7, target: 9 }, [9, 6]), {
+    counts: [1, 2, 3, 4, 5, 6, 1, 0, 0, 1],
+    runs: 8,
+    target: 9,
+  });
+  assert.equal(initialRecord({ target: 10 }).target, null);
   assert.equal(initialRecord({ target: 2.5 }).target, null);
 });
 test("each species has its own fan, and a hold species warns in its own way", () => {
@@ -331,6 +338,48 @@ test("the rock bream thrashes sooner than the puffer inflates, yet clean play al
   }
   assert.ok(slowest < DUEL.limitSeconds - 2);
   assert.ok(shakeTotal < puffTotal * 0.8);
+});
+test("a swimmer who steers straight at a follow fish keeps it in the fan long enough", () => {
+  for (const [index, entry] of duelEntries.entries()) {
+    if (reefSpecies[entry.s].gesture !== "follow") continue;
+    for (const start of [0, 2.5, 5, 7.5]) {
+      const player = { ...newSwimmer(), x: entry.x, z: entry.z + entry.radiusZ + 3.2 };
+      let held = 0, caught = false;
+      for (let t = start; t < start + 25 && !caught; t += 1 / 60) {
+        const fish = fishPlace(entry, t);
+        const dx = fish.x - player.x, dz = fish.z - player.z, d = Math.hypot(dx, dz);
+        // Close in, then hold position and keep turning toward the fish.
+        const push = d > 1.6 ? 1 : 0.12;
+        swim(player, (dx / d) * push, (dz / d) * push, 1 / 60);
+        const inside = inTrackRange("duel", fish.x - player.x, fish.z - player.z, player.heading,
+          DUEL_REACH, DUEL_HALF_ANGLES[entry.s]) && !rockBlocksTrack(player, fish);
+        held = Math.max(0, held + (inside ? 1 : -1.8) / 60);
+        caught = held >= TRACK_SECONDS;
+      }
+      assert.ok(caught, reefSpecies[entry.s].name + " #" + index + " from " + start);
+    }
+  }
+});
+test("the grouper is slow and heavy, and clean play always catches it in time", () => {
+  let seed = 20261212;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+  const burrow = DUEL_PROFILES.burrow;
+  let sudden = 0, cycles = 0, slowest = 0;
+  for (let trial = 0; trial < 4000; trial++) {
+    const plan = makeDuelPlan(random, null, burrow);
+    assert.ok(plan.every(c => c.calm >= 1.2 && c.calm <= 2.6 && c.puff >= 1.0 && c.puff <= 1.6));
+    let duel = newDuel(plan);
+    while (!duel.outcome) duel = advanceDuel(duel, duel.phase === "calm", 1 / 60);
+    assert.equal(duel.outcome, "caught");
+    slowest = Math.max(slowest, duel.elapsed);
+    sudden += plan.filter(c => c.speed === "sudden").length;
+    cycles += plan.length;
+  }
+  assert.ok(slowest < DUEL.limitSeconds - 2);
+  assert.ok(sudden / cycles < 0.15);
 });
 test("the warning signal rises from 0 to 1 and the puffer's size follows it", () => {
   const start = newDuel(makeDuelPlan(() => 0.5));

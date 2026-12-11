@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom } from "./reef-species.mjs?v=fish1";
+import { reefSpecies as species, speciesIdFrom, tells } from "./reef-species.mjs?v=fish2";
 import {
   HOME,
   RANGE,
@@ -35,7 +35,7 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=fish1";
+} from "./reef-motion.mjs?v=fish2";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
@@ -181,7 +181,7 @@ if (duelStudy) {
   document.title = "감태숲 잠영 · 캡틴 다이브";
   $("title").textContent = "감태숲 잠영";
   $("instructions").textContent =
-    "왼쪽 조이스틱으로 헤엄치며 물고기를 앞쪽 부채꼴 안에 두세요. 가시복과 돌돔은 걸리면 오른쪽 꾹 버튼을 누르고 있다가, 몸이 부풀거나 세차게 흔들 때 손을 떼요.";
+    "왼쪽 조이스틱으로 헤엄치며 물고기를 앞쪽 부채꼴 안에 두세요. 가시복·돌돔·자바리는 걸리면 오른쪽 꾹 버튼을 누르고 있다가, 몸이 부풀거나 흔들리거나 바위틈으로 파고들 때 손을 떼요.";
   $("bait-stock").hidden = $("duel-bait").hidden = !baitOn;
   $("tank-link").hidden = false;
   $("shoal-link").hidden = $("catch-link").hidden = true;
@@ -404,6 +404,7 @@ function beginDuel(fish) {
   keys.clear();
   opponent = fish;
   fish.duelX = fish.node.position.x;
+  fish.duelY = fish.node.position.y;
   station = duelStation(fish.node.position, player);
   duel = newDuel(makeDuelPlan(Math.random, null, DUEL_PROFILES[species[fish.s].tell]));
   effect = null;
@@ -424,8 +425,9 @@ function endDuel(outcome) {
   world.bubble.visible = false;
   fish.node.scale.copy(fish.baseScale);
   fish.node.rotation.y = fish.heading;
-  fish.node.rotation.z = 0;
+  fish.node.rotation.x = fish.node.rotation.z = 0;
   fish.node.position.x = fish.duelX;
+  fish.node.position.y = fish.duelY;
   if (outcome === "caught") {
     capture(fish);
     lastTrackPlace = { x: player.x, z: player.z };
@@ -444,21 +446,31 @@ function updateDuel(dt) {
     endDuel(duel.outcome);
     return;
   }
-  // The same warning shows as inflation on the puffer and as thrashing on the rock bream.
+  // The same warning shows as inflation on the puffer, as thrashing on the
+  // rock bream and as a head-down push for the rocks on the grouper.
   const signal = duelSignal(duel);
-  const shakes = species[opponent.s].tell === "shake";
-  const size = shakes ? 1 : 1 + (DUEL.puffScale - 1) * signal;
+  const tell = species[opponent.s].tell;
+  const size = tell === "puff" ? 1 + (DUEL.puffScale - 1) * signal : 1;
   opponent.node.scale.copy(opponent.baseScale).multiplyScalar(size);
-  const thrash = shakes ? signal * Math.sin(duel.elapsed * 36) : 0;
-  if (shakes) {
+  const thrash = tell === "shake" ? signal * Math.sin(duel.elapsed * 36) : 0;
+  if (tell === "shake") {
     opponent.node.rotation.y = opponent.heading + 0.55 * thrash;
     opponent.node.rotation.z = 0.3 * signal * Math.sin(duel.elapsed * 29);
     opponent.node.position.x = opponent.duelX + 0.13 * thrash;
   }
+  const strain = tell === "burrow" ? signal * Math.sin(duel.elapsed * 11) : 0;
+  if (tell === "burrow") {
+    opponent.node.rotation.x = 0.62 * signal;
+    opponent.node.rotation.y = opponent.heading + 0.16 * strain;
+    opponent.node.position.y = opponent.duelY - 0.3 * signal;
+  }
   world.bubble.visible = true;
   world.bubble.position.copy(opponent.node.position);
-  // The bubble swells with the puffer and trembles with the rock bream.
-  world.bubble.scale.setScalar((shakes ? 0.86 + 0.07 * Math.abs(thrash) : 0.64 * size) + 0.12 * duel.fill);
+  // The bubble swells with the puffer, trembles with the rock bream and is dragged down by the grouper.
+  world.bubble.scale.setScalar(
+    (tell === "puff" ? 0.64 * size : tell === "shake" ? 0.86 + 0.07 * Math.abs(thrash) : 1.12 + 0.05 * Math.abs(strain)) +
+      0.12 * duel.fill,
+  );
   $("duel-fill").value = duel.fill;
   $("duel-percent").textContent = Math.floor(duel.fill * 100) + "%";
   holdButton.classList.toggle("pressed", pressing);
@@ -635,8 +647,8 @@ function cues() {
     duel
       ? duel.phase === "calm" ? "꾹 눌러 물방울을 채워요."
         : duel.phase === "warning" && duel.plan[duel.index].speed !== "sudden"
-          ? species[opponent.s].tell === "shake" ? "몸을 흔들기 시작해요, 손을 떼요." : "몸이 부풀고 있어요, 손을 떼요."
-          : species[opponent.s].tell === "shake" ? "세차게 흔들어요, 손을 떼고 기다려요." : "부풀었어요, 손을 떼고 기다려요."
+          ? tells[species[opponent.s].tell].warning
+          : tells[species[opponent.s].tell].peak
       : stage === "surfacing"
       ? "부표 밧줄을 따라 함께 올라가요."
       : homeDwell > 0.05
@@ -712,6 +724,16 @@ function cues() {
     hp.y < 95 ||
     hp.y > height - 85;
   if (!m.hidden) ui(m, hp.x, hp.y - 12);
+  // With many residents nearby, each species shows one name: the engaged
+  // fish, or else the nearest of its kind.
+  const named = new Map();
+  for (const f of world.animals) {
+    if (f.caught) continue;
+    const best = named.get(f.s);
+    if (f === tracked || f === opponent || !best ||
+      (best !== tracked && best !== opponent && dist(player, f.node.position) < dist(player, best.node.position)))
+      named.set(f.s, f);
+  }
   for (const f of world.animals) {
     const p = f.node.position,
       q = world.project(p),
@@ -719,7 +741,8 @@ function cues() {
     const visible =
       !f.caught &&
       (!opponent || f === opponent) &&
-      dist(player, p) < 6.2 &&
+      (!duelStudy || named.get(f.s) === f) &&
+      dist(player, p) < (duelStudy ? 5 : 6.2) &&
       q.x > 23 &&
       q.x < width - 23 &&
       q.y > 105 &&
@@ -1020,7 +1043,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=fish1");
+    const { createWorld } = await import("./reef-world.mjs?v=fish2");
     world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();
