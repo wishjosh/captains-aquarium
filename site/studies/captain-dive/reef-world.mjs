@@ -20,7 +20,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=duel1";
+} from "./reef-motion.mjs?v=duel2";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -392,14 +392,14 @@ function shoreline(scene) {
   });
   return { water, foam, wakes, surfaceTime };
 }
-function makeSector(parent) {
+function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE) {
   const fan = new T.Group();
   parent.add(fan);
   const arc = [];
   for (let i = 0; i <= 48; i++) {
-    const angle = SECTOR_HALF_ANGLE * ((2 * i) / 48 - 1);
+    const angle = halfAngle * ((2 * i) / 48 - 1);
     arc.push(
-      v(SECTOR_REACH * Math.sin(angle), 0, -SECTOR_REACH * Math.cos(angle)),
+      v(reach * Math.sin(angle), 0, -reach * Math.cos(angle)),
     );
   }
   const points = [v(), ...arc];
@@ -422,7 +422,7 @@ function makeSector(parent) {
     0,
   );
   const edge = new T.LineLoop(
-    new T.BufferGeometry().setFromPoints(points),
+    new T.BufferGeometry().setAttribute("position", surface.attributes.position),
     new T.LineBasicMaterial({
       color: "#fff2a0",
       transparent: true,
@@ -432,7 +432,20 @@ function makeSector(parent) {
   );
   edge.renderOrder = 2;
   fan.add(edge);
-  return fan;
+  // The outline and surface share vertices, with different draw indices.
+  function reshape(length, angle) {
+    if (length === reach && angle === halfAngle) return;
+    reach = length;
+    halfAngle = angle;
+    const positions = surface.attributes.position;
+    for (let i = 0; i <= 48; i++) {
+      const a = angle * (2 * i / 48 - 1);
+      positions.setXYZ(i + 1, length * Math.sin(a), 0, -length * Math.cos(a));
+    }
+    positions.needsUpdate = true;
+    surface.boundingSphere = edge.geometry.boundingSphere = null;
+  }
+  return { fan, reshape };
 }
 export async function createWorld(canvas, singleChromis = false, duelStudy = false) {
   const renderer = new T.WebGLRenderer({
@@ -485,7 +498,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   );
   ring.rotation.x = -Math.PI / 2;
   const sector = makeSector(radar);
-  sector.visible = false;
+  sector.fan.visible = false;
   radar.visible = false;
   const kelp = makeKelp(scene),
     buoy = makeBuoy(scene);
@@ -706,9 +719,10 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     animals,
     bubble,
     radar,
-    setRangeMode(mode) {
-      sector.visible = isSector(mode);
-      ring.visible = !sector.visible;
+    setRangeMode(mode, length = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE) {
+      sector.fan.visible = isSector(mode);
+      ring.visible = !sector.fan.visible;
+      if (sector.fan.visible) sector.reshape(length, halfAngle);
     },
     onRadarPlane,
     follow,

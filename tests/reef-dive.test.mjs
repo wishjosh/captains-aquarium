@@ -6,6 +6,12 @@ import {
   entries,
   duelEntries,
   DUEL,
+  DUEL_REACH,
+  DUEL_HALF_ANGLES,
+  DUEL_SEARCH_ANGLE,
+  DUEL_STANDOFF,
+  duelStation,
+  rockBlocksTrack,
   newDuel,
   advanceDuel,
   baitDuel,
@@ -28,6 +34,53 @@ import {
 function run(p, x, z, seconds) {
   for (let i = 0; i < Math.round(seconds * 60); i++) swim(p, x, z, 1 / 60);
 }
+test("duel aims through the widest fan and catches only within each species' own fan", () => {
+  assert.equal(DUEL_REACH, 3);
+  const accepts = (degrees, distance, halfAngle, heading) => {
+    const angle = heading + degrees * Math.PI / 180;
+    return inTrackRange("duel", distance * Math.sin(angle), -distance * Math.cos(angle),
+      heading, DUEL_REACH, halfAngle);
+  };
+  for (const heading of [0, Math.PI / 3, Math.PI]) {
+    for (const [index, degrees] of [55, 45, 32].entries()) {
+      const own = DUEL_HALF_ANGLES[index];
+      for (const sign of [-1, 1]) {
+        assert.ok(accepts(sign * degrees, 2.9, own, heading));
+        assert.ok(!accepts(sign * (degrees + 0.1), 2.9, own, heading));
+        assert.ok(accepts(sign * 54, 2.9, DUEL_SEARCH_ANGLE, heading));
+      }
+      assert.ok(accepts(0, DUEL_STANDOFF, own, heading));
+      assert.ok(!accepts(0, 3.01, own, heading));
+      assert.ok(!accepts(180, 1, own, heading));
+    }
+  }
+  assert.ok(inTrackRange("sector", 0, -2, 0));
+  assert.ok(!inTrackRange("sector", 0, -2.01, 0));
+});
+test("the swimmer can back away and keep facing the fish", () => {
+  const player = newSwimmer();
+  for (let i = 0; i < 60; i++) swim(player, 0, 1, 1 / 60, 0);
+  assert.ok(player.vz > 0);
+  assert.equal(player.heading, 0);
+});
+test("puffer stations keep their distance along clear sight lines near basalt", () => {
+  for (const entry of duelEntries.filter(e => e.s === 1)) {
+    for (let t = 0; t < 13; t += 0.5) {
+      const f = fishPlace(entry, t);
+      for (let a = 0; a < 2 * Math.PI; a += Math.PI / 8) {
+        const swimmer = { x: f.x + Math.cos(a), y: f.y, z: f.z + Math.sin(a) };
+        slideRocks(swimmer);
+        const station = duelStation(f, swimmer);
+        assert.ok(Math.abs(Math.hypot(station.x - f.x, station.z - f.z) - DUEL_STANDOFF) < 1e-8);
+        assert.equal(rockBlocksTrack(f, station, 0.31, 1), false);
+      }
+    }
+  }
+  const [x, z] = rocks[0];
+  const a = { x: x - 2, y: bottom(x, z), z }, b = { ...a, x: x + 2 };
+  assert.ok(rockBlocksTrack(a, b));
+  assert.ok(!rockBlocksTrack({ ...a, y: 10 }, { ...b, y: 10 }));
+});
 test("only the duel adds a second puffer, with clear patrol and retreat paths", () => {
   assert.equal(entries.filter(e => e.s === 1).length, 1);
   assert.deepEqual(duelEntries.slice(0, -1), entries);

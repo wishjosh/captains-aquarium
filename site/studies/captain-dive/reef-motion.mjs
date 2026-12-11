@@ -168,14 +168,45 @@ export function pufferPlace(entry, patrolTime, fleeLeft) {
 }
 export const SECTOR_REACH = 2;
 export const SECTOR_HALF_ANGLE = (50 * Math.PI) / 180;
-export const isSector = (mode) => mode === "sector" || mode === "burst";
-export function inTrackRange(mode, dx, dz, heading) {
+export const DUEL_REACH = 3;
+export const DUEL_HALF_ANGLES = Object.freeze([55, 45, 32].map(degrees => degrees * Math.PI / 180));
+export const DUEL_SEARCH_ANGLE = Math.max(...DUEL_HALF_ANGLES);
+export const DUEL_STANDOFF = 2.55;
+export function rockBlocksTrack(a, b, padding = 0, footprint = 0.9) {
+  return rocks.some(([x, z, rx, rz, h]) => {
+    const ax = (a.x - x) / (rx + padding), az = (a.z - z) / (rz + padding);
+    const dx = (b.x - a.x) / (rx + padding), dz = (b.z - a.z) / (rz + padding);
+    const t = clamp(-(ax * dx + az * dz) / (dx * dx + dz * dz || 1), 0, 1);
+    return (ax + t * dx) ** 2 + (az + t * dz) ** 2 < footprint &&
+      a.y + (b.y - a.y) * t < bottom(x, z) + h;
+  });
+}
+export function duelStation(fish, swimmer) {
+  const approach = Math.atan2(swimmer.x - fish.x, swimmer.z - fish.z);
+  // Use the same hull clearance as slideRocks, including the lower body.
+  const center = { x: fish.x, y: fish.y - 0.25, z: fish.z };
+  const from = { x: swimmer.x, y: swimmer.y - 0.25, z: swimmer.z };
+  let firstOpen;
+  for (let degrees = 0; degrees <= 180; degrees += 15) {
+    for (const sign of [1, -1]) {
+      const angle = approach + sign * degrees * Math.PI / 180;
+      const station = { x: fish.x + DUEL_STANDOFF * Math.sin(angle),
+        y: center.y, z: fish.z + DUEL_STANDOFF * Math.cos(angle) };
+      if (rockBlocksTrack(center, station, 0.31, 1)) continue;
+      firstOpen ??= station;
+      if (!rockBlocksTrack(from, station, 0.31, 1)) return station;
+    }
+  }
+  return firstOpen ?? from;
+}
+export const isSector = (mode) => mode === "sector" || mode === "burst" || mode === "duel";
+export function inTrackRange(mode, dx, dz, heading, reach = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE) {
   const distance = Math.hypot(dx, dz);
   if (!isSector(mode)) return distance <= TRACK_RADIUS;
   const forward = dx * Math.sin(heading) - dz * Math.cos(heading);
   return (
-    distance <= SECTOR_REACH &&
-    forward >= distance * Math.cos(SECTOR_HALF_ANGLE) - 1e-9
+    distance <= reach &&
+    forward >= distance * Math.cos(halfAngle) - 1e-9
   );
 }
 // Speed up along the same curved patrol without changing position or tangent at onset.
@@ -240,7 +271,7 @@ export function slideRocks(p, padding = 0.31) {
     p.z = z + (dz * (rz + padding)) / l;
   }
 }
-export function swim(p, axisX, axisZ, dt) {
+export function swim(p, axisX, axisZ, dt, faceHeading) {
   const norm = Math.max(1, Math.hypot(axisX, axisZ)),
     speed = 2.25 + 0.8 * waterPose(p.x, p.z);
   const wx = (axisX / norm) * speed,
@@ -270,7 +301,7 @@ export function swim(p, axisX, axisZ, dt) {
       : Math.max(0, p.verticalTime - dt * 2);
   const travelled = Math.hypot(p.x - oldX, p.z - oldZ) / dt;
   p.cruise += (Math.min(1, travelled / speed) - p.cruise) * blend(5, dt);
-  const heading = Math.hypot(wx, wz) > 0.09 ? Math.atan2(wx, -wz) : p.heading;
+  const heading = faceHeading ?? (Math.hypot(wx, wz) > 0.09 ? Math.atan2(wx, -wz) : p.heading);
   const angle = deltaAngle(p.heading, heading);
   p.turn = clamp(angle * 1.6, -1.3, 1.3);
   p.heading += angle * blend(11, dt);
