@@ -426,6 +426,8 @@ header {
   background: #093e49eb;
   font-size: .72rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  width: max-content;
 }
 #duel-fill { width: 48px; height: 10px; accent-color: #ffdb83; }
 .duel-buttons { display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 9px; }

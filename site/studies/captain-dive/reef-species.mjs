@@ -97,16 +97,19 @@ export const tells = {
     method: "부풀면 손 떼기",
     warning: "몸이 부풀고 있어요, 손을 떼요.",
     peak: "부풀었어요, 손을 떼고 기다려요.",
+    lost: "몸이 부풀 때는 손을 떼요.",
   },
   shake: {
     method: "몸을 흔들면 손 떼기",
     warning: "몸을 흔들기 시작해요, 손을 떼요.",
     peak: "세차게 흔들어요, 손을 떼고 기다려요.",
+    lost: "몸을 흔들 때는 손을 떼요.",
   },
   burrow: {
-    method: "바위틈으로 파고들면 손 떼기",
-    warning: "바위틈으로 파고들려 해요, 손을 떼요.",
+    method: "바위로 달아나면 손 떼기",
+    warning: "바위로 달아나요, 손을 떼요.",
     peak: "바위틈에서 버텨요, 손을 떼고 기다려요.",
+    lost: "바위로 달아날 때는 손을 떼요.",
   },
 };
 export const SPECIES_COUNT = reefSpecies.length;
@@ -115,6 +118,9 @@ export const isSpeciesId = (value) =>
 // Accepts only the exact text of a known ID, as it appears in an address.
 export const speciesIdFrom = (text) =>
   /^\d$/.test(text ?? "") && isSpeciesId(Number(text)) ? Number(text) : null;
+// The subject particle follows the last letter: 가시복이, 자바리가.
+export const asSubject = (name) =>
+  name + ((name.charCodeAt(name.length - 1) - 0xac00) % 28 ? "이" : "가");
 export const methodText = (species) =>
   species.gesture === "hold"
     ? "꾹 누르기 · " + tells[species.tell].method

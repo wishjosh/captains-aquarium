@@ -1,7 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish2";
+import { loadReefModels } from "./reef-fish.mjs?v=fish3";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   bottom,
@@ -17,7 +17,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish2";
+} from "./reef-motion.mjs?v=fish3";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -585,6 +585,34 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     0,
     0,
   );
+  // Sand thrown up while the grouper drives its head into the rock.
+  const sandGrain = new T.IcosahedronGeometry(1, 1);
+  const sand = Array.from({ length: 12 }, () => {
+    const puff = mesh(scene, sandGrain, new T.MeshBasicMaterial({
+      color: "#f2dca0", transparent: true, depthWrite: false, fog: false }), 0, 0, 0);
+    // Draw over the bubble, which would otherwise wash the sand out.
+    puff.renderOrder = 3;
+    puff.visible = false;
+    return puff;
+  });
+  const sandSource = v();
+  let sandStrength = 0;
+  function stirSand(place, strength) {
+    if (place) sandSource.copy(place);
+    sandStrength = strength;
+  }
+  function drawSand(t) {
+    for (const [i, puff] of sand.entries()) {
+      const age = (t * 1.5 + i / sand.length) % 1, angle = i * 2.4;
+      puff.visible = sandStrength > 0.05;
+      if (!puff.visible) continue;
+      const spread = 0.2 + 0.7 * age;
+      puff.position.set(sandSource.x + Math.cos(angle) * spread,
+        sandSource.y - 0.3 + 0.75 * age, sandSource.z + Math.sin(angle) * spread * 0.8);
+      puff.scale.setScalar(0.08 + 0.15 * age);
+      puff.material.opacity = 0.95 * sandStrength * (1 - age);
+    }
+  }
   function resize() {
     const { width: w, height: h } = canvas.getBoundingClientRect();
     renderer.setSize(Math.max(1, w), Math.max(1, h), false);
@@ -695,9 +723,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       shadowAt(f.shadow, f.node.position, 0.36, 0.2, f.heading);
       // Fish far beyond the screen keep their place but skip the swim animation.
       if (f.caught || Math.abs(f.node.position.z - p.z) < 11)
-        f.node.userData.update?.(dt * (f.patrol?.darting && !f.caught ? 2.2 : 1));
+        f.node.userData.update?.(dt * (f.struggling ? 2.8 : f.patrol?.darting && !f.caught ? 2.2 : 1));
     }
-    if (bubble.visible) edge.quaternion.copy(camera.quaternion);
+    drawSand(t);
+    // The rim faces the camera even when the bubble is turned and stretched.
+    if (bubble.visible) edge.quaternion.copy(bubble.quaternion).invert().multiply(camera.quaternion);
     renderer.render(scene, camera);
   }
   resize();
@@ -709,6 +739,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     animals,
     bubble,
     radar,
+    stirSand,
     setRangeMode(mode, length = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE) {
       sector.fan.visible = isSector(mode);
       ring.visible = !sector.fan.visible;

@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells } from "./reef-species.mjs?v=fish2";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish3";
 import {
   HOME,
   RANGE,
@@ -25,6 +25,11 @@ import {
   advanceDuel,
   baitDuel,
   pufferPlace,
+  duelRefuge,
+  refugePull,
+  clearingOffset,
+  companionPlace,
+  COMPANION_WAIT_Z,
   inTrackRange,
   isSector,
   newPatrol,
@@ -35,7 +40,7 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=fish2";
+} from "./reef-motion.mjs?v=fish3";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
@@ -95,6 +100,7 @@ let held = null,
   pointerZ = 0,
   lastTip = "",
   tipUntil = 0,
+  noticeUntil = 0,
   trail = [],
   trailClock = 0;
 const keys = new Set(),
@@ -181,7 +187,7 @@ if (duelStudy) {
   document.title = "감태숲 잠영 · 캡틴 다이브";
   $("title").textContent = "감태숲 잠영";
   $("instructions").textContent =
-    "왼쪽 조이스틱으로 헤엄치며 물고기를 앞쪽 부채꼴 안에 두세요. 가시복·돌돔·자바리는 걸리면 오른쪽 꾹 버튼을 누르고 있다가, 몸이 부풀거나 흔들리거나 바위틈으로 파고들 때 손을 떼요.";
+    "왼쪽 조이스틱으로 헤엄치며 물고기를 앞쪽 부채꼴 안에 두세요. 가시복·돌돔·자바리는 걸리면 오른쪽 꾹 버튼을 누르고 있다가, 몸이 부풀거나 흔들리거나 바위로 달아날 때 손을 떼요.";
   $("bait-stock").hidden = $("duel-bait").hidden = !baitOn;
   $("tank-link").hidden = false;
   $("shoal-link").hidden = $("catch-link").hidden = true;
@@ -231,7 +237,7 @@ function start(choice) {
   $("place").textContent = "감태 해안";
   $("home-text").hidden = true;
   stage = "diving";
-  time = 0;
+  time = noticeUntil = 0;
   wentOut = false;
   homeDwell = landing = 0;
   routeShown = false;
@@ -248,6 +254,7 @@ function start(choice) {
     f.node.position.set(p.x, p.y, p.z);
     f.patrol = newPatrol();
     f.fleeLeft = 0;
+    f.dodge = { x: 0, z: 0 };
     if (isHoldDuel(f)) f.node.scale.copy(f.baseScale);
     f.caught = false;
     f.slot = -1;
@@ -405,6 +412,9 @@ function beginDuel(fish) {
   opponent = fish;
   fish.duelX = fish.node.position.x;
   fish.duelY = fish.node.position.y;
+  fish.duelZ = fish.node.position.z;
+  fish.refuge = duelRefuge(fish.node.position);
+  fish.shownSignal = 0;
   station = duelStation(fish.node.position, player);
   duel = newDuel(makeDuelPlan(Math.random, null, DUEL_PROFILES[species[fish.s].tell]));
   effect = null;
@@ -423,20 +433,28 @@ function endDuel(outcome) {
   $("duel-meter").hidden = true;
   $("duel-fill").value = outcome === "caught" ? 1 : 0;
   world.bubble.visible = false;
+  world.bubble.rotation.y = 0;
+  world.stirSand(null, 0);
   fish.node.scale.copy(fish.baseScale);
   fish.node.rotation.y = fish.heading;
-  fish.node.rotation.x = fish.node.rotation.z = 0;
-  fish.node.position.x = fish.duelX;
-  fish.node.position.y = fish.duelY;
+  fish.node.rotation.z = 0;
+  fish.struggling = false;
+  if (species[fish.s].tell === "burrow") {
+    // Swim back from the rock to the patrol instead of jumping there.
+    fish.heading = fish.node.rotation.y;
+    fish.dodge = { x: fish.node.position.x - fish.duelX, z: fish.node.position.z - fish.duelZ };
+  } else fish.node.position.x = fish.duelX;
   if (outcome === "caught") {
     capture(fish);
     lastTrackPlace = { x: player.x, z: player.z };
   } else {
     fish.fleeLeft = DUEL.fleeSeconds;
     if (outcome === "burst") audio.cue("miss");
-    const name = species[fish.s].name;
-    say(outcome === "burst" ? "물방울이 터졌어요! " + name + "이 돌아오면 다시 해 봐요." :
-      name + "이 헤엄쳐 갔어요.", 2.6);
+    const subject = asSubject(species[fish.s].name);
+    say(outcome === "burst" ? "물방울이 터졌어요! " + tells[species[fish.s].tell].lost :
+      outcome === "timeout" ? "시간이 다 되어 " + subject + " 헤엄쳐 갔어요." :
+        "자리를 떠서 " + subject + " 헤엄쳐 갔어요.", 3.5);
+    noticeUntil = tipUntil;
   }
 }
 function updateDuel(dt) {
@@ -447,7 +465,7 @@ function updateDuel(dt) {
     return;
   }
   // The same warning shows as inflation on the puffer, as thrashing on the
-  // rock bream and as a head-down push for the rocks on the grouper.
+  // rock bream and as a dash for the nearest rock on the grouper.
   const signal = duelSignal(duel);
   const tell = species[opponent.s].tell;
   const size = tell === "puff" ? 1 + (DUEL.puffScale - 1) * signal : 1;
@@ -458,19 +476,34 @@ function updateDuel(dt) {
     opponent.node.rotation.z = 0.3 * signal * Math.sin(duel.elapsed * 29);
     opponent.node.position.x = opponent.duelX + 0.13 * thrash;
   }
-  const strain = tell === "burrow" ? signal * Math.sin(duel.elapsed * 11) : 0;
-  if (tell === "burrow") {
-    opponent.node.rotation.x = 0.62 * signal;
-    opponent.node.rotation.y = opponent.heading + 0.16 * strain;
-    opponent.node.position.y = opponent.duelY - 0.3 * signal;
-  }
   world.bubble.visible = true;
   world.bubble.position.copy(opponent.node.position);
-  // The bubble swells with the puffer, trembles with the rock bream and is dragged down by the grouper.
+  // The bubble swells with the puffer, trembles with the rock bream and is stretched by the grouper.
   world.bubble.scale.setScalar(
-    (tell === "puff" ? 0.64 * size : tell === "shake" ? 0.86 + 0.07 * Math.abs(thrash) : 1.12 + 0.05 * Math.abs(strain)) +
+    (tell === "puff" ? 0.64 * size : tell === "shake" ? 0.86 + 0.07 * Math.abs(thrash) : 0.96) +
       0.12 * duel.fill,
   );
+  if (tell === "burrow") {
+    // The dash follows the warning exactly; the bubble then draws the fish back.
+    opponent.shownSignal = Math.max(signal,
+      opponent.shownSignal + (signal - opponent.shownSignal) * blend(7, dt));
+    const { turn, travel } = refugePull(opponent.shownSignal);
+    const { refuge, duelX, duelZ } = opponent;
+    const pull = refuge.travel * travel;
+    const strain = signal * Math.sin(duel.elapsed * 13);
+    opponent.node.position.x = duelX + refuge.x * pull;
+    opponent.node.position.z = duelZ + refuge.z * pull;
+    opponent.node.rotation.y = opponent.heading +
+      deltaAngle(opponent.heading, refuge.heading) * turn + 0.2 * strain;
+    opponent.struggling = signal > 0.1;
+    world.bubble.position.x = duelX + refuge.x * pull * 0.5;
+    world.bubble.position.z = duelZ + refuge.z * pull * 0.5;
+    world.bubble.rotation.y = refuge.heading;
+    world.bubble.scale.z += pull * 0.5;
+    world.bubble.scale.x -= pull * 0.12;
+    const { x, y, z } = opponent.node.position;
+    world.stirSand({ x: x + refuge.x * 0.5, y, z: z + refuge.z * 0.5 }, signal * travel);
+  }
   $("duel-fill").value = duel.fill;
   $("duel-percent").textContent = Math.floor(duel.fill * 100) + "%";
   holdButton.classList.toggle("pressed", pressing);
@@ -511,7 +544,7 @@ function updateTracking(dt) {
     if (!tracked || !Number.isFinite(search(tracked.node.position))) {
       tracked = nearestFish(Infinity, search);
       trackingTime = 0;
-      if (tracked && !isHoldDuel(tracked))
+      if (tracked && !isHoldDuel(tracked) && time >= noticeUntil)
         say(species[tracked.s].name + " · 앞쪽 부채꼴 안에서 따라가요.", TRACK_SECONDS);
     }
   } else if (!tracked) {
@@ -554,6 +587,21 @@ function addTrail(dt) {
   trail.unshift({ x: player.x, y: player.y, z: player.z });
   if (trail.length > 85) trail.length = 85;
 }
+function moveAside(f, place, dt) {
+  // Judge the clearing as it looks on screen, where deeper fish appear lower.
+  let x = 0, z = 0;
+  if (opponent) {
+    const center = { x: opponent.duelX + opponent.refuge.x * 0.5, z: opponent.duelZ + opponent.refuge.z * 0.5 };
+    const seen = world.onRadarPlane(place, opponent.duelY);
+    const home = world.onRadarPlane({ x: f.e.x, y: place.y, z: f.e.z }, opponent.duelY);
+    ({ x, z } = clearingOffset(seen, home, center));
+  }
+  f.dodge.x += (x - f.dodge.x) * blend(4, dt);
+  f.dodge.z += (z - f.dodge.z) * blend(4, dt);
+  place.x += f.dodge.x;
+  place.z += f.dodge.z;
+  return place;
+}
 function updateAnimals(dt) {
   addTrail(dt);
   for (const f of world.animals) {
@@ -565,23 +613,23 @@ function updateAnimals(dt) {
       const side = f.slot % 2 ? -0.42 : 0.42,
         dx = Math.cos(player.heading) * side,
         dz = Math.sin(player.heading) * side;
-      next = {
+      next = companionPlace({
         x: lag.x + dx,
         y: lag.y + 0.06 + 0.08 * Math.sin(time * 2 + f.slot),
         z: lag.z + dz,
-      };
+      }, f.slot, lag.x);
       approach = blend(3.4, dt);
     } else if (isHoldDuel(f)) {
       if (f === opponent) continue;
       f.fleeLeft = Math.max(0, f.fleeLeft - dt);
       f.patrol.time += dt;
-      next = pufferPlace(f.e, f.patrol.time, f.fleeLeft);
+      next = moveAside(f, pufferPlace(f.e, f.patrol.time, f.fleeLeft), dt);
       approach = 1;
     } else {
-      next = fishPlace(
+      next = moveAside(f, fishPlace(
         f.e,
         mode === "burst" ? advancePatrol(f.patrol, dt) : time,
-      );
+      ), dt);
       approach = 1;
     }
     const p = f.node.position,
@@ -655,6 +703,8 @@ function cues() {
         ? "부표에 도착했어요 · 함께 올라가는 중"
         : player.z > 7 && !collected
           ? entryTip
+          : player.z > COMPANION_WAIT_Z + 0.8
+            ? "물고기들은 물에서 기다려요. 함께 부표로 가요."
           : time < tipUntil
             ? lastTip
             : routeShown
@@ -1043,11 +1093,12 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=fish2");
+    const { createWorld } = await import("./reef-world.mjs?v=fish3");
     world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();
       f.fleeLeft = 0;
+      f.dodge = { x: 0, z: 0 };
       f.label = document.createElement("span");
       f.label.className = "tag";
       f.label.textContent = species[f.s].name + (duelStudy ? (isHoldDuel(f) ? " · 꾹 누르기" : " · 따라붙기") : "");

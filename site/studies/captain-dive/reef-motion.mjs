@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish2";
+import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish3";
 
 export const HOME = { x: 0, z: 6 };
 export const RANGE = 4.9;
@@ -68,7 +68,7 @@ export const duelEntries = [
   { ...cardinal, x: -1.66, z: 1.4, phase: 1.4, offset: 0.9 },
   opaleye,
   { ...opaleye, phase: 3.6, offset: 0.5 },
-  { s: 8, x: 2.2, z: -12.8, radiusX: 0.35, radiusZ: 0.2, pace: 0.3, phase: 0.6, offset: 0.85 },
+  { s: 8, x: 1.8, z: -12.8, radiusX: 0.35, radiusZ: 0.2, pace: 0.3, phase: 0.6, offset: 0.85 },
   { s: 9, x: 0, z: -7.2, radiusX: 1.2, radiusZ: 2.6, pace: 0.8, phase: 2.2, offset: -0.75 },
 ];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
@@ -257,6 +257,47 @@ export function pufferPlace(entry, patrolTime, fleeLeft) {
   const pos = fishPlace(entry, patrolTime);
   pos.z -= 1.6 * Math.sin(Math.PI * clamp(fleeLeft / DUEL.fleeSeconds, 0, 1)) ** 2;
   return pos;
+}
+// The grouper's warning is a dash to the nearest basalt. Seen from above, a
+// sideways dash reads far better than a dive towards the sea floor.
+export function duelRefuge(fish) {
+  let edge = Infinity, x = 1, z = 0;
+  for (const [rx, rz, width, depth] of rocks) {
+    const dx = rx - fish.x, dz = rz - fish.z, length = Math.hypot(dx, dz);
+    const gap = length * (1 - 1 / Math.hypot(dx / width, dz / depth));
+    if (gap >= edge) continue;
+    edge = gap;
+    x = dx / length;
+    z = dz / length;
+  }
+  return { x, z, travel: clamp(edge - 0.2, 0.85, 1.25), heading: Math.atan2(x, z) };
+}
+// It turns its head first, then swims: both run from 0 (calm) to 1 (in the rock).
+export const refugePull = (signal) => ({
+  turn: smooth(signal * 2.5),
+  travel: smooth((signal - 0.12) / 0.88),
+});
+// Other fish leave the space around a duel. Each slides along one fixed
+// direction, so a patrol passing the middle never flips sides.
+export const DUEL_CLEARING = 2.1;
+export function clearingOffset(place, home, center) {
+  const hx = home.x - center.x, hz = home.z - center.z, h = Math.hypot(hx, hz);
+  const ux = h > 0.01 ? hx / h : 0, uz = h > 0.01 ? hz / h : 1;
+  const dx = place.x - center.x, dz = place.z - center.z;
+  if (Math.hypot(dx, dz) >= DUEL_CLEARING) return { x: 0, z: 0 };
+  const along = dx * ux + dz * uz;
+  const push = Math.sqrt(DUEL_CLEARING ** 2 - (dx * dx + dz * dz) + along * along) - along;
+  return { x: ux * push, z: uz * push };
+}
+// Fish that swim along with the captain stop where the water still covers them.
+export const COMPANION_WAIT_Z = 9.6;
+export function companionPlace(point, slot, lane = point.x) {
+  // Ashore, the line of followers spreads into rows of four to stay visible.
+  const line = COMPANION_WAIT_Z - 0.8 * (Math.floor(slot / 4) % 3);
+  const ashore = smooth(point.z - line), z = Math.min(point.z, line);
+  const spot = lane + [0.5, -0.5, 1.5, -1.5][slot % 4];
+  const x = clamp(point.x + (spot - point.x) * ashore, -5, 5);
+  return { x, y: clamp(point.y, bottom(x, z) + 0.4, -0.35), z };
 }
 export const SECTOR_REACH = 2;
 export const SECTOR_HALF_ANGLE = (50 * Math.PI) / 180;

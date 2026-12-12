@@ -21,6 +21,12 @@ import {
   advanceDuel,
   baitDuel,
   pufferPlace,
+  duelRefuge,
+  refugePull,
+  clearingOffset,
+  DUEL_CLEARING,
+  companionPlace,
+  COMPANION_WAIT_Z,
   rocks,
   bottom,
   newSwimmer,
@@ -37,7 +43,7 @@ import {
   initialRecord,
   registerReturn,
 } from "../site/studies/captain-dive/reef-motion.mjs";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs";
+import { reefSpecies, tells, asSubject } from "../site/studies/captain-dive/reef-species.mjs";
 function run(p, x, z, seconds) {
   for (let i = 0; i < Math.round(seconds * 60); i++) swim(p, x, z, 1 / 60);
 }
@@ -440,4 +446,52 @@ test("the chromis follows its original curve until approached, then accelerates 
     advancePatrol(p, 3);
     assert.equal(beginDart(p), true);
   }
+});
+test("the grouper's warning carries it sideways to the nearest rock, head first", () => {
+  const grouper = duelEntries.find(e => reefSpecies[e.s].tell === "burrow");
+  for (let t = 0; t < 25; t += 0.1) {
+    const fish = fishPlace(grouper, t), refuge = duelRefuge(fish);
+    assert.ok(refuge.travel >= 0.85 && refuge.travel <= 1.25);
+    assert.ok(Math.abs(Math.hypot(refuge.x, refuge.z) - 1) < 1e-9);
+    // Its nose, about 0.7 ahead of the middle, ends up inside a rock.
+    const nose = refuge.travel + 0.7;
+    const x = fish.x + refuge.x * nose, z = fish.z + refuge.z * nose;
+    assert.ok(rocks.some(([rx, rz, w, d]) => Math.hypot((x - rx) / w, (z - rz) / d) < 1));
+  }
+  assert.deepEqual(refugePull(0), { turn: 0, travel: 0 });
+  assert.deepEqual(refugePull(1), { turn: 1, travel: 1 });
+  assert.ok(refugePull(0.3).turn > 0.8 && refugePull(0.3).travel < 0.2);
+});
+test("patrolling fish clear the space around a duel without jumping", () => {
+  const center = { x: 1.8, z: -12.8 }, home = { x: 1, z: -11.8 };
+  let last = null;
+  for (let x = -2; x <= 5; x += 0.01) {
+    const place = { x, z: -12.5 }, push = clearingOffset(place, home, center);
+    const moved = { x: place.x + push.x, z: place.z + push.z };
+    assert.ok(Math.hypot(moved.x - center.x, moved.z - center.z) >= DUEL_CLEARING - 1e-9);
+    last = moved;
+  }
+  assert.ok(last);
+  assert.deepEqual(clearingOffset({ x: 9, z: 0 }, home, center), { x: 0, z: 0 });
+});
+test("companions wait in covering water while the captain is ashore", () => {
+  for (let slot = 0; slot < 18; slot++) {
+    for (let z = -15; z <= 15.8; z += 0.2) {
+      for (const x of [-5, 0, 5]) {
+        const p = companionPlace({ x, y: bottom(x, z) + 1.1, z }, slot);
+        assert.ok(Math.abs(p.x) <= 5);
+        assert.ok(p.z <= COMPANION_WAIT_Z && p.y <= -0.35);
+        assert.ok(p.y >= bottom(p.x, p.z) + 0.39);
+      }
+    }
+  }
+  const deep = { x: 0, y: -2, z: 2 };
+  assert.deepEqual(companionPlace(deep, 0), deep);
+});
+test("a lost duel names its reason and uses the right particle", () => {
+  for (const species of reefSpecies.filter(s => s.gesture === "hold"))
+    assert.match(tells[species.tell].lost, /손을 떼요/);
+  assert.equal(asSubject("자바리"), "자바리가");
+  assert.equal(asSubject("가시복"), "가시복이");
+  assert.equal(asSubject("돌돔"), "돌돔이");
 });
