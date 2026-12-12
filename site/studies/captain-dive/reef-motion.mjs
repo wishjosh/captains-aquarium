@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish3";
+import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish4";
 
 export const HOME = { x: 0, z: 6 };
 export const RANGE = 4.9;
@@ -277,6 +277,21 @@ export const refugePull = (signal) => ({
   turn: smooth(signal * 2.5),
   travel: smooth((signal - 0.12) / 0.88),
 });
+// Where the captain swims during the dash: along with a fish that leaves, so
+// that it stays in the sector, but not back from one that comes closer.
+export function duelChase(station, fish, refuge) {
+  const dx = fish.x - station.x, dz = fish.z - station.z;
+  const away = Math.max(0, (dx * refuge.x + dz * refuge.z) / (Math.hypot(dx, dz) || 1));
+  return { x: refuge.x * refuge.travel * away, z: refuge.z * refuge.travel * away };
+}
+// Part of that way is swum before the dash: an abrupt one outruns the captain.
+export const chaseShare = (travel) => 0.45 + 0.55 * travel;
+// Only a push clearly away from the fish gives a duel up. Steering towards it,
+// as anyone does when it dashes off, must not lose it.
+export function steersAway(x, z, dx, dz) {
+  const push = Math.hypot(x, z);
+  return push >= 0.5 && x * dx + z * dz < -0.5 * push * Math.hypot(dx, dz);
+}
 // Other fish leave the space around a duel. Each slides along one fixed
 // direction, so a patrol passing the middle never flips sides.
 export const DUEL_CLEARING = 2.1;
@@ -321,6 +336,8 @@ export function duelStation(fish, swimmer) {
   const from = { x: swimmer.x, y: swimmer.y - 0.25, z: swimmer.z };
   let firstOpen;
   for (let degrees = 0; degrees <= 180; degrees += 15) {
+    // Rather slide along a rock than swim through the fish to its far side.
+    if (degrees > 90 && firstOpen) break;
     for (const sign of [1, -1]) {
       const angle = approach + sign * degrees * Math.PI / 180;
       const station = { x: fish.x + DUEL_STANDOFF * Math.sin(angle),

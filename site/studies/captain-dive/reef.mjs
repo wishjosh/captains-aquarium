@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish3";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish4";
 import {
   HOME,
   RANGE,
@@ -26,6 +26,9 @@ import {
   baitDuel,
   pufferPlace,
   duelRefuge,
+  duelChase,
+  chaseShare,
+  steersAway,
   refugePull,
   clearingOffset,
   companionPlace,
@@ -40,7 +43,7 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=fish3";
+} from "./reef-motion.mjs?v=fish4";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
@@ -113,7 +116,7 @@ const isHoldDuel = (fish) => duelStudy && species[fish?.s]?.gesture === "hold";
 const holdButton = $("duel-hold");
 const stick = $("stick");
 let stickTouch = null, shownAngle = DUEL_SEARCH_ANGLE;
-let station = null;
+let station = null, chase = null;
 const entryTip = duelStudy ? "왼쪽 조이스틱을 위로 밀어 물에 들어가요." : "바다 쪽으로 끌어 물에 들어가요.";
 const dist = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
 const ui = (el, x, y) => {
@@ -416,6 +419,8 @@ function beginDuel(fish) {
   fish.refuge = duelRefuge(fish.node.position);
   fish.shownSignal = 0;
   station = duelStation(fish.node.position, player);
+  chase = species[fish.s].tell === "burrow"
+    ? duelChase(station, fish.node.position, fish.refuge) : { x: 0, z: 0 };
   duel = newDuel(makeDuelPlan(Math.random, null, DUEL_PROFILES[species[fish.s].tell]));
   effect = null;
   $("duel-controls").hidden = false;
@@ -828,7 +833,11 @@ function update(dt) {
     if (opponent) {
       const p = world.onRadarPlane(opponent.node.position, player.y);
       const facing = Math.atan2(p.x - player.x, player.z - p.z);
-      swim(player, station.x - player.x, station.z - player.z, dt, facing);
+      // Follow the dash, briskly enough that the fish never leaves the sector.
+      const dash = chaseShare(refugePull(opponent.shownSignal).travel);
+      const urge = chase.x || chase.z ? 2 : 1;
+      swim(player, urge * (station.x + chase.x * dash - player.x),
+        urge * (station.z + chase.z * dash - player.z), dt, facing);
     } else swim(player, ax, az, dt);
     const d = dist(player, HOME);
     if (player.z < HOME.z - 2.8) wentOut = true;
@@ -874,7 +883,11 @@ function frame(stamp) {
       update(dt / steps);
     }
     if (stage === "result") return;
-    world.follow(player, dt);
+    // Hold the view still through a duel: if it moved along with the captain,
+    // the dash would hardly show on screen.
+    world.follow(opponent
+      ? { x: station.x + chase.x, y: player.y, z: station.z + chase.z, vx: 0, vz: 0 }
+      : player, dt);
     cues();
   } else {
     time += dt;
@@ -974,6 +987,10 @@ const movement = new Set([
   "ArrowDown",
   "ArrowRight",
 ]);
+function leavesDuel(x, z) {
+  const p = world.onRadarPlane(opponent.node.position, player.y);
+  return steersAway(x, z, p.x - player.x, p.z - player.z);
+}
 function moveFixedStick(e) {
   if (stickTouch?.id !== e.pointerId) return;
   const box = stick.getBoundingClientRect();
@@ -986,7 +1003,7 @@ function moveFixedStick(e) {
   stick.firstElementChild.style.transform = "translate(" + x * radius + "px," + z * radius + "px)";
   if (stickTouch.waitForLift) return;
   if (duel) {
-    if (length < 8 || Math.hypot(e.clientX - stickTouch.x, e.clientY - stickTouch.y) < 8) return;
+    if (Math.hypot(e.clientX - stickTouch.x, e.clientY - stickTouch.y) < 8 || !leavesDuel(x, z)) return;
     endDuel("left");
   }
   pointerX = length < 6 ? 0 : x;
@@ -1039,8 +1056,14 @@ window.addEventListener("keydown", (e) => {
   }
   if (movement.has(e.code)) {
     e.preventDefault();
-    if (duel && e.repeat) return;
-    endDuel("left");
+    if (duel) {
+      const right = Number(e.code === "ArrowRight" || e.code === "KeyD") -
+        Number(e.code === "ArrowLeft" || e.code === "KeyA");
+      const down = Number(e.code === "ArrowDown" || e.code === "KeyS") -
+        Number(e.code === "ArrowUp" || e.code === "KeyW");
+      if (e.repeat || !leavesDuel(right, down)) return;
+      endDuel("left");
+    }
     keys.add(e.code);
   }
   if (e.code === "Escape") pause();
@@ -1093,7 +1116,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=fish3");
+    const { createWorld } = await import("./reef-world.mjs?v=fish4");
     world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();

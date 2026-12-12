@@ -23,6 +23,11 @@ import {
   pufferPlace,
   duelRefuge,
   refugePull,
+  duelChase,
+  chaseShare,
+  steersAway,
+  routeDepth,
+  blend,
   clearingOffset,
   DUEL_CLEARING,
   companionPlace,
@@ -461,6 +466,46 @@ test("the grouper's warning carries it sideways to the nearest rock, head first"
   assert.deepEqual(refugePull(0), { turn: 0, travel: 0 });
   assert.deepEqual(refugePull(1), { turn: 1, travel: 1 });
   assert.ok(refugePull(0.3).turn > 0.8 && refugePull(0.3).travel < 0.2);
+});
+test("the captain keeps a dashing grouper in the sector from every side", () => {
+  const s = duelEntries.findIndex(e => reefSpecies[e.s].tell === "burrow");
+  const grouper = duelEntries[s], half = DUEL_HALF_ANGLES[grouper.s], dt = 1 / 60;
+  for (let t = 0; t < 22; t += 1.5) {
+    for (let degrees = 0; degrees < 360; degrees += 15) {
+      for (const warning of Object.values(DUEL.warningSeconds)) {
+        const fish = fishPlace(grouper, t), angle = degrees * Math.PI / 180;
+        const p = { ...newSwimmer(), x: fish.x + 3.8 * Math.sin(angle), y: fish.y, z: fish.z + 3.8 * Math.cos(angle) };
+        p.x = Math.max(-5, Math.min(5, p.x));
+        p.z = Math.max(-15.1, p.z);
+        slideRocks(p);
+        // A rock in between keeps the fish from being hooked at all.
+        if (rockBlocksTrack(p, fish)) continue;
+        p.offset = -routeDepth(p.z) - fish.y;
+        p.heading = Math.atan2(fish.x - p.x, p.z - fish.z);
+        const station = duelStation(fish, p), refuge = duelRefuge(fish);
+        const chase = duelChase(station, fish, refuge);
+        const step = signal => {
+          const travel = refugePull(signal).travel, share = chaseShare(travel);
+          p.offset += (-routeDepth(p.z) - fish.y - p.offset) * blend(4, dt);
+          const x = fish.x + refuge.x * refuge.travel * travel;
+          const z = fish.z + refuge.z * refuge.travel * travel + (p.y - fish.y) * 13 / 13.6;
+          swim(p, 2 * (station.x + chase.x * share - p.x), 2 * (station.z + chase.z * share - p.z), dt,
+            Math.atan2(x - p.x, p.z - z));
+          return inTrackRange("duel", x - p.x, z - p.z, p.heading, DUEL_REACH, half);
+        };
+        for (let i = 0; i < 72; i++) step(0);
+        for (let time = 0; time < warning + 1; time += dt)
+          assert.ok(step(Math.min(1, time / warning)), `from ${degrees} at ${t}, warning ${warning}`);
+      }
+    }
+  }
+});
+test("only steering away from the fish gives up a duel", () => {
+  assert.equal(steersAway(1, 0, 3, 0), false);
+  assert.equal(steersAway(0, 1, 3, 0), false);
+  assert.equal(steersAway(-1, 0, 3, 0), true);
+  assert.equal(steersAway(-0.7, 0.7, 3, 0), true);
+  assert.equal(steersAway(-0.3, 0, 3, 0), false);
 });
 test("patrolling fish clear the space around a duel without jumping", () => {
   const center = { x: 1.8, z: -12.8 }, home = { x: 1, z: -11.8 };
