@@ -1,9 +1,15 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish5";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish6";
 import {
   HOME,
+  DEEP_Z,
+  FOOT_Z,
+  underwater,
   nearestBuoy,
   returnDwell,
+  riseSeconds,
+  riseHeight,
+  risePlace,
   entrance,
   placeName,
   comparisonRocks,
@@ -48,7 +54,7 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=fish5";
+} from "./reef-motion.mjs?v=fish6";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
@@ -97,9 +103,11 @@ let record = readRecord(),
 let time = 0,
   last = 0,
   wentOut = false,
+  breathTipUntil = 0,
   routeShown = false,
   homeDwell = 0,
   landing = 0,
+  riseFrom = 0,
   mode = modes.includes(query.get("mode")) ? query.get("mode") : modes[0],
   tracked = null,
   trackingTime = 0,
@@ -252,6 +260,8 @@ function start(choice) {
   stage = "diving";
   time = noticeUntil = 0;
   wentOut = false;
+  breathTipUntil = 0;
+  $("breath-tip").hidden = true;
   homeDwell = landing = 0;
   routeShown = false;
   shot = effect = null;
@@ -276,7 +286,7 @@ function start(choice) {
       Math.cos(f.e.phase) * f.e.radiusX,
       -Math.sin(f.e.phase) * f.e.radiusZ,
     );
-    f.node.rotation.y = f.heading;
+    f.node.rotation.set(0, f.heading, 0, "XYZ");
   }
   $("intro").hidden = $("rest").hidden = $("result").hidden = true;
   $("hud").hidden = $("pause").hidden = false;
@@ -346,6 +356,7 @@ function miss(message) {
 }
 function capture(f) {
   f.caught = true;
+  if (duelStudy) f.node.rotation.order = "YXZ";
   f.slot = companions.length;
   f.bind = 0.45;
   companions.push(f);
@@ -523,12 +534,16 @@ function updateDuel(dt) {
   $("duel-percent").textContent = Math.floor(duel.fill * 100) + "%";
   holdButton.classList.toggle("pressed", pressing);
 }
+// During the dive the two layers can overlap on screen, never in reach.
+const sameWater = p => !duelStudy || (player.z <= FOOT_Z && p.z <= FOOT_Z) ||
+  (player.z >= DEEP_Z && p.z >= DEEP_Z);
 function updateTracking(dt) {
   const active =
     mode !== "bubble" &&
     waterPose(player.x, player.z) > 0.97 &&
     stage === "diving";
-  world.radar.visible = active;
+  // Nothing can be collected on the way down or up the cliff.
+  world.radar.visible = active && sameWater(player);
   if (!active) {
     tracked = null;
     trackingTime = 0;
@@ -539,6 +554,7 @@ function updateTracking(dt) {
   if (captureLocked && !duelStudy) return;
   if (!captureLocked) lastTrackPlace = null;
   function range(p, halfAngle) {
+    if (!sameWater(p)) return Infinity;
     const position = world.onRadarPlane(p, player.y);
     const d = dist(player, position);
     if (
@@ -633,6 +649,7 @@ function updateAnimals(dt) {
         y: lag.y + 0.06 + 0.08 * Math.sin(time * 2 + f.slot),
         z: lag.z + dz,
       }, f.slot, lag.x);
+      if (stage === "surfacing") next = risePlace(player, f.slot);
       approach = blend(3.4, dt);
     } else if (isHoldDuel(f)) {
       if (f === opponent) continue;
@@ -654,8 +671,13 @@ function updateAnimals(dt) {
       f.heading +=
         deltaAngle(f.heading, Math.atan2(dx, dz)) *
         blend(f.patrol?.darting ? 17 : 8, dt);
+    if (duelStudy && f.caught) {
+      const pitch = stage === "surfacing" ? Math.max(-0.7, p.y - next.y)
+        : p.z < DEEP_Z && p.z > FOOT_Z ? Math.atan2(p.y - next.y, Math.hypot(dx, dz) + 0.2) : 0;
+      f.node.rotation.x += (pitch - f.node.rotation.x) * blend(5, dt);
+    }
     p.x += dx * approach;
-    p.y += (next.y - p.y) * approach;
+    p.y += (next.y - p.y) * (f.caught && stage === "surfacing" ? blend(9, dt) : approach);
     p.z += dz * approach;
     f.node.rotation.y = f.heading;
   }
@@ -704,6 +726,7 @@ function finish() {
   }
 }
 function cues() {
+  $("breath-tip").hidden = time >= breathTipUntil || !underwater(player) || !!duel || stage !== "diving";
   const home = duelStudy ? nearestBuoy(player) : HOME,
     homeDistance = dist(player, home),
     collected = companions.length > 0;
@@ -717,7 +740,7 @@ function cues() {
       ? "부표 밧줄을 따라 함께 올라가요."
       : homeDwell > 0.05
         ? "부표에 도착했어요 · 함께 올라가는 중"
-        : player.z > 7 && !collected
+        : player.z > 7 && !collected && (!duelStudy || !underwater(player))
           ? entryTip
           : player.z > COMPANION_WAIT_Z + 0.8
             ? "물고기들은 물에서 기다려요. 함께 부표로 가요."
@@ -728,7 +751,8 @@ function cues() {
               // Far from a buoy, the line would call off the search for more.
               : collected && (!duelStudy || homeDistance < 8)
                 ? "동행과 함께 주황 부표로 돌아갈 수 있어요."
-                : idleTip();
+                : !$("breath-tip").hidden || (duelStudy && player.z < DEEP_Z && player.z > FOOT_Z)
+                  ? "" : idleTip();
   if ($("note").textContent !== note) $("note").textContent = note;
   $("place").textContent = placeName(player.z, duelStudy);
   $("depth").textContent = Math.max(0, -player.y).toFixed(1) + " m";
@@ -768,6 +792,7 @@ function cues() {
   }
   m.hidden =
     !!duel ||
+    stage === "surfacing" ||
     homeDistance > 8 ||
     hp.x < 32 ||
     hp.x > width - 32 ||
@@ -790,6 +815,7 @@ function cues() {
       label = f.label;
     const visible =
       !f.caught &&
+      sameWater(p) &&
       (!opponent || f === opponent) &&
       (!duelStudy || named.get(f.s) === f) &&
       dist(player, p) < (duelStudy ? 5 : 6.2) &&
@@ -820,7 +846,7 @@ function update(dt) {
       pointerZ +
       Number(keys.has("ArrowDown") || keys.has("KeyS")) -
       Number(keys.has("ArrowUp") || keys.has("KeyW"));
-    const nearest = opponent || tracked || nearestFish(RANGE + 0.5, (p) => dist(player, p));
+    const nearest = opponent || tracked || nearestFish(RANGE + 0.5, p => sameWater(p) ? dist(player, p) : Infinity);
     const autoOffset = nearest
       ? -routeDepth(player.z) - nearest.node.position.y
       : 0;
@@ -834,12 +860,15 @@ function update(dt) {
       swim(player, urge * (station.x + chase.x * dash - player.x),
         urge * (station.z + chase.z * dash - player.z), dt, facing);
     } else swim(player, ax, az, dt, undefined, cliffs);
+    if (duelStudy && !breathTipUntil && underwater(player)) breathTipUntil = time + 3;
+    if (breathTipUntil > time && !underwater(player)) breathTipUntil = time;
     if (player.z < HOME.z - 2.8) wentOut = true;
     homeDwell = returnDwell(player, duelStudy ? nearestBuoy(player) : HOME, wentOut, homeDwell, dt);
     if (homeDwell > 0.46) {
       stage = "surfacing";
       $("pause").hidden = true;
       landing = 0;
+      riseFrom = player.y;
       clearInput();
       shot = effect = null;
       world.bubble.visible = false;
@@ -847,11 +876,11 @@ function update(dt) {
     }
   } else if (stage === "surfacing") {
     landing += dt;
-    player.y += (-0.14 - player.y) * blend(3.3, dt);
+    player.y = riseHeight(riseFrom, landing);
     player.vy = 0.5;
     player.cruise *= Math.exp(-dt * 5);
     player.vx = player.vz = 0;
-    if (landing > 1.25) {
+    if (landing > riseSeconds(-riseFrom)) {
       finish();
       return;
     }
@@ -1110,7 +1139,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=fish5");
+    const { createWorld } = await import("./reef-world.mjs?v=fish6");
     world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();

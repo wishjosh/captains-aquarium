@@ -1,7 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish5";
+import { loadReefModels } from "./reef-fish.mjs?v=fish6";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   bottom,
@@ -9,6 +9,8 @@ import {
   comparisonRocks,
   WHITE_Z,
   DEEP_Z,
+  FOOT_Z,
+  underwater,
   DEEP_BUOY,
   entries,
   duelEntries,
@@ -21,9 +23,10 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish5";
+} from "./reef-motion.mjs?v=fish6";
 
 export { T };
+const air = 1;
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const asset = (name) =>
   new URL("../faceted-habitat/" + name, import.meta.url).href;
@@ -52,7 +55,8 @@ function batch(scene, geometry, material, items) {
   scene.add(instances);
   return instances;
 }
-function makeFloor(scene, extended) {
+function makeFloor(scene, shelf) {
+  const extended = !!shelf;
   // Keep the original grid under the swimmer. Stretch only the outer edges.
   const rows = extended ? 126 : 78, columns = extended ? 39 : 65;
   const length = 64 * rows / 78;
@@ -82,7 +86,7 @@ function makeFloor(scene, extended) {
     if (extended && z < WHITE_Z) {
       const patch = Math.sin(2 * x + z) + Math.cos(1.4 * z - x);
       c.lerp(bare, T.MathUtils.smoothstep(WHITE_Z - z, 0, 2) * (0.68 + 0.07 * patch));
-      const depth = T.MathUtils.smoothstep(DEEP_Z - z, -3, 3);
+      const depth = T.MathUtils.smoothstep(DEEP_Z - z, -0.6, 0.5);
       c.lerp(trough, depth);
       // Bake soft shadows into the sloping floor, away from the key light.
       for (const [rx, rz, w, d, h] of rocks) {
@@ -118,10 +122,33 @@ function makeFloor(scene, extended) {
         "#include <color_fragment>\nfloat waves=sin(sandXZ.x*2.55+sin(sandXZ.y*2.0+waterTime*.46))+sin(sandXZ.y*2.15+sin(sandXZ.x*2.55-waterTime*.28));diffuseColor.rgb*=.97+.135*smoothstep(1.46,1.91,waves)*(1.-smoothstep(9.,13.,sandXZ.y));",
       );
   };
+  if (shelf) {
+    // Split at the lip so that the nearer shelf can fade without hiding the basin.
+    const lip = Math.round((DEEP_Z + 0.6 - p.getZ(0)) / (64 / 78));
+    const split = lip * columns * 6;
+    const ledge = new T.BufferGeometry().setIndex(g.index);
+    for (const [name, attr] of Object.entries(g.attributes)) ledge.setAttribute(name, attr);
+    ledge.setDrawRange(split, g.index.count - split);
+    // The last strip of deep sand continues underneath the overhang.
+    g.setDrawRange(0, split - columns * 6);
+    for (let i = (lip - 1) * (columns + 1); i < lip * (columns + 1); i++) {
+      p.setXYZ(i, p.getX(i), bottom(p.getX(i), FOOT_Z), -8);
+      g.attributes.normal.setXYZ(i, 0, 1, 0);
+      g.attributes.color.setXYZ(i, shade.r, shade.g, shade.b);
+    }
+    const top = floorMat.clone();
+    top.onBeforeCompile = floorMat.onBeforeCompile;
+    shelf.add(new T.Mesh(ledge, top));
+  }
   scene.add(new T.Mesh(g, floorMat));
   return time;
 }
-function makeCliffs(scene, rockAsset, cliffs) {
+function stonesAtDepth(scene, shelf, geometry, items) {
+  if (!shelf) return batch(scene, geometry, mat("#ffffff"), items);
+  batch(shelf, geometry, mat("#ffffff"), items.filter(item => item[2] > DEEP_Z));
+  batch(scene, geometry, mat("#ffffff"), items.filter(item => item[2] <= DEEP_Z));
+}
+function makeCliffs(scene, rockAsset, cliffs, shelf) {
   const templates = [];
   rockAsset.scene.traverse((n) => {
     if (n.isMesh && ["rocks-2", "rocks-3"].includes(n.name))
@@ -166,7 +193,16 @@ function makeCliffs(scene, rockAsset, cliffs) {
         colors[(j + 1) % 4],
       ]);
     });
-    batch(scene, g, mat("#ffffff"), items);
+    if (shelf) {
+      for (let j = 0; j < 6; j++) {
+        const side = i ? 1 : -1;
+        items.push([side * (5.55 + seed(j + i) * 0.65), -17.5 + j * 2.05,
+          -31 + seed(j * 6 + i) * 1.2, 5.5, 4.6, 3.9, j * 0.32,
+          ["#273d56", "#38596a", "#48737f", "#527889", "#79969b", "#acc3be"][j]]);
+      }
+      if (i) items.push([3.8, -9.5, -28.8, 1.25, 1.15, 1, 0, "#efc6a7"]);
+    }
+    stonesAtDepth(scene, shelf, g, items);
   }
 }
 function makeKelp(scene, cliffs) {
@@ -177,6 +213,7 @@ function makeKelp(scene, cliffs) {
     const plant = new T.MeshLambertMaterial({
       color: "#ffffff",
       side: T.DoubleSide,
+      forceSinglePass: true, // Avoid drawing every blade twice as the ledge fades.
       vertexColors: true,
     });
     plant.onBeforeCompile = (s) => {
@@ -230,9 +267,30 @@ function makeUrchins(scene) {
   spikes.computeVertexNormals();
   const items = [];
   for (const [x, z, r] of [[1.8, -18.6, 0.18], [1.25, -19, 0.12], [-2, -22.6, 0.16],
-    [1.05, -24, 0.17], [1.6, -24.25, 0.11], [-0.9, -27.8, 0.15], [-1.4, -28.2, 0.2]])
+    [1.05, -24, 0.17], [1.6, -24.25, 0.11], [-0.65, -26.6, 0.15], [-0.2, -26.5, 0.2]])
     items.push([x, bottom(x, z) + r * 0.55, z, r, r, r, z, "#493958"]);
   batch(scene, spikes, mat("#ffffff"), items);
+}
+function makeVent(scene) {
+  const motes = new T.InstancedMesh(new T.SphereGeometry(1, 7, 5),
+    new T.MeshPhongMaterial({ color: "#b2f9ff", emissive: "#348d9d", shininess: 90,
+      transparent: true, opacity: 0.46, depthWrite: false }), 24);
+  scene.add(motes);
+  const o = new T.Object3D();
+  motes.frustumCulled = false;
+  return (t, z) => {
+    motes.visible = z < DEEP_Z + 3 && z > FOOT_Z - 4;
+    if (!motes.visible) return;
+    for (let i = 0; i < motes.count; i++) {
+      const age = (seed(i + 53) + t * (0.07 + seed(i) * 0.04)) % 1;
+      o.position.set((i % 2 ? 1 : -1) * (2 + seed(i) * 0.8) + 0.15 * Math.sin(16 * age + i),
+        -16.8 + 15 * age, -30.5 + seed(i + 18) * 1.4);
+      o.scale.setScalar((0.05 + 0.09 * seed(i + 109)) * Math.sin(Math.PI * age));
+      o.updateMatrix();
+      motes.setMatrixAt(i, o.matrix);
+    }
+    motes.instanceMatrix.needsUpdate = true;
+  };
 }
 function makeBuoy(scene, home) {
   const buoy = new T.Group();
@@ -530,9 +588,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     loadReefModels(roster.map((e) => e.s)),
   ]);
   const cliffs = duelStudy ? rocks : comparisonRocks;
-  const floorTime = makeFloor(scene, duelStudy);
-  makeCliffs(scene, stones, cliffs);
-  if (duelStudy) makeUrchins(scene);
+  const shelf = duelStudy ? new T.Group() : null;
+  if (shelf) scene.add(shelf);
+  const floorTime = makeFloor(scene, shelf);
+  makeCliffs(scene, stones, cliffs, shelf);
+  if (shelf) makeUrchins(shelf);
   const shore = shoreline(scene);
   const radar = new T.Group();
   scene.add(radar);
@@ -554,7 +614,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const sector = makeSector(radar);
   sector.fan.visible = false;
   radar.visible = false;
-  const kelp = makeKelp(scene, cliffs),
+  const kelp = makeKelp(shelf ?? scene, cliffs),
     buoys = (duelStudy ? [HOME, DEEP_BUOY] : [HOME]).map(home => makeBuoy(scene, home));
   const pebbles = [];
   for (let i = 0; i < 130; i++) {
@@ -580,7 +640,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         z > DEEP_Z ? i % 2 ? "#fff4dc" : "#e9bfc0" : "#344e60"]);
     }
   }
-  batch(scene, new T.DodecahedronGeometry(1, 0), mat("#ffffff"), pebbles);
+  stonesAtDepth(scene, shelf, new T.DodecahedronGeometry(1, 0), pebbles);
   const particles = new Float32Array(96 * 3);
   for (let i = 0; i < 96; i++) {
     particles[i * 3] = seed(i * 3) * 18 - 9;
@@ -653,6 +713,23 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     0,
     0,
   );
+  const vent = duelStudy ? makeVent(scene) : null;
+  const breath = duelStudy ? bubble.clone() : null;
+  const crown = v();
+  if (breath) {
+    breath.material = bubbleMaterial.clone();
+    breath.material.opacity = 0.16;
+    breath.material.fog = false;
+    // At full size even the hat brim and the parrot fit inside the rim.
+    breath.scale.setScalar(0.97 * air);
+    const rim = breath.children[0];
+    rim.material = edge.material.clone();
+    rim.material.depthTest = false;
+    rim.material.fog = false;
+    rim.material.opacity = 0.74;
+    rim.renderOrder = 2;
+    scene.add(breath);
+  }
   // Sand thrown up while the grouper drives its head into the rock.
   const sandGrain = new T.IcosahedronGeometry(1, 1);
   const sand = Array.from({ length: 12 }, () => {
@@ -693,6 +770,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     camera.updateProjectionMatrix();
   }
   function follow(p, dt, snap = false) {
+    // Pitch only. North and the two sides of the stick never exchange places.
+    const dive = T.MathUtils.smoothstep(DEEP_Z - p.z, -1.2, 1.4) *
+      T.MathUtils.smoothstep(p.z - FOOT_Z, 0, 1.8);
+    const angle = Math.atan2(13.6, 13) - 0.45 * dive;
+    offset.set(0, Math.sin(angle), Math.cos(angle)).multiplyScalar(Math.hypot(13.6, 13));
     view.set(p.x + 0.12 * p.vx, p.y, p.z - 0.56 + 0.15 * p.vz);
     if (snap) center.copy(view);
     else center.lerp(view, blend(8, dt));
@@ -739,11 +821,25 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     const swimPose = waterPose(p.x, p.z);
     const submerge = T.MathUtils.smoothstep(-p.y, 0.15, 1.4);
     scene.fog.color.copy(skyTint).lerp(seaTint, submerge);
-    const deep = submerge * T.MathUtils.smoothstep(DEEP_Z - p.z, -5, 2);
+    // Beyond the cliff only the way up the buoy line leads out of the dark.
+    const deep = submerge * T.MathUtils.smoothstep(DEEP_Z - p.z, -3.2, 2) *
+      (p.z <= FOOT_Z ? T.MathUtils.smoothstep(-p.y, 1, 11) : 1);
+    if (shelf) {
+      const opacity = 1 - T.MathUtils.smoothstep(DEEP_Z - p.z, 0, 0.95);
+      shelf.visible = opacity > 0;
+      for (const layer of shelf.children) {
+        if (layer.material.transparent !== (opacity < 1)) {
+          layer.material.transparent = opacity < 1;
+          layer.material.needsUpdate = true;
+        }
+        layer.material.opacity = opacity;
+      }
+    }
     scene.fog.color.lerp(deepTint, deep);
     // Hide the far channel in blue while keeping nearby markings distinct.
     scene.fog.near = 25 - 11 * submerge + 4 * deep;
-    scene.fog.far = 39 - 12 * deep;
+    scene.fog.far = 39 - 12 * deep + 9 * Math.sin(Math.PI * deep);
+    vent?.(t, p.z);
     bubbleMaterial.opacity = 0.36 - 0.16 * deep;
     scene.background.copy(scene.fog.color);
     shore.surfaceTime.value = t;
@@ -774,12 +870,14 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         joint.rotation.copy(joint.bone.quaternion);
       }
     }
+    const slope = T.MathUtils.smoothstep(DEEP_Z - p.z, 0, 1) *
+      T.MathUtils.smoothstep(p.z - FOOT_Z, 0, 1);
     captain.update(dt, {
       position: [p.x, p.y, p.z],
       velocity: [p.vx, p.vy, p.vz],
       heading: p.heading,
       turnRate: p.turn,
-      forwardSpeed: Math.hypot(p.vx, p.vz),
+      forwardSpeed: Math.hypot(p.vx, p.vz * (1 - 0.78 * slope)),
       time: t,
       cruise: p.cruise,
       effort: 0.65 + p.cruise * 0.35,
@@ -793,10 +891,22 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         joint.bone.quaternion.slerp(joint.rotation, 1 - swimPose);
       }
     }
+    if (breath) {
+      captain.tilt.rotation.x += 0.36 * slope * captain.depth.dive;
+      breath.visible = underwater(p);
+      if (breath.visible) {
+        // Both anchors inherit the animated head, including its turn and pitch.
+        captain.bones.Head.getWorldPosition(breath.position);
+        captain.equipment.perch.getWorldPosition(crown);
+        breath.position.lerp(crown, 0.65);
+        breath.quaternion.copy(camera.quaternion);
+      }
+    }
     shadowAt(captainShadow, p, 0.51, 0.31, p.heading);
     for (const f of animals) {
       // Skinned fish can still submit draws when the whole shoal is offscreen.
-      f.node.visible = f.shadow.visible = Math.abs(f.node.position.z - p.z) < 20;
+      f.node.visible = f.shadow.visible = Math.abs(f.node.position.z - p.z) < 20 &&
+        (!shelf || shelf.visible || f.caught || f.e.z <= FOOT_Z);
       if (!f.node.visible) continue;
       shadowAt(f.shadow, f.node.position, 0.36, 0.2, f.heading);
       // Fish far beyond the screen keep their place but skip the swim animation.

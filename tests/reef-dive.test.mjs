@@ -5,10 +5,15 @@ import {
   DEEP_BUOY,
   WHITE_Z,
   DEEP_Z,
+  FOOT_Z,
+  underwater,
   LIMIT_Z,
   comparisonRocks,
   nearestBuoy,
   returnDwell,
+  riseSeconds,
+  riseHeight,
+  risePlace,
   placeName,
   entrance,
   RANGE,
@@ -161,6 +166,72 @@ test("the open channel crosses the bare rocks in 4–6 seconds and reaches the g
   assert.ok(arrival >= 15 && arrival <= 20);
   assert.ok(-p.y > routeDepth(WHITE_Z) + 3);
 });
+test("crossing the lip takes four to five seconds without a jump in either direction", () => {
+  assert.ok(routeDepth(FOOT_Z) - routeDepth(DEEP_Z) > 10);
+  for (const hz of [10, 30, 60, 120]) {
+    for (const direction of [-1, 1]) {
+      const z = direction < 0 ? DEEP_Z : FOOT_Z;
+      const end = direction < 0 ? FOOT_Z : DEEP_Z;
+      for (const x of [-2, 0, 2]) {
+        const p = { ...newSwimmer(), x, z, y: -routeDepth(z) };
+        let frames = 0;
+        while (direction * (end - p.z) > 0) {
+          const before = { ...p };
+          swim(p, 0, direction, 1 / hz);
+          assert.ok(direction * (p.z - before.z) > 0);
+          assert.ok(direction * (p.y - before.y) > 0);
+          assert.ok(Math.abs(p.vy) < 3 && Math.abs(p.z - before.z) <= 3.051 / hz);
+          assert.ok(p.y > bottom(p.x, p.z) + 0.5);
+          assert.ok(++frames <= 5 * hz);
+        }
+        assert.ok(frames >= 4 * hz && Math.abs(p.y + routeDepth(end)) < 0.01);
+      }
+    }
+  }
+});
+test("both sides of the chute guide the swimmer past the lower rocks without a vertical kick", () => {
+  for (let x = -5; x <= 5; x += 0.25) {
+    const p = { ...newSwimmer(), x, z: DEEP_Z, y: -routeDepth(DEEP_Z) };
+    for (const direction of [-1, 1]) {
+      const end = direction < 0 ? FOOT_Z : DEEP_Z;
+      for (let frame = 0; frame < 300 && direction * (end - p.z) > 0; frame++) {
+        swim(p, 0, direction, 1 / 60);
+        assert.ok(Math.abs(p.vy) < 3);
+        assert.ok(p.y > bottom(p.x, p.z) + 0.5);
+      }
+      assert.ok(direction * (p.z - end) >= 0);
+    }
+  }
+});
+test("releasing the stick stops partway down, then reversing returns to the white ledge", () => {
+  for (const hz of [20, 60, 120]) {
+    const p = { ...newSwimmer(), z: DEEP_Z, y: -routeDepth(DEEP_Z) };
+    const move = (seconds, axis) => {
+      for (let frame = 0; frame < seconds * hz; frame++) swim(p, 0, axis, 1 / hz);
+    };
+    move(2, -1);
+    const released = p.y;
+    move(0.6, 0);
+    const stopped = { ...p };
+    assert.ok(stopped.y > -11 && stopped.y < -8 && Math.abs(released - p.y) < 0.2);
+    move(2, 0);
+    assert.ok(Math.hypot(p.y - stopped.y, p.z - stopped.z) < 0.001);
+    move(2.5, 1);
+    assert.ok(p.z > DEEP_Z && p.y > -4.5);
+  }
+});
+test("the grouper remains within 22 seconds of the buoy at different frame rates", () => {
+  const grouper = duelEntries.find(e => e.s === 8);
+  for (const hz of [10, 30, 60, 120]) {
+    const p = { ...newSwimmer(), ...HOME };
+    assert.ok(!underwater(beachStart()));
+    for (let i = 0; i < hz * 22 && p.z > grouper.z; i++) {
+      swim(p, p.z < -42 ? grouper.x - p.x : 0, -1, 1 / hz);
+      if (p.z <= WHITE_Z) assert.ok(underwater(p));
+    }
+    assert.ok(p.z <= grouper.z && Math.abs(grouper.x - p.x) < 0.3);
+  }
+});
 test("both sides of the white outcrop are open, while the comparison dives keep the old end", () => {
   for (const x of [-3, 3.9]) {
     const p = { ...newSwimmer(), x, z: -19, y: -routeDepth(-19) };
@@ -204,6 +275,26 @@ test("both buoys require departure and a stay in the ring, clear of the deep ent
     assert.equal(nearestBuoy(p), DEEP_BUOY);
     assert.equal(returnDwell(p, nearestBuoy(p), true, 0, 1), 0);
   }
+});
+test("the way up the buoy line takes time in deep water and companions stay close", () => {
+  assert.equal(riseSeconds(routeDepth(HOME.z)), 1.25);
+  const from = -routeDepth(DEEP_BUOY.z), seconds = riseSeconds(-from);
+  assert.ok(seconds > 3 && seconds < 4.2);
+  let y = from;
+  for (let t = 0; t <= seconds; t += 0.025) {
+    const next = riseHeight(from, t);
+    assert.ok(next >= y && next - y < 0.2);
+    y = next;
+    const p = { ...DEEP_BUOY, y }, places = Array.from({ length: 8 }, (_, slot) => risePlace(p, slot));
+    for (const [i, a] of places.entries()) {
+      assert.ok(a.y <= -0.35 && p.y - a.y < 2.2);
+      assert.ok(Math.abs(a.x - p.x) > 0.7);
+      // The lowest pairs may touch until they have left the seabed.
+      if (y > from + 1.2) for (const b of places.slice(0, i))
+        assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 0.4);
+    }
+  }
+  assert.ok(Math.abs(y + 0.14) < 0.01);
 });
 test("inflation gives warning and grace, then bursts a held bubble", () => {
   const start = newDuel(makeDuelPlan(() => 0));

@@ -1,9 +1,10 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish5";
+import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish6";
 
 export const HOME = { x: 0, z: 6 };
 export const DEEP_BUOY = { x: -3.1, z: -50 };
-export const WHITE_Z = -15, DEEP_Z = -30, LIMIT_Z = -53;
+export const WHITE_Z = -15, DEEP_Z = -27.5, FOOT_Z = -31.5, LIMIT_Z = -53;
+export const underwater = p => p.y < -0.55;
 export function nearestBuoy(p) {
   return Math.hypot(p.x - DEEP_BUOY.x, p.z - DEEP_BUOY.z) <
     Math.hypot(p.x - HOME.x, p.z - HOME.z) ? DEEP_BUOY : HOME;
@@ -121,11 +122,11 @@ export const rocks = [
   [5.3, -20.1, 1.55, 2.1, 1.35],
   [1.92, -22.1, 1.16, 1.35, 2.15],
   [-5.1, -23.6, 1.22, 1.45, 1.72],
-  [-2.15, -26, 1.45, 1.65, 1.95],
-  [4.1, -26.7, 1.9, 2.2, 1.52],
-  [-4.9, -29.8, 2.28, 1.75, 2.18],
-  [3.7, -31.4, 2.35, 2.2, 3.15],
-  [-4.7, -32.2, 1.85, 1.45, 2.52],
+  [-2.15, -25.3, 1.45, 1.65, 1.95],
+  [4.1, -24.9, 1.9, 2.2, 1.52],
+  [-6.4, -29.8, 2.28, 1.75, 2.18],
+  [6.2, -31.4, 2.35, 2.2, 3.15],
+  [-5.9, -32.2, 1.85, 1.45, 2.52],
   [5.2, -36.6, 2.3, 3.1, 2.7],
   [-6.5, -36.8, 1.9, 2.2, 2.8],
   [2.35, -40.2, 1.86, 1.55, 3.6],
@@ -141,10 +142,27 @@ const smooth = (x) => {
   return t * t * (3 - 2 * t);
 };
 export const blend = (rate, dt) => 1 - Math.exp(-rate * dt);
-export const routeDepth = (z) => 1.38 + 2.13 * smooth((4 - z) / 16) +
-  0.9 * smooth((WHITE_Z - z) / 13) + 3.2 * smooth((-24 - z) / 11);
+const drop = 10.8;
+const descent = z => smooth((DEEP_Z - z) / (DEEP_Z - FOOT_Z));
+// Spend part of the stroke on depth. Use the same path in reverse on the way up.
+const extra = 9; // The four-unit crossing takes thirteen units of swimming.
+function advanceZ(z, step) {
+  if (Math.min(z, z + step) >= DEEP_Z || Math.max(z, z + step) <= FOOT_Z) return z + step;
+  const distance = DEEP_Z - z + extra * descent(z) - step;
+  const width = DEEP_Z - FOOT_Z;
+  if (distance <= 0) return DEEP_Z - distance;
+  if (distance >= width + extra) return DEEP_Z - distance + extra;
+  // Invert the smooth ramp from the previous position, a short step away.
+  let u = clamp((DEEP_Z - z) / width, 0, 1);
+  for (let i = 0; i < 4; i++)
+    u -= (width * u + extra * smooth(u) - distance) / (width + 6 * extra * u * (1 - u));
+  return DEEP_Z - width * u;
+}
+const shelfDepth = z => 1.38 + 2.13 * smooth((4 - z) / 16) +
+  0.9 * smooth((WHITE_Z - z) / 13);
+export const routeDepth = z => shelfDepth(z) + drop * descent(z);
 const seabed = (x, z) =>
-  -routeDepth(z) -
+  -shelfDepth(z) - drop * smooth((DEEP_Z + 0.6 - z) / 1.1) -
   1.83 +
   0.15 * Math.sin(x * 1.2 + z * 0.47) +
   0.09 * Math.cos(z * 0.9 - x * 0.62);
@@ -365,6 +383,16 @@ export function companionPlace(point, slot, lane = point.x) {
   const x = clamp(point.x + (spot - point.x) * ashore, -5, 5);
   return { x, y: clamp(point.y, bottom(x, z) + 0.4, -0.35), z };
 }
+// Going up the buoy line takes longer from deeper water.
+export const riseSeconds = depth => Math.max(1.25, 0.24 * depth);
+export const riseHeight = (from, seconds) =>
+  from + (-0.14 - from) * smooth(seconds / (riseSeconds(-from) - 0.25));
+// Companions rise beside the captain in pairs, one pair below another.
+export const risePlace = (p, slot) => companionPlace({
+  x: p.x + (slot % 2 ? -0.85 : 0.85),
+  y: p.y - 0.1 - 0.55 * Math.floor(slot / 2),
+  z: p.z,
+}, slot, p.x);
 export const SECTOR_REACH = 2;
 export const SECTOR_HALF_ANGLE = (50 * Math.PI) / 180;
 export const DUEL_REACH = 4;
@@ -484,9 +512,14 @@ export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks) {
   const oldX = p.x,
     oldZ = p.z,
     oldY = p.y;
-  p.x = clamp(p.x + p.vx * dt, -5.0, 5.0);
-  p.z = clamp(p.z + p.vz * dt, cliffs === comparisonRocks ? -15.1 : LIMIT_Z, 15.8);
+  p.z = clamp(advanceZ(p.z, p.vz * dt), cliffs === comparisonRocks ? -15.1 : LIMIT_Z, 15.8);
+  // Follow the sides of the chute before descending between the lower rocks.
+  const wall = smooth((DEEP_Z + 0.5 - p.z) / 2.2) * smooth((p.z - FOOT_Z + 3) / 2);
+  const limit = 5 - 2.25 * wall;
+  p.x = clamp(p.x + p.vx * dt, -limit, limit);
   slideRocks(p, 0.31, cliffs);
+  const sink = drop * (descent(p.z) - descent(oldZ));
+  p.y -= sink;
   const submerged = clamp(
     -routeDepth(p.z) - p.offset,
     bottom(p.x, p.z) + 0.53,
@@ -501,7 +534,7 @@ export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks) {
     Math.abs(p.vy) > 0.31
       ? p.verticalTime + dt
       : Math.max(0, p.verticalTime - dt * 2);
-  const travelled = Math.hypot(p.x - oldX, p.z - oldZ) / dt;
+  const travelled = Math.hypot(p.x - oldX, p.z - oldZ, sink) / dt;
   p.cruise += (Math.min(1, travelled / speed) - p.cruise) * blend(5, dt);
   const heading = faceHeading ?? (Math.hypot(wx, wz) > 0.09 ? Math.atan2(wx, -wz) : p.heading);
   const angle = deltaAngle(p.heading, heading);

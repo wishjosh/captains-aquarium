@@ -2,7 +2,7 @@ import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=20
 import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs";
 import { createGardenResident } from "../faceted-habitat/garden-resident.mjs";
 import { loadFish } from "../faceted-habitat/runtime/fish.js";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=fish5";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=fish6";
 
 // Species shaped by the coastal factory on the shared snapper rig, by species ID.
 const coastal = {
