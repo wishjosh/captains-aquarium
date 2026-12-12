@@ -180,13 +180,29 @@ test("crossing the lip takes four to five seconds without a jump in either direc
           swim(p, 0, direction, 1 / hz);
           assert.ok(direction * (p.z - before.z) > 0);
           assert.ok(direction * (p.y - before.y) > 0);
-          assert.ok(Math.abs(p.vy) < 3 && Math.abs(p.z - before.z) <= 3.051 / hz);
+          assert.ok(Math.abs(p.vy) < 6.2 && Math.abs(p.z - before.z) <= 3.051 / hz);
           assert.ok(p.y > bottom(p.x, p.z) + 0.5);
           assert.ok(++frames <= 5 * hz);
         }
         assert.ok(frames >= 4 * hz && Math.abs(p.y + routeDepth(end)) < 0.01);
       }
     }
+  }
+});
+test("the dive lingers at the lip, plunges, and lands softly, the same on the way up", () => {
+  for (const direction of [-1, 1]) {
+    const z = direction < 0 ? DEEP_Z : FOOT_Z, end = direction < 0 ? FOOT_Z : DEEP_Z;
+    const p = { ...newSwimmer(), z, y: -routeDepth(z) };
+    const speeds = [];
+    while (direction * (end - p.z) > 0) {
+      swim(p, 0, direction, 1 / 60);
+      speeds.push(Math.abs(p.vy));
+    }
+    const at = part => speeds[Math.floor(part * (speeds.length - 1))];
+    assert.ok(at(0.15) < 2 && at(0.85) < 2.5);
+    assert.ok(Math.max(...speeds) > 4.5 && at(0.5) > 2.5 * at(0.15));
+    // No kick: the speed changes by a small share from one frame to the next.
+    for (let i = 1; i < speeds.length; i++) assert.ok(Math.abs(speeds[i] - speeds[i - 1]) < 0.3);
   }
 });
 test("both sides of the chute guide the swimmer past the lower rocks without a vertical kick", () => {
@@ -196,7 +212,7 @@ test("both sides of the chute guide the swimmer past the lower rocks without a v
       const end = direction < 0 ? FOOT_Z : DEEP_Z;
       for (let frame = 0; frame < 300 && direction * (end - p.z) > 0; frame++) {
         swim(p, 0, direction, 1 / 60);
-        assert.ok(Math.abs(p.vy) < 3);
+        assert.ok(Math.abs(p.vy) < 6.2);
         assert.ok(p.y > bottom(p.x, p.z) + 0.5);
       }
       assert.ok(direction * (p.z - end) >= 0);
@@ -213,7 +229,7 @@ test("releasing the stick stops partway down, then reversing returns to the whit
     const released = p.y;
     move(0.6, 0);
     const stopped = { ...p };
-    assert.ok(stopped.y > -11 && stopped.y < -8 && Math.abs(released - p.y) < 0.2);
+    assert.ok(stopped.y > -11 && stopped.y < -8 && Math.abs(released - p.y) < 0.4);
     move(2, 0);
     assert.ok(Math.hypot(p.y - stopped.y, p.z - stopped.z) < 0.001);
     move(2.5, 1);

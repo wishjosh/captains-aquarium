@@ -1,7 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish6";
+import { loadReefModels } from "./reef-fish.mjs?v=fish7";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   bottom,
@@ -23,7 +23,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish6";
+} from "./reef-motion.mjs?v=fish7";
 
 export { T };
 const air = 1;
@@ -575,6 +575,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     center = v(),
     projected = v(),
     view = v(),
+    // Down the cliff the view follows from behind, where things ahead look smaller.
+    chase = new T.PerspectiveCamera(),
     aimRay = new T.Raycaster();
   scene.add(new T.HemisphereLight("#d9ffff", "#88a29b", 1.65));
   const light = new T.DirectionalLight("#fff4d2", 1.92);
@@ -758,6 +760,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       puff.material.opacity = 0.95 * sandStrength * (1 - age);
     }
   }
+  let eye = camera, plunge = 0, recede = 0;
   function resize() {
     const { width: w, height: h } = canvas.getBoundingClientRect();
     renderer.setSize(Math.max(1, w), Math.max(1, h), false);
@@ -771,20 +774,35 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   }
   function follow(p, dt, snap = false) {
     // Pitch only. North and the two sides of the stick never exchange places.
-    const dive = T.MathUtils.smoothstep(DEEP_Z - p.z, -1.2, 1.4) *
+    plunge = T.MathUtils.smoothstep(DEEP_Z - p.z, -1.2, 1.4) *
       T.MathUtils.smoothstep(p.z - FOOT_Z, 0, 1.8);
-    const angle = Math.atan2(13.6, 13) - 0.45 * dive;
-    offset.set(0, Math.sin(angle), Math.cos(angle)).multiplyScalar(Math.hypot(13.6, 13));
+    const angle = Math.atan2(13.6, 13) + 0.59 * plunge, distance = Math.hypot(13.6, 13);
+    offset.set(0, Math.sin(angle), Math.cos(angle)).multiplyScalar(distance);
     view.set(p.x + 0.12 * p.vx, p.y, p.z - 0.56 + 0.15 * p.vz);
     if (snap) center.copy(view);
     else center.lerp(view, blend(8, dt));
     camera.position.copy(center).add(offset);
     camera.lookAt(center);
     camera.updateMatrixWorld();
+    eye = plunge < 0.01 ? camera : chase;
+    recede = 0;
+    if (eye === camera) return;
+    // Seen from far off, perspective matches the flat view. Coming closer brings it in
+    // gradually while the captain keeps nearly the same size.
+    const reach = 10 / plunge;
+    recede = reach - distance;
+    chase.fov = 2 * T.MathUtils.radToDeg(Math.atan(camera.top * (1 - 0.2 * plunge) / reach));
+    chase.aspect = camera.right / camera.top;
+    chase.near = Math.max(0.3, reach - 18);
+    chase.far = reach + 60;
+    chase.updateProjectionMatrix();
+    chase.position.copy(center).addScaledVector(offset, reach / distance);
+    chase.quaternion.copy(camera.quaternion);
+    chase.updateMatrixWorld();
   }
   const offset = v(0, 13.6, 13.0);
   function project(pos) {
-    projected.set(pos.x, pos.y, pos.z).project(camera);
+    projected.set(pos.x, pos.y, pos.z).project(eye);
     return {
       x: ((projected.x + 1) * canvas.clientWidth) / 2,
       y: ((1 - projected.y) * canvas.clientHeight) / 2,
@@ -825,7 +843,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     const deep = submerge * T.MathUtils.smoothstep(DEEP_Z - p.z, -3.2, 2) *
       (p.z <= FOOT_Z ? T.MathUtils.smoothstep(-p.y, 1, 11) : 1);
     if (shelf) {
-      const opacity = 1 - T.MathUtils.smoothstep(DEEP_Z - p.z, 0, 0.95);
+      // The ledge passes below the view, then clears before the view levels out.
+      const opacity = 1 - T.MathUtils.smoothstep(DEEP_Z - p.z, 1.9, 3.1);
       shelf.visible = opacity > 0;
       for (const layer of shelf.children) {
         if (layer.material.transparent !== (opacity < 1)) {
@@ -837,8 +856,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     }
     scene.fog.color.lerp(deepTint, deep);
     // Hide the far channel in blue while keeping nearby markings distinct.
-    scene.fog.near = 25 - 11 * submerge + 4 * deep;
-    scene.fog.far = 39 - 12 * deep + 9 * Math.sin(Math.PI * deep);
+    scene.fog.near = 25 - 11 * submerge + 4 * deep + recede;
+    scene.fog.far = 39 - 12 * deep + 9 * Math.sin(Math.PI * deep) + 11 * plunge + recede;
     vent?.(t, p.z);
     bubbleMaterial.opacity = 0.36 - 0.16 * deep;
     scene.background.copy(scene.fog.color);
@@ -892,7 +911,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       }
     }
     if (breath) {
-      captain.tilt.rotation.x += 0.36 * slope * captain.depth.dive;
+      // Swim along the slope, head first either way, and float upright when still.
+      const north = Math.cos(p.heading);
+      const along = Math.PI / 2 + (north > 0 ? 1.08 : 0.4) * plunge * north;
+      captain.tilt.rotation.x += (along - captain.tilt.rotation.x) *
+        T.MathUtils.smoothstep(plunge, 0.02, 0.35) * T.MathUtils.smoothstep(p.cruise, 0.1, 0.6);
       breath.visible = underwater(p);
       if (breath.visible) {
         // Both anchors inherit the animated head, including its turn and pitch.
@@ -916,7 +939,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     drawSand(t);
     // The rim faces the camera even when the bubble is turned and stretched.
     if (bubble.visible) edge.quaternion.copy(bubble.quaternion).invert().multiply(camera.quaternion);
-    renderer.render(scene, camera);
+    renderer.render(scene, eye);
   }
   resize();
   const onRadarPlane = (p, y) => ({

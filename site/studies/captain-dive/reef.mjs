@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish6";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish7";
 import {
   HOME,
   DEEP_Z,
@@ -54,7 +54,7 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=fish6";
+} from "./reef-motion.mjs?v=fish7";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
@@ -641,7 +641,9 @@ function updateAnimals(dt) {
       f.bind = Math.max(0, f.bind - dt);
       if (f.bind) continue;
       const lag = trail[Math.min(trail.length - 1, 5 + f.slot * 4)];
-      const side = f.slot % 2 ? -0.42 : 0.42,
+      // Seen from behind on the cliff, companions keep to the sides of the captain.
+      const cliff = duelStudy ? clamp(Math.min(DEEP_Z - player.z, player.z - FOOT_Z + 1), 0, 1) : 0;
+      const side = (f.slot % 2 ? -1 : 1) * (0.42 + 0.53 * cliff),
         dx = Math.cos(player.heading) * side,
         dz = Math.sin(player.heading) * side;
       next = companionPlace({
@@ -673,7 +675,8 @@ function updateAnimals(dt) {
         blend(f.patrol?.darting ? 17 : 8, dt);
     if (duelStudy && f.caught) {
       const pitch = stage === "surfacing" ? Math.max(-0.7, p.y - next.y)
-        : p.z < DEEP_Z && p.z > FOOT_Z ? Math.atan2(p.y - next.y, Math.hypot(dx, dz) + 0.2) : 0;
+        : p.z < DEEP_Z && p.z > FOOT_Z
+          ? clamp(Math.atan2(p.y - next.y, Math.hypot(dx, dz) + 0.2), -0.6, 0.9) : 0;
       f.node.rotation.x += (pitch - f.node.rotation.x) * blend(5, dt);
     }
     p.x += dx * approach;
@@ -1139,7 +1142,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=fish6");
+    const { createWorld } = await import("./reef-world.mjs?v=fish7");
     world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();

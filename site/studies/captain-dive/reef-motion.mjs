@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish6";
+import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish7";
 
 export const HOME = { x: 0, z: 6 };
 export const DEEP_BUOY = { x: -3.1, z: -50 };
@@ -146,16 +146,21 @@ const drop = 10.8;
 const descent = z => smooth((DEEP_Z - z) / (DEEP_Z - FOOT_Z));
 // Spend part of the stroke on depth. Use the same path in reverse on the way up.
 const extra = 9; // The four-unit crossing takes thirteen units of swimming.
+// Most of the extra is spent near the lip and the foot: a pause, a plunge, a soft landing.
+const PLUNGE = 0.65;
+const effort = u => (1 + 4 * PLUNGE) * smooth(u) -
+  120 * PLUNGE * u ** 3 * (1 / 3 - u / 2 + u * u / 5);
+const effortRate = u => 6 * u * (1 - u) * (1 - PLUNGE + 5 * PLUNGE * (2 * u - 1) ** 2);
 function advanceZ(z, step) {
   if (Math.min(z, z + step) >= DEEP_Z || Math.max(z, z + step) <= FOOT_Z) return z + step;
-  const distance = DEEP_Z - z + extra * descent(z) - step;
   const width = DEEP_Z - FOOT_Z;
+  let u = clamp((DEEP_Z - z) / width, 0, 1);
+  const distance = DEEP_Z - z + extra * effort(u) - step;
   if (distance <= 0) return DEEP_Z - distance;
   if (distance >= width + extra) return DEEP_Z - distance + extra;
-  // Invert the smooth ramp from the previous position, a short step away.
-  let u = clamp((DEEP_Z - z) / width, 0, 1);
-  for (let i = 0; i < 4; i++)
-    u -= (width * u + extra * smooth(u) - distance) / (width + 6 * extra * u * (1 - u));
+  // Invert the ramp from the previous position, a short step away.
+  for (let i = 0; i < 6; i++)
+    u = clamp(u - (width * u + extra * effort(u) - distance) / (width + extra * effortRate(u)), 0, 1);
   return DEEP_Z - width * u;
 }
 const shelfDepth = z => 1.38 + 2.13 * smooth((4 - z) / 16) +
