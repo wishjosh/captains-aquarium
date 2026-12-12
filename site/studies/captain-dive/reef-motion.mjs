@@ -1,7 +1,34 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish4";
+import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish5";
 
 export const HOME = { x: 0, z: 6 };
+export const DEEP_BUOY = { x: -3.1, z: -50 };
+export const WHITE_Z = -15, DEEP_Z = -30, LIMIT_Z = -53;
+export function nearestBuoy(p) {
+  return Math.hypot(p.x - DEEP_BUOY.x, p.z - DEEP_BUOY.z) <
+    Math.hypot(p.x - HOME.x, p.z - HOME.z) ? DEEP_BUOY : HOME;
+}
+export function returnDwell(p, buoy, wentOut, seconds, dt) {
+  return wentOut && Math.hypot(p.x - buoy.x, p.z - buoy.z) < 1.16 ? seconds + dt : 0;
+}
+
+// South edges in order from the beach. Approach from either end of a place.
+const places = [
+  [6.65, "감태숲 입구"], [3, "모래 물길"], [-4, "현무암 바위턱"],
+  [-9, "감태숲 안쪽"], [WHITE_Z, "하얀 바위 지대"], [DEEP_Z, "깊은 바위"],
+];
+const placeIndex = z => places.findLastIndex(([edge]) => z <= edge);
+export function placeName(z, extended = true) {
+  if (!extended && z <= WHITE_Z) return "감태숲 안쪽";
+  return z >= 11.85 ? "감태 해안" : z > 9.5 ? "얕은 물가" : places[placeIndex(z)]?.[1] ?? "물속으로";
+}
+export function entrance(z, target) {
+  const here = placeIndex(z);
+  if (!target) return here < 0 ? { x: 0, z: places[0][0] } : null;
+  const there = placeIndex(target.z);
+  if (here === there) return null;
+  return { x: 0, z: places[here < there ? there : there + 1][0] };
+}
 export const RANGE = 4.9;
 export const entries = [
   {
@@ -57,7 +84,7 @@ const opaleye = { s: 7, x: -1.5, z: -4.5, radiusX: 0.9, radiusZ: 0.55, pace: 1.0
 export const duelEntries = [
   ...entries,
   { ...entries[2], x: 0.05, z: -10.15, phase: 2.1 },
-  { s: 3, x: 1.0, z: -8.2, radiusX: 0.45, radiusZ: 0.4, pace: 0.46, phase: 1.5, offset: 0.6 },
+  { s: 3, x: -1.45, z: -36, radiusX: 0.23, radiusZ: 0.4, pace: 0.46, phase: 1.5, offset: 0.6 },
   stripey,
   { ...stripey, phase: 3.5, offset: 0.42 },
   damsel,
@@ -68,11 +95,11 @@ export const duelEntries = [
   { ...cardinal, x: -1.66, z: 1.4, phase: 1.4, offset: 0.9 },
   opaleye,
   { ...opaleye, phase: 3.6, offset: 0.5 },
-  { s: 8, x: 1.8, z: -12.8, radiusX: 0.35, radiusZ: 0.2, pace: 0.3, phase: 0.6, offset: 0.85 },
+  { s: 8, x: 1.42, z: -45, radiusX: 0.18, radiusZ: 0.2, pace: 0.3, phase: 0.6, offset: 0.85 },
   { s: 9, x: 0, z: -7.2, radiusX: 1.2, radiusZ: 2.6, pace: 0.8, phase: 2.2, offset: -0.75 },
 ];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
-export const rocks = [
+export const comparisonRocks = [
   [-4.5, 7, 1.65, 1.8, 1.42],
   [4.9, 5.6, 1.62, 2.1, 1.72],
   [-4.15, 2.4, 1.4, 2.1, 1.65],
@@ -86,12 +113,36 @@ export const rocks = [
   [-2.9, -16.1, 2.05, 1.7, 2.1],
   [1.4, -16.8, 2.45, 1.65, 2.23],
 ];
+export const rocks = [
+  ...comparisonRocks.slice(0, -2),
+  [-4.25, -16.1, 2.05, 1.7, 2.1],
+  [4.35, -16.8, 2.45, 1.65, 2.23],
+  [-3.8, -19.7, 1.95, 1.8, 1.2],
+  [5.3, -20.1, 1.55, 2.1, 1.35],
+  [1.92, -22.1, 1.16, 1.35, 2.15],
+  [-5.1, -23.6, 1.22, 1.45, 1.72],
+  [-2.15, -26, 1.45, 1.65, 1.95],
+  [4.1, -26.7, 1.9, 2.2, 1.52],
+  [-4.9, -29.8, 2.28, 1.75, 2.18],
+  [3.7, -31.4, 2.35, 2.2, 3.15],
+  [-4.7, -32.2, 1.85, 1.45, 2.52],
+  [5.2, -36.6, 2.3, 3.1, 2.7],
+  [-6.5, -36.8, 1.9, 2.2, 2.8],
+  [2.35, -40.2, 1.86, 1.55, 3.6],
+  [-4.8, -41.6, 2.15, 2.5, 3.2],
+  [4.5, -45, 2.03, 2.4, 2.85],
+  [-5.4, -46.3, 1.86, 1.9, 2.4],
+  [4, -50.2, 2.1, 2.6, 3.1],
+  [-4.8, -54.4, 2.6, 1.75, 2.7],
+  [0.3, -55, 3.2, 2.1, 3.5],
+];
 const smooth = (x) => {
   const t = clamp(x, 0, 1);
   return t * t * (3 - 2 * t);
 };
 export const blend = (rate, dt) => 1 - Math.exp(-rate * dt);
-export const routeDepth = (z) => 1.38 + 2.13 * smooth((4 - z) / 16);
+export const routeDepth = (z) => 1.38 + 2.13 * smooth((4 - z) / 16) +
+  0.9 * smooth((WHITE_Z - z) / 13) + 3.2 * smooth((-24 - z) / 11);
 const seabed = (x, z) =>
   -routeDepth(z) -
   1.83 +
@@ -320,8 +371,8 @@ export const DUEL_REACH = 4;
 export const DUEL_HALF_ANGLES = Object.freeze(reefSpecies.map(species => species.halfAngle * Math.PI / 180));
 export const DUEL_SEARCH_ANGLE = Math.max(...DUEL_HALF_ANGLES);
 export const DUEL_STANDOFF = 3.3;
-export function rockBlocksTrack(a, b, padding = 0, footprint = 0.9) {
-  return rocks.some(([x, z, rx, rz, h]) => {
+export function rockBlocksTrack(a, b, padding = 0, footprint = 0.9, cliffs = rocks) {
+  return cliffs.some(([x, z, rx, rz, h]) => {
     const ax = (a.x - x) / (rx + padding), az = (a.z - z) / (rz + padding);
     const dx = (b.x - a.x) / (rx + padding), dz = (b.z - a.z) / (rz + padding);
     const t = clamp(-(ax * dx + az * dz) / (dx * dx + dz * dz || 1), 0, 1);
@@ -406,8 +457,9 @@ export function fishPlace(e, time) {
     z,
   };
 }
-export function slideRocks(p, padding = 0.31) {
-  for (const [x, z, rx, rz, h] of rocks) {
+export function slideRocks(p, padding = 0.31, cliffs = rocks) {
+  for (const [x, z, rx, rz, h] of cliffs) {
+    if (Math.abs(p.z - z) > rz + padding) continue;
     if (p.y - 0.25 > bottom(x, z) + h) continue;
     const dx = (p.x - x) / (rx + padding),
       dz = (p.z - z) / (rz + padding),
@@ -421,7 +473,7 @@ export function slideRocks(p, padding = 0.31) {
     p.z = z + (dz * (rz + padding)) / l;
   }
 }
-export function swim(p, axisX, axisZ, dt, faceHeading) {
+export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks) {
   const norm = Math.max(1, Math.hypot(axisX, axisZ)),
     speed = 2.25 + 0.8 * waterPose(p.x, p.z);
   const wx = (axisX / norm) * speed,
@@ -433,8 +485,8 @@ export function swim(p, axisX, axisZ, dt, faceHeading) {
     oldZ = p.z,
     oldY = p.y;
   p.x = clamp(p.x + p.vx * dt, -5.0, 5.0);
-  p.z = clamp(p.z + p.vz * dt, -15.1, 15.8);
-  slideRocks(p);
+  p.z = clamp(p.z + p.vz * dt, cliffs === comparisonRocks ? -15.1 : LIMIT_Z, 15.8);
+  slideRocks(p, 0.31, cliffs);
   const submerged = clamp(
     -routeDepth(p.z) - p.offset,
     bottom(p.x, p.z) + 0.53,

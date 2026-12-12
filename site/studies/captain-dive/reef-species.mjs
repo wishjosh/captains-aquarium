@@ -34,7 +34,7 @@ export const reefSpecies = [
     gesture: "hold",
     tell: "shake",
     halfAngle: 15,
-    habitat: "바위 사이 물길",
+    habitat: "깊은 바위 사이 물길",
     description:
       "높고 납작한 몸에 검은 세로 띠가 일곱 줄 있어요. 힘이 세서 몸을 세차게 흔들어요.",
   },
@@ -76,7 +76,7 @@ export const reefSpecies = [
     gesture: "hold",
     tell: "burrow",
     halfAngle: 16,
-    habitat: "가장 깊은 바위 밑",
+    habitat: "깊은 바위 안쪽 그늘",
     shoal: 1,
     description:
       "제주에서 다금바리라고 부르는 큰 물고기예요. 놀라면 바위틈으로 파고들어 버텨요.",

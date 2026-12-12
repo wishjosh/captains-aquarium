@@ -1,7 +1,12 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish4";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish5";
 import {
   HOME,
+  nearestBuoy,
+  returnDwell,
+  entrance,
+  placeName,
+  comparisonRocks,
   RANGE,
   rocks,
   bottom,
@@ -43,7 +48,7 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=fish4";
+} from "./reef-motion.mjs?v=fish5";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
@@ -54,6 +59,7 @@ const $ = (id) => document.getElementById(id),
 const query = new URLSearchParams(location.search);
 const shoal = query.get("study") === "shoal";
 const duelStudy = !query.has("study") || query.get("study") === "duel";
+const cliffs = duelStudy ? rocks : comparisonRocks;
 // The radar ring is the default catch; the bubble stays as a comparison study.
 const catchStudy = query.get("study") === "catch";
 const modes = shoal
@@ -182,8 +188,12 @@ if (catchStudy) {
   $("follow-start").hidden = false;
   $("catch-link").hidden = true;
 }
+$("home-text").disabled = !duelStudy;
 if (duelStudy) {
   $("reef").classList.add("duel-study");
+  $("home-text").onclick = () => {
+    if (stage === "diving" && !duel) routeShown = !routeShown;
+  };
   canvas.setAttribute("aria-label", "왼쪽 조이스틱으로 감태숲을 헤엄쳐요.");
   stick.setAttribute("role", "group");
   stick.setAttribute("aria-label", "헤엄치는 방향 조이스틱");
@@ -339,7 +349,7 @@ function capture(f) {
   f.slot = companions.length;
   f.bind = 0.45;
   companions.push(f);
-  if (companions.length === 1) {
+  if (!duelStudy && companions.length === 1) {
     routeShown = true;
     $("home-text").hidden = false;
   }
@@ -371,7 +381,7 @@ function moveShot(dt) {
   shot.y = shot.origin.y + shot.dy * shot.progress;
   shot.x = shot.origin.x + shot.dx * shot.progress;
   shot.z = shot.origin.z + shot.dz * shot.progress;
-  const blocked = rocks.some(
+  const blocked = cliffs.some(
     ([x, z, rx, rz, h]) =>
       ((shot.x - x) / rx) ** 2 + ((shot.z - z) / rz) ** 2 < 0.9 &&
       shot.y < bottom(x, z) + h,
@@ -542,7 +552,7 @@ function updateTracking(dt) {
       )
     )
       return Infinity;
-    return rockBlocksTrack(player, p) ? Infinity : d;
+    return rockBlocksTrack(player, p, 0, 0.9, cliffs) ? Infinity : d;
   }
   if (duelStudy) {
     const search = p => range(p, DUEL_SEARCH_ANGLE);
@@ -681,7 +691,7 @@ function finish() {
     "/" + species.length + "종" +
     (storageOK ? "" : " · 이 창에서만 기록돼요.");
   $("result-mode").textContent =
-    (comparing ? modeNames[mode] : "제주 감태숲") + " · 귀환";
+    (comparing ? modeNames[mode] : duelStudy ? placeName(player.z) : "제주 감태숲") + " · 귀환";
   $("swap").hidden = !comparing;
   $("swap").textContent = modeNames[nextMode()] + " 해보기";
   $("result").hidden = false;
@@ -694,7 +704,8 @@ function finish() {
   }
 }
 function cues() {
-  const homeDistance = dist(player, HOME),
+  const home = duelStudy ? nearestBuoy(player) : HOME,
+    homeDistance = dist(player, home),
     collected = companions.length > 0;
   const note =
     duel
@@ -714,53 +725,36 @@ function cues() {
             ? lastTip
             : routeShown
               ? "나침반을 따라 주황 부표로 돌아가요."
-              : collected
+              // Far from a buoy, the line would call off the search for more.
+              : collected && (!duelStudy || homeDistance < 8)
                 ? "동행과 함께 주황 부표로 돌아갈 수 있어요."
                 : idleTip();
   if ($("note").textContent !== note) $("note").textContent = note;
-  $("place").textContent =
-    player.z >= 11.85
-      ? "감태 해안"
-      : player.z > 9.5
-        ? "얕은 물가"
-        : player.z > 6.65
-          ? "물속으로"
-          : player.z > 3
-            ? "감태숲 입구"
-            : player.z > -4
-              ? "모래 물길"
-              : player.z > -9
-                ? "현무암 바위턱"
-                : "감태숲 안쪽";
+  $("place").textContent = placeName(player.z, duelStudy);
   $("depth").textContent = Math.max(0, -player.y).toFixed(1) + " m";
+  if (duelStudy) {
+    $("home-text").hidden = !wentOut || !!duel || stage !== "diving";
+    $("home-text").setAttribute("aria-pressed", String(routeShown));
+  }
   $("home-text").textContent = routeShown
-    ? "부표 " + homeDistance.toFixed(0) + " m"
+    ? "부표 " + homeDistance.toFixed(0) + " m" + (duelStudy ? " · 안내 끄기" : "")
     : "부표 찾기";
   const m = $("home-marker"),
-    hp = world.project({ x: HOME.x, y: -0.48, z: HOME.z });
+    hp = world.project({ ...home, y: home === HOME ? -0.48 : player.y });
   const width = canvas.clientWidth,
     height = canvas.clientHeight;
   // The arrow points through the world in screen coordinates, just like the swim gesture.
-  const wild = world.animals.filter((f) => !f.caught);
-  const targetFish =
-    wild.find((f) => f.s === record.target) ||
-    wild.reduce(
-      (nearest, f) =>
-        !nearest ||
-        dist(player, f.node.position) < dist(player, nearest.node.position)
-          ? f
-          : nearest,
-      null,
-    );
-  const goal = routeShown
-    ? { x: HOME.x, y: player.y, z: HOME.z }
-    : targetFish?.node.position;
+  // A goal left from an earlier dive ends once that species is in the book.
+  const wanted = duelStudy && temporaryTarget === null && record.counts[record.target] ? null : record.target;
+  const target = world.animals.find(f => !f.caught && f.s === wanted);
+  const goal = routeShown ? home : duelStudy ? entrance(player.z, target?.e) :
+    (target || nearestFish(Infinity, p => dist(player, p)))?.node.position;
   const mark = $("waymark");
   mark.hidden =
     !!duel ||
     stage !== "diving" ||
     !goal ||
-    dist(player, goal) < (routeShown ? 1.6 : 3.65);
+    (routeShown ? homeDistance < 1.6 : !duelStudy && dist(player, goal) < 3.65);
   if (!mark.hidden) {
     const from = world.project(player),
       to = world.project({ x: goal.x, y: player.y, z: goal.z });
@@ -773,6 +767,7 @@ function cues() {
     mark.classList.toggle("returning", routeShown);
   }
   m.hidden =
+    !!duel ||
     homeDistance > 8 ||
     hp.x < 32 ||
     hp.x > width - 32 ||
@@ -838,10 +833,9 @@ function update(dt) {
       const urge = chase.x || chase.z ? 2 : 1;
       swim(player, urge * (station.x + chase.x * dash - player.x),
         urge * (station.z + chase.z * dash - player.z), dt, facing);
-    } else swim(player, ax, az, dt);
-    const d = dist(player, HOME);
+    } else swim(player, ax, az, dt, undefined, cliffs);
     if (player.z < HOME.z - 2.8) wentOut = true;
-    homeDwell = wentOut && d < 1.16 ? homeDwell + dt : 0;
+    homeDwell = returnDwell(player, duelStudy ? nearestBuoy(player) : HOME, wentOut, homeDwell, dt);
     if (homeDwell > 0.46) {
       stage = "surfacing";
       $("pause").hidden = true;
@@ -1116,7 +1110,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=fish4");
+    const { createWorld } = await import("./reef-world.mjs?v=fish5");
     world = await createWorld(canvas, shoal, duelStudy);
     for (const f of world.animals) {
       f.patrol = newPatrol();

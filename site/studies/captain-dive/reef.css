@@ -348,11 +348,22 @@ header {
   -webkit-mask: radial-gradient(circle, transparent 56%, #000 59%);
 }
 #home-text {
+  border: 0;
   color: #fff2c0;
   background: #4d5545d9;
   padding: 3px 9px;
   border-radius: 18px;
   font-size: 0.8rem;
+}
+.duel-study #home-text {
+  min-height: 44px;
+  padding: 0 13px;
+  background: #174750ed;
+  border: 1px solid #a7d1c186;
+  pointer-events: auto;
+}
+.duel-study #home-text[aria-pressed="true"] {
+  background: #71442beb;
 }
 #note:empty {
   display: none;

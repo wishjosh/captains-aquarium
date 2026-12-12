@@ -2,6 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   HOME,
+  DEEP_BUOY,
+  WHITE_Z,
+  DEEP_Z,
+  LIMIT_Z,
+  comparisonRocks,
+  nearestBuoy,
+  returnDwell,
+  placeName,
+  entrance,
   RANGE,
   entries,
   duelEntries,
@@ -110,16 +119,18 @@ test("only the duel adds a second puffer and the new species, with clear patrol 
   );
   // Every resident patrols clear of the basalt and inside the swimmer's reach.
   for (const e of duelEntries) {
-    for (let t = 0; t < 15; t += 0.1) {
+    for (let t = 0; t < Math.max(15, Math.PI * 2 / e.pace); t += 0.1) {
       const p = fishPlace(e, t), before = { ...p };
       slideRocks(p, 0.4);
       assert.deepEqual(p, before);
-      assert.ok(Math.abs(p.x) < 5 && p.z > -15.1 + 0.5);
+      assert.ok(Math.abs(p.x) < 5 && p.z > LIMIT_Z + 0.5 && p.z < 15.8 - 0.5);
+      assert.ok(p.z > WHITE_Z + 0.5 || (p.z < DEEP_Z && [3, 8].includes(e.s)));
+      assert.ok(rocks.every(([x, z, w, d]) => Math.hypot((p.x - x) / w, (p.z - z) / d) > 1));
       assert.ok(p.y > bottom(p.x, p.z) + 0.5);
     }
   }
   for (const e of duelEntries.filter(e => reefSpecies[e.s].gesture === "hold")) {
-    for (let t = 0; t < 15; t += 0.1) {
+    for (let t = 0; t < Math.max(15, Math.PI * 2 / e.pace); t += 0.1) {
       assert.deepEqual(pufferPlace(e, t, 0), fishPlace(e, t));
       assert.deepEqual(pufferPlace(e, t, DUEL.fleeSeconds), fishPlace(e, t));
       for (const left of [0, 0.75, 1.5, 2.25, 3]) {
@@ -128,6 +139,70 @@ test("only the duel adds a second puffer and the new species, with clear patrol 
         assert.deepEqual(p, before);
       }
     }
+  }
+});
+test("the open channel crosses the bare rocks in 4–6 seconds and reaches the grouper in 15–20", () => {
+  const p = { ...newSwimmer(), ...HOME };
+  const grouper = duelEntries.find(e => e.s === 8);
+  let white, deep, arrival;
+  for (let i = 1; i <= 1200; i++) {
+    const z = p.z;
+    swim(p, p.z < -42 ? grouper.x - p.x : 0, -1, 1 / 60);
+    assert.ok(p.z < z && p.y > bottom(p.x, p.z) + 0.5);
+    if (p.z <= WHITE_Z) white ??= i / 60;
+    if (p.z <= DEEP_Z) deep ??= i / 60;
+    if (p.z <= grouper.z) {
+      assert.ok(Math.abs(p.x - grouper.x) < 0.3);
+      arrival = i / 60;
+      break;
+    }
+  }
+  assert.ok(deep - white >= 4 && deep - white <= 6);
+  assert.ok(arrival >= 15 && arrival <= 20);
+  assert.ok(-p.y > routeDepth(WHITE_Z) + 3);
+});
+test("both sides of the white outcrop are open, while the comparison dives keep the old end", () => {
+  for (const x of [-3, 3.9]) {
+    const p = { ...newSwimmer(), x, z: -19, y: -routeDepth(-19) };
+    run(p, 0, -1, 3);
+    assert.ok(p.z < -27 && Math.sign(x) === Math.sign(p.x));
+  }
+  const p = newSwimmer();
+  for (let i = 0; i < 700; i++) swim(p, 0, -1, 1 / 60, undefined, comparisonRocks);
+  assert.ok(p.z >= -15.1 && p.z < -14);
+  assert.equal(placeName(p.z, false), "감태숲 안쪽");
+});
+test("the compass gives only the entrance from either side, with no fish hint inside", () => {
+  assert.equal(placeName(WHITE_Z), "하얀 바위 지대");
+  assert.equal(placeName(DEEP_Z), "깊은 바위");
+  assert.deepEqual(entrance(14), { x: 0, z: 6.65 });
+  assert.equal(entrance(-20), null);
+  for (const e of duelEntries) {
+    assert.equal(entrance(e.z, e), null);
+    if ([3, 8].includes(e.s)) {
+      assert.deepEqual(entrance(-20, e), { x: 0, z: DEEP_Z });
+      assert.equal(entrance(DEEP_Z, e), null);
+    } else {
+      const gate = entrance(-35, e);
+      assert.equal(placeName(gate.z + 0.01), placeName(e.z));
+    }
+  }
+});
+test("both buoys require departure and a stay in the ring, clear of the deep entrance", () => {
+  for (const home of [HOME, DEEP_BUOY]) {
+    assert.equal(nearestBuoy(home), home);
+    assert.equal(returnDwell(home, home, false, 0, 1), 0);
+    const p = { ...newSwimmer(), x: home.x, z: home.z + 2, y: -routeDepth(home.z) };
+    run(p, 0, -1, 0.65);
+    const wait = returnDwell(p, nearestBuoy(p), true, 0, 0.46);
+    assert.equal(wait, 0.46);
+    assert.ok(returnDwell(p, nearestBuoy(p), true, wait, 0.01) > 0.46);
+    assert.equal(returnDwell({ ...home, x: home.x + 1.17 }, home, true, wait, 0.01), 0);
+  }
+  for (let x = -5; x <= 5; x++) {
+    const p = { x, z: DEEP_Z };
+    assert.equal(nearestBuoy(p), DEEP_BUOY);
+    assert.equal(returnDwell(p, nearestBuoy(p), true, 0, 1), 0);
   }
 });
 test("inflation gives warning and grace, then bursts a held bubble", () => {
@@ -457,6 +532,10 @@ test("the grouper's warning carries it sideways to the nearest rock, head first"
   for (let t = 0; t < 25; t += 0.1) {
     const fish = fishPlace(grouper, t), refuge = duelRefuge(fish);
     assert.ok(refuge.travel >= 0.85 && refuge.travel <= 1.25);
+    // The actual edge, before travel is clamped, stays within one dash.
+    const at = distance => rocks.some(([rx, rz, w, d]) =>
+      Math.hypot((fish.x + refuge.x * distance - rx) / w, (fish.z + refuge.z * distance - rz) / d) < 1);
+    assert.ok(!at(0.85) && at(1.25));
     assert.ok(Math.abs(Math.hypot(refuge.x, refuge.z) - 1) < 1e-9);
     // Its nose, about 0.7 ahead of the middle, ends up inside a rock.
     const nose = refuge.travel + 0.7;
@@ -476,13 +555,15 @@ test("the captain keeps a dashing grouper in the sector from every side", () => 
         const fish = fishPlace(grouper, t), angle = degrees * Math.PI / 180;
         const p = { ...newSwimmer(), x: fish.x + 3.8 * Math.sin(angle), y: fish.y, z: fish.z + 3.8 * Math.cos(angle) };
         p.x = Math.max(-5, Math.min(5, p.x));
-        p.z = Math.max(-15.1, p.z);
+        p.z = Math.max(LIMIT_Z, p.z);
         slideRocks(p);
         // A rock in between keeps the fish from being hooked at all.
         if (rockBlocksTrack(p, fish)) continue;
         p.offset = -routeDepth(p.z) - fish.y;
         p.heading = Math.atan2(fish.x - p.x, p.z - fish.z);
         const station = duelStation(fish, p), refuge = duelRefuge(fish);
+        assert.ok(Math.abs(station.x) <= 5 && station.z >= LIMIT_Z);
+        assert.ok(Math.abs(Math.hypot(station.x - fish.x, station.z - fish.z) - DUEL_STANDOFF) < 1e-8);
         const chase = duelChase(station, fish, refuge);
         const step = signal => {
           const travel = refugePull(signal).travel, share = chaseShare(travel);
@@ -496,6 +577,29 @@ test("the captain keeps a dashing grouper in the sector from every side", () => 
         for (let i = 0; i < 72; i++) step(0);
         for (let time = 0; time < warning + 1; time += dt)
           assert.ok(step(Math.min(1, time / warning)), `from ${degrees} at ${t}, warning ${warning}`);
+      }
+    }
+  }
+});
+test("the shaking bream stays inside its fan from every side of the deep channel", () => {
+  const e = duelEntries.find(e => e.s === 3), dt = 1 / 60;
+  for (let t = 0; t < 15; t += 0.5) {
+    const f = fishPlace(e, t);
+    for (let a = 0; a < 2 * Math.PI; a += Math.PI / 12) {
+      const p = { ...newSwimmer(), x: f.x + Math.sin(a) * 3, z: f.z + Math.cos(a) * 3, y: f.y };
+      slideRocks(p);
+      assert.ok(!rockBlocksTrack(p, f));
+      const station = duelStation(f, p);
+      assert.ok(Math.abs(station.x) <= 5 && station.z >= LIMIT_Z);
+      assert.ok(Math.abs(Math.hypot(station.x - f.x, station.z - f.z) - DUEL_STANDOFF) < 1e-8);
+      p.heading = Math.atan2(f.x - p.x, p.z - f.z);
+      p.offset = -routeDepth(p.z) - f.y;
+      for (let elapsed = 0; elapsed < 2; elapsed += dt) {
+        const x = f.x + (elapsed < 0.6 ? 0 : 0.13 * Math.sin(elapsed * 36));
+        p.offset += (-routeDepth(p.z) - f.y - p.offset) * blend(4, dt);
+        const z = f.z + (p.y - f.y) * 13 / 13.6;
+        swim(p, station.x - p.x, station.z - p.z, dt, Math.atan2(x - p.x, p.z - z));
+        assert.ok(inTrackRange("duel", x - p.x, z - p.z, p.heading, DUEL_REACH, DUEL_HALF_ANGLES[e.s]));
       }
     }
   }
@@ -521,7 +625,7 @@ test("patrolling fish clear the space around a duel without jumping", () => {
 });
 test("companions wait in covering water while the captain is ashore", () => {
   for (let slot = 0; slot < 18; slot++) {
-    for (let z = -15; z <= 15.8; z += 0.2) {
+    for (let z = LIMIT_Z; z <= 15.8; z += 0.2) {
       for (const x of [-5, 0, 5]) {
         const p = companionPlace({ x, y: bottom(x, z) + 1.1, z }, slot);
         assert.ok(Math.abs(p.x) <= 5);

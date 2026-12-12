@@ -1,6 +1,6 @@
 import { species } from "./rules.mjs?v=1";
 import { sprite } from "./journey-art.mjs?v=polyone1";
-import { initialRecord } from "./reef-motion.mjs?v=fish4";
+import { initialRecord } from "./reef-motion.mjs?v=fish5";
 import { background, habitats, setupJourneyDive } from "./journey-dive.mjs";
 
 const $ = (id) => document.getElementById(id);

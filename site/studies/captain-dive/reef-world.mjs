@@ -1,11 +1,15 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish4";
+import { loadReefModels } from "./reef-fish.mjs?v=fish5";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   bottom,
   rocks,
+  comparisonRocks,
+  WHITE_Z,
+  DEEP_Z,
+  DEEP_BUOY,
   entries,
   duelEntries,
   HOME,
@@ -17,7 +21,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish4";
+} from "./reef-motion.mjs?v=fish5";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -48,18 +52,25 @@ function batch(scene, geometry, material, items) {
   scene.add(instances);
   return instances;
 }
-function makeFloor(scene) {
-  const g = new T.PlaneGeometry(56, 64, 65, 78);
+function makeFloor(scene, extended) {
+  // Keep the original grid under the swimmer. Stretch only the outer edges.
+  const rows = extended ? 126 : 78, columns = extended ? 39 : 65;
+  const length = 64 * rows / 78;
+  const g = new T.PlaneGeometry(56 * columns / 65, length, columns, rows);
   g.rotateX(-Math.PI / 2);
-  g.translate(0, 0, -4);
+  g.translate(0, 0, 28 - length / 2);
   const p = g.attributes.position,
     colors = [],
     beach = new T.Color("#e7c183"),
     sand = new T.Color("#b9d5bd"),
     outer = new T.Color("#347d78"),
     deep = new T.Color("#7fbcb3"),
+    bare = new T.Color("#e4d4c2"),
+    trough = new T.Color("#397e90"),
+    shade = new T.Color("#1a415e"),
     c = new T.Color();
   for (let i = 0; i < p.count; i++) {
+    if (extended && Math.abs(p.getX(i)) > 16.5) p.setX(i, Math.sign(p.getX(i)) * 28);
     const x = p.getX(i),
       z = p.getZ(i);
     p.setY(i, bottom(x, z));
@@ -68,8 +79,23 @@ function makeFloor(scene) {
       .lerp(deep, T.MathUtils.smoothstep(-z, 1, 16) * 0.9)
       .lerp(outer, T.MathUtils.smoothstep(lane, 0.8, 5.2));
     c.lerp(beach, coastMix(z));
+    if (extended && z < WHITE_Z) {
+      const patch = Math.sin(2 * x + z) + Math.cos(1.4 * z - x);
+      c.lerp(bare, T.MathUtils.smoothstep(WHITE_Z - z, 0, 2) * (0.68 + 0.07 * patch));
+      const depth = T.MathUtils.smoothstep(DEEP_Z - z, -3, 3);
+      c.lerp(trough, depth);
+      // Bake soft shadows into the sloping floor, away from the key light.
+      for (const [rx, rz, w, d, h] of rocks) {
+        if (Math.abs(z - rz) > d + 3) continue;
+        const r = Math.hypot((x - rx - 0.28 * h) / w, (z - rz + 0.14 * h) / d);
+        c.lerp(shade, (0.44 + 0.46 * depth) * (1 - T.MathUtils.smoothstep(r, 0.65, 1.65)));
+      }
+    }
+    // Map the cropped columns and extra northern rows back to the old sand seed.
+    const row = Math.floor(i / (columns + 1)) - (rows - 78);
+    const grain = row * 66 + i % (columns + 1) + (65 - columns) / 2;
     c.multiplyScalar(
-      0.94 + 0.06 * Math.sin(z * 0.92 + x * 0.5) + seed(i) * 0.045,
+      0.94 + 0.06 * Math.sin(z * 0.92 + x * 0.5) + seed(grain) * 0.045,
     );
     colors.push(c.r, c.g, c.b);
   }
@@ -95,13 +121,15 @@ function makeFloor(scene) {
   scene.add(new T.Mesh(g, floorMat));
   return time;
 }
-function makeCliffs(scene, rockAsset) {
+function makeCliffs(scene, rockAsset, cliffs) {
   const templates = [];
   rockAsset.scene.traverse((n) => {
     if (n.isMesh && ["rocks-2", "rocks-3"].includes(n.name))
       templates.push(n.geometry);
   });
   const darks = ["#515f68", "#606d70", "#465c63", "#586a6f"];
+  const chalk = ["#fff6e8", "#ffdbd8", "#f3eae3", "#ffd3ce"];
+  const basalt = ["#2a4057", "#364c60", "#263d53", "#374863"];
   for (const [i, source] of templates.entries()) {
     const g = source.clone();
     g.computeBoundingBox();
@@ -111,8 +139,9 @@ function makeCliffs(scene, rockAsset) {
     g.translate(-center.x, -box.min.y, -center.z);
     g.scale(1 / size.x, 1 / size.y, 1 / size.z);
     const items = [];
-    rocks.forEach(([x, z, rx, rz, h], j) => {
+    cliffs.forEach(([x, z, rx, rz, h], j) => {
       if (j % 2 !== i) return;
+      const colors = cliffs === comparisonRocks || z > WHITE_Z ? darks : z > DEEP_Z ? chalk : basalt;
       items.push([
         x,
         bottom(x, z) - 0.12,
@@ -121,7 +150,7 @@ function makeCliffs(scene, rockAsset) {
         h,
         rz * 2,
         0,
-        darks[j % 4],
+        colors[j % 4],
       ]);
       const a = (j % 2 ? 1 : -1) * 0.72,
         xx = x + a * rx,
@@ -134,13 +163,13 @@ function makeCliffs(scene, rockAsset) {
         h * 0.42,
         rz * 0.9,
         0.31,
-        darks[(j + 1) % 4],
+        colors[(j + 1) % 4],
       ]);
     });
     batch(scene, g, mat("#ffffff"), items);
   }
 }
-function makeKelp(scene) {
+function makeKelp(scene, cliffs) {
   const tint = ["#49784c", "#63874b", "#437968", "#779453"];
   const time = { value: 0 },
     captain = { value: v() };
@@ -166,7 +195,8 @@ function makeKelp(scene) {
         side = j % 2 ? 1 : -1;
       const x = side * (2.55 + seed(j * 5 + 2 + kind) * 5.15);
       const h = 0.53 + seed(j * 9 + 4 + kind) * 0.83;
-      const onRock = rocks.some(
+      if (cliffs === rocks && z < WHITE_Z) continue;
+      const onRock = cliffs.some(
         ([rx, rz, w, d]) => ((x - rx) / w) ** 2 + ((z - rz) / d) ** 2 < 0.74,
       );
       if (!onRock && bottom(x, z) < -1.8)
@@ -181,14 +211,33 @@ function makeKelp(scene) {
           tint[j % 4],
         ]);
     }
+    if (cliffs === rocks && !kind)
+      items.push([-1.35, bottom(-1.35, -21.7), -21.7, 0.85, 1, 0.85, 2, tint[0]]);
     batch(scene, eckloniaGeometry(kind), plant, items);
   }
   return { time, captain };
 }
-function makeBuoy(scene) {
+function makeUrchins(scene) {
+  // Each triangle of a small icosahedron rises to a single spine.
+  const faces = new T.IcosahedronGeometry(1).attributes.position;
+  const points = [];
+  for (let i = 0; i < faces.count; i += 3) {
+    const a = v().fromBufferAttribute(faces, i), b = v().fromBufferAttribute(faces, i + 1),
+      c = v().fromBufferAttribute(faces, i + 2), tip = a.clone().add(b).add(c).setLength(1.85);
+    points.push(a, b, tip, b, c, tip, c, a, tip);
+  }
+  const spikes = new T.BufferGeometry().setFromPoints(points);
+  spikes.computeVertexNormals();
+  const items = [];
+  for (const [x, z, r] of [[1.8, -18.6, 0.18], [1.25, -19, 0.12], [-2, -22.6, 0.16],
+    [1.05, -24, 0.17], [1.6, -24.25, 0.11], [-0.9, -27.8, 0.15], [-1.4, -28.2, 0.2]])
+    items.push([x, bottom(x, z) + r * 0.55, z, r, r, r, z, "#493958"]);
+  batch(scene, spikes, mat("#ffffff"), items);
+}
+function makeBuoy(scene, home) {
   const buoy = new T.Group();
   scene.add(buoy);
-  buoy.position.set(HOME.x, 0, HOME.z);
+  buoy.position.set(home.x, 0, home.z);
   const orange = mat("#ff8652"),
     cream = mat("#fff1d2"),
     dark = mat("#3b5259");
@@ -214,7 +263,15 @@ function makeBuoy(scene) {
     0,
   );
   flag.rotation.y = -0.25;
-  const low = bottom(0, HOME.z);
+  const low = bottom(home.x, home.z);
+  if (home === DEEP_BUOY) {
+    // Orange and cream beads mark the rope at swimming depth.
+    batch(buoy, new T.SphereGeometry(1, 10, 6), mat("#ffffff"), [
+      [0, low + 1.8, 0, 0.29, 0.29, 0.29, 0, "#ff8652"],
+      [0, low + 2.35, 0, 0.14, 0.14, 0.14, 0, "#fff1d2"],
+      [0, low + 2.8, 0, 0.17, 0.17, 0.17, 0, "#ff8652"],
+    ]);
+  }
   mesh(
     buoy,
     new T.CylinderGeometry(0.028, 0.033, -low, 7),
@@ -266,7 +323,7 @@ function shadow(scene) {
 function shoreline(scene) {
   const water = mesh(
     scene,
-    new T.PlaneGeometry(55, 56),
+    new T.PlaneGeometry(55, 96),
     new T.MeshBasicMaterial({
       color: "#47bbbd",
       transparent: true,
@@ -275,7 +332,7 @@ function shoreline(scene) {
     }),
     0,
     0.012,
-    -7,
+    -27,
   );
   water.rotation.x = -Math.PI / 2;
   water.renderOrder = 1;
@@ -286,7 +343,7 @@ function shoreline(scene) {
       "varying vec2 waveXY;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\nwaveXY = position.xy;",
+        "#include <begin_vertex>\nwaveXY = position.xy + vec2(0.,20.);",
       );
     shader.fragmentShader =
       "varying vec2 waveXY; uniform float surfaceTime;\n" +
@@ -472,8 +529,10 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
   ]);
-  const floorTime = makeFloor(scene);
-  makeCliffs(scene, stones);
+  const cliffs = duelStudy ? rocks : comparisonRocks;
+  const floorTime = makeFloor(scene, duelStudy);
+  makeCliffs(scene, stones, cliffs);
+  if (duelStudy) makeUrchins(scene);
   const shore = shoreline(scene);
   const radar = new T.Group();
   scene.add(radar);
@@ -495,8 +554,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const sector = makeSector(radar);
   sector.fan.visible = false;
   radar.visible = false;
-  const kelp = makeKelp(scene),
-    buoy = makeBuoy(scene);
+  const kelp = makeKelp(scene, cliffs),
+    buoys = (duelStudy ? [HOME, DEEP_BUOY] : [HOME]).map(home => makeBuoy(scene, home));
   const pebbles = [];
   for (let i = 0; i < 130; i++) {
     const x = seed(i * 3) * 16 - 8,
@@ -512,6 +571,14 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       i,
       ["#909b84", "#bac2a3", "#68928a"][i % 3],
     ]);
+  }
+  if (duelStudy) {
+    for (let i = 0; i < 95; i++) {
+      const x = seed(i + 98) * 14 - 7, z = WHITE_Z - seed(i + 204) * 40;
+      const k = 0.06 + 0.23 * seed(i + 409);
+      pebbles.push([x, bottom(x, z) + k * 0.15, z, k * 1.5, k * 0.55, k, i,
+        z > DEEP_Z ? i % 2 ? "#fff4dc" : "#e9bfc0" : "#344e60"]);
+    }
   }
   batch(scene, new T.DodecahedronGeometry(1, 0), mat("#ffffff"), pebbles);
   const particles = new Float32Array(96 * 3);
@@ -541,6 +608,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     rotation: new T.Quaternion(),
   }));
   const seaTint = new T.Color("#5aa6b4"),
+    deepTint = new T.Color("#234769"),
     skyTint = new T.Color("#a2dccc");
   const animals = roster.map(
     (e, i) => {
@@ -662,14 +730,21 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     floorTime.value = t;
     kelp.time.value = t;
     kelp.captain.value.set(p.x, p.y, p.z);
-    buoy.float.position.y = Math.sin(t * 1.7) * 0.075;
-    buoy.float.rotation.z = Math.sin(t * 0.96) * 0.06;
-    buoy.zone.scale.setScalar(1 + Math.sin(t * 2) * 0.035);
+    for (const buoy of buoys) {
+      buoy.float.position.y = Math.sin(t * 1.7) * 0.075;
+      buoy.float.rotation.z = Math.sin(t * 0.96) * 0.06;
+      buoy.zone.scale.setScalar(1 + Math.sin(t * 2) * 0.035);
+    }
     dust.position.y = Math.sin(t * 0.22) * 0.24;
     const swimPose = waterPose(p.x, p.z);
     const submerge = T.MathUtils.smoothstep(-p.y, 0.15, 1.4);
     scene.fog.color.copy(skyTint).lerp(seaTint, submerge);
-    scene.fog.near = 25 - 11 * submerge;
+    const deep = submerge * T.MathUtils.smoothstep(DEEP_Z - p.z, -5, 2);
+    scene.fog.color.lerp(deepTint, deep);
+    // Hide the far channel in blue while keeping nearby markings distinct.
+    scene.fog.near = 25 - 11 * submerge + 4 * deep;
+    scene.fog.far = 39 - 12 * deep;
+    bubbleMaterial.opacity = 0.36 - 0.16 * deep;
     scene.background.copy(scene.fog.color);
     shore.surfaceTime.value = t;
     shore.water.material.opacity = 0.52 * (1 - submerge);
@@ -720,6 +795,9 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     }
     shadowAt(captainShadow, p, 0.51, 0.31, p.heading);
     for (const f of animals) {
+      // Skinned fish can still submit draws when the whole shoal is offscreen.
+      f.node.visible = f.shadow.visible = Math.abs(f.node.position.z - p.z) < 20;
+      if (!f.node.visible) continue;
       shadowAt(f.shadow, f.node.position, 0.36, 0.2, f.heading);
       // Fish far beyond the screen keep their place but skip the swim animation.
       if (f.caught || Math.abs(f.node.position.z - p.z) < 11)
