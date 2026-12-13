@@ -473,10 +473,24 @@ header {
   z-index: 2;
   background: #082635;
 }
+.duel-study #hud.on-deck .bottom-ui {
+  top: auto;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 142px);
+}
+.duel-study #hud.on-deck .gauges {
+  top: auto;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: auto;
+  right: max(16px, env(safe-area-inset-right));
+}
 @media (max-height: 760px) and (orientation: portrait) {
-  .duel-study #hud.on-deck .bottom-ui {
-    top: auto;
-    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 142px);
+  .duel-study #intro {
+    padding: 13px 17px 10px;
+  }
+  .duel-study #instructions {
+    font-size: 0.89rem;
+    line-height: 1.42;
+    margin-bottom: 10px;
   }
 }
 .duel-study .sheet {

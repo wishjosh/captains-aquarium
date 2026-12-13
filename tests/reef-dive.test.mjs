@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import {
   HOME,
   BOAT,
+  CAPTAIN,
+  DEPTH_SHIFT,
+  reef,
+  beach,
+  boatCamera,
+  helmetFit,
   boatPlace,
   onDeck,
   jumpPlace,
@@ -71,8 +77,8 @@ import {
   registerReturn,
 } from "../site/studies/captain-dive/reef-motion.mjs";
 import { reefSpecies, tells, asSubject } from "../site/studies/captain-dive/reef-species.mjs";
-function run(p, x, z, seconds) {
-  for (let i = 0; i < Math.round(seconds * 60); i++) swim(p, x, z, 1 / 60);
+function run(p, x, z, seconds, cliffs = rocks) {
+  for (let i = 0; i < Math.round(seconds * 60); i++) swim(p, x, z, 1 / 60, undefined, cliffs);
 }
 test("duel aims through the widest fan and catches only within each species' own fan", () => {
   assert.equal(DUEL_REACH, 4);
@@ -237,11 +243,11 @@ test("releasing the stick stops partway down, then reversing returns to the whit
     const released = p.y;
     move(0.6, 0);
     const stopped = { ...p };
-    assert.ok(stopped.y > -11 && stopped.y < -8 && Math.abs(released - p.y) < 0.4);
+    assert.ok(stopped.y > -11 - DEPTH_SHIFT && stopped.y < -8 - DEPTH_SHIFT && Math.abs(released - p.y) < 0.4);
     move(2, 0);
     assert.ok(Math.hypot(p.y - stopped.y, p.z - stopped.z) < 0.001);
     move(2.5, 1);
-    assert.ok(p.z > DEEP_Z && p.y > -4.5);
+    assert.ok(p.z > DEEP_Z && p.y > -4.5 - DEPTH_SHIFT);
   }
 });
 test("the grouper remains within 22 seconds of the buoy at different frame rates", () => {
@@ -413,6 +419,60 @@ test("the same plan replays through multiple cycles regardless of frame subdivis
   assert.equal(advanceDuel(state, false, 13.99).outcome, null);
   assert.equal(advanceDuel(state, false, 14).outcome, "timeout");
 });
+test("the reef moves every patrol and the entire chute down together, leaving the beach untouched", () => {
+  assert.equal(reef.routeDepth(HOME.z), 4.8);
+  assert.equal(beach.routeDepth(HOME.z), 1.38);
+  assert.equal(beach.coastMix(9.8).toFixed(3), "0.500");
+  assert.equal(beach.bottom(0, 13.8), 0.42);
+  assert.equal(beachStart().y, beach.bottom(0.45, 14.4) + 1.06);
+  assert.equal(reef.coastMix(10.4), 0);
+  for (const e of duelEntries) {
+    const old = fishPlace(e, 1.7, beach), now = fishPlace(e, 1.7, reef);
+    assert.equal(old.x, now.x);
+    assert.equal(old.z, now.z);
+    assert.ok(Math.abs(old.y - now.y - DEPTH_SHIFT) < 1e-9);
+  }
+  for (let z = LIMIT_Z; z < 5.8; z += 0.2)
+    assert.ok(Math.abs(beach.bottom(0, z) - bottom(0, z) - DEPTH_SHIFT) < 1e-9);
+  const previous = 0.24 * beach.routeDepth(DEEP_BUOY.z);
+  assert.ok(riseSeconds(routeDepth(DEEP_BUOY.z)) <= previous);
+  assert.ok(riseSeconds(routeDepth(DEEP_BUOY.z) + 1) <= previous);
+});
+test("the head and crown define the bubble and the captain's height scales the deck view", () => {
+  const child = { ...CAPTAIN, center: 0.25, radius: 0.62, height: CAPTAIN.height / 2 };
+  const small = helmetFit([2, 3, 4], [6, 5, 0], 0.5, child);
+  assert.deepEqual(small, { center: [3, 3.5, 3], radius: 0.31 });
+  assert.equal(helmetFit([0, 0, 0], [0, 1, 0], 1).radius, CAPTAIN.radius);
+  const deck = onDeck(HOME, 0);
+  const adultCam = boatCamera(deck, 10), childCam = boatCamera(deck, 10, child);
+  assert.ok(Math.abs((childCam.eye[0] - deck.x) * 2 - (adultCam.eye[0] - deck.x)) < 1e-9);
+});
+test("the dive cuts once, then flattens facing north, and both ascents look up at the hull", () => {
+  const span = 10.44;
+  let prev;
+  for (let i = 0; i <= 120; i++) {
+    const t = BOAT.cut + (BOAT.launch - BOAT.cut) * i / 120;
+    const p = jumpPlace(t, t), shot = boatCamera(p, span);
+    if (!shot) break;
+    const [x, y, z] = shot.eye;
+    assert.ok(z > p.z && y > p.y && Math.abs(x - p.x) < 1);
+    const half = shot.reach * Math.tan(shot.fov * Math.PI / 360);
+    if (prev) assert.ok(half >= prev && half - prev < 0.13);
+    prev = half;
+  }
+  assert.ok(span - prev < 0.15);
+  assert.equal(boatCamera(jumpPlace(BOAT.launch, 3), span), null);
+  for (const home of [HOME, DEEP_BUOY]) {
+    const from = { ...newSwimmer(), x: home.x + 1, z: home.z, y: -routeDepth(home.z) };
+    const duration = riseSeconds(-from.y);
+    for (let i = 0; i <= 60; i++) {
+      const p = upRope(from, home, i * duration / 60);
+      const shot = boatCamera(p, span);
+      assert.ok(shot.eye[1] < p.y && shot.look[1] > p.y);
+    }
+    assert.deepEqual(boatCamera(boardPlace(home, BOAT.board, 3), span), boatCamera(onDeck(home, 3), span));
+  }
+});
 const separation = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 function checkPassage(p, previous, home, time) {
   assert.ok(separation(p, previous) < 0.15);
@@ -443,7 +503,7 @@ test("both hulls clear the rocks, return ring and beach, with room for the compa
   }
 });
 test("the deck launch clears the rail head first and coasts into the ordinary swim", () => {
-  assert.ok(BOAT.launch >= 1.2 && BOAT.launch <= 1.6);
+  assert.ok(BOAT.launch > BOAT.cut && BOAT.launch + BOAT.inflate <= 2.5);
   assert.equal(onDeck(HOME, 0).air, 0);
   assert.ok(jumpPlace(BOAT.splash, 0).pitch > Math.PI / 2);
   for (const start of [0, 1, 2.5, 4]) {
@@ -457,7 +517,7 @@ test("the deck launch clears the rail head first and coasts into the ordinary sw
     }
     assert.equal(p.pose, 1);
     assert.equal(p.pitchWeight, 0);
-    assert.equal(p.frame, 0);
+    assert.equal(boatCamera(p, 10), null);
     assert.equal(p.y, -routeDepth(p.z));
     const before = { ...p };
     swimFromBoat(p, 0, 0, 1 / 60);
@@ -497,36 +557,38 @@ test("from either side of either rope the captain clears the rail before taking 
 });
 test("only the boat route eases to a stop before the captain can stand", () => {
   for (let x = -5; x <= 5; x += 0.25) {
-    const p = { ...newSwimmer(), x, z: 7, y: -1.38, offset: 1 };
+    const p = { ...newSwimmer(), x, z: 7, y: -routeDepth(7), offset: 1 };
     for (let i = 0; i < 240; i++) swimFromBoat(p, 0, 1, 1 / 60);
     assert.ok(p.z <= BOAT.southLimit && p.z > BOAT.southLimit - 0.1);
     assert.ok(p.vz < 0.05 && p.y - bottom(p.x, p.z) > 1.06);
     assert.equal(waterPose(p.x, p.z), 1);
+    assert.equal(reef.coastMix(p.z + 1.1), 0);
+    assert.ok(p.z + 1.1 < 12.36 - 1.22 * 1.48);
   }
   const shore = beachStart();
-  assert.equal(waterPose(shore.x, shore.z), 0);
+  assert.equal(beach.waterPose(shore.x, shore.z), 0);
   for (let i = 0; i < 240; i++) swim(shore, 0, -1, 1 / 60, undefined, comparisonRocks);
-  assert.equal(waterPose(shore.x, shore.z), 1);
+  assert.equal(beach.waterPose(shore.x, shore.z), 1);
   for (let i = 0; i < 300; i++) swim(shore, 0, 1, 1 / 60, undefined, comparisonRocks);
-  assert.equal(waterPose(shore.x, shore.z), 0);
+  assert.equal(beach.waterPose(shore.x, shore.z), 0);
 });
 test("the player can stop or turn back on the shore before wading and diving", () => {
   const p = beachStart();
   const start = p.z;
-  run(p, 0, 0, 2);
+  run(p, 0, 0, 2, comparisonRocks);
   assert.equal(p.z, start);
-  assert.equal(waterPose(p.x, p.z), 0);
-  run(p, 0, -1, 1.8);
-  const wading = waterPose(p.x, p.z);
+  assert.equal(beach.waterPose(p.x, p.z), 0);
+  run(p, 0, -1, 1.8, comparisonRocks);
+  const wading = beach.waterPose(p.x, p.z);
   assert.ok(wading > 0 && wading < 1);
-  run(p, 0, 0, 1);
+  run(p, 0, 0, 1, comparisonRocks);
   const stopped = p.z;
-  run(p, 0, 0, 1);
+  run(p, 0, 0, 1, comparisonRocks);
   assert.ok(Math.abs(p.z - stopped) < 0.001);
-  run(p, 0, 1, 2);
-  assert.equal(waterPose(p.x, p.z), 0);
-  run(p, 0, -1, 4.5);
-  assert.equal(waterPose(p.x, p.z), 1);
+  run(p, 0, 1, 2, comparisonRocks);
+  assert.equal(beach.waterPose(p.x, p.z), 0);
+  run(p, 0, -1, 4.5, comparisonRocks);
+  assert.equal(beach.waterPose(p.x, p.z), 1);
   assert.ok(p.y < -0.7);
 });
 test("departure requires swimming into shot range, including at the nearest point of a patrol", () => {

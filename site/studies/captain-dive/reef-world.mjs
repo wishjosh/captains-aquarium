@@ -1,18 +1,22 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish8";
-import { makeBoat } from "./reef-boat.mjs?v=fish8";
+import { loadReefModels } from "./reef-fish.mjs?v=fish9";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=fish9";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
-  bottom,
+  reef,
+  beach as beachTerrain,
+  DEPTH_SHIFT,
+  BOAT,
+  CAPTAIN,
+  helmetFit,
   rocks,
   comparisonRocks,
   WHITE_Z,
   DEEP_Z,
   FOOT_Z,
-  boatPlace,
-  nearestBuoy,
+  boatCamera,
   splashPoint,
   DEEP_BUOY,
   entries,
@@ -20,13 +24,11 @@ import {
   HOME,
   blend,
   fishPlace,
-  coastMix,
-  waterPose,
   TRACK_RADIUS,
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish8";
+} from "./reef-motion.mjs?v=fish9";
 
 export { T };
 const air = 1;
@@ -58,7 +60,7 @@ function batch(scene, geometry, material, items) {
   scene.add(instances);
   return instances;
 }
-function makeFloor(scene, shelf) {
+function makeFloor(scene, shelf, { bottom, coastMix }) {
   const extended = !!shelf;
   // Keep the original grid under the swimmer. Stretch only the outer edges.
   const rows = extended ? 126 : 78, columns = extended ? 39 : 65;
@@ -68,7 +70,7 @@ function makeFloor(scene, shelf) {
   g.translate(0, 0, 28 - length / 2);
   const p = g.attributes.position,
     colors = [],
-    beach = new T.Color("#e7c183"),
+    beach = new T.Color(extended ? "#344048" : "#e7c183"),
     sand = new T.Color("#b9d5bd"),
     outer = new T.Color("#347d78"),
     deep = new T.Color("#7fbcb3"),
@@ -109,14 +111,16 @@ function makeFloor(scene, shelf) {
   g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   g.computeVertexNormals();
   const floorMat = new T.MeshLambertMaterial({ vertexColors: true });
-  const time = { value: 0 };
+  const time = { value: 0 }, cutaway = { value: false };
   floorMat.onBeforeCompile = (s) => {
     s.uniforms.waterTime = time;
+    s.uniforms.cutaway = cutaway;
     s.vertexShader =
-      "varying vec2 sandXZ;\n" +
+      "uniform bool cutaway; varying vec2 sandXZ;\n" +
       s.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\nsandXZ=position.xz;",
+        "#include <begin_vertex>\nsandXZ=position.xz;\n" +
+        "if (cutaway && position.z > 10.4) transformed.y = min(position.y, -6.6);",
       );
     s.fragmentShader =
       "uniform float waterTime;varying vec2 sandXZ;\n" +
@@ -144,14 +148,14 @@ function makeFloor(scene, shelf) {
     shelf.add(new T.Mesh(ledge, top));
   }
   scene.add(new T.Mesh(g, floorMat));
-  return time;
+  return { time, cutaway };
 }
 function stonesAtDepth(scene, shelf, geometry, items) {
   if (!shelf) return batch(scene, geometry, mat("#ffffff"), items);
   batch(shelf, geometry, mat("#ffffff"), items.filter(item => item[2] > DEEP_Z));
   batch(scene, geometry, mat("#ffffff"), items.filter(item => item[2] <= DEEP_Z));
 }
-function makeCliffs(scene, rockAsset, cliffs, shelf) {
+function makeCliffs(scene, rockAsset, cliffs, shelf, bottom) {
   const templates = [];
   rockAsset.scene.traverse((n) => {
     if (n.isMesh && ["rocks-2", "rocks-3"].includes(n.name))
@@ -199,16 +203,16 @@ function makeCliffs(scene, rockAsset, cliffs, shelf) {
     if (shelf) {
       for (let j = 0; j < 6; j++) {
         const side = i ? 1 : -1;
-        items.push([side * (5.55 + seed(j + i) * 0.65), -17.5 + j * 2.05,
+        items.push([side * (5.55 + seed(j + i) * 0.65), -17.5 - DEPTH_SHIFT + j * 2.05,
           -31 + seed(j * 6 + i) * 1.2, 5.5, 4.6, 3.9, j * 0.32,
           ["#273d56", "#38596a", "#48737f", "#527889", "#79969b", "#acc3be"][j]]);
       }
-      if (i) items.push([3.8, -9.5, -28.8, 1.25, 1.15, 1, 0, "#efc6a7"]);
+      if (i) items.push([3.8, -9.5 - DEPTH_SHIFT, -28.8, 1.25, 1.15, 1, 0, "#efc6a7"]);
     }
     stonesAtDepth(scene, shelf, g, items);
   }
 }
-function makeKelp(scene, cliffs) {
+function makeKelp(scene, cliffs, bottom) {
   const tint = ["#49784c", "#63874b", "#437968", "#779453"];
   const time = { value: 0 },
     captain = { value: v() };
@@ -257,7 +261,7 @@ function makeKelp(scene, cliffs) {
   }
   return { time, captain };
 }
-function makeUrchins(scene) {
+function makeUrchins(scene, bottom) {
   // Each triangle of a small icosahedron rises to a single spine.
   const faces = new T.IcosahedronGeometry(1).attributes.position;
   const points = [];
@@ -287,7 +291,7 @@ function makeVent(scene) {
     for (let i = 0; i < motes.count; i++) {
       const age = (seed(i + 53) + t * (0.07 + seed(i) * 0.04)) % 1;
       o.position.set((i % 2 ? 1 : -1) * (2 + seed(i) * 0.8) + 0.15 * Math.sin(16 * age + i),
-        -16.8 + 15 * age, -30.5 + seed(i + 18) * 1.4);
+        -16.8 - DEPTH_SHIFT + 15 * age, -30.5 + seed(i + 18) * 1.4);
       o.scale.setScalar((0.05 + 0.09 * seed(i + 109)) * Math.sin(Math.PI * age));
       o.updateMatrix();
       motes.setMatrixAt(i, o.matrix);
@@ -295,7 +299,7 @@ function makeVent(scene) {
     motes.instanceMatrix.needsUpdate = true;
   };
 }
-function makeBuoy(scene, home) {
+function makeBuoy(scene, home, bottom) {
   const buoy = new T.Group();
   scene.add(buoy);
   buoy.position.set(home.x, 0, home.z);
@@ -381,64 +385,19 @@ function shadow(scene) {
   m.rotation.x = -Math.PI / 2;
   return m;
 }
-function shoreline(scene) {
-  const water = mesh(
-    scene,
-    new T.PlaneGeometry(55, 96),
-    new T.MeshBasicMaterial({
-      color: "#47bbbd",
-      transparent: true,
-      depthWrite: false,
-      opacity: 0.36,
-    }),
-    0,
-    0.012,
-    -27,
-  );
-  water.rotation.x = -Math.PI / 2;
-  water.renderOrder = 1;
-  const surfaceTime = { value: 0 };
-  water.material.onBeforeCompile = (shader) => {
-    shader.uniforms.surfaceTime = surfaceTime;
-    shader.vertexShader =
-      "varying vec2 waveXY;\n" +
-      shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nwaveXY = position.xy + vec2(0.,20.);",
-      );
-    shader.fragmentShader =
-      "varying vec2 waveXY; uniform float surfaceTime;\n" +
-      shader.fragmentShader.replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
-       float crest = sin(waveXY.y*5.2 + sin(waveXY.x*1.1 + surfaceTime*.5) + surfaceTime*1.2);
-       float rippleMask = sin(waveXY.x*2.1 + waveXY.y*.7) + sin(waveXY.y*1.3 - surfaceTime*.4);
-       float glint = smoothstep(.94,.995,crest)*smoothstep(.6,1.5,rippleMask);
-       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.70,.96,.92), glint*.85);`,
-      );
-  };
-  const foam = new T.Group();
-  scene.add(foam);
-  const foamMat = new T.MeshBasicMaterial({
-    color: "#fffae5",
-    transparent: true,
-    opacity: 0.82,
-    depthWrite: false,
-  });
-  for (let i = 0; i < 27; i++) {
-    const x = (i - 13) * 0.87;
-    const lip = mesh(
-      foam,
-      new T.CircleGeometry(1, 12),
-      foamMat,
-      x,
-      0.045,
-      11.85 + Math.sin(x * 0.7) * 0.13,
-    );
-    lip.rotation.x = -Math.PI / 2;
-    lip.scale.set(0.48 + seed(i) * 0.3, 0.055 + seed(i + 1) * 0.035, 1);
-    lip.renderOrder = 2;
+function basalt(scene, bottom) {
+  const stones = [];
+  const palette = ["#25333c", "#39474e", "#303b41", "#435157"];
+  for (let i = 0; i < 78; i++) {
+    const x = i % 26 - 12.5 + 0.44 * seed(i);
+    const z = 12.36 + Math.floor(i / 26) * 1.38 + seed(i + 17) * 0.8;
+    const size = 0.5 + seed(i + 21) * 0.72;
+    stones.push([x, bottom(x, z) - 0.14, z, size * 1.48, size * 0.8, size, i, palette[i % 4]]);
   }
+  batch(scene, new T.DodecahedronGeometry(1), mat("#ffffff"), stones);
+  makeLighthouse(scene);
+}
+function beachProps(scene, bottom) {
   const pebbles = [];
   for (let i = 0; i < 37; i++) {
     const x = (seed(i + 21) - 0.5) * 18,
@@ -487,6 +446,67 @@ function shoreline(scene) {
     13.46,
   );
   ring.rotation.y = 0.15;
+}
+function shoreline(scene, bottom, duelStudy) {
+  const water = mesh(
+    scene,
+    new T.PlaneGeometry(55, 96),
+    new T.MeshBasicMaterial({
+      color: "#47bbbd",
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.36,
+    }),
+    0,
+    0.012,
+    -27,
+  );
+  water.rotation.x = -Math.PI / 2;
+  if (duelStudy) {
+    water.material.side = T.DoubleSide;
+    water.material.forceSinglePass = true;
+  }
+  water.renderOrder = 1;
+  const surfaceTime = { value: 0 };
+  water.material.onBeforeCompile = (shader) => {
+    shader.uniforms.surfaceTime = surfaceTime;
+    shader.vertexShader =
+      "varying vec2 waveXY;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nwaveXY = position.xy + vec2(0.,20.);",
+      );
+    shader.fragmentShader =
+      "varying vec2 waveXY; uniform float surfaceTime;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+       float crest = sin(waveXY.y*5.2 + sin(waveXY.x*1.1 + surfaceTime*.5) + surfaceTime*1.2);
+       float rippleMask = sin(waveXY.x*2.1 + waveXY.y*.7) + sin(waveXY.y*1.3 - surfaceTime*.4);
+       float glint = smoothstep(.94,.995,crest)*smoothstep(.6,1.5,rippleMask);
+       if (!gl_FrontFacing) diffuseColor.rgb = vec3(.52,.91,.94);
+       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.70,.96,.92), glint*.85);`,
+      );
+  };
+  const foam = new T.Group();
+  scene.add(foam);
+  const foamMat = new T.MeshBasicMaterial({
+    color: "#fffae5",
+    transparent: true,
+    opacity: 0.82,
+    depthWrite: false,
+  });
+  const froth = [];
+  for (let i = 0; i < 27; i++) {
+    const x = (i - 13) * 0.87;
+    const z = (duelStudy ? 12.06 : 11.85) + Math.sin(x * 0.7) * 0.13;
+    froth.push([x, 0.045, z, 0.48 + seed(i) * 0.3, 1, 0.055 + seed(i + 1) * (duelStudy ? 0.23 : 0.035), 0]);
+  }
+  batch(foam, new T.CircleGeometry(1, 12).rotateX(-Math.PI / 2), foamMat, froth).renderOrder = 2;
+  const coast = new T.Group();
+  scene.add(coast);
+  if (duelStudy) basalt(coast, bottom);
+  else beachProps(coast, bottom);
   const wakes = [0, 1].map(() => {
     const wake = mesh(
       scene,
@@ -505,7 +525,7 @@ function shoreline(scene) {
     wake.renderOrder = 2;
     return wake;
   });
-  return { water, foam, wakes, surfaceTime };
+  return { water, foam, wakes, surfaceTime, coast };
 }
 function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE) {
   const fan = new T.Group();
@@ -562,6 +582,61 @@ function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE)
   }
   return { fan, reshape };
 }
+function makeBreath(scene) {
+  const film = new T.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: `
+      varying vec3 n, eye;
+      void main() {
+        vec4 p = modelViewMatrix * vec4(position, 1.);
+        eye = isOrthographic ? vec3(0.,0.,1.) : -p.xyz;
+        n = normalMatrix * normal;
+        gl_Position = projectionMatrix * p;
+      }`,
+    fragmentShader: `
+      varying vec3 n, eye;
+      void main() {
+        vec3 N = normalize(n);
+        float edge = 1. - clamp(dot(N, normalize(eye)), 0., 1.);
+        float rim = pow(edge, 2.1);
+        float band = sin(8. * N.x - 5. * N.y + edge * 6.);
+        vec3 film = mix(vec3(.18,.75,1.), vec3(1.,.72,.92), .45 + .4 * band);
+        vec2 arc = vec2(.87 * N.x + .5 * N.y, .5 * N.x - .87 * N.y);
+        float glint = 1. - smoothstep(.68, 1., length((arc - vec2(-.1,-.75)) * vec2(4.4,15.)));
+        glint += 1. - smoothstep(.6, 1., length((arc - vec2(.22,-.73)) * vec2(18.,21.)));
+        float sheen = pow(max(N.y,0.), 4.) * .3;
+        gl_FragColor = vec4(mix(film, vec3(1.), min(1.,glint + rim * .85)),
+          min(.95, .04 + rim * .95 + sheen + glint * .82 + edge * .15));
+        #include <colorspace_fragment>
+      }`,
+  });
+  const breath = new T.Mesh(new T.SphereGeometry(1, 40, 28), film);
+  breath.renderOrder = 3;
+  const bead = new T.Mesh(new T.SphereGeometry(1, 12, 9), film);
+  bead.renderOrder = 3;
+  scene.add(breath, bead);
+  const head = v(), crown = v();
+  return {
+    breath,
+    update(captain, p, eye, t) {
+      captain.bones[CAPTAIN.head].getWorldPosition(head);
+      captain.equipment[CAPTAIN.crown].getWorldPosition(crown);
+      const fit = helmetFit(head.toArray(), crown.toArray(), air * p.air);
+      breath.visible = fit.radius > 0.001;
+      breath.position.fromArray(fit.center);
+      breath.quaternion.copy(eye.quaternion);
+      const wave = p.y < 0 ? 0.016 * Math.sin(3.6 * t) : 0;
+      breath.scale.set(1 + wave, 1 - wave, 1).multiplyScalar(fit.radius);
+      const age = t % 3.6;
+      bead.visible = age < 1.1 && p.y < -2.4 && breath.visible;
+      if (bead.visible) {
+        bead.position.copy(head).addScaledVector(eye.up, 0.74 + age * 1.53);
+        bead.position.x += 0.39 + 0.11 * Math.sin(age * 5);
+        bead.scale.setScalar(0.106 * Math.sin(Math.PI * age / 1.1));
+      }
+    },
+  };
+}
 export async function createWorld(canvas, singleChromis = false, duelStudy = false) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -595,10 +670,12 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const cliffs = duelStudy ? rocks : comparisonRocks;
   const shelf = duelStudy ? new T.Group() : null;
   if (shelf) scene.add(shelf);
-  const floorTime = makeFloor(scene, shelf);
-  makeCliffs(scene, stones, cliffs, shelf);
-  if (shelf) makeUrchins(shelf);
-  const shore = shoreline(scene);
+  const terrain = duelStudy ? reef : beachTerrain;
+  const { bottom, waterPose } = terrain;
+  const seabed = makeFloor(scene, shelf, terrain);
+  makeCliffs(scene, stones, cliffs, shelf, bottom);
+  if (shelf) makeUrchins(shelf, bottom);
+  const shore = shoreline(scene, bottom, duelStudy);
   const drawBoat = duelStudy ? makeBoat(scene) : null;
   const radar = new T.Group();
   scene.add(radar);
@@ -620,8 +697,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const sector = makeSector(radar);
   sector.fan.visible = false;
   radar.visible = false;
-  const kelp = makeKelp(shelf ?? scene, cliffs),
-    buoys = (duelStudy ? [HOME, DEEP_BUOY] : [HOME]).map(home => makeBuoy(scene, home));
+  const kelp = makeKelp(shelf ?? scene, cliffs, bottom),
+    buoys = (duelStudy ? [HOME, DEEP_BUOY] : [HOME]).map(home => makeBuoy(scene, home, bottom));
   const pebbles = [];
   for (let i = 0; i < 130; i++) {
     const x = seed(i * 3) * 16 - 8,
@@ -650,7 +727,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const particles = new Float32Array(96 * 3);
   for (let i = 0; i < 96; i++) {
     particles[i * 3] = seed(i * 3) * 18 - 9;
-    particles[i * 3 + 1] = -seed(i * 3 + 1) * 5.6;
+    particles[i * 3 + 1] = -seed(i * 3 + 1) * 5.6 - (duelStudy ? DEPTH_SHIFT : 0);
     particles[i * 3 + 2] = seed(i * 3 + 2) * 33 - 21;
   }
   const dustGeo = new T.BufferGeometry();
@@ -679,7 +756,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const animals = roster.map(
     (e, i) => {
       const node = makeFish(e.s);
-      const p = fishPlace(e, 0);
+      const p = fishPlace(e, 0, terrain);
       node.position.set(p.x, p.y, p.z);
       scene.add(node);
       return {
@@ -720,22 +797,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     0,
   );
   const vent = duelStudy ? makeVent(scene) : null;
-  const breath = duelStudy ? bubble.clone() : null;
-  const crown = v();
-  if (breath) {
-    breath.material = bubbleMaterial.clone();
-    breath.material.opacity = 0.16;
-    breath.material.fog = false;
-    // At full size even the hat brim and the parrot fit inside the rim.
-    breath.scale.setScalar(0.97 * air);
-    const rim = breath.children[0];
-    rim.material = edge.material.clone();
-    rim.material.depthTest = false;
-    rim.material.fog = false;
-    rim.material.opacity = 0.74;
-    rim.renderOrder = 2;
-    scene.add(breath);
-  }
+  const helmet = duelStudy ? makeBreath(scene) : null;
+  const breath = helmet?.breath;
   // Sand thrown up while the grouper drives its head into the rock.
   const sandGrain = new T.IcosahedronGeometry(1, 1);
   const sand = Array.from({ length: 12 }, () => {
@@ -780,25 +843,26 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     // Pitch only. North and the two sides of the stick never exchange places.
     plunge = T.MathUtils.smoothstep(DEEP_Z - p.z, -1.2, 1.4) *
       T.MathUtils.smoothstep(p.z - FOOT_Z, 0, 1.8);
-    const frame = p.frame ?? 0;
-    const angle = Math.atan2(13.6, 13) + 0.59 * plunge - 0.24 * frame;
+    const angle = Math.atan2(13.6, 13) + 0.59 * plunge;
     const distance = Math.hypot(13.6, 13);
-    const zoom = 1 + frame * Math.min(0.48, Math.max(0, camera.right / 3.2 - 1));
-    if (camera.zoom !== zoom) {
-      camera.zoom = zoom;
-      camera.updateProjectionMatrix();
-    }
     offset.set(0, Math.sin(angle), Math.cos(angle)).multiplyScalar(distance);
     view.set(p.x + 0.12 * p.vx, p.y, p.z - 0.56 + 0.15 * p.vz);
-    if (frame) {
-      const boat = boatPlace(nearestBuoy(p), 0);
-      const lift = (camera.top / zoom) * 0.34;
-      view.x += (boat.x - view.x) * frame;
-      view.y += (0.65 - lift * Math.cos(angle) - view.y) * frame;
-      view.z += (boat.z + lift * Math.sin(angle) - view.z) * frame;
-    }
-    if (snap) center.copy(view);
+    const shot = duelStudy && boatCamera(p, camera.top);
+    if (snap || shot || p.jump !== undefined) center.copy(view);
     else center.lerp(view, blend(8, dt));
+    if (shot) {
+      eye = chase;
+      recede = shot.reach ? shot.reach - distance : 0;
+      chase.aspect = camera.right / camera.top;
+      chase.fov = shot.fov;
+      chase.near = shot.near ?? Math.max(0.1, (shot.reach ?? 0) - 18);
+      chase.far = (shot.reach ?? 0) + 85;
+      chase.position.fromArray(shot.eye);
+      chase.lookAt(...shot.look);
+      chase.updateProjectionMatrix();
+      chase.updateMatrixWorld();
+      return;
+    }
     camera.position.copy(center).add(offset);
     camera.lookAt(center);
     camera.updateMatrixWorld();
@@ -845,7 +909,10 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     s.scale.set(width, length, 1);
   }
   function draw(p, t, dt) {
-    floorTime.value = t;
+    seabed.time.value = t;
+    // Cut away the near bank only when looking down through it.
+    seabed.cutaway.value = duelStudy && (p.jump >= BOAT.cut || (!p.deck && p.rope === undefined));
+    shore.coast.visible = !seabed.cutaway.value;
     kelp.time.value = t;
     kelp.captain.value.set(p.x, p.y, p.z);
     for (const buoy of buoys) {
@@ -876,12 +943,17 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     // Hide the far channel in blue while keeping nearby markings distinct.
     scene.fog.near = 25 - 11 * submerge + 4 * deep + recede;
     scene.fog.far = 39 - 12 * deep + 9 * Math.sin(Math.PI * deep) + 11 * plunge + recede;
+    if (p.rope !== undefined) {
+      scene.fog.near = 7;
+      scene.fog.far = 32;
+      scene.fog.color.set("#87cdd2");
+    }
     vent?.(t, p.z);
     bubbleMaterial.opacity = 0.36 - 0.16 * deep;
     scene.background.copy(scene.fog.color);
     shore.surfaceTime.value = t;
-    shore.water.material.opacity = 0.52 * (1 - submerge);
-    shore.water.visible = submerge < 0.99;
+    shore.water.material.opacity = p.rope !== undefined ? 0.08 + 0.86 * submerge : 0.52 * (1 - submerge);
+    shore.water.visible = p.rope !== undefined || submerge < 0.99;
     shore.foam.position.z = 0.18 * Math.sin(t * 1.4);
     shore.foam.visible = submerge < 0.94;
     for (const [i, wake] of shore.wakes.entries()) {
@@ -947,15 +1019,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         captain.tilt.rotation.z += p.roll;
         captain.root.position.y -= Math.sin(t * 1.6) * 0.018 * (1 - swimPose);
       }
-      breath.visible = p.air > 0;
-      breath.scale.setScalar(0.97 * air * p.air);
-      if (breath.visible) {
-        // Both anchors inherit the animated head, including its turn and pitch.
-        captain.bones.Head.getWorldPosition(breath.position);
-        captain.equipment.perch.getWorldPosition(crown);
-        breath.position.lerp(crown, 0.65);
-        breath.quaternion.copy(camera.quaternion);
-      }
+      helmet.update(captain, p, eye, t);
     }
     drawBoat?.(p, t, breath);
     captainShadow.visible = !duelStudy || p.y < 0;
@@ -964,6 +1028,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       // Skinned fish can still submit draws when the whole shoal is offscreen.
       f.node.visible = f.shadow.visible = Math.abs(f.node.position.z - p.z) < 20 &&
         (!shelf || shelf.visible || f.caught || f.e.z <= FOOT_Z);
+      if (p.rope !== undefined && !f.caught && eye.position.distanceToSquared(f.node.position) < 25)
+        f.node.visible = f.shadow.visible = false;
       if (!f.node.visible) continue;
       shadowAt(f.shadow, f.node.position, 0.36, 0.2, f.heading);
       // Fish far beyond the screen keep their place but skip the swim animation.
@@ -972,7 +1038,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     }
     drawSand(t);
     // The rim faces the camera even when the bubble is turned and stretched.
-    if (bubble.visible) edge.quaternion.copy(bubble.quaternion).invert().multiply(camera.quaternion);
+    if (bubble.visible) edge.quaternion.copy(bubble.quaternion).invert().multiply(eye.quaternion);
     renderer.render(scene, eye);
   }
   resize();
