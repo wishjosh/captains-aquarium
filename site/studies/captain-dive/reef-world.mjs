@@ -1,7 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish7";
+import { loadReefModels } from "./reef-fish.mjs?v=fish8";
+import { makeBoat } from "./reef-boat.mjs?v=fish8";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   bottom,
@@ -10,7 +11,9 @@ import {
   WHITE_Z,
   DEEP_Z,
   FOOT_Z,
-  underwater,
+  boatPlace,
+  nearestBuoy,
+  splashPoint,
   DEEP_BUOY,
   entries,
   duelEntries,
@@ -23,7 +26,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish7";
+} from "./reef-motion.mjs?v=fish8";
 
 export { T };
 const air = 1;
@@ -596,6 +599,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   makeCliffs(scene, stones, cliffs, shelf);
   if (shelf) makeUrchins(shelf);
   const shore = shoreline(scene);
+  const drawBoat = duelStudy ? makeBoat(scene) : null;
   const radar = new T.Group();
   scene.add(radar);
   const ring = mesh(
@@ -776,9 +780,23 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     // Pitch only. North and the two sides of the stick never exchange places.
     plunge = T.MathUtils.smoothstep(DEEP_Z - p.z, -1.2, 1.4) *
       T.MathUtils.smoothstep(p.z - FOOT_Z, 0, 1.8);
-    const angle = Math.atan2(13.6, 13) + 0.59 * plunge, distance = Math.hypot(13.6, 13);
+    const frame = p.frame ?? 0;
+    const angle = Math.atan2(13.6, 13) + 0.59 * plunge - 0.24 * frame;
+    const distance = Math.hypot(13.6, 13);
+    const zoom = 1 + frame * Math.min(0.48, Math.max(0, camera.right / 3.2 - 1));
+    if (camera.zoom !== zoom) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
     offset.set(0, Math.sin(angle), Math.cos(angle)).multiplyScalar(distance);
     view.set(p.x + 0.12 * p.vx, p.y, p.z - 0.56 + 0.15 * p.vz);
+    if (frame) {
+      const boat = boatPlace(nearestBuoy(p), 0);
+      const lift = (camera.top / zoom) * 0.34;
+      view.x += (boat.x - view.x) * frame;
+      view.y += (0.65 - lift * Math.cos(angle) - view.y) * frame;
+      view.z += (boat.z + lift * Math.sin(angle) - view.z) * frame;
+    }
     if (snap) center.copy(view);
     else center.lerp(view, blend(8, dt));
     camera.position.copy(center).add(offset);
@@ -836,7 +854,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       buoy.zone.scale.setScalar(1 + Math.sin(t * 2) * 0.035);
     }
     dust.position.y = Math.sin(t * 0.22) * 0.24;
-    const swimPose = waterPose(p.x, p.z);
+    const swimPose = p.pose ?? waterPose(p.x, p.z);
     const submerge = T.MathUtils.smoothstep(-p.y, 0.15, 1.4);
     scene.fog.color.copy(skyTint).lerp(seaTint, submerge);
     // Beyond the cliff only the way up the buoy line leads out of the dark.
@@ -867,6 +885,14 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     shore.foam.position.z = 0.18 * Math.sin(t * 1.4);
     shore.foam.visible = submerge < 0.94;
     for (const [i, wake] of shore.wakes.entries()) {
+      if (p.spray !== undefined) {
+        const phase = (p.spray - i * 0.12) / 0.64;
+        wake.visible = phase >= 0 && phase < 1;
+        wake.position.set(splashPoint.x, 0.052, splashPoint.z);
+        wake.scale.setScalar(0.3 + phase * 1.58);
+        wake.material.opacity = 0.92 * (1 - phase);
+        continue;
+      }
       const phase = (t * 1.1 + i * 0.5) % 1;
       wake.visible = swimPose > 0.02 && submerge < 0.8 && p.cruise > 0.06;
       if (wake.visible) {
@@ -883,7 +909,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     radar.position.set(p.x, p.y, p.z);
     radar.rotation.y = -p.heading;
     if (swimPose < 1) {
-      captain.actor.userData.controller.update(dt, p.cruise > 0.09);
+      captain.actor.userData.controller.update(dt, !duelStudy && p.cruise > 0.09);
       for (const joint of walkPose) {
         joint.position.copy(joint.bone.position);
         joint.rotation.copy(joint.bone.quaternion);
@@ -916,7 +942,13 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       const along = Math.PI / 2 + (north > 0 ? 1.08 : 0.4) * plunge * north;
       captain.tilt.rotation.x += (along - captain.tilt.rotation.x) *
         T.MathUtils.smoothstep(plunge, 0.02, 0.35) * T.MathUtils.smoothstep(p.cruise, 0.1, 0.6);
-      breath.visible = underwater(p);
+      if (p.pitchWeight) captain.tilt.rotation.x += (p.pitch - captain.tilt.rotation.x) * p.pitchWeight;
+      if (p.roll !== undefined) {
+        captain.tilt.rotation.z += p.roll;
+        captain.root.position.y -= Math.sin(t * 1.6) * 0.018 * (1 - swimPose);
+      }
+      breath.visible = p.air > 0;
+      breath.scale.setScalar(0.97 * air * p.air);
       if (breath.visible) {
         // Both anchors inherit the animated head, including its turn and pitch.
         captain.bones.Head.getWorldPosition(breath.position);
@@ -925,6 +957,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         breath.quaternion.copy(camera.quaternion);
       }
     }
+    drawBoat?.(p, t, breath);
+    captainShadow.visible = !duelStudy || p.y < 0;
     shadowAt(captainShadow, p, 0.51, 0.31, p.heading);
     for (const f of animals) {
       // Skinned fish can still submit draws when the whole shoal is offscreen.

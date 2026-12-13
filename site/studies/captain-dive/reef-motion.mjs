@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish7";
+import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish8";
 
 export const HOME = { x: 0, z: 6 };
 export const DEEP_BUOY = { x: -3.1, z: -50 };
@@ -180,6 +180,106 @@ export const bottom = (x, z) => {
 export const waterPose = (x, z) => smooth((-bottom(x, z) - 0.12) / 1.62);
 export function beachStart() {
   return { ...newSwimmer(), x: 0.45, z: 14.4, y: bottom(0.45, 14.4) + 1.06 };
+}
+export const BOAT = Object.freeze({
+  length: 5.1, beam: 1.84, deck: 0.42, south: 2.8,
+  inflate: 0.4, launch: 1.4, splash: 0.64, board: 1.4, crossing: 0.4,
+  southLimit: 7.65, push: 0.5, ropeRadius: 0.86,
+});
+export function boatPlace(home, time) {
+  return {
+    x: home.x + (home === HOME ? 0.24 : 2.4),
+    y: 0.065 * Math.sin(time * 1.7),
+    z: home.z + BOAT.south,
+    roll: 0.025 * Math.sin(time * 1.28),
+  };
+}
+const mix = (a, b, u) => a + (b - a) * u;
+const railX = home => home === HOME ? 1.52 : 1.9;
+export function onDeck(home, time, seconds = 0) {
+  const boat = boatPlace(home, time);
+  const x = home.x + railX(home);
+  const air = smooth(seconds / BOAT.inflate);
+  return {
+    ...newSwimmer(), x, z: boat.z - 0.27, heading: Math.PI,
+    y: boat.y + BOAT.deck + 1.06 + (x - boat.x) * Math.tan(boat.roll),
+    pose: 0, air, frame: 1 - 0.52 * air, roll: boat.roll,
+  };
+}
+export function jumpPlace(seconds, time) {
+  const t = clamp(seconds, 0, BOAT.launch);
+  const deck = onDeck(HOME, time, BOAT.inflate);
+  const dive = smooth((t - 0.12) / 0.48);
+  const glide = smooth((t - 0.78) / (BOAT.launch - 0.78));
+  const sink = clamp((t - 0.75) / (BOAT.launch - 0.75), 0, 1);
+  // Constant forward travel in air, then a quadratic coast to swimming depth.
+  const z = deck.z - 4.1 * (t - 0.5 * (BOAT.launch - 0.75) * sink ** 2);
+  const y = t < 0.75 ? (1 - t / 0.75) * (deck.y + 5.1 * t)
+    : -routeDepth(z) * (1 - (1 - sink) ** 3);
+  return {
+    ...deck, y, z, heading: Math.PI * (1 - smooth(t / 0.27)),
+    pose: smooth(t / 0.32), roll: deck.roll * (1 - dive),
+    pitch: 2.32 * dive, pitchWeight: 1 - glide,
+    cruise: dive * (1 - glide), frame: deck.frame * (1 - smooth(t / BOAT.launch)),
+    spray: t - BOAT.splash,
+  };
+}
+const entry = jumpPlace(BOAT.splash, 0);
+export const splashPoint = { x: entry.x, z: entry.z - 0.7 };
+export function swimFromBoat(p, ax, az, dt, heading) {
+  if (az > 0) az *= smooth((BOAT.southLimit - p.z) / 0.85);
+  swim(p, ax, az, dt, heading);
+  p.z = Math.min(p.z, BOAT.southLimit);
+  if (p.z > HOME.z) {
+    const clearance = mix(0.53, 1.18, smooth((p.z - HOME.z) / 1.45));
+    p.y = Math.max(p.y, bottom(p.x, p.z) + clearance);
+  }
+  // The rope stays inside the ring, leaving space to trigger the return.
+  const home = nearestBuoy(p);
+  const dx = p.x - home.x, dz = p.z - home.z;
+  const distance = Math.hypot(dx, dz);
+  if (distance < BOAT.ropeRadius) {
+    const angle = Math.atan2(dz, dx);
+    p.x = home.x + BOAT.ropeRadius * Math.cos(angle);
+    p.z = home.z + BOAT.ropeRadius * Math.sin(angle);
+  }
+}
+export function upRope(from, home, seconds) {
+  const t = seconds / riseSeconds(-from.y);
+  const turn = smooth(t / 0.64);
+  const angle = Math.atan2(from.z - home.z, from.x - home.x) * (1 - turn);
+  const radius = mix(Math.hypot(from.x - home.x, from.z - home.z), railX(home), smooth((t - 0.32) / 0.52));
+  return {
+    x: home.x + radius * Math.cos(angle),
+    z: home.z + radius * Math.sin(angle) + 0.4 * smooth((t - 0.64) / 0.36),
+    y: riseHeight(from.y, seconds),
+    heading: from.heading + deltaAngle(from.heading, Math.PI) * turn,
+    cruise: from.cruise * Math.exp(-seconds * 5), turn: from.turn * (1 - turn),
+    vx: 0, vz: 0, vy: 0.5 * (1 - smooth((t - 0.7) / 0.3)),
+    frame: 0.32 * smooth((t - 0.5) / 0.5),
+  };
+}
+export function boardPlace(home, seconds, time) {
+  const deck = onDeck(home, time);
+  const lift = smooth((seconds - 0.2) / 0.54);
+  const step = smooth((seconds - 0.61) / 0.48);
+  const pop = smooth((seconds - 1.14) / (BOAT.board - 1.14));
+  return {
+    ...deck, z: mix(mix(home.z + 0.4, home.z + 1.18, smooth(seconds / 0.44)), deck.z, step),
+    y: mix(-0.14, deck.y, lift) + 0.38 * Math.sin(Math.PI * lift / 2) * (1 - step),
+    pose: 1 - lift, roll: deck.roll * lift, air: 1 - pop,
+    frame: 0.32 + 0.68 * smooth((seconds - 0.48) / 0.84), pop,
+  };
+}
+export function besideBoat(home, slot, currentZ) {
+  const boat = boatPlace(home, 0);
+  const row = Math.floor(slot / 4);
+  const z = row ? boat.z - 4.1 - (row - 1) * 1.25 : boat.z + 1.24;
+  const clear = smooth((Math.abs((currentZ ?? z) - boat.z) - BOAT.beam / 2) / 0.26);
+  return {
+    x: boat.x + (row ? [-0.76, 0.76, -2.2, 2.2] : [1.16, -1.16, 2.52, -2.52])[slot % 4],
+    y: mix(-1.08, -0.61, clear), z,
+  };
 }
 export const TRACK_RADIUS = 1.5;
 export const TRACK_SECONDS = 1.2;

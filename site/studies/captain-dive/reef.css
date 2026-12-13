@@ -467,3 +467,22 @@ header {
 #duel-hold.pressed { background: #efbd67; transform: translateY(2px); }
 #duel-bait:disabled { color: #d0e2db; border-color: #80a99d; }
 .tag.engaged { z-index: 1; background: #fff0af; color: #163d44; }
+#crossing {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #082635;
+}
+@media (max-height: 760px) and (orientation: portrait) {
+  .duel-study #hud.on-deck .bottom-ui {
+    top: auto;
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 142px);
+  }
+}
+.duel-study .sheet {
+  max-height: 48%;
+  overflow-y: auto;
+}
+.duel-study #again, .duel-study #tank-link {
+  width: 100%;
+}

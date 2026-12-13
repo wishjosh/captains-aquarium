@@ -2,6 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   HOME,
+  BOAT,
+  boatPlace,
+  onDeck,
+  jumpPlace,
+  swimFromBoat,
+  upRope,
+  boardPlace,
+  besideBoat,
   DEEP_BUOY,
   WHITE_Z,
   DEEP_Z,
@@ -404,6 +412,103 @@ test("the same plan replays through multiple cycles regardless of frame subdivis
   assert.ok(Math.abs(stepped.remaining - replay.remaining) < 1e-8);
   assert.equal(advanceDuel(state, false, 13.99).outcome, null);
   assert.equal(advanceDuel(state, false, 14).outcome, "timeout");
+});
+const separation = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+function checkPassage(p, previous, home, time) {
+  assert.ok(separation(p, previous) < 0.15);
+  assert.ok(Math.hypot(p.x - home.x, p.z - home.z) >= BOAT.ropeRadius - 1e-8);
+  assert.ok(!rockBlocksTrack(previous, p, 0.31, 1));
+  const boat = boatPlace(home, time);
+  if (p.z > boat.z - BOAT.beam / 2 - 0.22) {
+    const floor = boat.y + BOAT.deck + (p.x - boat.x) * Math.tan(boat.roll);
+    assert.ok(p.y - 1.06 >= floor - 1e-8);
+  }
+}
+test("both hulls clear the rocks, return ring and beach, with room for the companions", () => {
+  for (const home of [HOME, DEEP_BUOY]) {
+    const boat = boatPlace(home, 0);
+    assert.ok(boat.z - BOAT.beam / 2 > home.z + 1.16);
+    for (const [x, z, w, d] of rocks) {
+      const dx = Math.max(0, Math.abs(x - boat.x) - BOAT.length / 2);
+      const dz = Math.max(0, Math.abs(z - boat.z) - BOAT.beam / 2);
+      assert.ok(Math.hypot(dx / w, dz / d) > 1);
+    }
+    for (let x = -BOAT.length / 2; x <= BOAT.length / 2; x += 0.1)
+      assert.ok(bottom(boat.x + x, boat.z + BOAT.beam / 2) < -1);
+    for (let slot = 0; slot < duelEntries.length; slot++) {
+      const p = besideBoat(home, slot);
+      assert.ok(Math.abs(p.z - boat.z) > BOAT.beam / 2 + 0.3);
+      assert.ok(p.y < -0.5 && p.y - bottom(p.x, p.z) > 0.5);
+    }
+  }
+});
+test("the deck launch clears the rail head first and coasts into the ordinary swim", () => {
+  assert.ok(BOAT.launch >= 1.2 && BOAT.launch <= 1.6);
+  assert.equal(onDeck(HOME, 0).air, 0);
+  assert.ok(jumpPlace(BOAT.splash, 0).pitch > Math.PI / 2);
+  for (const start of [0, 1, 2.5, 4]) {
+    let p = onDeck(HOME, start, BOAT.inflate);
+    for (let i = 0; i <= Math.round(BOAT.launch * 60); i++) {
+      const time = start + i / 60, next = jumpPlace(i / 60, time);
+      checkPassage(next, p, HOME, time);
+      assert.equal(next.air, 1);
+      assert.ok(next.z <= p.z);
+      p = next;
+    }
+    assert.equal(p.pose, 1);
+    assert.equal(p.pitchWeight, 0);
+    assert.equal(p.frame, 0);
+    assert.equal(p.y, -routeDepth(p.z));
+    const before = { ...p };
+    swimFromBoat(p, 0, 0, 1 / 60);
+    assert.ok(separation(p, before) < 1e-8);
+    swimFromBoat(p, 0, -1, 1 / 60);
+    assert.ok(p.z < before.z && separation(p, before) < 0.06);
+  }
+});
+test("from either side of either rope the captain clears the rail before taking off the bubble", () => {
+  assert.ok(BOAT.board >= 1 && BOAT.board <= 1.5);
+  for (const home of [HOME, DEEP_BUOY]) {
+    for (let side = -12; side <= 12; side++) {
+      const angle = Math.PI * side / 12;
+      const from = { ...newSwimmer(), x: home.x + 1.15 * Math.cos(angle),
+        y: -routeDepth(home.z), z: home.z + 1.15 * Math.sin(angle) };
+      const duration = riseSeconds(-from.y);
+      let p = from;
+      for (let i = 0; i <= Math.ceil(duration * 60); i++) {
+        const t = Math.min(duration, i / 60);
+        const next = upRope(from, home, t);
+        checkPassage(next, p, home, t);
+        assert.equal(next.y, riseHeight(from.y, t));
+        p = next;
+      }
+      for (let i = 0; i <= Math.round(BOAT.board * 60); i++) {
+        const t = i / 60, time = duration + t;
+        const next = boardPlace(home, t, time);
+        checkPassage(next, p, home, time);
+        if (t < 1.12) assert.equal(next.air, 1);
+        p = next;
+      }
+      assert.equal(p.air, 0);
+      assert.equal(p.pose, 0);
+      assert.ok(separation(p, onDeck(home, duration + BOAT.board)) < 1e-8);
+    }
+  }
+});
+test("only the boat route eases to a stop before the captain can stand", () => {
+  for (let x = -5; x <= 5; x += 0.25) {
+    const p = { ...newSwimmer(), x, z: 7, y: -1.38, offset: 1 };
+    for (let i = 0; i < 240; i++) swimFromBoat(p, 0, 1, 1 / 60);
+    assert.ok(p.z <= BOAT.southLimit && p.z > BOAT.southLimit - 0.1);
+    assert.ok(p.vz < 0.05 && p.y - bottom(p.x, p.z) > 1.06);
+    assert.equal(waterPose(p.x, p.z), 1);
+  }
+  const shore = beachStart();
+  assert.equal(waterPose(shore.x, shore.z), 0);
+  for (let i = 0; i < 240; i++) swim(shore, 0, -1, 1 / 60, undefined, comparisonRocks);
+  assert.equal(waterPose(shore.x, shore.z), 1);
+  for (let i = 0; i < 300; i++) swim(shore, 0, 1, 1 / 60, undefined, comparisonRocks);
+  assert.equal(waterPose(shore.x, shore.z), 0);
 });
 test("the player can stop or turn back on the shore before wading and diving", () => {
   const p = beachStart();
