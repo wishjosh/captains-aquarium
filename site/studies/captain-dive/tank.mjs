@@ -1,5 +1,6 @@
-import { initialRecord } from "./reef-motion.mjs?v=fish9";
-import { tankCollection } from "./tank-rules.mjs?v=fish9";
+import { initialRecord } from "./reef-motion.mjs?v=fish10";
+import { tankCollection } from "./tank-rules.mjs?v=fish10";
+import { forestCount, forestSpecies, seaOpen, story } from "./reef-story.mjs?v=fish10";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -12,8 +13,9 @@ function readRecord() {
     return initialRecord(null);
   }
 }
+const book = readRecord();
 const cards = tankCollection(
-  readRecord(),
+  book,
   new URLSearchParams(location.search).get("new"),
 );
 const portraits = new Map(),
@@ -84,6 +86,7 @@ function hunt(id) {
 }
 function select(id, slot = 0) {
   const card = cards[id];
+  const locked = !forestSpecies.includes(id) && !seaOpen(book);
   selected = id;
   tank?.focus(card.count ? id : null, slot);
   $("entries").hidden = true;
@@ -91,12 +94,12 @@ function select(id, slot = 0) {
   $("detail-name").textContent = card.count
     ? card.name + " · " + card.count + "회 만남"
     : "아직 만나지 못했어요";
-  $("description").textContent = card.count
+  $("description").textContent = locked ? story.progress(forestCount(book)) : card.count
     ? card.description
     : card.habitat + "에서 찾아보세요.";
   $("method").hidden = !card.count;
   $("method").textContent = card.method;
-  $("find").hidden = !!card.count;
+  $("find").hidden = locked || !!card.count;
   $("view-tip").hidden = !card.count || !tank || graphicsFailed;
   $("close").focus({ preventScroll: true });
 }
@@ -157,7 +160,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=fish9");
+    const { createTank } = await import("./tank-scene.mjs?v=fish10");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

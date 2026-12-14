@@ -500,3 +500,93 @@ header {
 .duel-study #again, .duel-study #tank-link {
   width: 100%;
 }
+.story {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px;
+  font-size: .94rem;
+  line-height: 1.44;
+  text-align: left;
+  word-break: keep-all;
+  font-weight: 550;
+  letter-spacing: -.025em;
+  box-shadow: 0 3px 9px #103e5133;
+}
+.story b {
+  display: block;
+  font-size: .76rem;
+  margin-bottom: 2px;
+}
+.memo {
+  background: linear-gradient(225deg, transparent 10px, #d8b576 10px 20px, #fff0c8 20px);
+  color: #503722;
+  border-radius: 5px 0 5px 5px;
+}
+.memo b { color: #815123; }
+.radio {
+  color: #f3fffd;
+  background: #185867;
+  border: 1px solid #8bd5cd;
+  border-radius: 16px 16px 16px 3px;
+}
+.radio b { color: #a5f0e6; }
+.radio b::before {
+  content: "";
+  display: inline-block;
+  background: currentColor;
+  width: 2px;
+  height: 12px;
+  margin: 0 12px 0 6px;
+  vertical-align: -1px;
+  box-shadow: -4px 2px, 4px -2px;
+}
+.duel-study #note, .duel-study #instructions, .radio { text-wrap: balance; }
+.duel-study #note { word-break: keep-all; }
+#promise, #white-radio, #forest-progress { margin-bottom: 10px; }
+#promise .radio { margin-top: 7px; }
+#intro:has(#promise:not([hidden])) > :is(small,h1) { display: none; }
+#gift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+#gift .radio {
+  position: absolute;
+  bottom: max(12%, env(safe-area-inset-bottom));
+  width: min(88%, 22rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 17px;
+  font-size: 1.04rem;
+  line-height: 1.55;
+  background: #0f4854f5;
+}
+#white-memo { padding-right: 20px; }
+#forest-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: .91rem;
+  font-weight: 700;
+  color: #fff0c8;
+}
+#forest-progress i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #a6d9cb;
+}
+#forest-progress i.filled {
+  background: radial-gradient(circle at 35% 30%, #fff 13%, #ffda7f 19%);
+  border-color: #ffdb84;
+}
+.duel-study #result-note:empty { display: none; }
+.duel-study #result { max-height: 58%; }
+@media (max-height: 760px) {
+  #promise .story { padding: 6px 11px; font-size: .88rem; }
+}

@@ -1,8 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish9";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=fish9";
+import { loadReefModels } from "./reef-fish.mjs?v=fish10";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=fish10";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -28,10 +28,9 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish9";
+} from "./reef-motion.mjs?v=fish10";
 
 export { T };
-const air = 1;
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const asset = (name) =>
   new URL("../faceted-habitat/" + name, import.meta.url).href;
@@ -618,14 +617,15 @@ function makeBreath(scene) {
   const head = v(), crown = v();
   return {
     breath,
-    update(captain, p, eye, t) {
+    update(captain, p, eye, t, size, shake) {
       captain.bones[CAPTAIN.head].getWorldPosition(head);
       captain.equipment[CAPTAIN.crown].getWorldPosition(crown);
-      const fit = helmetFit(head.toArray(), crown.toArray(), air * p.air);
+      const fit = helmetFit(head.toArray(), crown.toArray(), size * p.air);
       breath.visible = fit.radius > 0.001;
       breath.position.fromArray(fit.center);
+      breath.position.x += shake * fit.radius * 0.2;
       breath.quaternion.copy(eye.quaternion);
-      const wave = p.y < 0 ? 0.016 * Math.sin(3.6 * t) : 0;
+      const wave = p.y < 0 ? 0.016 * Math.sin(3.6 * t) + 0.14 * shake : 0;
       breath.scale.set(1 + wave, 1 - wave, 1).multiplyScalar(fit.radius);
       const age = t % 3.6;
       bead.visible = age < 1.1 && p.y < -2.4 && breath.visible;
@@ -908,7 +908,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     s.rotation.z = heading;
     s.scale.set(width, length, 1);
   }
-  function draw(p, t, dt) {
+  function draw(p, t, dt, locked = false, size = 1, shake = 0) {
     seabed.time.value = t;
     // Cut away the near bank only when looking down through it.
     seabed.cutaway.value = duelStudy && (p.jump >= BOAT.cut || (!p.deck && p.rope === undefined));
@@ -943,6 +943,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     // Hide the far channel in blue while keeping nearby markings distinct.
     scene.fog.near = 25 - 11 * submerge + 4 * deep + recede;
     scene.fog.far = 39 - 12 * deep + 9 * Math.sin(Math.PI * deep) + 11 * plunge + recede;
+    if (locked) {
+      const mist = T.MathUtils.smoothstep(WHITE_Z - p.z, -7, 0);
+      scene.fog.near += 2.5 * mist;
+      scene.fog.far -= 12 * mist;
+    }
     if (p.rope !== undefined) {
       scene.fog.near = 7;
       scene.fog.far = 32;
@@ -1019,7 +1024,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         captain.tilt.rotation.z += p.roll;
         captain.root.position.y -= Math.sin(t * 1.6) * 0.018 * (1 - swimPose);
       }
-      helmet.update(captain, p, eye, t);
+      helmet.update(captain, p, eye, t, size, shake);
     }
     drawBoat?.(p, t, breath);
     captainShadow.visible = !duelStudy || p.y < 0;

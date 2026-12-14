@@ -151,3 +151,42 @@ test("journey collection, target, tank, pause, cancellation, timeout and reload"
   get("depart").onclick();
   assert.match(get("dive-target").textContent, /자유 탐사/);
 });
+
+test("a tank hunt followed by a 2D target save keeps deep counts and all three story flags", async () => {
+  const key = "captain-dive-jeju-journey-v1";
+  const old = {
+    counts: [1, 0, 0, 2, 0, 0, 0, 0, 0, 0], target: null, runs: 4,
+    giftSeen: true, whiteMemoSeen: true, whiteRadioSeen: true,
+  };
+  let stored = JSON.stringify(old);
+  const ids = new Map();
+  const get = id => {
+    if (!ids.has(id)) ids.set(id, new Element(id));
+    return ids.get(id);
+  };
+  globalThis.localStorage = {
+    getItem: k => k === key ? stored : null,
+    setItem(k, v) { assert.equal(k, key); stored = v; },
+  };
+  globalThis.document = { getElementById: get, createElement: () => new Element(), addEventListener() {} };
+  globalThis.window = { addEventListener() {} };
+  globalThis.location = { search: "", assign() {} };
+  globalThis.requestAnimationFrame = () => {};
+  await import("../site/studies/captain-dive/tank.mjs?test=story");
+  get("entries").children[8].children[0].emit("click");
+  assert.equal(get("find").hidden, false);
+  get("find").emit("click");
+  assert.deepEqual(JSON.parse(stored), { ...old, target: 8 });
+  await import("../site/studies/captain-dive/journey.mjs?test=story");
+  get("cards").children[1].onclick();
+  get("choose").onclick();
+  assert.deepEqual(JSON.parse(stored), { ...old, target: 1 });
+  ids.clear();
+  stored = JSON.stringify({ counts: [1, 1, 1, 0, 2] });
+  await import("../site/studies/captain-dive/tank.mjs?test=locked");
+  get("entries").children[8].children[0].emit("click");
+  assert.equal(get("find").hidden, true);
+  assert.match(get("description").textContent, /4\/8종/);
+  get("entries").children[9].children[0].emit("click");
+  assert.equal(get("find").hidden, false);
+});

@@ -13,7 +13,7 @@
       rel="apple-touch-icon"
       href="../faceted-habitat/jeju-apple-touch-icon.png"
     />
-    <link rel="stylesheet" href="reef.css?v=fish9" />
+    <link rel="stylesheet" href="reef.css?v=fish10" />
     <link rel="stylesheet" href="voyage.css?v=deck1" />
     <script>
       if (new URLSearchParams(location.search).get("study") === "shoal") {
@@ -30,6 +30,7 @@
         aria-label="화면을 끌어 해안에서 바다로 이동하세요."
       ></canvas>
       <div class="waterlight" aria-hidden="true"></div>
+      <button id="gift" hidden><span class="story radio"></span></button>
       <header id="heading">
         <div class="place">
           <small id="mode-caption">캡틴 다이브 · 제주</small
@@ -61,6 +62,7 @@
           </div>
         </div>
         <div class="bottom-ui">
+          <div id="white-memo" class="story memo" role="status" hidden></div>
           <div id="breath-tip" role="status" hidden>할아버지의 물방울 안에서 숨을 쉬어요.</div>
           <div id="note" role="status"></div>
           <button type="button" id="home-text" hidden>부표 찾기</button>
@@ -69,6 +71,10 @@
       <section id="intro" class="sheet" aria-labelledby="title">
         <small>제주 감태숲</small>
         <h1 id="title">해안에서 감태숲으로</h1>
+        <div id="promise" hidden>
+          <div class="story memo"></div>
+          <div class="story radio"></div>
+        </div>
         <p id="instructions">
           바다 쪽으로 끌어 입수하세요. 물고기를 선장 둘레의 원 안에 잠시 두면
           함께 헤엄쳐요. 주황 부표로 돌아오면 도감에 남아요.
@@ -105,6 +111,8 @@
       <section id="result" class="sheet" hidden>
         <small id="result-mode">제주 감태숲 · 귀환</small>
         <h2 id="result-title"></h2>
+        <div id="forest-progress" hidden></div>
+        <div id="white-radio" class="story radio" hidden></div>
         <p id="result-note"></p>
         <div class="sheet-actions">
           <a class="primary" id="open-book" href="journey.html?view=book"
@@ -157,6 +165,6 @@
       </section>
       <div id="crossing" aria-hidden="true" hidden></div>
     </main>
-    <script type="module" src="reef.mjs?v=fish9"></script>
+    <script type="module" src="reef.mjs?v=fish10"></script>
   </body>
 </html>

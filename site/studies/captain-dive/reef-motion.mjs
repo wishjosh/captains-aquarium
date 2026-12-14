@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish9";
+import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish10";
 
 export const HOME = { x: 0, z: 6 };
 export const DEEP_BUOY = { x: -3.1, z: -50 };
@@ -137,7 +137,7 @@ export const rocks = [
   [-4.8, -54.4, 2.6, 1.75, 2.7],
   [0.3, -55, 3.2, 2.1, 3.5],
 ];
-const smooth = (x) => {
+export const smooth = (x) => {
   const t = clamp(x, 0, 1);
   return t * t * (3 - 2 * t);
 };
@@ -736,11 +736,15 @@ export function closestHit(a, b, animals) {
 export function initialRecord(value) {
   const number = (n) =>
     Number.isFinite(n) ? clamp(Math.floor(n), 0, 999999) : 0;
+  const counts = Array.isArray(value?.counts) ? value.counts : [];
   return {
     // Records saved when there were fewer species gain empty counts.
-    counts: Array.from({ length: SPECIES_COUNT }, (_, i) => number(value?.counts?.[i])),
+    counts: Array.from({ length: SPECIES_COUNT }, (_, i) => number(counts[i])),
     runs: number(value?.runs),
     target: isSpeciesId(value?.target) ? value.target : null,
+    ...(value?.giftSeen === true && { giftSeen: true }),
+    ...(value?.whiteMemoSeen === true && { whiteMemoSeen: true }),
+    ...(value?.whiteRadioSeen === true && { whiteRadioSeen: true }),
   };
 }
 export function registerReturn(previous, companions) {
