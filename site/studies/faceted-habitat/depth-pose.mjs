@@ -4,7 +4,7 @@ import {STROKE_PERIOD} from './stroke-cycle.mjs?v=2026-11-02-stroke-1';
 export const DEPTH_PERIOD=STROKE_PERIOD;
 // Actual motion drives strokes; floor clearance limits the head-first pose.
 export class DepthPose{
- constructor(){this.rise=0;this.sink=0;this.dive=0;this.trail=0;}
+ constructor(period=DEPTH_PERIOD){this.period=period;this.rise=0;this.sink=0;this.dive=0;this.trail=0;}
  update(dt,verticalSpeed,cruise,clearance=Infinity){
   const speed=Number.isFinite(verticalSpeed)?verticalSpeed:0;
   const strength=clamp((Math.abs(speed)-.025)/.55,0,1);
@@ -14,6 +14,6 @@ export class DepthPose{
   this.dive=Math.min(room,smooth(this.dive,this.sink*room,4.5,dt));
   this.trail=smooth(this.trail,this.dive,2.4,dt);
   const amount=this.rise+this.sink;
-  return {rise:this.rise,sink:this.sink,amount,blend:amount*(1-.48*clamp(cruise,0,1)),dive:this.dive,trail:this.trail,room,strokeRate:amount*2*Math.PI/DEPTH_PERIOD};
+  return {rise:this.rise,sink:this.sink,amount,blend:amount*(1-.48*clamp(cruise,0,1)),dive:this.dive,trail:this.trail,room,strokeRate:amount*2*Math.PI/this.period};
  }
 }

@@ -31,3 +31,4 @@ Captain Dive playable captain
 Free Pack - Stick Man (Rigged) by PolyOne Studio — https://sketchfab.com/3d-models/free-pack-stick-man-rigged-29e53f85cf1641c7a602af7fc02356b2
 Creative Commons Attribution 4.0 International — https://creativecommons.org/licenses/by/4.0/
 Game adaptation: scaled to the scene, retargeted to the game's walk and swim, and represented as a small sprite in the 2D modes.
+Reef dive captain (2026-12-14): the same model, byte-for-byte, is also served as studies/faceted-habitat/runtime/assets/pirate/stick.gltf (binary glTF despite the name). Adaptation: recoloured #c9cfd1, scaled 1.25, no face, parrot or motor; swim, rope and boat poses are game-authored.

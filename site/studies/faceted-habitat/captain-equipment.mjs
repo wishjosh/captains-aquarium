@@ -3,15 +3,15 @@ import {damp,clamp} from './core.mjs';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export function fitCaptainEquipment(swimmer){
  const {actor,tilt,bones}=swimmer,bird=actor.getObjectByName('Ernest'),head=bones.Head,foot=bones.FootR;
- if(!bird?.isSkinnedMesh||!head||!foot)throw Error('Original parrot, head and right prosthetic foot are required');
- swimmer.root.updateMatrixWorld(true);bird.skeleton.update();
+ if(!head||!foot)throw Error('head and foot required');const fake=!bird?.isSkinnedMesh;
+ swimmer.root.updateMatrixWorld(true);if(!fake)bird.skeleton.update();
  // Use the authored bind geometry: the live skinned bird inherits the forearm Idle tilt.
  // Its authored forward is +X; turn toward captain +Z and center the base without tail-tip bias.
- const geo=bird.geometry.clone(),p=geo.attributes.position,v=V();
- for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);bird.localToWorld(v);tilt.worldToLocal(v);p.setXYZ(i,v.x,v.y,v.z);}geo.deleteAttribute('skinIndex');geo.deleteAttribute('skinWeight');geo.computeVertexNormals();geo.computeBoundingBox();const bounds=geo.boundingBox,seat=bounds.getCenter(V());geo.translate(-seat.x,-bounds.min.y,-seat.z);geo.rotateY(-Math.PI/2);geo.scale(.64,.64,.64);geo.computeBoundingSphere();
- const perch=new T.Group();perch.name='Hat parrot';const parrot=new T.Mesh(geo,bird.material);parrot.name='Original parrot on hat';parrot.castShadow=true;perch.add(parrot);tilt.add(perch);
+ let geo;if(fake){geo=new T.ConeGeometry(.085,.24,6);geo.translate(0,.12,0);}else{geo=bird.geometry.clone();const p=geo.attributes.position,v=V();
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);bird.localToWorld(v);tilt.worldToLocal(v);p.setXYZ(i,v.x,v.y,v.z);}geo.deleteAttribute('skinIndex');geo.deleteAttribute('skinWeight');geo.computeVertexNormals();geo.computeBoundingBox();const bounds=geo.boundingBox,seat=bounds.getCenter(V());geo.translate(-seat.x,-bounds.min.y,-seat.z);geo.rotateY(-Math.PI/2);geo.scale(.64,.64,.64);geo.computeBoundingSphere();}
+ const perch=new T.Group();perch.name='Hat parrot';const parrot=new T.Mesh(geo,fake?new T.MeshLambertMaterial({color:'#3fa34d',flatShading:true}):bird.material);parrot.name='Original parrot on hat';parrot.castShadow=true;perch.add(parrot);tilt.add(perch);
  // Place the feet on the actual crown surface, in the original upright pose.
- const h=tilt.worldToLocal(head.getWorldPosition(V())),origin=tilt.localToWorld(V(h.x,3,h.z)),down=V(0,-1,0).transformDirection(tilt.matrixWorld),cast=new T.Raycaster(origin,down);const bodies=[];actor.traverse(n=>{if(n.isSkinnedMesh&&n!==bird){n.skeleton.update();bodies.push(n);}});const hit=cast.intersectObjects(bodies,false)[0];if(!hit)throw Error('Hat crown surface not found');const crown=tilt.worldToLocal(hit.point.clone());perch.position.copy(crown);perch.position.y+=.008;head.attach(perch);const perchBase=perch.quaternion.clone();bird.visible=false;bird.raycast=()=>{};
+ const h=tilt.worldToLocal(head.getWorldPosition(V())),origin=tilt.localToWorld(V(h.x,3,h.z)),down=V(0,-1,0).transformDirection(tilt.matrixWorld),cast=new T.Raycaster(origin,down);const bodies=[];actor.traverse(n=>{if(n.isSkinnedMesh&&n!==bird){n.skeleton.update();bodies.push(n);}});const hit=cast.intersectObjects(bodies,false)[0];if(!hit)throw Error('Hat crown surface not found');const crown=tilt.worldToLocal(hit.point.clone());perch.position.copy(crown);perch.position.y+=.008;head.attach(perch);const perchBase=perch.quaternion.clone();if(!fake){bird.visible=false;bird.raycast=()=>{};}
  actor.traverse(n=>{if(n.isMesh&&!n.visible)n.raycast=()=>{};});
  // Reuse the prosthetic's actual palette and rough finish, not a separate metal material.
  const body=bodies.find(n=>n.visible&&n.skeleton.bones.includes(foot)),wood=body.material.clone(),uv=body.geometry.attributes.uv,weights=body.geometry.attributes.skinWeight,indices=body.geometry.attributes.skinIndex,footIndex=body.skeleton.bones.indexOf(foot);let best=-1,woodVertex=0;

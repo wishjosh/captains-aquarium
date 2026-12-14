@@ -59,6 +59,8 @@ import {
   advancePatrol,
   swim,
   fishPlace,
+  shyFish,
+  fishClear,
   closestHit,
   initialRecord,
   registerReturn,
@@ -729,6 +731,14 @@ function moveAside(f, place, dt) {
   }
   f.dodge.x += (x - f.dodge.x) * blend(4, dt);
   f.dodge.z += (z - f.dodge.z) * blend(4, dt);
+  if (duelStudy && !isHoldDuel(f) && Math.hypot(f.dodge.x, f.dodge.z) > 0.001) {
+    // A duel can displace an already startled fish. Shorten the offset at basalt.
+    while (Math.hypot(f.dodge.x, f.dodge.z) > 0.001 &&
+        !fishClear(place, { x: place.x + f.dodge.x, y: place.y, z: place.z + f.dodge.z })) {
+      f.dodge.x *= 0.5;
+      f.dodge.z *= 0.5;
+    }
+  }
   place.x += f.dodge.x;
   place.z += f.dodge.z;
   return place;
@@ -763,6 +773,11 @@ function updateAnimals(dt) {
       f.fleeLeft = Math.max(0, f.fleeLeft - dt);
       f.patrol.time += dt;
       next = moveAside(f, pufferPlace(f.e, f.patrol.time, f.fleeLeft), dt);
+      approach = 1;
+    } else if (duelStudy) {
+      const nearby = stage === "diving" && !opponent && sameWater(f.node.position);
+      f.patrol = shyFish(f.e, f.patrol, nearby ? player : null, dt);
+      next = moveAside(f, { ...f.patrol.position }, dt);
       approach = 1;
     } else {
       next = moveAside(f, fishPlace(
@@ -862,6 +877,7 @@ function guidance(homeDistance) {
     return duel.phase === "warning" && duel.plan[duel.index].speed !== "sudden"
       ? signal.warning : signal.peak;
   }
+  if (stage === "surfacing" && player.release > 0) return "배에 올라 물방울을 벗어요.";
   if (stage === "surfacing")
     return duelStudy ? "부표 줄을 타고 배로 올라가요." : "부표 밧줄을 따라 함께 올라가요.";
   if (homeDwell > 0.05)
@@ -933,7 +949,11 @@ function cues() {
     hp.x > width - 32 ||
     hp.y < 95 ||
     hp.y > height - 85;
-  if (!m.hidden) ui(m, hp.x, hp.y - 12);
+  if (!m.hidden) {
+    // Keep the hands and the rope visible as the captain comes upright.
+    const shift = duelStudy && world.captain.stick ? 94 * (1 - clamp((homeDistance - 2) / 1.5, 0, 1)) : 0;
+    ui(m, Math.min(width - 44, hp.x + shift), hp.y - 12);
+  }
   // With many residents nearby, each species shows one name: the engaged
   // fish, or else the nearest of its kind.
   const named = new Map();
@@ -1030,12 +1050,18 @@ function update(dt) {
     }
     if (player.z < HOME.z - 2.8) wentOut = true;
     homeDwell = returnDwell(player, guideBuoy(), wentOut, homeDwell, dt);
+    // The swimmer glides in with arms forward once it heads for the buoy.
+    player.buoy = wentOut && !duel ? [guideBuoy().x, guideBuoy().z] : null;
     if (homeDwell > 0.46) {
       stage = "surfacing";
+      player.reverse = false;
+      player.rearTime = 0;
+      player.buoy = [guideBuoy().x, guideBuoy().z];
       $("pause").hidden = !duelStudy;
       landing = 0;
       riseFrom = { ...player };
       dock = guideBuoy();
+      if (duelStudy && world.captain.stick) Object.assign(player, upRope(riseFrom, dock, 0));
       clearInput();
       shot = effect = null;
       world.bubble.visible = false;
@@ -1257,6 +1283,7 @@ if (duelStudy) {
     stick.addEventListener(event, e => {
       if (stickTouch?.id !== e.pointerId) return;
       stickTouch = null;
+      player.rearTime = 0;
       pointerX = pointerZ = 0;
       stick.firstElementChild.style.transform = "";
     });

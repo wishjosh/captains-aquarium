@@ -1,4 +1,4 @@
-import { WHITE_Z, duelEntries, swimFromBoat, smooth } from "./reef-motion.mjs?v=fish10";
+import { WHITE_Z, duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=fish10";
 
 export const story = {
   memo: "할아버지의 메모",
@@ -40,11 +40,11 @@ export function forestSwim(player, x, z, dt, facing) {
   p.atEdge = !duel && !!player.atEdge && z < 0;
   if (p.atEdge) z = 0;
   if (p.turnLeft > 0 && Math.abs(x) < 0.5 && !z) facing = Math.PI;
-  swimFromBoat(p, x, z, dt, facing);
-  if (p.z < FOREST_EDGE) {
+  swimFromBoat(p, x, z, dt, facing, FOREST_EDGE);
+  if (p.z <= FOREST_EDGE || (z < 0 && p.z <= FOREST_EDGE + BRAKE.stop)) {
     p.z = FOREST_EDGE;
-    p.vz = Math.max(0, p.vz);
-    if (!duel && !p.turnLeft) {
+    p.driveZ = p.vz = Math.max(0, p.vz);
+    if (!duel && !p.turnLeft && z < 0) {
       p.turnLeft = TURN_SECONDS;
       p.atEdge = true;
     }

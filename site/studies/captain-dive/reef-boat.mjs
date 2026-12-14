@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, boatPlace, nearestBuoy, splashPoint } from "./reef-motion.mjs?v=fish10";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint } from "./reef-motion.mjs?v=fish10";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
 function builder() {
@@ -54,16 +54,16 @@ export function makeLighthouse(scene) {
   scene.add(tower);
 }
 
-function hull() {
+function hull(stock) {
   const { quad, part, finish } = builder();
   const orange = "#f77939", cream = "#fff0c8", tar = "#502e22", oak = "#97512e";
   const sections = [[-1, 0.62, 0.11], [-0.74, 0.86, 0.04], [-0.36, 1, 0],
     [0.36, 1, 0], [0.66, 0.8, 0.065], [0.88, 0.39, 0.17], [1, 0.02, 0.26]];
   const bands = [[-0.32, 0.53, "#53352b"], [-0.06, 0.82, oak], [0.065, 0.9, cream],
     [0.15, 0.94, orange], [0.31, 0.98, oak], [0.43, 1, tar], [0.48, 1, "#e6ab68"],
-    [0.48, 0.9, "#79422b"], [0.32, 0.89, oak]];
+    [0.48, 0.91, "#79422b"], [0.28, 0.87, "#a8683c"], [0.07, 0.76, "#8d5330"]];
   const vertex = ([x, w, rise], side, [y, width]) =>
-    [x * BOAT.length / 2 * (y < 0 ? 0.92 : 1), y + rise, side * width * w * BOAT.beam / 2];
+    [x * stock.length / 2 * (y < 0 ? 0.92 : 1), y + rise, side * width * w * stock.beam / 2];
   const planks = ["#c57c44", "#d99150", "#d18948", "#e0a25a"];
   for (let i = 1; i < sections.length; i++) {
     const a = sections[i - 1], b = sections[i];
@@ -76,11 +76,11 @@ function hull() {
     }
     for (let j = 0; j < 8; j++) {
       const left = j / 4 - 1, right = left + 0.25;
-      const plank = [BOAT.deck, 0.935];
+      const plank = [stock.deck, 0.76];
       quad(vertex(a, left, plank), vertex(b, left, plank),
-        vertex(b, right - 0.015, plank), vertex(a, right - 0.015, plank), planks[j % 4]);
-      quad(vertex(a, right - 0.015, plank), vertex(b, right - 0.015, plank),
-        vertex(b, right, plank), vertex(a, right, plank), "#865437");
+        vertex(b, right - 0.05, plank), vertex(a, right - 0.05, plank), planks[j % 4]);
+      quad(vertex(a, right - 0.05, plank), vertex(b, right - 0.05, plank),
+        vertex(b, right, plank), vertex(a, right, plank), "#5a3422");
     }
     quad(vertex(a, -1, bands[0]), vertex(a, 1, bands[0]),
       vertex(b, 1, bands[0]), vertex(b, -1, bands[0]), "#483528");
@@ -92,27 +92,29 @@ function hull() {
         vertex(end, 1, high), vertex(end, -1, high), low[2]);
     }
   }
-  for (const x of [-1.42, -0.39]) {
-    part(new T.BoxGeometry(0.32, 0.09, 1.58), x, 0.54, 0, "#bc7440");
-    for (const side of [-1, 1])
-      part(new T.CylinderGeometry(0.025, 0.025, 0.012, 7), x, 0.59, side * 0.66, tar);
-  }
+  const wide = x => { for (let i = 1; i < sections.length; i++) { const [p, q] = [sections[i - 1], sections[i]];
+    if (2 * x / stock.length <= q[0]) { const u = (2 * x / stock.length - p[0]) / (q[0] - p[0]); return [p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u]; } } return [0, 0]; };
+  for (const x of [-1.68, -1.2, -0.72, -0.24, 0.24, 0.72, 1.2]) { const [w, up] = wide(x);
+    for (const side of [-1, 1]) { const g = new T.BoxGeometry(0.075, 0.4, 0.06); g.rotateX(side * 0.3); part(g, x, 0.27 + up, side * (w * 0.88 * 0.82 - 0.0), "#6b3d26"); } }
+  for (const [x, d] of [[-1.5, 0.46], [-0.42, 0.28], [1.22, 0.26]]) { const [w, up] = wide(x);
+    part(new T.BoxGeometry(d, 0.06, w * 0.88 * 1.74), x, 0.345 + up, 0, "#c98149");
+    part(new T.BoxGeometry(0.02, 0.062, w * 0.88 * 1.74), x + d / 2, 0.344 + up, 0, "#8a4f2d"); }
   for (const side of [-1, 1]) {
-    const z = side * 0.72;
-    part(new T.CylinderGeometry(0.043, 0.043, 1.9, 8).rotateZ(Math.PI / 2), -0.21, 0.64, z, "#eba85e");
-    part(new T.BoxGeometry(0.57, 0.065, 0.18), -1.4, 0.64, z, "#e09141");
-    part(new T.BoxGeometry(0.07, 0.16, 0.09), -0.38, 0.64, z, cream);
+    const shaft = new T.CylinderGeometry(0.035, 0.035, 2.3, 8).rotateZ(Math.PI / 2), blade = new T.BoxGeometry(0.55, 0.035, 0.17).translate(-1.35, 0, 0);
+    for (const [g, c] of [[shaft, "#eba85e"], [blade, "#f77939"]]) part(g.rotateY(side * 0.07), -0.3, 0.42, side * 0.4, c);
+    part(new T.BoxGeometry(0.16, 0.05, 0.1), -0.2, 0.5, side * 0.82, "#54545c");
+    for (const k of [-0.05, 0.05]) part(new T.CylinderGeometry(0.014, 0.014, 0.16, 6), -0.2 + k, 0.58, side * 0.82, "#54545c");
   }
-  for (let i = 0; i < 3; i++)
-    part(new T.TorusGeometry(0.21 - 0.052 * i, 0.029, 6, 18).rotateX(Math.PI / 2),
-      1.29, 0.465, 0.13, "#f9d89b");
+  for (let i = 0; i < 3; i++) part(new T.TorusGeometry(0.19 - 0.05 * i, 0.028, 6, 18).rotateX(Math.PI / 2), 1.2, 0.42 + 0.06, 0, "#f9d89b");
   return finish();
 }
 
 export function makeBoat(scene) {
-  const boat = new T.Mesh(hull(), new T.MeshLambertMaterial({
+  const boat = new T.Mesh(hull(BOAT.stock), new T.MeshLambertMaterial({
     vertexColors: true, flatShading: true, side: T.DoubleSide, forceSinglePass: true, transparent: true,
   }));
+  // The planks, benches, oars and locks all share the hull scale.
+  boat.scale.setScalar(BOAT.scale);
   const shade = new T.Mesh(new T.CircleGeometry(1, 10), new T.MeshBasicMaterial({
     color: "#154c56", transparent: true, depthWrite: false,
   }));
@@ -136,7 +138,7 @@ export function makeBoat(scene) {
     boat.material.opacity = near * solid;
     boat.material.depthWrite = solid > 0.6;
     shade.visible = near > 0 && p.rope === undefined;
-    shade.position.set(place.x, -0.32, place.z);
+    shade.position.set(place.x, -0.32 * BOAT.scale, place.z);
     shade.material.opacity = 0.14 * near;
     const pop = p.pop > 0 && p.pop < 1;
     const age = p.spray;
@@ -146,12 +148,13 @@ export function makeBoat(scene) {
     for (let i = 0; i < spray.count; i++) {
       const a = i * 2.4;
       const bubble = i % 2 === 0;
-      const r = pop ? 0.9 + p.pop * 0.42 : 0.22 + age * (bubble ? 0.9 : 1.4 + i % 5 * 0.65);
+      const r = pop ? (0.9 + p.pop * 0.42) * CAPTAIN.radius / 0.97 : 0.22 + age * (bubble ? 0.9 : 1.4 + i % 5 * 0.65);
       const h = bubble ? -Math.min(1.8, age * 6) + age * (0.6 + 0.24 * (i % 5)) : age * (4 + i % 5 - 14 * age);
-      const size = 0.055 + i % 4 * 0.021;
+      const size = (0.055 + i % 4 * 0.021) * (pop ? CAPTAIN.radius / 0.97 : BOAT.scale);
       if (pop) drop.position.set(Math.cos(a) * r, Math.sin(a) * r, 0)
         .applyQuaternion(breath.quaternion).add(breath.position);
-      else drop.position.set(splashPoint.x + r * Math.cos(a), h, splashPoint.z + r * Math.sin(a));
+      else drop.position.set(splashPoint.x + BOAT.scale * r * Math.cos(a), h * BOAT.scale,
+        splashPoint.z + BOAT.scale * r * Math.sin(a));
       drop.scale.set(size, size * (bubble || pop ? 1 : 1.9), size);
       if (!pop && !bubble && h < 0) drop.scale.setScalar(0);
       drop.updateMatrix();

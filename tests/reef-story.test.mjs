@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  duelEntries, WHITE_Z, fishPlace, pufferPlace, duelStation, DUEL, DUEL_STANDOFF,
+  duelEntries, SPEED, WHITE_Z, fishPlace, pufferPlace, duelStation, DUEL, DUEL_STANDOFF,
   newSwimmer, initialRecord, registerReturn, routeDepth, swimFromBoat,
 } from "../site/studies/captain-dive/reef-motion.mjs";
 import {
@@ -67,10 +67,10 @@ test("gift, first white rocks and that dive's return each have their own trigger
 test("the last stripey and the full puffer escape and standoff stay inside the edge", () => {
   for (const e of duelEntries.filter(e => forestSpecies.includes(e.s))) {
     for (let i = 0; i <= 60; i++) {
-      const t = (2 * Math.PI * (1 + i / 60) - e.phase) / e.pace;
+      const t = (2 * Math.PI * (1 + i / 60) - e.phase) / (e.pace * SPEED.factor);
       assert.ok(fishPlace(e, t).z > FOREST_EDGE);
       if (e.s !== 1) continue;
-      const fish = pufferPlace(e, t, DUEL.fleeSeconds / 2);
+      const fish = pufferPlace(e, t, DUEL.fleeSeconds * (1 - 0.5 / SPEED.factor));
       assert.ok(fish.z - DUEL_STANDOFF > FOREST_EDGE);
       const from = { ...fish, z: FOREST_EDGE };
       const station = duelStation(fish, from);

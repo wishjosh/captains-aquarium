@@ -20,6 +20,6 @@ test('blend is independent of frame rate and zero time preserves the pose',()=>{
  const a=new DepthPose(),b=new DepthPose();for(let i=0;i<60;i++)a.update(1/60,.7,0);for(let i=0;i<30;i++)b.update(1/30,.7,0);assert.ok(Math.abs(a.rise-b.rise)<1e-12);const value=a.rise;a.update(0,-.7,0);assert.equal(a.rise,value);
 });
 
-test('depth motion uses the same 2.4 second period as the authored cycle',()=>{const r=run(new DepthPose(),-.7);const period=2*Math.PI/r.strokeRate;assert.ok(period>=2.4&&period<2.42);assert.equal(DEPTH_PERIOD,2.4);});
+test('depth motion uses the same 1.8 second period as the authored cycle',()=>{const r=run(new DepthPose(),-.7);const period=2*Math.PI/r.strokeRate;assert.ok(period>=1.8&&period<1.82);assert.equal(DEPTH_PERIOD,1.8);assert.ok(Math.abs(run(new DepthPose(2.4),-.7).strokeRate/r.strokeRate-1.8/2.4)<1e-10);});
 test('head-first turn leads the legs then both settle',()=>{const p=new DepthPose();let r;for(let i=0;i<30;i++)r=p.update(1/60,-.7,0,4);assert.ok(r.dive>r.trail+.1);for(let i=0;i<240;i++)r=p.update(1/60,-.7,0,4);assert.ok(r.dive>.99&&r.trail>.99);});
 test('nearby seabed limits diving even on a sudden clearance change',()=>{const p=new DepthPose();run(p,-.7);let r=p.update(1/60,-.7,0,1.4);assert.equal(r.dive,0);for(let i=0;i<180;i++)r=p.update(1/60,0,0,1.4);assert.ok(r.trail<.001&&r.amount<.001);});

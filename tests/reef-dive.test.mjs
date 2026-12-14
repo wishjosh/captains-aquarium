@@ -4,6 +4,16 @@ import {
   HOME,
   BOAT,
   CAPTAIN,
+  SPEED,
+  BACKSTEP,
+  BRAKE,
+  boundarySpeed,
+  ropeSpeed,
+  coast,
+  backstep,
+  SHY,
+  fishClear,
+  shyFish,
   DEPTH_SHIFT,
   reef,
   beach,
@@ -160,7 +170,7 @@ test("only the duel adds a second puffer and the new species, with clear patrol 
     }
   }
 });
-test("the open channel crosses the bare rocks in 4–6 seconds and reaches the grouper in 15–20", () => {
+test("the open channel crosses the bare rocks in 3.5–5.3 seconds and reaches the grouper in 15–20", () => {
   const p = { ...newSwimmer(), ...HOME };
   const grouper = duelEntries.find(e => e.s === 8);
   let white, deep, arrival;
@@ -176,7 +186,7 @@ test("the open channel crosses the bare rocks in 4–6 seconds and reaches the g
       break;
     }
   }
-  assert.ok(deep - white >= 4 && deep - white <= 6);
+  assert.ok(deep - white >= 4 / SPEED.factor && deep - white <= 6 / SPEED.factor);
   assert.ok(arrival >= 15 && arrival <= 20);
   assert.ok(-p.y > routeDepth(WHITE_Z) + 3);
 });
@@ -194,7 +204,7 @@ test("crossing the lip takes four to five seconds without a jump in either direc
           swim(p, 0, direction, 1 / hz);
           assert.ok(direction * (p.z - before.z) > 0);
           assert.ok(direction * (p.y - before.y) > 0);
-          assert.ok(Math.abs(p.vy) < 6.2 && Math.abs(p.z - before.z) <= 3.051 / hz);
+          assert.ok(Math.abs(p.vy) < 6.2 && Math.abs(p.z - before.z) <= (SPEED.water * SPEED.factor + 0.001) / hz);
           assert.ok(p.y > bottom(p.x, p.z) + 0.5);
           assert.ok(++frames <= 5 * hz);
         }
@@ -704,9 +714,10 @@ test("a swimmer who steers straight at a follow fish keeps it in the fan long en
     if (reefSpecies[entry.s].gesture !== "follow") continue;
     for (const start of [0, 2.5, 5, 7.5]) {
       const player = { ...newSwimmer(), x: entry.x, z: entry.z + entry.radiusZ + 3.2 };
-      let held = 0, caught = false;
+      let held = 0, caught = false, patrol = { time: start };
       for (let t = start; t < start + 25 && !caught; t += 1 / 60) {
-        const fish = fishPlace(entry, t);
+        patrol = shyFish(entry, patrol, player, 1 / 60);
+        const fish = patrol.position;
         const dx = fish.x - player.x, dz = fish.z - player.z, d = Math.hypot(dx, dz);
         // Close in, then hold position and keep turning toward the fish.
         const push = d > 1.6 ? 1 : 0.12;
@@ -917,4 +928,232 @@ test("a lost duel names its reason and uses the right particle", () => {
   assert.equal(asSubject("자바리"), "자바리가");
   assert.equal(asSubject("가시복"), "가시복이");
   assert.equal(asSubject("돌돔"), "돌돔이");
+});
+
+test("rear cone holds the original heading, has hysteresis and resets on release", () => {
+  const push = (degrees, elapsed = 0) => {
+    const a = degrees * Math.PI / 180;
+    return backstep(0, Math.sin(a), Math.cos(a), elapsed, 0.02);
+  };
+  for (const sign of [-1, 1]) {
+    assert.ok(push(sign * 60).reverse);
+    assert.ok(!push(sign * 61).reverse);
+    assert.ok(push(sign * 64, 0.1).reverse);
+    assert.equal(push(sign * 67, 0.1).elapsed, 0);
+  }
+  assert.equal(backstep(0, 0, 0, 0.2, 0.02).elapsed, 0);
+  for (const hz of [20, 60, 120]) {
+    for (const moving of [false, true]) {
+      const p = { ...newSwimmer(), x: 0, z: -2, y: -5 };
+      if (moving) swim(p, 0, -1, 1 / hz);
+      for (let n = 0; n < 3; n++) {
+        const z = p.z;
+        for (let j = 0; j < hz / 5; j++) swim(p, 0, 1, 1 / hz);
+        assert.ok(Math.abs(p.z - z - SPEED.water * SPEED.factor * BACKSTEP.share / 5) < 1e-8);
+        swim(p, 0, 0, 1 / hz);
+        assert.equal(p.heading, 0);
+      }
+      for (let j = 0; j < hz * BACKSTEP.seconds; j++) swim(p, 0, 1, 1 / hz);
+      assert.equal(p.heading, 0);
+      swim(p, 0, 1, 1 / hz);
+      assert.ok(!p.reverse && Math.abs(p.heading) > 0);
+    }
+  }
+});
+test("duel steering bypasses the flick and a new dive clears its timer", () => {
+  const p = newSwimmer();
+  swim(p, 0, 1, 0.02);
+  assert.ok(p.reverse);
+  swim(p, 0, 1, 0.02, 0.7);
+  assert.ok(!p.reverse && p.heading > 0 && p.rearTime === 0);
+  assert.ok(steersAway(0, 1, 0, -3));
+  assert.ok(!newSwimmer().reverse);
+});
+test("startled follow fish keep clear of basalt and can regain their patrol", () => {
+  for (const e of duelEntries.filter(e => reefSpecies[e.s].gesture === "follow")) {
+    for (let i = 0; i < 16; i++) {
+      let patrol = { time: i * 0.85 };
+      const origin = fishPlace(e, patrol.time), dt = 1 / 30;
+      let previous = origin;
+      for (let j = 0; j < 65; j++) {
+        const captain = { x: previous.x + Math.cos(i), z: previous.z + Math.sin(i) };
+        patrol = shyFish(e, patrol, captain, dt);
+        assert.ok(patrol.fleeing);
+        assert.ok(fishClear(previous, patrol.position));
+        assert.ok(separation(previous, patrol.position) <= SPEED.water * SPEED.factor * 0.55 * dt + 1e-8);
+        assert.ok(separation(origin, patrol.position) <= SHY.leash + 1e-8);
+        previous = patrol.position;
+      }
+      for (let j = 0; j < 120 && patrol.place; j++) {
+        patrol = shyFish(e, patrol, null, dt);
+        assert.ok(separation(previous, patrol.position) <= SHY.returnSpeed * dt + 1e-8);
+        previous = patrol.position;
+      }
+      assert.deepEqual(patrol.position, origin);
+      assert.ok(!patrol.place);
+    }
+  }
+});
+test("stick dimensions fit the deck, the helmet and both return rings", async () => {
+  const saved = globalThis.location;
+  try {
+    globalThis.location = { search: "?who=stick" };
+    const m = await import("../site/studies/captain-dive/reef-motion.mjs?stick-test");
+    assert.equal(CAPTAIN.height, 2.15);
+    assert.equal(m.CAPTAIN.height, 2.15 * 1.25);
+    assert.equal(m.helmetFit([0,0,0], [0,1,0], 1.32).radius, 0.28 * 1.25 * 1.32);
+    for (const home of [m.HOME, m.DEEP_BUOY]) {
+      const deck = m.onDeck(home, 0);
+      assert.equal(deck.y, m.BOAT.deck + m.CAPTAIN.feet);
+      assert.ok(m.BOAT.ropeRadius < 1.16);
+      assert.equal(m.boardPlace(home, m.BOAT.board, 0).y, deck.y);
+    }
+  } finally {
+    if (saved === undefined) delete globalThis.location;
+    else globalThis.location = saved;
+  }
+});
+
+test("the larger stick rowboat leaves the captain unchanged and clears both moorings", async () => {
+  const saved = globalThis.location;
+  try {
+    globalThis.location = { search: "?who=stick" };
+    const m = await import("../site/studies/captain-dive/reef-motion.mjs?stick-test");
+    const hull = m.BOAT;
+    assert.equal(BOAT.length, 4.04);
+    assert.equal(BOAT.scale, 1);
+    assert.equal(m.CAPTAIN.scale, 1.25);
+    assert.equal(hull.scale, 1.5);
+    assert.equal(hull.length, BOAT.length * 1.5);
+    assert.equal(hull.beam, 2.64);
+    assert.equal(hull.deck, 0.12);
+    assert.ok(Math.abs(hull.length / m.CAPTAIN.height - 6.06 / 2.6875) < 1e-10);
+    const entry = m.jumpPlace(hull.launch, 0);
+    assert.equal(entry.x, 1.52);
+    assert.ok(Math.abs(entry.z - 4.2525) < 1e-9);
+    for (const home of [m.HOME, m.DEEP_BUOY]) {
+      const boat = m.boatPlace(home, 0);
+      assert.ok(boat.z - hull.beam / 2 - home.z > 1.16);
+      for (const [x, z, w, d] of m.rocks) {
+        // Bound each taper of the bow by its widest section (reef-boat.mjs).
+        // The stern stays at full width in this test. Allow another 0.03 for roll.
+        for (const [left, right, width] of [[-1, .66, 1], [.66, .88, .8], [.88, 1, .39]]) {
+          const dx = Math.max(0, boat.x + left * hull.length / 2 - x - .03,
+            x - boat.x - right * hull.length / 2 - .03);
+          const dz = Math.max(0, Math.abs(z - boat.z) - width * hull.beam / 2);
+          assert.ok(Math.hypot(dx / w, dz / d) > 1);
+        }
+      }
+      for (let i = 0; i < m.duelEntries.length; i++) {
+        const p = m.besideBoat(home, i);
+        assert.ok(Math.abs(p.z - boat.z) >= hull.beam / 2 + 0.5);
+        assert.ok(Math.hypot(p.x - home.x, p.z - home.z) > 0.85);
+        assert.ok(p.z >= m.LIMIT_Z && p.y - m.bottom(p.x, p.z) > 0.5);
+        for (const [x, z, w, d] of m.rocks)
+          assert.ok(Math.hypot((p.x - x) / w, (p.z - z) / d) > 1);
+      }
+      for (let i = 0; i < 24; i++) {
+        const a = i * Math.PI / 12;
+        const from = { ...m.newSwimmer(), x: home.x + Math.cos(a), z: home.z + Math.sin(a),
+          y: -m.routeDepth(home.z) };
+        // Approach with a held stick from every side, including the narrow deep corner.
+        const approach = { ...from, x: home.x + 1.6 * Math.cos(a), z: home.z + 1.6 * Math.sin(a),
+          heading: a - Math.PI / 2, buoy: [home.x, home.z] };
+        let dwell = 0;
+        for (let frame = 0; frame < 150 && dwell <= 0.46; frame++) {
+          m.swimFromBoat(approach, -Math.cos(a), -Math.sin(a), 1 / 60);
+          dwell = m.returnDwell(approach, home, true, dwell, 1 / 60);
+        }
+        assert.ok(dwell > 0.46);
+        assert.ok(Math.hypot(approach.vx, approach.vz) <= m.BRAKE.slow * m.SPEED.water * m.SPEED.factor + 1e-9);
+        const duration = m.riseSeconds(-from.y);
+        let prev = from;
+        for (let j = 1; j <= Math.ceil(duration * 60); j++) {
+          const p = m.upRope(from, home, Math.min(duration, j / 60));
+          assert.ok(separation(prev, p) < 0.15);
+          assert.ok(Math.hypot(p.x - home.x, p.z - home.z) >= hull.ropeRadius);
+          assert.ok(!m.rockBlocksTrack(prev, p, m.CAPTAIN.padding, 1));
+          prev = p;
+        }
+        for (let j = 0; j <= 84; j++) {
+          const p = m.boardPlace(home, j / 60, duration + j / 60);
+          assert.ok(separation(prev, p) < 0.15);
+          if (Math.abs(p.z - (boat.z - hull.beam / 2)) < 0.25) {
+            const b = m.boatPlace(home, duration + j / 60);
+            assert.ok(p.y - m.CAPTAIN.feet > b.y + 0.48 * hull.scale + 0.03);
+          }
+          prev = p;
+        }
+        assert.ok(separation(prev, m.onDeck(home, duration + hull.board)) < 1e-8);
+      }
+    }
+  } finally {
+    if (saved === undefined) delete globalThis.location;
+    else globalThis.location = saved;
+  }
+});
+
+test("the boundary band slows only the inward component at walls and along ellipse normals", () => {
+  assert.equal(boundarySpeed(-1), 0);
+  assert.equal(boundarySpeed(BRAKE.band), 1);
+  for (let i = 1; i <= 100; i++)
+    assert.ok(boundarySpeed(i / 100) > boundarySpeed((i - 1) / 100));
+  const p = { x: 5, z: 0, y: -5 };
+  assert.deepEqual(coast(p, 2, 1, []), { vx: 0, vz: 1 });
+  assert.deepEqual(coast(p, -2, 1, []), { vx: -2, vz: 1 });
+  assert.deepEqual(coast({ ...p, x: -2.75, z: -30 }, -2, -1, []), { vx: 0, vz: -1 });
+  for (const [z, dir] of [[LIMIT_Z, -1], [BOAT.southLimit, 1]]) {
+    assert.deepEqual(coast({ ...p, x: 0, z }, 2, dir, []), { vx: 2, vz: 0 });
+    assert.deepEqual(coast({ ...p, x: 0, z }, 2, -dir, []), { vx: 2, vz: -dir });
+  }
+  const a = 1 + CAPTAIN.padding, b = 2 + CAPTAIN.padding;
+  const rock = [[0, 0, 1, 2, 4]];
+  const x = a / Math.SQRT2, z = b / Math.SQRT2;
+  // At 45 degrees in ellipse space (b,a) is normal and (-a,b) is tangent.
+  const m = coast({ x, z, y: -6 }, -b - a, -a + b, rock);
+  assert.ok(Math.abs(m.vx + a) + Math.abs(m.vz - b) < 1e-8);
+  assert.deepEqual(coast({ x, z, y: -6 }, b, a, rock), { vx:b, vz:a });
+  assert.deepEqual(coast({ x, z, y: 0 }, -b, -a, rock), { vx:-b, vz:-a });
+});
+test("rope speed needs a returning swimmer and never delays automatic steering", () => {
+  assert.equal(ropeSpeed(0), BRAKE.slow);
+  assert.equal(ropeSpeed(BRAKE.ring), BRAKE.slow);
+  assert.equal(ropeSpeed(BRAKE.rope), 1);
+  assert.ok(ropeSpeed(2) > BRAKE.slow && ropeSpeed(2) < ropeSpeed(3));
+  const start = { ...newSwimmer(), x: 0, y: -5, z: HOME.z - 1.1 };
+  const out = { ...start }, back = { ...start, buoy: [HOME.x, HOME.z] }, auto = { ...back };
+  swimFromBoat(out, 0, -1, 1 / 60);
+  swimFromBoat(back, 0, -1, 1 / 60);
+  swimFromBoat(auto, 0, -1, 1 / 60, 0);
+  assert.equal(out.vz, auto.vz);
+  assert.ok(Math.abs(back.vz / out.vz - BRAKE.slow) < 1e-9);
+});
+test("a held stick stops at a rock, floats, then slides tangentially at full speed", () => {
+  for (const hz of [10, 20, 60, 120]) {
+    const p = { ...newSwimmer(), x: 0, y: -routeDepth(-8.25), z: -8.25, heading: Math.PI / 2 };
+    const wall = 3.15 - 1.28 - CAPTAIN.padding;
+    let previous = Infinity;
+    for (let i = 0; i < 3 * hz; i++) {
+      swim(p, 1, 0, 1 / hz);
+      if (p.x > wall - .6) {
+        assert.ok(p.vx <= previous);
+        previous = p.vx;
+      }
+    }
+    assert.ok(p.x <= wall && wall - p.x <= BRAKE.stop);
+    assert.ok(p.cruise < .01 && p.vx === 0);
+    for (let i = 0; i < hz; i++) swim(p, 0, -1, 1 / hz);
+    assert.ok(-p.vz > SPEED.water * SPEED.factor * .99 && p.z < -11);
+  }
+});
+test("the centre rock can be rounded after approaching it head on", () => {
+  const p = { ...newSwimmer(), x: 1.92, z: -18.95, y: -routeDepth(-18.95) };
+  for (const [x, z, n] of [[0,-1,45],[-1,-.1,33],[0,-1,90],[.48,-1,36]]) {
+    for (let i = 0; i < n; i++) {
+      swim(p, x, z, 1 / 60);
+      assert.ok(Math.hypot((p.x - 1.92) / (1.16 + CAPTAIN.padding),
+        (p.z + 22.1) / (1.35 + CAPTAIN.padding)) >= 1 - 1e-8);
+    }
+  }
+  assert.ok(p.z < -25);
 });

@@ -630,9 +630,9 @@ function makeBreath(scene) {
       const age = t % 3.6;
       bead.visible = age < 1.1 && p.y < -2.4 && breath.visible;
       if (bead.visible) {
-        bead.position.copy(head).addScaledVector(eye.up, 0.74 + age * 1.53);
-        bead.position.x += 0.39 + 0.11 * Math.sin(age * 5);
-        bead.scale.setScalar(0.106 * Math.sin(Math.PI * age / 1.1));
+        bead.position.copy(captain.stick ? breath.position : head).addScaledVector(eye.up, fit.radius * 0.76 + age * 1.53);
+        bead.position.x += fit.radius * 0.4 + 0.11 * Math.sin(age * 5);
+        bead.scale.setScalar((captain.stick ? 0.16 * fit.radius : 0.106) * Math.sin(Math.PI * age / 1.1));
       }
     },
   };
@@ -663,7 +663,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const roster = singleChromis ? entries.slice(0, 1) : duelStudy ? duelEntries : entries;
   const loader = new GLTFLoader();
   const [captainAsset, stones, makeFish] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/captain.gltf")),
+    loader.loadAsync(asset("runtime/assets/pirate/" + CAPTAIN.model + ".gltf")),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
   ]);
@@ -745,6 +745,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   scene.add(dust);
   const captain = new Swimmer(captainAsset, scene, bottom),
     captainShadow = shadow(scene);
+  captain.root.scale.setScalar(CAPTAIN.scale);
   const walkPose = captain.base.map(([bone]) => ({
     bone,
     position: v(),
@@ -999,9 +1000,12 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       velocity: [p.vx, p.vy, p.vz],
       heading: p.heading,
       turnRate: p.turn,
-      forwardSpeed: Math.hypot(p.vx, p.vz * (1 - 0.78 * slope)),
+      forwardSpeed: (p.reverse ? -1 : 1) * Math.hypot(p.vx, p.vz * (1 - 0.78 * slope)),
       time: t,
       cruise: p.cruise,
+      buoy: p.buoy ?? null,
+      rope: p.rope,
+      release: p.release,
       effort: 0.65 + p.cruise * 0.35,
       state: "swim",
     });
@@ -1018,7 +1022,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       const north = Math.cos(p.heading);
       const along = Math.PI / 2 + (north > 0 ? 1.08 : 0.4) * plunge * north;
       captain.tilt.rotation.x += (along - captain.tilt.rotation.x) *
-        T.MathUtils.smoothstep(plunge, 0.02, 0.35) * T.MathUtils.smoothstep(p.cruise, 0.1, 0.6);
+        (1 - captain.back) * T.MathUtils.smoothstep(plunge, 0.02, 0.35) * T.MathUtils.smoothstep(p.cruise, 0.1, 0.6);
       if (p.pitchWeight) captain.tilt.rotation.x += (p.pitch - captain.tilt.rotation.x) * p.pitchWeight;
       if (p.roll !== undefined) {
         captain.tilt.rotation.z += p.roll;
@@ -1028,7 +1032,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     }
     drawBoat?.(p, t, breath);
     captainShadow.visible = !duelStudy || p.y < 0;
-    shadowAt(captainShadow, p, 0.51, 0.31, p.heading);
+    shadowAt(captainShadow, p, 0.51 * CAPTAIN.scale, 0.31 * CAPTAIN.scale, p.heading);
     for (const f of animals) {
       // Skinned fish can still submit draws when the whole shoal is offscreen.
       f.node.visible = f.shadow.visible = Math.abs(f.node.position.z - p.z) < 20 &&
@@ -1052,7 +1056,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     z: p.z + ((y - p.y) * offset.z) / offset.y,
   });
   return {
-    animals,
+    captain, scene, T, animals,
     bubble,
     radar,
     stirSand,

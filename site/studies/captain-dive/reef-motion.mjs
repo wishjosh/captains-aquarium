@@ -1,6 +1,25 @@
 import { clamp } from "./rules.mjs?v=1";
 import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish10";
 
+export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
+export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
+export const BACKSTEP = Object.freeze({ angle: 60, margin: 6, seconds: 0.30, share: 0.38 });
+export const SHY = Object.freeze({
+  near: 3, far: 3.45, leash: 2.5, share: 0.54, returnSpeed: 0.85, padding: 0.18,
+});
+// The playable captain is the stick figure. Add ?who=captain to open the earlier adult captain.
+// Headless tests (no document) keep the adult values unless they set ?who=stick themselves.
+const who = new URLSearchParams(globalThis.location?.search).get("who") ?? (globalThis.document ? "stick" : "captain");
+const stick = who === "stick";
+const scale = stick ? 1.25 : 1;
+export const CAPTAIN = Object.freeze({
+  scale, height: 2.15 * scale, feet: 1.06 * scale, padding: 0.31 * scale,
+  floor: stick ? 1.38 : 0.53, head: "Head", crown: "perch",
+  center: stick ? 0.5 : 0.6,
+  radius: stick ? 0.28 * scale : 0.97,
+  model: stick ? "stick" : "captain",
+});
+
 export const HOME = { x: 0, z: 6 };
 export const DEEP_BUOY = { x: -3.1, z: -50 };
 export const WHITE_Z = -15, DEEP_Z = -27.5, FOOT_Z = -31.5, LIMIT_Z = -53;
@@ -10,7 +29,7 @@ export function nearestBuoy(p) {
     Math.hypot(p.x - HOME.x, p.z - HOME.z) ? DEEP_BUOY : HOME;
 }
 export function returnDwell(p, buoy, wentOut, seconds, dt) {
-  return wentOut && Math.hypot(p.x - buoy.x, p.z - buoy.z) < 1.16 ? seconds + dt : 0;
+  return wentOut && Math.hypot(p.x - buoy.x, p.z - buoy.z) < BRAKE.ring ? seconds + dt : 0;
 }
 
 // South edges in order from the beach. Approach from either end of a place.
@@ -155,9 +174,11 @@ function advanceZ(z, step) {
   if (Math.min(z, z + step) >= DEEP_Z || Math.max(z, z + step) <= FOOT_Z) return z + step;
   const width = DEEP_Z - FOOT_Z;
   let u = clamp((DEEP_Z - z) / width, 0, 1);
-  const distance = DEEP_Z - z + extra * effort(u) - step;
-  if (distance <= 0) return DEEP_Z - distance;
-  if (distance >= width + extra) return DEEP_Z - distance + extra;
+  // Crossing the cliff still costs the old number of seconds, including partial steps.
+  const before = DEEP_Z - z - width * u;
+  const distance = width * u + extra * effort(u) + (before - step) / SPEED.factor;
+  if (distance <= 0) return DEEP_Z - distance * SPEED.factor;
+  if (distance >= width + extra) return FOOT_Z - (distance - width - extra) * SPEED.factor;
   // Invert the ramp from the previous position, a short step away.
   for (let i = 0; i < 6; i++)
     u = clamp(u - (width * u + extra * effort(u) - distance) / (width + extra * effortRate(u)), 0, 1);
@@ -184,37 +205,46 @@ export const reef = terrain(true), beach = terrain(false);
 export const { routeDepth, bottom, waterPose } = reef;
 const ground = cliffs => cliffs === comparisonRocks ? beach : reef;
 export function beachStart() {
-  return { ...newSwimmer(), x: 0.45, z: 14.4, y: beach.bottom(0.45, 14.4) + 1.06 };
+  return { ...newSwimmer(), x: 0.45, z: 14.4, y: beach.bottom(0.45, 14.4) + CAPTAIN.feet };
 }
 
-export const CAPTAIN = Object.freeze({
-  height: 2.15, feet: 1.06, head: "Head", crown: "perch", center: 0.65, radius: 0.97,
-});
 export function helmetFit(head, crown, air, model = CAPTAIN) {
   const center = head.map((value, i) => mix(value, crown[i], model.center));
   return { center, radius: model.radius * air };
 }
+// Scale the whole open hull independently of the captain.
+const boatScale = stick ? 1.5 : 1;
+const stock = Object.freeze({ length: 4.04, beam: 1.76, deck: 0.08 });
 export const BOAT = Object.freeze({
-  length: 4.04, beam: 1.76, deck: 0.36, south: 2.8,
+  stock, scale: boatScale, length: stock.length * boatScale, beam: stock.beam * boatScale,
+  deck: stock.deck * boatScale, south: 2.8 * boatScale, deepSouth: stick ? 3.05 : 2.8,
+  // Leave the launch lane at x=1.52. The deep bow fits between two basalt outcrops.
+  homeX: 1.52 - 0.60 * boatScale, deepX: stick ? 2.74 : 1.9,
+  riseEnd: 0.4 * scale, railGap: stick ? 0.92 : 0.74, deckInset: stick ? 0.14 * boatScale : 0.27,
+  railLift: stick ? 0.92 : 0.38,
+  landingZ: 4.2525,
+  // Seconds reserved at the surface for the transfer from the line to the rail.
+  transfer: 0.44, deepTransfer: 0.55, grip: 0.92,
+  deckView: stick ? 1.4 : 1,
   inflate: 0.4, launch: 2.05, splash: 0.64, cut: 0.74, board: 1.4, crossing: 0.4,
-  southLimit: 7.65, push: 0.5, ropeRadius: 0.86,
+  southLimit: 7.65, push: 0.5, ropeRadius: stick ? 0.91 : 0.86,
 });
 export function boatPlace(home, time) {
   return {
-    x: home.x + (home === HOME ? 0.92 : 1.9),
+    x: home.x + (home === HOME ? BOAT.homeX : BOAT.deepX),
     y: 0.065 * Math.sin(time * 1.7),
-    z: home.z + BOAT.south,
+    z: home.z + (home === HOME ? BOAT.south : BOAT.deepSouth),
     roll: 0.025 * Math.sin(time * 1.28),
   };
 }
 const mix = (a, b, u) => a + (b - a) * u;
-const railX = home => home === HOME ? 1.52 : 1.9;
+const railX = home => home === HOME ? BOAT.homeX + 0.60 * BOAT.scale : BOAT.deepX;
 export function onDeck(home, time, seconds = 0) {
   const boat = boatPlace(home, time);
   const x = home.x + railX(home);
   const air = smooth(seconds / BOAT.inflate);
   return {
-    ...newSwimmer(), x, z: boat.z - 0.27, heading: 0.55, deck: true,
+    ...newSwimmer(), x, z: boat.z - BOAT.deckInset, heading: 0.55, deck: true,
     y: boat.y + BOAT.deck + CAPTAIN.feet + (x - boat.x) * Math.tan(boat.roll),
     pose: 0, air, roll: boat.roll,
   };
@@ -226,8 +256,10 @@ export function jumpPlace(seconds, time) {
   const glide = smooth((t - 1.22) / (BOAT.launch - 1.22));
   const sink = clamp((t - 0.75) / (BOAT.launch - 0.75), 0, 1);
   const travel = Math.min(t, 0.75) + (BOAT.launch - 0.75) * (1 - (1 - sink) ** 4) / 4;
-  const z = deck.z - 4.1 * travel;
-  const y = t < 0.75 ? (1 - t / 0.75) * (deck.y + 5.1 * t)
+  // Cover the extra width before splashdown; leave the initial patrol approach intact.
+  const speed = stick ? (deck.z - BOAT.landingZ) / (0.75 + (BOAT.launch - 0.75) / 4) : 4.1;
+  const z = deck.z - speed * travel;
+  const y = t < 0.75 ? (1 - t / 0.75) * (deck.y + 5.1 * BOAT.scale * t)
     : -routeDepth(z) * (1 - (1 - sink) ** 2);
   return {
     ...deck, y, z, heading: deck.heading * (1 - smooth(t / 0.27)), jump: t,
@@ -238,13 +270,12 @@ export function jumpPlace(seconds, time) {
   };
 }
 const entry = jumpPlace(BOAT.splash, 0);
-export const splashPoint = { x: entry.x, z: entry.z - 0.7 };
-export function swimFromBoat(p, ax, az, dt, heading) {
-  if (az > 0) az *= smooth((BOAT.southLimit - p.z) / 0.85);
-  swim(p, ax, az, dt, heading);
+export const splashPoint = { x: entry.x, z: entry.z - 0.7 * scale };
+export function swimFromBoat(p, ax, az, dt, heading, north = LIMIT_Z) {
+  swim(p, ax, az, dt, heading, rocks, north, BOAT.southLimit);
   p.z = Math.min(p.z, BOAT.southLimit);
   if (p.z > HOME.z) {
-    const clearance = mix(0.53, 1.18, smooth((p.z - HOME.z) / 1.45));
+    const clearance = mix(CAPTAIN.floor, 1.18 * scale, smooth((p.z - HOME.z) / 1.45));
     p.y = Math.max(p.y, bottom(p.x, p.z) + clearance);
   }
   // The rope stays inside the ring, leaving space to trigger the return.
@@ -258,15 +289,24 @@ export function swimFromBoat(p, ax, az, dt, heading) {
   }
 }
 export function upRope(from, home, seconds) {
-  const t = seconds / riseSeconds(-from.y);
-  const turn = smooth(t / 0.78);
+  const duration = riseSeconds(-from.y), t = seconds / duration;
+  const transfer = home === DEEP_BUOY ? BOAT.deepTransfer : BOAT.transfer;
+  const release = smooth((seconds - (duration - transfer)) / transfer);
+  const turn = smooth(stick ? seconds / (duration - transfer) : t / 0.78);
   const angle = Math.atan2(from.z - home.z, from.x - home.x) * (1 - turn);
-  const radius = mix(Math.hypot(from.x - home.x, from.z - home.z), railX(home), smooth((t - 0.32) / 0.52));
+  const start = Math.hypot(from.x - home.x, from.z - home.z);
+  // Circle within arm's reach and face the line until the head clears the water.
+  const grip = mix(start, BOAT.grip, smooth(seconds / 0.14));
+  const radius = stick ? mix(grip, railX(home), release)
+    : mix(start, railX(home), smooth((t - 0.32) / 0.52));
+  const facing = angle - Math.PI / 2;
   return {
     x: home.x + radius * Math.cos(angle),
-    z: home.z + radius * Math.sin(angle) + 0.4 * smooth((t - 0.64) / 0.36),
+    z: home.z + radius * Math.sin(angle) + BOAT.riseEnd * (stick ? release : smooth((t - 0.64) / 0.36)),
     y: riseHeight(from.y, seconds),
-    heading: from.heading + deltaAngle(from.heading, Math.PI) * turn,
+    heading: stick ? facing + deltaAngle(facing, Math.PI) * release
+      : from.heading + deltaAngle(from.heading, Math.PI) * turn,
+    release: stick ? release : undefined,
     cruise: from.cruise * Math.exp(-seconds * 5), turn: from.turn * (1 - turn),
     vx: 0, vz: 0, vy: 0.5 * (1 - smooth((t - 0.7) / 0.3)),
     rope: t,
@@ -274,32 +314,55 @@ export function upRope(from, home, seconds) {
 }
 export function boardPlace(home, seconds, time) {
   const deck = onDeck(home, time);
+  const railStop = deck.z + BOAT.deckInset - BOAT.beam / 2 - BOAT.railGap;
   const lift = smooth((seconds - 0.2) / 0.54);
-  const step = smooth((seconds - 0.61) / 0.48);
+  const step = smooth((seconds - 0.61) / (stick ? 0.55 : 0.48));
+  const settle = stick ? smooth((seconds - 0.93) / 0.26) : step;
   const pop = smooth((seconds - 1.14) / (BOAT.board - 1.14));
   return {
-    ...deck, z: mix(mix(home.z + 0.4, home.z + 1.18, smooth(seconds / 0.44)), deck.z, step),
-    y: mix(-0.14, deck.y, lift) + 0.38 * Math.sin(Math.PI * lift / 2) * (1 - step),
+    ...deck, z: mix(mix(home.z + BOAT.riseEnd, railStop, smooth(seconds / 0.44)), deck.z, step),
+    y: mix(-0.14, deck.y, lift) + BOAT.railLift * Math.sin(Math.PI * lift / 2) * (1 - settle),
     pose: 1 - lift, roll: deck.roll * lift, air: 1 - pop,
     heading: mix(Math.PI, deck.heading, smooth((seconds - 0.3) / 0.68)), board: seconds, pop,
   };
 }
 // Cut at the waterline. Let perspective flatten as the kelp comes into reach.
 export function boatCamera(p, halfHeight, model = CAPTAIN) {
+  const scale = model.height / 2.15;
   const at = (x, y, z) => [p.x + x, p.y + y, p.z + z];
   if (p.rope !== undefined) {
     const lift = smooth(p.rope / 0.45);
+    if (stick) {
+      const home = nearestBuoy(p), boat = boatPlace(home, 0);
+      const depth = Math.max(0, -p.y);
+      // At the deep buoy the rope is off the stern. Keep both ends of the climb in view.
+      const wide = home === DEEP_BUOY ? 1 - smooth((p.rope - 0.38) / 0.54) : 0;
+      const axis = boat.x + 0.60 * wide * (p.x - boat.x);
+      return {
+        eye: [axis - 0.75, p.y - 4.4 - 0.5 * lift, boat.z - 13.5 - 3.5 * wide],
+        look: [axis - 0.12, p.y + 0.75 + depth * (0.38 - 0.19 * wide), boat.z - 2.3],
+        // Clip foreground rocks at the foot of the deep rope.
+        fov: 61 + 4 * wide, near: 3.6 + 7.8 * wide,
+      };
+    }
     return {
-      eye: at(-3.7, -2.6 - 0.65 * lift, -4.6),
+      eye: at(-3.7 * scale, (-2.6 - 0.65 * lift) * scale, -4.6 * scale),
       look: at(0.94, 1.58, 0.92), fov: 58, near: 3.6,
     };
   }
   if (p.jump !== undefined) {
     if (p.jump < BOAT.cut) {
       const slide = smooth(p.jump / BOAT.cut);
+      if (stick) {
+        const boat = boatPlace(HOME, 0);
+        return {
+          eye: [boat.x + 15.9, 4.6, boat.z - 8.0],
+          look: [boat.x, 1.7 - 0.65 * slide, boat.z - 0.8 - 0.55 * slide], fov: 46,
+        };
+      }
       return {
-        eye: [10.2, 2.55, 3.2 - slide],
-        look: [p.x, 1.42 - 0.6 * slide, p.z + 0.16], fov: 46,
+        eye: [p.x + (10.2 - 1.52) * scale, 2.55 * scale, 3.2 - slide * scale],
+        look: [p.x, 1.42 * scale - 0.6 * slide, p.z + 0.16 * scale], fov: 46,
       };
     }
     const u = smooth((p.jump - 1.08) / (BOAT.launch - 1.08));
@@ -308,30 +371,41 @@ export function boatCamera(p, halfHeight, model = CAPTAIN) {
     const angle = mix(0.65, Math.atan2(13.6, 13), u);
     const reach = 7.15 / strength;
     const look = at(0, 0, mix(-0.16, -0.56, u));
-    const span = mix(3.85, halfHeight, u);
+    const span = mix(3.85 * scale, halfHeight, u);
     return {
       eye: [p.x + 0.8 * strength, p.y + Math.sin(angle) * reach, look[2] + Math.cos(angle) * reach],
       look, fov: 360 / Math.PI * Math.atan(span / reach), reach,
     };
   }
   if (!p.deck) return null;
-  const scale = model.height / 2.15;
   const pull = p.board === undefined ? 0 : 1 - smooth(p.board / 1.2);
-  const deck = onDeck(nearestBuoy(p), 0);
+  const home = nearestBuoy(p), deck = onDeck(home, 0);
+  const span = stick ? BOAT.scale : scale;
+  const framing = span * BOAT.deckView;
+  const axis = stick ? boatPlace(home, 0).x + 0.10 : deck.x;
   return {
-    eye: [deck.x + (4.08 + 1.48 * pull) * scale, BOAT.deck + 2.28 * scale, deck.z - (5.93 + 1.5 * pull) * scale],
-    look: [deck.x - 0.32 * scale, BOAT.deck + (0.10 - 0.46 * pull) * scale, deck.z + 0.67 - 1.6 * pull],
+    eye: [axis + (3.7 + 1.48 * pull) * framing, BOAT.deck + (stick ? 3.85 : 3.2) * framing, deck.z - (5.7 + 1.5 * pull) * framing],
+    look: [axis - 0.42 * span, BOAT.deck + (0.36 - 0.46 * pull) * scale, deck.z + (0.67 - 1.6 * pull) * span],
     fov: 46 + 6 * pull,
   };
 }
 export function besideBoat(home, slot, currentZ) {
   const boat = boatPlace(home, 0);
   const row = Math.floor(slot / 4);
-  const z = row ? boat.z - 4.1 - (row - 1) * 1.25 : boat.z + 1.24;
+  let z = row ? boat.z - 4.1 - (row - 1) * 1.25 : boat.z + BOAT.beam / 2 + 0.36;
+  let x = boat.x + (row ? [-0.76, 0.76, -2.2, 2.2] : [1.16, -1.16, 2.52, -2.52])[slot % 4];
+  if (stick) {
+    // Keep late arrivals inside the deep boundary and leave a lane for the rope.
+    const south = !row || (home === DEEP_BUOY && row >= 3);
+    const lane = south ? boat.x : home === HOME ? home.x : boat.x + 0.32;
+    const east = home === DEEP_BUOY && row === 2 ? 1.60 : 2.10;
+    x = lane + [0.82, -0.82, east, -2.10][slot % 4];
+    const gap = BOAT.beam / 2 + 0.52;
+    z = boat.z + (south ? gap + Math.max(0, row - 2) * 1.30 : -gap - (row - 1) * 1.30);
+  }
   const clear = smooth((Math.abs((currentZ ?? z) - boat.z) - BOAT.beam / 2) / 0.26);
   return {
-    x: boat.x + (row ? [-0.76, 0.76, -2.2, 2.2] : [1.16, -1.16, 2.52, -2.52])[slot % 4],
-    y: mix(-1.08, -0.61, clear), z,
+    x, y: mix(-1.08 * scale, -0.61, clear), z,
   };
 }
 export const TRACK_RADIUS = 1.5;
@@ -482,7 +556,10 @@ export function advanceDuel(state, held, seconds) {
 // This excursion starts and ends on the fish's own patrol clock.
 export function pufferPlace(entry, patrolTime, fleeLeft) {
   const pos = fishPlace(entry, patrolTime);
-  pos.z -= 1.6 * Math.sin(Math.PI * clamp(fleeLeft / DUEL.fleeSeconds, 0, 1)) ** 2;
+  // Finish the out-and-back sooner, retaining the patrol envelope and cooldown.
+  const elapsed = DUEL.fleeSeconds - fleeLeft;
+  const progress = clamp(elapsed * SPEED.factor / DUEL.fleeSeconds, 0, 1);
+  pos.z -= SPEED.flee * Math.sin(Math.PI * progress) ** 2;
   return pos;
 }
 // The grouper's warning is a dash to the nearest basalt. Seen from above, a
@@ -574,8 +651,8 @@ export function rockBlocksTrack(a, b, padding = 0, footprint = 0.9, cliffs = roc
 export function duelStation(fish, swimmer) {
   const approach = Math.atan2(swimmer.x - fish.x, swimmer.z - fish.z);
   // Use the same hull clearance as slideRocks, including the lower body.
-  const center = { x: fish.x, y: fish.y - 0.25, z: fish.z };
-  const from = { x: swimmer.x, y: swimmer.y - 0.25, z: swimmer.z };
+  const center = { x: fish.x, y: fish.y - 0.25 * scale, z: fish.z };
+  const from = { x: swimmer.x, y: swimmer.y - 0.25 * scale, z: swimmer.z };
   let firstOpen;
   for (let degrees = 0; degrees <= 180; degrees += 15) {
     // Rather slide along a rock than swim through the fish to its far side.
@@ -584,9 +661,9 @@ export function duelStation(fish, swimmer) {
       const angle = approach + sign * degrees * Math.PI / 180;
       const station = { x: fish.x + DUEL_STANDOFF * Math.sin(angle),
         y: center.y, z: fish.z + DUEL_STANDOFF * Math.cos(angle) };
-      if (rockBlocksTrack(center, station, 0.31, 1)) continue;
+      if (rockBlocksTrack(center, station, CAPTAIN.padding, 1)) continue;
       firstOpen ??= station;
-      if (!rockBlocksTrack(from, station, 0.31, 1)) return station;
+      if (!rockBlocksTrack(from, station, CAPTAIN.padding, 1)) return station;
     }
   }
   return firstOpen ?? from;
@@ -640,7 +717,7 @@ export function newSwimmer() {
   };
 }
 export function fishPlace(e, time, { routeDepth } = reef) {
-  const a = time * e.pace + e.phase,
+  const a = time * e.pace * SPEED.factor + e.phase,
     z = e.z + e.radiusZ * Math.cos(a);
   return {
     x: e.x + e.radiusX * Math.sin(a),
@@ -648,11 +725,58 @@ export function fishPlace(e, time, { routeDepth } = reef) {
     z,
   };
 }
+// Pause the ellipse while startled. Retrace a clear segment to the same point
+// before resuming it, even if the captain circles back during the return.
+export function shyFish(entry, patrol, captain, dt) {
+  const home = fishPlace(entry, patrol.time);
+  const p = patrol.place ?? home;
+  const dx = captain ? p.x - captain.x : 0, dz = captain ? p.z - captain.z : 0;
+  const distance = captain ? Math.hypot(dx, dz) : Infinity;
+  const fleeing = distance < (patrol.fleeing ? SHY.far : SHY.near);
+  if (!fleeing && !patrol.place) {
+    const time = patrol.time + dt;
+    return { time, position: fishPlace(entry, time), fleeing };
+  }
+  // Wait at a safe distance instead of repeatedly approaching a stationary swimmer.
+  if (!fleeing && captain && Math.hypot(home.x - captain.x, home.z - captain.z) < SHY.far)
+    return { time: patrol.time, position: p, place: p, fleeing };
+  const length = Math.hypot(home.x - p.x, home.z - p.z);
+  if (!fleeing && length <= SHY.returnSpeed * dt)
+    return { time: patrol.time, position: home, fleeing };
+  let x, z;
+  if (fleeing) {
+    const step = SPEED.water * SPEED.factor * SHY.share * dt;
+    x = p.x + step * dx / (distance || 1);
+    z = p.z + step * dz / (distance || 1);
+    // The yellowtail's normal circuit already reaches 2.6.
+    const radius = Math.max(SHY.leash, entry.radiusX, entry.radiusZ);
+    const ratio = Math.min(1, radius / (Math.hypot(x - entry.x, z - entry.z) || 1));
+    x = entry.x + (x - entry.x) * ratio;
+    z = entry.z + (z - entry.z) * ratio;
+    const span = Math.hypot(x - home.x, z - home.z);
+    if (span > SHY.leash) {
+      x = mix(home.x, x, SHY.leash / span);
+      z = mix(home.z, z, SHY.leash / span);
+    }
+  } else {
+    x = mix(p.x, home.x, SHY.returnSpeed * dt / length);
+    z = mix(p.z, home.z, SHY.returnSpeed * dt / length);
+  }
+  let place = { x, y: home.y, z };
+  if (fleeing && (!fishClear(home, place) || !fishClear(p, place))) place = p;
+  return { time: patrol.time, position: place, place, fleeing };
+}
+
+export function fishClear(from, to) {
+  return Math.abs(to.x) <= 5 && to.z >= LIMIT_Z && to.z <= BOAT.southLimit &&
+    to.y >= bottom(to.x, to.z) + SHY.padding && !rockBlocksTrack(from, to, SHY.padding, 1);
+}
+
 export function slideRocks(p, padding = 0.31, cliffs = rocks) {
   const { bottom } = ground(cliffs);
   for (const [x, z, rx, rz, h] of cliffs) {
     if (Math.abs(p.z - z) > rz + padding) continue;
-    if (p.y - 0.25 > bottom(x, z) + h) continue;
+    if (p.y - 0.25 * scale > bottom(x, z) + h) continue;
     const dx = (p.x - x) / (rx + padding),
       dz = (p.z - z) / (rz + padding),
       l = Math.hypot(dx, dz);
@@ -665,34 +789,104 @@ export function slideRocks(p, padding = 0.31, cliffs = rocks) {
     p.z = z + (dz * (rz + padding)) / l;
   }
 }
-export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks) {
+// Latch the first rearward push. After the delay, don't restart it during the turn.
+export function backstep(heading, x, z, elapsed, dt) {
+  const length = Math.hypot(x, z);
+  const limit = BACKSTEP.angle + (elapsed > 0 ? BACKSTEP.margin : 0);
+  const rear = length > 0.09 &&
+    z * Math.cos(heading) - x * Math.sin(heading) >= length * Math.cos(limit * Math.PI / 180) - 1e-9;
+  const reverse = rear && elapsed < BACKSTEP.seconds - 1e-9;
+  return { reverse, elapsed: rear ? Math.min(BACKSTEP.seconds, elapsed + dt) : 0 };
+}
+
+// Ease into the band and stop at a small tolerance instead of creeping indefinitely.
+export function boundarySpeed(gap, width = BRAKE.band) {
+  return gap <= BRAKE.stop ? 0 : 1 - Math.max(0, 1 - gap / width) ** 2;
+}
+export function ropeSpeed(distance) {
+  return mix(BRAKE.slow, 1, smooth((distance - BRAKE.ring) / (BRAKE.rope - BRAKE.ring)));
+}
+function channelWidth(z) {
+  const wall = smooth((DEEP_Z + 0.5 - z) / 2.2) * smooth((z - FOOT_Z + 3) / 2);
+  return 5 - 2.25 * wall;
+}
+// Only the component aimed into a surface loses speed. Keep the tangent for steering.
+export function coast(p, vx, vz, cliffs = rocks, north = LIMIT_Z, south = BOAT.southLimit) {
+  const { bottom } = ground(cliffs);
+  const slow = (gap, nx, nz) => {
+    const inward = -(vx * nx + vz * nz);
+    if (inward <= 0) return;
+    const loss = inward * (1 - boundarySpeed(gap));
+    vx += loss * nx;
+    vz += loss * nz;
+  };
+  for (const [x, z, rx, rz, h] of cliffs) {
+    const a = rx + CAPTAIN.padding, b = rz + CAPTAIN.padding;
+    if (Math.abs(p.z - z) > b + BRAKE.band || Math.abs(p.x - x) > a + BRAKE.band) continue;
+    if (p.y - 0.25 * scale > bottom(x, z) + h) continue;
+    const u = (p.x - x) / a, v = (p.z - z) / b, r = Math.hypot(u, v);
+    if (r < 1e-6) continue;
+    // Distance to the tangent at the radial point on the padded ellipse.
+    const length = Math.hypot(u / a, v / b);
+    // A ledge above the chute is still a vertical swim away.
+    const gap = (r - 1) * r / length;
+    const rise = drop * (descent(p.z) - descent(z + b * v / r));
+    slow(Math.hypot(Math.max(0, gap), rise), u / a / length, v / b / length);
+  }
+  const width = channelWidth(p.z);
+  slow(width - p.x, -1, 0);
+  slow(width + p.x, 1, 0);
+  slow(p.z - north, 0, 1);
+  slow(south - p.z, 0, -1);
+  const gain = p.buoy ? ropeSpeed(Math.hypot(p.x - p.buoy[0], p.z - p.buoy[1])) : 1;
+  return { vx: vx * gain, vz: vz * gain };
+}
+
+export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks,
+  north = cliffs === comparisonRocks ? -15.1 : LIMIT_Z, south = 15.8) {
+  const manual = faceHeading === undefined;
   const { bottom, waterPose, routeDepth } = ground(cliffs);
   const norm = Math.max(1, Math.hypot(axisX, axisZ)),
-    speed = 2.25 + 0.8 * waterPose(p.x, p.z);
+    speed = SPEED.factor * mix(SPEED.shore, SPEED.water, waterPose(p.x, p.z));
+  const push = backstep(p.heading, axisX, axisZ, p.rearTime || 0, dt);
+  // Automatic steering (duel or forest boundary) owns both motion and heading.
+  p.reverse = manual && push.reverse;
+  p.rearTime = manual ? push.elapsed : 0;
+  if (p.reverse) faceHeading = p.heading;
   const wx = (axisX / norm) * speed,
     wz = (axisZ / norm) * speed;
   const k = blend(Math.abs(wx) + Math.abs(wz) > 0.01 ? 10.8 : 15, dt);
-  p.vx += (wx - p.vx) * k;
-  p.vz += (wz - p.vz) * k;
+  // Cancel forward momentum immediately, even for a very short flick.
+  // Keep input inertia separate so the distance factor applies once, at any frame rate.
+  const dx = p.driveX ?? p.vx, dz = p.driveZ ?? p.vz;
+  p.driveX = p.reverse ? wx * BACKSTEP.share : dx + (wx - dx) * k;
+  p.driveZ = p.reverse ? wz * BACKSTEP.share : dz + (wz - dz) * k;
+  p.vx = p.driveX;
+  p.vz = p.driveZ;
+  if (manual) Object.assign(p, coast(p, p.vx, p.vz, cliffs, north, south));
   const oldX = p.x,
     oldZ = p.z,
     oldY = p.y;
-  p.z = clamp(advanceZ(p.z, p.vz * dt), cliffs === comparisonRocks ? -15.1 : LIMIT_Z, 15.8);
-  // Follow the sides of the chute before descending between the lower rocks.
-  const wall = smooth((DEEP_Z + 0.5 - p.z) / 2.2) * smooth((p.z - FOOT_Z + 3) / 2);
-  const limit = 5 - 2.25 * wall;
+  p.z = clamp(advanceZ(p.z, p.vz * dt), north, south);
+  const limit = channelWidth(p.z);
+  // Follow the tapering chute toward its centre without braking the descent.
+  const width = channelWidth(oldZ);
+  if (manual && limit < width) {
+    const follow = 1 - boundarySpeed(width - Math.abs(p.x));
+    p.x += Math.sign(p.x) * (limit - width) * follow;
+  }
   p.x = clamp(p.x + p.vx * dt, -limit, limit);
-  slideRocks(p, 0.31, cliffs);
+  slideRocks(p, CAPTAIN.padding, cliffs);
   const sink = drop * (descent(p.z) - descent(oldZ));
   p.y -= sink;
   const submerged = clamp(
     -routeDepth(p.z) - p.offset,
-    bottom(p.x, p.z) + 0.53,
+    bottom(p.x, p.z) + CAPTAIN.floor,
     -0.52,
   );
   const swimming = waterPose(p.x, p.z);
   const desired =
-    (bottom(p.x, p.z) + 1.06) * (1 - swimming) + submerged * swimming;
+    (bottom(p.x, p.z) + CAPTAIN.feet) * (1 - swimming) + submerged * swimming;
   p.y += clamp((desired - p.y) * 3.4, -1.45, 1.45) * dt;
   p.vy = (p.y - oldY) / dt;
   p.verticalTime =
