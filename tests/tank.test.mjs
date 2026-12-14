@@ -43,7 +43,7 @@ test("empty or damaged records retain the search hints and never announce unseen
   const cards = tankCollection({ counts: [-1, NaN, null] }, "1,2");
   assert.deepEqual(
     cards.map((c) => c.habitat).slice(0, 3),
-    ["모래 물길", "현무암 바위턱", "감태숲 안쪽"],
+    ["바위턱 위 물 가운데", "굴이 있는 큰 바위", "모래 물길과 자갈밭"],
   );
   assert.ok(cards.every((c) => c.habitat && c.description));
   assert.ok(cards.every((c) => !c.visible && !c.fresh));

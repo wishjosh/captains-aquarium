@@ -1,9 +1,11 @@
-import { WHITE_Z, duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=fish10";
+import { FOREST_EDGE } from "./reef-species.mjs?v=fish11";
+export { FOREST_EDGE };
+import { WHITE_Z, duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=fish11";
 
 export const story = {
   memo: "할아버지의 메모",
   radio: "할아버지 무전",
-  forest: "감태숲에는 여덟 식구가 산다.",
+  forest: "감태숲에는 일곱 식구가 산다.",
   promise: "다섯 식구를 도감에 올리면 더 큰 물방울을 주마.",
   progress: n => `감태숲 도감 ${n}/${forestSpecies.length}종 · 목표 ${GOAL}종`,
   edge: "물방울이 떨려요. 더 큰 물방울이 있어야 숲 너머로 갈 수 있어요.",
@@ -30,8 +32,7 @@ export function giftScale(seconds) {
   return 1 + (LARGE - 1) * u + 0.04 * Math.sin(Math.PI * u);
 }
 
-// The far puffer can flee to -12.35 and leave another 3.3 for a duel.
-export const FOREST_EDGE = -15.7, TURN_SECONDS = 0.58, EDGE_SECONDS = 4;
+export const TURN_SECONDS = 0.58, EDGE_SECONDS = 4;
 export function forestSwim(player, x, z, dt, facing) {
   const p = { ...player };
   const duel = facing !== undefined;

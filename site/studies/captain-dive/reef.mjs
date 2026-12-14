@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish10";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish11";
 import {
   HOME,
   BOAT,
@@ -64,12 +64,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=fish10";
+} from "./reef-motion.mjs?v=fish11";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=fish10";
+} from "./reef-story.mjs?v=fish11";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -656,7 +656,7 @@ function updateTracking(dt) {
   if (captureLocked && !duelStudy) return;
   if (!captureLocked) lastTrackPlace = null;
   function range(p, halfAngle) {
-    if (!sameWater(p)) return Infinity;
+    if ((locked && p.z <= WHITE_Z) || !sameWater(p)) return Infinity;
     const position = world.onRadarPlane(p, player.y);
     const d = dist(player, position);
     if (
@@ -734,7 +734,7 @@ function moveAside(f, place, dt) {
   if (duelStudy && !isHoldDuel(f) && Math.hypot(f.dodge.x, f.dodge.z) > 0.001) {
     // A duel can displace an already startled fish. Shorten the offset at basalt.
     while (Math.hypot(f.dodge.x, f.dodge.z) > 0.001 &&
-        !fishClear(place, { x: place.x + f.dodge.x, y: place.y, z: place.z + f.dodge.z })) {
+        !fishClear(place, { x: place.x + f.dodge.x, y: place.y, z: place.z + f.dodge.z }, f.s)) {
       f.dodge.x *= 0.5;
       f.dodge.z *= 0.5;
     }
@@ -905,7 +905,7 @@ function cues() {
     $("hud").classList.toggle("on-deck", stage === "deck" || stage === "boarding" || (duelStudy && stage === "surfacing"));
   }
   $("place").textContent = duelStudy && (stage === "deck" || stage === "boarding") ? deckName
-    : duelStudy && player.z > 6.65 ? "감태숲 입구" : placeName(player.z, duelStudy && !locked);
+    : placeName(player.z, duelStudy && !locked, duelStudy ? player.x : undefined);
   $("depth").textContent = Math.max(0, -player.y).toFixed(1) + " m";
   if (duelStudy) {
     $("home-text").hidden = !wentOut || !!duel || stage !== "diving";
@@ -922,7 +922,11 @@ function cues() {
   // A goal left from an earlier dive ends once that species is in the book.
   const wanted = duelStudy && temporaryTarget === null && record.counts[record.target] ? null : record.target;
   const target = world.animals.find(f => !f.caught && f.s === wanted && (!locked || f.e.z > WHITE_Z));
-  const goal = routeShown ? home : duelStudy ? entrance(player.z, target?.e) :
+  const goal = routeShown ? home : duelStudy
+    ? target && player.z > WHITE_Z && target.e.z > WHITE_Z
+      ? dist(player, target.node.position) > 4 ? target.node.position : null
+      : entrance(player.z, target?.e)
+    :
     (target || nearestFish(Infinity, p => dist(player, p)))?.node.position;
   const mark = $("waymark");
   mark.hidden =
@@ -970,7 +974,7 @@ function cues() {
       label = f.label;
     const visible =
       (!duelStudy || stage === "diving") && !f.caught &&
-      sameWater(p) &&
+      (!locked || p.z > WHITE_Z) && sameWater(p) &&
       (!opponent || f === opponent) &&
       (!duelStudy || named.get(f.s) === f) &&
       dist(player, p) < (duelStudy ? 5 : 6.2) &&
@@ -1048,7 +1052,7 @@ function update(dt) {
       saveRecord({ ...readRecord(), whiteMemoSeen: true });
       memoUntil = time + MEMO_SECONDS;
     }
-    if (player.z < HOME.z - 2.8) wentOut = true;
+    if (player.z < HOME.z - 2.8 || (duelStudy && Math.abs(player.x - HOME.x) > 2.8)) wentOut = true;
     homeDwell = returnDwell(player, guideBuoy(), wentOut, homeDwell, dt);
     // The swimmer glides in with arms forward once it heads for the buoy.
     player.buoy = wentOut && !duel ? [guideBuoy().x, guideBuoy().z] : null;
@@ -1385,7 +1389,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=fish10");
+    const { createWorld } = await import("./reef-world.mjs?v=fish11");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {

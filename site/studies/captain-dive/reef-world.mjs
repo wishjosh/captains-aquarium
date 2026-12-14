@@ -1,8 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish10";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=fish10";
+import { loadReefModels } from "./reef-fish.mjs?v=fish11";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=fish11";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -12,6 +12,7 @@ import {
   CAPTAIN,
   helmetFit,
   rocks,
+  GROTTO, EAVE, seaweedRocks, jambs, offshoreRocks, shoreLimit, schoolPlace,
   comparisonRocks,
   WHITE_Z,
   DEEP_Z,
@@ -28,7 +29,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish10";
+} from "./reef-motion.mjs?v=fish11";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -77,6 +78,7 @@ function makeFloor(scene, shelf, { bottom, coastMix }) {
     trough = new T.Color("#397e90"),
     shade = new T.Color("#1a415e"),
     c = new T.Color();
+  const warm = new T.Color("#ecd9a1"), lagoon = new T.Color("#309c9a");
   for (let i = 0; i < p.count; i++) {
     if (extended && Math.abs(p.getX(i)) > 16.5) p.setX(i, Math.sign(p.getX(i)) * 28);
     const x = p.getX(i),
@@ -86,6 +88,15 @@ function makeFloor(scene, shelf, { bottom, coastMix }) {
     c.copy(sand)
       .lerp(deep, T.MathUtils.smoothstep(-z, 1, 16) * 0.9)
       .lerp(outer, T.MathUtils.smoothstep(lane, 0.8, 5.2));
+    if (extended && z >= WHITE_Z) {
+      const channel = 1 - T.MathUtils.smoothstep(lane, 2.7, 5.4);
+      c.lerp(lagoon, 0.54 * (1 - channel)).lerp(warm, channel * 0.73 * T.MathUtils.smoothstep(z, -12, -8));
+      for (const [rx, rz, w, d] of [[10.95, 8.1, 2.4, 1.86], [10.4, -3.2, 3.45, 3.06], [11, -0.5, 1.5, 1.4], [8.7, -5.86, 1.66, 1.14],
+        [-9.7, -4.6, 4.1, 2.78], [-13.55, 8.55, 1.4, 1.75]]) {
+        const r = Math.hypot((x - rx) / w, (z - rz) / d);
+        c.lerp(shade, 0.92 * (1 - T.MathUtils.smoothstep(r, 0.7, 1.62)));
+      }
+    }
     c.lerp(beach, coastMix(z));
     if (extended && z < WHITE_Z) {
       const patch = Math.sin(2 * x + z) + Math.cos(1.4 * z - x);
@@ -151,10 +162,22 @@ function makeFloor(scene, shelf, { bottom, coastMix }) {
 }
 function stonesAtDepth(scene, shelf, geometry, items) {
   if (!shelf) return batch(scene, geometry, mat("#ffffff"), items);
-  batch(shelf, geometry, mat("#ffffff"), items.filter(item => item[2] > DEEP_Z));
+  const upper = items.filter(item => item[2] > DEEP_Z);
+  const material = mat("#ffffff");
+  for (const zone of [upper.filter(a => a[0] < -7), upper.filter(a => a[0] > 7),
+    upper.filter(a => Math.abs(a[0]) <= 7)]) {
+    if (zone.length) batch(shelf, geometry, material, zone);
+  }
   batch(scene, geometry, mat("#ffffff"), items.filter(item => item[2] <= DEEP_Z));
 }
+// These rocks sit outside the swimming limits. Their outline follows the
+// straight walls, which already have a brake band of their own.
+const banks = [-1, 1].flatMap(side => [
+  ...Array.from({ length: 8 }, (_, i) => [side * 16.95, 10 - i * 3.55, 1.5, 2.6, 2.6 + i % 3 * 0.42]),
+  ...[7.9, 11.8, 15.7].map(x => [side * x, -17.88, 2.45, 1.7, 3.4]),
+]);
 function makeCliffs(scene, rockAsset, cliffs, shelf, bottom) {
+  const formations = shelf ? [...cliffs, ...banks] : cliffs;
   const templates = [];
   rockAsset.scene.traverse((n) => {
     if (n.isMesh && ["rocks-2", "rocks-3"].includes(n.name))
@@ -172,9 +195,14 @@ function makeCliffs(scene, rockAsset, cliffs, shelf, bottom) {
     g.translate(-center.x, -box.min.y, -center.z);
     g.scale(1 / size.x, 1 / size.y, 1 / size.z);
     const items = [];
-    cliffs.forEach(([x, z, rx, rz, h], j) => {
+    formations.forEach((rock, index) => {
+      if (rock === GROTTO || rock === EAVE || jambs.includes(rock)) return;
+      const [x, z, rx, rz, h] = rock;
+      // Preserve the original stone type and palette along the deep channel.
+      const offshore = offshoreRocks.indexOf(rock);
+      const j = offshore >= 0 ? offshore + comparisonRocks.length - 2 : index;
       if (j % 2 !== i) return;
-      const colors = cliffs === comparisonRocks || z > WHITE_Z ? darks : z > DEEP_Z ? chalk : basalt;
+      const colors = cliffs === comparisonRocks || z > WHITE_Z || Math.abs(x) > 7 ? darks : z > DEEP_Z ? chalk : basalt;
       items.push([
         x,
         bottom(x, z) - 0.12,
@@ -238,7 +266,7 @@ function makeKelp(scene, cliffs, bottom) {
         side = j % 2 ? 1 : -1;
       const x = side * (2.55 + seed(j * 5 + 2 + kind) * 5.15);
       const h = 0.53 + seed(j * 9 + 4 + kind) * 0.83;
-      if (cliffs === rocks && z < WHITE_Z) continue;
+      if (cliffs === rocks && (z < WHITE_Z || z < -9 || Math.abs(x) < 4.35 || j % 3)) continue;
       const onRock = cliffs.some(
         ([rx, rz, w, d]) => ((x - rx) / w) ** 2 + ((z - rz) / d) ** 2 < 0.74,
       );
@@ -256,10 +284,148 @@ function makeKelp(scene, cliffs, bottom) {
     }
     if (cliffs === rocks && !kind)
       items.push([-1.35, bottom(-1.35, -21.7), -21.7, 0.85, 1, 0.85, 2, tint[0]]);
-    batch(scene, eckloniaGeometry(kind), plant, items);
+    const blade = eckloniaGeometry(kind);
+    if (cliffs === rocks) {
+      for (const [x, z, w, d, h] of seaweedRocks) {
+        for (let i = 0; i < 5; i++) {
+          const angle = i * 1.25 + kind * 0.61;
+          const k = 0.42 + 0.36 * seed(i + x);
+          items.push([x + w * 0.48 * Math.sin(angle), bottom(x, z) + h * 0.71 - 0.19,
+            z + d * 0.5 * Math.cos(angle), k, k, k, angle, ["#549032", "#8fb446", "#528046"][i % 3]]);
+        }
+      }
+      for (let j = 0; j < 86; j++) {
+        const n = j * 2 + kind;
+        const x = (n % 36 - 17.5) * 0.88 + 0.45 * seed(n + 22);
+        const z = -10.15 - Math.floor(n / 36) * 1.1 - seed(n * 3);
+        if (Math.abs(x) < 1.24 && n % 4) continue;
+        const h = 0.78 + seed(n + 52) * 0.85;
+        items.push([x, bottom(x, z) - 0.06, z, h, h * 1.19, h, n, tint[(j + kind) % 4]]);
+      }
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < 19; j++) {
+          const x = side * (14.6 + seed(j + kind) * 1.03), z = j * 1.18 - 10.1 + kind * 0.55;
+          items.push([x, bottom(x, z), z, 1, 0.8 + 0.64 * seed(j), 1, j, tint[j % 4]]);
+        }
+      }
+      for (const left of [-16, -10, -5, 0, 5, 10]) {
+        const right = left === -16 ? -10 : left === 10 ? 16 : left + 5;
+        const group = items.filter(([x]) => x >= left && x < right);
+        for (const forest of [true, false]) {
+          const row = group.filter(([, , z]) => (z <= -10) === forest);
+          if (row.length) batch(scene, blade, plant, row);
+        }
+      }
+    } else batch(scene, blade, plant, items);
   }
   return { time, captain };
 }
+// Low ledges, the lip of the cave, and the banks use one faceted stone mesh.
+// The cave mouth faces the camera. Its dark lining ends inside the solid footprint.
+function makeBanks(shelf, bottom) {
+  const stones = [], foam = [];
+  const stone = (x, z, y, w, h, d, color, turn = 0) =>
+    stones.push([x, y, z, w, h, d, turn, color]);
+  const slate = ["#304c59", "#3a555e", "#536a70", "#455863"];
+  for (let i = 0; i < 27; i++) {
+    const a = i * 2.4, r = Math.sqrt(i / 27);
+    const x = -9.7 + r * 3.85 * Math.sin(a), z = -4.75 + r * 2.96 * Math.cos(a);
+    stone(x, z, bottom(x, z) + 0.16, 1.33, 0.31 + seed(i) * 0.18, 1.08, slate[i % 4], a);
+  }
+  // A broken ridge continues across the near bank even when the land is cut away.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 17; i++) {
+      const x = side * (5.55 + 0.66 * i);
+      const z = shoreLimit(x) + 1.45 + 0.24 * seed(i);
+      const h = 0.58 + 0.83 * seed(44 + i);
+      stone(x, z, -6.55 + h * 0.42, 0.94, h, 1, slate[i % 4], i);
+      stone(x, z + 1.08, -5.95, 1.18, h * 1.55, 1.25, slate[(i + 1) % 4], i);
+    }
+  }
+  const [cx, cz] = GROTTO, floor = bottom(cx, cz);
+  stone(cx, cz, floor + 1, 3.05, 1.8, 2.25, "#273846");
+  stone(cx, cz + 1.05, floor + 1, 1.72, 1.47, 1.65, "#091628");
+  for (const [x, z, w, d, h] of jambs)
+    stone(x, z, floor + 0.79, w * 1.08, h - 0.75, d * 1.08, "#34455a");
+  for (const sign of [-1, 1]) {
+    stone(cx + sign * 1.87, cz + 1.05, floor + 0.82, 1.08, 1.6, 1.39, "#374859", sign * 0.42);
+    stone(cx + sign * 1.6, cz + 0.72, floor + 1.76, 1.14, 1.34, 1.26, "#455767", sign * 0.23);
+  }
+  stone(cx, cz, floor + 2.5, 2.65, 1.08, 2.02, "#586976", -0.14);
+  stone(cx, cz + 1.56, floor + 2.38, 2.02, 0.51, 1.35, "#415868", 0.1);
+  const [ex, ez] = EAVE, base = bottom(ex, ez);
+  stone(ex, ez, base + 0.89, 1.65, 1.8, 2.15, "#253c4f");
+  stone(ex - 0.67, ez, base + 2.28, 2.32, 0.68, 2.27, "#384959", -0.22);
+  stone(ex - 0.72, ez, base + 2.85, 2.17, 0.47, 1.95, "#65727a", -0.22);
+  batch(shelf, new T.DodecahedronGeometry(1), mat("#ffffff"), stones);
+  // Thin curved threads and scattered froth sweeping past the western rocks.
+  for (let i = 0; i < 13; i++) {
+    const start = -11.25 + 3.42 * seed(i + 52), row = 8.18 + 2.27 * seed(i * 9);
+    for (let j = 0; j < 11; j++) {
+      const x = start + 0.17 * j, z = row + 0.23 * Math.sin(0.45 * j + i);
+      const r = 0.026 + seed(i * 41 + j) * 0.075;
+      foam.push([x, -5.6 + 0.28 * Math.cos(i), z, r * 1.65, 0.021, r * 0.55, -0.5 * Math.cos(j * 0.45 + i)]);
+      if (j % 2) foam.push([x, -5.42 + 0.11 * j, z + 0.3 * seed(i + j), r * 0.5, r * 0.5, r * 0.5, 0]);
+    }
+  }
+  const current = batch(shelf, new T.OctahedronGeometry(1), mat("#d9fff4"), foam);
+  return t => {
+    current.position.x = 0.57 * Math.sin(t * 1.6);
+    current.position.z = 0.22 * Math.cos(t * 1.6);
+  };
+}
+
+// Young fish share three instanced meshes. The larger fish lead each group,
+// so a companion never drags a whole shoal out of its habitat.
+function makeSchools(shelf, animals) {
+  const colors = {
+    0: ["#948774", "#735247"], 4: ["#ffcd49", "#362a36"],
+    5: ["#2685eb", "#ffda39"], 6: ["#ec816e", "#ffbb82"], 7: ["#2b485c", "#223547"],
+  };
+  const young = animals.flatMap(f => (f.e.school ?? []).map(([x, z], i) => ({
+    f, x, z, paint: colors[f.s].map(c => new T.Color(c)), size: (0.61 + i % 3 * 0.048) * (f.s === 5 || f.s === 6 ? 0.81 : 1),
+  })));
+  const parts = (geometry, index) => batch(shelf, geometry, mat("#ffffff"),
+    young.map(({ f }) => [0, 0, 0, 1, 1, 1, 0, colors[f.s][index]]));
+  const body = parts(new T.IcosahedronGeometry(1, 0), 0);
+  const tail = parts(new T.ConeGeometry(1, 1, 4).rotateX(Math.PI / 2), 1);
+  const eye = parts(new T.OctahedronGeometry(1), 1);
+  eye.material.color.set("#162539");
+  const o = new T.Object3D();
+  for (const m of [body, tail, eye]) m.frustumCulled = false;
+  return t => {
+    let count = 0;
+    for (const [i, { f, x, z, size, paint }] of young.entries()) {
+      if (f.caught || !f.node.visible) continue;
+      const a = t * 1.55 + i;
+      const q = schoolPlace(f.node.position, f.s, x, z, a);
+      if (!q) continue;
+      o.rotation.y = f.heading + 0.17 * Math.sin(a * 3);
+      o.position.copy(q);
+      const part = (mesh, w, h, length) => {
+        o.scale.set(size * w, size * h, size * length);
+        o.updateMatrix();
+        mesh.setMatrixAt(count, o.matrix);
+        mesh.setColorAt(count, paint[mesh === tail ? 1 : 0]);
+      };
+      part(body, 0.15, 0.23, 0.44);
+      o.translateZ(-size * 0.44);
+      o.translateX(0.063 * Math.sin(t * 9 + i));
+      part(tail, 0.047, 0.17, 0.22);
+      o.position.copy(q);
+      o.translateZ(size * 0.246);
+      o.position.y += size * 0.06;
+      part(eye, 0.118, 0.057, 0.057);
+      count++;
+    }
+    for (const m of [body, tail, eye]) {
+      m.count = count;
+      m.visible = count > 0;
+      m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
+    }
+  };
+}
+
 function makeUrchins(scene, bottom) {
   // Each triangle of a small icosahedron rises to a single spine.
   const faces = new T.IcosahedronGeometry(1).attributes.position;
@@ -675,6 +841,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const seabed = makeFloor(scene, shelf, terrain);
   makeCliffs(scene, stones, cliffs, shelf, bottom);
   if (shelf) makeUrchins(shelf, bottom);
+  const current = shelf && makeBanks(shelf, bottom);
   const shore = shoreline(scene, bottom, duelStudy);
   const drawBoat = duelStudy ? makeBoat(scene) : null;
   const radar = new T.Group();
@@ -716,6 +883,13 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     ]);
   }
   if (duelStudy) {
+    for (let i = 0; i < 145; i++) {
+      const z = -9.3 + 17.2 * seed(i + 551);
+      const x = (i % 2 ? 1 : -1) * (3.35 + 1.58 * seed(i * 3));
+      const k = 0.06 + seed(i + 204) ** 3 * 0.41;
+      pebbles.push([x, bottom(x, z) + k * 0.19, z, k * 1.4, k * 0.62, k, i,
+        ["#837d71", "#c1af91", "#657675", "#b1a693"][i % 4]]);
+    }
     for (let i = 0; i < 95; i++) {
       const x = seed(i + 98) * 14 - 7, z = WHITE_Z - seed(i + 204) * 40;
       const k = 0.06 + 0.23 * seed(i + 409);
@@ -774,6 +948,15 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       };
     },
   );
+  // An instanced strip can span the whole screen vertically but be entirely
+  // outside its narrow sides. Test its box before submitting all its triangles.
+  const clip = new T.Frustum(), projection = new T.Matrix4();
+  const strips = shelf?.children.filter(m => m.isInstancedMesh) ?? [];
+  for (const m of strips) {
+    m.computeBoundingBox();
+    m.boundingBox.expandByScalar(0.85);
+  }
+  const schools = shelf && makeSchools(shelf, animals);
   const sphere = new T.SphereGeometry(1, 12, 9);
   const bubbleMaterial = new T.MeshPhongMaterial({
     color: "#b2f9ff",
@@ -932,6 +1115,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       // The ledge passes below the view, then clears before the view levels out.
       const opacity = 1 - T.MathUtils.smoothstep(DEEP_Z - p.z, 1.9, 3.1);
       shelf.visible = opacity > 0;
+      clip.setFromProjectionMatrix(projection.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
+      for (const strip of strips) strip.visible = clip.intersectsBox(strip.boundingBox);
       for (const layer of shelf.children) {
         if (layer.material.transparent !== (opacity < 1)) {
           layer.material.transparent = opacity < 1;
@@ -1036,6 +1221,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     for (const f of animals) {
       // Skinned fish can still submit draws when the whole shoal is offscreen.
       f.node.visible = f.shadow.visible = Math.abs(f.node.position.z - p.z) < 20 &&
+        (eye !== camera || Math.abs(f.node.position.x - center.x) < camera.right + 2.8) &&
         (!shelf || shelf.visible || f.caught || f.e.z <= FOOT_Z);
       if (p.rope !== undefined && !f.caught && eye.position.distanceToSquared(f.node.position) < 25)
         f.node.visible = f.shadow.visible = false;
@@ -1045,6 +1231,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       if (f.caught || Math.abs(f.node.position.z - p.z) < 11)
         f.node.userData.update?.(dt * (f.struggling ? 2.8 : f.patrol?.darting && !f.caught ? 2.2 : 1));
     }
+    schools?.(t);
+    current?.(t);
     drawSand(t);
     // The rim faces the camera even when the bubble is turned and stretched.
     if (bubble.visible) edge.quaternion.copy(bubble.quaternion).invert().multiply(eye.quaternion);

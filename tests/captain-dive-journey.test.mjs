@@ -186,7 +186,9 @@ test("a tank hunt followed by a 2D target save keeps deep counts and all three s
   await import("../site/studies/captain-dive/tank.mjs?test=locked");
   get("entries").children[8].children[0].emit("click");
   assert.equal(get("find").hidden, true);
-  assert.match(get("description").textContent, /4\/8종/);
+  assert.match(get("description").textContent, /4\/7종/);
   get("entries").children[9].children[0].emit("click");
+  assert.equal(get("find").hidden, true);
+  get("entries").children[7].children[0].emit("click");
   assert.equal(get("find").hidden, false);
 });

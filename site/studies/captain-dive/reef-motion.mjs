@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish10";
+import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=fish11";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -38,7 +38,12 @@ const places = [
   [-9, "감태숲 안쪽"], [WHITE_Z, "하얀 바위 지대"], [DEEP_Z, "깊은 바위"],
 ];
 const placeIndex = z => places.findLastIndex(([edge]) => z <= edge);
-export function placeName(z, extended = true) {
+export function placeName(z, extended = true, x) {
+  if (x !== undefined && z >= FOREST_EDGE) {
+    const area = HABITATS.find(h => contains(h, x, z));
+    if (area) return area.name;
+    if (z > 6.65) return "감태숲 입구";
+  }
   if (!extended && z <= WHITE_Z) return "감태숲 안쪽";
   return z >= 11.85 ? "감태 해안" : z > 9.5 ? "얕은 물가" : places[placeIndex(z)]?.[1] ?? "물속으로";
 }
@@ -92,31 +97,33 @@ export const entries = [
     offset: -0.22,
   },
 ];
-// The default dive adds a second puffer, a rock bream in the channel between
-// the rocks, two stripeys at the far end of the kelp and three neon damsels,
-// then three cardinalfish in the shade of the first rock, two opaleyes in the
-// surge on the left, a grouper under the deepest rock and a yellowtail that
-// circles above the middle of the channel.
-const stripey = { s: 4, x: -1.4, z: -13.2, radiusX: 0.75, radiusZ: 0.5, pace: 0.6, phase: 0.4, offset: 0.3 };
-const damsel = { s: 5, x: 1.1, z: -4.2, radiusX: 0.8, radiusZ: 0.5, pace: 0.86, phase: 0, offset: 0.12 };
-const cardinal = { s: 6, x: -1.55, z: 1.5, radiusX: 0.5, radiusZ: 0.34, pace: 0.42, phase: 0.2, offset: 1.0 };
-const opaleye = { s: 7, x: -1.5, z: -4.5, radiusX: 0.9, radiusZ: 0.55, pace: 1.0, phase: 0.9, offset: 0.36 };
+// Small schoolmates are scenery. Only full-sized fish take part in tracking.
+const stripey = { s: 4, x: 10.5, z: 9.1, radiusX: 0.75, radiusZ: 0.5, pace: 0.6, phase: 0.4, offset: 0.3 };
+const damsel = { s: 5, x: -4.12, z: 3.75, radiusX: 0.46, radiusZ: 0.48, pace: 0.86, phase: 0, offset: 0.98 };
+const cardinal = { s: 6, x: 8.0, z: -6.15, radiusX: 0.48, radiusZ: 0.34, pace: 0.42, phase: 0.2, offset: 0.65 };
+const opaleye = { s: 7, x: -11.42, z: 8.23, radiusX: 0.51, radiusZ: 0.43, pace: 1.0, phase: 0.9, offset: 0.36 };
 export const duelEntries = [
-  ...entries,
-  { ...entries[2], x: 0.05, z: -10.15, phase: 2.1 },
+  { ...entries[0], x: -10.4, z: -4.7, offset: -0.34,
+    school: [[-1.8, -0.7], [-1, -1.4], [0.15, -1.25], [-1.05, 0], [-0.88, 1.1], [0.25, 1.32]] },
+  { ...entries[1], x: -8.1, z: -5.6, offset: -0.44,
+    school: [[-0.6, -1.18], [0.68, -1], [1.42, -0.1], [0.92, 1.07], [-0.07, 1.45]] },
+  { ...entries[2], x: 11.05, z: -0.17, radiusX: 0.36, radiusZ: 0.19, offset: 0.81 },
+  { ...entries[3], x: 1.55, z: 1.25 },
+  { ...entries[3], x: -2.2, z: -2.65, phase: 0.3 },
   { s: 3, x: -1.45, z: -36, radiusX: 0.23, radiusZ: 0.4, pace: 0.46, phase: 1.5, offset: 0.6 },
-  stripey,
-  { ...stripey, phase: 3.5, offset: 0.42 },
-  damsel,
-  { ...damsel, x: 1.22, z: -4.08, phase: 0.55, offset: 0.26 },
-  { ...damsel, x: 0.98, z: -4.3, phase: 1.15, offset: 0.02 },
-  cardinal,
-  { ...cardinal, x: -1.43, z: 1.62, phase: 0.75, offset: 1.12 },
-  { ...cardinal, x: -1.66, z: 1.4, phase: 1.4, offset: 0.9 },
-  opaleye,
-  { ...opaleye, phase: 3.6, offset: 0.5 },
+  { ...stripey, school: [[0, -1.1], [-0.47, 1.03]] },
+  { ...stripey, x: 9.0, z: 8.35, phase: 1.1, offset: 0.42, school: [[-0.9, -0.47], [0.06, 1.03]] },
+  { ...damsel, school: [[0.24, 0.76]] },
+  { ...damsel, x: -3.64, z: 3.02, phase: 0.55, offset: 0.94 },
+  { ...damsel, x: 4.12, z: -1.05, phase: 1.15, offset: 0.95, school: [[-0.2, 0.74]] },
+  { ...damsel, x: 3.71, z: -1.84, phase: 1.7, offset: 0.97 },
+  { ...cardinal, school: [[-0.78, 0.05], [-0.39, -0.95], [0.32, 0.78]] },
+  { ...cardinal, x: 9.1, z: -6.95, phase: 0.75, offset: 0.72, school: [[0.91, 0.1]] },
+  { ...opaleye, school: [[-0.72, -0.79], [0.62, -0.9]] },
+  { ...opaleye, x: -8.36, z: 6.72, phase: 3.6, offset: 0.5, school: [[-0.8, 0.4]] },
   { s: 8, x: 1.42, z: -45, radiusX: 0.18, radiusZ: 0.2, pace: 0.3, phase: 0.6, offset: 0.85 },
-  { s: 9, x: 0, z: -7.2, radiusX: 1.2, radiusZ: 2.6, pace: 0.8, phase: 2.2, offset: -0.75 },
+  // Skew the circuit around the tall chalk pillar without moving any of the rocks.
+  { s: 9, x: 0.95, z: -21.92, radiusX: 2.34, radiusZ: 2.86, skew: 0.22, pace: 0.8, phase: 2.2, offset: -0.92 },
 ];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
 export const comparisonRocks = [
@@ -133,8 +140,9 @@ export const comparisonRocks = [
   [-2.9, -16.1, 2.05, 1.7, 2.1],
   [1.4, -16.8, 2.45, 1.65, 2.23],
 ];
-export const rocks = [
-  ...comparisonRocks.slice(0, -2),
+export const GROTTO = [11.05, -3.35, 2.82, 2.32, 3.55];
+export const EAVE = [13.25, 7.85, 1.58, 2.05, 3.25];
+export const offshoreRocks = [
   [-4.25, -16.1, 2.05, 1.7, 2.1],
   [4.35, -16.8, 2.45, 1.65, 2.23],
   [-3.8, -19.7, 1.95, 1.8, 1.2],
@@ -156,6 +164,20 @@ export const rocks = [
   [-4.8, -54.4, 2.6, 1.75, 2.7],
   [0.3, -55, 3.2, 2.1, 3.5],
 ];
+export const seaweedRocks = [
+  [-13.85, 7.25, 0.86, 1.24, 2.34],
+  [-12.95, 9.9, 0.74, 0.88, 1.98],
+  [-7.32, 5.16, 0.8, 0.82, 1.89],
+];
+export const jambs = [-1, 1].map(sign => [GROTTO[0] + sign * 2, -1.35, 0.87, 1.38, 2.28]);
+export const rocks = [
+  GROTTO, EAVE,
+  [-4.15, -7.8, 0.92, 1.18, 1.74],
+  [3.15, -8.25, 1.28, 1.72, 2.1],
+  ...seaweedRocks, ...jambs,
+  ...offshoreRocks,
+];
+
 export const smooth = (x) => {
   const t = clamp(x, 0, 1);
   return t * t * (3 - 2 * t);
@@ -273,7 +295,6 @@ const entry = jumpPlace(BOAT.splash, 0);
 export const splashPoint = { x: entry.x, z: entry.z - 0.7 * scale };
 export function swimFromBoat(p, ax, az, dt, heading, north = LIMIT_Z) {
   swim(p, ax, az, dt, heading, rocks, north, BOAT.southLimit);
-  p.z = Math.min(p.z, BOAT.southLimit);
   if (p.z > HOME.z) {
     const clearance = mix(CAPTAIN.floor, 1.18 * scale, smooth((p.z - HOME.z) / 1.45));
     p.y = Math.max(p.y, bottom(p.x, p.z) + clearance);
@@ -559,7 +580,8 @@ export function pufferPlace(entry, patrolTime, fleeLeft) {
   // Finish the out-and-back sooner, retaining the patrol envelope and cooldown.
   const elapsed = DUEL.fleeSeconds - fleeLeft;
   const progress = clamp(elapsed * SPEED.factor / DUEL.fleeSeconds, 0, 1);
-  pos.z -= SPEED.flee * Math.sin(Math.PI * progress) ** 2;
+  // The puffer darts out through the opening. The deep fish keep their old path.
+  pos.z += (entry.s === 1 ? 1 : -1) * SPEED.flee * Math.sin(Math.PI * progress) ** 2;
   return pos;
 }
 // The grouper's warning is a dash to the nearest basalt. Seen from above, a
@@ -615,7 +637,8 @@ export function companionPlace(point, slot, lane = point.x, { bottom } = reef) {
   const line = COMPANION_WAIT_Z - 0.8 * (Math.floor(slot / 4) % 3);
   const ashore = smooth(point.z - line), z = Math.min(point.z, line);
   const spot = lane + [0.5, -0.5, 1.5, -1.5][slot % 4];
-  const x = clamp(point.x + (spot - point.x) * ashore, -5, 5);
+  const width = bottom === reef.bottom && z >= FOREST_EDGE ? HALF_WIDTH : 5;
+  const x = clamp(point.x + (spot - point.x) * ashore, -width, width);
   return { x, y: clamp(point.y, bottom(x, z) + 0.4, -0.35), z };
 }
 // Going up the buoy line takes longer from deeper water.
@@ -720,7 +743,7 @@ export function fishPlace(e, time, { routeDepth } = reef) {
   const a = time * e.pace * SPEED.factor + e.phase,
     z = e.z + e.radiusZ * Math.cos(a);
   return {
-    x: e.x + e.radiusX * Math.sin(a),
+    x: e.x + e.radiusX * Math.sin(a) + (e.skew ?? 0) * (z - e.z),
     y: -routeDepth(z) - e.offset + 0.09 * Math.sin(a * 1.34),
     z,
   };
@@ -748,8 +771,8 @@ export function shyFish(entry, patrol, captain, dt) {
     const step = SPEED.water * SPEED.factor * SHY.share * dt;
     x = p.x + step * dx / (distance || 1);
     z = p.z + step * dz / (distance || 1);
-    // The yellowtail's normal circuit already reaches 2.6.
-    const radius = Math.max(SHY.leash, entry.radiusX, entry.radiusZ);
+    // Include the long axis of the offshore patrol.
+    const radius = Math.max(SHY.leash, entry.radiusX, entry.radiusZ * (1 + Math.abs(entry.skew ?? 0)));
     const ratio = Math.min(1, radius / (Math.hypot(x - entry.x, z - entry.z) || 1));
     x = entry.x + (x - entry.x) * ratio;
     z = entry.z + (z - entry.z) * ratio;
@@ -763,13 +786,26 @@ export function shyFish(entry, patrol, captain, dt) {
     z = mix(p.z, home.z, SHY.returnSpeed * dt / length);
   }
   let place = { x, y: home.y, z };
-  if (fleeing && (!fishClear(home, place) || !fishClear(p, place))) place = p;
+  if (fleeing && (!fishClear(home, place, entry.s) || !fishClear(p, place))) place = p;
   return { time: patrol.time, position: place, place, fleeing };
 }
 
-export function fishClear(from, to) {
-  return Math.abs(to.x) <= 5 && to.z >= LIMIT_Z && to.z <= BOAT.southLimit &&
+export function fishClear(from, to, id) {
+  return (id === undefined || contains(homeOf(id), to.x, to.z)) &&
+    Math.abs(to.x) <= channelWidth(to.z, true) && to.z >= LIMIT_Z && to.z <= shoreLimit(to.x) &&
     to.y >= bottom(to.x, to.z) + SHY.padding && !rockBlocksTrack(from, to, SHY.padding, 1);
+}
+
+// A young fish follows its leader but compresses the formation against a bank.
+// A null result hides this fish until there is room again.
+export function schoolPlace(leader, id, x, z, phase) {
+  const dx = x + 0.13 * Math.sin(phase), dz = z + 0.1 * Math.cos(phase);
+  const y = leader.y + 0.22 * Math.sin(phase * 0.7);
+  const q = { x: leader.x + dx, y, z: leader.z + dz };
+  if (fishClear(leader, q, id)) return q;
+  q.x = leader.x + dx * 0.5;
+  q.z = leader.z + dz * 0.5;
+  return fishClear(leader, q, id) ? q : null;
 }
 
 export function slideRocks(p, padding = 0.31, cliffs = rocks) {
@@ -806,7 +842,12 @@ export function boundarySpeed(gap, width = BRAKE.band) {
 export function ropeSpeed(distance) {
   return mix(BRAKE.slow, 1, smooth((distance - BRAKE.ring) / (BRAKE.rope - BRAKE.ring)));
 }
-function channelWidth(z) {
+// A shallow diagonal on each side connects the boat lane to the rocky shore.
+export const SHORE = { lane: 5.35, end: 11.25 };
+export const shoreLimit = x =>
+  Math.min(SHORE.end, BOAT.southLimit + Math.max(0, Math.abs(x) - SHORE.lane));
+function channelWidth(z, wide) {
+  if (wide && z >= FOREST_EDGE) return HALF_WIDTH;
   const wall = smooth((DEEP_Z + 0.5 - z) / 2.2) * smooth((z - FOOT_Z + 3) / 2);
   return 5 - 2.25 * wall;
 }
@@ -833,7 +874,16 @@ export function coast(p, vx, vz, cliffs = rocks, north = LIMIT_Z, south = BOAT.s
     const rise = drop * (descent(p.z) - descent(z + b * v / r));
     slow(Math.hypot(Math.max(0, gap), rise), u / a / length, v / b / length);
   }
-  const width = channelWidth(p.z);
+  const wide = cliffs === rocks;
+  const width = channelWidth(p.z, wide);
+  if (wide && Math.abs(p.x) > 5) north = Math.max(north, FOREST_EDGE);
+  if (wide && south === BOAT.southLimit) {
+    south = shoreLimit(p.x);
+    if (south > BOAT.southLimit && south < SHORE.end) {
+      slow((south - p.z) * Math.SQRT1_2, Math.sign(p.x) * Math.SQRT1_2, -Math.SQRT1_2);
+      south = SHORE.end;
+    }
+  }
   slow(width - p.x, -1, 0);
   slow(width + p.x, 1, 0);
   slow(p.z - north, 0, 1);
@@ -867,16 +917,25 @@ export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks,
   const oldX = p.x,
     oldZ = p.z,
     oldY = p.y;
-  p.z = clamp(advanceZ(p.z, p.vz * dt), north, south);
-  const limit = channelWidth(p.z);
+  const wide = cliffs === rocks;
+  const boatLane = wide && south === BOAT.southLimit;
+  if (wide && Math.abs(oldX) > 5) north = Math.max(north, FOREST_EDGE);
+  p.z = clamp(advanceZ(p.z, p.vz * dt), north, boatLane ? SHORE.end : south);
+  const limit = channelWidth(p.z, wide);
   // Follow the tapering chute toward its centre without braking the descent.
-  const width = channelWidth(oldZ);
-  if (manual && limit < width) {
+  const width = channelWidth(oldZ, wide);
+  if (manual && limit < width && width <= 5) {
     const follow = 1 - boundarySpeed(width - Math.abs(p.x));
     p.x += Math.sign(p.x) * (limit - width) * follow;
   }
   p.x = clamp(p.x + p.vx * dt, -limit, limit);
   slideRocks(p, CAPTAIN.padding, cliffs);
+  if (wide) {
+    p.z = clamp(p.z, north, boatLane ? shoreLimit(p.x) : south);
+    if (oldZ >= FOREST_EDGE && Math.abs(p.x) > 5) p.z = Math.max(p.z, FOREST_EDGE);
+    const edge = channelWidth(p.z, true);
+    p.x = clamp(p.x, -edge, edge);
+  }
   const sink = drop * (descent(p.z) - descent(oldZ));
   p.y -= sink;
   const submerged = clamp(

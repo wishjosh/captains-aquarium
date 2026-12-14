@@ -137,14 +137,12 @@ test("puffer stations keep their distance along clear sight lines near basalt", 
   assert.ok(rockBlocksTrack(a, b));
   assert.ok(!rockBlocksTrack({ ...a, y: 10 }, { ...b, y: 10 }));
 });
-test("only the duel adds a second puffer and the new species, with clear patrol and retreat paths", () => {
+test("the habitat dive has its own residents, with clear patrol and retreat paths", () => {
   assert.equal(entries.filter(e => e.s === 1).length, 1);
   assert.ok(entries.every(e => e.s < 3));
-  assert.deepEqual(duelEntries.slice(0, entries.length), entries);
-  assert.equal(duelEntries[entries.length].s, 1);
   assert.deepEqual(
     reefSpecies.map((_, s) => duelEntries.filter(e => e.s === s).length),
-    [2, 2, 1, 1, 2, 3, 3, 2, 1, 1],
+    [2, 1, 2, 1, 2, 4, 2, 2, 1, 1],
   );
   // Every resident patrols clear of the basalt and inside the swimmer's reach.
   for (const e of duelEntries) {
@@ -152,8 +150,8 @@ test("only the duel adds a second puffer and the new species, with clear patrol 
       const p = fishPlace(e, t), before = { ...p };
       slideRocks(p, 0.4);
       assert.deepEqual(p, before);
-      assert.ok(Math.abs(p.x) < 5 && p.z > LIMIT_Z + 0.5 && p.z < 15.8 - 0.5);
-      assert.ok(p.z > WHITE_Z + 0.5 || (p.z < DEEP_Z && [3, 8].includes(e.s)));
+      assert.ok(Math.abs(p.x) < (p.z > WHITE_Z ? 15 : 5) && p.z > LIMIT_Z + 0.5 && p.z < 15.8 - 0.5);
+      assert.ok(p.z > WHITE_Z + 0.5 || (e.s === 9 && p.z < WHITE_Z && p.z > DEEP_Z) || (p.z < DEEP_Z && [3, 8].includes(e.s)));
       assert.ok(rocks.every(([x, z, w, d]) => Math.hypot((p.x - x) / w, (p.z - z) / d) > 1));
       assert.ok(p.y > bottom(p.x, p.z) + 0.5);
     }
@@ -913,7 +911,7 @@ test("companions wait in covering water while the captain is ashore", () => {
     for (let z = LIMIT_Z; z <= 15.8; z += 0.2) {
       for (const x of [-5, 0, 5]) {
         const p = companionPlace({ x, y: bottom(x, z) + 1.1, z }, slot);
-        assert.ok(Math.abs(p.x) <= 5);
+        assert.ok(Math.abs(p.x) <= (p.z < -15.7 ? 5 : 15));
         assert.ok(p.z <= COMPANION_WAIT_Z && p.y <= -0.35);
         assert.ok(p.y >= bottom(p.x, p.z) + 0.39);
       }
