@@ -1,9 +1,13 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid4";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid5";
 import { LONG, GLIDE } from "./kid-stroke.mjs";
 
 const { smoothstep, lerp } = T.MathUtils;
 const vec = () => new T.Vector3();
+
+// One clock from toe-off through the camera cut. The three clips share
+// their boundary poses with Jump_Start and the first frame of Swim_Idle.
+const REACH = 0.25, GLIDE_IN = REACH + 0.30, OPEN = GLIDE_IN + 0.70, FLOAT = OPEN + 0.70;
 
 export class KidCaptain {
   constructor(asset, scene) {
@@ -130,14 +134,29 @@ export class KidCaptain {
     } else if (onBoat) {
       name = "Sitting_Idle_Loop";
       fade = p.returnStage === "seated" ? 0 : 0.06;
-    } else if (jumping && p.jump < 1.18) {
-      // Blend into the crouch first, then leave the deck with the toes.
-      const start = this.clips.Jump_Start.getClip().duration;
-      const phase = p.jump ? 0.20 + p.jump * 2.5 :
-        Math.max(0, p.prep - BOAT.stand - 0.08) * 2;
-      name = phase < start ? "Jump_Start" : "Jump_Loop";
-      time = phase < start ? phase : phase - start;
-      fade = phase < start ? 0.10 : 0;
+    } else if (jumping) {
+      const age = p.jump;
+      this.floatAt = t - age + FLOAT;
+      fade = 0;
+      if (age < REACH) {
+        name = "Jump_Start";
+        time = age ? lerp(0.20, this.clips[name].getClip().duration, age / REACH)
+          : Math.max(0, p.prep - BOAT.stand - 0.08) * 2;
+        fade = 0.10;
+      } else if (age < GLIDE_IN) {
+        name = "Dive_Reach";
+        time = age - REACH;
+      } else if (age < OPEN) {
+        name = "Dive_Glide_Loop";
+        time = age - GLIDE_IN;
+      } else if (age < FLOAT) {
+        name = "Dive_Open";
+        time = age - OPEN;
+      } else {
+        time = age - FLOAT;
+      }
+      // GLB durations are float32. Never wrap a one-shot one frame early.
+      time = Math.min(time, this.clips[name].getClip().duration - 1e-6);
     } else if ((onLine && p.release > 0) || p.returnStage === "breath") {
       // Open both hands as we leave the line. End at the first frame of the turn.
       if (onLine && this.lastName === "Rope_Pull_Loop") {
@@ -171,6 +190,14 @@ export class KidCaptain {
       time = s.time;
       fade = 0.22;
     }
+    // The simulation replaces the swimmer at launch end. Continue the same
+    // idle clock until the first input, including a frame spanning that cut.
+    if (!jumping && this.floatAt != null) {
+      if (name === "Swim_Idle_Loop" && !p.deck && !surface && !onLine) {
+        time = Math.max(0, t - this.floatAt);
+        fade = 0;
+      } else this.floatAt = undefined;
+    }
     // A display frame may straddle the end of the kick. Blend from that exact
     // pose, using only the fraction of the frame spent coasting.
     if (s?.glide && name === "Swim_Idle_Loop" && this.lastName?.startsWith("Swim_Fwd")) {
@@ -199,8 +226,8 @@ export class KidCaptain {
       this.root.position.z -= 0.34 * step;
     }
     // In water the GLB origin is at the pelvis. Standing clips start at the soles.
-    const landPose = onBoat || (jumping && p.jump < 1.18);
-    const target = landPose ? -CAPTAIN.feet / CAPTAIN.scale : 0;
+    const diveWeight = jumping ? 1 - smoothstep(p.jump, OPEN, FLOAT) : 0;
+    const target = -CAPTAIN.feet / CAPTAIN.scale * (onBoat ? 1 : diveWeight);
     if (!dt || this.origin == null) this.origin = target;
     if (this.elapsed <= dt) this.previousOrigin = this.origin;
     this.origin = lerp(this.previousOrigin, target,
@@ -216,8 +243,10 @@ export class KidCaptain {
     }
     const north = Math.cos(p.heading);
     const slope = plunge * north * (north > 0 ? 1.08 : 0.4);
+    // Keep the entry angle through the splash, then steepen the glide
+    // as forward speed falls off faster than downward speed.
     const pitch = surface ? -0.46 * smoothstep(p.strokeTime, 0, 0.28) * (1 - p.stand) :
-      jumping ? p.pitch * (1 - smoothstep(p.jump, 0.84, 1.18)) :
+      jumping ? (p.pitch + 0.44 * smoothstep(p.jump, 0.66, OPEN)) * diveWeight :
       (s && !s.turning && !p.reverse && !reaching ? slope * smoothstep(p.cruise, 0.1, 0.6) : 0);
     this.tilt.rotation.set(pitch, 0, -(p.roll ?? 0));
     if (rail) {

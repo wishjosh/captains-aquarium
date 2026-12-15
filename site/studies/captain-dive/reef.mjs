@@ -1,8 +1,8 @@
-import { DELIVERY_SECONDS, sendFish, sentText } from "./reef-delivery.mjs";
-import { BoatRoute } from "./reef-buoys.mjs";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid4";
+import { DELIVERY_SECONDS, sendFish, sentText, bowlPlace } from "./reef-delivery.mjs?v=kid5";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid5";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid5";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid4";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid5";
 import {
   HOME,
   BOAT,
@@ -66,12 +66,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid4";
+} from "./reef-motion.mjs?v=kid5";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid4";
+} from "./reef-story.mjs?v=kid5";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -478,7 +478,9 @@ function capture(f) {
   f.caught = true;
   if (duelStudy) f.node.rotation.order = "YXZ";
   lastSent = time;
-  f.delivery = sendFish(f.node.position, boatRoute ?? boatPlace(HOME, time), time, sent.length);
+  const destination = boatRoute && world.captain.kid ? bowlPlace(boatRoute, time)
+    : boatRoute ?? boatPlace(HOME, time);
+  f.delivery = sendFish(f.node.position, destination, time, sent.length);
   sent.push(f);
   if (!duelStudy && sent.length === 1) {
     routeShown = true;
@@ -887,7 +889,7 @@ function cues() {
   const deliveryMark = $("delivery-mark"), age = time - lastSent;
   deliveryMark.hidden = stage !== "diving" || !!duel || age >= DELIVERY_SECONDS;
   if (!deliveryMark.hidden) {
-    // The hull can be well beyond the camera. Mark the end of the short
+    // The destination can be well beyond the camera. Mark the end of the short
     // visible leg, projecting the same saved bearing as the bubble.
     const s = sent.at(-1).delivery;
     const end = world.project({ x: s.x + s.dx, y: s.y + s.lift, z: s.z + s.dz });
@@ -1135,10 +1137,10 @@ function frame(stamp) {
   if (stage === "result") {
     // If the radio was dismissed early, finish opening the awarded helmet.
     const seated = player.returnStage === "seated";
-    if (CAPTAIN.model === "kid" && (seated ? seal > 0 : seal < 1)) {
+    if (CAPTAIN.model === "kid") {
       seal = seated ? Math.max(0, seal - dt / SEAL_SECONDS)
         : Math.min(1, seal + dt / GIFT_SEAL_SECONDS);
-      world.finishSeal(player, time, record.giftSeen ? LARGE : 1, seal);
+      world.drawResult(player, time, record.giftSeen ? LARGE : 1, seal, dt, boatRoute);
     }
     return;
   }
@@ -1415,7 +1417,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid4");
+    const { createWorld } = await import("./reef-world.mjs?v=kid5");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {

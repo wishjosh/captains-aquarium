@@ -41,3 +41,8 @@ to iteration 9. The ring and its band coordinates in kid-helmet.mjs are original
 Captain Aquarium work. No new external assets. Rig and 16 clips unchanged.
 
 parrot-ernest.glb derives from the Ernest mesh and embedded Atlas texture in Characters_Captain_Barbarossa.gltf, Quaternius Pirate Kit (2023), CC0 1.0 Universal. Captain Aquarium added an independent eight-bone rig, opening wings, small feet and four animations (Perch_Idle_Loop, Takeoff, Fly_Loop and Land).
+
+2026-12-15 Captain Aquarium dive entry — kid-captain-rigged.glb
+Blender iteration 12 retains the iteration 11 mesh, neck ring, rig and 16 clips.
+Captain Aquarium authored Dive_Reach, Dive_Glide_Loop and Dive_Open for this
+project, connecting Jump_Start to Swim_Idle_Loop. No new external assets.

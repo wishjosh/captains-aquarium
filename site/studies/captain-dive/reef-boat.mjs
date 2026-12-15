@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint, reef } from "./reef-motion.mjs?v=kid4";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint, reef } from "./reef-motion.mjs?v=kid5";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
 function builder() {
@@ -112,18 +112,115 @@ function hull(stock) {
     const [w, up] = wide(x);
     part(new T.BoxGeometry(d, 0.06, w * 0.88 * 1.74), x, 0.345 + up, 0, "#c98149");
     part(new T.BoxGeometry(0.02, 0.062, w * 0.88 * 1.74), x + d / 2, 0.344 + up, 0, "#8a4f2d"); }
-  for (const side of [-1, 1]) {
-    const shaft = new T.CylinderGeometry(0.035, 0.035, 2.3, 8).rotateZ(Math.PI / 2), blade = new T.BoxGeometry(0.55, 0.035, 0.17).translate(-1.35, 0, 0);
-    for (const [g, c] of [[shaft, "#eba85e"], [blade, "#f77939"]]) {
-      if (kid) part(g.scale(0.46, 1, 1).rotateY(side * 0.07), -1.14, 0.46, side * 0.35, c);
-      else part(g.rotateY(side * 0.07), -0.3, 0.42, side * 0.4, c);
-    }
-    const lock = kid ? -0.61 : -0.2;
-    part(new T.BoxGeometry(0.16, 0.05, 0.1), lock, 0.5, side * 0.82, "#54545c");
-    for (const k of [-0.05, 0.05]) part(new T.CylinderGeometry(0.014, 0.014, 0.16, 6), lock + k, 0.58, side * 0.82, "#54545c");
-  }
   for (let i = 0; i < 3; i++) part(new T.TorusGeometry(0.19 - 0.05 * i, 0.028, 6, 18).rotateX(Math.PI / 2), 1.2, 0.42 + 0.06, 0, "#f9d89b");
   return finish();
+}
+
+// The boat points along local +X. All dimensions here are unscaled plank units.
+const MOTOR_Z = -0.14; // Offset the motor on the transom.
+const PROP_Z = 0.12; // Angle the leg inboard, away from the near-side mooring.
+function fitBoat(boat) {
+  const stern = -BOAT.stock.length / 2, x = stern - 0.26, bow = -stern - 0.22;
+  const teal = "#104850", enamel = "#247379", brass = "#dea457", rim = "#baded1";
+  const cylinder = (r, h, top = r) => new T.CylinderGeometry(top, r, h, 12);
+  const disc = (r, h) => cylinder(r, h).rotateZ(Math.PI / 2);
+  const ball = (w, h, d = w) => new T.SphereGeometry(1, 12, 6).scale(w, h, d);
+  function attach(name, geometry, material = boat.material) {
+    const mesh = new T.Mesh(geometry, material);
+    mesh.name = name;
+    boat.add(mesh);
+    return mesh;
+  }
+
+  const motor = builder();
+  // U-clamp over the .59 high transom.
+  motor.part(new T.BoxGeometry(0.09, 0.33, 0.20), stern - 0.025, 0.465, -0.20, teal);
+  motor.part(new T.BoxGeometry(0.345, 0.055, 0.15).rotateY(0.63), stern - 0.11, 0.616, -0.11, brass);
+  motor.part(new T.BoxGeometry(0.045, 0.14, 0.20), stern + 0.034, 0.54, -0.20, brass);
+  motor.part(disc(0.055, 0.31).rotateY(0.68), x + 0.12, 0.41, -0.10, brass);
+  motor.part(cylinder(0.053, 0.23), x, 0.52, 0, teal);
+  const leg = new T.Vector3(0.07, -0.80, PROP_Z - MOTOR_Z);
+  const tilt = new T.Quaternion().setFromUnitVectors(T.Object3D.DEFAULT_UP, leg.clone().normalize());
+  motor.part(cylinder(0.048, leg.length()).applyQuaternion(tilt),
+    x + leg.x / 2, 0.41 + leg.y / 2, leg.z / 2, teal);
+  // A short lower stay connects the drive to the submerged part of the transom.
+  motor.part(disc(0.048, 0.39), x + 0.24, -0.11, leg.z * 0.65, teal);
+  motor.part(cylinder(0.085, 0.12), x, 0.405, 0, enamel);
+  motor.part(cylinder(0.084, 0.145), x, 0.686, 0, brass);
+  motor.part(cylinder(0.137, 0.14, 0.181), x, 0.821, 0, teal);
+  motor.part(ball(0.179, 0.14), x, 0.949, 0, enamel);
+  motor.part(cylinder(0.155, 0.064), x, 0.994, 0, teal);
+  motor.part(new T.TorusGeometry(0.106, 0.023, 5, 12, Math.PI), x, 1.056, 0, brass);
+  for (const side of [-1, 1]) {
+    motor.part(new T.CylinderGeometry(0.025, 0.025, 0.018, 6).rotateX(Math.PI / 2),
+      x, 0.838, side * 0.165, brass);
+  }
+  // A shrouded propeller, with the lower end of the shaft meeting the hub.
+  const hub = x + leg.x;
+  motor.part(new T.TorusGeometry(0.195, 0.034, 6, 16).rotateY(Math.PI / 2), hub, -0.39, leg.z, teal);
+  motor.part(disc(0.073, 0.24), hub + 0.034, -0.39, leg.z, enamel);
+  motor.part(disc(0.047, 0.035), hub - 0.096, -0.39, leg.z, brass);
+  attach("Stern motor", motor.finish()).position.z = MOTOR_Z;
+  const rotor = builder();
+  for (let i = 0; i < 3; i++) {
+    rotor.part(ball(0.016, 0.065, 0.036).rotateY(0.25)
+      .translate(0, 0.09, 0).rotateX(i * 2 * Math.PI / 3), 0, 0, 0, rim);
+  }
+  const prop = attach("Propeller", rotor.finish());
+  prop.position.set(hub - 0.078, -0.39, PROP_Z);
+
+  // A small lantern on a transverse foot at the point of the bow.
+  const lamp = builder();
+  // Narrow the foot with the last two planks so neither end overhangs.
+  const foot = [[bow - 0.07, 0.635, -0.362], [bow + 0.07, 0.679, -0.210],
+    [bow + 0.07, 0.679, 0.210], [bow - 0.07, 0.635, 0.362]];
+  const top = foot.map(([x, ,z]) => [x, 0.712, z]);
+  lamp.quad(...foot, teal);
+  lamp.quad(...top, teal);
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    lamp.quad(foot[i], foot[j], top[j], top[i], teal);
+  }
+  lamp.part(cylinder(0.108, 0.074, 0.073), bow, 0.74, 0, brass);
+  lamp.part(cylinder(0.045, 0.23), bow, 0.855, 0, teal);
+  lamp.part(cylinder(0.072, 0.049, 0.15), bow, 0.984, 0, teal);
+  lamp.part(cylinder(0.149, 0.028), bow, 1.018, 0, brass);
+  lamp.part(cylinder(0.157, 0.066, 0.071), bow, 1.233, 0, teal);
+  lamp.part(ball(0.042, 0.046), bow, 1.273, 0, brass);
+  attach("Bow lantern", lamp.finish());
+
+  const light = new T.MeshBasicMaterial({ transparent: true });
+  const glass = builder();
+  glass.part(cylinder(0.182, 0.066), x, 0.915, MOTOR_Z, rim);
+  glass.part(ball(0.141, 0.138), bow, 1.115, 0, rim);
+  attach("Guide lights", glass.finish(), light);
+
+  // Use the same two spreading rings as the swimmer, behind the propeller.
+  const wakes = [0, 1].map(() => {
+    const wake = new T.Mesh(new T.RingGeometry(0.91, 1, 18),
+      new T.MeshBasicMaterial({ color: "#e4fff9", transparent: true, depthWrite: false }));
+    wake.name = "Motor wake";
+    wake.rotation.x = -Math.PI / 2;
+    wake.renderOrder = 2;
+    boat.add(wake);
+    return wake;
+  });
+  return (sailing, age) => {
+    light.color.set(sailing ? "#d2fff0" : rim).multiplyScalar(sailing ? 1 : 0.58);
+    light.opacity = boat.material.opacity;
+    light.depthWrite = boat.material.depthWrite;
+    prop.rotation.x = age * 20;
+    for (let i = 0; i < wakes.length; i++) {
+      const wake = wakes[i];
+      wake.visible = sailing;
+      if (!sailing) continue;
+      const u = (age * 2.2 + i * 0.5) % 1;
+      const tail = x - 0.13 - u * 1.4;
+      wake.position.set(tail, (0.052 - boat.position.y) / BOAT.scale - tail * Math.sin(boat.rotation.z), PROP_Z);
+      wake.scale.setScalar(0.12 + 0.43 * u);
+      wake.material.opacity = 0.58 * (1 - u) * light.opacity;
+    }
+  };
 }
 
 // One line for the active hull. Both knots ride their own moving support.
@@ -140,7 +237,7 @@ function makeMooring(scene, boat, buoys) {
   scene.add(line);
   const segment = new T.Object3D();
   const delta = new T.Vector3(), prev = new T.Vector3(), next = new T.Vector3();
-  // The near upper corner of the second hull section is aft of the oarlock.
+  // The near upper corner of the second hull section carries the mooring loop.
   const stern = new T.Vector3(-0.74 * BOAT.stock.length / 2, 0.48 + 0.04, -0.86 * BOAT.stock.beam / 2);
   const end = new T.Vector3();
   return home => {
@@ -175,12 +272,15 @@ function makeMooring(scene, boat, buoys) {
   };
 }
 
-// One translucent silhouette. Cut out two benches and include the oars in
-// the outline so the shadow reads as the same open dinghy from underwater.
+// Keep the small projections of the drive and its guard in the same shadow
+// as the planks. Both halves meet on the keel centreline.
 function passingShadow() {
-  const edge = [[-1,.57],[-.76,.86],[-.34,1],[-.11,1],[-.24,1.73],[-.22,1.97],
-    [-.13,1.97],[-.12,1.73],[-.05,1],[.48,1],[.68,.80],[.89,.39],[1,0]];
-  const point = ([x,z]) => new T.Vector2(x * BOAT.length / 2, z * BOAT.beam / 2);
+  const edge = [[-1.15,.09],[-1.12,.25],[-1.07,.25],[-1.06,.07],[-1,.07],
+    [-1,.57],[-.76,.86],[-.34,1],[.48,1],[.68,.80],[.89,.39],[1,0]];
+  const point = ([x,z]) => {
+    const motor = x < -1 || (x === -1 && Math.abs(z) < 0.1);
+    return new T.Vector2(x * BOAT.length / 2, z * BOAT.beam / 2 - (motor ? PROP_Z * BOAT.scale : 0));
+  };
   const shape = new T.Shape([...edge, ...edge.slice(0,-1).reverse().map(([x,z]) => [x,-z])].map(point));
   for (const x of [-.52,.19]) {
     shape.holes.push(new T.Path([[x,-.70],[x,.70],[x+.075,.70],[x+.075,-.70]].map(point)));
@@ -190,6 +290,13 @@ function passingShadow() {
   }));
   mesh.name = "Passing shadow";
   mesh.geometry.rotateX(-Math.PI / 2);
+  const pilot = new T.Mesh(new T.CircleGeometry(0.103 * BOAT.scale, 12),
+    new T.MeshBasicMaterial({ color: "#d2fff0", transparent: true, depthWrite: false, fog: false }));
+  pilot.name = "Motor glint";
+  pilot.rotation.x = -Math.PI / 2;
+  pilot.position.set(-0.88 * BOAT.length / 2, 0.016, MOTOR_Z * BOAT.scale);
+  pilot.renderOrder = 1;
+  mesh.add(pilot);
   mesh.visible = false;
   return mesh;
 }
@@ -198,7 +305,7 @@ export function makeBoat(scene, buoys) {
   const boat = new T.Mesh(hull(BOAT.stock), new T.MeshLambertMaterial({
     vertexColors: true, flatShading: true, side: T.DoubleSide, forceSinglePass: true, transparent: true,
   }));
-  // The planks, benches, oars and locks all share the hull scale.
+  const drive = fitBoat(boat);
   boat.name = "Dinghy";
   boat.scale.setScalar(BOAT.scale);
   const shade = new T.Mesh(new T.CircleGeometry(1, 10), new T.MeshBasicMaterial({
@@ -212,12 +319,13 @@ export function makeBoat(scene, buoys) {
   spray.renderOrder = 3;
   const drop = new T.Object3D();
   const passing = passingShadow();
+  const pilot = passing.getObjectByName("Motor glint");
   scene.add(boat, shade, spray, passing);
   const moor = CAPTAIN.model === "kid" ? makeMooring(scene, boat, buoys) : null;
   return (p, t, breath, route) => {
     const home = route?.target ?? nearestBuoy(p);
     const place = boatPlace(home, t);
-    const sailing = route?.moving;
+    const sailing = !!route?.moving;
     if (sailing) {
       place.x = route.x;
       place.z = route.z;
@@ -231,17 +339,20 @@ export function makeBoat(scene, buoys) {
     boat.visible = near > 0 && solid > 0;
     boat.material.opacity = near * solid;
     boat.material.depthWrite = solid > 0.6;
+    drive(sailing, route?.age ?? 0);
     moor?.(sailing ? null : home);
     // The upper shelf disappears during a plunge. Limit the cast to the
     // layer just beneath the swimmer as the floor drops away.
-    passing.visible = !!sailing && near > 0 && p.y < -1;
+    passing.visible = near > 0 && p.y < -1 && p.rope === undefined && p.jump === undefined;
+    pilot.visible = passing.visible && sailing;
     if (passing.visible) {
       const y = Math.max(reef.bottom(place.x, place.z) + 0.40, p.y - 1.4);
       passing.position.set(place.x, y, place.z);
-      passing.rotation.y = route.yaw;
-      passing.material.opacity = 0.56 * near;
+      passing.rotation.y = boat.rotation.y;
+      passing.material.opacity = (sailing ? 0.56 : 0.24) * near;
+      pilot.material.opacity = 0.82 * near;
     }
-    shade.visible = !sailing && near > 0 && p.rope === undefined;
+    shade.visible = !passing.visible && !sailing && near > 0 && p.rope === undefined;
     shade.position.set(place.x, -0.32 * BOAT.scale, place.z);
     shade.material.opacity = 0.14 * near;
     const pop = CAPTAIN.model !== "kid" && p.pop > 0 && p.pop < 1;

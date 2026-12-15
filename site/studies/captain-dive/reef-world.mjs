@@ -1,14 +1,15 @@
-import { bubblePose, bowlSlot } from "./reef-delivery.mjs";
-import { BUOYS } from "./reef-buoys.mjs";
-import { KidCaptain } from "./kid-captain.mjs?v=kid4";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid4";
-import { Parrot } from "./kid-parrot.mjs?v=kid4";
-import { SwimCamera } from "./kid-camera.mjs?v=kid4";
+import { bubblePose } from "./reef-delivery.mjs?v=kid5";
+import { makeBowl } from "./reef-bowl.mjs?v=kid5";
+import { BUOYS } from "./reef-buoys.mjs?v=kid5";
+import { KidCaptain } from "./kid-captain.mjs?v=kid5";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid5";
+import { Parrot } from "./kid-parrot.mjs?v=kid5";
+import { SwimCamera } from "./kid-camera.mjs?v=kid5";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid4";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid4";
+import { loadReefModels } from "./reef-fish.mjs?v=kid5";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid5";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -36,7 +37,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid4";
+} from "./reef-motion.mjs?v=kid5";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -563,7 +564,7 @@ function shadow(scene) {
   m.rotation.x = -Math.PI / 2;
   return m;
 }
-function basalt(scene, bottom) {
+export function shoreStones(bottom) {
   const stones = [];
   const palette = ["#25333c", "#39474e", "#303b41", "#435157"];
   for (let i = 0; i < 78; i++) {
@@ -572,7 +573,10 @@ function basalt(scene, bottom) {
     const size = 0.5 + seed(i + 21) * 0.72;
     stones.push([x, bottom(x, z) - 0.14, z, size * 1.48, size * 0.8, size, i, palette[i % 4]]);
   }
-  batch(scene, new T.DodecahedronGeometry(1), mat("#ffffff"), stones);
+  return stones;
+}
+function basalt(scene, bottom) {
+  batch(scene, new T.DodecahedronGeometry(1), mat("#ffffff"), shoreStones(bottom));
   makeLighthouse(scene);
 }
 function beachProps(scene, bottom) {
@@ -646,19 +650,23 @@ function shoreline(scene, bottom, duelStudy) {
   }
   water.renderOrder = 1;
   const surfaceTime = { value: 0 };
+  const bowlSection = { value: new T.Vector3() };
   water.material.onBeforeCompile = (shader) => {
     shader.uniforms.surfaceTime = surfaceTime;
+    shader.uniforms.bowlSection = bowlSection;
     shader.vertexShader =
-      "varying vec2 waveXY;\n" +
+      "varying vec2 waveXY, waterXZ;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\nwaveXY = position.xy + vec2(0.,20.);",
+        "#include <begin_vertex>\nwaveXY = position.xy + vec2(0.,20.); waterXZ = (modelMatrix * vec4(position,1.)).xz;",
       );
     shader.fragmentShader =
-      "varying vec2 waveXY; uniform float surfaceTime;\n" +
+      "varying vec2 waveXY, waterXZ; uniform float surfaceTime; uniform vec3 bowlSection;\n" +
       shader.fragmentShader.replace(
         "#include <color_fragment>",
         `#include <color_fragment>
+       // Clearer water inside the membrane, especially looking up from below.
+       if (distance(waterXZ, bowlSection.xy) < bowlSection.z) diffuseColor.a *= .32;
        float crest = sin(waveXY.y*5.2 + sin(waveXY.x*1.1 + surfaceTime*.5) + surfaceTime*1.2);
        float rippleMask = sin(waveXY.x*2.1 + waveXY.y*.7) + sin(waveXY.y*1.3 - surfaceTime*.4);
        float glint = smoothstep(.94,.995,crest)*smoothstep(.6,1.5,rippleMask);
@@ -703,7 +711,7 @@ function shoreline(scene, bottom, duelStudy) {
     wake.renderOrder = 2;
     return wake;
   });
-  return { water, foam, wakes, surfaceTime, coast };
+  return { water, foam, wakes, surfaceTime, coast, bowlSection };
 }
 function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE) {
   const fan = new T.Group();
@@ -877,7 +885,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid4" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid5" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1039,58 +1047,32 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const film = helmet?.film ?? bubbleMaterial;
   const glass = new T.SphereGeometry(1, 28, 20);
   const sends = [];
-  const bowl = duelStudy ? mesh(scene, glass, film, 0, 0, 0) : null;
-  if (bowl) {
-    bowl.name = "Deck bowl";
-    bowl.visible = false;
-    bowl.renderOrder = 3;
-  }
-  const bowlRadius = 0.49 * BOAT.scale;
-  const rollAxis = v(0, 0, 1);
+  const drawBowl = kid && duelStudy ? makeBowl(scene, glass, film, animals.length, shore.bowlSection.value) : null;
+  let resultAge = 0;
   function drawDeliveries(p, t, dt, route) {
     for (const orb of sends) orb.visible = false;
-    if (bowl) bowl.visible = false;
-    const seated = bowl && p.deck && p.jump == null && (p.board == null || p.board >= 1.2);
-    const count = seated ? animals.reduce((n, f) => n + Number(f.caught), 0) : 0;
-    if (count) {
-      // The aft crossbar rolls with the hull. Fish and bowl share the centre.
-      const boat = boatPlace(route?.target ?? HOME, t);
-      bowl.position.set(-1.5 * BOAT.scale, 0.375 * BOAT.scale + bowlRadius, 0)
-        .applyAxisAngle(rollAxis, boat.roll);
-      bowl.position.x += boat.x;
-      bowl.position.y += boat.y;
-      bowl.position.z += boat.z;
-      bowl.scale.setScalar(bowlRadius);
-      bowl.visible = true;
-    }
     let active = 0;
     for (const f of animals) {
       if (!f.caught) continue;
       const { node, delivery } = f;
       f.shadow.visible = node.visible = false;
-      if (count) {
-        const slot = bowlSlot(delivery.slot, count, t);
-        node.position.set(slot.x, slot.y, slot.z).multiplyScalar(bowlRadius).add(bowl.position);
-        node.scale.copy(f.baseScale).multiplyScalar(slot.scale * bowlRadius);
-        node.rotation.set(0, slot.heading, 0);
-      } else {
-        const pose = bubblePose(delivery, t);
-        if (!pose || p.rope !== undefined) continue;
-        const orb = sends[active] ??= mesh(scene, glass, film, 0, 0, 0);
-        orb.name = "To boat " + active++;
-        orb.visible = true;
-        orb.renderOrder = 3;
-        orb.scale.setScalar(pose.radius);
-        orb.position.copy(pose);
-        const age = t - delivery.time;
-        node.position.copy(pose);
-        node.position.y += 0.065 * pose.scale * Math.sin(6 * age);
-        node.rotation.set(0, f.heading + 0.38 * Math.sin(age * 3.4), 0);
-        node.scale.copy(f.baseScale).multiplyScalar(pose.scale);
-      }
+      const pose = bubblePose(delivery, t);
+      if (!pose || p.rope !== undefined) continue;
+      const orb = sends[active] ??= mesh(scene, glass, film, 0, 0, 0);
+      orb.name = "To boat " + active++;
+      orb.visible = true;
+      orb.renderOrder = 3;
+      orb.scale.setScalar(pose.radius);
+      orb.position.copy(pose);
+      const age = t - delivery.time;
+      node.position.copy(pose);
+      node.position.y += 0.065 * pose.scale * Math.sin(6 * age);
+      node.rotation.set(0, f.heading + 0.38 * Math.sin(age * 3.4), 0);
+      node.scale.copy(f.baseScale).multiplyScalar(pose.scale);
       node.visible = true;
       node.userData.update?.(dt);
     }
+    drawBowl?.(animals, route, t, dt);
   }
   // Sand thrown up while the grouper drives its head into the rock.
   const sandGrain = new T.IcosahedronGeometry(1, 1);
@@ -1343,6 +1325,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     drawBoat?.(p, t, breath, route);
     captainShadow.visible = !duelStudy || p.y < 0;
     shadowAt(captainShadow, p, 0.51 * CAPTAIN.scale, 0.31 * CAPTAIN.scale, p.heading);
+    resultAge = 0;
     drawDeliveries(p, t, dt, route);
     for (const f of animals) {
       if (f.caught) continue;
@@ -1384,9 +1367,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     follow,
     resize,
     draw,
-    // Only the film finishes moving behind the result card. Freeze the scene.
-    finishSeal(p, t, size, seal) {
+    // Leave gameplay frozen while the bowl and its residents keep moving.
+    drawResult(p, t, size, seal, dt, route) {
+      resultAge += dt;
       helmet.update(captain, p, eye, t, size, 0, seal);
+      drawBowl(animals, route, t + resultAge, dt);
       renderer.render(scene, eye);
     },
     project,

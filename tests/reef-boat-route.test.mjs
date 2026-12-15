@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
-import { HOME, DEEP_BUOY, BoatRoute, SAIL_SPEED, nearestBuoy } from "../site/studies/captain-dive/reef-buoys.mjs";
+import { HOME, DEEP_BUOY, BoatRoute, SAIL_SPEED, nearestBuoy } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid5";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { boatPlace, reef } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid4");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid4");
-const { T, makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid4");
-const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs?v=kid4");
+const { boatPlace, reef, BOAT } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid5");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid5");
+const { T, makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid5");
+const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs?v=kid5");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -50,6 +50,64 @@ test("a U-turn ends with the short rotation into the berth", () => {
   assert.ok(angle > 0 && angle < Math.PI);
 });
 
+test("no oars or locks remain on the dinghy or its underwater outline", () => {
+  const scene = new T.Scene();
+  makeBoat(scene, [makeBuoy(scene, HOME, reef.bottom)]);
+  const boat = scene.getObjectByName("Dinghy");
+  const { position, color } = boat.geometry.attributes;
+  // The two old handles and locking pins were baked into the coloured planks.
+  const tint = new T.Color();
+  for (let i = 0; i < position.count; i++) {
+    const paint = tint.fromBufferAttribute(color, i).getHexString();
+    assert.ok(paint !== "eba85e" && paint !== "54545c");
+    // No orange blades above the painted stripe on the stern.
+    if (paint === "f77939" && position.getX(i) < -1) assert.ok(position.getY(i) <= 0.31 + 0.11 + 1e-6);
+  }
+  const outline = scene.getObjectByName("Passing shadow").geometry;
+  outline.computeBoundingBox();
+  const { min, max } = outline.boundingBox;
+  assert.ok(Math.max(-min.z, max.z) <= BOAT.beam / 2 + 1e-6);
+  assert.ok(min.x < -BOAT.length / 2);
+  boat.updateMatrixWorld(true);
+  for (const name of ["Stern motor", "Propeller", "Bow lantern", "Guide lights"]) {
+    const part = boat.getObjectByName(name);
+    assert.equal(part.parent, boat);
+    const box = new T.Box3().setFromObject(part);
+    assert.ok(Math.max(-box.min.z, box.max.z) < BOAT.beam / 2);
+    if (name === "Stern motor") assert.ok(box.max.x < -BOAT.length * 0.45 && box.min.y < 0);
+    if (name === "Bow lantern") assert.ok(box.min.x > BOAT.length * 0.40 && box.min.y > 0);
+  }
+});
+
+test("the lamp, drive band, wake and one underwater glint switch with motion", () => {
+  const scene = new T.Scene(), route = new BoatRoute(boatPlace);
+  const draw = makeBoat(scene, [HOME, DEEP_BUOY].map(h => makeBuoy(scene,h,reef.bottom)));
+  const boat = scene.getObjectByName("Dinghy"), light = boat.getObjectByName("Guide lights");
+  const glint = scene.getObjectByName("Motor glint");
+  const wakes = boat.children.filter(c => c.name === "Motor wake");
+  assert.equal(wakes.length, 2);
+  light.geometry.computeBoundingBox();
+  assert.ok(light.geometry.boundingBox.min.x < -2 && light.geometry.boundingBox.max.x > 1.8);
+  let dim;
+  for (const dt of [0,1,0.25,6]) {
+    if (dt) route.follow(DEEP_BUOY, dt);
+    const p = { x: route.x, z: route.z, y: 0 };
+    draw(p, route.age, null, route);
+    assert.ok(boat.visible && !glint.visible && wakes.every(w => w.visible === route.moving));
+    if (!dt) dim = light.material.color.clone();
+    if (route.moving) assert.ok(light.material.color.g > dim.g && light.material.color.r > dim.r);
+    else assert.ok(light.material.color.equals(dim));
+    p.y = -5;
+    draw(p, route.age, null, route);
+    assert.ok(!boat.visible && glint.parent.visible);
+    assert.equal(glint.visible, route.moving);
+    p.rope = 0.1;
+    draw(p, route.age, null, route);
+    assert.ok(boat.visible && !glint.parent.visible && !glint.visible);
+  }
+  assert.ok(!route.moving);
+});
+
 test("three buoys share one hull, a single mooring and one flying parrot", async () => {
   const middle = { x: 7, z: -20 };
   const homes = [HOME, middle, DEEP_BUOY];
@@ -86,8 +144,9 @@ test("three buoys share one hull, a single mooring and one flying parrot", async
       assert.deepEqual(hull.position.toArray(), [route.x, boatPlace(goal, t).y, route.z]);
       p.y = -4;
       draw(p, t, null, route);
-      assert.equal(shade.visible, route.moving);
-      if (shade.visible) assert.deepEqual([shade.position.x, shade.position.z], [route.x, route.z]);
+      assert.ok(shade.visible);
+      assert.equal(shade.getObjectByName("Motor glint").visible, route.moving);
+      assert.deepEqual([shade.position.x, shade.position.z], [route.x, route.z]);
       bird.draw(p, t, route);
       phases.add(bird.state.phase);
       assert.ok(++ticks < 400);

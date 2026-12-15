@@ -1,7 +1,7 @@
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid5";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid4";
+import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid5";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -440,7 +440,7 @@ function surfacePlace(home, seconds, time) {
   const turn = smooth(surface / RETURN.turn);
   const stroke = clamp(surface - RETURN.turn, 0, RETURN.swim);
   const rail = Math.max(0, surface - RETURN.turn - RETURN.swim);
-  // Aim at the straight part of the near gunwale, clear of the oarlocks.
+  // Aim at the straight part of the near gunwale.
   const startX = home.x + RETURN.surfaceX, startZ = home.z + RETURN.surfaceZ;
   const endX = boat.x + (home === HOME ? 0.88 : -0.12);
   const endZ = boat.z - BOAT.beam / 2 - RETURN.railGap;
@@ -483,9 +483,9 @@ function surfaceCamera(p) {
   const x = home.x + RETURN.grip + follow * (home === HOME ? 0.94 : 2.06);
   const z = home.z + (home === HOME ? 2.10 : 0.95) * follow;
   return {
-    // Ease sideways on the swim so the hat no longer hides the far hand.
-    eye: [x + mix(8.8, 10.1, follow), 3.45, z - mix(5.2, 1.55, follow)],
-    look: [x - 0.32 * (1 - follow), 0.28, z + 0.25 * follow], near: 0.25, fov: 50,
+    // Keep the bowl behind the rail and above the flag in the portrait shot.
+    eye: [x + mix(6.5, 7.65, follow), home === HOME ? 5.45 : 6.15, z - mix(8.1, 7.25, follow)],
+    look: [x - 0.32 * (1 - follow), 0.28, z - 0.55 * follow], near: 0.25, fov: 56,
   };
 }
 // Cut at the waterline. Let perspective flatten as the kelp comes into reach.
@@ -509,6 +509,12 @@ export function boatCamera(p, halfHeight, model = CAPTAIN) {
       };
       if (!kid) return below;
       below.look[0] = mix(below.look[0], home.x + 0.18, smooth(p.rope / 0.56));
+      if (home === HOME) {
+        below.look[0] -= 1.8;
+        below.fov += 9;
+      }
+      // The stern travels toward the edge of the frame during the orbit.
+      below.look[0] -= 0.59 * smooth((1.9 - p.surfaceIn) / 1.0);
       // Move around the swimmer as the last part of the ascent brings the face above water.
       const u = 1 - smooth(p.surfaceIn / 0.90);
       const top = surfaceCamera(p);
@@ -559,8 +565,9 @@ export function boatCamera(p, halfHeight, model = CAPTAIN) {
   const axis = stick ? boatPlace(home, 0).x + 0.10 : deck.x;
   return {
     eye: [axis + (3.7 + 1.48 * pull) * framing, BOAT.deck + (stick ? 3.85 : 3.2) * framing, deck.z - (5.7 + 1.5 * pull) * framing],
-    look: [axis - 0.42 * span, BOAT.deck + (0.36 - 0.46 * pull) * scale, deck.z + (0.67 - 1.6 * pull) * span],
-    fov: 46 + 6 * pull,
+    // Include the floating bowl beyond the stern in the portrait deck shot.
+    look: [axis - 0.42 * span - (kid ? 1.4 : 0), BOAT.deck + (0.36 - 0.46 * pull) * scale - (kid ? 0.78 : 0), deck.z + (0.67 - 1.6 * pull) * span - (kid ? 0.49 : 0)],
+    fov: kid ? 61.5 : 46 + 6 * pull,
   };
 }
 export const TRACK_RADIUS = 1.5;

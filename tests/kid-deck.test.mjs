@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid4";
+import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid5";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
 
@@ -10,9 +10,10 @@ const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
 const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs");
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid4");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid5");
+const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid5");
 const { makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid4");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid5");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 const { BOAT, HOME, DEEP_BUOY, CAPTAIN, KID_UNIT } = m;
@@ -26,16 +27,16 @@ async function setup() {
 const near = (x, y, eps = 1e-6) => assert.ok(Math.abs(x - y) < eps, x + " vs " + y);
 const point = node => node.getWorldPosition(new T.Vector3());
 
-test("kid4 ships the Blender 11 ring with the original skeleton and clips", async () => {
+test("kid5 ships the Blender 12 diver with the neck ring and all 19 clips", async () => {
   const kid = await setup();
-  assert.equal(glb.length, 1571444);
+  assert.equal(glb.length, 1669148);
   assert.equal(createHash("sha256").update(glb).digest("hex"),
-    "a6a590d204cb41898647233619b93ad9af96fae756360771495753ea48938444");
+    "c57540562618d737b919f272ac716520b0a5d28f335c3ec3db78f8356c6ac430");
   assert.equal(kid.mesh.geometry.index.count / 3, 10322);
   assert.equal(kid.mesh.skeleton.bones.length, 65);
-  assert.equal(Object.keys(kid.clips).length, 16);
+  assert.equal(Object.keys(kid.clips).length, 19);
   const world = await readFile(new URL("../site/studies/captain-dive/reef-world.mjs", import.meta.url), "utf8");
-  assert.ok(world.includes("kid-captain-rigged.glb?v=kid4"));
+  assert.ok(world.includes("kid-captain-rigged.glb?v=kid5"));
 });
 
 test("the moving film starts on all 24 skinned band vertices at both sizes", async t => {
@@ -43,7 +44,6 @@ test("the moving film starts on all 24 skinned band vertices at both sizes", asy
   const { mesh, update } = makeKidHelmet(new T.MeshBasicMaterial());
   const positions = mesh.geometry.attributes.position;
   const edge = mesh.getObjectByName("Film edge");
-  const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid4");
   const v = new T.Vector3(), w = new T.Vector3();
   let maxGap = 0, poses = 0;
   // These indices locate the actual GLB vertices independently of the film data.
@@ -85,7 +85,7 @@ test("the moving film starts on all 24 skinned band vertices at both sizes", asy
 
 test("the kid sits, stands, jumps and lands at the same swim start within the extra 0.8 seconds", async () => {
   const c = await setup();
-  assert.equal(Object.keys(c.clips).length, 16);
+  assert.equal(Object.keys(c.clips).length, 19);
   near(c.clips.Rope_Pull_Loop.getClip().duration, 0.8);
   near(c.clips.Rope_Rise_Loop.getClip().duration, 1.20);
   near(c.clips.Boat_Grab_Pull.getClip().duration, 0.90);
@@ -98,9 +98,89 @@ test("the kid sits, stands, jumps and lands at the same swim start within the ex
     c.draw(p, t, 1/60, p.pose, 0);
     names.add(c.lastName);
   }
-  assert.deepEqual([...names], ["Sitting_Idle_Loop", "Sitting_Exit", "Jump_Start", "Jump_Loop", "Swim_Idle_Loop"]);
+  assert.deepEqual([...names], ["Sitting_Idle_Loop", "Sitting_Exit", "Jump_Start", "Dive_Reach", "Dive_Glide_Loop", "Dive_Open", "Swim_Idle_Loop"]);
   near(m.jumpPlace(BOAT.prepare + 0.75, 1).y, 0);
   near(m.jumpPlace(BOAT.prepare + BOAT.launch, 1).z, 4.2525);
+});
+
+test("the dive keeps the splash, cut and control clocks and carries idle past the handoff", async () => {
+  const c = await setup();
+  near(BOAT.prepare, 0.68);
+  near(BOAT.splash, 0.64);
+  near(BOAT.cut, 0.74);
+  near(BOAT.launch, 2.05);
+  near(BOAT.prepare + BOAT.launch, 2.73);
+  const start = 17.84;
+  function draw(t) {
+    const p = m.jumpPlace(BOAT.prepare + t, start + t);
+    c.draw(p, start + t, 1/60, p.pose, 0);
+    return p;
+  }
+  for (const [t, name, phase] of [
+    [0, "Jump_Start", 0.20], [0.38, "Dive_Reach", 0.13],
+    [0.64, "Dive_Glide_Loop", 0.09], [0.74, "Dive_Glide_Loop", 0.19],
+    [1.2, "Dive_Glide_Loop", 0.65], [1.6, "Dive_Open", 0.35], [2, "Swim_Idle_Loop", 0.05],
+  ]) {
+    const p = draw(t);
+    assert.equal(c.lastName, name);
+    near(c.lastTime, phase);
+    near(p.spray, t - BOAT.splash);
+  }
+  const {x,y,z} = draw(BOAT.launch);
+  near(x, 1.52);
+  near(y, -4.8);
+  near(z, 4.2525);
+  near(c.tilt.rotation.x, 0);
+  near(c.actor.position.y, 0);
+  c.draw({...m.newSwimmer(), x, y, z, air:1}, start + BOAT.launch + 1/60, 1/60, 1, 0);
+  assert.equal(c.lastName, "Swim_Idle_Loop");
+  near(c.lastTime, 0.10 + 1/60);
+});
+
+test("the dive joins on matched poses even at float32 clip endpoints", async () => {
+  const c = await setup();
+  const landmarks = [c.bones.pelvis, c.equipment.center, ...c.equipment.hands, c.bones.foot_l];
+  function at(t) {
+    const p = m.jumpPlace(BOAT.prepare + t, t);
+    c.draw(p, t, 0, p.pose, 0);
+    return landmarks.map(point);
+  }
+  for (const t of [0.25, 0.55, 1.25, 1.95]) {
+    const previous = at(t - 1e-6);
+    for (const pose of [at(t), at(t + 1e-6)]) {
+      pose.forEach((p,i) => assert.ok(p.distanceTo(previous[i]) < 1e-4, "pose seam at " + t));
+    }
+  }
+});
+
+test("both fingertips reach the surface before the hat and either helmet", async () => {
+  const c = await setup();
+  const film = makeKidHelmet(new T.MeshBasicMaterial());
+  const vertex = new T.Vector3();
+  const height = i => c.mesh.getVertexPosition(i, vertex).applyMatrix4(c.mesh.matrixWorld).y;
+  // Vertex indices on the two hands and the water plane in shoreline().
+  const surface = 0.012;
+  for (const clock of [0, 1.5, 3.2, 6.7]) {
+    let lo = 0.58, hi = BOAT.splash;
+    for (let i = 0; i < 20; i++) {
+      const t = (lo + hi) / 2, p = m.jumpPlace(BOAT.prepare + t, clock + t);
+      c.draw(p, clock + t, 0, p.pose, 0);
+      if (height(4801) > surface) lo = t;
+      else hi = t;
+    }
+    assert.ok(hi < BOAT.splash);
+    near(height(4801), surface);
+    near(height(3741), surface);
+    const bind = c.mesh.geometry.attributes.position;
+    for (let i = 0; i < bind.count; i++) {
+      if (bind.getY(i) > 0.76) assert.ok(height(i) > surface);
+    }
+    for (const size of [1, LARGE]) {
+      film.update(c.bones, point(c.equipment.center), CAPTAIN.radius * size, 1);
+      const pos = film.mesh.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) assert.ok(pos.getY(i) + film.mesh.position.y > surface);
+    }
+  }
 });
 
 test("the parrot flies two complete wingbeats and lands on the moving supports", async () => {

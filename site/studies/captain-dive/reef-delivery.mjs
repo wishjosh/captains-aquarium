@@ -1,11 +1,36 @@
-// A delivery belongs to one fish. Save the hull position when the fish is
+// A delivery belongs to one fish. Save its destination when the fish is
 // collected, so changing course later cannot swing the bubble around.
 export const DELIVERY_SECONDS = 1.6;
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 
-export function sendFish(position, boat, time, slot) {
+// The far gunwale at HOME faces the basalt beach. Tow from its aft corner
+// instead. Coordinates are world units, like BoatRoute, independent of redraws.
+export const BOWL = Object.freeze({ radius: 1.14, aft: 5.9, offset: -0.52, lag: 0.42 });
+export function bowlPlace(route, time) {
+  const age = route.moving ? route.age : 0;
+  const tow = ease(age / 0.65) * ease((route.remaining ?? 0) / 7);
+  const length = BOWL.aft + BOWL.lag * tow + 0.035 * Math.cos(1.31 * time);
+  // Swing around the deep float on departure.
+  const swing = route.origin?.z < 0 ? ease(age / 0.14) * (1 - ease((age - 0.27) / 0.40)) : 0;
+  const side = BOWL.offset + 0.06 * Math.sin(1.63 * time) + 2.05 * swing;
+  // Let the line swing into the turn after the stern. At launch keep the
+  // arc seaward of the shore. Ease back to the berth before the boat stops.
+  const angle = route.towYaw ?? route.yaw ?? 0;
+  let x = route.x - length * Math.cos(angle) + side * Math.sin(angle);
+  let z = route.z + length * Math.sin(angle) + side * Math.cos(angle);
+  if (route.z > 3) {
+    // Ease the outbound arc away from the beach. Leave room for the float
+    // on the inside of the turn back into the shallow berth.
+    x -= Math.max(0, z - 9.9) * 1.1 + 1.95 * ease(age / 0.65) *
+      ease((route.remaining ?? 0) / 3) * ease((route.z - 3) / 3) * ease((0.35 - Math.sin(angle)) / 0.85);
+    z = Math.min(z, 9.9);
+  }
+  return { x, y: 0.055 * Math.sin(2.05 * time + 0.6), z };
+}
+
+export function sendFish(position, destination, time, slot) {
   const { x, y, z } = position;
-  const dx = boat.x - x, dz = boat.z - z;
+  const dx = destination.x - x, dz = destination.z - z;
   const distance = Math.hypot(dx, dz);
   // Toward the top of the screen, lift and travel add together. Shorten
   // the visible leg before it reaches the guidance text, keeping its bearing.
@@ -33,13 +58,14 @@ export function bowlSlot(slot, count, t) {
   const columns = Math.ceil(Math.sqrt(count / 2)), rows = Math.ceil(count / columns);
   const row = Math.floor(slot / columns), column = slot % columns;
   const width = Math.min(columns, count - row * columns);
-  const phase = t * 2 + slot * 2.4;
+  const phase = t * 1.12 + slot * 2.4;
+  const drift = columns === 1 ? 0.17 : 0.064;
   return {
-    x: (column - (width - 1) / 2) * 1.22 / columns + 0.06 * Math.sin(phase),
-    y: ((rows - 1) / 2 - row) * 1.22 / rows + 0.045 * Math.cos(phase),
-    z: 0.09 * Math.cos(phase),
+    x: (column - (width - 1) / 2) * 1.30 / columns + drift * Math.sin(phase),
+    y: ((rows - 1) / 2 - row) * 1.28 / rows + 0.038 * Math.cos(phase),
+    z: 0.074 * Math.cos(phase),
     heading: (slot % 2 ? -1 : 1) * Math.PI / 2 - 0.56 + 0.15 * Math.sin(phase),
-    scale: Math.min(0.84 / columns, 1.52 / rows),
+    scale: Math.min(0.94, 0.90 / columns, 1.52 / rows),
   };
 }
 

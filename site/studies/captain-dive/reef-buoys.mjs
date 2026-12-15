@@ -49,7 +49,7 @@ export class BoatRoute {
     const start = this.berth(this.target, 0);
     this.x = start.x;
     this.z = start.z;
-    this.yaw = this.age = this.remaining = 0;
+    this.towYaw = this.yaw = this.age = this.remaining = 0;
     this.moving = false;
   }
   follow(p, dt) {
@@ -84,7 +84,7 @@ export class BoatRoute {
     }
     if (!this.path.length) {
       this.moving = false;
-      this.yaw = this.remaining = 0;
+      this.towYaw = this.yaw = this.remaining = 0;
       return;
     }
     if (this.remaining < 5) {
@@ -97,5 +97,9 @@ export class BoatRoute {
       const turn = Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw));
       this.yaw += turn * (1 - Math.exp(-9 * dt));
     }
+    // Let the tow sweep around after the hull even on a mid-course reversal.
+    const delta = this.yaw - this.towYaw;
+    const arc = Math.atan2(Math.sin(delta), Math.cos(delta));
+    this.towYaw = this.yaw - arc * Math.exp(-8 * dt) * ease(this.remaining / 4);
   }
 }
