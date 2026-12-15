@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid7";
-import { BOWL, bowlPlace, DELIVERY_SECONDS } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid7";
-import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid7";
+import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid8";
+import { BOWL, bowlPlace, DELIVERY_SECONDS } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid8";
+import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid8";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid7");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid7");
-const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid7");
+const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid8");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid8");
+const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid8");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 

@@ -1,7 +1,7 @@
-import { FOREST_EDGE } from "./reef-species.mjs?v=kid7";
+import { FOREST_EDGE } from "./reef-species.mjs?v=kid8";
 export { FOREST_EDGE };
-import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid7";
-import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid7";
+import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid8";
+import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid8";
 
 export const story = {
   memo: "할아버지의 메모",
@@ -9,7 +9,9 @@ export const story = {
   forest: "앞바다에는 일곱 식구가 산다.",
   promise: "앞바다 다섯 식구를 알아보게 되면, 숲 너머에 갈 준비가 된 거다.",
   progress: n => `앞바다 도감 ${n}/${forestSpecies.length}종 · 목표 ${GOAL}종`,
-  edge: "물방울이 떨려요. 아직은 여기까지예요. 앞바다 식구를 더 만나고 와요.",
+  edge: (n, name) => n >= GOAL
+    ? `물방울이 떨려요. 앞바다 ${n}/${forestSpecies.length}종\n${name ? `배로 갈까요? 다음은 ${name}!` : "배로 돌아가 무전을 들어요."}`
+    : `물방울이 떨려요. 앞바다 ${n}/${GOAL}종\n해도의 ${name}부터 만나 봐요.`,
   gift: "다섯 식구를 다 알아보는구나! 이제 숲 너머를 맡겨도 되겠다. 네 장치를 더 깊은 바다에 맞춰 두었다. 숲 너머도 내 메모에 적어 두었단다. 가서 네 눈으로 보렴.",
   white: "갯바위 아래는 온통 감태숲이다.",
   question: "아까 허연 바위 봤지? 그 아래엔 감태가 남아 있더냐? 내가 어릴 땐 저 위에도 무성했는데….",

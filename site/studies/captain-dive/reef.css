@@ -643,3 +643,163 @@ header {
 @media (max-height: 760px) {
   #promise .story { padding: 6px 11px; font-size: .88rem; }
 }
+
+/* The right margin belongs to the folded chart. The notebook stays above
+   the radio and never takes a drag away from the water. */
+#hud {
+  --edge: max(13px, env(safe-area-inset-top));
+  --right: max(14px, env(safe-area-inset-right));
+  --map: clamp(80px, 11dvh, 98px);
+  --gutter: calc(var(--map) + var(--right) + 9px);
+}
+#open-map, #next-family, #big-map {
+  color: #49341e;
+  background: #fff0c8;
+  box-shadow: 0 3px 10px #103e5144;
+}
+#open-map {
+  position: absolute;
+  top: calc(var(--edge) + 54px);
+  right: var(--right);
+  width: var(--map);
+  pointer-events: auto;
+  touch-action: none;
+  padding: 0;
+  border: 1px solid #ecc27a;
+  border-radius: 6px;
+  opacity: .93;
+  font-size: 12px;
+  overflow: hidden;
+}
+#small-map, #open-map svg, #large-map svg { display: block; width: 100%; }
+#shore-count {
+  display: block;
+  padding: 4px 0 5px;
+  color: #fff3c8;
+  background: #124a50;
+  font-variant-numeric: tabular-nums;
+}
+#next-family {
+  position: absolute;
+  top: calc(var(--edge) + 84px);
+  left: max(16px,env(safe-area-inset-left));
+  max-width: calc(100% - var(--gutter) - 16px);
+  border-radius: 5px;
+  padding: 3px 9px 3px 5px;
+  font-size: clamp(12px,3.5vw,14px);
+  letter-spacing: -.035em;
+  line-height: 24px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+  border-left: 3px solid #bb4e2f;
+}
+#open-map::after {
+  content: "＋";
+  position:absolute;
+  right:0;
+  top:0;
+  border-radius: 0 0 0 6px;
+  background:#124a50;
+  color:#fff3c8;
+  width:17px;
+  line-height:17px;
+  font-size:14px;
+}
+#next-family:not(.complete)::before {
+  content:"다음";
+  color:#973721;
+  font-weight:800;
+  font-size:12px;
+}
+#next-family:not(.complete) { font-size:clamp(12px,3.27vw,14px); }
+#fish-sketch { width: 36px; height: 24px; }
+.on-deck #next-family { top: calc(var(--edge) + 54px); }
+.duel-study #hud:not(.on-deck):has(#open-map:not([hidden])) .bottom-ui {
+  right: var(--gutter);
+  top: calc(var(--edge) + 120px);
+}
+.duel-study #hud .bottom-ui > :is(#note,#breath-tip) {
+  max-width: 100%;
+  white-space: pre-line;
+  font-size: clamp(12px,3.5vw,14px);
+  padding: 6px 9px;
+}
+#big-map {
+  width: min(94vw,420px);
+  max-width: none;
+  max-height: calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)));
+  overscroll-behavior: contain;
+  border: 3px double #b07c40;
+  padding: 11px 14px;
+  border-radius: 9px;
+  letter-spacing: -.035em;
+  background: linear-gradient(110deg,#f5d598,#ffefc6 16%,#fff4d6 66%,#f5ddac);
+}
+#big-map::backdrop { background: #052f3dcc; }
+.chart-heading, .chart-key, .chart-body { display:flex; align-items:center; justify-content:space-between; }
+.chart-heading h2 { margin:0; font-size:21px; }
+.chart-heading b, .chart-key, #chart-limit { font-size:13px; color:#235356; }
+#close-map {
+  border: 0;
+  border-radius: 15px;
+  min-width: 55px;
+  min-height: 44px;
+  color: #fff0c8;
+  background: #124a50;
+}
+#chart-goal {
+  margin: 9px 0 3px;
+  border-block: 1px dashed #99632a;
+  color: #973721;
+  padding: 6px 0;
+  font-weight: 800;
+  text-align: center;
+  font-size: clamp(14px,3.9vw,16px);
+}
+.chart-body { align-items: stretch; justify-content:center; }
+#large-map { width:min(57%,26dvh); border:0; padding:0; background:none; }
+#big-map ol { list-style:none; margin:0; padding:0; }
+#chart-zones { position:relative; width:43%; font-size:clamp(13px,3.6vw,15px); font-weight:700; }
+#chart-zones li { position:absolute; transform:translateY(-50%); white-space:nowrap; }
+#chart-zones li::before {
+  content:"";
+  display:inline-block;
+  background:var(--sea);
+  width:10px;
+  height:10px;
+  margin-right:5px;
+  border:1px solid #876a44;
+  border-radius:50%;
+}
+.duel-study #hud #white-radio { margin:0; font-size:13px; line-height:1.3; padding:6px 10px; }
+.chart-key { font-weight:700; border-block:1px solid #b07c4070; padding:6px 1px; }
+.chart-key span { display:flex; align-items:center; gap:2px; }
+.chart-key span:last-child { color:#a63825; }
+#chart-limit, #chart-blank { margin:6px 0; word-break:keep-all; line-height:1.35; }
+#chart-blank { font-size:14px; }
+#chart-stamps { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+#chart-stamps li { display:flex; gap:6px; align-items:center; font-weight:700; font-size:14px; }
+#chart-stamps small { display:block; font-size:12px; font-weight:500; }
+#chart-stamps b {
+  flex-shrink:0;
+  width:23px;
+  line-height:23px;
+  border-radius:50%;
+  background:#a63825;
+  color:#fff6dc;
+  text-align:center;
+}
+@media(max-height:740px) {
+  #hud .story { font-size:13px; padding:6px 10px; line-height:1.3; margin:0; }
+  .duel-study #hud .bottom-ui { gap:4px; }
+  #big-map { padding:7px 10px; }
+  #large-map { width:min(53%,21dvh); }
+  #chart-zones { width:46%; }
+  #chart-stamps { row-gap:3px; }
+}
+@media (max-width: 374px) {
+  #fish-sketch { width: 30px; height: 20px; }
+  #next-family { gap: 3px; }
+}

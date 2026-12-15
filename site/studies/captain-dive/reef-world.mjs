@@ -1,16 +1,16 @@
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, FOREST_EDGE } from "./reef-sea.mjs?v=kid7";
-import { bubblePose } from "./reef-delivery.mjs?v=kid7";
-import { makeBowl } from "./reef-bowl.mjs?v=kid7";
-import { BUOYS } from "./reef-buoys.mjs?v=kid7";
-import { KidCaptain } from "./kid-captain.mjs?v=kid7";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid7";
-import { Parrot } from "./kid-parrot.mjs?v=kid7";
-import { SwimCamera } from "./kid-camera.mjs?v=kid7";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, FOREST_EDGE } from "./reef-sea.mjs?v=kid8";
+import { bubblePose } from "./reef-delivery.mjs?v=kid8";
+import { makeBowl } from "./reef-bowl.mjs?v=kid8";
+import { BUOYS } from "./reef-buoys.mjs?v=kid8";
+import { KidCaptain } from "./kid-captain.mjs?v=kid8";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid8";
+import { Parrot } from "./kid-parrot.mjs?v=kid8";
+import { SwimCamera } from "./kid-camera.mjs?v=kid8";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid7";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid7";
+import { loadReefModels } from "./reef-fish.mjs?v=kid8";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid8";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -37,7 +37,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid7";
+} from "./reef-motion.mjs?v=kid8";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -832,7 +832,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid7" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid8" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -939,6 +939,43 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       };
     },
   );
+  // Photograph one resident when the notebook changes. Borrow the existing
+  // model between frames, preserving its pose and the shared drawing buffer.
+  function portrait(id, canvas2d) {
+    const fish = animals.find(a => a.s === id);
+    const node = fish.node, position = node.position.clone(), rotation = node.rotation.clone();
+    const scale = node.scale.clone(), visible = node.visible;
+    const photo = new T.Scene(), sun = new T.DirectionalLight("#fff0cf",2.1);
+    sun.position.set(-3,6,5);
+    photo.background = new T.Color("#fff0c8");
+    photo.add(new T.HemisphereLight("#f1fff7","#9eae91",2.1),sun,node);
+    node.visible = true;
+    node.position.set(0,0,0);
+    node.scale.copy(fish.baseScale);
+    node.rotation.set(0,-1.18,0);
+    node.updateMatrixWorld(true);
+    node.traverse(o => o.skeleton?.update());
+    const box = new T.Box3().setFromObject(node,true);
+    node.position.sub(box.getCenter(v()));
+    const size = box.getSize(v()), w = canvas2d.width, h = canvas2d.height;
+    const a = Math.max(size.x,size.y*w/h)*.54, b = a*h/w;
+    const lens = new T.OrthographicCamera(-a,a,b,-b,.05,10);
+    lens.position.z = 3;
+    const ratio = renderer.getPixelRatio(), old = renderer.getViewport(new T.Vector4());
+    renderer.setViewport(0,0,w/ratio,h/ratio);
+    renderer.setScissor(0,0,w/ratio,h/ratio);
+    renderer.setScissorTest(true);
+    renderer.render(photo,lens);
+    canvas2d.getContext("2d").drawImage(canvas,0,canvas.height-h,w,h,0,0,w,h);
+    renderer.setScissorTest(false);
+    renderer.setViewport(old);
+    scene.add(node);
+    node.visible = visible;
+    node.position.copy(position);
+    node.rotation.copy(rotation);
+    node.scale.copy(scale);
+    node.updateMatrixWorld(true);
+  }
   // An instanced strip can span the whole screen vertically but be entirely
   // outside its narrow sides. Test its box before submitting all its triangles.
   const clip = new T.Frustum(), projection = new T.Matrix4();
@@ -1273,7 +1310,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     z: p.z + ((y - p.y) * offset.z) / offset.y,
   });
   return {
-    captain, parrot, scene, T, animals,
+    captain, parrot, scene, T, animals, portrait,
     bubble,
     radar,
     stirSand,

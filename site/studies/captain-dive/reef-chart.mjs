@@ -1,0 +1,174 @@
+import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid8";
+import { BUOYS } from "./reef-buoys.mjs?v=kid8";
+import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid8";
+import { forestSpecies, GOAL } from "./reef-story.mjs?v=kid8";
+
+const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
+const yAt = d => length - d;
+export const chartPoint = ({x,z}) => [HALF_WIDTH + x, yAt(offshore(z))];
+const middle = ([a,b]) => (a + b) / 2;
+export function habitatOval(id) {
+  const { x, z } = homeOf(id);
+  return { x: middle(x), z: middle(z), rx: (x[1]-x[0])/2, rz: (z[1]-z[0])/2 };
+}
+
+// Measure to the edge of the habitat, breaking ties by its centre. No live fish positions.
+export function nextFamily(player, seen, locked, current = null, beyondFirst = false) {
+  const available = id => !seen.has(id) && (!locked || homeOf(id).z[1] > FOREST_EDGE);
+  if (current != null && available(current)) return current;
+  const gap = (v,[a,b]) => Math.max(a-v, v-b, 0);
+  let best = null, distance = Infinity, centre = Infinity;
+  for (const h of HABITATS) {
+    if (beyondFirst && h.z[1] > FOREST_EDGE) continue;
+    const d = Math.hypot(gap(player.x,h.x), gap(player.z,h.z));
+    const c = Math.hypot(player.x-middle(h.x), player.z-middle(h.z));
+    for (const id of h.ids) {
+      if (!available(id) || d > distance || (d === distance && c >= centre)) continue;
+      best = id;
+      distance = d;
+      centre = c;
+    }
+  }
+  return best ?? (beyondFirst ? nextFamily(player, seen, locked) : null);
+}
+
+const shoreCount = seen => forestSpecies.filter(id => seen.has(id)).length;
+export function expedition(record, player, locked) {
+  const seen = new Set([...species.keys()].filter(id => record.counts[id]));
+  // The gift explicitly invites the first visit beyond the forest.
+  const firstVisit = !locked && shoreCount(seen) >= GOAL && !record.kelpRadioSeen &&
+    seen.size === shoreCount(seen);
+  return { seen, next: nextFamily(player, seen, locked, record.target, firstVisit), locked };
+}
+
+const ink = "#225358", paper = "#fff0c8", red = "#a63825";
+const tints = ["#eed79c","#b9dcca","#7ab5a0","#74bec9","#599cae","#487e94"];
+const translate = (x,y) => `translate(${x} ${y})`;
+const oval = (x,y,rx,ry,fill) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+const join = (items,fn) => items.map(fn).join("");
+const float = '<path d="M0 0l-2-7 5 1-4 2" stroke="#743d20" stroke-width=".85" fill="#fc8232"/><circle r="2.3" fill="#f5822e" stroke="#fff5cf" stroke-width=".9"/>';
+const hull = '<path d="M0 0l5 4m-5-1 2 3h6l2-3Z" fill="#8d4827" stroke="#fff5cf" stroke-width="1" stroke-linejoin="round"/>';
+const captain = '<path d="M0-5 3.6 3.2 0 2-3.6 3.2Z" fill="#102c56" stroke="white" stroke-width="1.25" stroke-linejoin="round"/>';
+
+function weed([x,d,w,r],coral = false) {
+  const colour = coral ? "#f7a279" : "#276c56";
+  const sprig = coral ? "M0 2V-2M0 1Q-2 1-2-1M0 0Q2 0 2-2" : "M0 2Q1 0 0-2M0 2L-1.6-1M0 2L2-1";
+  return `<g transform="${translate(x+HALF_WIDTH,yAt(d))}">
+    ${oval(0,0,w,r,coral ? "#9c655c" : "#588669")}
+    ${join([-.54,0,.54], k=>`<path transform="${translate(k*w,k*r*.55)}" d="${sprig}" stroke="${colour}" stroke-width=".95" fill="none"/>`)}</g>`;
+}
+
+// One static drawing for each side of the gift. All positions use metres.
+function sea(locked) {
+  const edge = yAt(offshore(FOREST_EDGE));
+  const bands = zones.map(([d],i) => {
+    const top = yAt(zones[i+1]?.[0] ?? length);
+    return `<rect y="${top}" width="${width}" height="${yAt(d)-top}" fill="${tints[i]}"/>`;
+  }).join("");
+  const ledge = Array.from({length:width},(_,i)=>i).filter(i=>wall(i-HALF_WIDTH)>.5);
+  const compass = `<g transform="translate(${width/2} ${edge*.47})" stroke="#997343" stroke-width=".7" fill="none">
+    <circle r="12" stroke-dasharray="1 2"/><circle r="9"/>
+    <path d="M0-17 3-3 13 0 3 3 0 14-3 3-13 0-3-3Z" fill="#f1cf8f"/>
+    <path d="M0 0V-17L3-3ZM0 0H13L3 3ZM0 0V14L-3 3ZM0 0H-13L-3-3Z" fill="#865e37"/></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -6 ${width+10} ${length+12}" aria-hidden="true" stroke-linecap="round">
+    ${bands}
+    ${oval(pool[0]+HALF_WIDTH,yAt(pool[1]),4,2.4,"#70afab")}
+    ${join(ledge.filter(i=>i%3===0),i=>`<path stroke="#304e65" stroke-width="1.6" d="M${i} ${yAt(offshore(FOOT_Z))}L${i-2} ${yAt(offshore(DEEP_Z))}"/>`)}
+    ${join(rocks,([x,z,w,r])=>`<g transform="${translate(...chartPoint({x,z}))} rotate(-18)">${oval(0,0,w,r,"#536469")}${oval(0,-.45,w*.76,r*.62,"#899591")}</g>`)}
+    ${join([...forests,sargassum],h=>weed(h))}${join(corals,h=>weed(h,true))}
+    ${locked ? `<rect width="${width}" height="${edge}" fill="${paper}"/>${compass}` : ""}
+    ${join([.25,.5,.75],n=>`<path stroke="${ink}" opacity=".24" stroke-width=".42" stroke-dasharray="1 2" d="M${n*width} 0V${length} M0 ${n*length}H${width}"/>`)}
+    <rect width="${width}" height="${length}" fill="none" stroke="#745534" stroke-width=".8"/>
+    <path d="M0 ${length} q${width/12} -3 ${width/6} -1${`t${width/6} 0`.repeat(5)}" fill="none" stroke="#966335" stroke-width="1.1"/>
+    <path d="M0 ${edge}h${width}" stroke="${locked?red:paper}" stroke-width="1.2" stroke-dasharray="3 3"/>
+    ${join(BUOYS,b=>`<g transform="${translate(...chartPoint(b))}" opacity="${locked && b.z < FOREST_EDGE ? .35 : 1}">${float}</g>`)}
+    <g class="chart-ink"></g><g class="chart-boat">${hull}</g><g class="chart-me">${captain}</g></svg>`;
+}
+function annotation({seen,next}) {
+  let ring = "";
+  if (next != null) {
+    const area = habitatOval(next);
+    const e = oval(...chartPoint(area),area.rx,area.rz,"#ffe27844");
+    ring = `<g stroke="#fff4bc" stroke-width="2.7">${e}</g><g stroke="${red}" stroke-dasharray="3 2" stroke-width="1.4">${e}</g>`;
+  }
+  return ring + join([...seen],id=>{
+    const h = homeOf(id), [x,y] = chartPoint(habitatOval(id));
+    const shift = (h.ids.indexOf(id) - (h.ids.length-1)/2)*8;
+    return `<g transform="${translate(x+shift,y)}"><circle r="3.75" fill="${red}" stroke="${paper}" stroke-width=".7"/>
+      <text text-anchor="middle" y="1.85" font-size="5.4" font-weight="bold" fill="white">${id+1}</text></g>`;
+  });
+}
+
+export function createChart(root) {
+  const get = id => root.querySelector("#" + id);
+  const small = get("small-map"), button = get("open-map"), dialog = get("big-map");
+  const hint = get("next-family"), count = get("shore-count");
+  const icon = content => `<svg width="21" height="19" viewBox="-7 -8 18 16" aria-hidden="true">${content}</svg>`;
+  get("chart-key").innerHTML = `<span>${icon(captain)}나</span><span>${icon(float)}부표</span>
+    <span>${icon(hull)}배</span><span>${icon('<ellipse cx="1" rx="7" ry="5" stroke="#a63825" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>')}다음 식구</span>`;
+  let book, boat, me, ink, pictured;
+  function print(portrait) {
+    const {seen,next,locked} = book;
+    ink.innerHTML = annotation(book);
+    const n = shoreCount(seen);
+    count.textContent = `앞바다 ${n}/${forestSpecies.length}`;
+    const fish = species[next];
+    const text = fish ? `${fish.name} · ${fish.habitat}` :
+      locked ? "일곱 식구를 만났어요 · 배로 돌아가요" : "열 식구를 모두 만났어요";
+    get("family-copy").textContent = text;
+    get("fish-sketch").hidden = !fish;
+    get("chart-key").lastElementChild.hidden = !fish;
+    if (fish && next !== pictured) {
+      portrait(next, get("fish-sketch"));
+      pictured = next;
+    }
+    hint.classList.toggle("complete", !fish);
+    get("chart-goal").textContent = fish ? "다음 식구　" + text : text;
+    get("chart-count").textContent = `앞바다 ${n}/${forestSpecies.length}　전체 ${seen.size}/${species.length}`;
+    get("chart-stamps").innerHTML = join([...seen].sort((a,b)=>a-b),id=>
+      `<li><b>${id+1}</b><span>${species[id].name}<small>${species[id].habitat}</small></span></li>`);
+    get("chart-blank").hidden = seen.size !== 0;
+    get("chart-limit").textContent = !locked ? "점선 너머 문섬까지 갈 수 있어요."
+      : n >= GOAL ? "배로 돌아가면 숲 너머로 갈 준비를 해요."
+      : "점선까지 갈 수 있어요. 앞바다 다섯 식구를 만나고 배로 돌아가요.";
+  }
+  function start(record,player,locked,portrait) {
+    if (book?.locked !== locked) {
+      small.innerHTML = sea(locked);
+      boat = small.querySelector(".chart-boat");
+      me = small.querySelector(".chart-me");
+      ink = small.querySelector(".chart-ink");
+      get("chart-zones").innerHTML = zones.map(([d,name],i)=>{
+        const far = zones[i+1]?.[0] ?? length;
+        const blank = locked && yAt(d) <= yAt(offshore(FOREST_EDGE));
+        return `<li style="top:${100*(6+yAt((d+far)/2))/(length+12)}%;--sea:${blank ? paper : tints[i]}">${name}</li>`;
+      }).join("");
+    }
+    book = expedition(record,player,locked);
+    print(portrait);
+  }
+  function sent(id,player,portrait) {
+    if (book.seen.has(id)) return;
+    book.seen.add(id);
+    book.next = nextFamily(player,book.seen,book.locked,book.next);
+    print(portrait);
+  }
+  function update(player,route,show) {
+    if (button.hidden === show) button.hidden = hint.hidden = !show;
+    if (!show) return;
+    const facing = translate(...chartPoint(player)) + ` rotate(${player.heading*180/Math.PI})`;
+    if (me.getAttribute("transform") !== facing) me.setAttribute("transform",facing);
+    const location = translate(...chartPoint(route));
+    if (boat.getAttribute("transform") !== location) boat.setAttribute("transform",location);
+  }
+  function open() {
+    get("large-map").replaceChildren(small.firstElementChild.cloneNode(true));
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  return { start, sent, update, open,
+    get count() { return shoreCount(book.seen); },
+    get nextName() { return species[book.next]?.name; }
+  };
+}

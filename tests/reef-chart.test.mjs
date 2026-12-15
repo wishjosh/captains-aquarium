@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chartPoint, nextFamily, expedition, habitatOval } from "../site/studies/captain-dive/reef-chart.mjs";
+import { forestSpecies, FOREST_EDGE, story, GOAL } from "../site/studies/captain-dive/reef-story.mjs";
+import { reefSpecies, homeOf } from "../site/studies/captain-dive/reef-species.mjs";
+const saved = globalThis.location;
+globalThis.location = { search: "?who=kid" };
+const { initialRecord, onDeck, boatPlace, HOME, DEEP_BUOY } = await import("../site/studies/captain-dive/reef-motion.mjs?chart-test");
+if (saved === undefined) delete globalThis.location;
+else globalThis.location = saved;
+import { BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs";
+import { zAt } from "../site/studies/captain-dive/reef-sea.mjs";
+
+test("the four corners run from shore at the bottom to offshore at the top", () => {
+  for (const [x,u] of [[-33,0],[33,66]]) {
+    assert.deepEqual(chartPoint({x,z:zAt(0)}),[u,135]);
+    assert.deepEqual(chartPoint({x,z:zAt(135)}),[u,0]);
+  }
+  assert.deepEqual(BUOYS.map(chartPoint), [[31,120],[12,11]]);
+  const boat = new BoatRoute(boatPlace,[HOME,DEEP_BUOY]);
+  assert.deepEqual(chartPoint(boat), chartPoint(boatPlace(HOME,0)));
+  let previousY = chartPoint(boat)[1];
+  for (let i=0;i<110;i++) {
+    boat.follow(DEEP_BUOY,.1);
+    const [x,y] = chartPoint(boat);
+    assert(x>0 && x<66 && y>0 && y<=previousY);
+    previousY = y;
+  }
+  assert.deepEqual(chartPoint(boat),chartPoint(boatPlace(DEEP_BUOY,0)));
+});
+
+test("each search oval spans its habitat, including the two species sharing a cave",()=>{
+  for (const id of reefSpecies.keys()) {
+    const {x,z,rx,rz} = habitatOval(id);
+    assert.deepEqual([x-rx,x+rx],homeOf(id).x);
+    assert.deepEqual([z-rz,z+rz],homeOf(id).z);
+  }
+  assert.deepEqual(habitatOval(1),habitatOval(6));
+});
+
+test("the nearest choice stays put until sent even after a detour and another collection",()=>{
+  const boat = onDeck(HOME,0), right = {x:16,z:zAt(12)};
+  const {seen,next} = expedition(initialRecord(null),boat,true);
+  assert.equal(next,7);
+  assert.equal(nextFamily(right,seen,true),4);
+  seen.add(5);
+  assert.equal(nextFamily(right,seen,true,next),7);
+  seen.add(7);
+  assert.equal(nextFamily(right,seen,true,next),4);
+  assert.equal(nextFamily(right,seen,true,0),0);
+  assert.equal(nextFamily(right,seen,true,8),4);
+});
+test("the first crossing after the gift offers open water unless the book chose a resident",()=>{
+  const counts = [1,1,1,0,1,1,0,0,0,0], boat = onDeck(HOME,0);
+  const record = initialRecord({counts,giftSeen:true});
+  assert.equal(expedition(record,boat,false).next,9);
+  assert.equal(expedition({...record,target:7},boat,false).next,7);
+  assert.equal(expedition({...record,kelpRadioSeen:true},boat,false).next,7);
+  assert.equal(expedition({...record,target:0},boat,true).next,7);
+});
+test("the gift waits for return even after seven stamps and ten has no next resident",()=>{
+  const edge = {x:0,z:FOREST_EDGE}, seen = new Set(forestSpecies);
+  assert.equal(nextFamily(edge,seen,true),null);
+  assert.equal(nextFamily(edge,seen,false),9);
+  seen.delete(0);
+  assert.equal(nextFamily(edge,seen,true),0);
+  assert.equal(nextFamily(edge,new Set(reefSpecies.keys()),false),null);
+});
+test("the boundary names the current resident and stops requesting more after five",()=>{
+  for (const id of forestSpecies) {
+    const name = reefSpecies[id].name;
+    const message = story.edge(3,name);
+    assert(message.includes("3/"+GOAL) && message.includes(name));
+    assert.equal(message.split("\n").length,2);
+  }
+  assert.match(story.edge(5,"자리돔"),/5\/7종\n배로 .*자리돔/);
+  assert.doesNotMatch(story.edge(7),/undefined/);
+});
