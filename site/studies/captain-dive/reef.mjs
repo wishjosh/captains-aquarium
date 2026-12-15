@@ -1,8 +1,8 @@
-import { DELIVERY_SECONDS, sendFish, sentText, bowlPlace } from "./reef-delivery.mjs?v=kid6";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid6";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid6";
+import { DELIVERY_SECONDS, sendFish, sentText, bowlPlace } from "./reef-delivery.mjs?v=kid7";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid7";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid7";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid6";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid7";
 import {
   HOME,
   BOAT,
@@ -66,12 +66,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid6";
+} from "./reef-motion.mjs?v=kid7";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid6";
+} from "./reef-story.mjs?v=kid7";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -1423,7 +1423,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid6");
+    const { createWorld } = await import("./reef-world.mjs?v=kid7");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {

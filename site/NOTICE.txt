@@ -32,3 +32,9 @@ Free Pack - Stick Man (Rigged) by PolyOne Studio — https://sketchfab.com/3d-mo
 Creative Commons Attribution 4.0 International — https://creativecommons.org/licenses/by/4.0/
 Game adaptation: scaled to the scene, retargeted to the game's walk and swim, and represented as a small sprite in the 2D modes.
 Reef dive captain (2026-12-14): the same model, byte-for-byte, is also served as studies/faceted-habitat/runtime/assets/pirate/stick.gltf (binary glTF despite the name). Adaptation: recoloured #c9cfd1, scaled 1.25, no face, parrot or motor; swim, rope and boat poses are game-authored.
+
+
+Captain Dive app icon (2026-12-15)
+studies/captain-dive/captain-icon-192.png, captain-icon-512.png and captain-apple-touch-icon.png: the kid captain in front of a hand-drawn sea chart.
+New illustration made on 2026-12-15 with OpenAI's built-in image generation, using only this project's own character renders and concept art as references; the coastline is imaginary. The canvas edges were extended to fit a circular crop. Use follows that tool's terms; no separate licence was obtained.
+Used by reef.html, tank.html, journey.html and grandpa.html. The earlier fish-and-globe icon in studies/faceted-habitat is unchanged and still used by the older study pages.

@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { HALF_WIDTH, LIMIT_Z, FOREST_EDGE, RADIO_Z, zones, zAt, offshore, bedDepth, routeDepth,
-  urchins, brightRock, plungeAt, rocks, bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid6";
-import { BUOYS, HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid6";
-import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid6";
-import { showRadio, showMemo, story, forestSwim } from "../site/studies/captain-dive/reef-story.mjs?v=kid6";
+  urchins, brightRock, plungeAt, rocks, bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid7";
+import { BUOYS, HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid7";
+import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid7";
+import { showRadio, showMemo, story, forestSwim } from "../site/studies/captain-dive/reef-story.mjs?v=kid7";
 const previous=globalThis.location;
 globalThis.location={search:"?who=kid"};
 const m=await import("../site/studies/captain-dive/reef-motion.mjs?sea-test");

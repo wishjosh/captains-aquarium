@@ -1,9 +1,9 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid6";
+import { initialRecord } from "./reef-motion.mjs?v=kid7";
 import {
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid6";
+} from "./reef-species.mjs?v=kid7";
 
 export function tankCollection(raw, arrivals = "") {
   const { counts } = initialRecord(raw);

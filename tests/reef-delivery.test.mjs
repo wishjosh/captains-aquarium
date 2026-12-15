@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sendFish, bowlPlace, bubblePose, DELIVERY_SECONDS, bowlSlot, sentText } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid6";
-import { HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid6";
-import { boatPlace, duelEntries, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid6";
+import { sendFish, bowlPlace, bubblePose, DELIVERY_SECONDS, bowlSlot, sentText } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid7";
+import { HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid7";
+import { boatPlace, duelEntries, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid7";
 
 function checkTrip(from, boat) {
   const send = sendFish(from, boat, 10, 0);
