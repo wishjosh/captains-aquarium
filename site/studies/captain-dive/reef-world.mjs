@@ -1,8 +1,10 @@
+import { KidCaptain } from "./kid-captain.mjs";
+import { SwimCamera } from "./kid-camera.mjs";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=fish11";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=fish11";
+import { loadReefModels } from "./reef-fish.mjs?v=kid1";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid1";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -29,7 +31,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=fish11";
+} from "./reef-motion.mjs?v=kid1";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -464,7 +466,7 @@ function makeVent(scene) {
     motes.instanceMatrix.needsUpdate = true;
   };
 }
-function makeBuoy(scene, home, bottom) {
+export function makeBuoy(scene, home, bottom) {
   const buoy = new T.Group();
   scene.add(buoy);
   buoy.position.set(home.x, 0, home.z);
@@ -473,23 +475,24 @@ function makeBuoy(scene, home, bottom) {
     dark = mat("#3b5259");
   const float = new T.Group();
   buoy.add(float);
-  mesh(float, new T.SphereGeometry(0.42, 12, 8), orange, 0, -0.05, 0).scale.y =
+  // Roll around the float's center, always directly above the sinker.
+  mesh(float, new T.SphereGeometry(0.42, 12, 8), orange, 0, 0, 0).scale.y =
     0.9;
   mesh(
     float,
     new T.CylinderGeometry(0.408, 0.408, 0.13, 12),
     cream,
     0,
-    -0.03,
+    0.02,
     0,
   );
-  mesh(float, new T.CylinderGeometry(0.025, 0.025, 0.86, 6), cream, 0, 0.63, 0);
+  mesh(float, new T.CylinderGeometry(0.025, 0.025, 0.86, 6), cream, 0, 0.68, 0);
   const flag = mesh(
     float,
     new T.PlaneGeometry(0.5, 0.27),
     new T.MeshBasicMaterial({ color: "#ff8956", side: T.DoubleSide }),
     0.23,
-    0.89,
+    0.94,
     0,
   );
   flag.rotation.y = -0.25;
@@ -531,7 +534,12 @@ function makeBuoy(scene, home, bottom) {
     0,
   );
   zone.rotation.x = -Math.PI / 2;
-  return { float, zone };
+  function update(t) {
+    float.position.y = Math.sin(t * 1.7) * 0.075 - 0.05;
+    float.rotation.z = Math.sin(t * 0.96) * 0.06;
+    zone.scale.setScalar(1 + Math.sin(t * 2) * 0.035);
+  }
+  return { home, float, update };
 }
 function shadow(scene) {
   const m = mesh(
@@ -748,18 +756,29 @@ function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE)
   return { fan, reshape };
 }
 function makeBreath(scene) {
+  const kidHelmet = CAPTAIN.model === "kid";
+  const hands = [v(), v()];
   const film = new T.ShaderMaterial({
     transparent: true, depthWrite: false,
+    uniforms: { handL: { value: hands[0] }, handR: { value: hands[1] } },
     vertexShader: `
-      varying vec3 n, eye;
+      varying vec3 n, eye, viewPoint;
       void main() {
         vec4 p = modelViewMatrix * vec4(position, 1.);
+        viewPoint = p.xyz;
         eye = isOrthographic ? vec3(0.,0.,1.) : -p.xyz;
         n = normalMatrix * normal;
         gl_Position = projectionMatrix * p;
       }`,
     fragmentShader: `
-      varying vec3 n, eye;
+      varying vec3 n, eye, viewPoint;
+      #ifdef KID_HELMET
+        uniform vec3 handL, handR;
+        float handDistance(vec3 hand) {
+          vec2 atHand = viewPoint.xy * (isOrthographic ? 1. : hand.z / viewPoint.z);
+          return distance(atHand, hand.xy);
+        }
+      #endif
       void main() {
         vec3 N = normalize(n);
         float edge = 1. - clamp(dot(N, normalize(eye)), 0., 1.);
@@ -770,13 +789,24 @@ function makeBreath(scene) {
         float glint = 1. - smoothstep(.68, 1., length((arc - vec2(-.1,-.75)) * vec2(4.4,15.)));
         glint += 1. - smoothstep(.6, 1., length((arc - vec2(.22,-.73)) * vec2(18.,21.)));
         float sheen = pow(max(N.y,0.), 4.) * .3;
-        gl_FragColor = vec4(mix(film, vec3(1.), min(1.,glint + rim * .85)),
-          min(.95, .04 + rim * .95 + sheen + glint * .82 + edge * .15));
+        float alpha = min(.95, .04 + rim * .95 + sheen + glint * .82 + edge * .15);
+        #ifdef KID_HELMET
+          // Fade only the film over the palms. Opaque hat depth is respected.
+          float hand = min(handDistance(handL), handDistance(handR));
+          alpha = min(.84, .024 + rim * .83 + sheen * .68 + glint * .78 + edge * .09)
+            * mix(.08, 1., smoothstep(.20, .32, hand));
+        #endif
+        gl_FragColor = vec4(mix(film, vec3(1.), min(1.,glint + rim * .85)), alpha);
         #include <colorspace_fragment>
       }`,
   });
-  const breath = new T.Mesh(new T.SphereGeometry(1, 40, 28), film);
-  breath.renderOrder = 3;
+  const helmetFilm = kidHelmet ? film.clone() : film;
+  if (kidHelmet) {
+    helmetFilm.defines = { KID_HELMET: 1 };
+    helmetFilm.uniforms = film.uniforms;
+  }
+  const breath = new T.Mesh(new T.SphereGeometry(1, 40, 28), helmetFilm);
+  breath.renderOrder = kidHelmet ? 2 : 3;
   const bead = new T.Mesh(new T.SphereGeometry(1, 12, 9), film);
   bead.renderOrder = 3;
   scene.add(breath, bead);
@@ -785,20 +815,28 @@ function makeBreath(scene) {
     breath,
     update(captain, p, eye, t, size, shake) {
       captain.bones[CAPTAIN.head].getWorldPosition(head);
-      captain.equipment[CAPTAIN.crown].getWorldPosition(crown);
+      if (kidHelmet) {
+        captain.equipment.center.getWorldPosition(head);
+        crown.copy(head);
+        captain.equipment.hands.forEach((point, i) =>
+          point.getWorldPosition(hands[i]).applyMatrix4(eye.matrixWorldInverse));
+      } else captain.equipment[CAPTAIN.crown].getWorldPosition(crown);
       const fit = helmetFit(head.toArray(), crown.toArray(), size * p.air);
       breath.visible = fit.radius > 0.001;
       breath.position.fromArray(fit.center);
-      breath.position.x += shake * fit.radius * 0.2;
+      breath.position.x += shake * fit.radius * (kidHelmet ? 0.015 : 0.2);
       breath.quaternion.copy(eye.quaternion);
-      const wave = p.y < 0 ? 0.016 * Math.sin(3.6 * t) + 0.14 * shake : 0;
-      breath.scale.set(1 + wave, 1 - wave, 1).multiplyScalar(fit.radius);
+      const wave = p.y < 0 ? 0.016 * Math.sin(3.6 * t) + (kidHelmet ? 0 : 0.14 * shake) : 0;
+      // During the boundary warning stretch outward, never into the hat.
+      const pulse = kidHelmet ? 0.09 * shake : 0;
+      breath.scale.set(1 + wave + Math.max(0, pulse), 1 - wave - Math.min(0, pulse), 1)
+        .multiplyScalar(fit.radius);
       const age = t % 3.6;
       bead.visible = age < 1.1 && p.y < -2.4 && breath.visible;
       if (bead.visible) {
-        bead.position.copy(captain.stick ? breath.position : head).addScaledVector(eye.up, fit.radius * 0.76 + age * 1.53);
+        bead.position.copy((captain.kid || captain.stick) ? breath.position : head).addScaledVector(eye.up, fit.radius * 0.76 + age * 1.53);
         bead.position.x += fit.radius * 0.4 + 0.11 * Math.sin(age * 5);
-        bead.scale.setScalar((captain.stick ? 0.16 * fit.radius : 0.106) * Math.sin(Math.PI * age / 1.1));
+        bead.scale.setScalar(((captain.kid || captain.stick) ? 0.16 * fit.radius : 0.106) * Math.sin(Math.PI * age / 1.1));
       }
     },
   };
@@ -828,10 +866,12 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   scene.add(light);
   const roster = singleChromis ? entries.slice(0, 1) : duelStudy ? duelEntries : entries;
   const loader = new GLTFLoader();
-  const [captainAsset, stones, makeFish] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + CAPTAIN.model + ".gltf")),
+  const kid = CAPTAIN.model === "kid";
+  const [captainAsset, stones, makeFish, pirate] = await Promise.all([
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
+    kid ? loader.loadAsync(asset("runtime/assets/pirate/captain.gltf")) : null,
   ]);
   const cliffs = duelStudy ? rocks : comparisonRocks;
   const shelf = duelStudy ? new T.Group() : null;
@@ -843,7 +883,6 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   if (shelf) makeUrchins(shelf, bottom);
   const current = shelf && makeBanks(shelf, bottom);
   const shore = shoreline(scene, bottom, duelStudy);
-  const drawBoat = duelStudy ? makeBoat(scene) : null;
   const radar = new T.Group();
   scene.add(radar);
   const ring = mesh(
@@ -866,6 +905,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   radar.visible = false;
   const kelp = makeKelp(shelf ?? scene, cliffs, bottom),
     buoys = (duelStudy ? [HOME, DEEP_BUOY] : [HOME]).map(home => makeBuoy(scene, home, bottom));
+  const drawBoat = duelStudy ? makeBoat(scene, buoys) : null;
   const pebbles = [];
   for (let i = 0; i < 130; i++) {
     const x = seed(i * 3) * 16 - 8,
@@ -917,10 +957,12 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     }),
   );
   scene.add(dust);
-  const captain = new Swimmer(captainAsset, scene, bottom),
+  const captain = kid
+    ? new KidCaptain(captainAsset, scene, new Swimmer(pirate, new T.Group()).equipment.perch)
+    : new Swimmer(captainAsset, scene, bottom),
     captainShadow = shadow(scene);
   captain.root.scale.setScalar(CAPTAIN.scale);
-  const walkPose = captain.base.map(([bone]) => ({
+  const walkPose = kid ? [] : captain.base.map(([bone]) => ({
     bone,
     position: v(),
     rotation: new T.Quaternion(),
@@ -1012,6 +1054,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     }
   }
   let eye = camera, plunge = 0, recede = 0;
+  const swimCamera = new SwimCamera();
+  const ropeMist = new T.Color("#87cdd2");
   function resize() {
     const { width: w, height: h } = canvas.getBoundingClientRect();
     renderer.setSize(Math.max(1, w), Math.max(1, h), false);
@@ -1032,6 +1076,15 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     offset.set(0, Math.sin(angle), Math.cos(angle)).multiplyScalar(distance);
     view.set(p.x + 0.12 * p.vx, p.y, p.z - 0.56 + 0.15 * p.vz);
     const shot = duelStudy && boatCamera(p, camera.top);
+    if (kid && !shot && !p.deck && p.jump == null && !plunge && p.cruise != null) {
+      // Return to the original framing before the cliff camera takes over.
+      const amount = T.MathUtils.smoothstep(Math.max(p.z - DEEP_Z, FOOT_Z - p.z), 1.2, 3.2);
+      const aim = swimCamera.follow(p, dt, snap, amount);
+      view.x += (aim.x - view.x) * amount;
+      view.z += (aim.z - view.z) * amount;
+    } else if (kid) {
+      swimCamera.reset(p);
+    }
     if (snap || shot || p.jump !== undefined) center.copy(view);
     else center.lerp(view, blend(8, dt));
     if (shot) {
@@ -1093,17 +1146,14 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     s.scale.set(width, length, 1);
   }
   function draw(p, t, dt, locked = false, size = 1, shake = 0) {
+    if (kid) p = swimCamera.display(p);
     seabed.time.value = t;
     // Cut away the near bank only when looking down through it.
-    seabed.cutaway.value = duelStudy && (p.jump >= BOAT.cut || (!p.deck && p.rope === undefined));
+    seabed.cutaway.value = duelStudy && (p.jump >= BOAT.cut || (!p.deck && p.rope === undefined && p.surface == null));
     shore.coast.visible = !seabed.cutaway.value;
     kelp.time.value = t;
     kelp.captain.value.set(p.x, p.y, p.z);
-    for (const buoy of buoys) {
-      buoy.float.position.y = Math.sin(t * 1.7) * 0.075;
-      buoy.float.rotation.z = Math.sin(t * 0.96) * 0.06;
-      buoy.zone.scale.setScalar(1 + Math.sin(t * 2) * 0.035);
-    }
+    for (const buoy of buoys) buoy.update(t);
     dust.position.y = Math.sin(t * 0.22) * 0.24;
     const swimPose = p.pose ?? waterPose(p.x, p.z);
     const submerge = T.MathUtils.smoothstep(-p.y, 0.15, 1.4);
@@ -1134,16 +1184,17 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       scene.fog.near += 2.5 * mist;
       scene.fog.far -= 12 * mist;
     }
-    if (p.rope !== undefined) {
-      scene.fog.near = 7;
-      scene.fog.far = 32;
-      scene.fog.color.set("#87cdd2");
+    const below = p.rope === undefined ? 0 : kid ? T.MathUtils.smoothstep(p.surfaceIn, 0, 0.90) : 1;
+    if (below) {
+      scene.fog.near = T.MathUtils.lerp(scene.fog.near, 7, below);
+      scene.fog.far = T.MathUtils.lerp(scene.fog.far, 32, below);
+      scene.fog.color.lerp(ropeMist, below);
     }
     vent?.(t, p.z);
     bubbleMaterial.opacity = 0.36 - 0.16 * deep;
     scene.background.copy(scene.fog.color);
     shore.surfaceTime.value = t;
-    shore.water.material.opacity = p.rope !== undefined ? 0.08 + 0.86 * submerge : 0.52 * (1 - submerge);
+    shore.water.material.opacity = T.MathUtils.lerp(0.52 * (1 - submerge), 0.08 + 0.86 * submerge, below);
     shore.water.visible = p.rope !== undefined || submerge < 0.99;
     shore.foam.position.z = 0.18 * Math.sin(t * 1.4);
     shore.foam.visible = submerge < 0.94;
@@ -1171,48 +1222,54 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     dust.visible = submerge > 0.25;
     radar.position.set(p.x, p.y, p.z);
     radar.rotation.y = -p.heading;
-    if (swimPose < 1) {
-      captain.actor.userData.controller.update(dt, !duelStudy && p.cruise > 0.09);
-      for (const joint of walkPose) {
-        joint.position.copy(joint.bone.position);
-        joint.rotation.copy(joint.bone.quaternion);
+    if (kid) {
+      captain.draw(p, t, dt, swimPose, plunge, size);
+    } else {
+      if (swimPose < 1) {
+        captain.actor.userData.controller.update(dt, !duelStudy && p.cruise > 0.09);
+        for (const joint of walkPose) {
+          joint.position.copy(joint.bone.position);
+          joint.rotation.copy(joint.bone.quaternion);
+        }
       }
-    }
-    const slope = T.MathUtils.smoothstep(DEEP_Z - p.z, 0, 1) *
-      T.MathUtils.smoothstep(p.z - FOOT_Z, 0, 1);
-    captain.update(dt, {
-      position: [p.x, p.y, p.z],
-      velocity: [p.vx, p.vy, p.vz],
-      heading: p.heading,
-      turnRate: p.turn,
-      forwardSpeed: (p.reverse ? -1 : 1) * Math.hypot(p.vx, p.vz * (1 - 0.78 * slope)),
-      time: t,
-      cruise: p.cruise,
-      buoy: p.buoy ?? null,
-      rope: p.rope,
-      release: p.release,
-      effort: 0.65 + p.cruise * 0.35,
-      state: "swim",
-    });
-    if (swimPose < 1) {
-      captain.tilt.rotation.x *= swimPose;
-      captain.tilt.rotation.z *= swimPose;
-      for (const joint of walkPose) {
-        joint.bone.position.lerp(joint.position, 1 - swimPose);
-        joint.bone.quaternion.slerp(joint.rotation, 1 - swimPose);
+      const slope = T.MathUtils.smoothstep(DEEP_Z - p.z, 0, 1) *
+        T.MathUtils.smoothstep(p.z - FOOT_Z, 0, 1);
+      captain.update(dt, {
+        position: [p.x, p.y, p.z],
+        velocity: [p.vx, p.vy, p.vz],
+        heading: p.heading,
+        turnRate: p.turn,
+        forwardSpeed: (p.reverse ? -1 : 1) * Math.hypot(p.vx, p.vz * (1 - 0.78 * slope)),
+        time: t,
+        cruise: p.cruise,
+        buoy: p.buoy ?? null,
+        rope: p.rope,
+        release: p.release,
+        effort: 0.65 + p.cruise * 0.35,
+        state: "swim",
+      });
+      if (swimPose < 1) {
+        captain.tilt.rotation.x *= swimPose;
+        captain.tilt.rotation.z *= swimPose;
+        for (const joint of walkPose) {
+          joint.bone.position.lerp(joint.position, 1 - swimPose);
+          joint.bone.quaternion.slerp(joint.rotation, 1 - swimPose);
+        }
+      }
+      if (breath) {
+        // Swim along the slope, head first either way, and float upright when still.
+        const north = Math.cos(p.heading);
+        const along = Math.PI / 2 + (north > 0 ? 1.08 : 0.4) * plunge * north;
+        captain.tilt.rotation.x += (along - captain.tilt.rotation.x) *
+          (1 - captain.back) * T.MathUtils.smoothstep(plunge, 0.02, 0.35) * T.MathUtils.smoothstep(p.cruise, 0.1, 0.6);
+        if (p.pitchWeight) captain.tilt.rotation.x += (p.pitch - captain.tilt.rotation.x) * p.pitchWeight;
+        if (p.roll !== undefined) {
+          captain.tilt.rotation.z += p.roll;
+          captain.root.position.y -= Math.sin(t * 1.6) * 0.018 * (1 - swimPose);
+        }
       }
     }
     if (breath) {
-      // Swim along the slope, head first either way, and float upright when still.
-      const north = Math.cos(p.heading);
-      const along = Math.PI / 2 + (north > 0 ? 1.08 : 0.4) * plunge * north;
-      captain.tilt.rotation.x += (along - captain.tilt.rotation.x) *
-        (1 - captain.back) * T.MathUtils.smoothstep(plunge, 0.02, 0.35) * T.MathUtils.smoothstep(p.cruise, 0.1, 0.6);
-      if (p.pitchWeight) captain.tilt.rotation.x += (p.pitch - captain.tilt.rotation.x) * p.pitchWeight;
-      if (p.roll !== undefined) {
-        captain.tilt.rotation.z += p.roll;
-        captain.root.position.y -= Math.sin(t * 1.6) * 0.018 * (1 - swimPose);
-      }
       helmet.update(captain, p, eye, t, size, shake);
     }
     drawBoat?.(p, t, breath);

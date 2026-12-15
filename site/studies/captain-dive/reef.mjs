@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=fish11";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid1";
 import {
   HOME,
   BOAT,
@@ -64,12 +64,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=fish11";
+} from "./reef-motion.mjs?v=kid1";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=fish11";
+} from "./reef-story.mjs?v=kid1";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -764,10 +764,16 @@ function updateAnimals(dt) {
       }, f.slot, lag.x, terrain);
       if (stage === "surfacing") {
         next = risePlace(player, f.slot, terrain);
+        if (player.returnStage === "line") {
+          // Stay outside the captain's lane, including when the camera rounds the line.
+          next.x = dock.x + (f.slot % 2 ? 2.6 : -1.95);
+          next.z = dock.z + (f.slot % 2 ? 0.9 : -0.9);
+          next.y = player.y - 0.68 - 0.60 * Math.floor(f.slot / 2);
+        }
         if (duelStudy) next.y = Math.min(next.y, -0.78);
       }
       if (aboard) next = besideBoat(dock, f.slot, f.node.position.z);
-      approach = blend(3.4, dt);
+      approach = blend(player.returnStage === "line" ? 7 : 3.4, dt);
     } else if (isHoldDuel(f)) {
       if (f === opponent) continue;
       f.fleeLeft = Math.max(0, f.fleeLeft - dt);
@@ -870,14 +876,17 @@ function showResult(newSpecies) {
 function guidance(homeDistance) {
   if (stage === "deck") return entryTip;
   if (stage === "jumping") return "";
-  if (stage === "boarding") return landing < 1 ? "배에 올라 물방울을 벗어요." : "";
+  if (stage === "boarding") {
+    if (player.surface != null) return player.returnStage === "rail" ? "배에 올라 물방울을 벗어요." : "";
+    return landing < 1 ? "배에 올라 물방울을 벗어요." : "";
+  }
   if (duel) {
     if (duel.phase === "calm") return "꾹 눌러 물방울을 채워요.";
     const signal = tells[species[opponent.s].tell];
     return duel.phase === "warning" && duel.plan[duel.index].speed !== "sudden"
       ? signal.warning : signal.peak;
   }
-  if (stage === "surfacing" && player.release > 0) return "배에 올라 물방울을 벗어요.";
+  if (stage === "surfacing" && player.returnStage !== "line" && player.release > 0) return "배에 올라 물방울을 벗어요.";
   if (stage === "surfacing")
     return duelStudy ? "부표 줄을 타고 배로 올라가요." : "부표 밧줄을 따라 함께 올라가요.";
   if (homeDwell > 0.05)
@@ -955,7 +964,7 @@ function cues() {
     hp.y > height - 85;
   if (!m.hidden) {
     // Keep the hands and the rope visible as the captain comes upright.
-    const shift = duelStudy && world.captain.stick ? 94 * (1 - clamp((homeDistance - 2) / 1.5, 0, 1)) : 0;
+    const shift = duelStudy && (world.captain.stick || world.captain.kid) ? 94 * (1 - clamp((homeDistance - 2) / 1.5, 0, 1)) : 0;
     ui(m, Math.min(width - 44, hp.x + shift), hp.y - 12);
   }
   // With many residents nearby, each species shows one name: the engaged
@@ -1006,8 +1015,8 @@ function update(dt) {
     const previous = landing;
     landing += dt;
     player = jumpPlace(landing, time);
-    if (previous < BOAT.splash && landing >= BOAT.splash) audio.cue("shot");
-    if (landing >= BOAT.launch) {
+    if (previous < BOAT.prepare + BOAT.splash && player.jump >= BOAT.splash) audio.cue("shot");
+    if (landing >= BOAT.prepare + BOAT.launch) {
       const { x, y, z } = player;
       player = { ...newSwimmer(), x, y, z, air: 1 };
       stage = "diving";
@@ -1065,7 +1074,7 @@ function update(dt) {
       landing = 0;
       riseFrom = { ...player };
       dock = guideBuoy();
-      if (duelStudy && world.captain.stick) Object.assign(player, upRope(riseFrom, dock, 0));
+      if (duelStudy && (world.captain.stick || world.captain.kid)) Object.assign(player, upRope(riseFrom, dock, 0));
       clearInput();
       shot = effect = null;
       world.bubble.visible = false;
@@ -1389,7 +1398,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=fish11");
+    const { createWorld } = await import("./reef-world.mjs?v=kid1");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {

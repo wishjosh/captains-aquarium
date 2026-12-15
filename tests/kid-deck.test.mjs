@@ -1,0 +1,209 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
+import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
+
+const saved = globalThis.location;
+globalThis.location = { search: "?who=kid" };
+const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid1");
+const { makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid1");
+if (saved === undefined) delete globalThis.location;
+else globalThis.location = saved;
+const { BOAT, HOME, DEEP_BUOY, CAPTAIN, KID_UNIT } = m;
+const glb = await readFile(new URL("../site/studies/faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb", import.meta.url));
+async function setup() {
+  const asset = await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.length), "");
+  const kid = new KidCaptain(asset, new T.Scene(), new T.Group());
+  kid.root.scale.setScalar(CAPTAIN.scale);
+  return kid;
+}
+const near = (x, y, eps = 1e-6) => assert.ok(Math.abs(x - y) < eps, x + " vs " + y);
+const point = node => node.getWorldPosition(new T.Vector3());
+
+test("the kid sits, stands, jumps and lands at the same swim start within the extra 0.8 seconds", async () => {
+  const c = await setup();
+  assert.equal(Object.keys(c.clips).length, 15);
+  near(c.clips.Rope_Rise_Loop.getClip().duration, 1.20);
+  near(c.clips.Boat_Grab_Pull.getClip().duration, 0.90);
+  assert.ok(BOAT.prepare > 0 && BOAT.prepare <= 0.8);
+  near(BOAT.seat, KID_UNIT * (0.15311 + 0.00657));
+  const names = new Set();
+  for (let i = -20; i < 170; i++) {
+    const t = i / 60;
+    const p = i <= 0 ? m.onDeck(HOME, t, 1) : m.jumpPlace(t, t);
+    c.draw(p, t, 1/60, p.pose, 0);
+    names.add(c.lastName);
+    if (i <= 0) {
+      const b = m.boatPlace(HOME, t);
+      const bird = point(c.equipment.parrot).sub(new T.Vector3(b.x, b.y, b.z));
+      near(bird.applyAxisAngle(new T.Vector3(0, 0, 1), -b.roll).y, BOAT.deck + BOAT.seat);
+    }
+  }
+  assert.deepEqual([...names], ["Sitting_Idle_Loop", "Sitting_Exit", "Jump_Start", "Jump_Loop", "Swim_Idle_Loop"]);
+  near(m.jumpPlace(BOAT.prepare + 0.75, 1).y, 0);
+  near(m.jumpPlace(BOAT.prepare + BOAT.launch, 1).z, 4.2525);
+});
+
+test("two rear flicks each push once, then rest, without yaw or extra translation", async () => {
+  const c = await setup();
+  const p = { ...m.newSwimmer(), x: 0, y: -5, z: -1 };
+  for (let i = 0; i < 100; i++) {
+    const phase = i % 50;
+    m.swim(p, 0, phase < 20 ? 1 : 0, 0.01);
+    c.draw(p, (i + 1) / 100, 0.01, 1, 0);
+    near(p.heading, 0);
+    near(c.root.position.z, p.z);
+    if (phase === 19) {
+      assert.equal(c.lastName, "Swim_Back_Push");
+      near(c.action.time, 0.30);
+    }
+    if (phase >= 41) assert.equal(c.lastName, "Swim_Idle_Loop");
+  }
+});
+
+test("each float stays above the sinker and one slack line follows the active boat", () => {
+  const scene = new T.Scene();
+  const buoys = [HOME, DEEP_BUOY].map(home => makeBuoy(scene, home, m.reef.bottom));
+  const draw = makeBoat(scene, buoys);
+  const line = scene.getObjectByName("Mooring");
+  assert.equal(scene.children.filter(n => n.name === "Mooring").length, 1);
+  function end(i, side) {
+    const matrix = new T.Matrix4();
+    line.getMatrixAt(i, matrix);
+    const length = new T.Vector3().setFromMatrixColumn(matrix, 1).length();
+    return new T.Vector3(0, side * (0.5 - 0.002 / length), 0).applyMatrix4(matrix);
+  }
+  for (let i = 0; i <= 120; i++) {
+    const t = i / 12;
+    for (const {home, float, update} of buoys) {
+      update(t);
+      const center = point(float.children[0]);
+      near(center.x, home.x);
+      near(center.z, home.z);
+      near(center.y, 0.075 * Math.sin(t * 1.7) - 0.05);
+      const rope = float.parent.children.find(n => n.geometry?.type === "CylinderGeometry");
+      near(point(rope).x, center.x);
+      near(point(rope).z, center.z);
+    }
+    for (const {home, float} of buoys) {
+      draw(m.onDeck(home,t), t);
+      assert.ok(line.visible);
+      const start = float.worldToLocal(end(0,-1));
+      near(start.y, 0.085, 1e-5);
+      near(Math.hypot(start.x,start.z), 0.388, 1e-5);
+      const boat = m.boatPlace(home,t);
+      const stern = end(line.count-1,1).sub(new T.Vector3(boat.x,boat.y,boat.z))
+        .applyAxisAngle(new T.Vector3(0,0,1), -boat.roll);
+      near(stern.x, -0.74 * BOAT.length / 2, 1e-5);
+      near(stern.y, 0.52 * BOAT.scale, 1e-5);
+      near(stern.z, -0.86 * BOAT.beam / 2, 1e-5);
+      assert.ok(end(line.count/2,-1).y < 0.2);
+      for (let j = 1; j < line.count; j++) near(end(j,-1).distanceTo(end(j-1,1)),0,1e-5);
+    }
+    draw({x:0,y:-10,z:-22},t);
+    assert.equal(line.visible,false);
+  }
+});
+
+test("both ascents keep the grips until release and clear the buoy before surfacing", async () => {
+  const c = await setup();
+  for (const home of [HOME, DEEP_BUOY]) {
+    const from = { ...m.newSwimmer(), x: home.x, z: home.z - 0.95, y: home === HOME ? -5.2 : -18.6,
+      heading: Math.PI, buoy: [home.x, home.z] };
+    const duration = m.riseSeconds(-from.y);
+    near(duration, home === HOME ? 1.25 : 3.64);
+    const feet = [];
+    const draw = (p,t) => c.draw(p, t, 1/60, p.pose ?? 1, 0);
+    const gap = n => Math.hypot(point(n).x - home.x, point(n).z - home.z);
+    for (let i = -30; i < duration * 60; i++) {
+      const t = i / 60;
+      const p = i < 0 ? from : { ...from, ...m.upRope(from, home, t) };
+      draw(p,t);
+      if (i < 0) {
+        assert.equal(c.lastName, "Rope_Rise_Loop");
+        near(c.lastTime, 0);
+        continue;
+      }
+      near(p.y, m.riseHeight(from.y, t));
+      assert.equal(c.lastName, "Rope_Rise_Loop");
+      near(c.lastTime, t * m.RETURN.riseRate);
+      near(c.actor.position.y, 0);
+      if (p.y <= -4.05) {
+        near(p.release, 0);
+        near(gap(c.root), 0.21 * KID_UNIT);
+        for (const hand of c.equipment.palms) assert.ok(gap(hand) < 0.011);
+      }
+      if (p.y >= -1.95) near(p.release, 1);
+      assert.ok(point(c.equipment.center).distanceTo(new T.Vector3(home.x, -0.05, home.z)) > 1.37);
+      assert.ok(point(c.equipment.palms[0]).y > point(c.equipment.palms[1]).y);
+      feet.push(c.root.worldToLocal(point(c.bones.foot_l)).z);
+    }
+    assert.ok(Math.max(...feet) - Math.min(...feet) > 0.10);
+    const top = m.upRope(from, home, duration);
+    const start = m.boardPlace(home, 0, duration);
+    for (const k of ["x","y","z","heading"]) near(top[k], start[k]);
+    const a = m.boatCamera(top, 10), b = m.boatCamera(start, 10);
+    for (const key of ["eye", "look"]) a[key].forEach((n,i) => near(n, b[key][i]));
+    near(a.fov, b.fov);
+    near(a.near, b.near);
+  }
+});
+
+test("the surface stroke leads into a single pull on the moving rail and cuts to sitting", async () => {
+  const c = await setup();
+  const { turn, swim, rail, seated } = m.RETURN;
+  assert.ok(rail >= 0.8 && rail <= 1);
+  assert.ok(BOAT.board - 1.4 <= 1.5);
+  near(BOAT.board, turn + swim + rail + seated);
+  for (const home of [HOME, DEEP_BUOY]) {
+    const steps = new Set(), clips = new Set();
+    let prev;
+    for (let i = 0; i <= Math.ceil(BOAT.board*60); i++) {
+      const t = Math.min(BOAT.board, i / 60);
+      const p = m.boardPlace(home, t, t);
+      c.draw(p, t, i ? 1/60 : 0, p.pose, 0);
+      steps.add(p.returnStage);
+      clips.add(c.lastName);
+      if (p.returnStage === "seated") {
+        assert.equal(c.lastName, "Sitting_Idle_Loop");
+        near(p.z, m.onDeck(home, t).z);
+        continue;
+      }
+      assert.ok(point(c.equipment.center).y > 0.6);
+      if (p.returnStage !== "rail") assert.ok(point(c.bones.pelvis).y < 0);
+      if (prev) assert.ok(p.z >= prev.z - 1e-9);
+      if (p.returnStage === "rail") {
+        near(p.heading, -Math.PI);
+        near(p.railZ-p.z, m.RETURN.railGap);
+        assert.equal(c.lastName, "Boat_Grab_Pull");
+        near(c.action.time, p.railTime, 2e-6);
+        near(c.actor.position.y, 0);
+        if (p.railTime >= m.RETURN.catchTime) {
+          const b = m.boatPlace(home,t);
+          for (const hand of c.equipment.palms) {
+            const h = point(hand).sub(new T.Vector3(b.x, b.y, b.z));
+            h.applyAxisAngle(new T.Vector3(0,0,1), -b.roll);
+            assert.ok(h.x >= -0.36 * BOAT.length / 2 && h.x <= 0.52 * BOAT.length / 2);
+            assert.ok(Math.hypot(h.y - 0.48 * BOAT.scale, h.z + BOAT.beam / 2) < 0.072);
+          }
+        }
+      }
+      prev = p;
+    }
+    assert.deepEqual([...steps], ["turn","swim","rail","seated"]);
+    assert.ok(clips.has("Swim_Fwd_Short") && !clips.has("Sitting_Exit"));
+    assert.equal(c.lastName, "Sitting_Idle_Loop");
+    const hip = elapsed => {
+      const t = turn + swim + elapsed;
+      c.draw(m.boardPlace(home,t,t), t, 0, 1, 0);
+      assert.equal(c.lastName, "Boat_Grab_Pull");
+      return c.tilt.worldToLocal(point(c.bones.pelvis)).multiplyScalar(CAPTAIN.scale);
+    };
+    const start = hip(0), end = hip(rail);
+    near(end.y - start.y, 0.236 * KID_UNIT, 0.001);
+    near(end.z - start.z, 0.094 * KID_UNIT, 0.001);
+  }
+});

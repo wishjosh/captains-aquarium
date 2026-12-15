@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint } from "./reef-motion.mjs?v=fish11";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint } from "./reef-motion.mjs?v=kid1";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
 function builder() {
@@ -56,9 +56,10 @@ export function makeLighthouse(scene) {
 
 function hull(stock) {
   const { quad, part, finish } = builder();
+  const kid = CAPTAIN.model === "kid";
   const orange = "#f77939", cream = "#fff0c8", tar = "#502e22", oak = "#97512e";
   const sections = [[-1, 0.62, 0.11], [-0.74, 0.86, 0.04], [-0.36, 1, 0],
-    [0.36, 1, 0], [0.66, 0.8, 0.065], [0.88, 0.39, 0.17], [1, 0.02, 0.26]];
+    [kid ? 0.52 : 0.36, 1, 0], [0.66, 0.8, 0.065], [0.88, 0.39, 0.17], [1, 0.02, 0.26]];
   const bands = [[-0.32, 0.53, "#53352b"], [-0.06, 0.82, oak], [0.065, 0.9, cream],
     [0.15, 0.94, orange], [0.31, 0.98, oak], [0.43, 1, tar], [0.48, 1, "#e6ab68"],
     [0.48, 0.91, "#79422b"], [0.28, 0.87, "#a8683c"], [0.07, 0.76, "#8d5330"]];
@@ -96,20 +97,85 @@ function hull(stock) {
     if (2 * x / stock.length <= q[0]) { const u = (2 * x / stock.length - p[0]) / (q[0] - p[0]); return [p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u]; } } return [0, 0]; };
   for (const x of [-1.68, -1.2, -0.72, -0.24, 0.24, 0.72, 1.2]) { const [w, up] = wide(x);
     for (const side of [-1, 1]) { const g = new T.BoxGeometry(0.075, 0.4, 0.06); g.rotateX(side * 0.3); part(g, x, 0.27 + up, side * (w * 0.88 * 0.82 - 0.0), "#6b3d26"); } }
-  for (const [x, d] of [[-1.5, 0.46], [-0.42, 0.28], [1.22, 0.26]]) { const [w, up] = wide(x);
+  if (kid) {
+    // Leave a clear path from the seat to the near gunwale at both docks.
+    const top = stock.deck + BOAT.seat / BOAT.scale;
+    part(new T.BoxGeometry(1.62, 0.06, 0.32), 0.24, top - 0.03, 0.24, "#c98149");
+    part(new T.BoxGeometry(1.62, 0.035, 0.014), 0.24, top - 0.024, 0.077, "#8a4f2d");
+    for (const x of [-0.48, 0.97]) {
+      const h = top - 0.06 - stock.deck;
+      part(new T.BoxGeometry(0.065, h, 0.28), x, stock.deck + h / 2, 0.24, oak);
+    }
+  }
+  for (const [x, d] of [[-1.5, 0.46], [-0.42, 0.28], [1.22, 0.26]]) {
+    if (kid && x === -0.42) continue;
+    const [w, up] = wide(x);
     part(new T.BoxGeometry(d, 0.06, w * 0.88 * 1.74), x, 0.345 + up, 0, "#c98149");
     part(new T.BoxGeometry(0.02, 0.062, w * 0.88 * 1.74), x + d / 2, 0.344 + up, 0, "#8a4f2d"); }
   for (const side of [-1, 1]) {
     const shaft = new T.CylinderGeometry(0.035, 0.035, 2.3, 8).rotateZ(Math.PI / 2), blade = new T.BoxGeometry(0.55, 0.035, 0.17).translate(-1.35, 0, 0);
-    for (const [g, c] of [[shaft, "#eba85e"], [blade, "#f77939"]]) part(g.rotateY(side * 0.07), -0.3, 0.42, side * 0.4, c);
-    part(new T.BoxGeometry(0.16, 0.05, 0.1), -0.2, 0.5, side * 0.82, "#54545c");
-    for (const k of [-0.05, 0.05]) part(new T.CylinderGeometry(0.014, 0.014, 0.16, 6), -0.2 + k, 0.58, side * 0.82, "#54545c");
+    for (const [g, c] of [[shaft, "#eba85e"], [blade, "#f77939"]]) {
+      if (kid) part(g.scale(0.46, 1, 1).rotateY(side * 0.07), -1.14, 0.46, side * 0.35, c);
+      else part(g.rotateY(side * 0.07), -0.3, 0.42, side * 0.4, c);
+    }
+    const lock = kid ? -0.61 : -0.2;
+    part(new T.BoxGeometry(0.16, 0.05, 0.1), lock, 0.5, side * 0.82, "#54545c");
+    for (const k of [-0.05, 0.05]) part(new T.CylinderGeometry(0.014, 0.014, 0.16, 6), lock + k, 0.58, side * 0.82, "#54545c");
   }
   for (let i = 0; i < 3; i++) part(new T.TorusGeometry(0.19 - 0.05 * i, 0.028, 6, 18).rotateX(Math.PI / 2), 1.2, 0.42 + 0.06, 0, "#f9d89b");
   return finish();
 }
 
-export function makeBoat(scene) {
+// One line for the active hull. Both knots ride their own moving support.
+function makeMooring(scene, boat, buoys) {
+  const material = new T.MeshLambertMaterial({ color: "#ba945f", transparent: true, flatShading: true });
+  const count = 18;
+  const line = new T.InstancedMesh(new T.CylinderGeometry(0.028, 0.028, 1, 7), material, count);
+  line.name = "Mooring";
+  line.frustumCulled = false;
+  line.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const eye = new T.Mesh(new T.IcosahedronGeometry(0.063, 1), material);
+  const loop = new T.Mesh(new T.TorusGeometry(0.085, 0.028, 6, 12), material);
+  line.add(eye, loop);
+  scene.add(line);
+  const segment = new T.Object3D();
+  const delta = new T.Vector3(), prev = new T.Vector3(), next = new T.Vector3();
+  // The near upper corner of the second hull section is aft of the oarlock.
+  const stern = new T.Vector3(-0.74 * BOAT.stock.length / 2, 0.48 + 0.04, -0.86 * BOAT.stock.beam / 2);
+  const end = new T.Vector3();
+  return home => {
+    line.visible = boat.visible;
+    if (!line.visible) return;
+    material.opacity = boat.material.opacity;
+    material.depthWrite = boat.material.depthWrite;
+    const { float } = buoys.find(b => b.home === home);
+    boat.localToWorld(end.copy(stern));
+    boat.localToWorld(loop.position.copy(stern).addScaledVector(T.Object3D.DEFAULT_UP, -0.025));
+    loop.position.z += 0.045;
+    loop.quaternion.copy(boat.quaternion);
+    loop.rotateY(Math.PI / 2);
+    const start = eye.position.set(end.x - home.x, 0, end.z - home.z).setLength(0.388);
+    start.y = 0.085;
+    float.localToWorld(start);
+    prev.copy(start);
+    for (let i = 1; i <= count; i++) {
+      const u = i / count;
+      next.lerpVectors(start, end, u);
+      // A slack middle skims the water before the line rises to the gunwale.
+      next.y = T.MathUtils.lerp(start.y, end.y, u ** 3) - 0.045 * Math.sin(Math.PI * u);
+      delta.subVectors(next, prev);
+      segment.position.lerpVectors(prev, next, 0.5);
+      segment.scale.y = delta.length() + 0.004;
+      segment.quaternion.setFromUnitVectors(T.Object3D.DEFAULT_UP, delta.normalize());
+      segment.updateMatrix();
+      line.setMatrixAt(i - 1, segment.matrix);
+      prev.copy(next);
+    }
+    line.instanceMatrix.needsUpdate = true;
+  };
+}
+
+export function makeBoat(scene, buoys) {
   const boat = new T.Mesh(hull(BOAT.stock), new T.MeshLambertMaterial({
     vertexColors: true, flatShading: true, side: T.DoubleSide, forceSinglePass: true, transparent: true,
   }));
@@ -126,6 +192,7 @@ export function makeBoat(scene) {
   spray.renderOrder = 3;
   const drop = new T.Object3D();
   scene.add(boat, shade, spray);
+  const moor = CAPTAIN.model === "kid" ? makeMooring(scene, boat, buoys) : null;
   return (p, t, breath) => {
     const home = nearestBuoy(p);
     const place = boatPlace(home, t);
@@ -137,6 +204,7 @@ export function makeBoat(scene) {
     boat.visible = near > 0 && solid > 0;
     boat.material.opacity = near * solid;
     boat.material.depthWrite = solid > 0.6;
+    moor?.(home);
     shade.visible = near > 0 && p.rope === undefined;
     shade.position.set(place.x, -0.32 * BOAT.scale, place.z);
     shade.material.opacity = 0.14 * near;
