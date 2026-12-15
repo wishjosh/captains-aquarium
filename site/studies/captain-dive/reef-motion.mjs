@@ -1,6 +1,7 @@
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid3";
+import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid4";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -23,14 +24,9 @@ export const CAPTAIN = Object.freeze({
   model: kid ? "kid" : stick ? "stick" : "captain",
 });
 
-export const HOME = { x: 0, z: 6 };
-export const DEEP_BUOY = { x: -3.1, z: -50 };
+export { HOME, DEEP_BUOY, nearestBuoy };
 export const WHITE_Z = -15, DEEP_Z = -27.5, FOOT_Z = -31.5, LIMIT_Z = -53;
 export const underwater = p => p.y < -0.55;
-export function nearestBuoy(p) {
-  return Math.hypot(p.x - DEEP_BUOY.x, p.z - DEEP_BUOY.z) <
-    Math.hypot(p.x - HOME.x, p.z - HOME.z) ? DEEP_BUOY : HOME;
-}
 export function returnDwell(p, buoy, wentOut, seconds, dt) {
   return wentOut && Math.hypot(p.x - buoy.x, p.z - buoy.z) < BRAKE.ring ? seconds + dt : 0;
 }
@@ -567,25 +563,6 @@ export function boatCamera(p, halfHeight, model = CAPTAIN) {
     fov: 46 + 6 * pull,
   };
 }
-export function besideBoat(home, slot, currentZ) {
-  const boat = boatPlace(home, 0);
-  const row = Math.floor(slot / 4);
-  let z = row ? boat.z - 4.1 - (row - 1) * 1.25 : boat.z + BOAT.beam / 2 + 0.36;
-  let x = boat.x + (row ? [-0.76, 0.76, -2.2, 2.2] : [1.16, -1.16, 2.52, -2.52])[slot % 4];
-  if (stick) {
-    // Keep late arrivals inside the deep boundary and leave a lane for the rope.
-    const south = !row || (home === DEEP_BUOY && row >= 3);
-    const lane = south ? boat.x : home === HOME ? home.x : boat.x + 0.32;
-    const east = home === DEEP_BUOY && row === 2 ? 1.60 : 2.10;
-    x = lane + [0.82, -0.82, east, -2.10][slot % 4];
-    const gap = BOAT.beam / 2 + 0.52;
-    z = boat.z + (south ? gap + Math.max(0, row - 2) * 1.30 : -gap - (row - 1) * 1.30);
-  }
-  const clear = smooth((Math.abs((currentZ ?? z) - boat.z) - BOAT.beam / 2) / 0.26);
-  return {
-    x, y: mix(-1.08 * scale, -0.61, clear), z,
-  };
-}
 export const TRACK_RADIUS = 1.5;
 export const TRACK_SECONDS = 1.2;
 export const DUEL = Object.freeze({
@@ -787,17 +764,6 @@ export function clearingOffset(place, home, center) {
   const push = Math.sqrt(DUEL_CLEARING ** 2 - (dx * dx + dz * dz) + along * along) - along;
   return { x: ux * push, z: uz * push };
 }
-// Fish that swim along with the captain stop where the water still covers them.
-export const COMPANION_WAIT_Z = 9.6;
-export function companionPlace(point, slot, lane = point.x, { bottom } = reef) {
-  // Ashore, the line of followers spreads into rows of four to stay visible.
-  const line = COMPANION_WAIT_Z - 0.8 * (Math.floor(slot / 4) % 3);
-  const ashore = smooth(point.z - line), z = Math.min(point.z, line);
-  const spot = lane + [0.5, -0.5, 1.5, -1.5][slot % 4];
-  const width = bottom === reef.bottom && z >= FOREST_EDGE ? HALF_WIDTH : 5;
-  const x = clamp(point.x + (spot - point.x) * ashore, -width, width);
-  return { x, y: clamp(point.y, bottom(x, z) + 0.4, -0.35), z };
-}
 // Going up the buoy line takes longer from deeper water.
 export const riseSeconds = depth => clamp(0.24 * depth, 1.25, 3.64);
 export function riseHeight(from, seconds, terrain = reef) {
@@ -806,12 +772,6 @@ export function riseHeight(from, seconds, terrain = reef) {
   const ease = terrain === beach ? smooth(t) : smooth(t) + 1.5 * (t * (1 - t)) ** 2 * (1 - 2 * t);
   return mix(from, -0.14, ease);
 }
-// Companions rise beside the captain in pairs, one pair below another.
-export const risePlace = (p, slot, terrain = reef) => companionPlace({
-  x: p.x + (slot % 2 ? -0.85 : 0.85),
-  y: p.y - 0.1 - 0.55 * Math.floor(slot / 2),
-  z: p.z + (terrain === reef ? (slot % 2 ? 0.8 : -0.8) : 0),
-}, slot, p.x, terrain);
 export const SECTOR_REACH = 2;
 export const SECTOR_HALF_ANGLE = (50 * Math.PI) / 180;
 export const DUEL_REACH = 4;
@@ -1174,9 +1134,9 @@ export function initialRecord(value) {
     ...(value?.whiteRadioSeen === true && { whiteRadioSeen: true }),
   };
 }
-export function registerReturn(previous, companions) {
+export function registerReturn(previous, sent) {
   const next = initialRecord(previous);
-  for (const s of companions)
+  for (const s of sent)
     next.counts[s] = Math.min(999999, next.counts[s] + 1);
   next.runs = Math.min(999999, next.runs + 1);
   return next;

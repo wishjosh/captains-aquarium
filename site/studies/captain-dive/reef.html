@@ -13,7 +13,7 @@
       rel="apple-touch-icon"
       href="../faceted-habitat/jeju-apple-touch-icon.png"
     />
-    <link rel="stylesheet" href="reef.css?v=kid3" />
+    <link rel="stylesheet" href="reef.css?v=kid4" />
     <link rel="stylesheet" href="voyage.css?v=deck1" />
     <script>
       if (new URLSearchParams(location.search).get("study") === "shoal") {
@@ -41,10 +41,19 @@
       <div id="hud" hidden>
         <div class="gauges">
           <span>수심 <b id="depth">0.4 m</b></span
-          ><span>동행 <b id="count">0종</b></span>
+          ><span>배로 <b id="count">0종</b></span>
           <span id="bait-stock" hidden>미끼 <b id="bait-count">2개</b></span>
         </div>
         <div id="name-tags"></div>
+        <!-- 직접 그린 배와 물결. 보내는 물방울이 향하는 쪽을 잠깐 표시한다. -->
+        <div id="delivery-mark" hidden aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40">
+            <circle cx="20" cy="20" r="18" fill="#104850" stroke="#fff1bd" stroke-width="2"/>
+            <path d="M7 17 Q20 20 33 14 L28 24 Q20 28 12 24 Z" fill="#ffa66f"/>
+            <path d="M7 17 Q21 20 33 14 M13 13 L24 22 M10 28 q3 -2 6 0 t6 0 t6 0"
+                  fill="none" stroke="#fff3c8" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div id="home-marker" class="tag home">귀환 부표</div>
         <div id="waymark" aria-hidden="true" hidden><i></i><i></i></div>
         <div id="track-meter" hidden aria-hidden="true"></div>
@@ -57,13 +66,60 @@
         </div>
         <div id="duel-controls" hidden>
           <div class="duel-buttons">
-            <button id="duel-hold" type="button" aria-label="꾹 누르기">꾹</button>
-            <button id="duel-bait" type="button">미끼 주기</button>
+            <button id="duel-hold" type="button" aria-label="물방울 장치 꾹 누르기" disabled>
+              <!-- 시안 A · Gemini(gemini-4-hydrogen-high)가 2026-12-15에 만든 SVG를 고쳐 씀 -->
+              <svg viewBox="-45 -45 90 90" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="btn-a" cx="40%" cy="32%" r="68%">
+                    <stop offset="0%" stop-color="#104850"/>
+                    <stop offset="100%" stop-color="#093e49"/>
+                  </radialGradient>
+                  <linearGradient id="ring-a" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fffbe4"/>
+                    <stop offset="50%" stop-color="#ffe09a"/>
+                    <stop offset="100%" stop-color="#ff9b7b"/>
+                  </linearGradient>
+                  <!-- 원래 시안의 세 물방울을 유지하고 둥근 분출구와 손 장치는 직접 그렸다. -->
+                  <g id="icon-a">
+                    <g transform="translate(-7 7) rotate(45)" stroke="#092f40" stroke-width="1.6" stroke-linejoin="round">
+                      <rect x="-8" y="-7" width="16" height="25" rx="7" fill="#fff1cf"/>
+                      <rect x="-7" y="3" width="14" height="11" rx="5" fill="#30a19e" stroke="none"/>
+                      <path d="M-4 8h8M-3 11h6" stroke="#a6ece0" stroke-width="1.5" stroke-linecap="round"/>
+                      <rect x="-10" y="-12" width="20" height="10" rx="4" fill="#ffac72"/>
+                      <ellipse cy="-11" rx="10" ry="5.5" fill="#ffe49c"/>
+                      <ellipse cy="-11" rx="6" ry="3.3" fill="#104558"/>
+                      <ellipse cy="-11.3" rx="3.4" ry="1.7" fill="#8df7f0" stroke="none"/>
+                      <circle cy="0" r="3.1" fill="#ff956d"/>
+                    </g>
+                    <circle cx="17" cy="-16" r="7.5" fill="#ebfff2" fill-opacity="0.22" stroke="#ebfff2" stroke-width="2"/>
+                    <path d="M13,-19 A4.5,4.5 0 0,1 18,-21" fill="none" stroke="#fffbe4" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="5" cy="-25" r="4.5" fill="#ebfff2" fill-opacity="0.22" stroke="#ebfff2" stroke-width="1.6"/>
+                    <circle cx="21" cy="-3" r="3.5" fill="#ff9b7b" fill-opacity="0.3" stroke="#fffbe4" stroke-width="1.4"/>
+                  </g>
+                </defs>
+                <circle class="aura" r="61" fill="#ff9b7b" fill-opacity=".16" stroke="#ff9b7b" stroke-width="2"/>
+                <circle r="51" fill="none" stroke="#093e49" stroke-width="9" stroke-opacity=".8"/>
+                <circle r="51" fill="none" stroke="#baded1" stroke-width="4.5" stroke-opacity=".28"/>
+                <g id="wand-progress">
+                  <circle id="wand-ring" r="51" pathLength="1" fill="none" stroke="url(#ring-a)"
+                    stroke-width="5.5" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1" transform="rotate(-90)"/>
+                  <circle id="wand-tip" cy="-51" r="3.8" fill="#fffbe4" stroke="#093e49" stroke-width="1.2"/>
+                </g>
+                <g class="wand-face">
+                  <circle class="rim" r="43" fill="url(#btn-a)" stroke="#093e49" stroke-width="2.5"/>
+                  <circle r="41" fill="none" stroke="#baded1" stroke-width="1.4" stroke-opacity=".65"/>
+                  <path d="M-26,-27 A36,36 0 0,1 26,-27" fill="none" stroke="#ebfff2" stroke-opacity=".35" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle class="aura" r="39" fill="#ff9b7b" fill-opacity=".16"/>
+                  <use href="#icon-a"/>
+                </g>
+              </svg>
+            </button>
+            <button id="duel-bait" type="button" hidden>미끼 주기</button>
           </div>
         </div>
         <div class="bottom-ui">
           <div id="white-memo" class="story memo" role="status" hidden></div>
-          <div id="breath-tip" role="status" hidden>할아버지의 물방울 안에서 숨을 쉬어요.</div>
+          <div id="breath-tip" role="status" hidden>목에 찬 장치가 만든 물방울 안에서 숨을 쉬어요.</div>
           <div id="note" role="status"></div>
           <button type="button" id="home-text" hidden>부표 찾기</button>
         </div>
@@ -77,7 +133,7 @@
         </div>
         <p id="instructions">
           바다 쪽으로 끌어 입수하세요. 물고기를 선장 둘레의 원 안에 잠시 두면
-          함께 헤엄쳐요. 주황 부표로 돌아오면 도감에 남아요.
+          물방울에 담아 배로 보내요. 주황 부표로 돌아오면 도감에 남아요.
         </p>
         <div class="mode-actions single">
           <button id="start" class="primary" disabled>잠영 시작</button>
@@ -152,7 +208,7 @@
             <div class="specimen-title"><div><h2>자리돔</h2><i lang="la">Chromis notata</i></div><p>게임 탐사지<br><b>제주 감태숲</b></p></div>
             <div class="pair">
               <button type="button" id="enlarge-model"><b>게임 속 모습</b><span class="specimen-frame"><img src="voyage-art/chromis-game.webp" loading="lazy" alt="자리돔 게임 모델의 옆모습"><i aria-hidden="true">⤢</i></span></button>
-              <button type="button" id="enlarge-photo" disabled><b>실제 바다에서의 모습</b><span class="specimen-frame"><span id="photo-lock">첫 동행 귀환 후<br>사진이 열려요</span><img id="sea-photo" alt="산호 가지 사이를 헤엄치는 실제 자리돔" hidden><i id="photo-glass" aria-hidden="true" hidden>⤢</i></span></button>
+              <button type="button" id="enlarge-photo" disabled><b>실제 바다에서의 모습</b><span class="specimen-frame"><span id="photo-lock">자리돔을 배로 보내고 돌아오면<br>사진이 열려요</span><img id="sea-photo" alt="산호 가지 사이를 헤엄치는 실제 자리돔" hidden><i id="photo-glass" aria-hidden="true" hidden>⤢</i></span></button>
             </div>
             <p class="field-note" id="card-note"></p><p class="photo-credit" id="card-credit" hidden></p>
             <button type="button" id="card-continue" class="port-primary">갑판으로</button>
@@ -165,6 +221,6 @@
       </section>
       <div id="crossing" aria-hidden="true" hidden></div>
     </main>
-    <script type="module" src="reef.mjs?v=kid3"></script>
+    <script type="module" src="reef.mjs?v=kid4"></script>
   </body>
 </html>

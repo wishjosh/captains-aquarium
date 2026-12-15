@@ -1,15 +1,15 @@
-import { FOREST_EDGE } from "./reef-species.mjs?v=kid3";
+import { FOREST_EDGE } from "./reef-species.mjs?v=kid4";
 export { FOREST_EDGE };
-import { WHITE_Z, duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid3";
+import { WHITE_Z, duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid4";
 
 export const story = {
   memo: "할아버지의 메모",
   radio: "할아버지 무전",
   forest: "감태숲에는 일곱 식구가 산다.",
-  promise: "다섯 식구를 도감에 올리면 더 큰 물방울을 주마.",
+  promise: "감태숲 다섯 식구를 알아보게 되면, 숲 너머에 갈 준비가 된 거다.",
   progress: n => `감태숲 도감 ${n}/${forestSpecies.length}종 · 목표 ${GOAL}종`,
-  edge: "물방울이 떨려요. 더 큰 물방울이 있어야 숲 너머로 갈 수 있어요.",
-  gift: "다섯 식구를 올렸구나! 약속한 큰 물방울이다. 숲 너머도 내 메모에 적어 두었단다. 가서 네 눈으로 보렴.",
+  edge: "물방울이 떨려요. 아직은 여기까지예요. 감태숲 식구를 더 만나고 와요.",
+  gift: "다섯 식구를 다 알아보는구나! 이제 숲 너머를 맡겨도 되겠다. 네 장치를 더 깊은 바다에 맞춰 두었다. 숲 너머도 내 메모에 적어 두었단다. 가서 네 눈으로 보렴.",
   white: "숲 너머에도 감태가 우거져 있다.",
   question: "숲 너머가 하얗더냐? 내가 적을 때는 감태가 우거져 있었는데… 왜 그렇게 됐을까.",
 };

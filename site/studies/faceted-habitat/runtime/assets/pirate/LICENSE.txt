@@ -35,4 +35,9 @@ and Boat_Grab_Pull using blended and reposed UAL motions. The two return clips
 adapt Swim_Idle_Loop. The new Rope_Pull_Loop uses a reduced kick from Swim_Idle_Loop
 with project-authored arm and torso motion. The bench and fittings are game-authored.
 
+2026-12-15 Captain Aquarium bubble device — kid-captain-rigged.glb
+Blender iteration 11 adds a mathematically generated neck ring (384 triangles)
+to iteration 9. The ring and its band coordinates in kid-helmet.mjs are original
+Captain Aquarium work. No new external assets. Rig and 16 clips unchanged.
+
 parrot-ernest.glb derives from the Ernest mesh and embedded Atlas texture in Characters_Captain_Barbarossa.gltf, Quaternius Pirate Kit (2023), CC0 1.0 Universal. Captain Aquarium added an independent eight-bone rig, opening wings, small feet and four animations (Perch_Idle_Loop, Takeoff, Fly_Loop and Land).

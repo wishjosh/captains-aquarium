@@ -158,6 +158,13 @@ header {
   gap: 5px;
   align-items: center;
 }
+#delivery-mark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
 .tag {
   position: absolute;
   left: 0;
@@ -180,6 +187,14 @@ header {
 .tag.home {
   color: #fff1c5;
   background: #71442bde;
+}
+.tag.home.sailing {
+  padding: 5px 10px;
+  border: 1px solid #ffda96;
+  border-radius: 16px;
+  background: #653d26ed;
+  font-size: .79rem;
+  z-index: 1;
 }
 #waymark {
   position: absolute;
@@ -399,22 +414,32 @@ header {
   text-decoration: underline;
 }
 
-.duel-study #stick {
-  left: max(16px, env(safe-area-inset-left));
-  bottom: max(20px, env(safe-area-inset-bottom));
-  width: 124px;
-  height: 124px;
-  transform: none;
-  pointer-events: auto;
-  touch-action: none;
+.duel-study #water {
   -webkit-touch-callout: none;
 }
+/* Leave the gaps between labels open for steering. */
+.duel-study .place,
+.duel-study .gauges span,
+.duel-study .bottom-ui > *,
+.duel-study #duel-meter {
+  pointer-events: auto;
+  touch-action: none;
+}
+.duel-study #stick {
+  width: 106px;
+  height: 106px;
+  border: 0;
+  background: url("reef-stick.svg") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #093e498c);
+}
 .duel-study #stick i {
-  width: 46px;
-  height: 46px;
-  left: calc(50% - 23px);
-  top: calc(50% - 23px);
-  pointer-events: none;
+  width: 44px;
+  height: 44px;
+  left: calc(50% - 22px);
+  top: calc(50% - 22px);
+  background: radial-gradient(circle at 38% 30%, #fffbe4, #ebfff2 55%, #baded1);
+  border: 2.5px solid #093e49;
+  box-shadow: inset 0 0 0 2px #fffbe4, inset 0 0 0 3.5px #ff9b7bb3;
 }
 .duel-study .bottom-ui {
   top: calc(max(13px, env(safe-area-inset-top)) + 84px);
@@ -424,8 +449,10 @@ header {
 }
 #duel-controls {
   position: absolute;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  right: max(16px, env(safe-area-inset-right));
+  left: 50%;
+  bottom: max(39px, calc(env(safe-area-inset-bottom) + 18px));
+  transform: translateX(-50%);
+  z-index: 2;
 }
 #duel-meter {
   position: absolute;
@@ -442,29 +469,55 @@ header {
   width: max-content;
 }
 #duel-fill { width: 48px; height: 10px; accent-color: #ffdb83; }
-.duel-buttons { display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 9px; }
 .duel-buttons button {
   pointer-events: auto;
   touch-action: none;
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
-  border-radius: 22px;
-  min-height: 64px;
-  min-width: 84px;
+}
+#duel-hold {
+  display: block;
+  width: 90px;
+  height: 90px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  appearance: none;
+  filter: drop-shadow(0 2px 3.5px #093e49a6);
+}
+#duel-hold svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+#duel-hold:disabled {
+  opacity: .62;
+  cursor: default;
+}
+#duel-hold:disabled #wand-progress, #duel-hold .aura { display: none; }
+#duel-hold.pressed .aura { display: block; }
+#duel-hold.pressed .rim { stroke: #ff9b7b; stroke-width: 3px; }
+#duel-hold.pressed .wand-face { transform: translateY(2px) scale(.91); }
+#duel-hold.pressed #wand-tip { stroke: #ff9b7b; r: 4.5px; }
+#duel-bait {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 24px);
+  transform: translateY(-50%);
+  width: min(84px, calc(50vw - 77px - env(safe-area-inset-right)));
+  min-height: 48px;
+  padding: 4px 6px;
+  font-size: .85rem;
+  word-break: keep-all;
+  border-radius: 18px;
   border: 2px solid #baded1;
   color: #fffbe4;
   background: #104850;
 }
-#duel-hold {
-  min-width: 100px;
-  height: 76px;
-  background: #ffe09a;
-  border-color: #fff2c6;
-  font-size: 1.65rem;
-  color: #244348;
-}
-#duel-hold.pressed { background: #efbd67; transform: translateY(2px); }
 #duel-bait:disabled { color: #d0e2db; border-color: #80a99d; }
 .tag.engaged { z-index: 1; background: #fff0af; color: #163d44; }
 #crossing {

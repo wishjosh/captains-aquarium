@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="39 583 106 106">
+  <!-- 시안 A · Gemini(gemini-4-hydrogen-high)가 2026-12-15에 만든 SVG를 고쳐 씀 -->
+    <circle cx="92" cy="636" r="52" fill="#093e49" fill-opacity="0.32" stroke="#093e49" stroke-width="2.5"/>
+    <circle cx="92" cy="636" r="50.5" fill="#baded1" fill-opacity="0.18" stroke="#ebfff2" stroke-opacity="0.6" stroke-width="1.5"/>
+    <circle cx="92" cy="636" r="35" fill="none" stroke="#baded1" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 5"/>
+    <circle cx="92" cy="636" r="9" fill="none" stroke="#ff9b7b" stroke-width="1.8" stroke-opacity="0.9"/>
+    <path d="M92,623 L92,627 M92,645 L92,649 M79,636 L83,636 M101,636 L105,636" stroke="#fffbe4" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="92" cy="636" r="3.5" fill="#ff9b7b" stroke="#093e49" stroke-width="1"/>
+</svg>

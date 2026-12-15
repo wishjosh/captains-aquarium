@@ -25,7 +25,6 @@ import {
   swimFromBoat,
   upRope,
   boardPlace,
-  besideBoat,
   DEEP_BUOY,
   WHITE_Z,
   DEEP_Z,
@@ -37,7 +36,6 @@ import {
   returnDwell,
   riseSeconds,
   riseHeight,
-  risePlace,
   placeName,
   entrance,
   RANGE,
@@ -68,8 +66,6 @@ import {
   blend,
   clearingOffset,
   DUEL_CLEARING,
-  companionPlace,
-  COMPANION_WAIT_Z,
   rocks,
   bottom,
   newSwimmer,
@@ -314,7 +310,7 @@ test("both buoys require departure and a stay in the ring, clear of the deep ent
     assert.equal(returnDwell(p, nearestBuoy(p), true, 0, 1), 0);
   }
 });
-test("the way up the buoy line takes time in deep water and companions stay close", () => {
+test("the way up the buoy line takes time in deep water", () => {
   assert.equal(riseSeconds(routeDepth(HOME.z)), 1.25);
   const from = -routeDepth(DEEP_BUOY.z), seconds = riseSeconds(-from);
   assert.ok(seconds > 3 && seconds < 4.2);
@@ -323,14 +319,6 @@ test("the way up the buoy line takes time in deep water and companions stay clos
     const next = riseHeight(from, t);
     assert.ok(next >= y && next - y < 0.2);
     y = next;
-    const p = { ...DEEP_BUOY, y }, places = Array.from({ length: 8 }, (_, slot) => risePlace(p, slot));
-    for (const [i, a] of places.entries()) {
-      assert.ok(a.y <= -0.35 && p.y - a.y < 2.2);
-      assert.ok(Math.abs(a.x - p.x) > 0.7);
-      // The lowest pairs may touch until they have left the seabed.
-      if (y > from + 1.2) for (const b of places.slice(0, i))
-        assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 0.4);
-    }
   }
   assert.ok(Math.abs(y + 0.14) < 0.01);
 });
@@ -492,7 +480,7 @@ function checkPassage(p, previous, home, time) {
     assert.ok(p.y - 1.06 >= floor - 1e-8);
   }
 }
-test("both hulls clear the rocks, return ring and beach, with room for the companions", () => {
+test("both berths clear the rocks, return ring and beach", () => {
   for (const home of [HOME, DEEP_BUOY]) {
     const boat = boatPlace(home, 0);
     assert.ok(boat.z - BOAT.beam / 2 > home.z + 1.16);
@@ -503,11 +491,6 @@ test("both hulls clear the rocks, return ring and beach, with room for the compa
     }
     for (let x = -BOAT.length / 2; x <= BOAT.length / 2; x += 0.1)
       assert.ok(bottom(boat.x + x, boat.z + BOAT.beam / 2) < -1);
-    for (let slot = 0; slot < duelEntries.length; slot++) {
-      const p = besideBoat(home, slot);
-      assert.ok(Math.abs(p.z - boat.z) > BOAT.beam / 2 + 0.3);
-      assert.ok(p.y < -0.5 && p.y - bottom(p.x, p.z) > 0.5);
-    }
   }
 });
 test("the deck launch clears the rail head first and coasts into the ordinary swim", () => {
@@ -906,20 +889,6 @@ test("patrolling fish clear the space around a duel without jumping", () => {
   assert.ok(last);
   assert.deepEqual(clearingOffset({ x: 9, z: 0 }, home, center), { x: 0, z: 0 });
 });
-test("companions wait in covering water while the captain is ashore", () => {
-  for (let slot = 0; slot < 18; slot++) {
-    for (let z = LIMIT_Z; z <= 15.8; z += 0.2) {
-      for (const x of [-5, 0, 5]) {
-        const p = companionPlace({ x, y: bottom(x, z) + 1.1, z }, slot);
-        assert.ok(Math.abs(p.x) <= (p.z < -15.7 ? 5 : 15));
-        assert.ok(p.z <= COMPANION_WAIT_Z && p.y <= -0.35);
-        assert.ok(p.y >= bottom(p.x, p.z) + 0.39);
-      }
-    }
-  }
-  const deep = { x: 0, y: -2, z: 2 };
-  assert.deepEqual(companionPlace(deep, 0), deep);
-});
 test("a lost duel names its reason and uses the right particle", () => {
   for (const species of reefSpecies.filter(s => s.gesture === "hold"))
     assert.match(tells[species.tell].lost, /손을 떼요/);
@@ -1041,14 +1010,6 @@ test("the larger stick rowboat leaves the captain unchanged and clears both moor
           const dz = Math.max(0, Math.abs(z - boat.z) - width * hull.beam / 2);
           assert.ok(Math.hypot(dx / w, dz / d) > 1);
         }
-      }
-      for (let i = 0; i < m.duelEntries.length; i++) {
-        const p = m.besideBoat(home, i);
-        assert.ok(Math.abs(p.z - boat.z) >= hull.beam / 2 + 0.5);
-        assert.ok(Math.hypot(p.x - home.x, p.z - home.z) > 0.85);
-        assert.ok(p.z >= m.LIMIT_Z && p.y - m.bottom(p.x, p.z) > 0.5);
-        for (const [x, z, w, d] of m.rocks)
-          assert.ok(Math.hypot((p.x - x) / w, (p.z - z) / d) > 1);
       }
       for (let i = 0; i < 24; i++) {
         const a = i * Math.PI / 12;

@@ -1,17 +1,21 @@
-import { KidCaptain } from "./kid-captain.mjs";
-import { Parrot } from "./kid-parrot.mjs";
-import { SwimCamera } from "./kid-camera.mjs";
+import { bubblePose, bowlSlot } from "./reef-delivery.mjs";
+import { BUOYS } from "./reef-buoys.mjs";
+import { KidCaptain } from "./kid-captain.mjs?v=kid4";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid4";
+import { Parrot } from "./kid-parrot.mjs?v=kid4";
+import { SwimCamera } from "./kid-camera.mjs?v=kid4";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid3";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid3";
+import { loadReefModels } from "./reef-fish.mjs?v=kid4";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid4";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
   beach as beachTerrain,
   DEPTH_SHIFT,
   BOAT,
+  boatPlace,
   CAPTAIN,
   helmetFit,
   rocks,
@@ -32,7 +36,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid3";
+} from "./reef-motion.mjs?v=kid4";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -379,7 +383,7 @@ function makeBanks(shelf, bottom) {
 }
 
 // Young fish share three instanced meshes. The larger fish lead each group,
-// so a companion never drags a whole shoal out of its habitat.
+// so sending one fish never moves the whole shoal.
 function makeSchools(shelf, animals) {
   const colors = {
     0: ["#948774", "#735247"], 4: ["#ffcd49", "#362a36"],
@@ -806,15 +810,16 @@ function makeBreath(scene) {
     helmetFilm.defines = { KID_HELMET: 1 };
     helmetFilm.uniforms = film.uniforms;
   }
-  const breath = new T.Mesh(new T.SphereGeometry(1, 40, 28), helmetFilm);
+  const collar = kidHelmet ? makeKidHelmet(helmetFilm) : null;
+  const breath = collar?.mesh ?? new T.Mesh(new T.SphereGeometry(1, 40, 28), helmetFilm);
   breath.renderOrder = kidHelmet ? 2 : 3;
   const bead = new T.Mesh(new T.SphereGeometry(1, 12, 9), film);
   bead.renderOrder = 3;
   scene.add(breath, bead);
   const head = v(), crown = v();
   return {
-    breath,
-    update(captain, p, eye, t, size, shake) {
+    breath, film,
+    update(captain, p, eye, t, size, shake, seal) {
       captain.bones[CAPTAIN.head].getWorldPosition(head);
       if (kidHelmet) {
         captain.equipment.center.getWorldPosition(head);
@@ -822,16 +827,19 @@ function makeBreath(scene) {
         captain.equipment.hands.forEach((point, i) =>
           point.getWorldPosition(hands[i]).applyMatrix4(eye.matrixWorldInverse));
       } else captain.equipment[CAPTAIN.crown].getWorldPosition(crown);
-      const fit = helmetFit(head.toArray(), crown.toArray(), size * p.air);
-      breath.visible = fit.radius > 0.001;
-      breath.position.fromArray(fit.center);
-      breath.position.x += shake * fit.radius * (kidHelmet ? 0.015 : 0.2);
-      breath.quaternion.copy(eye.quaternion);
-      const wave = p.y < 0 ? 0.016 * Math.sin(3.6 * t) + (kidHelmet ? 0 : 0.14 * shake) : 0;
-      // During the boundary warning stretch outward, never into the hat.
-      const pulse = kidHelmet ? 0.09 * shake : 0;
-      breath.scale.set(1 + wave + Math.max(0, pulse), 1 - wave - Math.min(0, pulse), 1)
-        .multiplyScalar(fit.radius);
+      const fit = helmetFit(head.toArray(), crown.toArray(), size * (kidHelmet ? 1 : p.air));
+      const wave = p.y < 0 ? 0.016 * Math.sin(3.6 * t) : 0;
+      if (collar) {
+        head.x += shake * fit.radius * 0.015;
+        collar.update(captain.bones, head, fit.radius * (1 + wave + 0.09 * Math.abs(shake)), seal);
+      } else {
+        breath.visible = fit.radius > 0.001;
+        breath.position.fromArray(fit.center);
+        breath.position.x += shake * fit.radius * 0.2;
+        breath.quaternion.copy(eye.quaternion);
+        const stretch = wave + (p.y < 0 ? 0.14 * shake : 0);
+        breath.scale.set(1 + stretch, 1 - stretch, 1).multiplyScalar(fit.radius);
+      }
       const age = t % 3.6;
       bead.visible = age < 1.1 && p.y < -2.4 && breath.visible;
       if (bead.visible) {
@@ -869,7 +877,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid4" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -905,7 +913,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   sector.fan.visible = false;
   radar.visible = false;
   const kelp = makeKelp(shelf ?? scene, cliffs, bottom),
-    buoys = (duelStudy ? [HOME, DEEP_BUOY] : [HOME]).map(home => makeBuoy(scene, home, bottom));
+    buoys = (duelStudy ? BUOYS : [HOME]).map(home => makeBuoy(scene, home, bottom));
   const drawBoat = duelStudy ? makeBoat(scene, buoys) : null;
   const pebbles = [];
   for (let i = 0; i < 130; i++) {
@@ -986,9 +994,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         baseScale: node.scale.clone(),
         shadow: shadow(scene),
         caught: false,
-        slot: -1,
+        delivery: null,
         heading: 0,
-        bind: 0,
       };
     },
   );
@@ -1027,6 +1034,64 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const vent = duelStudy ? makeVent(scene) : null;
   const helmet = duelStudy ? makeBreath(scene) : null;
   const breath = helmet?.breath;
+  // The film is the same as the captain's breath bubble, without the hand mask.
+  // Pool by concurrent sends so a new duel can use the original bubble at once.
+  const film = helmet?.film ?? bubbleMaterial;
+  const glass = new T.SphereGeometry(1, 28, 20);
+  const sends = [];
+  const bowl = duelStudy ? mesh(scene, glass, film, 0, 0, 0) : null;
+  if (bowl) {
+    bowl.name = "Deck bowl";
+    bowl.visible = false;
+    bowl.renderOrder = 3;
+  }
+  const bowlRadius = 0.49 * BOAT.scale;
+  const rollAxis = v(0, 0, 1);
+  function drawDeliveries(p, t, dt, route) {
+    for (const orb of sends) orb.visible = false;
+    if (bowl) bowl.visible = false;
+    const seated = bowl && p.deck && p.jump == null && (p.board == null || p.board >= 1.2);
+    const count = seated ? animals.reduce((n, f) => n + Number(f.caught), 0) : 0;
+    if (count) {
+      // The aft crossbar rolls with the hull. Fish and bowl share the centre.
+      const boat = boatPlace(route?.target ?? HOME, t);
+      bowl.position.set(-1.5 * BOAT.scale, 0.375 * BOAT.scale + bowlRadius, 0)
+        .applyAxisAngle(rollAxis, boat.roll);
+      bowl.position.x += boat.x;
+      bowl.position.y += boat.y;
+      bowl.position.z += boat.z;
+      bowl.scale.setScalar(bowlRadius);
+      bowl.visible = true;
+    }
+    let active = 0;
+    for (const f of animals) {
+      if (!f.caught) continue;
+      const { node, delivery } = f;
+      f.shadow.visible = node.visible = false;
+      if (count) {
+        const slot = bowlSlot(delivery.slot, count, t);
+        node.position.set(slot.x, slot.y, slot.z).multiplyScalar(bowlRadius).add(bowl.position);
+        node.scale.copy(f.baseScale).multiplyScalar(slot.scale * bowlRadius);
+        node.rotation.set(0, slot.heading, 0);
+      } else {
+        const pose = bubblePose(delivery, t);
+        if (!pose || p.rope !== undefined) continue;
+        const orb = sends[active] ??= mesh(scene, glass, film, 0, 0, 0);
+        orb.name = "To boat " + active++;
+        orb.visible = true;
+        orb.renderOrder = 3;
+        orb.scale.setScalar(pose.radius);
+        orb.position.copy(pose);
+        const age = t - delivery.time;
+        node.position.copy(pose);
+        node.position.y += 0.065 * pose.scale * Math.sin(6 * age);
+        node.rotation.set(0, f.heading + 0.38 * Math.sin(age * 3.4), 0);
+        node.scale.copy(f.baseScale).multiplyScalar(pose.scale);
+      }
+      node.visible = true;
+      node.userData.update?.(dt);
+    }
+  }
   // Sand thrown up while the grouper drives its head into the rock.
   const sandGrain = new T.IcosahedronGeometry(1, 1);
   const sand = Array.from({ length: 12 }, () => {
@@ -1147,7 +1212,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     s.rotation.z = heading;
     s.scale.set(width, length, 1);
   }
-  function draw(p, t, dt, locked = false, size = 1, shake = 0) {
+  function draw(p, t, dt, locked = false, size = 1, shake = 0, route, seal = p.air) {
     if (kid) p = swimCamera.display(p);
     seabed.time.value = t;
     // Cut away the near bank only when looking down through it.
@@ -1226,7 +1291,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     radar.rotation.y = -p.heading;
     if (kid) {
       captain.draw(p, t, dt, swimPose, plunge);
-      parrot.draw(p, t);
+      parrot.draw(p, t, route);
     } else {
       if (swimPose < 1) {
         captain.actor.userData.controller.update(dt, !duelStudy && p.cruise > 0.09);
@@ -1273,23 +1338,25 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       }
     }
     if (breath) {
-      helmet.update(captain, p, eye, t, size, shake);
+      helmet.update(captain, p, eye, t, size, shake, seal);
     }
-    drawBoat?.(p, t, breath);
+    drawBoat?.(p, t, breath, route);
     captainShadow.visible = !duelStudy || p.y < 0;
     shadowAt(captainShadow, p, 0.51 * CAPTAIN.scale, 0.31 * CAPTAIN.scale, p.heading);
+    drawDeliveries(p, t, dt, route);
     for (const f of animals) {
+      if (f.caught) continue;
       // Skinned fish can still submit draws when the whole shoal is offscreen.
       f.node.visible = f.shadow.visible = Math.abs(f.node.position.z - p.z) < 20 &&
         (eye !== camera || Math.abs(f.node.position.x - center.x) < camera.right + 2.8) &&
-        (!shelf || shelf.visible || f.caught || f.e.z <= FOOT_Z);
-      if (p.rope !== undefined && !f.caught && eye.position.distanceToSquared(f.node.position) < 25)
+        (!shelf || shelf.visible || f.e.z <= FOOT_Z);
+      if (p.rope !== undefined && eye.position.distanceToSquared(f.node.position) < 25)
         f.node.visible = f.shadow.visible = false;
       if (!f.node.visible) continue;
       shadowAt(f.shadow, f.node.position, 0.36, 0.2, f.heading);
       // Fish far beyond the screen keep their place but skip the swim animation.
-      if (f.caught || Math.abs(f.node.position.z - p.z) < 11)
-        f.node.userData.update?.(dt * (f.struggling ? 2.8 : f.patrol?.darting && !f.caught ? 2.2 : 1));
+      if (Math.abs(f.node.position.z - p.z) < 11)
+        f.node.userData.update?.(dt * (f.struggling ? 2.8 : f.patrol?.darting ? 2.2 : 1));
     }
     schools?.(t);
     current?.(t);
@@ -1317,6 +1384,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     follow,
     resize,
     draw,
+    // Only the film finishes moving behind the result card. Freeze the scene.
+    finishSeal(p, t, size, seal) {
+      helmet.update(captain, p, eye, t, size, 0, seal);
+      renderer.render(scene, eye);
+    },
     project,
     aimAt,
   };

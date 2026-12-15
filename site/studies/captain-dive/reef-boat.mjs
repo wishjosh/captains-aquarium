@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint } from "./reef-motion.mjs?v=kid3";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint, reef } from "./reef-motion.mjs?v=kid4";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
 function builder() {
@@ -144,7 +144,7 @@ function makeMooring(scene, boat, buoys) {
   const stern = new T.Vector3(-0.74 * BOAT.stock.length / 2, 0.48 + 0.04, -0.86 * BOAT.stock.beam / 2);
   const end = new T.Vector3();
   return home => {
-    line.visible = boat.visible;
+    line.visible = !!home && boat.visible;
     if (!line.visible) return;
     material.opacity = boat.material.opacity;
     material.depthWrite = boat.material.depthWrite;
@@ -175,11 +175,31 @@ function makeMooring(scene, boat, buoys) {
   };
 }
 
+// One translucent silhouette. Cut out two benches and include the oars in
+// the outline so the shadow reads as the same open dinghy from underwater.
+function passingShadow() {
+  const edge = [[-1,.57],[-.76,.86],[-.34,1],[-.11,1],[-.24,1.73],[-.22,1.97],
+    [-.13,1.97],[-.12,1.73],[-.05,1],[.48,1],[.68,.80],[.89,.39],[1,0]];
+  const point = ([x,z]) => new T.Vector2(x * BOAT.length / 2, z * BOAT.beam / 2);
+  const shape = new T.Shape([...edge, ...edge.slice(0,-1).reverse().map(([x,z]) => [x,-z])].map(point));
+  for (const x of [-.52,.19]) {
+    shape.holes.push(new T.Path([[x,-.70],[x,.70],[x+.075,.70],[x+.075,-.70]].map(point)));
+  }
+  const mesh = new T.Mesh(new T.ShapeGeometry(shape), new T.MeshBasicMaterial({
+    color: "#07313f", transparent: true, depthWrite: false, fog: false,
+  }));
+  mesh.name = "Passing shadow";
+  mesh.geometry.rotateX(-Math.PI / 2);
+  mesh.visible = false;
+  return mesh;
+}
+
 export function makeBoat(scene, buoys) {
   const boat = new T.Mesh(hull(BOAT.stock), new T.MeshLambertMaterial({
     vertexColors: true, flatShading: true, side: T.DoubleSide, forceSinglePass: true, transparent: true,
   }));
   // The planks, benches, oars and locks all share the hull scale.
+  boat.name = "Dinghy";
   boat.scale.setScalar(BOAT.scale);
   const shade = new T.Mesh(new T.CircleGeometry(1, 10), new T.MeshBasicMaterial({
     color: "#154c56", transparent: true, depthWrite: false,
@@ -191,11 +211,18 @@ export function makeBoat(scene, buoys) {
   spray.frustumCulled = false;
   spray.renderOrder = 3;
   const drop = new T.Object3D();
-  scene.add(boat, shade, spray);
+  const passing = passingShadow();
+  scene.add(boat, shade, spray, passing);
   const moor = CAPTAIN.model === "kid" ? makeMooring(scene, boat, buoys) : null;
-  return (p, t, breath) => {
-    const home = nearestBuoy(p);
+  return (p, t, breath, route) => {
+    const home = route?.target ?? nearestBuoy(p);
     const place = boatPlace(home, t);
+    const sailing = route?.moving;
+    if (sailing) {
+      place.x = route.x;
+      place.z = route.z;
+    }
+    boat.rotation.y = sailing ? route.yaw : 0;
     const near = 1 - T.MathUtils.smoothstep(Math.abs(place.z - p.z), 11, 17);
     const behind = p.jump >= BOAT.cut;
     const solid = behind ? 0 : p.rope !== undefined ? 1 : 1 - T.MathUtils.smoothstep(-p.y, 0.14, 1.1);
@@ -204,11 +231,20 @@ export function makeBoat(scene, buoys) {
     boat.visible = near > 0 && solid > 0;
     boat.material.opacity = near * solid;
     boat.material.depthWrite = solid > 0.6;
-    moor?.(home);
-    shade.visible = near > 0 && p.rope === undefined;
+    moor?.(sailing ? null : home);
+    // The upper shelf disappears during a plunge. Limit the cast to the
+    // layer just beneath the swimmer as the floor drops away.
+    passing.visible = !!sailing && near > 0 && p.y < -1;
+    if (passing.visible) {
+      const y = Math.max(reef.bottom(place.x, place.z) + 0.40, p.y - 1.4);
+      passing.position.set(place.x, y, place.z);
+      passing.rotation.y = route.yaw;
+      passing.material.opacity = 0.56 * near;
+    }
+    shade.visible = !sailing && near > 0 && p.rope === undefined;
     shade.position.set(place.x, -0.32 * BOAT.scale, place.z);
     shade.material.opacity = 0.14 * near;
-    const pop = p.pop > 0 && p.pop < 1;
+    const pop = CAPTAIN.model !== "kid" && p.pop > 0 && p.pop < 1;
     const age = p.spray;
     spray.visible = pop || (age >= 0 && age < 1.18);
     if (!spray.visible) return;

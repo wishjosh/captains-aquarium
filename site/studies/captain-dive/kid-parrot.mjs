@@ -1,5 +1,6 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, DEEP_BUOY, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid3";
+import { SAIL_SPEED } from "./reef-buoys.mjs";
+import { BOAT, DEEP_BUOY, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid4";
 
 const { smoothstep, lerp } = T.MathUtils;
 const up = T.Object3D.DEFAULT_UP, rollAxis = new T.Vector3(0, 0, 1);
@@ -78,10 +79,56 @@ export class Parrot {
     this.mixer.update(0);
   }
 
-  draw(p, t) {
+  // Fly alongside the same hull. Keep the flight clock running on reversals.
+  followBoat(route, t) {
+    const { age, remaining, origin, target } = route;
+    const left = remaining / SAIL_SPEED;
+    // An approach can be cancelled while the bird is already descending.
+    if (this.destination && this.destination !== target && this.approaching) {
+      this.rejoin = { t, from: this.root.position.clone(), facing: this.root.quaternion.clone() };
+    }
+    this.destination = target;
+    this.approaching = left < 0.48;
+    const { takeoff, landing } = FLIGHT;
+    const rising = age < takeoff && age < left;
+    const down = !rising && left < landing;
+    const state = this.state = {
+      route: "transfer", seconds: age,
+      phase: rising ? "takeoff" : down ? "landing" : "flight",
+      clip: rising ? "Takeoff" : down ? "Land" : "Fly_Loop",
+      phaseProgress: rising ? age / takeoff : down ? 1 - left / landing :
+        (age - takeoff) * 3 / FLIGHT.beats,
+    };
+    this.animate(state, t);
+    const { position, quaternion } = this.root;
+    // Vertical clearance above the gunwales. Blend the two ends to the
+    // actual rolling floats, not their static centres.
+    position.set(route.x - 0.65, 2.1 + 0.12 * Math.sin(age * 6), route.z - 0.6);
+    quaternion.setFromAxisAngle(up, route.yaw + Math.PI / 2);
+    const home = age < left ? origin : target;
+    const u = smoothstep(Math.min(age, left), 0, 0.48);
+    if (u < 1) {
+      const { float } = this.buoys.find(b => b.home === home);
+      float.localToWorld(this.buoy.fromArray(FLIGHT.buoy));
+      float.getWorldQuaternion(this.buoyRotation).multiply(this.facet).multiply(this.buoyFacing);
+      position.lerp(this.buoy, 1 - u);
+      quaternion.slerp(this.buoyRotation, 1 - u);
+    }
+    if (this.rejoin) {
+      const { from, facing, t: start } = this.rejoin;
+      const blend = (1 - smoothstep(t - start, 0, 0.32)) * smoothstep(left, 0, 0.32);
+      position.lerp(from, blend);
+      quaternion.slerp(facing, blend);
+      if (!blend) this.rejoin = null;
+    }
+  }
+
+  draw(p, t, route) {
+    if (route?.moving) return this.followBoat(route, t);
+    this.destination = this.rejoin = null;
     const state = this.state = parrotState(p);
     this.animate(state, t);
-    const home = nearestBuoy(p);
+    const home = route?.target ?? nearestBuoy(p);
     const { float } = this.buoys.find(b => b.home === home);
     const { position, quaternion } = this.root;
     const turning = state.age < FLIGHT.turn;
