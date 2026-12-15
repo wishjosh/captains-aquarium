@@ -1,5 +1,5 @@
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid2";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid3";
 import {
   HOME,
   BOAT,
@@ -8,6 +8,7 @@ import {
   jumpPlace,
   swimFromBoat,
   upRope,
+  ropeAscent,
   boardPlace,
   besideBoat,
   WHITE_Z,
@@ -64,12 +65,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid2";
+} from "./reef-motion.mjs?v=kid3";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid2";
+} from "./reef-story.mjs?v=kid3";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -1065,6 +1066,11 @@ function update(dt) {
     homeDwell = returnDwell(player, guideBuoy(), wentOut, homeDwell, dt);
     // The swimmer glides in with arms forward once it heads for the buoy.
     player.buoy = wentOut && !duel ? [guideBuoy().x, guideBuoy().z] : null;
+    // Hold the contact height during the return dwell, even if the terrain
+    // still changes the swimmer's depth. Do not change the free-swim physics.
+    if (duelStudy && world.captain.kid) {
+      player.gripY = homeDwell > 0 ? player.gripY ?? player.y : undefined;
+    }
     if (homeDwell > 0.46) {
       stage = "surfacing";
       player.reverse = false;
@@ -1073,6 +1079,10 @@ function update(dt) {
       $("pause").hidden = !duelStudy;
       landing = 0;
       riseFrom = { ...player };
+      if (duelStudy && world.captain.kid) {
+        riseFrom.y = player.gripY;
+        riseFrom.ascent = ropeAscent(riseFrom.y);
+      }
       dock = guideBuoy();
       if (duelStudy && (world.captain.stick || world.captain.kid)) Object.assign(player, upRope(riseFrom, dock, 0));
       clearInput();
@@ -1082,7 +1092,7 @@ function update(dt) {
     }
   } else if (stage === "surfacing") {
     landing += dt;
-    const duration = riseSeconds(-riseFrom.y);
+    const duration = riseFrom.ascent?.duration ?? riseSeconds(-riseFrom.y);
     if (duelStudy) {
       Object.assign(player, upRope(riseFrom, dock, landing));
       if (landing >= duration) {
@@ -1398,7 +1408,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid2");
+    const { createWorld } = await import("./reef-world.mjs?v=kid3");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {

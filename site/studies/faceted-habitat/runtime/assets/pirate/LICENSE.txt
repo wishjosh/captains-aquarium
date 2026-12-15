@@ -22,16 +22,17 @@ textures, rigs and animation clips are retained; Weapon_* props are hidden on
 runtime instances. Crew display labels and the transport tank are game-authored.
 Pier ladder geometry is authored in expedition.js; no external ladder asset.
 
-2026-12-15 Captain Aquarium character trial 3 — kid-captain-rigged.glb
-Original project character, paper boat hat and vertex colors. Blender iteration 8,
+2026-12-15 Captain Aquarium character trial 6 — kid-captain-rigged.glb
+Original project character, paper boat hat and vertex colors. Blender iteration 9,
 based on the approved iteration 4 mesh. No separate license granted for the character.
 Skeleton and animation source: Quaternius Universal Animation Library [Standard]
 3.0, UAL1_Standard.glb, CC0 1.0, https://quaternius.itch.io/universal-animation-library
 Arm fit and pelvis translation adapted to the child. Swim_Fwd_Short and Swim_Fwd_Long
 retime Swim_Fwd_Loop. The perched Ernest parrot is from captain.gltf (Pirate Kit above).
-Fifteen clips include the original eight, adapted Sitting_Idle_Loop, Sitting_Exit,
+Sixteen clips include the original eight, adapted Sitting_Idle_Loop, Sitting_Exit,
 Jump_Start and Jump_Loop, and project-authored Swim_Back_Push, Rope_Rise_Loop
 and Boat_Grab_Pull using blended and reposed UAL motions. The two return clips
-adapt Swim_Idle_Loop. The bench and fittings are game-authored.
+adapt Swim_Idle_Loop. The new Rope_Pull_Loop uses a reduced kick from Swim_Idle_Loop
+with project-authored arm and torso motion. The bench and fittings are game-authored.
 
 parrot-ernest.glb derives from the Ernest mesh and embedded Atlas texture in Characters_Captain_Barbarossa.gltf, Quaternius Pirate Kit (2023), CC0 1.0 Universal. Captain Aquarium added an independent eight-bone rig, opening wings, small feet and four animations (Perch_Idle_Loop, Takeoff, Fly_Loop and Land).

@@ -1,6 +1,6 @@
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid2";
+import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid3";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -243,13 +243,16 @@ const stock = Object.freeze({ length: 4.04, beam: 1.76, deck: 0.08 });
 // Measured in the standing bind pose. Deck fittings and the actor use one scale.
 export const KID_UNIT = CAPTAIN.height / 0.99913636217;
 const prepare = kid ? 0.68 : 0;
+export const ROPE_PULL_RATE = 1.25;
 export const RETURN = Object.freeze({
+  releaseY: -2.94, clearRise: 1.48, releaseFade: 0.22,
+  crest: 0.20, crestRise: 0.16, settle: 0.25, breath: 0.36, flagGap: 0.12,
   turn: 0.32, swim: SHORT, rail: 0.90, seated: 0.24,
-  grip: 0.210 * KID_UNIT, riseRate: 1,
+  grip: 0.210 * KID_UNIT, pullStart: 14 / 60,
   surfaceX: 1.48, surfaceZ: 0.38,
   railGap: 0.292 * KID_UNIT, railHeight: 0.860, catchTime: 11 / 30,
 });
-const cutToSeat = RETURN.turn + RETURN.swim + RETURN.rail;
+const cutToSeat = RETURN.breath + RETURN.turn + RETURN.swim + RETURN.rail;
 export const BOAT = Object.freeze({
   stock, scale: boatScale, length: stock.length * boatScale, beam: stock.beam * boatScale,
   deck: stock.deck * boatScale, south: 2.8 * boatScale, deepSouth: stick ? 3.05 : 2.8,
@@ -325,20 +328,87 @@ export function swimFromBoat(p, ax, az, dt, heading, north = LIMIT_Z) {
     p.z = home.z + BOAT.ropeRadius * Math.sin(angle);
   }
 }
+// 9th rig, rope-pull.json samples[].rise in game units at 60 Hz.
+// The two frames of shared grip count once. The last sample closes the cycle.
+const lift = [
+  0, 0.016570583, 0.033141795, 0.051501262, 0.073315495, 0.100015479,
+  0.132699853, 0.172057929, 0.218325968, 0.271267558, 0.330193423, 0.39400567,
+  0.461271775, 0.530326667, 0.599381622, 0.666648382, 0.730459961, 0.789385917,
+  0.842327923, 0.888595612, 0.927954213, 0.960638024, 0.987337567, 1.009152432,
+  1.027511804, 1.044082394, 1.060653723, 1.079013032, 1.100827302, 1.127527296,
+  1.160211621, 1.199569712, 1.245837637, 1.298779218, 1.357705199, 1.421517564,
+  1.488783333, 1.557838298, 1.626893323, 1.694160012, 1.75797155, 1.816897644,
+  1.869839695, 1.916107468, 1.955465919, 1.988149888, 2.01484934, 2.036664058,
+  2.055023546,
+];
+function pullRise(time) {
+  const last = lift.length - 1, frame = 60 * time;
+  const cycles = Math.floor(frame / last), part = frame - cycles * last;
+  const i = Math.floor(part);
+  return cycles * lift[last] + mix(lift[i], lift[i + 1], part - i);
+}
+function timeAtRelease(height, end) {
+  let start = 0;
+  for (let i = 0; i < 44; i++) {
+    const t = (start + end) / 2;
+    if (height(t) < RETURN.releaseY) start = t;
+    else end = t;
+  }
+  return end;
+}
+export function ropeAscent(startY, rate = ROPE_PULL_RATE) {
+  rate = clamp(rate, 0.1, 1.3);
+  const phase = t => RETURN.pullStart + t * rate;
+  const base = pullRise(phase(0));
+  const held = t => startY + pullRise(phase(t)) - base;
+  const free = t => riseHeight(startY, t);
+  const duration = riseSeconds(-startY);
+  if (startY >= RETURN.releaseY) {
+    return { duration, releaseAt: 0, heightAt: free, pullTimeAt: () => phase(0) };
+  }
+  const cycles = Math.ceil((RETURN.releaseY - startY) / lift.at(-1));
+  const releaseAt = timeAtRelease(held, cycles * (lift.length - 1) / (60 * rate));
+  const join = timeAtRelease(free, duration - RETURN.settle);
+  // Start the free rise at the outgoing palm speed. Integrating a smoothstep
+  // brings its clock back to normal before the crest and the breathing pause.
+  const h = 1e-6;
+  const ratio = (held(releaseAt) - held(releaseAt - h)) / (free(join + h) - free(join));
+  const blend = 0.24, delay = blend * (1 - ratio) / 2;
+  return {
+    duration: releaseAt + duration - join + delay,
+    releaseAt,
+    pullTimeAt: t => phase(Math.min(t, releaseAt)),
+    heightAt(t) {
+      if (t < releaseAt) return held(t);
+      const dt = t - releaseAt, u = dt / blend;
+      const advance = dt >= blend ? dt - delay :
+        blend * (ratio * u + (1 - ratio) * u ** 3 * (1 - 0.5 * u));
+      return free(join + advance);
+    },
+  };
+}
 export function upRope(from, home, seconds) {
-  const duration = riseSeconds(-from.y), t = seconds / duration;
+  const ascent = kid ? from.ascent ?? ropeAscent(from.y) : null;
+  const duration = ascent?.duration ?? riseSeconds(-from.y), t = seconds / duration;
   if (kid) {
-    // Leave the line below the float. Use depth so both ascents clear the flag.
-    const y = riseHeight(from.y, seconds);
-    const release = smooth((y + 4.05) / 2.1);
+    // Release by root height, independently of the head pose and gift size.
+    const height = ascent.heightAt(seconds), surfaceIn = duration - seconds;
+    const release = smooth((height - RETURN.releaseY) / RETURN.clearRise);
     const angle = Math.atan2(from.z - home.z, from.x - home.x) * (1 - smooth(t / 0.70));
+    // Open the radius before circling to the surface spot. A straight chord
+    // from the far side would pass through the float.
+    const radius = mix(RETURN.grip, Math.hypot(RETURN.surfaceX, RETURN.surfaceZ), release);
+    const azimuth = mix(angle, Math.atan2(RETURN.surfaceZ, RETURN.surfaceX), release);
+    const wave = smooth((RETURN.settle + RETURN.crestRise - surfaceIn) / RETURN.crestRise) *
+      smooth(surfaceIn / RETURN.settle);
     return {
-      x: home.x + mix(RETURN.grip * Math.cos(angle), RETURN.surfaceX, release),
-      z: home.z + mix(RETURN.grip * Math.sin(angle), RETURN.surfaceZ, release),
-      y, heading: angle - Math.PI / 2,
+      x: home.x + radius * Math.cos(azimuth) + RETURN.flagGap * release,
+      z: home.z + radius * Math.sin(azimuth),
+      y: height + RETURN.crest * wave, heading: angle * (1 - release) - Math.PI / 2,
       vx: 0, vy: 0, vz: 0, cruise: 0, turn: 0, stroke: null,
+      pullTime: ascent.pullTimeAt(seconds), releaseAt: ascent.releaseAt,
       rope: t, ropeSeconds: seconds, release, buoy: [home.x, home.z],
-      returnStage: "line", surfaceIn: duration - seconds,
+      returnStage: "line", surfaceIn,
     };
   }
   const transfer = home === DEEP_BUOY ? BOAT.deepTransfer : BOAT.transfer;
@@ -369,9 +439,11 @@ function surfacePlace(home, seconds, time) {
     return { ...onDeck(home, time), returnStage: "seated", air: 1 - pop, pop };
   }
   const boat = boatPlace(home, time);
-  const turn = smooth(seconds / RETURN.turn);
-  const stroke = clamp(seconds - RETURN.turn, 0, RETURN.swim);
-  const rail = Math.max(0, seconds - RETURN.turn - RETURN.swim);
+  // Keep the existing camera, parrot and swimming clocks at zero during the breath.
+  const surface = Math.max(0, seconds - RETURN.breath);
+  const turn = smooth(surface / RETURN.turn);
+  const stroke = clamp(surface - RETURN.turn, 0, RETURN.swim);
+  const rail = Math.max(0, surface - RETURN.turn - RETURN.swim);
   // Aim at the straight part of the near gunwale, clear of the oarlocks.
   const startX = home.x + RETURN.surfaceX, startZ = home.z + RETURN.surfaceZ;
   const endX = boat.x + (home === HOME ? 0.88 : -0.12);
@@ -383,10 +455,15 @@ function surfacePlace(home, seconds, time) {
   const travel = (stroke + strokeLead({ time: stroke, period: RETURN.swim })) / RETURN.swim;
   return {
     ...newSwimmer(), air: 1, pose: 1,
-    x: mix(startX, endX, travel), z: mix(startZ, endZ, travel), y: -0.14,
+    // Clear the leaning flag with the larger helmet. Rejoin the original path
+    // during the turn, before the first stroke and the parrot's takeoff.
+    x: mix(startX, endX, travel) + RETURN.flagGap * (1 - turn),
+    z: mix(startZ, endZ, travel), y: -0.14,
     heading: facing + deltaAngle(facing, -Math.PI) * stand,
-    returnStage: seconds < RETURN.turn ? "turn" : seconds < cutToSeat - RETURN.rail ? "swim" : "rail",
-    surface: seconds, strokeTime: stroke, stand, railTime: rail, railZ: endZ + RETURN.railGap,
+    returnStage: seconds < RETURN.breath ? "breath" : surface < RETURN.turn ? "turn" :
+      seconds < cutToSeat - RETURN.rail ? "swim" : "rail",
+    surface, breathLeft: Math.max(0, RETURN.breath - seconds),
+    strokeTime: stroke, stand, railTime: rail, railZ: endZ + RETURN.railGap,
   };
 }
 export function boardPlace(home, seconds, time) {
@@ -724,7 +801,7 @@ export function companionPlace(point, slot, lane = point.x, { bottom } = reef) {
 // Going up the buoy line takes longer from deeper water.
 export const riseSeconds = depth => clamp(0.24 * depth, 1.25, 3.64);
 export function riseHeight(from, seconds, terrain = reef) {
-  const t = clamp(seconds / (riseSeconds(-from) - 0.25), 0, 1);
+  const t = clamp(seconds / (riseSeconds(-from) - (kid ? RETURN.settle : 0.25)), 0, 1);
   // Spread the extra depth over the stroke without increasing the peak speed.
   const ease = terrain === beach ? smooth(t) : smooth(t) + 1.5 * (t * (1 - t)) ** 2 * (1 - 2 * t);
   return mix(from, -0.14, ease);

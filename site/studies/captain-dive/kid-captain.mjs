@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid2";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid3";
 import { LONG, GLIDE } from "./kid-stroke.mjs";
 
 const { smoothstep, lerp } = T.MathUtils;
@@ -138,9 +138,20 @@ export class KidCaptain {
       name = phase < start ? "Jump_Start" : "Jump_Loop";
       time = phase < start ? phase : phase - start;
       fade = phase < start ? 0.10 : 0;
+    } else if ((onLine && p.release > 0) || p.returnStage === "breath") {
+      // Open both hands as we leave the line. End at the first frame of the turn.
+      if (onLine && this.lastName === "Rope_Pull_Loop") {
+        this.sample(this.lastName, p.pullTime, dt, 0, false);
+        dt = Math.min(dt, Math.max(0, p.ropeSeconds - p.releaseAt));
+      }
+      const left = onLine ? p.surfaceIn + RETURN.breath : p.breathLeft;
+      time = this.clips.Swim_Idle_Loop.getClip().duration - left;
+      fade = RETURN.releaseFade;
     } else if (reaching) {
-      name = "Rope_Rise_Loop";
-      time = onLine ? p.ropeSeconds * RETURN.riseRate : 0;
+      // Enter the middle of the first left-hand pull directly, then start
+      // the clip clock only when the ascent takes over from the dwell.
+      name = "Rope_Pull_Loop";
+      time = onLine ? p.pullTime : RETURN.pullStart;
       fade = 0.26;
     } else if (rail) {
       name = "Boat_Grab_Pull";
@@ -172,6 +183,7 @@ export class KidCaptain {
     this.lastName = name;
     this.lastTime = time;
     this.root.position.set(p.x, p.y, p.z);
+    if (!onLine && reaching && p.gripY != null) this.root.position.y = p.gripY;
     this.root.rotation.y = Math.PI - p.heading;
     // upRope already aligns both hands and carries the swimmer off the line.
     const grip = !onLine && reaching ? 1 - smoothstep(distance, 1.16, 1.85) : 0;
