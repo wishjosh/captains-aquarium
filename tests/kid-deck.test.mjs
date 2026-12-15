@@ -7,16 +7,17 @@ import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFL
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid1");
+const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid2");
 const { makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid1");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid2");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 const { BOAT, HOME, DEEP_BUOY, CAPTAIN, KID_UNIT } = m;
 const glb = await readFile(new URL("../site/studies/faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb", import.meta.url));
 async function setup() {
   const asset = await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.length), "");
-  const kid = new KidCaptain(asset, new T.Scene(), new T.Group());
+  const kid = new KidCaptain(asset, new T.Scene());
   kid.root.scale.setScalar(CAPTAIN.scale);
   return kid;
 }
@@ -36,15 +37,108 @@ test("the kid sits, stands, jumps and lands at the same swim start within the ex
     const p = i <= 0 ? m.onDeck(HOME, t, 1) : m.jumpPlace(t, t);
     c.draw(p, t, 1/60, p.pose, 0);
     names.add(c.lastName);
-    if (i <= 0) {
-      const b = m.boatPlace(HOME, t);
-      const bird = point(c.equipment.parrot).sub(new T.Vector3(b.x, b.y, b.z));
-      near(bird.applyAxisAngle(new T.Vector3(0, 0, 1), -b.roll).y, BOAT.deck + BOAT.seat);
-    }
   }
   assert.deepEqual([...names], ["Sitting_Idle_Loop", "Sitting_Exit", "Jump_Start", "Jump_Loop", "Swim_Idle_Loop"]);
   near(m.jumpPlace(BOAT.prepare + 0.75, 1).y, 0);
   near(m.jumpPlace(BOAT.prepare + BOAT.launch, 1).z, 4.2525);
+});
+
+test("the parrot flies two complete wingbeats and lands on the moving supports", async () => {
+  const scene = new T.Scene();
+  const buoys = [HOME, DEEP_BUOY].map(h => makeBuoy(scene, h, m.reef.bottom));
+  const bytes = await readFile(new URL("../site/studies/faceted-habitat/runtime/assets/pirate/parrot-ernest.glb", import.meta.url));
+  // Node has no image decoder. Skip only the embedded colour map.
+  const loader = new GLTFLoader().register(() => ({
+    name: "testNoTexture", loadTexture: () => Promise.resolve(null),
+  }));
+  const asset = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), "");
+  const bird = new Parrot(scene, buoys, asset);
+  const mesh = bird.root.getObjectByProperty("isSkinnedMesh", true);
+  assert.equal(mesh.skeleton.bones.length, 8);
+  const soles = [[], []];
+  const vertices = mesh.geometry.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i);
+    if (Math.abs(vertices.getY(i)) < 1e-6 && Math.abs(x) > 0.02) soles[Number(x > 0)].push(i);
+  }
+  assert.ok(soles.every(side => side.length > 0));
+  for (const duration of [FLIGHT.outbound, FLIGHT.inbound]) {
+    assert.ok(duration >= 0.9 && duration <= 1.6);
+    const rate = 2 * bird.actions.Fly_Loop.getClip().duration / (duration - FLIGHT.takeoff - FLIGHT.landing);
+    assert.ok(rate >= 0.85 && rate <= 1.15);
+  }
+  const up = new T.Vector3(0, 1, 0);
+  function draw(p, t, support) {
+    for (const buoy of buoys) buoy.update(t);
+    bird.draw(p,t);
+    const s = bird.state;
+    assert.equal(s.support, support);
+    assert.equal(bird.action.getClip().name, {
+      perch: "Perch_Idle_Loop", takeoff: "Takeoff", flight: "Fly_Loop", landing: "Land",
+    }[s.phase]);
+    if (s.phase === "flight") near(bird.action.time, (s.phaseProgress * 2 % 1) / 3);
+    assert.ok(s.phaseProgress >= 0 && s.phaseProgress <= 1);
+    const foot = point(bird.root);
+    assert.ok(foot.y > 0);
+    const home = m.nearestBuoy(p);
+    const contact = support ?? (s.seconds <= FLIGHT.crouch ? (s.route === "outbound" ? "bench" : "buoy") :
+      s.seconds >= FLIGHT[s.route] - FLIGHT.settle ? (s.route === "outbound" ? "buoy" : "bench") : null);
+    if (contact === "bench") {
+      const b = m.boatPlace(home,t);
+      const local = foot.sub(new T.Vector3(b.x,b.y,b.z)).applyAxisAngle(new T.Vector3(0,0,1),-b.roll);
+      near(local.y, BOAT.deck + BOAT.seat);
+      near(local.distanceTo(new T.Vector3(...FLIGHT.bench)),0);
+    } else if (contact === "buoy") {
+      const {float} = buoys.find(b => b.home === home);
+      const local = float.worldToLocal(foot.clone());
+      near(local.distanceTo(new T.Vector3(...FLIGHT.buoy)),0);
+      const down = up.clone().negate().applyQuaternion(float.getWorldQuaternion(new T.Quaternion()));
+      const ray = new T.Raycaster(foot.clone().sub(down),down);
+      float.children[0].updateWorldMatrix(true,false);
+      near(ray.intersectObject(float.children[0])[0].distance,1);
+    }
+    if (support) {
+      // The body origin alone cannot reveal a lifted foot on a curved float.
+      bird.root.updateMatrixWorld(true);
+      const { float } = buoys.find(b => b.home === home);
+      const down = up.clone().negate().applyQuaternion(float.getWorldQuaternion(new T.Quaternion()));
+      for (const side of soles) {
+        const gaps = side.map(i => {
+          const vertex = mesh.getVertexPosition(i, new T.Vector3()).applyMatrix4(mesh.matrixWorld);
+          if (support === "bench") return bird.root.worldToLocal(vertex).y;
+          const ray = new T.Raycaster(vertex.sub(down), down);
+          return ray.intersectObject(float.children[0])[0].distance - 1;
+        });
+        near(Math.min(...gaps), 0);
+        assert.ok(Math.max(...gaps) < 0.005);
+      }
+    }
+    return s.phase;
+  }
+  const phases = new Set();
+  for (let i = 0; i <= 205; ++i) {
+    const t = i / 100, p = m.jumpPlace(BOAT.prepare + t,t);
+    phases.add(draw(p,t,t === 0 ? "bench" : t >= FLIGHT.outbound ? "buoy" : undefined));
+  }
+  assert.deepEqual([...phases], ["perch","takeoff","flight","landing"]);
+  for (let i = 0; i < 120; i++) {
+    draw({x:0, y:-10, z:6 - i * 0.5}, 3+i/12, "buoy");
+  }
+  for (const home of [HOME,DEEP_BUOY]) {
+    draw(m.onDeck(home,0),0,"bench");
+    const from = {...home, y:home === HOME ? -5.2 : -18.6};
+    for (let i=0; i<=60; ++i) {
+      const t = i * m.riseSeconds(-from.y) / 60;
+      draw(m.upRope(from,home,t), t, "buoy");
+    }
+    const back = new Set();
+    for (let i=0; i<=BOAT.board*100; ++i) {
+      const t = i/100, elapsed = t - m.RETURN.turn;
+      const support = elapsed <= 0 ? "buoy" : elapsed >= FLIGHT.inbound - 1e-9 ? "bench" : undefined;
+      back.add(draw(m.boardPlace(home,t,t),t,support));
+    }
+    assert.deepEqual([...back], [...phases]);
+  }
 });
 
 test("two rear flicks each push once, then rest, without yaw or extra translation", async () => {

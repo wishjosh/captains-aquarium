@@ -33,3 +33,5 @@ Fifteen clips include the original eight, adapted Sitting_Idle_Loop, Sitting_Exi
 Jump_Start and Jump_Loop, and project-authored Swim_Back_Push, Rope_Rise_Loop
 and Boat_Grab_Pull using blended and reposed UAL motions. The two return clips
 adapt Swim_Idle_Loop. The bench and fittings are game-authored.
+
+parrot-ernest.glb derives from the Ernest mesh and embedded Atlas texture in Characters_Captain_Barbarossa.gltf, Quaternius Pirate Kit (2023), CC0 1.0 Universal. Captain Aquarium added an independent eight-bone rig, opening wings, small feet and four animations (Perch_Idle_Loop, Takeoff, Fly_Loop and Land).

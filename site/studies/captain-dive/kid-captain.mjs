@@ -1,13 +1,12 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid1";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid2";
 import { LONG, GLIDE } from "./kid-stroke.mjs";
 
 const { smoothstep, lerp } = T.MathUtils;
 const vec = () => new T.Vector3();
-export const PARROT_POSITION = "beside"; // "shoulder" or "beside"
 
 export class KidCaptain {
-  constructor(asset, scene, perch) {
+  constructor(asset, scene) {
     this.kid = true;
     this.root = new T.Group();
     this.tilt = new T.Group();
@@ -25,7 +24,6 @@ export class KidCaptain {
     });
     const box = new T.Box3().setFromObject(this.actor, true);
     this.actor.scale.setScalar(CAPTAIN.height / (CAPTAIN.scale * (box.max.y - box.min.y)));
-    // The helmet follows a head-local marker independently of the parrot.
     // This bind-space center minimizes the distance to the hat and mid-neck.
     this.actor.updateMatrixWorld(true);
     // The lowest point moves from heel to toe as the knees straighten.
@@ -35,9 +33,6 @@ export class KidCaptain {
       if (position.getY(i) < 0.015) this.soles.push(i);
     }
     this.contact = vec();
-    this.perchPoint = vec();
-    this.perchRotation = new T.Quaternion();
-    this.rotation = new T.Quaternion();
     const marker = (bone, x, y, z) => {
       const point = new T.Object3D();
       point.position.copy(bone.worldToLocal(this.actor.localToWorld(vec().set(x, y, z))));
@@ -50,11 +45,7 @@ export class KidCaptain {
         marker(this.bones["hand_" + side], i ? -0.181 : 0.181, 0.382, -0.014)),
       palms: ["l","r"].map((side, i) =>
         marker(this.bones["hand_" + side], (i ? -173 : 173) / 935, (399 - 89 * 0.43) / 935, -13 / 935)),
-      parrot: perch,
     };
-    this.tilt.add(perch);
-    perch.scale.setScalar(1);
-    perch.quaternion.identity();
     this.helmetAt = vec();
     this.mixer = new T.AnimationMixer(this.actor);
     this.clips = Object.fromEntries(asset.animations.map(c => [c.name, this.mixer.clipAction(c)]));
@@ -111,7 +102,7 @@ export class KidCaptain {
     return -low * this.actor.scale.y;
   }
 
-  draw(p, t, dt, water, plunge, bubbleSize = 1) {
+  draw(p, t, dt, water, plunge) {
     const jumping = p.jump !== undefined;
     const onBoat = p.deck && !jumping && water < 0.5;
     const standing = jumping && p.prep < BOAT.stand;
@@ -234,50 +225,5 @@ export class KidCaptain {
       this.root.position.z -= Math.max(0, center.z - (p.railZ - 0.88)) * (1 - p.stand);
       this.root.updateMatrixWorld(true);
     }
-    const bird = this.equipment.parrot;
-    bird.rotation.set(0, 0, 0);
-    this.bones.upperarm_r.getWorldPosition(bird.position);
-    this.tilt.worldToLocal(bird.position);
-    if (PARROT_POSITION === "shoulder") {
-      // Keep the bird at shoulder height just beyond the helmet. The shoulder
-      // is narrower than the bubble, leaving a gap under the bird's feet.
-      this.equipment.center.getWorldPosition(this.helmetAt);
-      this.tilt.worldToLocal(this.helmetAt);
-      const clearance = (CAPTAIN.radius * bubbleSize + 0.21) / CAPTAIN.scale;
-      bird.position.x = Math.min(bird.position.x - 0.11, this.helmetAt.x - clearance);
-      bird.position.y += 0.04;
-    } else {
-      // Keep the bird beside the shoulder but clear of the extended arm.
-      bird.position.x -= 0.96;
-      bird.position.y += 0.08 + 0.055 * Math.sin(3.1 * t) * water;
-      bird.rotation.x = 0.48 * water;
-    }
-    // The climbing camera looks along the line from below. Keep the bird
-    // alongside the line as the captain circles it, clear of the buoy.
-    if (onLine || surface) {
-      const point = this.equipment.center.getWorldPosition(this.perchPoint);
-      const u = onLine ? 1 - smoothstep(p.surfaceIn, 0, 0.95) : 1;
-      point.x += lerp(-1.34, 0.14, u);
-      point.z -= 1.26 * u;
-      point.y -= lerp(0.4, 0.06, u);
-      bird.position.copy(this.tilt.worldToLocal(point));
-      bird.rotation.x -= pitch;
-    }
-    if (p.deck) {
-      if (jumping) bird.rotation.x -= pitch;
-      const weight = jumping ? 1 - smoothstep(p.jump, 0.22, 0.74) : 1;
-      const boat = boatPlace(nearestBuoy(p), t);
-      const rot = this.perchRotation.setFromAxisAngle(T.Object3D.DEFAULT_UP, Math.PI);
-      const point = this.perchPoint.set(-0.52, BOAT.deck + BOAT.seat, 0.36);
-      this.rotation.set(0, 0, Math.sin(boat.roll / 2), Math.cos(boat.roll / 2));
-      point.applyQuaternion(this.rotation);
-      point.x += boat.x;
-      point.y += boat.y;
-      point.z += boat.z;
-      rot.premultiply(this.rotation);
-      bird.position.lerp(this.tilt.worldToLocal(point), weight);
-      bird.quaternion.slerp(rot.premultiply(this.tilt.getWorldQuaternion(this.rotation).invert()), weight);
-    }
-    bird.updateMatrixWorld(true);
   }
 }

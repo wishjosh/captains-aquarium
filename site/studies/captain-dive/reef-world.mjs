@@ -1,10 +1,11 @@
 import { KidCaptain } from "./kid-captain.mjs";
+import { Parrot } from "./kid-parrot.mjs";
 import { SwimCamera } from "./kid-camera.mjs";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid1";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid1";
+import { loadReefModels } from "./reef-fish.mjs?v=kid2";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid2";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -31,7 +32,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid1";
+} from "./reef-motion.mjs?v=kid2";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -867,11 +868,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const roster = singleChromis ? entries.slice(0, 1) : duelStudy ? duelEntries : entries;
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
-  const [captainAsset, stones, makeFish, pirate] = await Promise.all([
+  const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
     loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
-    kid ? loader.loadAsync(asset("runtime/assets/pirate/captain.gltf")) : null,
+    kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
   ]);
   const cliffs = duelStudy ? rocks : comparisonRocks;
   const shelf = duelStudy ? new T.Group() : null;
@@ -958,10 +959,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   );
   scene.add(dust);
   const captain = kid
-    ? new KidCaptain(captainAsset, scene, new Swimmer(pirate, new T.Group()).equipment.perch)
+    ? new KidCaptain(captainAsset, scene)
     : new Swimmer(captainAsset, scene, bottom),
     captainShadow = shadow(scene);
   captain.root.scale.setScalar(CAPTAIN.scale);
+  const parrot = kid ? new Parrot(scene, buoys, parrotAsset) : null;
   const walkPose = kid ? [] : captain.base.map(([bone]) => ({
     bone,
     position: v(),
@@ -1223,7 +1225,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     radar.position.set(p.x, p.y, p.z);
     radar.rotation.y = -p.heading;
     if (kid) {
-      captain.draw(p, t, dt, swimPose, plunge, size);
+      captain.draw(p, t, dt, swimPose, plunge);
+      parrot.draw(p, t);
     } else {
       if (swimPose < 1) {
         captain.actor.userData.controller.update(dt, !duelStudy && p.cruise > 0.09);
@@ -1301,7 +1304,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     z: p.z + ((y - p.y) * offset.z) / offset.y,
   });
   return {
-    captain, scene, T, animals,
+    captain, parrot, scene, T, animals,
     bubble,
     radar,
     stirSand,

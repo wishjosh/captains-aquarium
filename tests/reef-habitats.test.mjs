@@ -6,7 +6,7 @@ import {
   BOAT, BRAKE, HOME, SHORE, CAPTAIN, GROTTO, EAVE, seaweedRocks, newSwimmer, routeDepth, coast, bottom,
   fishClear, fishPlace, schoolPlace, shyFish, pufferPlace, DUEL, duelEntries, placeName, shoreLimit,
   swimFromBoat, nearestBuoy, returnDwell, upRope, riseSeconds, boardPlace,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid1";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid2";
 
 const here = (x, z) => ({ ...newSwimmer(), x, z, y: -routeDepth(z) });
 test("the atlas, habitat names and patrols agree, including the puffer's escape and every shy fish", () => {
