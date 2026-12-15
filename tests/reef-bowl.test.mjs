@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid5";
-import { BOWL, bowlPlace, DELIVERY_SECONDS } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid5";
-import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid5";
+import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid6";
+import { BOWL, bowlPlace, DELIVERY_SECONDS } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid6";
+import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid6";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid5");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid5");
-const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid5");
+const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid6");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid6");
+const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid6");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -74,10 +74,10 @@ test("the half-submerged bowl clears each berth, the mooring and rocks", () => {
 
 test("the tow trails a turn, clears the hull and docks without a jump", () => {
   let step = 0, hull = Infinity, buoy = Infinity;
-  for (const reverse of [0.25, 0.7, 1.5, 3, 4.6, 6]) {
+  for (const reverse of [0.25, 0.7, 1.5, 3, 4.6, 6, 10]) {
     const route = new BoatRoute(boatPlace);
     let before = bowlPlace(route,0);
-    for (let i = 1; i <= (reverse + 6) * 60; i++) {
+    for (let i = 1; i <= (reverse + 11) * 60; i++) {
       const t = i / 60;
       route.follow(t <= reverse ? DEEP_BUOY : HOME, 1/60);
       const c = bowlPlace(route,t), dx = c.x-route.x, dz = c.z-route.z;

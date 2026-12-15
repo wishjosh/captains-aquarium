@@ -6,9 +6,9 @@ import {
   BOAT, BRAKE, HOME, SHORE, CAPTAIN, GROTTO, EAVE, seaweedRocks, newSwimmer, routeDepth, coast, bottom,
   fishClear, fishPlace, schoolPlace, shyFish, pufferPlace, DUEL, duelEntries, placeName, shoreLimit,
   swimFromBoat, nearestBuoy, returnDwell, upRope, riseSeconds, boardPlace,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid5";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid6";
 
-const here = (x, z) => ({ ...newSwimmer(), x, z, y: -routeDepth(z) });
+const here = (x, z) => ({ ...newSwimmer(), x, z, y: -routeDepth(z,x) });
 test("the atlas, habitat names and patrols agree, including the puffer's escape and every shy fish", () => {
   assert.equal(GOAL, 5);
   assert.equal(forestSpecies.length, 7);
@@ -46,7 +46,7 @@ test("the atlas, habitat names and patrols agree, including the puffer's escape 
       }
     }
   }
-  assert.deepEqual(shoals, [13, 1, 2, 1, 6, 6, 6, 5, 1, 1]);
+  assert.deepEqual(shoals, [13, 1, 2, 1, 6, 6, 6, 5, 1, 4]);
 });
 test("both banks slow the inward component and the widened shore preserves the boat lane", () => {
   for (const sign of [-1, 1]) {
@@ -73,23 +73,22 @@ test("both banks slow the inward component and the widened shore preserves the b
     assert.ok(Math.abs(out.vx) < 1e-9 && Math.abs(out.vz + 1) < 1e-9);
   }
 });
-test("the forest turns the captain on either flank, only the central channel leads offshore", () => {
-  for (const x of [-14.9, -11, -8, 0, 8, 11, 14.9]) {
-    let p = here(x, -13);
+test("the forest turns the captain on either flank, the whole width opens after the gift", () => {
+  for (const x of [-33,-22,-11,0,11,22,33]) {
+    let p = here(x, FOREST_EDGE+2);
     for (let i = 0; i < 220 && !p.atEdge; i++) p = forestSwim(p, 0, -1, 1 / 60);
     assert.equal(p.z, FOREST_EDGE);
     assert.ok(p.atEdge && p.turnLeft > 0);
-    p = here(x, -13);
+    p = here(x, FOREST_EDGE+2);
     for (let i = 0; i < 160; i++) swimFromBoat(p, 0, -1, 1 / 60);
-    if (x === 0) assert.ok(p.z < -19);
-    else assert.ok(p.z >= FOREST_EDGE && Math.abs(p.x - x) < 0.1);
+    assert.ok(p.z < FOREST_EDGE-5 && Math.abs(p.x - x) < .1);
   }
 });
 test("steering straight towards the guided buoy reaches the rope and deck from all four corners", () => {
   for (const x of [-HALF_WIDTH, HALF_WIDTH]) for (const z of [FOREST_EDGE, SHORE.end]) {
     const p = { ...here(x, z), buoy: [HOME.x, HOME.z] };
     let dwell = 0;
-    for (let i = 0; i < 720 && dwell < 0.46; i++) {
+    for (let i = 0; i < 1500 && dwell < 0.46; i++) {
       const h = nearestBuoy(p);
       assert.equal(h, HOME);
       const d = Math.hypot(h.x - p.x, h.z - p.z);
@@ -110,8 +109,8 @@ test("reef residents keep their distinct cover and height during a full patrol",
       if (e.s === 5) assert.ok(Math.abs(p.x) > 3 && gap > 0.5 && gap < 1.25);
       if (e.s === 7) assert.ok(seaweedRocks.some(([x, z, w, d]) =>
         Math.hypot(p.x - x, p.z - z) < Math.min(w, d) + 2.1));
-      if (e.s === 1) assert.ok(Math.abs(p.x - GROTTO[0]) < 0.4 && p.z > -0.4 && p.z < 0.05);
-      if (e.s === 6) assert.ok(p.z < GROTTO[1] - GROTTO[3]);
+      if (e.s === 1) assert.ok(Math.abs(p.x - GROTTO[0]) < 0.4 && p.z > GROTTO[1]+3 && p.z < GROTTO[1]+3.6);
+      if (e.s === 6) assert.ok(p.z > GROTTO[1]+GROTTO[3] && p.z < GROTTO[1]+7);
       if (e.s === 0 || e.s === 9) assert.ok(gap > 1.9);
     }
   }

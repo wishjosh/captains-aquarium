@@ -1,8 +1,8 @@
-import { DELIVERY_SECONDS, sendFish, sentText, bowlPlace } from "./reef-delivery.mjs?v=kid5";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid5";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid5";
+import { DELIVERY_SECONDS, sendFish, sentText, bowlPlace } from "./reef-delivery.mjs?v=kid6";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid6";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid6";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid5";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid6";
 import {
   HOME,
   BOAT,
@@ -16,7 +16,7 @@ import {
   upRope,
   ropeAscent,
   boardPlace,
-  WHITE_Z,
+
   DEEP_Z,
   FOOT_Z,
   underwater,
@@ -66,12 +66,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid5";
+} from "./reef-motion.mjs?v=kid6";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
-  story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
+  FOREST_EDGE, story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid5";
+} from "./reef-story.mjs?v=kid6";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -161,7 +161,7 @@ const stick = $("stick");
 let stickTouch = null, shownAngle = DUEL_SEARCH_ANGLE;
 let station = null, chase = null;
 let locked = duelStudy && !seaOpen(record), giftNext = null, giftTime = 0;
-let memoUntil = 0, edgeUntil = 0, giftWorn = 0;
+let radioUntil = 0, memoUntil = 0, edgeUntil = 0, giftWorn = 0;
 const SEAL_SECONDS = 0.8, GIFT_SEAL_SECONDS = 1.4;
 let seal = 0;
 const boatRoute = duelStudy ? new BoatRoute(boatPlace) : null;
@@ -194,7 +194,7 @@ function openModes() {
   $("intro").hidden = false;
   if (!world && !loadingWorld && stage !== "lost") {
     $("load-status").hidden = false;
-    $("load-status").textContent = "감태숲을 불러오는 중…";
+    $("load-status").textContent = "바다를 불러오는 중…";
     loadingWorld = prepareWorld();
   }
   if (world) $("start").focus({preventScroll:true});
@@ -260,17 +260,18 @@ if (duelStudy) {
   };
   $("place").textContent = deckName;
   $("home-marker").textContent = "배로 가는 줄";
-  canvas.setAttribute("aria-label", "빈 곳을 누르면 조이스틱이 떠요. 위로 밀어 배에서 뛰어들고 감태숲을 헤엄쳐요.");
+  canvas.setAttribute("aria-label", "빈 곳을 누르면 조이스틱이 떠요. 위로 밀어 배에서 뛰어들고 섬 쪽으로 헤엄쳐요.");
   stick.setAttribute("role", "group");
   stick.setAttribute("aria-label", "헤엄치는 방향 조이스틱");
-  document.title = "감태숲 잠영 · 캡틴 다이브";
-  $("title").textContent = "감태숲 잠영";
+  document.title = "보목에서 문섬까지 · 캡틴 다이브";
+  $("title").textContent = "보목에서 문섬까지";
   $("instructions").textContent = "물고기를 부채꼴 안에 두고 따라가요. 할아버지가 만든 장치로 물고기를 배로 보내요. 부표로 돌아오면 도감에 남아요.";
   $("promise").hidden = record.counts.some(Boolean);
   card($("promise").firstElementChild, story.forest);
   card($("promise").lastElementChild, story.promise);
   card($("gift").firstElementChild, story.gift);
   card($("white-memo"), story.white);
+  $("white-memo").after($("white-radio"));
   card($("white-radio"), story.question);
   $("gift").onclick = endGift;
   for (const id of ["start", "gift", "pause", "resume", "home-text", "again", "open-book", "tank-link"])
@@ -386,7 +387,7 @@ function start(choice) {
   shot = null;
   record = readRecord();
   locked = duelStudy && !seaOpen(record);
-  memoUntil = edgeUntil = 0;
+  radioUntil = memoUntil = edgeUntil = 0;
   clearInput();
   sent.length = 0;
   lastSent = -Infinity;
@@ -670,7 +671,7 @@ function updateTracking(dt) {
   if (captureLocked && !duelStudy) return;
   if (!captureLocked) lastTrackPlace = null;
   function range(p, halfAngle) {
-    if ((locked && p.z <= WHITE_Z) || !sameWater(p)) return Infinity;
+    if ((locked && p.z <= FOREST_EDGE) || !sameWater(p)) return Infinity;
     const position = world.onRadarPlane(p, player.y);
     const d = dist(player, position);
     if (
@@ -779,8 +780,6 @@ function finish() {
     haul = sent.map((f) => f.s),
     ids = [...new Set(haul)];
   const next = registerReturn(previous, haul);
-  const radio = duelStudy && showRadio(next, memoUntil > 0);
-  if (radio) next.whiteRadioSeen = true;
   saveRecord(next);
   $("result-title").textContent = ids.length
     ? "배로 보낸 " + ids.map((i) => species[i].name).join(" · ")
@@ -791,7 +790,6 @@ function finish() {
   if (duelStudy) {
     locked = !seaOpen(record);
     $("open-book").href = ids.length ? "tank.html?new=" + ids.join(",") : "tank.html";
-    $("white-radio").hidden = !radio;
     const progress = $("forest-progress");
     progress.hidden = !locked;
     if (locked) {
@@ -814,7 +812,7 @@ function finish() {
         : "다시 잠수해 새로운 생물을 찾아봐요. ") +
     total + (storageNote ? " · " + storageNote : "");
   $("result-mode").textContent =
-    (comparing ? modeNames[mode] : duelStudy ? placeName(dock.z) : "제주 감태숲") + " · 귀환";
+    (comparing ? modeNames[mode] : duelStudy ? placeName(dock.z,true,dock.x) : "제주 감태숲") + " · 귀환";
   if (duelStudy) $("place").textContent = deckName;
   $("swap").hidden = !comparing;
   $("swap").textContent = modeNames[nextMode()] + " 해보기";
@@ -853,8 +851,9 @@ function guidance(homeDistance) {
   if (time < edgeUntil) return story.edge;
   if (time - lastSent < 3.5 && time < tipUntil) return lastTip;
   if (boatRoute?.moving && time < followTipUntil) return "배가 알아서 따라와요.";
-  if (!$("white-memo").hidden) return "";
+  if (!$("white-memo").hidden || !$("white-radio").hidden) return "";
   if (time < tipUntil) return lastTip;
+  if (duelStudy && !routeShown && player.z < FOREST_EDGE && player.z > -58) return "↑ 섬 바위턱　·　↓ 감태숲";
   if (routeShown)
     return duelStudy ? "화살표를 따라가 부표 줄을 타고 배로 돌아가요." : "나침반을 따라 주황 부표로 돌아가요.";
   if (sent.length && (!duelStudy || homeDistance < 8))
@@ -863,8 +862,9 @@ function guidance(homeDistance) {
   return idleTip();
 }
 function cues() {
+  $("white-radio").hidden = time >= radioUntil || !!duel || stage !== "diving";
   $("white-memo").hidden = time >= memoUntil || !!duel || stage !== "diving";
-  $("breath-tip").hidden = time >= breathTipUntil || !underwater(player) || !!duel || stage !== "diving";
+  $("breath-tip").hidden = time >= breathTipUntil || !$("white-memo").hidden || !underwater(player) || !!duel || stage !== "diving";
   const home = guideBuoy(),
     homeDistance = dist(player, home),
     note = guidance(homeDistance);
@@ -873,7 +873,7 @@ function cues() {
     $("hud").classList.toggle("on-deck", stage === "deck" || stage === "boarding" || (duelStudy && stage === "surfacing"));
   }
   $("place").textContent = duelStudy && (stage === "deck" || stage === "boarding") ? deckName
-    : placeName(player.z, duelStudy && !locked, duelStudy ? player.x : undefined);
+    : placeName(locked ? Math.max(FOREST_EDGE + .001,player.z) : player.z, duelStudy && !locked, duelStudy ? player.x : undefined);
   $("depth").textContent = Math.max(0, -player.y).toFixed(1) + " m";
   if (duelStudy) {
     $("home-text").hidden = !wentOut || !!duel || stage !== "diving";
@@ -905,9 +905,9 @@ function cues() {
   // The arrow points through the world in screen coordinates, just like the swim gesture.
   // A goal left from an earlier dive ends once that species is in the book.
   const wanted = duelStudy && temporaryTarget === null && record.counts[record.target] ? null : record.target;
-  const target = world.animals.find(f => !f.caught && f.s === wanted && (!locked || f.e.z > WHITE_Z));
+  const target = world.animals.find(f => !f.caught && f.s === wanted && (!locked || f.e.z > FOREST_EDGE));
   const goal = routeShown ? home : duelStudy
-    ? target && player.z > WHITE_Z && target.e.z > WHITE_Z
+    ? target && player.z > FOREST_EDGE && target.e.z > FOREST_EDGE
       ? dist(player, target.node.position) > 4 ? target.node.position : null
       : entrance(player.z, target?.e)
     :
@@ -944,9 +944,11 @@ function cues() {
     const dx = hp.x - width / 2, dy = hp.y - height / 2;
     const angle = Math.round(Math.atan2(dy, dx) * 4 / Math.PI);
     const arrow = "→↘↓↙←↖↑↗"[(angle + 8) % 8];
+    // During the new offshore radio message the guide button sits lower.
+    const top = $("white-radio").hidden ? 286 : 334;
     const scale = Math.min(1, (width / 2 - 78) / Math.max(1, Math.abs(dx)),
-      Math.max(42, height / 2 - (dy < 0 ? 286 : 170)) / Math.max(1, Math.abs(dy)));
-    m.hidden = false;
+      Math.max(42, height / 2 - (dy < 0 ? top : 170)) / Math.max(1, Math.abs(dy)));
+    m.hidden = routeShown || (dy < 0 && height / 2 < top + 42);
     m.classList.add("sailing");
     m.textContent = arrow + " 배가 갈 부표 · " + homeDistance.toFixed(0) + " m";
     ui(m, width / 2 + dx * scale, height / 2 + dy * scale);
@@ -975,7 +977,7 @@ function cues() {
       label = f.label;
     const visible =
       (!duelStudy || stage === "diving") && !f.caught &&
-      (!locked || p.z > WHITE_Z) && sameWater(p) &&
+      (!locked || p.z > FOREST_EDGE) && sameWater(p) &&
       (!opponent || f === opponent) &&
       (!duelStudy || named.get(f.s) === f) &&
       dist(player, p) < (duelStudy ? 5 : 6.2) &&
@@ -1027,7 +1029,7 @@ function update(dt) {
       Number(keys.has("ArrowUp") || keys.has("KeyW"));
     const nearest = opponent || tracked || nearestFish(RANGE + 0.5, p => sameWater(p) ? dist(player, p) : Infinity);
     const autoOffset = nearest
-      ? -routeDepth(player.z) - nearest.node.position.y
+      ? -routeDepth(player.z,player.x) - nearest.node.position.y
       : 0;
     player.offset += (autoOffset - player.offset) * blend(4, dt);
     if (opponent) {
@@ -1049,9 +1051,13 @@ function update(dt) {
       if (player.turnLeft > (before || 0)) edgeUntil = time + EDGE_SECONDS;
     } else if (duelStudy) swimFromBoat(player, ax, az, dt);
     else swim(player, ax, az, dt, undefined, cliffs);
-    if (duelStudy && !locked && !duel && !memoUntil && showMemo(record, player.z)) {
-      saveRecord({ ...readRecord(), whiteMemoSeen: true });
+    if (duelStudy && !duel && showMemo(record, player.z, player.x)) {
+      saveRecord({ ...readRecord(), rockMemoSeen: true });
       memoUntil = time + MEMO_SECONDS;
+    }
+    if (duelStudy && !locked && !duel && showRadio(record,player.z)) {
+      saveRecord({ ...readRecord(), kelpRadioSeen: true });
+      radioUntil = time + MEMO_SECONDS + 2;
     }
     if (player.z < HOME.z - 2.8 || (duelStudy && Math.abs(player.x - HOME.x) > 2.8)) wentOut = true;
     if (boatRoute && !locked) {
@@ -1417,7 +1423,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid5");
+    const { createWorld } = await import("./reef-world.mjs?v=kid6");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {

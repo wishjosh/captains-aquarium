@@ -1,6 +1,6 @@
 // The first berth is the launch. A tie keeps the earlier entry.
-export const HOME = { x: 0, z: 6 };
-export const DEEP_BUOY = { x: -3.1, z: -50 };
+export const HOME = { x: -2, z: 6 };
+export const DEEP_BUOY = { x: -21, z: -103 };
 export const BUOYS = [HOME, DEEP_BUOY];
 export function nearestBuoy(p, homes = BUOYS) {
   let best = homes[0], distance = Infinity;

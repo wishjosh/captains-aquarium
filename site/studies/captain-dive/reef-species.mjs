@@ -1,16 +1,19 @@
-// Bounds are in the same coordinates as the dive. Negative z points offshore.
-export const FOREST_EDGE = -15.7;
-export const HALF_WIDTH = 15;
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid6";
+export { HALF_WIDTH, FOREST_EDGE };
+const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const HABITATS = [
-  { name: "갯바위 앞 물살", x: [-HALF_WIDTH, -5], z: [5, 12], ids: [7] },
-  { name: "바위 처마 밑", x: [5, HALF_WIDTH], z: [6, 12], ids: [4] },
-  { name: "모래 물길과 자갈밭", x: [-5, 5], z: [-9, 8], ids: [2, 5] },
-  { name: "굴이 있는 큰 바위", x: [6, HALF_WIDTH], z: [-8, 3], ids: [1, 6] },
-  { name: "바위턱 위 물 가운데", x: [-HALF_WIDTH, -5], z: [-9, 1], ids: [0] },
-  { name: "감태숲", x: [-HALF_WIDTH, HALF_WIDTH], z: [FOREST_EDGE, -10], ids: [] },
-  { name: "하얀 바위 지대", x: [-5, 5], z: [-27, -19], ids: [9] },
-  { name: "깊은 바위 사이 물길", x: [-5, 5], z: [-40, -32], ids: [3] },
-  { name: "깊은 바위 안쪽 그늘", x: [-5, 5], z: [-49, -41], ids: [8] },
+  habitat("해조류 난 갯바위",[-33,-9],0,16,7),
+  habitat("큰 돌 밑 그늘",[9,33],0,16,4),
+  habitat("모래 홈",[-16,-9],16,35,2),
+  habitat("자갈과 돌 가장자리",[8,12],16,35,5),
+  habitat("큰 바위 틈과 입구",[12,33],16,35,1,6),
+  habitat("바위턱 위",[-33,-16],16,35,0),
+  habitat("잎이 드문 밝은 바위",[-8,8],16,35),
+  habitat("남은 감태숲",[-33,33],35,52),
+  habitat("섬 바위턱",[-14,14],79,85,3),
+  habitat("열린 물",[-33,33],52,79,9),
+  habitat("산호 벽",[-30,-16],85,112),
+  habitat("깊은 바위의 그늘진 틈",[6,20],116,128,8),
 ];
 export const homeOf = id => HABITATS.find(h => h.ids.includes(id));
 export const contains = (h, x, z) =>

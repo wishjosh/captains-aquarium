@@ -64,9 +64,10 @@ test("straight travel gives a uniform camera target at full and partial input", 
 test("braking and stopping leave no accumulated camera offset", () => {
   for (const kind of ["rope", "rock", "depthCorrection", "turn", "tap"]) {
     const p = start(), aim = new SwimCamera();
+    const rock = m.rocks.find(r=>r[0]===10 && r[1]===-22);
     if (kind === "rope") Object.assign(p, { z: 1, heading: Math.PI, buoy: [0,6] });
-    if (kind === "rock") Object.assign(p, { x: m.rocks[3][0], z: -3, y: -6, offset: 0.45 });
-    if (kind === "depthCorrection") Object.assign(p, { x: m.rocks[2][0], z: -3, y: -6 });
+    if (kind === "rock") Object.assign(p, { x: rock[0], z: rock[1]+5, y: -5, offset: 0.45 });
+    if (kind === "depthCorrection") Object.assign(p, { x: -22, z: -72, y: -9 });
     aim.reset(p);
     let peak = 0;
     for (let i = 0; i < 360; i++) {
@@ -77,7 +78,7 @@ test("braking and stopping leave no accumulated camera offset", () => {
       peak = Math.max(peak, Math.abs(z - aim.z));
     }
     assert.ok(peak <= 1.5 * m.SPEED.water * m.SPEED.factor / 60 + 1e-9, kind + " " + peak);
-    if (kind === "rock") assert.ok(p.z > m.rocks[3][1] + m.rocks[3][3]);
+    if (kind === "rock") assert.ok(p.z > rock[1] + rock[3]);
     close(aim.x, p.x);
     close(aim.z, p.z - 0.56);
   }

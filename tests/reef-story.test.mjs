@@ -15,8 +15,8 @@ const five = registerReturn(four, [5]);
 test("the book counts seven distinct near-shore residents, wherever their patrol starts", () => {
   assert.deepEqual([...forestSpecies].sort(), [0, 1, 2, 4, 5, 6, 7]);
   for (const entry of duelEntries) {
-    assert.equal(forestSpecies.includes(entry.s), entry.z > WHITE_Z);
-    assert.equal([3, 8, 9].includes(entry.s), entry.z <= WHITE_Z);
+    assert.equal(forestSpecies.includes(entry.s), entry.z > FOREST_EDGE);
+    assert.equal([3, 8, 9].includes(entry.s), entry.z <= FOREST_EDGE);
   }
   assert.equal(forestCount(four), 4);
   assert.equal(seaOpen(four), false);
@@ -35,29 +35,32 @@ test("damaged counts and story flags cannot unlock a sea or impersonate a viewin
     const r = initialRecord(raw);
     assert.equal(seaOpen(r), false);
     assert.equal(needsGift(r), false);
-    assert.equal(showMemo(r, -16), false);
-    assert.equal(showRadio(r, true), false);
+    assert.equal(showMemo(r, -16,0), false);
+    assert.equal(showRadio(r, -36), false);
     assert.deepEqual(r, initialRecord(null));
   }
   assert.equal(seaOpen(initialRecord({ giftSeen: true })), false);
   assert.deepEqual(initialRecord({ counts: [1, 2, 3] }).counts, [1, 2, 3, 0, 0, 0, 0, 0, 0, 0]);
 });
 
-test("gift, first white rocks and that dive's return each have their own trigger", () => {
+test("gift, first white rocks and open water each have their own trigger", () => {
   for (const old of [five, registerReturn(null, [3]), registerReturn(null, [8])]) {
     assert.equal(needsGift(old), true);
-    assert.equal(showMemo(old, WHITE_Z), false);
+    assert.equal(showMemo(old, WHITE_Z,0), true);
+    assert.equal(showMemo(four, WHITE_Z,0),true);
+    assert.equal(showMemo(four, WHITE_Z,12),false);
+    assert.equal(showRadio(four,-36),false);
     const large = initialRecord({ ...old, giftSeen: true });
     assert.equal(needsGift(large), false);
-    assert.equal(showMemo(large, WHITE_Z + 0.01), false);
-    assert.equal(showMemo(large, WHITE_Z), true);
-    const read = registerReturn({ ...large, whiteMemoSeen: true }, []);
-    assert.equal(showMemo(read, WHITE_Z - 1), false);
-    assert.equal(showRadio(read, false), false);
-    assert.equal(showRadio(read, true), true);
-    const done = registerReturn({ ...read, whiteRadioSeen: true }, []);
+    assert.equal(showMemo(large, WHITE_Z + 0.01,0), false);
+    assert.equal(showMemo(large, WHITE_Z,0), true);
+    const read = registerReturn({ ...large, rockMemoSeen: true }, []);
+    assert.equal(showMemo(read, WHITE_Z - 1,0), false);
+    assert.equal(showRadio(read, -35.99), false);
+    assert.equal(showRadio(read, -36), true);
+    const done = registerReturn({ ...read, kelpRadioSeen: true }, []);
     assert.equal(needsGift(done), false);
-    assert.equal(showRadio(done, true), false);
+    assert.equal(showRadio(done, -37), false);
   }
   assert.equal(giftScale(0), 1);
   assert.ok(giftScale(1.2) > 1 && giftScale(1.2) < LARGE);

@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
-import { HOME, DEEP_BUOY, BoatRoute, SAIL_SPEED, nearestBuoy } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid5";
+import { HOME, DEEP_BUOY, BoatRoute, SAIL_SPEED, nearestBuoy } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid6";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { boatPlace, reef, BOAT } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid5");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid5");
-const { T, makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid5");
-const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs?v=kid5");
+const { boatPlace, reef, BOAT } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid6");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid6");
+const { T, makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid6");
+const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs?v=kid6");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -89,7 +89,7 @@ test("the lamp, drive band, wake and one underwater glint switch with motion", (
   light.geometry.computeBoundingBox();
   assert.ok(light.geometry.boundingBox.min.x < -2 && light.geometry.boundingBox.max.x > 1.8);
   let dim;
-  for (const dt of [0,1,0.25,6]) {
+  for (const dt of [0,1,0.25,10]) {
     if (dt) route.follow(DEEP_BUOY, dt);
     const p = { x: route.x, z: route.z, y: 0 };
     draw(p, route.age, null, route);
@@ -111,8 +111,8 @@ test("the lamp, drive band, wake and one underwater glint switch with motion", (
 test("three buoys share one hull, a single mooring and one flying parrot", async () => {
   const middle = { x: 7, z: -20 };
   const homes = [HOME, middle, DEEP_BUOY];
-  assert.equal(nearestBuoy({ x: 3.5, z: -7 }, homes), HOME);
-  assert.equal(nearestBuoy({ x: 3.5, z: -7.01 }, homes), middle);
+  assert.equal(nearestBuoy({ x: 2.5, z: -7 }, homes), HOME);
+  assert.equal(nearestBuoy({ x: 2.5, z: -7.01 }, homes), middle);
   const route = new BoatRoute(boatPlace, homes);
   const scene = new T.Scene();
   const buoys = homes.map(h => makeBuoy(scene, h, reef.bottom));
@@ -149,7 +149,7 @@ test("three buoys share one hull, a single mooring and one flying parrot", async
       assert.deepEqual([shade.position.x, shade.position.z], [route.x, route.z]);
       bird.draw(p, t, route);
       phases.add(bird.state.phase);
-      assert.ok(++ticks < 400);
+      assert.ok(++ticks < 640);
     } while (route.moving);
     const berth = boatPlace(goal, t);
     assert.deepEqual([route.x, route.z, route.yaw], [berth.x, berth.z, 0]);

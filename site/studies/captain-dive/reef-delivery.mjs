@@ -13,17 +13,21 @@ export function bowlPlace(route, time) {
   // Swing around the deep float on departure.
   const swing = route.origin?.z < 0 ? ease(age / 0.14) * (1 - ease((age - 0.27) / 0.40)) : 0;
   const side = BOWL.offset + 0.06 * Math.sin(1.63 * time) + 2.05 * swing;
-  // Let the line swing into the turn after the stern. At launch keep the
-  // arc seaward of the shore. Ease back to the berth before the boat stops.
+  // The new shore leaves room for the full swing behind the stern.
   const angle = route.towYaw ?? route.yaw ?? 0;
   let x = route.x - length * Math.cos(angle) + side * Math.sin(angle);
   let z = route.z + length * Math.sin(angle) + side * Math.cos(angle);
-  if (route.z > 3) {
-    // Ease the outbound arc away from the beach. Leave room for the float
-    // on the inside of the turn back into the shallow berth.
-    x -= Math.max(0, z - 9.9) * 1.1 + 1.95 * ease(age / 0.65) *
-      ease((route.remaining ?? 0) / 3) * ease((route.z - 3) / 3) * ease((0.35 - Math.sin(angle)) / 0.85);
-    z = Math.min(z, 9.9);
+
+  // The tow can cut inside the boat's curved path on an early reversal.
+  // Ease it away from the line while keeping at least a float radius free.
+  for (const b of route.homes ?? []) {
+    const dx=x-b.x, dz=z-b.z, gap=Math.hypot(dx,dz);
+    const free = BOWL.radius + .65;
+    if (gap >= free + .65) continue;
+    const push = (free + .65 - gap) ** 2 / 2.6;
+    const move = gap < free-.65 ? free-gap : push;
+    x += move*(gap ? dx/gap : 1);
+    z += move*(gap ? dz/gap : 0);
   }
   return { x, y: 0.055 * Math.sin(2.05 * time + 0.6), z };
 }

@@ -79,7 +79,7 @@ test("rear flick cancels a kick, sustained reverse turns, automatic steering tak
 });
 
 test("rock and rope brake factors still apply to the kid", () => {
-  const [x,z,a] = rocks[2];
+  const [x,z,a] = rocks.find(r => r[0]===10 && r[1]===-22);
   const edge = x + a + CAPTAIN.padding;
   const toward = gap => -coast({ x: edge + gap, y: -7, z }, -speed, 0).vx;
   assert.ok(toward(1.2) > toward(0.4));
