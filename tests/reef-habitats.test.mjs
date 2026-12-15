@@ -1,3 +1,4 @@
+import { BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid9";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs";
@@ -5,8 +6,8 @@ import { forestSwim, forestSpecies, GOAL } from "../site/studies/captain-dive/re
 import {
   BOAT, BRAKE, HOME, SHORE, CAPTAIN, GROTTO, EAVE, seaweedRocks, newSwimmer, routeDepth, coast, bottom,
   fishClear, fishPlace, schoolPlace, shyFish, pufferPlace, DUEL, duelEntries, placeName, shoreLimit,
-  swimFromBoat, nearestBuoy, returnDwell, upRope, riseSeconds, boardPlace,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid8";
+  swimFromBoat, boatPlace, returnDwell, upRope, riseSeconds, boardPlace,
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid9";
 
 const here = (x, z) => ({ ...newSwimmer(), x, z, y: -routeDepth(z,x) });
 test("the atlas, habitat names and patrols agree, including the puffer's escape and every shy fish", () => {
@@ -86,10 +87,13 @@ test("the forest turns the captain on either flank, the whole width opens after 
 });
 test("steering straight towards the guided buoy reaches the rope and deck from all four corners", () => {
   for (const x of [-HALF_WIDTH, HALF_WIDTH]) for (const z of [FOREST_EDGE, SHORE.end]) {
+    const route = new BoatRoute(boatPlace);
+    route.reset(true);
     const p = { ...here(x, z), buoy: [HOME.x, HOME.z] };
     let dwell = 0;
     for (let i = 0; i < 1500 && dwell < 0.46; i++) {
-      const h = nearestBuoy(p);
+      route.follow(p,1/60);
+      const h = route.target;
       assert.equal(h, HOME);
       const d = Math.hypot(h.x - p.x, h.z - p.z);
       swimFromBoat(p, (h.x - p.x) / d, (h.z - p.z) / d, 1 / 60);

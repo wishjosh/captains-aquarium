@@ -1,8 +1,8 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid8";
-import { BUOYS } from "./reef-buoys.mjs?v=kid8";
-import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid8";
-import { forestSpecies, GOAL } from "./reef-story.mjs?v=kid8";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid9";
+import { BUOYS } from "./reef-buoys.mjs?v=kid9";
+import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid9";
+import { forestSpecies, GOAL } from "./reef-story.mjs?v=kid9";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -82,12 +82,13 @@ function sea(locked) {
     <rect width="${width}" height="${length}" fill="none" stroke="#745534" stroke-width=".8"/>
     <path d="M0 ${length} q${width/12} -3 ${width/6} -1${`t${width/6} 0`.repeat(5)}" fill="none" stroke="#966335" stroke-width="1.1"/>
     <path d="M0 ${edge}h${width}" stroke="${locked?red:paper}" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <circle class="chart-port" r="8" stroke="#a63825" stroke-width="1.6" fill="#ffe685" visibility="hidden"/>
     ${join(BUOYS,b=>`<g transform="${translate(...chartPoint(b))}" opacity="${locked && b.z < FOREST_EDGE ? .35 : 1}">${float}</g>`)}
     <g class="chart-ink"></g><g class="chart-boat">${hull}</g><g class="chart-me">${captain}</g></svg>`;
 }
-function annotation({seen,next}) {
+function annotation({seen,next,full}) {
   let ring = "";
-  if (next != null) {
+  if (!full && next != null) {
     const area = habitatOval(next);
     const e = oval(...chartPoint(area),area.rx,area.rz,"#ffe27844");
     ring = `<g stroke="#fff4bc" stroke-width="2.7">${e}</g><g stroke="${red}" stroke-dasharray="3 2" stroke-width="1.4">${e}</g>`;
@@ -107,15 +108,16 @@ export function createChart(root) {
   const icon = content => `<svg width="21" height="19" viewBox="-7 -8 18 16" aria-hidden="true">${content}</svg>`;
   get("chart-key").innerHTML = `<span>${icon(captain)}나</span><span>${icon(float)}부표</span>
     <span>${icon(hull)}배</span><span>${icon('<ellipse cx="1" rx="7" ry="5" stroke="#a63825" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>')}다음 식구</span>`;
-  let book, boat, me, ink, pictured;
+  let book, boat, me, ink, port, pictured;
   function print(portrait) {
     const {seen,next,locked} = book;
     ink.innerHTML = annotation(book);
     const n = shoreCount(seen);
     count.textContent = `앞바다 ${n}/${forestSpecies.length}`;
-    const fish = species[next];
-    const text = fish ? `${fish.name} · ${fish.habitat}` :
-      locked ? "일곱 식구를 만났어요 · 배로 돌아가요" : "열 식구를 모두 만났어요";
+    port.setAttribute("visibility",book.full ? "visible" : "hidden");
+    const fish = !book.full && species[next];
+    const text = book.full ? "가까운 부표로 가요 · 큰 어항에 옮기기" : fish ? `${fish.name} · ${fish.habitat}` :
+      locked ? "일곱 식구를 만났어요 · 부표로 가요" : "열 식구를 모두 만났어요";
     get("family-copy").textContent = text;
     get("fish-sketch").hidden = !fish;
     get("chart-key").lastElementChild.hidden = !fish;
@@ -130,12 +132,13 @@ export function createChart(root) {
       `<li><b>${id+1}</b><span>${species[id].name}<small>${species[id].habitat}</small></span></li>`);
     get("chart-blank").hidden = seen.size !== 0;
     get("chart-limit").textContent = !locked ? "점선 너머 문섬까지 갈 수 있어요."
-      : n >= GOAL ? "배로 돌아가면 숲 너머로 갈 준비를 해요."
-      : "점선까지 갈 수 있어요. 앞바다 다섯 식구를 만나고 배로 돌아가요.";
+      : n >= GOAL ? "부표에서 큰 어항으로 옮기고 배에 올라요."
+      : "점선까지 갈 수 있어요. 앞바다 다섯 식구와 부표로 가요.";
   }
   function start(record,player,locked,portrait) {
     if (book?.locked !== locked) {
       small.innerHTML = sea(locked);
+      port = small.querySelector(".chart-port");
       boat = small.querySelector(".chart-boat");
       me = small.querySelector(".chart-me");
       ink = small.querySelector(".chart-ink");
@@ -148,8 +151,8 @@ export function createChart(root) {
     book = expedition(record,player,locked);
     print(portrait);
   }
-  function sent(id,player,portrait) {
-    if (book.seen.has(id)) return;
+  function joined(id,player,portrait,full) {
+    book.full = full;
     book.seen.add(id);
     book.next = nextFamily(player,book.seen,book.locked,book.next);
     print(portrait);
@@ -157,6 +160,7 @@ export function createChart(root) {
   function update(player,route,show) {
     if (button.hidden === show) button.hidden = hint.hidden = !show;
     if (!show) return;
+    if (book.full) port.setAttribute("transform", translate(...chartPoint(route.target)));
     const facing = translate(...chartPoint(player)) + ` rotate(${player.heading*180/Math.PI})`;
     if (me.getAttribute("transform") !== facing) me.setAttribute("transform",facing);
     const location = translate(...chartPoint(route));
@@ -167,7 +171,8 @@ export function createChart(root) {
     dialog.showModal();
     dialog.scrollTop = 0;
   }
-  return { start, sent, update, open,
+  return { start, joined, update, open,
+    resume(portrait) { book.full = false; print(portrait); },
     get count() { return shoreCount(book.seen); },
     get nextName() { return species[book.next]?.name; }
   };

@@ -16,7 +16,7 @@ test("the four corners run from shore at the bottom to offshore at the top", () 
     assert.deepEqual(chartPoint({x,z:zAt(0)}),[u,135]);
     assert.deepEqual(chartPoint({x,z:zAt(135)}),[u,0]);
   }
-  assert.deepEqual(BUOYS.map(chartPoint), [[31,120],[12,11]]);
+  assert.deepEqual(BUOYS.map(chartPoint), [[31,120],[23,60],[12,11]]);
   const boat = new BoatRoute(boatPlace,[HOME,DEEP_BUOY]);
   assert.deepEqual(chartPoint(boat), chartPoint(boatPlace(HOME,0)));
   let previousY = chartPoint(boat)[1];
@@ -73,6 +73,7 @@ test("the boundary names the current resident and stops requesting more after fi
     assert(message.includes("3/"+GOAL) && message.includes(name));
     assert.equal(message.split("\n").length,2);
   }
-  assert.match(story.edge(5,"자리돔"),/5\/7종\n배로 .*자리돔/);
+  assert.match(story.edge(5,"자리돔"),/5\/7종\n부표로 .*자리돔/);
+  assert.match(story.edge(5,"자리돔",true),/부표에서 큰 어항/);
   assert.doesNotMatch(story.edge(7),/undefined/);
 });

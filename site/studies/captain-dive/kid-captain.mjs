@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid8";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid9";
 import { LONG, GLIDE } from "./kid-stroke.mjs";
 
 const { smoothstep, lerp } = T.MathUtils;
@@ -134,6 +134,11 @@ export class KidCaptain {
     } else if (onBoat) {
       name = "Sitting_Idle_Loop";
       fade = p.returnStage === "seated" ? 0 : 0.06;
+    } else if (p.dip != null) {
+      const open = p.dip - .89;
+      name = open < 0 ? "Dive_Glide_Loop" : open < .70 ? "Dive_Open" : "Swim_Idle_Loop";
+      time = open < 0 ? p.dip : open < .70 ? open : open-.70;
+      fade = open < 0 ? .39 : 0;
     } else if (jumping) {
       const age = p.jump;
       this.floatAt = t - age + FLOAT;
@@ -226,7 +231,7 @@ export class KidCaptain {
       this.root.position.z -= 0.34 * step;
     }
     // In water the GLB origin is at the pelvis. Standing clips start at the soles.
-    const diveWeight = jumping ? 1 - smoothstep(p.jump, OPEN, FLOAT) : 0;
+    const diveWeight = p.dip != null ? smoothstep(p.dip,0,.39)*(1-smoothstep(p.dip,.89,1.59)) : jumping ? 1 - smoothstep(p.jump, OPEN, FLOAT) : 0;
     const target = -CAPTAIN.feet / CAPTAIN.scale * (onBoat ? 1 : diveWeight);
     if (!dt || this.origin == null) this.origin = target;
     if (this.elapsed <= dt) this.previousOrigin = this.origin;
@@ -245,7 +250,8 @@ export class KidCaptain {
     const slope = plunge * north * (north > 0 ? 1.08 : 0.4);
     // Keep the entry angle through the splash, then steepen the glide
     // as forward speed falls off faster than downward speed.
-    const pitch = surface ? -0.46 * smoothstep(p.strokeTime, 0, 0.28) * (1 - p.stand) :
+    const pitch = p.dip != null ? 2.76*smoothstep(p.dip,0,.48)*(1-smoothstep(p.dip,.89,1.59)) :
+      surface ? -0.46 * smoothstep(p.strokeTime, 0, 0.28) * (1 - p.stand) :
       jumping ? (p.pitch + 0.44 * smoothstep(p.jump, 0.66, OPEN)) * diveWeight :
       (s && !s.turning && !p.reverse && !reaching ? slope * smoothstep(p.cruise, 0.1, 0.6) : 0);
     this.tilt.rotation.set(pitch, 0, -(p.roll ?? 0));

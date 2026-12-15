@@ -1,7 +1,8 @@
 // The first berth is the launch. A tie keeps the earlier entry.
 export const HOME = { x: -2, z: 6 };
 export const DEEP_BUOY = { x: -21, z: -103 };
-export const BUOYS = [HOME, DEEP_BUOY];
+export const MIDDLE_BUOY = { x: -10, z: -54 };
+export const BUOYS = [HOME, MIDDLE_BUOY, DEEP_BUOY];
 export function nearestBuoy(p, homes = BUOYS) {
   let best = homes[0], distance = Infinity;
   for (const h of homes) {
@@ -44,7 +45,8 @@ export class BoatRoute {
     this.berth = berth;
     this.reset();
   }
-  reset() {
+  reset(locked = false) {
+    this.locked = locked;
     this.target = this.homes[0];
     const start = this.berth(this.target, 0);
     this.x = start.x;
@@ -53,7 +55,7 @@ export class BoatRoute {
     this.moving = false;
   }
   follow(p, dt) {
-    const goal = nearestBuoy(p, this.homes);
+    const goal = this.locked ? this.homes[0] : nearestBuoy(p, this.homes);
     if (goal !== this.target) {
       if (!this.moving) {
         this.origin = this.target;

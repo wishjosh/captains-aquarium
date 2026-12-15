@@ -1,3 +1,4 @@
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid9";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -291,8 +292,8 @@ test("the compass gives only the entrance from either side, with no fish hint in
     }
   }
 });
-test("both buoys require departure and a stay in the ring, clear of the deep entrance", () => {
-  for (const home of [HOME, DEEP_BUOY]) {
+test("all three buoys require departure and a stay in the ring, clear of the deep entrance", () => {
+  for (const home of BUOYS) {
     assert.equal(nearestBuoy(home), home);
     assert.equal(returnDwell(home, home, false, 0, 1), 0);
     const p = { ...newSwimmer(), x: home.x, z: home.z + 2, y: -routeDepth(home.z) };
@@ -304,7 +305,7 @@ test("both buoys require departure and a stay in the ring, clear of the deep ent
   }
   for (let x = -5; x <= 5; x++) {
     const p = { x, z: DEEP_Z };
-    assert.equal(nearestBuoy(p), DEEP_BUOY);
+    assert.equal(nearestBuoy(p), MIDDLE_BUOY);
     assert.equal(returnDwell(p, nearestBuoy(p), true, 0, 1), 0);
   }
 });

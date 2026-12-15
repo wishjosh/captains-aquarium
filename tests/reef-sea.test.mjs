@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { HALF_WIDTH, LIMIT_Z, FOREST_EDGE, RADIO_Z, zones, zAt, offshore, bedDepth, routeDepth,
-  urchins, brightRock, plungeAt, rocks, bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid8";
-import { BUOYS, HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid8";
-import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid8";
-import { showRadio, showMemo, story, forestSwim } from "../site/studies/captain-dive/reef-story.mjs?v=kid8";
+  urchins, brightRock, plungeAt, rocks, bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid9";
+import { BUOYS, HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid9";
+import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid9";
+import { showRadio, showMemo, story, forestSwim } from "../site/studies/captain-dive/reef-story.mjs?v=kid9";
 const previous=globalThis.location;
 globalThis.location={search:"?who=kid"};
 const m=await import("../site/studies/captain-dive/reef-motion.mjs?sea-test");
@@ -71,12 +71,12 @@ test("old flags survive, but the new rock note and radio are each seen once",()=
   }
 });
 
-test("the two moorings, full crossing and return clear the reef above and below water",()=>{
-  assert.deepEqual(BUOYS.map(h=>[h.x,offshore(h.z)]),[[-2,15],[-21,124]]);
+test("the three moorings, full crossing and return clear the reef above and below water",()=>{
+  assert.deepEqual(BUOYS.map(h=>[h.x,offshore(h.z)]),[[-2,15],[-10,75],[-21,124]]);
   for(const b of BUOYS)for(const [x,z,w,r] of rocks)
     assert.ok(Math.hypot((x-b.x)/(w+1.16),(z-b.z)/(r+1.16))>1);
   const route=new BoatRoute(m.boatPlace);
-  for(const goal of [DEEP_BUOY,HOME]){
+  for(const goal of [BUOYS[1],DEEP_BUOY,BUOYS[1],HOME,DEEP_BUOY,HOME]){
     for(let i=0;i<720;i++){
       route.follow(goal,1/60);
       const c=bowlPlace(route,i/60);

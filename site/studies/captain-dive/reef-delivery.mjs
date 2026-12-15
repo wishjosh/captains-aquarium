@@ -1,6 +1,3 @@
-// A delivery belongs to one fish. Save its destination when the fish is
-// collected, so changing course later cannot swing the bubble around.
-export const DELIVERY_SECONDS = 1.6;
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 
 // The far gunwale at HOME faces the basalt beach. Tow from its aft corner
@@ -32,31 +29,6 @@ export function bowlPlace(route, time) {
   return { x, y: 0.055 * Math.sin(2.05 * time + 0.6), z };
 }
 
-export function sendFish(position, destination, time, slot) {
-  const { x, y, z } = position;
-  const dx = destination.x - x, dz = destination.z - z;
-  const distance = Math.hypot(dx, dz);
-  // Toward the top of the screen, lift and travel add together. Shorten
-  // the visible leg before it reaches the guidance text, keeping its bearing.
-  const share = distance ? Math.min(1, 6.6 / distance, dz < 0 ? 3 / -dz : 1) : 0;
-  return { x, y, z, dx: dx * share, dz: dz * share,
-    lift: Math.min(1.85, Math.max(0, -0.12 - y)), time, slot };
-}
-
-export function bubblePose(send, now) {
-  const age = now - send.time;
-  if (age >= DELIVERY_SECONDS - 1e-9) return null;
-  const travel = ease((age - 0.24) / (DELIVERY_SECONDS - 0.24));
-  const scale = 1 - ease((age - 0.66) / (DELIVERY_SECONDS - 0.66));
-  return {
-    x: send.x + send.dx * travel,
-    y: send.y + send.lift * ease(age / 1.08),
-    z: send.z + send.dz * travel,
-    radius: (0.78 + 0.17 * ease(age / 0.23)) * scale,
-    scale,
-  };
-}
-
 // Slots are expressed in bowl radii. A larger haul shares the same bowl.
 export function bowlSlot(slot, count, t) {
   const columns = Math.ceil(Math.sqrt(count / 2)), rows = Math.ceil(count / columns);
@@ -71,9 +43,4 @@ export function bowlSlot(slot, count, t) {
     heading: (slot % 2 ? -1 : 1) * Math.PI / 2 - 0.56 + 0.15 * Math.sin(phase),
     scale: Math.min(0.94, 0.90 / columns, 1.52 / rows),
   };
-}
-
-export function sentText(name) {
-  const particle = (name.charCodeAt(name.length - 1) - 0xac00) % 28 ? "을" : "를";
-  return name + particle + " 물방울에 담아 배로 보냈어요.";
 }

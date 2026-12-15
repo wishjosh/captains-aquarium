@@ -1,7 +1,7 @@
-import { FOREST_EDGE } from "./reef-species.mjs?v=kid8";
+import { FOREST_EDGE } from "./reef-species.mjs?v=kid9";
 export { FOREST_EDGE };
-import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid8";
-import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid8";
+import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid9";
+import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid9";
 
 export const story = {
   memo: "할아버지의 메모",
@@ -9,8 +9,10 @@ export const story = {
   forest: "앞바다에는 일곱 식구가 산다.",
   promise: "앞바다 다섯 식구를 알아보게 되면, 숲 너머에 갈 준비가 된 거다.",
   progress: n => `앞바다 도감 ${n}/${forestSpecies.length}종 · 목표 ${GOAL}종`,
-  edge: (n, name) => n >= GOAL
-    ? `물방울이 떨려요. 앞바다 ${n}/${forestSpecies.length}종\n${name ? `배로 갈까요? 다음은 ${name}!` : "배로 돌아가 무전을 들어요."}`
+  edge: (n, name, full) => full
+    ? `물방울이 떨려요. 앞바다 ${n}/${forestSpecies.length}종\n부표에서 큰 어항으로 옮기고 배에 올라요.`
+    : n >= GOAL
+    ? `물방울이 떨려요. 앞바다 ${n}/${forestSpecies.length}종\n${name ? `부표로 갈까요? 다음은 ${name}!` : "부표에서 배에 올라 무전을 들어요."}`
     : `물방울이 떨려요. 앞바다 ${n}/${GOAL}종\n해도의 ${name}부터 만나 봐요.`,
   gift: "다섯 식구를 다 알아보는구나! 이제 숲 너머를 맡겨도 되겠다. 네 장치를 더 깊은 바다에 맞춰 두었다. 숲 너머도 내 메모에 적어 두었단다. 가서 네 눈으로 보렴.",
   white: "갯바위 아래는 온통 감태숲이다.",
@@ -22,7 +24,7 @@ export const forestSpecies = residents(true);
 const beyond = residents(false);
 export const GOAL = 5;
 export const forestCount = record => forestSpecies.filter(id => record.counts[id]).length;
-export const seaOpen = record => forestCount(record) >= GOAL || beyond.some(id => record.counts[id]);
+export const seaOpen = record => !record.awaitingBoard && (forestCount(record) >= GOAL || beyond.some(id => record.counts[id]));
 export const needsGift = record => seaOpen(record) && !record.giftSeen;
 export const showMemo = (record,z,x) => brightRock(x,z) && !record.rockMemoSeen;
 export const showRadio = (record,z) => z <= RADIO_Z && seaOpen(record) && !record.kelpRadioSeen;

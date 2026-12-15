@@ -1,8 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOWL, bowlPlace, bowlSlot, DELIVERY_SECONDS } from "./reef-delivery.mjs?v=kid8";
+import { BOWL, bowlPlace, bowlSlot } from "./reef-delivery.mjs?v=kid9";
 
 // One floating tank. Use the actual fish on the surface and one instanced
-// silhouette per arrival in the submerged view, even for duplicate species.
+// silhouette per arrival in the submerged view.
 export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()) {
   const boat = scene.getObjectByName("Dinghy");
   const shade = scene.getObjectByName("Passing shadow");
@@ -86,14 +86,14 @@ export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()
     fish.count = 0;
     if (!bowl.visible && !disk.visible) return;
     let count = 0;
-    for (const f of animals) if (f.caught && t - f.delivery.time >= DELIVERY_SECONDS - 1e-9) count++;
+    for (const f of animals) if (f.bowlSlot != null) count++;
     for (const f of animals) {
-      if (!f.caught || f.delivery.slot >= count) continue;
-      const { node, delivery } = f;
-      const slot = bowlSlot(delivery.slot, count, t);
+      if (f.bowlSlot == null) continue;
+      const { node } = f;
+      const slot = bowlSlot(f.bowlSlot, count, t);
       if (disk.visible) {
         icon.position.set(slot.x * radius, slot.y * radius, 0.01);
-        icon.rotation.z = (delivery.slot % 2 ? Math.PI : 0) + 0.19 * Math.sin(1.12 * t + delivery.slot);
+        icon.rotation.z = (f.bowlSlot % 2 ? Math.PI : 0) + 0.19 * Math.sin(1.12 * t + f.bowlSlot);
         icon.scale.setScalar(slot.scale * radius * 1.42);
         icon.updateMatrix();
         fish.setMatrixAt(fish.count++, icon.matrix);

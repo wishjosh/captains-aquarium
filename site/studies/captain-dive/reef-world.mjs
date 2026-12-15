@@ -1,16 +1,15 @@
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, FOREST_EDGE } from "./reef-sea.mjs?v=kid8";
-import { bubblePose } from "./reef-delivery.mjs?v=kid8";
-import { makeBowl } from "./reef-bowl.mjs?v=kid8";
-import { BUOYS } from "./reef-buoys.mjs?v=kid8";
-import { KidCaptain } from "./kid-captain.mjs?v=kid8";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid8";
-import { Parrot } from "./kid-parrot.mjs?v=kid8";
-import { SwimCamera } from "./kid-camera.mjs?v=kid8";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, FOREST_EDGE } from "./reef-sea.mjs?v=kid9";
+import { makeBowl } from "./reef-bowl.mjs?v=kid9";
+import { BUOYS } from "./reef-buoys.mjs?v=kid9";
+import { KidCaptain } from "./kid-captain.mjs?v=kid9";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid9";
+import { Parrot } from "./kid-parrot.mjs?v=kid9";
+import { SwimCamera } from "./kid-camera.mjs?v=kid9";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid8";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid8";
+import { loadReefModels } from "./reef-fish.mjs?v=kid9";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid9";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -27,7 +26,6 @@ import {
   FOOT_Z,
   boatCamera,
   splashPoint,
-  DEEP_BUOY,
   entries,
   duelEntries,
   HOME,
@@ -37,7 +35,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid8";
+} from "./reef-motion.mjs?v=kid9";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -447,7 +445,7 @@ export function makeBuoy(scene, home, bottom) {
   );
   flag.rotation.y = -0.25;
   const low = bottom(home.x, home.z);
-  if (home === DEEP_BUOY) {
+  if (home !== HOME) {
     // Orange and cream beads mark the rope at swimming depth.
     batch(buoy, new T.SphereGeometry(1, 10, 6), mat("#ffffff"), [
       [0, low + 1.8, 0, 0.29, 0.29, 0.29, 0, "#ff8652"],
@@ -832,7 +830,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid8" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid9" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1012,31 +1010,30 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const helmet = duelStudy ? makeBreath(scene) : null;
   const breath = helmet?.breath;
   // The film is the same as the captain's breath bubble, without the hand mask.
-  // Pool by concurrent sends so a new duel can use the original bubble at once.
+  // Share a clear film and one sphere mesh per active companion.
   const film = helmet?.film ?? bubbleMaterial;
   const glass = new T.SphereGeometry(1, 28, 20);
-  const sends = [];
-  const drawBowl = kid && duelStudy ? makeBowl(scene, glass, film, animals.length, shore.bowlSection.value) : null;
+  const companions = [];
+  const drawBowl = duelStudy ? makeBowl(scene, glass, film, animals.length, shore.bowlSection.value) : null;
   let resultAge = 0;
-  function drawDeliveries(p, t, dt, route) {
-    for (const orb of sends) orb.visible = false;
+  function drawCompanions(t, dt, route) {
+    for (const orb of companions) orb.visible = false;
     let active = 0;
     for (const f of animals) {
       if (!f.caught) continue;
-      const { node, delivery } = f;
+      const { node, orb:pose } = f;
       f.shadow.visible = node.visible = false;
-      const pose = bubblePose(delivery, t);
-      if (!pose || p.rope !== undefined) continue;
-      const orb = sends[active] ??= mesh(scene, glass, film, 0, 0, 0);
-      orb.name = "To boat " + active++;
+      if (!pose) continue;
+      const orb = companions[active] ??= mesh(scene, glass, film, 0, 0, 0);
+      orb.name = "Companion " + active++;
       orb.visible = true;
       orb.renderOrder = 3;
       orb.scale.setScalar(pose.radius);
       orb.position.copy(pose);
-      const age = t - delivery.time;
+      const age = t - pose.joined;
       node.position.copy(pose);
       node.position.y += 0.065 * pose.scale * Math.sin(6 * age);
-      node.rotation.set(0, f.heading + 0.38 * Math.sin(age * 3.4), 0);
+      node.rotation.set(0, pose.heading + 0.28 * Math.sin(age * 3.4), 0);
       node.scale.copy(f.baseScale).multiplyScalar(pose.scale);
       node.visible = true;
       node.userData.update?.(dt);
@@ -1283,7 +1280,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     captainShadow.visible = !duelStudy || p.y < 0;
     shadowAt(captainShadow, p, 0.51 * CAPTAIN.scale, 0.31 * CAPTAIN.scale, p.heading);
     resultAge = 0;
-    drawDeliveries(p, t, dt, route);
+    drawCompanions(t, dt, route);
     for (const f of animals) {
       if (f.caught) continue;
       // Skinned fish can still submit draws when the whole shoal is offscreen.

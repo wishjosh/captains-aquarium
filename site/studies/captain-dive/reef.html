@@ -8,10 +8,10 @@
     />
     <meta name="theme-color" content="#135d67" />
     <title>제주 감태숲 잠영 · 캡틴 다이브</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid8" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid8" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid8" />
-    <link rel="stylesheet" href="reef.css?v=kid8" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid9" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid9" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid9" />
+    <link rel="stylesheet" href="reef.css?v=kid9" />
     <link rel="stylesheet" href="voyage.css?v=deck1" />
     <script>
       if (new URLSearchParams(location.search).get("study") === "shoal") {
@@ -39,7 +39,7 @@
       <div id="hud" hidden>
         <div class="gauges">
           <span>수심 <b id="depth">0.4 m</b></span
-          ><span>배로 <b id="count">0종</b></span>
+          ><span>함께 <b id="count">0/5</b></span>
           <span id="bait-stock" hidden>미끼 <b id="bait-count">2개</b></span>
         </div>
         <button id="open-map" aria-label="할아버지의 해도 크게 펴기" aria-haspopup="dialog" hidden>
@@ -50,15 +50,14 @@
           <b id="family-copy"></b>
         </div>
         <div id="name-tags"></div>
-        <!-- 직접 그린 배와 물결. 보내는 물방울이 향하는 쪽을 잠깐 표시한다. -->
-        <div id="delivery-mark" hidden aria-hidden="true">
-          <svg viewBox="0 0 40 40" width="40" height="40">
-            <circle cx="20" cy="20" r="18" fill="#104850" stroke="#fff1bd" stroke-width="2"/>
-            <path d="M7 17 Q20 20 33 14 L28 24 Q20 28 12 24 Z" fill="#ffa66f"/>
-            <path d="M7 17 Q21 20 33 14 M13 13 L24 22 M10 28 q3 -2 6 0 t6 0 t6 0"
-                  fill="none" stroke="#fff3c8" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <section id="surface-choice" hidden aria-label="부표에서 다음 행동 고르기">
+          <strong id="transfer-text" role="status"></strong>
+          <span id="gift-call" hidden>할아버지가 부르세요. 배에 올라 볼까요?</span>
+          <div>
+            <button id="again-dive">다시 잠수</button>
+            <button id="board-boat">배에 오르기</button>
+          </div>
+        </section>
         <div id="home-marker" class="tag home">귀환 부표</div>
         <div id="waymark" aria-hidden="true" hidden><i></i><i></i></div>
         <div id="track-meter" hidden aria-hidden="true"></div>
@@ -153,7 +152,7 @@
         </div>
         <p id="instructions">
           바다 쪽으로 끌어 입수하세요. 물고기를 선장 둘레의 원 안에 잠시 두면
-          물방울에 담아 배로 보내요. 주황 부표로 돌아오면 도감에 남아요.
+          물방울에 담아 함께 가요. 주황 부표로 돌아오면 도감에 남아요.
         </p>
         <div class="mode-actions single">
           <button id="start" class="primary" disabled>잠영 시작</button>
@@ -228,7 +227,7 @@
             <div class="specimen-title"><div><h2>자리돔</h2><i lang="la">Chromis notata</i></div><p>게임 탐사지<br><b>제주 감태숲</b></p></div>
             <div class="pair">
               <button type="button" id="enlarge-model"><b>게임 속 모습</b><span class="specimen-frame"><img src="voyage-art/chromis-game.webp" loading="lazy" alt="자리돔 게임 모델의 옆모습"><i aria-hidden="true">⤢</i></span></button>
-              <button type="button" id="enlarge-photo" disabled><b>실제 바다에서의 모습</b><span class="specimen-frame"><span id="photo-lock">자리돔을 배로 보내고 돌아오면<br>사진이 열려요</span><img id="sea-photo" alt="산호 가지 사이를 헤엄치는 실제 자리돔" hidden><i id="photo-glass" aria-hidden="true" hidden>⤢</i></span></button>
+              <button type="button" id="enlarge-photo" disabled><b>실제 바다에서의 모습</b><span class="specimen-frame"><span id="photo-lock">자리돔과 함께 돌아오면<br>사진이 열려요</span><img id="sea-photo" alt="산호 가지 사이를 헤엄치는 실제 자리돔" hidden><i id="photo-glass" aria-hidden="true" hidden>⤢</i></span></button>
             </div>
             <p class="field-note" id="card-note"></p><p class="photo-credit" id="card-credit" hidden></p>
             <button type="button" id="card-continue" class="port-primary">갑판으로</button>
@@ -241,6 +240,6 @@
       </section>
       <div id="crossing" aria-hidden="true" hidden></div>
     </main>
-    <script type="module" src="reef.mjs?v=kid8"></script>
+    <script type="module" src="reef.mjs?v=kid9"></script>
   </body>
 </html>

@@ -158,13 +158,31 @@ header {
   gap: 5px;
   align-items: center;
 }
-#delivery-mark {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 40px;
-  height: 40px;
-  pointer-events: none;
+#surface-choice {
+  position:absolute;
+  left:50%;
+  bottom:max(12%,calc(env(safe-area-inset-bottom) + 55px));
+  transform:translateX(-50%);
+  width:min(91vw,370px);
+  padding:15px;
+  background:#083e49ed;
+  border:1px solid #c1f0dfa8;
+  border-radius:20px;
+  box-shadow:0 5px 20px #062f4a44;
+  text-align:center;
+  color:#fff6d7;
+  font-size:clamp(13px,3.8vw,16px);
+  pointer-events:auto;
 }
+#gift-call { display:block; color:#a6f5e4; margin-top:5px; }
+#surface-choice div { display:flex; gap:10px; margin-top:13px; }
+#surface-choice button {
+  flex:1; min-height:50px;
+  border:1px solid #b9e8de; border-radius:14px;
+  font-size:16px; background:#196371; color:#fff6d7;
+}
+#surface-choice #board-boat { background:#ffe19a; border-color:#fff6d7; color:#45311e; }
+#surface-choice button:active { transform:translateY(2px); }
 .tag {
   position: absolute;
   left: 0;

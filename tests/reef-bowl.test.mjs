@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid8";
-import { BOWL, bowlPlace, DELIVERY_SECONDS } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid8";
-import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid8";
+import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid9";
+import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid9";
+import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid9";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid8");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid8");
-const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid8");
+const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid9");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid9");
+const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid9");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -68,7 +68,7 @@ test("the half-submerged bowl clears each berth, the mooring and rocks", () => {
         check("reef", Math.hypot(dx,dz,Math.max(0,c.y-reef.bottom(x,z)-h)) - r);
       }
     }
-    console.log(home===HOME?"home":"deep",gaps);
+    console.log(home===HOME?"home":home===DEEP_BUOY?"deep":"middle",gaps);
   }
 });
 
@@ -95,22 +95,23 @@ test("the tow trails a turn, clears the hull and docks without a jump", () => {
   assert.ok(hull > 0 && buoy > 0 && step < 1.5);
 });
 
-test("each arrival adds one shadow and one swimmer, including repeated species", () => {
+test("each arrival adds one shadow and one swimmer, up to ten species", () => {
   const { scene, draw, show, route } = setup();
-  const fish = duelEntries.map(({s},slot) => ({
-    s, caught:true, delivery:{slot,time:slot}, node:new T.Object3D(), baseScale:new T.Vector3(1,1,1),
+  const fish = [...new Set(duelEntries.map(e=>e.s))].map(s => ({
+    s, caught:true, bowlSlot:null, node:new T.Object3D(), baseScale:new T.Vector3(1,1,1),
   }));
   const cast = scene.getObjectByName("Bowl fish shadows");
   const tank = scene.getObjectByName("Floating bowl");
   assert.equal(new Set(fish.map(f=>f.s)).size,10);
   for (let i=0; i<fish.length; i++) {
     draw({x:0,y:-4,z:6}, i, null, route);
-    show(fish, route, i+DELIVERY_SECONDS-0.001, 0);
+    show(fish, route, i-0.001, 0);
     assert.equal(cast.count,i);
-    show(fish, route, i+DELIVERY_SECONDS, 0);
+    fish[i].bowlSlot=i;
+    show(fish, route, i, 0);
     assert.equal(cast.count,i+1);
     draw({x:0,y:0,z:6}, i, null, route);
-    show(fish, route, i+DELIVERY_SECONDS, 0);
+    show(fish, route, i, 0);
     assert.ok(tank.visible && !cast.parent.visible);
     for (const {node} of fish.slice(0,i+1)) {
       assert.ok(node.position.distanceTo(tank.position)+node.scale.x*0.725 < BOWL.radius);

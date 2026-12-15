@@ -1,59 +1,127 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sendFish, bowlPlace, bubblePose, DELIVERY_SECONDS, bowlSlot, sentText } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid8";
-import { HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid8";
-import { boatPlace, duelEntries, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid8";
+import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid9";
+import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid9";
+import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid9";
 
-function checkTrip(from, boat) {
-  const send = sendFish(from, boat, 10, 0);
-  const start = bubblePose(send, 10);
-  assert.deepEqual([start.x, start.y, start.z], [from.x, from.y, from.z]);
-  const remaining = p => Math.hypot(p.x - boat.x, p.z - boat.z);
-  let last = start;
-  for (let tick = 1; tick < 96; tick++) {
-    const pose = bubblePose(send, 10 + tick / 60);
-    assert.ok(pose && pose.y >= last.y && pose.y < 0 && pose.scale > 0);
-    assert.ok(remaining(pose) <= remaining(last) + 1e-9);
-    const cross = (pose.x - from.x) * (boat.z - from.z) - (pose.z - from.z) * (boat.x - from.x);
-    assert.ok(Math.abs(cross) < 1e-8);
-    if (tick > 40) assert.ok(pose.radius < last.radius && pose.scale < last.scale);
-    last = pose;
+import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid9";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid9";
+import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid9";
+
+const fish = s => ({s,heading:0,node:{position:{x:0,y:-3,z:1}}});
+test("a bubble follows its own surface arc to the actual bowl at every berth",()=>{
+  for(const home of BUOYS) for(let i=0;i<5;i++){
+    const route = new BoatRoute(boatPlace);
+    route.follow(home,20);
+    const orb={index:i,from:surfaceSlot(home,i),depart:10+i*INTERVAL};
+    const start=transfer(orb,route,orb.depart);
+    assert.deepEqual([start.x,start.y,start.z],[orb.from.x,orb.from.y,orb.from.z]);
+    let last=start;
+    for(let j=1;j<=60;j++){
+      const q=transfer(orb,route,orb.depart+j*FLIGHT/60);
+      assert.ok(q.radius<last.radius && q.scale<last.scale && q.scale>0);
+      if(j===30)assert.ok(q.y>1);
+      last=q;
+    }
+    const end=bowlPlace(route,orb.depart+FLIGHT);
+    assert.ok(Math.hypot(last.x-end.x,last.y-end.y,last.z-end.z)<1e-8);
   }
-  assert.ok(last.y > start.y && remaining(last) < remaining(start) && last.scale < 0.01);
-  assert.equal(bubblePose(send, 10 + DELIVERY_SECONDS), null);
-  assert.equal(bubblePose(send, 90), null);
-}
-
-test("fish rise inside the bubble toward the floating bowl at either berth, then disappear", () => {
-  checkTrip({ x: 11, y: -5, z: 0 }, bowlPlace(boatPlace(HOME, 0), 10));
-  checkTrip({ x: -1, y: -18, z: -36 }, bowlPlace(boatPlace(DEEP_BUOY, 0), 10));
+});
+test("a moving boat and a shaking opponent cannot tow or spin a resting companion",()=>{
+  const route=new BoatRoute(boatPlace), g=new Outing();
+  const p={x:0,y:-3,z:-42,heading:0};
+  const terrain={bottom:()=>-6};
+  g.join(fish(1),0);
+  for(let i=1;i<=250;i++)followGroup(g,p,i/60,1/60,terrain,[],{x:1},route);
+  const orb=g.fish[0].orb, {heading,x,z}=orb;
+  for(let i=251;i<=460;i++){
+    route.follow(i<350?DEEP_BUOY:HOME,1/60);
+    followGroup(g,p,i/60,1/60,terrain,[],{x:i%2?3:-3},route);
+  }
+  assert.ok(Math.hypot(x-orb.x,z-orb.z,heading-orb.heading)<1e-6);
+  assert.equal(g.stored,0);
+});
+test("only one fish per species and five companions per trip to the float",()=>{
+  const g=new Outing();
+  for(const i of [0,1,2,4,5]){
+    assert.ok(g.join(fish(i),0));assert.ok(!g.join(fish(i),1));
+  }
+  assert.equal(g.count,5);assert.ok(g.full);
+  assert.ok(!g.join(fish(6),3));
+  assert.throws(()=>g.end(initialRecord()));
+});
+test("save one arrival at a time, dive again with five free slots, board once to end and unlock",()=>{
+  const g=new Outing();
+  let r=initialRecord();
+  for(const id of [0,1,2,4,5])g.join(fish(id),0);
+  g.unload(10);
+  for(let i=0;i<5;i++){
+    const t=g.fish[i].orb.depart+FLIGHT;
+    assert.equal(g.arrive(r,t-.001),null);
+    assert.equal(r.counts.filter(Boolean).length,i);
+    r=g.arrive(r,t);
+    assert.equal(g.arrive(r,t),null);
+    assert.equal(r.counts.filter(Boolean).length,i+1);
+    assert.equal(g.count,4-i);assert.equal(g.fish[i].bowlSlot,i);
+  }
+  r=initialRecord(JSON.parse(JSON.stringify(r)));
+  assert.ok(!seaOpen(r)&&r.awaitingBoard&&!needsGift(r)&&!r.runs);
+  assert.ok(!g.join(fish(0),20));
+  for(const i of [3,6,7,8,9])assert.ok(g.join(fish(i),20));
+  assert.ok(g.full);
+  g.unload(30);
+  while(g.count)r=g.arrive(r,40);
+  const next=g.end(r);
+  assert.ok(seaOpen(next)&&needsGift(next));assert.equal(next.runs,1);
+  assert.deepEqual(next.counts,Array(10).fill(1));
+  assert.ok(new Outing().join(fish(0),0));
+});
+test("the second dive ends below and outside the return ring at that same float",()=>{
+  for(const home of BUOYS){
+    const p=diveAgain(home,DIP_SECONDS);
+    const d=Math.hypot(p.x-home.x,p.z-home.z);
+    assert.ok(d>2&&d<4&&p.y<-1.5);
+  }
+});
+test("a closed forest keeps the boat at home even near the new buoy",()=>{
+  const route=new BoatRoute(boatPlace);
+  route.reset(true);
+  for(const p of [{x:-29,z:-31},MIDDLE_BUOY,DEEP_BUOY]){
+    route.follow(p,10);
+    assert.ok(!route.moving&&route.target===HOME);
+  }
+  route.reset(false);route.follow(MIDDLE_BUOY,10);
+  assert.ok(!route.moving&&route.target===MIDDLE_BUOY);
 });
 
-test("a moving hull sets the bearing at collection, even if it doubles back", () => {
-  const route = new BoatRoute(boatPlace);
-  route.follow(DEEP_BUOY, 1.5);
-  const from = { x: 0, y: -5, z: -24 };
-  const destination = bowlPlace(route, 1);
-  const sent = sendFish(from, destination, 1, 0);
-  checkTrip(from, destination);
-  assert.ok(route.moving && route.target.z < from.z && sent.dz > 0);
-  const before = bubblePose(sent, 1.9);
-  route.follow(HOME, 1);
-  assert.deepEqual(bubblePose(sent, 1.9), before);
-  const second = sendFish(from, bowlPlace(route, 1.8), 1.8, 1);
-  assert.equal(bubblePose(sent, 2.7), null);
-  assert.ok(bubblePose(second, 2.7).scale > 0);
+test("the middle line clears the patrols and their schools for a minute",()=>{
+  const {x,z}=MIDDLE_BUOY;
+  for (const e of duelEntries.filter(e=>e.s===9 || e.s===3)) {
+    let gap=Infinity;
+    for (let i=0;i<3600;i++) {
+      const p=fishPlace(e,i/60);
+      const young=(e.school??[]).map(([dx,dz])=>schoolPlace(p,e.s,dx,dz,i/30));
+      for(const q of [p,...young])if(q)gap=Math.min(gap,Math.hypot(q.x-x,q.z-z));
+    }
+    console.log("middle line",e.s,gap);
+    assert.ok(gap>4);
+  }
+});
+test("the returning swimmer can double back through the line without pushing through the group",()=>{
+  const group=new Outing(), p={x:0,y:-4,z:-5,heading:0};
+  for(let i=0;i<5;i++)group.join(fish(i),0);
+  for(let i=0;i<480;i++){
+    p.z+=i<240 ? -.07 : .07;
+    if(i===240)p.heading=Math.PI;
+    followGroup(group,p,i/60,1/60,{bottom:()=>-6},[]);
+    if(i>60)for(const {orb} of group.fish){
+      assert.ok(Math.hypot(orb.x-p.x,orb.z-p.z)>1.70);
+      assert.ok(orb.y> -5.5&&Number.isFinite(orb.heading));
+    }
+  }
 });
 
-test("a nearby hull cannot be overshot and a fish directly below it just rises", () => {
-  const boat = { x: 3, z: 8 };
-  checkTrip({ x: 3.1, y: -2, z: 8 }, boat);
-  const pose = bubblePose(sendFish({ ...boat, y: -2 }, boat, 0, 0), 1);
-  assert.deepEqual([pose.x, pose.z], [3, 8]);
-  assert.ok(pose.y > -2);
-});
-
-test("all sent fish fit into the bowl and repeated species still count on return", () => {
+test("all slots fit the bowl and legacy study results still count repeated species", () => {
   for (let n = 1; n <= duelEntries.length; n++) {
     for (let i = 0; i < n; i++) {
       for (let t = 0; t < 5.62; t += 0.08) {
@@ -67,7 +135,7 @@ test("all sent fish fit into the bowl and repeated species still count on return
   assert.equal(next.counts[1], 1);
 });
 
-test("the collection message uses the object particle for each fish", () => {
-  assert.equal(sentText("가시복"), "가시복을 물방울에 담아 배로 보냈어요.");
-  assert.equal(sentText("용치놀래기"), "용치놀래기를 물방울에 담아 배로 보냈어요.");
+test("the collection message uses the subject particle for each fish",()=>{
+  assert.equal(asSubject("가시복"), "가시복이");
+  assert.equal(asSubject("용치놀래기"), "용치놀래기가");
 });

@@ -1,9 +1,9 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid8";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid9";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid8";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid9";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid8";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid9";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -414,6 +414,16 @@ export function boardPlace(home, seconds, time) {
     heading: mix(Math.PI, deck.heading, smooth((seconds - 0.3) / 0.68)), board: seconds, pop,
   };
 }
+export const DIP_SECONDS = 1.65;
+export function diveAgain(home,seconds) {
+  const u = smooth((seconds-.14)/(DIP_SECONDS-.14));
+  const turn = smooth(seconds/.47);
+  const x=home.x+RETURN.surfaceX+RETURN.flagGap;
+  const z=home.z+mix(RETURN.surfaceZ,-2.55,u);
+  return { ...newSwimmer(), x, z, y:mix(-.14,-routeDepth(z,x),u),
+    heading: (turn-1)*Math.PI/2, air:1, pose:1, dip:seconds };
+}
+
 function surfaceCamera(p) {
   const home = nearestBuoy(p);
   const follow = smooth((p.surface ?? 0) / (RETURN.turn + RETURN.swim));
@@ -427,6 +437,11 @@ function surfaceCamera(p) {
 }
 // Cut at the waterline. Let perspective flatten as the kelp comes into reach.
 export function boatCamera(p, halfHeight, model = CAPTAIN) {
+  if (p.dip != null) {
+    if (p.dip < .47) return surfaceCamera(p);
+    // Cut under the water and flatten the lens as at the original entry.
+    return boatCamera({...p,dip:undefined,jump:mix(1.08,BOAT.launch,(p.dip-.47)/(DIP_SECONDS-.47))},halfHeight,model);
+  }
   if (p.surface != null) return surfaceCamera(p);
   const scale = model.height / 2.15;
   const at = (x, y, z) => [p.x + x, p.y + y, p.z + z];
@@ -1059,6 +1074,7 @@ export function initialRecord(value) {
     counts: Array.from({ length: SPECIES_COUNT }, (_, i) => number(counts[i])),
     runs: number(value?.runs),
     target: isSpeciesId(value?.target) ? value.target : null,
+    ...(value?.awaitingBoard === true && value?.giftSeen !== true && { awaitingBoard: true }),
     ...(value?.giftSeen === true && { giftSeen: true }),
     ...(value?.whiteMemoSeen === true && { whiteMemoSeen: true }),
     ...(value?.whiteRadioSeen === true && { whiteRadioSeen: true }),
