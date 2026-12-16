@@ -1,5 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid14";
+import { loadReefModels } from "./reef-fish.mjs?v=kid15";
+import { homePose } from "./tank-rules.mjs?v=kid15";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid15";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));
@@ -211,8 +213,12 @@ export async function createTank(
     scenery = new T.Group();
   light(scene);
   light(photoScene);
+  const floors = new Map(), panorama = new T.Group();
   scene.add(scenery);
-  tankFloor(scenery);
+  scenery.add(panorama);
+  tankFloor(panorama);
+  floors.set("all", panorama);
+  let current = null, floor = panorama, compactArrivals = false;
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.05, 50);
   const photoCamera = new T.OrthographicCamera(
     -0.76,
@@ -256,6 +262,9 @@ export async function createTank(
         slot,
         node,
         span,
+        place: null,
+        center: box.getCenter(new T.Vector3()),
+        swimCenter: new T.Vector3(),
         shift,
         baseScale: node.scale.clone(),
       });
@@ -278,7 +287,7 @@ export async function createTank(
     if (!width || !height) return;
     aspect = width / height;
     renderer.setSize(width, height, false);
-    if (!residents.length) draw(0);
+    draw(0);
   }
   function draw(dt) {
     t += dt;
@@ -292,7 +301,9 @@ export async function createTank(
     camera.top = halfW / aspect;
     camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
-    const cy = focused === null ? camera.top * 0.44 - 0.8 : 0;
+    const local = focused === null && floor !== panorama;
+    if (local) floor.scale.set(halfW*2, camera.top*2, 1);
+    const cy = focused === null && !local ? camera.top * 0.44 - 0.8 : 0;
     const distance = focused === null ? 24 : 6;
     camera.position.set(
       distance * Math.sin(yaw) * Math.cos(pitch),
@@ -302,13 +313,19 @@ export async function createTank(
     camera.lookAt(0, cy, 0);
     camera.updateMatrixWorld();
     for (const r of residents) {
-      const pose = swimPose(r.id, r.slot, t);
-      const show =
-        focused === null || (r.id === focused && r.slot === focusedSlot);
+      const show = focused === null ? (!local || !!r.place)
+        : r.id === focused && r.slot === focusedSlot;
       r.node.visible = show;
       if (!show) continue;
-      if (focused === null) {
-        const members = collection[r.id].visible;
+      const members = collection[r.id].visible;
+      const pose = local ? homePose(r.place, r.slot, members, t) : swimPose(r.id, r.slot, t);
+      if (local) {
+        r.node.position.set((pose.x - .5)*halfW*2, (.5 - pose.y)*camera.top*2, pose.z);
+        r.node.rotation.y = pose.heading;
+        // Reserve space for the name, and keep fish clear of the roof on small screens.
+        const width = r.id === 2 ? .306 : r.id === 6 || r.id === 5 ? .197 : .226;
+        pose.size *= Math.min(width * 2 * halfW, camera.top * .416) / r.span;
+      } else if (focused === null) {
         const x =
           r.id === 1 && members > 1
             ? (r.slot - (members - 1) / 2) * (3.35 / members) + pose.x * 0.38
@@ -320,17 +337,22 @@ export async function createTank(
         r.node.rotation.y = -1.18;
       }
       r.node.scale.copy(r.baseScale).multiplyScalar(pose.size);
+      r.swimCenter.copy(r.node.position);
+      if (local) {
+        point.copy(r.center).multiplyScalar(pose.size).applyAxisAngle(upward, pose.heading);
+        r.node.position.sub(point);
+      }
       r.node.userData.update?.(dt);
       const badge = badges.get(r.id);
-      if (r.slot === (focused === null ? 0 : focusedSlot) && badge) {
-        point.copy(r.node.position);
+      if (r.slot === (focused === null ? 0 : focusedSlot) && badge && !badge.hidden) {
+        point.copy(r.swimCenter);
         point.project(camera);
         const width = canvas.clientWidth,
           height = canvas.clientHeight;
         badge.style.left =
           Math.max(42, Math.min(width - 42, ((1 + point.x) * width) / 2)) +
           "px";
-        const clearance =
+        const clearance = local ? Math.min(width*.14, height*.133) :
           focused === null
             ? (0.38 * pose.size * height) / camera.top / 2 + 7
             : height * 0.24;
@@ -360,10 +382,26 @@ export async function createTank(
     focusedSlot = slot;
     closeSpan = residents.find((r) => r.id === id)?.span ?? 0;
     yaw = 0;
-    pitch = 0.13;
+    pitch = id === null && floor !== panorama ? 0 : 0.13;
     scenery.visible = id === null;
-    for (const [s, b] of badges) b.hidden = id !== null && id !== s;
+    for (const [s, b] of badges)
+      b.hidden = id !== null ? id !== s : compactArrivals || !current.ids.includes(s);
     draw(0);
+  }
+  function choose(group, compact) {
+    if (disposed) return;
+    current = group;
+    compactArrivals = compact;
+    floor.visible = false;
+    if (!floors.has(group.scene)) {
+      const background = habitatFloor(group.scene);
+      floors.set(group.scene, background);
+      scenery.add(background);
+    }
+    floor = floors.get(group.scene);
+    floor.visible = true;
+    for (const r of residents) r.place = group.places.find(p => p.id === r.id);
+    focus(null);
   }
   const ray = new T.Raycaster();
   function pick(x, y) {
@@ -375,7 +413,7 @@ export async function createTank(
       camera,
     );
     const hit = ray.intersectObjects(
-      residents.map((r) => r.node),
+      residents.filter((r) => r.node.visible).map((r) => r.node),
       true,
     )[0];
     if (hit) {
@@ -389,7 +427,8 @@ export async function createTank(
     let nearest = null,
       radius = Math.max(29, box.width * 0.09);
     for (const r of residents) {
-      point.copy(r.node.position).project(camera);
+      if (!r.node.visible) continue;
+      point.copy(r.swimCenter).project(camera);
       const d = Math.hypot(
         px - ((1 + point.x) * box.width) / 2,
         py - ((1 - point.y) * box.height) / 2,
@@ -491,5 +530,5 @@ export async function createTank(
     { signal },
   );
   signal.addEventListener("abort", dispose, { once: true });
-  return { focus };
+  return { focus, choose };
 }

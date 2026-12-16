@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs";
+import { HABITATS, homeOf } from "../site/studies/captain-dive/reef-species.mjs";
+import { tankCollection, tanks, openingTank, tankCount, homePose } from "../site/studies/captain-dive/tank-rules.mjs";
 
 test("tank caps each shoal at its species' size while the guide keeps the full count", () => {
   const raw = { counts: [6, 2, 1, 0, 5, 1, 7, 7, 7, 7], target: 2, runs: 4 };
@@ -55,4 +56,48 @@ test("new requires an exact, known species ID, including zero", () => {
     cards.map((c) => c.fresh),
     [true, false, false, false, false, true, false, false, false, true],
   );
+});
+
+test("Jeju groups resolve the actual dive habitats and leave the whole sea available", () => {
+  const cards = tankCollection(null);
+  assert.deepEqual(tanks.map(t => [t.sea,t.name,t.scene,t.ids]), [
+    ["제주","바위 그늘","rock",[4,1,6]],
+    ["제주","모래 물길","sand",[2,5]],
+    ["제주","앞바다 모두","all",cards.map(c => c.id)],
+  ]);
+  for (const t of tanks.filter(t => t.homes.length)) {
+    assert.deepEqual(t.ids, t.homes.flatMap(h => HABITATS.find(p => p.name === h.name).ids));
+    assert.equal(new Set(t.ids).size,t.ids.length);
+    for (const p of t.places) {
+      assert.ok(t.homes.some(h => h.name === homeOf(p.id).name));
+      assert.equal(cards[p.id].habitat,homeOf(p.id).name);
+    }
+  }
+});
+
+test("tank totals count species, not encounters, and do not expose empty species", () => {
+  const cards = tankCollection({ counts:[1,8,2,0,0,0,2,0,0,0] });
+  assert.deepEqual(tanks.map(t => tankCount(t,cards)), [2,1,4]);
+  assert.deepEqual(tanks.map(t => tankCount(t,tankCollection(null))), [0,0,0]);
+  assert.deepEqual(tanks.map(t => tankCount(t,tankCollection({ counts:Array(10).fill(7) }))), [3,2,10]);
+});
+
+test("return order chooses the first saved arrival, including species outside a local tank", () => {
+  const cards = tankCollection({ counts:[1,1,1,0,1,1,1,1,1,1] });
+  for (const [query,scene] of [[null,"all"],["","all"],["4,1,2","rock"],["2,1","sand"],
+    ["3,5","sand"],["8,2","all"],["0,4","all"],["3,03,,01,10","all"],["6","rock"]]) {
+    assert.equal(openingTank(cards,query).scene, scene);
+  }
+  assert.equal(openingTank(tankCollection(null),"4").scene,"all");
+});
+
+test("all shoals stay at their spots at every sampled phase", () => {
+  for (const place of tanks.flatMap(t => t.places)) {
+    for (let n=1;n<=3;n++) for(let i=0;i<n;i++) for(let j=0;j<600;j++) {
+      const pose=homePose(place,i,n,j/20);
+      assert.ok(Math.abs(pose.x-place.x) <= .18 && Math.abs(pose.y-place.y) < .08);
+      assert.ok(pose.x>.10 && pose.x<.91 && pose.y>.2 && pose.y<.82);
+      assert.ok(Number.isFinite(pose.heading) && pose.size>0);
+    }
+  }
 });

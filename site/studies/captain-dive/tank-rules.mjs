@@ -1,9 +1,10 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid14";
+import { initialRecord } from "./reef-motion.mjs?v=kid15";
 import {
+  HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid14";
+} from "./reef-species.mjs?v=kid15";
 
 export function tankCollection(raw, arrivals = "") {
   const { counts } = initialRecord(raw);
@@ -18,4 +19,54 @@ export function tankCollection(raw, arrivals = "") {
     fresh: counts[id] > 0 && fresh.has(id),
     method: methodText(species),
   }));
+}
+
+// x and y are fractions of the glass. Each home owns its swim spots in
+// HABITATS order, so the tank and dive always use the same species list.
+export const tanks = [
+  { sea: "제주", name: "바위 그늘", scene: "rock", homes: [
+    { name: "큰 돌 밑 그늘", spots: [[.236, .469, .077]] },
+    { name: "큰 바위 틈과 입구", spots: [[.741, .366, .078], [.697, .726, .075]] },
+  ] },
+  { sea: "제주", name: "모래 물길", scene: "sand", homes: [
+    { name: "모래 홈", spots: [[.418, .64, .138]] },
+    { name: "자갈과 돌 가장자리", spots: [[.765, .365, .104]] },
+  ] },
+  { sea: "제주", name: "앞바다 모두", scene: "all", homes: [] },
+].map((tank) => {
+  const places = tank.homes.flatMap(({ name, spots }) =>
+    HABITATS.find((h) => h.name === name).ids.map((id, i) => {
+      const [x, y, range] = spots[i];
+      return { id, x, y, range };
+    }),
+  );
+  const ids = tank.scene === "all" ? reefSpecies.map((_, i) => i) : places.map(p => p.id);
+  return { ...tank, ids, places };
+});
+
+export function openingTank(cards, arrivals) {
+  // Keep the order in the return link, not the numerical order in the guide.
+  const id = (arrivals || "").split(",").map(speciesIdFrom).find(id => cards[id]?.count);
+  return tanks.find(t => t.ids.includes(id)) ?? tanks.find(t => t.scene === "all");
+}
+
+export function tankCount(tank, cards) {
+  return tank.ids.filter(id => cards[id].count > 0).length;
+}
+
+// Keep the school near its marker. Spread extra fish along a diagonal so
+// even a group of three doesn't mask its neighbours or the label beneath it.
+export function homePose(place, slot, members, time) {
+  const { id, x, y, range } = place;
+  const speed = id === 5 ? 1.12 : id === 2 ? .88 : id === 4 ? .58 : .38;
+  const a = speed * time + (id === 1 || id === 5 ? Math.PI : 0) - slot * .37;
+  const spread = slot - (members - 1) / 2;
+  return {
+    x: x + spread * .103 + range * Math.sin(a) / members,
+    y: y - spread * .043 + .014 * Math.sin(a * 2),
+    z: .38 + .18 * Math.cos(a) - .1 * slot,
+    heading: Math.atan2(Math.cos(a), -.28 * Math.sin(a)),
+    size: (members === 1 ? 1 : members === 2 ? .79 : .68) *
+      (id === 1 ? 1 + .25 * Math.max(0, Math.cos(a * 2 - .8)) ** 26 : 1),
+  };
 }

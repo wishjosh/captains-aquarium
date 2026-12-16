@@ -6,12 +6,12 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#f6f4e9" />
+    <meta name="theme-color" content="#7fd6ff" />
     <title>수조와 제주 도감 · 캡틴 다이브</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid14" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid14" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid14" />
-    <link rel="stylesheet" href="tank.css?v=kid14" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid15" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid15" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid15" />
+    <link rel="stylesheet" href="tank.css?v=kid15" />
   </head>
   <body>
     <main>
@@ -24,12 +24,14 @@
           >잠영하러 가기 <span aria-hidden="true">↗</span></a
         >
       </header>
+      <nav id="choices" aria-label="수조 고르기"></nav>
       <section id="glass" aria-label="3D 수조">
         <canvas
           id="tank"
           aria-label="물고기를 누르면 가까이 볼 수 있어요."
         ></canvas>
         <div class="light" aria-hidden="true"></div>
+        <div id="places" hidden></div>
         <div id="arrivals" aria-hidden="true"></div>
         <p id="tank-status" role="status">수조를 준비하고 있어요.</p>
         <span id="view-tip" hidden>끌어서 돌려 보세요.</span>
@@ -42,7 +44,7 @@
         <div id="entries"></div>
         <article id="detail" hidden>
           <div class="detail-heading">
-            <h3 id="detail-name"></h3>
+            <div><h3 id="detail-name"></h3><p id="habitat" hidden></p></div>
             <button id="close" type="button">닫기</button>
           </div>
           <p id="description"></p>
@@ -54,6 +56,6 @@
         </p>
       </section>
     </main>
-    <script type="module" src="tank.mjs?v=kid14"></script>
+    <script type="module" src="tank.mjs?v=kid15"></script>
   </body>
 </html>
