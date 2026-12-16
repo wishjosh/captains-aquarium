@@ -1,9 +1,9 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid9";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid10";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid9";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid10";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid9";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid10";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -435,6 +435,27 @@ function surfaceCamera(p) {
     look: [x - 0.32 * (1 - follow), 0.28, z - 0.55 * follow], near: 0.25, fov: 56,
   };
 }
+// Extents of the home deck shot in units of viewport height, including
+// bob and roll. Keep the hull and captain centred vertically. The lower
+// float sets the extra clearance and the bowl sets the right edge.
+const introBounds = {
+  kid:     { left: -.217, right: .220, centreY: -.002, halfHeight: .154 },
+  stick:   { left: -.212, right: .403, centreY: .021, halfHeight: .230 },
+  captain: { left: -.241, right: .788, centreY: -.065, halfHeight: .386 },
+};
+export function fitIntro(width, height, area, model = CAPTAIN.model) {
+  const { left, right, centreY, halfHeight } = introBounds[model];
+  const availableW = area.right - area.left, availableH = area.bottom - area.top;
+  const pad = Math.min(11, availableW * .04, availableH * .06);
+  const zoom = Math.min((availableW - 2 * pad) / ((right - left) * height),
+    (availableH - 2 * pad) / (2 * halfHeight * height), area.side ? 1.9 : 1.18);
+  return {
+    zoom,
+    dx: (area.left + area.right - width - (left + right) * zoom * height) / 2,
+    dy: (area.top + area.bottom - height) / 2 - centreY * zoom * height,
+  };
+}
+
 // Cut at the waterline. Let perspective flatten as the kelp comes into reach.
 export function boatCamera(p, halfHeight, model = CAPTAIN) {
   if (p.dip != null) {

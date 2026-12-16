@@ -1,13 +1,13 @@
-import { FOREST_EDGE } from "./reef-species.mjs?v=kid9";
+import { FOREST_EDGE } from "./reef-species.mjs?v=kid10";
 export { FOREST_EDGE };
-import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid9";
-import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid9";
+import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid10";
+import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid10";
 
 export const story = {
   memo: "할아버지의 메모",
   radio: "할아버지 무전",
   forest: "앞바다에는 일곱 식구가 산다.",
-  promise: "앞바다 다섯 식구를 알아보게 되면, 숲 너머에 갈 준비가 된 거다.",
+  promise: "먼저 식구 다섯을 만나고 오렴.\n그러면 감태숲 너머에도 보내 주마.",
   progress: n => `앞바다 도감 ${n}/${forestSpecies.length}종 · 목표 ${GOAL}종`,
   edge: (n, name, full) => full
     ? `물방울이 떨려요. 앞바다 ${n}/${forestSpecies.length}종\n부표에서 큰 어항으로 옮기고 배에 올라요.`

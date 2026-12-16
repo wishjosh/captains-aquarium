@@ -1,0 +1,29 @@
+// Enter through the cover on a normal visit. A direct return from the
+// aquarium and the comparison links keep their existing shortcuts.
+export function entryPlan(url, referrer, counts) {
+  const { searchParams: query } = new URL(url);
+  const comparison = query.has("who") || query.has("study");
+  const tank = new URL("tank.html", url);
+  const from = referrer && new URL(referrer);
+  const back = from && from.origin === tank.origin && from.pathname === tank.pathname;
+  return {
+    cover: !comparison && !back && !query.has("target"),
+    info: comparison || !counts.some(Boolean),
+  };
+}
+
+// Interpolate the approved phone crops in the 854 × 1842 artwork.
+// Limit the crop on tablets and extra tall phones so the dome stays whole.
+export function entryLayout(width, height) {
+  const wide = width > height;
+  const w = Math.min(width, height / 1.775);
+  const ratio = height / w;
+  const t = Math.min(1, (ratio - 1.775) / (844 / 390 - 1.775));
+  const scale = w / (770 - 6 * t);
+  const x = (wide ? width * .26 : width / 2) - (426 - t) * scale;
+  const y = -Math.max(0, Math.min(208 - 104 * t, 1842 - height / scale)) * scale;
+  const mark = w * (.85 + t * (338 / 390 - .85));
+  const top = w * (21/320 + t * (47/390 - 21/320));
+  const hat = y + 510 * scale;
+  return { width: 854 * scale, x, y, mark: Math.min(mark, (hat-top-11)*1053/345), top, hat };
+}

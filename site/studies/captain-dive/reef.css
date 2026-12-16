@@ -2,14 +2,17 @@
   box-sizing: border-box;
 }
 :root {
+  --ink: 11 58 102;
+  --navy: rgb(var(--ink));
+  --sun: #ffd23f;
   font-family:
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "Apple SD Gothic Neo",
     sans-serif;
-  color: #f0fffa;
-  background: #206e76;
+  color: #fff;
+  background: var(--navy);
   font-synthesis: none;
 }
 html,
@@ -25,7 +28,7 @@ body,
 #reef {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(#8bd9d5, #195e69);
+  background: linear-gradient(#7fd6ff, #0a6fb5);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -65,10 +68,10 @@ a:focus-visible {
   inset: 0;
   background: linear-gradient(
     180deg,
-    #153f523d,
+    #0b3a6614,
     transparent 19%,
     transparent 70%,
-    #06374350
+    #0b3a6630
   );
   pointer-events: none;
 }
@@ -81,10 +84,11 @@ header {
   align-items: flex-start;
   justify-content: space-between;
   pointer-events: none;
-  text-shadow: 0 1px 5px #113e4a;
+  text-shadow: 0 1px 2px #052542, 0 0 5px var(--navy);
 }
 .place small,
-.sheet > small {
+.sheet > small,
+#intro-place {
   display: block;
   font-size: 0.78rem;
   letter-spacing: 0.08em;
@@ -98,7 +102,7 @@ header {
 }
 #pause {
   pointer-events: auto;
-  background: #093e49eb;
+  background: rgb(var(--ink) / 93%);
   color: #fff9d9;
   border: 1px solid #a7d1c186;
   border-radius: 13px;
@@ -125,8 +129,8 @@ header {
 .gauges span {
   padding: 4px 9px;
   border-radius: 12px;
-  background: #0b4651da;
-  color: #d8ece5;
+  background: rgb(var(--ink) / 89%);
+  color: #fff;
   font-size: 0.79rem;
 }
 .gauges b {
@@ -147,7 +151,7 @@ header {
   max-width: min(93vw, 34rem);
   padding: 6px 12px;
   border-radius: 14px;
-  background: #104850e8;
+  background: rgb(var(--ink) / 92%);
   color: #fffbe4;
   text-align: center;
   font-size: 0.89rem;
@@ -165,7 +169,7 @@ header {
   transform:translateX(-50%);
   width:min(91vw,370px);
   padding:15px;
-  background:#083e49ed;
+  background:rgb(var(--ink) / 94%);
   border:1px solid #c1f0dfa8;
   border-radius:20px;
   box-shadow:0 5px 20px #062f4a44;
@@ -179,9 +183,9 @@ header {
 #surface-choice button {
   flex:1; min-height:50px;
   border:1px solid #b9e8de; border-radius:14px;
-  font-size:16px; background:#196371; color:#fff6d7;
+  font-size:16px; background:#18538a; color:#fff6d7;
 }
-#surface-choice #board-boat { background:#ffe19a; border-color:#fff6d7; color:#45311e; }
+#surface-choice #board-boat { background:var(--sun); border-color:#fff6d7; color:var(--navy); }
 #surface-choice button:active { transform:translateY(2px); }
 .tag {
   position: absolute;
@@ -191,7 +195,7 @@ header {
   border-radius: 7px;
   padding: 2px 6px;
   white-space: nowrap;
-  background: #174a50d6;
+  background: rgb(var(--ink) / 89%);
   color: #f2fafe;
   font-size: 0.74rem;
   line-height: 1.3;
@@ -199,8 +203,8 @@ header {
   text-shadow: none;
 }
 .tag.target {
-  background: #fedb82;
-  color: #203f43;
+  background: var(--sun);
+  color: var(--navy);
 }
 .tag.home {
   color: #fff1c5;
@@ -218,7 +222,7 @@ header {
   position: absolute;
   width: 17px;
   height: 20px;
-  filter: drop-shadow(0 1px 2px #315e60);
+  filter: drop-shadow(0 1px 2px var(--navy));
   opacity: 0.88;
 }
 #waymark i {
@@ -265,7 +269,7 @@ header {
   height: 26px;
   border: 2px solid #fff7cd;
   border-radius: 50%;
-  background: #36747ad9;
+  background: #175d9ad9;
 }
 .sheet {
   position: absolute;
@@ -276,14 +280,15 @@ header {
   transform: translateX(-50%);
   width: min(430px, calc(100% - 28px));
   padding: 19px 21px 17px;
-  background: #0c4149f3;
+  background: rgb(var(--ink) / 95%);
   color: #f6f6de;
   border: 1px solid #c2ded38c;
   border-radius: 18px;
   box-shadow: 0 10px 35px #103e5150;
 }
-.sheet > small {
-  color: #a6d9cb;
+.sheet > small,
+#intro-place {
+  color: #b0eaff;
 }
 .sheet h1,
 .sheet h2 {
@@ -297,7 +302,7 @@ header {
   margin: 0 0 0.9rem;
   font-size: 0.96rem;
   line-height: 1.55;
-  color: #d2e8df;
+  color: #e8f6ff;
 }
 .sheet-actions > * {
   text-align: center;
@@ -312,15 +317,15 @@ header {
   padding: 10px 14px;
   min-height: 44px;
   border-radius: 12px;
-  background: #235963;
+  background: #164f80;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 .sheet .primary {
-  background: #f6db89;
-  border-color: #f6db89;
-  color: #243f3e;
+  background: var(--sun);
+  border-color: var(--sun);
+  color: var(--navy);
 }
 .sheet .primary:disabled {
   opacity: 0.67;
@@ -392,7 +397,7 @@ header {
 .duel-study #home-text {
   min-height: 44px;
   padding: 0 13px;
-  background: #174750ed;
+  background: rgb(var(--ink) / 94%);
   border: 1px solid #a7d1c186;
   pointer-events: auto;
 }
@@ -418,7 +423,7 @@ header {
 
 .model-credit {
   margin-top: .7rem;
-  color: #d2e8df;
+  color: #e8f6ff;
   font-size: .82rem;
 }
 .model-credit summary { cursor: pointer; }
@@ -448,7 +453,7 @@ header {
   height: 106px;
   border: 0;
   background: url("reef-stick.svg") center / contain no-repeat;
-  filter: drop-shadow(0 2px 3px #093e498c);
+  filter: drop-shadow(0 2px 3px #0b3a668c);
 }
 .duel-study #stick i {
   width: 44px;
@@ -456,7 +461,7 @@ header {
   left: calc(50% - 22px);
   top: calc(50% - 22px);
   background: radial-gradient(circle at 38% 30%, #fffbe4, #ebfff2 55%, #baded1);
-  border: 2.5px solid #093e49;
+  border: 2.5px solid #0b3a66;
   box-shadow: inset 0 0 0 2px #fffbe4, inset 0 0 0 3.5px #ff9b7bb3;
 }
 .duel-study .bottom-ui {
@@ -480,13 +485,13 @@ header {
   align-items: center;
   padding: 3px 7px;
   border-radius: 14px;
-  background: #093e49eb;
+  background: rgb(var(--ink) / 93%);
   font-size: .72rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   width: max-content;
 }
-#duel-fill { width: 48px; height: 10px; accent-color: #ffdb83; }
+#duel-fill { width: 48px; height: 10px; accent-color: var(--sun); }
 .duel-buttons button {
   pointer-events: auto;
   touch-action: none;
@@ -503,7 +508,7 @@ header {
   border-radius: 50%;
   background: transparent;
   appearance: none;
-  filter: drop-shadow(0 2px 3.5px #093e49a6);
+  filter: drop-shadow(0 2px 3.5px #0b3a66a6);
 }
 #duel-hold svg {
   display: block;
@@ -534,10 +539,10 @@ header {
   border-radius: 18px;
   border: 2px solid #baded1;
   color: #fffbe4;
-  background: #104850;
+  background: var(--navy);
 }
 #duel-bait:disabled { color: #d0e2db; border-color: #80a99d; }
-.tag.engaged { z-index: 1; background: #fff0af; color: #163d44; }
+.tag.engaged { z-index: 1; background: #fff0af; color: var(--navy); }
 #crossing {
   position: absolute;
   inset: 0;
@@ -553,16 +558,6 @@ header {
   bottom: max(20px, env(safe-area-inset-bottom));
   left: auto;
   right: max(16px, env(safe-area-inset-right));
-}
-@media (max-height: 760px) and (orientation: portrait) {
-  .duel-study #intro {
-    padding: 13px 17px 10px;
-  }
-  .duel-study #instructions {
-    font-size: 0.89rem;
-    line-height: 1.42;
-    margin-bottom: 10px;
-  }
 }
 .duel-study .sheet {
   max-height: 48%;
@@ -597,11 +592,11 @@ header {
 .memo b { color: #815123; }
 .radio {
   color: #f3fffd;
-  background: #185867;
+  background: var(--navy);
   border: 1px solid #8bd5cd;
   border-radius: 16px 16px 16px 3px;
 }
-.radio b { color: #a5f0e6; }
+.radio b { color: #b0eaff; }
 .radio b::before {
   content: "";
   display: inline-block;
@@ -612,11 +607,11 @@ header {
   vertical-align: -1px;
   box-shadow: -4px 2px, 4px -2px;
 }
-.duel-study #note, .duel-study #instructions, .radio { text-wrap: balance; }
+.duel-study #note, .radio { text-wrap: balance; }
 .duel-study #note { word-break: keep-all; }
 #promise, #white-radio, #forest-progress { margin-bottom: 10px; }
 #promise .radio { margin-top: 7px; }
-#intro:has(#promise:not([hidden])) > :is(small,h1) { display: none; }
+
 #gift {
   position: absolute;
   inset: 0;
@@ -634,7 +629,7 @@ header {
   padding: 14px 17px;
   font-size: 1.04rem;
   line-height: 1.55;
-  background: #0f4854f5;
+  background: rgb(var(--ink) / 96%);
 }
 #white-memo { padding-right: 20px; }
 #forest-progress {
@@ -650,7 +645,7 @@ header {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 1.5px solid #a6d9cb;
+  border: 1.5px solid #b0eaff;
 }
 #forest-progress i.filled {
   background: radial-gradient(circle at 35% 30%, #fff 13%, #ffda7f 19%);
@@ -660,6 +655,101 @@ header {
 .duel-study #result { max-height: 58%; }
 @media (max-height: 760px) {
   #promise .story { padding: 6px 11px; font-size: .88rem; }
+}
+
+/* Only the boat entry has a scene between the two panels. The older
+   comparison modes keep the compact menu and their existing controls. */
+.duel-study #intro {
+  top: max(14px, env(safe-area-inset-top));
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.duel-study :is(#intro-info, #intro-actions) {
+  flex: none;
+  pointer-events: auto;
+  border: 1px solid #c2ded38c;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px #103e5138;
+  background-color: rgb(var(--ink) / 75%);
+  text-shadow: 0 1px 3px #04274b;
+}
+@supports ((backdrop-filter: blur(5px)) or (-webkit-backdrop-filter: blur(5px))) {
+  .duel-study :is(#intro-info, #intro-actions) {
+    background-color: rgb(var(--ink) / 63%);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+}
+.duel-study #intro-info {
+  padding: 13px 16px 12px;
+  max-height: 48%;
+  overflow-y: auto;
+  color: #f5fffb;
+}
+.duel-study #intro-place { color: #fff; margin-bottom: 7px; }
+.duel-study #promise { margin-bottom: 9px; text-shadow: none; }
+.duel-study #promise .radio, .duel-study #instructions { white-space: pre-line; }
+.duel-study #instructions {
+  margin: 0;
+  color: #fff;
+  font-size: min(.9rem, 3.8vw);
+  line-height: 1.5;
+  letter-spacing: -.018em;
+  text-shadow: 0 1px 2px #04274b, 0 0 4px #04274b99;
+}
+.duel-study #intro-info[hidden] + #intro-actions { margin-top: auto; }
+.duel-study #intro-actions {
+  padding: 11px 14px 5px;
+  display: flex;
+  flex-direction: column;
+}
+.duel-study #intro-actions .mode-actions { margin: 0; }
+.duel-study #intro-actions #tank-link { min-height: 44px; }
+.duel-study #intro-actions #load-status { color: #fff; text-align: center; }
+@media (max-height: 700px), (max-width: 345px) {
+  .duel-study #intro-place { display: none; }
+  .duel-study #intro-info { padding: 11px 14px 10px; }
+  .duel-study #promise { margin-bottom: 7px; }
+  .duel-study #instructions { font-size: min(.85rem, 3.94vw); line-height: 1.42; }
+}
+@media (max-height: 600px), (max-width: 345px) {
+  .duel-study #intro-info { padding: 9px 10px; }
+  .duel-study #promise .story { padding: 5px 9px; font-size: .83rem; }
+  .duel-study #promise .radio { margin-top: 5px; }
+  .duel-study #intro-actions { padding: 8px 10px 3px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .duel-study #intro {
+    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
+    top: max(10px, env(safe-area-inset-top));
+    width: auto;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .duel-study :is(#intro-info, #intro-actions) { width: min(358px, 52%); }
+  .duel-study #intro-info { max-height: calc(100% - 118px); }
+  .duel-study #intro-actions { padding: 6px 10px 2px; }
+  .duel-study #load-status { font-size: .8rem; margin: 0; }
+}
+@media (orientation: portrait) and (max-height: 480px) {
+  .duel-study #intro { width: calc(100% - 24px); left: 12px; }
+  .duel-study #intro-info { max-height: 46%; }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  .duel-study :is(#intro-info, #intro-actions) { width: min(325px, 55%); }
+  .duel-study #intro-info { padding: 6px 8px; }
+  .duel-study #promise .story { font-size: .8rem; line-height: 1.3; padding: 4px 8px; }
+  .duel-study #instructions { font-size: .8rem; line-height: 1.36; }
 }
 
 /* The right margin belongs to the folded chart. The notebook stays above
@@ -694,7 +784,7 @@ header {
   display: block;
   padding: 4px 0 5px;
   color: #fff3c8;
-  background: #124a50;
+  background: var(--navy);
   font-variant-numeric: tabular-nums;
 }
 #next-family {
@@ -719,7 +809,7 @@ header {
   right:0;
   top:0;
   border-radius: 0 0 0 6px;
-  background:#124a50;
+  background:var(--navy);
   color:#fff3c8;
   width:17px;
   line-height:17px;
@@ -765,7 +855,7 @@ header {
   min-width: 55px;
   min-height: 44px;
   color: #fff0c8;
-  background: #124a50;
+  background: var(--navy);
 }
 #chart-goal {
   margin: 9px 0 3px;
@@ -820,4 +910,74 @@ header {
 @media (max-width: 374px) {
   #fish-sketch { width: 30px; height: 20px; }
   #next-family { gap: 3px; }
+}
+
+/* The cover is independent of the deck, including its loading state. */
+.entry-loading { background: #2bc4e8; }
+.entry-loading #reef { visibility: hidden; }
+#entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: linear-gradient(#7fd6ff, #2bc4e8 45%, #0a6fb5 75%, #19598e);
+  color: white;
+  user-select: none;
+}
+#entry-sea, #entry-title, #entry-action {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+}
+#entry-sea {
+  width: var(--art-width);
+  left: var(--art-x);
+  top: var(--art-y);
+}
+#entry-title, #entry-action {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#entry-title {
+  width: var(--mark-width);
+  top: max(var(--mark-top), env(safe-area-inset-top));
+}
+#entry-action {
+  bottom: max(5.8%, calc(env(safe-area-inset-bottom) + 10px));
+  width: min(70%, 302px);
+  text-align: center;
+  pointer-events: auto;
+}
+#embark {
+  background: #ffd23f;
+  border: 2px solid #0b3a66;
+  border-radius: 999px;
+  color: #0b3a66;
+  width: 100%;
+  min-height: 48px;
+  min-height: clamp(48px, 7dvh, 58px);
+  font-size: clamp(18px, 5vw, 22px);
+  font-weight: 800;
+  box-shadow: inset 0 3px #fff5ac, 0 4px #0b3a66, 0 8px 18px #08294c55;
+}
+#embark:disabled:not(.leaving) { opacity: .65; cursor: wait; }
+#embark:enabled:active { transform: translateY(2px); }
+#entry-status {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  font-size: 14px;
+  text-shadow: 0 1px 3px #0b3a66;
+}
+@media (min-aspect-ratio: 5/8), (max-aspect-ratio: 5/12) {
+  #entry-sea {
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+  }
+}
+@media (orientation: landscape) and (min-aspect-ratio: 101/100) {
+  #entry-title, #entry-action { left: 73%; }
+  #entry-title { width: min(42%, 115dvh); top: 15%; }
+  #entry-action { width: min(36%, 302px); bottom: 19%; }
 }

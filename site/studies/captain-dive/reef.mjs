@@ -1,15 +1,18 @@
-import { createChart } from "./reef-chart.mjs?v=kid9";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid9";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid9";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid9";
+import { entryPlan, entryLayout } from "./reef-entry.mjs?v=kid10";
+import { createChart } from "./reef-chart.mjs?v=kid10";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid10";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid10";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid10";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid9";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid10";
 import {
   HOME,
   BOAT,
   CAPTAIN,
   RETURN,
   boatPlace,
+  fitIntro,
+  smooth,
   newSwimmer,
   onDeck,
   jumpPlace,
@@ -66,12 +69,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid9";
+} from "./reef-motion.mjs?v=kid10";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid9";
+} from "./reef-story.mjs?v=kid10";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -187,12 +190,16 @@ const modeNames = {
   sector: "전방 부채꼴",
   burst: "부채꼴 · 가속과 선회",
 };
+function showIntro(visible) {
+  $("intro").hidden = !visible;
+  if (duelStudy) $("heading").querySelector(".place").hidden = visible;
+}
 let loadingWorld;
 function openModes() {
   clearInput();
   if (stage !== "lost") stage = world ? "ready" : "loading";
   $("rest").hidden = $("result").hidden = $("hud").hidden = $("pause").hidden = true;
-  $("intro").hidden = false;
+  showIntro(true);
   if (!world && !loadingWorld && stage !== "lost") {
     $("load-status").hidden = false;
     $("load-status").textContent = "바다를 불러오는 중…";
@@ -254,8 +261,67 @@ function enableTap(el) {
     el.click();
   }, { passive: false });
 }
+const entry = entryPlan(location.href, document.referrer, record.counts);
+const cover = $("entrance");
+function layoutCover() {
+  const { width, x, y, top, mark, hat } = entryLayout(cover.clientWidth, cover.clientHeight);
+  const style = cover.style;
+  style.setProperty("--art-width", width + "px");
+  style.setProperty("--art-x", x + "px");
+  style.setProperty("--art-y", y + "px");
+  style.setProperty("--mark-top", top + "px");
+  style.setProperty("--mark-width", mark + "px");
+  // Keep the title above the hat even with a tall safe inset.
+  const room = hat - $("entry-title").offsetTop - 10;
+  style.setProperty("--mark-width", Math.min(mark, room * 1053 / 345) + "px");
+}
+function closeCover() {
+  cover.hidden = true;
+  $("reef").inert = false;
+}
+if (entry.cover) {
+  cover.hidden = false;
+  $("reef").inert = true;
+  $("entry-sea").src = "entry-sea.webp?v=kid10";
+  $("entry-title").src = "entry-title.webp?v=kid10";
+  layoutCover();
+  const observer = new ResizeObserver(layoutCover);
+  observer.observe(cover);
+  $("embark").onclick = async () => {
+    $("embark").classList.add("leaving");
+    $("embark").disabled = true;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const fade = cover.animate([{opacity: 1}, {opacity: 0}], { duration: 500, easing: "ease-in-out" });
+      await fade.finished;
+    }
+    observer.disconnect();
+    closeCover();
+    if (stage !== "ready") return;
+    if (needsGift(record)) beginGift("ready");
+    else $("start").focus({ preventScroll: true, focusVisible: false });
+  };
+}
+document.documentElement.classList.remove("entry-loading");
+let introFrame = null, deckStart = 0;
+function measureIntro() {
+  if (!duelStudy || $("intro").hidden) return;
+  const {width, height} = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const info = $("intro-info").getBoundingClientRect();
+  const actions = $("intro-actions").getBoundingClientRect();
+  const side = matchMedia("(orientation: landscape) and (max-height: 480px)").matches;
+  const area = side
+    ? {left: Math.max(info.right, actions.right), right: $("intro").getBoundingClientRect().right,
+        top: 0, bottom: height, side}
+    : {left: 0, right: width, top: $("intro-info").hidden ? $("intro").getBoundingClientRect().top : info.bottom, bottom: actions.top};
+  introFrame = {width, height, weight: 1, ...fitIntro(width, height, area)};
+  if (world && stage === "ready") world.follow(player, 0, true, introFrame);
+}
 if (duelStudy) {
   $("reef").classList.add("duel-study");
+  showIntro(true);
+  const observer = new ResizeObserver(measureIntro);
+  for (const id of ["intro", "intro-info", "intro-actions"]) observer.observe($(id));
   $("home-text").onclick = () => {
     if (stage === "diving" && !duel) routeShown = !routeShown;
   };
@@ -274,10 +340,19 @@ if (duelStudy) {
   canvas.setAttribute("aria-label", "빈 곳을 누르면 조이스틱이 떠요. 위로 밀어 배에서 뛰어들고 섬 쪽으로 헤엄쳐요.");
   stick.setAttribute("role", "group");
   stick.setAttribute("aria-label", "헤엄치는 방향 조이스틱");
-  document.title = "보목에서 문섬까지 · 캡틴 다이브";
+  document.title = "캡틴 아쿠아리움";
   $("title").textContent = "보목에서 문섬까지";
-  $("instructions").textContent = "물고기를 부채꼴 안에 두고 따라가요. 물방울을 탄 식구는 다섯까지 함께 가요. 부표에서 큰 어항으로 옮기면 도감에 남아요.";
+  $("intro-place").textContent = "캡틴 다이브 · 제주 앞바다";
+  $("instructions").textContent = [
+    "물고기를 따라가 물방울로 감싸요.",
+    "물방울 속 식구는 다섯까지 함께 다녀요.",
+    "큰 어항에 온 식구는 잘 돌보고 도감에 실어요.",
+  ].join("\n");
+  $("load-status").textContent = "바다를 불러오는 중…";
+  $("load-status").hidden = false;
+  $("intro-info").hidden = !entry.info;
   $("promise").hidden = record.counts.some(Boolean);
+  $("title").hidden = !$("promise").hidden;
   card($("promise").firstElementChild, story.forest);
   card($("promise").lastElementChild, story.promise);
   card($("gift").firstElementChild, story.gift);
@@ -337,7 +412,8 @@ function beginGift(next) {
   giftTime = 0;
   stage = "gift";
   clearInput();
-  $("intro").hidden = $("hud").hidden = true;
+  showIntro(false);
+  $("hud").hidden = true;
   $("pause").hidden = $("gift").hidden = false;
   $("gift").focus({ preventScroll: true });
 }
@@ -357,7 +433,8 @@ function endGift() {
     canvas.focus({ preventScroll: true });
   } else {
     giftWorn = BOAT.inflate;
-    $("intro").hidden = false;
+    showIntro(true);
+    measureIntro();
     $("start").focus({ preventScroll: true });
   }
 }
@@ -388,7 +465,11 @@ function start(choice) {
   followTipUntil = 0;
   pushed = false;
   dock = HOME;
-  time = noticeUntil = 0;
+  // Continue the wave and idle clocks across the tap. Count the original
+  // inflation interval from the tap itself, however long the menu was open.
+  deckStart = duelStudy && !$("intro").hidden ? time : 0;
+  time = deckStart;
+  noticeUntil = 0;
   wentOut = false;
   breathTipUntil = 0;
   $("breath-tip").hidden = true;
@@ -403,7 +484,7 @@ function start(choice) {
   outing = new Outing();
   $("surface-choice").hidden = true;
   lastJoined = -Infinity;
-  player = duelStudy ? onDeck(HOME, 0) : beachStart();
+  player = duelStudy ? onDeck(HOME, time) : beachStart();
   world.bubble.visible = false;
   for (const f of world.animals) {
     const p = fishPlace(f.e, 0, terrain);
@@ -420,11 +501,12 @@ function start(choice) {
     );
     f.node.rotation.set(0, f.heading, 0, "XYZ");
   }
-  $("intro").hidden = $("rest").hidden = $("result").hidden = true;
+  showIntro(false);
+  $("rest").hidden = $("result").hidden = true;
   $("hud").hidden = $("pause").hidden = false;
   updateCount();
   last = performance.now();
-  world.follow(player, 0, true);
+  world.follow(player, 0, true, introFrame);
   chart?.start(record,player,locked,world.portrait);
   draw(0);
   say(entryTip, 2);
@@ -1039,8 +1121,13 @@ $("board-boat").onclick = () => chooseSurface(true);
 for (const id of ["again-dive","board-boat"]) enableTap($(id));
 function update(dt) {
   if (stage === "deck") {
-    player = onDeck(HOME, time, time);
-    if (pushed && time >= BOAT.inflate) {
+    const elapsed = time - deckStart;
+    player = onDeck(HOME, time, elapsed);
+    if (introFrame) {
+      introFrame.weight = 1 - smooth(elapsed / BOAT.inflate);
+      if (elapsed >= BOAT.inflate) introFrame = null;
+    }
+    if (pushed && elapsed >= BOAT.inflate) {
       stage = "jumping";
       landing = 0;
     }
@@ -1245,7 +1332,7 @@ function frame(stamp) {
     // the dash would hardly show on screen.
     world.follow(opponent
       ? { x: station.x + chase.x, y: player.y, z: station.z + chase.z, vx: 0, vz: 0 }
-      : player, dt);
+      : player, dt, false, introFrame);
     cues();
   } else {
     time += dt;
@@ -1466,11 +1553,13 @@ window.addEventListener("resize", () => {
     world.resize();
     if (stickTouch) placeStick();
     if (port?.visible) return;
-    world.follow(player, 0, !duelStudy || stage === "ready");
+    if (duelStudy && stage === "ready") measureIntro();
+    else world.follow(player, 0, !duelStudy, stage === "deck" ? introFrame : null);
     draw(0);
   }
 });
 function failure(message) {
+  closeCover();
   stage = "lost";
   if ($("big-map").open) $("big-map").close();
   $("gift").hidden = true;
@@ -1482,7 +1571,7 @@ function failure(message) {
     $("rest").hidden =
     $("result").hidden =
       true;
-  $("intro").hidden = false;
+  showIntro(true);
   $("follow-start").disabled = $("burst-start").disabled = true;
   const status = $("load-status");
   status.hidden = false;
@@ -1497,7 +1586,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid9");
+    const { createWorld } = await import("./reef-world.mjs?v=kid10");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {
@@ -1520,7 +1609,12 @@ async function prepareWorld() {
     $("follow-start").classList.toggle("primary", mode === modes[1]);
     $("start").disabled = false;
     $("load-status").hidden = true;
-    if (duelStudy && needsGift(record)) beginGift("ready");
+    if (!cover.hidden) {
+      measureIntro();
+      $("entry-status").hidden = true;
+      $("embark").disabled = false;
+    } else if (duelStudy && needsGift(record)) beginGift("ready");
+    else measureIntro();
     if (port && !port.visible) $("start").focus({preventScroll:true});
     last = performance.now();
     requestAnimationFrame(frame);
