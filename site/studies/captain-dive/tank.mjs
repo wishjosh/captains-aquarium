@@ -1,6 +1,6 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid11";
-import { tankCollection } from "./tank-rules.mjs?v=kid11";
-import { forestCount, forestSpecies, seaOpen, story } from "./reef-story.mjs?v=kid11";
+import { initialRecord } from "./reef-motion.mjs?v=kid12";
+import { tankCollection } from "./tank-rules.mjs?v=kid12";
+import { forestCount, forestSpecies, seaOpen, story } from "./reef-story.mjs?v=kid12";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -160,7 +160,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid11");
+    const { createTank } = await import("./tank-scene.mjs?v=kid12");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

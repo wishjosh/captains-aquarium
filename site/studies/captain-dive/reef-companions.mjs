@@ -1,7 +1,7 @@
-import { bowlPlace } from "./reef-delivery.mjs?v=kid11";
-import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid11";
-import { seaOpen } from "./reef-story.mjs?v=kid11";
-import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid11";
+import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid12";
+import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid12";
+import { seaOpen } from "./reef-story.mjs?v=kid12";
+import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid12";
 
 export const CAPACITY = 5;
 export const FULL = "물방울이 다섯이에요. 가까운 부표에서 큰 어항으로 옮겨요.";
@@ -34,6 +34,7 @@ export class Outing {
     this.batch = this.count;
     for (let i=0; i<this.batch; i++) {
       const orb = this.fish[this.stored+i].orb;
+      orb.before = this.stored + i;
       orb.depart = time + .18 + INTERVAL*i;
     }
   }
@@ -41,6 +42,7 @@ export class Outing {
   arrive(record,time) {
     const f = this.fish[this.stored];
     if (!f || f.orb.depart == null || time+1e-8 < f.orb.depart+FLIGHT) return null;
+    f.bowlAt = f.orb.depart + FLIGHT;
     f.bowlSlot = this.stored++;
     f.orb = null;
     const next = initialRecord(record);
@@ -130,7 +132,7 @@ export function surfaceSlot(home,i) {
 // Approach the actual moving bowl from the water side, clear of the hull.
 export function transfer(orb,route,time) {
   const u = smooth((time-orb.depart)/FLIGHT), arc = 4*u*(1-u);
-  const end = bowlPlace(route,time), start = orb.from;
+  const end = bowlPlace(route,time,bowlRadius(orb.before ?? 0)), start = orb.from;
   const r = mix(.43,.23,u);
   return {x:mix(start.x,end.x,u)+arc*QUEUE[orb.index][2],
     z:mix(start.z,end.z,u)-arc*(orb.index===4 ? 1.32 : .80),
@@ -161,8 +163,13 @@ export function followGroup(group,player,t,dt,terrain,cliffs=rocks,focus=false,r
       } else if (home && player.rope != null) {
         q=besideLine(home,i,player.y);
         const wait=surfaceSlot(home,i);
-        gather=smooth((player.rope-.50)/.40);
+        gather=player.sideAt == null ? smooth((player.rope-.50)/.40)
+          : smooth((player.ropeSeconds-player.sideAt)/(player.ropeSeconds+player.surfaceIn-player.sideAt));
         for (const key of ["x","y","z"]) q[key]=mix(q[key],wait[key],gather);
+        // Keep the inside pair low while the swimmer passes around the float.
+        if (player.sideAt != null) {
+          q.y -= (i < 2 ? 1.10 : .50) * 4*gather*(1-gather);
+        }
       } else q=follower(group,orb,player,focus);
       const k=blend(player.rope!=null || orb.depart!=null ? 9 : 6.8,dt)*smooth((age-.1)/.34);
       orb.x=mix(orb.x,q.x,k);

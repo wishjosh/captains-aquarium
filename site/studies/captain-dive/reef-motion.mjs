@@ -1,9 +1,9 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid11";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid12";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid11";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid12";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid11";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid12";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -280,25 +280,47 @@ function pullRise(time) {
   const i = Math.floor(part);
   return cycles * lift[last] + mix(lift[i], lift[i + 1], part - i);
 }
-function timeAtRelease(height, end) {
+function timeAtRelease(height, end, target = RETURN.releaseY) {
   let start = 0;
   for (let i = 0; i < 44; i++) {
     const t = (start + end) / 2;
-    if (height(t) < RETURN.releaseY) start = t;
+    if (height(t) < target) start = t;
     else end = t;
   }
   return end;
 }
+// Near the beach and forest, give the grip, upward glide and side step
+// separate beats. Slow the arm and the lift together on short pulls.
+const SIDE_SECONDS = .72;
+function shortAscent(startY, rate) {
+  const hold = .18, endY = -2.60;
+  const base = pullRise(RETURN.pullStart);
+  const liftAt = s => startY + (pullRise(RETURN.pullStart + s) - base);
+  const span = startY <= endY - .25 ? timeAtRelease(liftAt, 5, endY) : 0;
+  const pull = span ? Math.max(.32, span / rate) : .18;
+  const releaseAt = hold + pull;
+  const duration = Math.max(2.05, releaseAt + 1.55);
+  const sideAt = duration - SIDE_SECONDS;
+  const phase = t => span * clamp((t - hold) / pull, 0, 1);
+  return {
+    duration, releaseAt, sideAt, startY,
+    pullTimeAt: t => RETURN.pullStart + phase(t),
+    heightAt(t) {
+      if (t <= releaseAt) return liftAt(phase(t));
+      // Let the fingers open before rising freely past the float.
+      const rise = smooth((t - releaseAt - .16) / (duration - releaseAt - .74));
+      return mix(liftAt(span), -.14, rise);
+    },
+  };
+}
 export function ropeAscent(startY, rate = ROPE_PULL_RATE) {
   rate = clamp(rate, 0.1, 1.3);
+  if (startY > -10) return shortAscent(startY, rate);
   const phase = t => RETURN.pullStart + t * rate;
   const base = pullRise(phase(0));
   const held = t => startY + pullRise(phase(t)) - base;
   const free = t => riseHeight(startY, t);
   const duration = riseSeconds(-startY);
-  if (startY >= RETURN.releaseY) {
-    return { duration, releaseAt: 0, heightAt: free, pullTimeAt: () => phase(0) };
-  }
   const cycles = Math.ceil((RETURN.releaseY - startY) / lift.at(-1));
   const releaseAt = timeAtRelease(held, cycles * (lift.length - 1) / (60 * rate));
   const join = timeAtRelease(free, duration - RETURN.settle);
@@ -326,18 +348,27 @@ export function upRope(from, home, seconds) {
   if (kid) {
     // Release by root height, independently of the head pose and gift size.
     const height = ascent.heightAt(seconds), surfaceIn = duration - seconds;
-    const release = smooth((height - RETURN.releaseY) / RETURN.clearRise);
-    const angle = Math.atan2(from.z - home.z, from.x - home.x) * (1 - smooth(t / 0.70));
+    const near = ascent.sideAt != null;
+    const elapsed = seconds - ascent.releaseAt;
+    const release = near ? smooth(elapsed / RETURN.releaseFade)
+      : smooth((height - RETURN.releaseY) / RETURN.clearRise);
+    const side = near ? smooth((seconds - ascent.sideAt) / SIDE_SECONDS) : release;
+    const angle = Math.atan2(from.z - home.z, from.x - home.x) * (near ? 1 : 1 - smooth(t / 0.70));
     // Open the radius before circling to the surface spot. A straight chord
     // from the far side would pass through the float.
-    const radius = mix(RETURN.grip, Math.hypot(RETURN.surfaceX, RETURN.surfaceZ), release);
-    const azimuth = mix(angle, Math.atan2(RETURN.surfaceZ, RETURN.surfaceX), release);
+    // Back away just enough for the helmet to clear the float. No orbit
+    // around the rope or lateral camera travel before the face emerges.
+    const clearance = near ? smooth((elapsed - .06) / .34) : release;
+    const radius = mix(RETURN.grip, Math.hypot(RETURN.surfaceX, RETURN.surfaceZ), clearance);
+    const target = Math.atan2(RETURN.surfaceZ, RETURN.surfaceX);
+    const azimuth = near ? angle + deltaAngle(angle,target) * side : mix(angle,target,side);
     const wave = smooth((RETURN.settle + RETURN.crestRise - surfaceIn) / RETURN.crestRise) *
       smooth(surfaceIn / RETURN.settle);
     return {
-      x: home.x + radius * Math.cos(azimuth) + RETURN.flagGap * release,
+      x: home.x + radius * Math.cos(azimuth) + RETURN.flagGap * side,
       z: home.z + radius * Math.sin(azimuth),
-      y: height + RETURN.crest * wave, heading: angle * (1 - release) - Math.PI / 2,
+      y: height + RETURN.crest * wave, heading: (near ? azimuth - target * side : angle * (1 - release)) - Math.PI / 2,
+      sideAt: ascent.sideAt, startY: ascent.startY,
       vx: 0, vy: 0, vz: 0, cruise: 0, turn: 0, stroke: null,
       pullTime: ascent.pullTimeAt(seconds), releaseAt: ascent.releaseAt,
       rope: t, ropeSeconds: seconds, release, buoy: [home.x, home.z],
@@ -488,8 +519,15 @@ export function boatCamera(p, halfHeight, model = CAPTAIN) {
       }
       // The stern travels toward the edge of the frame during the orbit.
       below.look[0] -= 0.59 * smooth((1.9 - p.surfaceIn) / 1.0);
+      if (p.sideAt != null) {
+        // Stay on the underwater side of the line until the head is out.
+        below.eye = [home.x + 6.7, p.startY + .36, home.z - 7.8];
+        below.look = [home.x, .51 * p.startY + .35, home.z];
+        below.fov = 57 + 9 * smooth((-p.startY - 4) / 3);
+        below.near = 6.4;
+      }
       // Move around the swimmer as the last part of the ascent brings the face above water.
-      const u = 1 - smooth(p.surfaceIn / 0.90);
+      const u = 1 - smooth(p.surfaceIn / (p.sideAt == null ? .90 : SIDE_SECONDS));
       const top = surfaceCamera(p);
       for (const key of ["eye", "look"]) {
         below[key] = below[key].map((v, i) => mix(v, top[key][i], u));

@@ -46,3 +46,8 @@ parrot-ernest.glb derives from the Ernest mesh and embedded Atlas texture in Cha
 Blender iteration 12 retains the iteration 11 mesh, neck ring, rig and 16 clips.
 Captain Aquarium authored Dive_Reach, Dive_Glide_Loop and Dive_Open for this
 project, connecting Jump_Start to Swim_Idle_Loop. No new external assets.
+
+2026-12-16 Captain Aquarium mint neck ring — kid-captain-rigged.glb
+Blender iteration 13 replaces the iteration 12 collar with a rounded mint tube
+(480 triangles). Captain Aquarium authored the ring and its 24 film anchors
+in kid-helmet.mjs. The rig and 19 clips are unchanged. No new external assets.

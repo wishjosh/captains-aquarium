@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid11";
-import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid11";
-import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid11";
+import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid12";
+import { BOWL, bowlPlace, bowlRadius, bowlSlot, BOWL_SWELL } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid12";
+import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid12";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid11");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid11");
-const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid11");
+const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid12");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid12");
+const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid12");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -21,9 +21,9 @@ function setup() {
 
 test("the half-submerged bowl clears each berth, the mooring and rocks", () => {
   const { scene, draw, show, route } = setup();
-  const tank = scene.getObjectByName("Floating bowl"), r = tank.scale.x;
-  assert.equal(r, BOWL.radius);
-  assert.ok(2 * r >= 0.8 * BOAT.beam && 2 * r <= 1.3 * BOAT.beam);
+  const tank = scene.getObjectByName("Floating bowl"), r = bowlRadius(7, .26);
+  assert.equal(tank.scale.x, bowlRadius(0));
+  assert.ok(2 * r >= 0.8 * BOAT.beam && 2 * r <= 1.35 * BOAT.beam);
   const line = scene.getObjectByName("Mooring");
   const mat = new T.Matrix4(), point = new T.Vector3(), seg = new T.Line3();
   // Test triangles: boxes at the pointed corners extend well past the stones.
@@ -45,7 +45,9 @@ test("the half-submerged bowl clears each berth, the mooring and rocks", () => {
     for (let i = 0; i < 360; i++) {
       const t = i / 30;
       draw({x:route.x, y:0, z:route.z}, t, null, route);
-      show([], route, t, 0);
+      show(Array.from({length:7}, (_,bowlSlot) => ({bowlSlot,bowlAt:t-.26,
+        node:new T.Object3D(),baseScale:new T.Vector3(1,1,1)})), route, t, 0);
+      assert.ok(Math.abs(tank.scale.x-r)<1e-8);
       const c = tank.position;
       assert.ok(tank.visible && line.visible && Math.abs(c.y - 0.012) < 0.07);
       for (const name of ["Dinghy", "Stern motor", "Propeller", "Bow lantern"]) {
@@ -73,18 +75,19 @@ test("the half-submerged bowl clears each berth, the mooring and rocks", () => {
 });
 
 test("the tow trails a turn, clears the hull and docks without a jump", () => {
+  const radius = bowlRadius(7);
   let step = 0, hull = Infinity, buoy = Infinity;
   for (const reverse of [0.25, 0.7, 1.5, 3, 4.6, 6, 10]) {
     const route = new BoatRoute(boatPlace);
-    let before = bowlPlace(route,0);
+    let before = bowlPlace(route,0,radius);
     for (let i = 1; i <= (reverse + 11) * 60; i++) {
       const t = i / 60;
       route.follow(t <= reverse ? DEEP_BUOY : HOME, 1/60);
-      const c = bowlPlace(route,t), dx = c.x-route.x, dz = c.z-route.z;
+      const c = bowlPlace(route,t,radius), dx = c.x-route.x, dz = c.z-route.z;
       const x = dx * Math.cos(route.yaw) - dz * Math.sin(route.yaw);
       const z = dx * Math.sin(route.yaw) + dz * Math.cos(route.yaw);
-      hull = Math.min(hull, Math.hypot(Math.max(0,-x-3.75), Math.max(0,Math.abs(z)-BOAT.beam/2))-BOWL.radius);
-      for (const b of BUOYS) buoy = Math.min(buoy, Math.hypot(c.x-b.x,c.z-b.z)-0.55-BOWL.radius);
+      hull = Math.min(hull, Math.hypot(Math.max(0,-x-3.75), Math.max(0,Math.abs(z)-BOAT.beam/2))-radius);
+      for (const b of BUOYS) buoy = Math.min(buoy, Math.hypot(c.x-b.x,c.z-b.z)-0.55-radius);
       step = Math.max(step, Math.hypot(c.x-before.x,c.z-before.z));
       if (t===2 && reverse===6) assert.ok(-x > BOWL.aft + 0.35);
       before = c;
@@ -114,7 +117,18 @@ test("each arrival adds one shadow and one swimmer, up to ten species", () => {
     show(fish, route, i, 0);
     assert.ok(tank.visible && !cast.parent.visible);
     for (const {node} of fish.slice(0,i+1)) {
-      assert.ok(node.position.distanceTo(tank.position)+node.scale.x*0.725 < BOWL.radius);
+      assert.ok(node.position.distanceTo(tank.position)+node.scale.x*0.725 < tank.scale.x);
     }
+  }
+});
+
+test("each contact swells once and changes settled fish length by a constant step", () => {
+  const size = n => bowlRadius(n) * bowlSlot(0,n,0).scale;
+  for (let n=1; n<=10; n++) {
+    assert.equal(bowlRadius(n,0), bowlRadius(n-1));
+    assert.ok(bowlRadius(n,.26) > bowlRadius(n));
+    assert.equal(bowlRadius(n,BOWL_SWELL),bowlRadius(n));
+    assert.ok(Math.abs(bowlRadius(n)/BOWL.radius - Math.min(1.5,1+(n-1)/12)) < 1e-8);
+    if (n>1) assert.ok(Math.abs(size(n-1)-size(n)-.052*BOWL.radius)<1e-8);
   }
 });

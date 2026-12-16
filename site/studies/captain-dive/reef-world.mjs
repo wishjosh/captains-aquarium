@@ -1,15 +1,15 @@
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, FOREST_EDGE } from "./reef-sea.mjs?v=kid11";
-import { makeBowl } from "./reef-bowl.mjs?v=kid11";
-import { BUOYS } from "./reef-buoys.mjs?v=kid11";
-import { KidCaptain } from "./kid-captain.mjs?v=kid11";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid11";
-import { Parrot } from "./kid-parrot.mjs?v=kid11";
-import { SwimCamera } from "./kid-camera.mjs?v=kid11";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, FOREST_EDGE } from "./reef-sea.mjs?v=kid12";
+import { makeBowl } from "./reef-bowl.mjs?v=kid12";
+import { BUOYS } from "./reef-buoys.mjs?v=kid12";
+import { KidCaptain } from "./kid-captain.mjs?v=kid12";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid12";
+import { Parrot } from "./kid-parrot.mjs?v=kid12";
+import { SwimCamera } from "./kid-camera.mjs?v=kid12";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid11";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid11";
+import { loadReefModels } from "./reef-fish.mjs?v=kid12";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid12";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -35,7 +35,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid11";
+} from "./reef-motion.mjs?v=kid12";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -844,7 +844,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid11" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid12" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1130,7 +1130,10 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         chase.zoom = 1 + (zoom - 1) * weight;
         chase.setViewOffset(width, height, -dx * weight, -dy * weight, width, height);
       } else {
-        chase.zoom = 1;
+        // Leave room off the stern for the full bowl on the way back aboard.
+        const boarding = p.deck && animals.some(f => f.bowlSlot != null) ? 1 : T.MathUtils.smoothstep(p.surface ?? 0, 0, 1);
+        const fit = Math.min(1, chase.aspect / .52);
+        chase.zoom = kid ? T.MathUtils.lerp(1, fit, boarding) : 1;
         if (chase.view?.enabled) chase.clearViewOffset();
         else chase.updateProjectionMatrix();
       }

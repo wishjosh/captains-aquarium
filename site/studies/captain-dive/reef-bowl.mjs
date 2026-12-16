@@ -1,19 +1,18 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOWL, bowlPlace, bowlSlot } from "./reef-delivery.mjs?v=kid11";
+import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid12";
 
 // One floating tank. Use the actual fish on the surface and one instanced
 // silhouette per arrival in the submerged view.
 export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()) {
   const boat = scene.getObjectByName("Dinghy");
   const shade = scene.getObjectByName("Passing shadow");
-  const { radius } = BOWL;
   const basic = (color, opacity) => new T.MeshBasicMaterial({
     color, opacity, transparent: true, depthWrite: false, fog: false, side: T.DoubleSide,
   });
   const bowl = new T.Mesh(glass, film);
   bowl.name = "Floating bowl";
   bowl.renderOrder = 3;
-  bowl.scale.setScalar(radius);
+  bowl.scale.setScalar(bowlRadius(0));
   const waterline = new T.Mesh(new T.TorusGeometry(1, 0.013, 5, 48), basic("#c9fff1", 0.8));
   waterline.rotation.x = Math.PI / 2;
   waterline.renderOrder = 4;
@@ -21,10 +20,10 @@ export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()
     new T.MeshLambertMaterial({ color: "#d2a164", transparent: true, flatShading: true }));
   twine.name = "Bowl line";
   const knot = new T.Mesh(new T.IcosahedronGeometry(0.072, 1), twine.material);
-  const disk = new T.Mesh(new T.CircleGeometry(radius, 40), basic("#1c6573", 0.36));
+  const disk = new T.Mesh(new T.CircleGeometry(1, 40), basic("#1c6573", 0.36));
   disk.rotation.x = -Math.PI / 2;
   disk.name = "Bowl shadow";
-  const outline = new T.Mesh(new T.RingGeometry(radius - 0.052, radius, 40), basic("#83d8cd", 0.64));
+  const outline = new T.Mesh(new T.RingGeometry(.955, 1, 40), basic("#83d8cd", 0.64));
   disk.add(outline);
   const shape = new T.Shape();
   shape.moveTo(-0.24, 0);
@@ -43,8 +42,10 @@ export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()
 
   const link = new T.Vector3(), delta = new T.Vector3(), icon = new T.Object3D();
   const up = T.Object3D.DEFAULT_UP;
-  function place(route, t) {
-    bowl.position.copy(bowlPlace(route, t));
+  function place(route, t, radius) {
+    bowl.position.copy(bowlPlace(route, t, radius));
+    bowl.scale.setScalar(radius);
+    disk.scale.setScalar(radius);
     bowl.visible = waterline.visible = twine.visible = knot.visible = boat.visible;
     section.z = 0;
     if (boat.visible) {
@@ -82,19 +83,29 @@ export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()
     }
   }
   return (animals, route, t, dt) => {
-    place(route, t);
+    let count = 0, latest = -Infinity;
+    for (const f of animals) if (f.bowlSlot != null) {
+      count++;
+      latest = Math.max(latest, f.bowlAt ?? -Infinity);
+    }
+    const radius = bowlRadius(count, t - latest);
+    const progress = T.MathUtils.smoothstep(t - latest, 0, BOWL_SWELL);
+    place(route, t, radius);
     fish.count = 0;
     if (!bowl.visible && !disk.visible) return;
-    let count = 0;
-    for (const f of animals) if (f.bowlSlot != null) count++;
     for (const f of animals) {
       if (f.bowlSlot == null) continue;
       const { node } = f;
       const slot = bowlSlot(f.bowlSlot, count, t);
+      if (progress < 1) {
+        const previous = f.bowlSlot < count - 1 ? bowlSlot(f.bowlSlot, count - 1, t)
+          : { x: 0, y: 0, z: 0, scale: .26 / radius };
+        for (const k of ["x", "y", "z", "scale"]) slot[k] = T.MathUtils.lerp(previous[k], slot[k], progress);
+      }
       if (disk.visible) {
-        icon.position.set(slot.x * radius, slot.y * radius, 0.01);
+        icon.position.set(slot.x, slot.y, 0.01);
         icon.rotation.z = (f.bowlSlot % 2 ? Math.PI : 0) + 0.19 * Math.sin(1.12 * t + f.bowlSlot);
-        icon.scale.setScalar(slot.scale * radius * 1.42);
+        icon.scale.setScalar(slot.scale * 1.42);
         icon.updateMatrix();
         fish.setMatrixAt(fish.count++, icon.matrix);
       } else {

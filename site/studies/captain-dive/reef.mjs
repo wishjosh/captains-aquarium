@@ -1,10 +1,11 @@
-import { entryPlan, entryLayout } from "./reef-entry.mjs?v=kid11";
-import { createChart } from "./reef-chart.mjs?v=kid11";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid11";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid11";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid11";
+import { entryPlan, entryLayout } from "./reef-entry.mjs?v=kid12";
+import { createChart } from "./reef-chart.mjs?v=kid12";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid12";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid12";
+import { AIM, steerFine, nudge } from "./reef-aim.mjs?v=kid12";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid12";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid11";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid12";
 import {
   HOME,
   BOAT,
@@ -69,12 +70,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid11";
+} from "./reef-motion.mjs?v=kid12";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid11";
+} from "./reef-story.mjs?v=kid12";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -282,8 +283,8 @@ function closeCover() {
 if (entry.cover) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid11";
-  $("entry-title").src = "entry-title.webp?v=kid11";
+  $("entry-sea").src = "entry-sea.webp?v=kid12";
+  $("entry-title").src = "entry-title.webp?v=kid12";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -781,6 +782,28 @@ function updateTracking(dt) {
     return rockBlocksTrack(player, p, 0, 0.9, cliffs) ? Infinity : d;
   }
   if (duelStudy) {
+    if (player.aimBase != null && !player.fastTurn && !captureLocked && !player.stroke && !player.reverse) {
+      // Respect the same depth, rock, distance and species filters as tracking.
+      let best = Infinity, candidate;
+      for (const f of world.animals) {
+        if (f.caught || f.fleeLeft > 0 || !outing.canJoin(f.s)) continue;
+        const half = DUEL_HALF_ANGLES[f.s];
+        const d = range(f.node.position, half + AIM.assistDegrees * Math.PI / 180);
+        if (!Number.isFinite(d)) continue;
+        if (Number.isFinite(range(f.node.position, half))) {
+          candidate = null;
+          break;
+        }
+        if (d < best && !f.patrol.fleeing && !f.patrol.darting && (!tracked || tracked === f)) {
+          candidate = f;
+          best = d;
+        }
+      }
+      if (candidate) {
+        const q = world.onRadarPlane(candidate.node.position, player.y);
+        nudge(player, Math.atan2(q.x-player.x, player.z-q.z), DUEL_HALF_ANGLES[candidate.s], dt);
+      }
+    }
     const search = p => range(p, DUEL_SEARCH_ANGLE);
     if (!tracked || !Number.isFinite(search(tracked.node.position))) {
       tracked = nearestFish(Infinity, search);
@@ -1145,20 +1168,22 @@ function update(dt) {
       tipUntil = 0;
     }
   } else if (stage === "diving") {
-    const ax =
+    let ax =
       pointerX +
       Number(keys.has("ArrowRight") || keys.has("KeyD")) -
       Number(keys.has("ArrowLeft") || keys.has("KeyA"));
-    const az =
+    let az =
       pointerZ +
       Number(keys.has("ArrowDown") || keys.has("KeyS")) -
       Number(keys.has("ArrowUp") || keys.has("KeyW"));
+    if (duelStudy && !opponent && world.captain.kid && steerFine(player,ax,az,dt)) ax = az = 0;
     const nearest = opponent || tracked || nearestFish(RANGE + 0.5, p => sameWater(p) ? dist(player, p) : Infinity);
     const autoOffset = nearest
       ? -routeDepth(player.z,player.x) - nearest.node.position.y
       : 0;
     player.offset += (autoOffset - player.offset) * blend(4, dt);
     if (opponent) {
+      player.aimBase = undefined;
       // Keep facing the centre of the duel.
       const { x, y, z } = opponent.node.position;
       const still = species[opponent.s].tell === "shake";
@@ -1460,8 +1485,8 @@ function moveStick(e) {
     endDuel("left");
   }
   if (stage === "deck" && length > STICK_RANGE * BOAT.push) pushed = true;
-  pointerX = length < 6 ? 0 : x;
-  pointerZ = length < 6 ? 0 : z;
+  pointerX = length < AIM.deadPixels ? 0 : x;
+  pointerZ = length < AIM.deadPixels ? 0 : z;
 }
 if (duelStudy) {
   canvas.addEventListener("pointerdown", e => {
@@ -1481,6 +1506,7 @@ if (duelStudy) {
       stickTouch = null;
       stick.hidden = true;
       player.rearTime = 0;
+      player.driving = false;
       pointerX = pointerZ = 0;
       stick.firstElementChild.style.transform = "";
     });
@@ -1586,7 +1612,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid11");
+    const { createWorld } = await import("./reef-world.mjs?v=kid12");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {

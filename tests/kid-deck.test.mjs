@@ -1,9 +1,9 @@
-import { BUOYS } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid11";
+import { BUOYS } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid12";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid11";
+import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid12";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
 
@@ -11,10 +11,10 @@ const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
 const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs");
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid11");
-const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid11");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid12");
+const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid12");
 const { makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid11");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid12");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 const { BOAT, HOME, DEEP_BUOY, CAPTAIN, KID_UNIT } = m;
@@ -28,16 +28,16 @@ async function setup() {
 const near = (x, y, eps = 1e-6) => assert.ok(Math.abs(x - y) < eps, x + " vs " + y);
 const point = node => node.getWorldPosition(new T.Vector3());
 
-test("kid11 ships the Blender 12 diver with the neck ring and all 19 clips", async () => {
+test("kid12 ships the Blender 13 diver with the neck ring and all 19 clips", async () => {
   const kid = await setup();
-  assert.equal(glb.length, 1669148);
+  assert.equal(glb.length, 1685908);
   assert.equal(createHash("sha256").update(glb).digest("hex"),
-    "c57540562618d737b919f272ac716520b0a5d28f335c3ec3db78f8356c6ac430");
-  assert.equal(kid.mesh.geometry.index.count / 3, 10322);
+    "9a50a190c371a9b36aa5b14b9573e706ff02cc236423fa16470170df68d7bffd");
+  assert.equal(kid.mesh.geometry.index.count / 3, 10418);
   assert.equal(kid.mesh.skeleton.bones.length, 65);
   assert.equal(Object.keys(kid.clips).length, 19);
   const world = await readFile(new URL("../site/studies/captain-dive/reef-world.mjs", import.meta.url), "utf8");
-  assert.ok(world.includes("kid-captain-rigged.glb?v=kid11"));
+  assert.ok(world.includes("kid-captain-rigged.glb?v=kid12"));
 });
 
 test("the moving film starts on all 24 skinned band vertices at both sizes", async t => {
@@ -47,7 +47,8 @@ test("the moving film starts on all 24 skinned band vertices at both sizes", asy
   const edge = mesh.getObjectByName("Film edge");
   const v = new T.Vector3(), w = new T.Vector3();
   let maxGap = 0, poses = 0;
-  // These indices locate the actual GLB vertices independently of the film data.
+  // Each of the 24 sections has 10 pairs of triangles (60 unshared vertices).
+  // The first bright edge runs from vertex 15181 to 15180.
   for (const [name, action] of Object.entries(kid.clips)) {
     const samples = Math.ceil(action.getClip().duration * 30);
     for (let i = 0; i < samples; i++) {
@@ -63,7 +64,7 @@ test("the moving film starts on all 24 skinned band vertices at both sizes", asy
         assert.equal(mesh.geometry.attributes.position, positions);
         near(v.fromBufferAttribute(positions, positions.count - 1).length(), r);
         for (let k = 0; k < 24; k++) {
-          kid.mesh.getVertexPosition(k ? 15180 + (k - 1) * 48 : 15181, v);
+          kid.mesh.getVertexPosition(k ? 15180 + (k - 1) * 60 : 15181, v);
           v.applyMatrix4(kid.mesh.matrixWorld);
           w.fromBufferAttribute(positions, k * 2).add(mesh.position);
           maxGap = Math.max(maxGap, w.distanceTo(v));
@@ -74,9 +75,11 @@ test("the moving film starts on all 24 skinned band vertices at both sizes", asy
   t.diagnostic(`${poses} poses × 2 radii × 24 anchors, max gap ${maxGap}`);
   assert.ok(maxGap < 1e-5);
   assert.ok(!edge.visible);
+  const base = positions.array.slice(0, 48 * 3);
   let count = mesh.geometry.drawRange.count;
   for (const f of [0.9,0.5,0.24,0.01]) {
     update(kid.bones, point(kid.equipment.center), CAPTAIN.radius, f);
+    assert.deepEqual(positions.array.slice(0, base.length), base);
     assert.ok(mesh.visible && edge.visible && mesh.geometry.drawRange.count < count);
     count = mesh.geometry.drawRange.count;
   }
@@ -384,9 +387,9 @@ test("both ascents grip until the film is just below water, then open the hands 
       }
       if (p.surfaceIn >= m.RETURN.settle + m.RETURN.crestRise) near(p.y, from.ascent.heightAt(t));
       near(c.actor.position.y, 0);
-      if (p.y <= m.RETURN.releaseY) {
+      if (t <= from.ascent.releaseAt) {
         assert.equal(c.lastName, "Rope_Pull_Loop");
-        near(c.lastTime, m.RETURN.pullStart + t * m.ROPE_PULL_RATE);
+        near(c.lastTime, from.ascent.pullTimeAt(t));
         near(p.release, 0);
         near(gap(c.root), 0.21 * KID_UNIT);
         let held = 0;
@@ -444,10 +447,10 @@ test("both ascents grip until the film is just below water, then open the hands 
     const lo = from.ascent.releaseAt - 1e-8;
     const held = m.upRope(from, home, lo);
     c.draw(held, lo, 0, 1, 0);
-    near(held.y, m.RETURN.releaseY);
+    near(held.y, home === HOME ? -2.6 : m.RETURN.releaseY);
     for (const size of [1, 1.32]) {
       const centerY = point(c.equipment.center).y;
-      assert.ok(centerY + CAPTAIN.radius * size * 1.016 <= -1);
+      assert.ok(centerY + CAPTAIN.radius * size * 1.016 <= (home === HOME ? -.7 : -1));
       // The pull leans the head back. Keep the original root threshold,
       // and check both helmet sizes at that precise release pose.
       assert.ok(centerY + CAPTAIN.radius * size * 0.984 >= -1.45);
@@ -522,5 +525,39 @@ test("the surface stroke leads into a single pull on the moving rail and cuts to
     const start = hip(0), end = hip(rail);
     near(end.y - start.y, 0.236 * KID_UNIT, 0.001);
     near(end.z - start.z, 0.094 * KID_UNIT, 0.001);
+  }
+});
+
+test("a shallow grip precedes the lift and the head clears the water before the orbit", async () => {
+  const c = await setup();
+  for (const depth of [1.4,1.5,2.8,3.07,3.5,5,7.707,8]) {
+    const from = { ...m.newSwimmer(), x:HOME.x,z:HOME.z-.95,y:-depth,heading:Math.PI,buoy:[HOME.x,HOME.z] };
+    const a = from.ascent = m.ropeAscent(from.y);
+    assert.ok(a.duration>=2 && a.releaseAt>=.32 && a.sideAt>a.releaseAt);
+    const shot=m.boatCamera(m.upRope(from,HOME,0),10);
+    let surfaced, drift=0;
+    const grips=new Map();
+    for(let i=0;i<a.duration*60;i++) {
+      const t=i/60,p=m.upRope(from,HOME,t);
+      c.draw(p,t,i?1/60:0,1,0);
+      const center=point(c.equipment.center);
+      if(center.y>=0) surfaced??=t;
+      if(t<a.sideAt){
+        near(p.x, HOME.x);
+        assert.deepEqual(m.boatCamera(p,10).eye,shot.eye);
+      }
+      if(t>a.releaseAt)continue;
+      c.equipment.palms.forEach((hand,side)=>{
+        const frame=p.pullTime*60-side*24, cycle=Math.floor((frame+1e-8)/48);
+        if(frame-cycle*48>26+1e-8)return;
+        const pos=point(hand), key=2*cycle+side;
+        if(!grips.has(key))grips.set(key,[]);
+        for(const other of grips.get(key))drift=Math.max(drift,Math.abs(pos.y-other.y));
+        grips.get(key).push(pos);
+        assert.ok(Math.hypot(pos.x-HOME.x,pos.z-HOME.z)<.02);
+      });
+    }
+    console.log({depth,duration:a.duration,release:a.releaseAt,surfaced,side:a.sideAt,drift});
+    assert.ok(grips.size>0&&drift<.03&&surfaced+.1<a.sideAt);
   }
 });
