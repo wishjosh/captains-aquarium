@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid12";
-import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid12";
-import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid12";
+import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid13";
+import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid13";
+import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid13";
 
-import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid12";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid12";
-import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid12";
+import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid13";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid13";
+import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid13";
 
 const fish = s => ({s,heading:0,node:{position:{x:0,y:-3,z:1}}});
 test("a bubble follows its own surface arc to the actual bowl at every berth",()=>{

@@ -51,3 +51,4 @@ project, connecting Jump_Start to Swim_Idle_Loop. No new external assets.
 Blender iteration 13 replaces the iteration 12 collar with a rounded mint tube
 (480 triangles). Captain Aquarium authored the ring and its 24 film anchors
 in kid-helmet.mjs. The rig and 19 clips are unchanged. No new external assets.
+Blender iteration 14 replaces the collar with a project-authored rigid circular ring on neck_01. No new external assets.

@@ -1,9 +1,9 @@
-import { BUOYS } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid12";
+import { BUOYS } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid13";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid12";
+import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid13";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
 
@@ -11,10 +11,10 @@ const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
 const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs");
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid12");
-const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid12");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid13");
+const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid13");
 const { makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid12");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid13");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 const { BOAT, HOME, DEEP_BUOY, CAPTAIN, KID_UNIT } = m;
@@ -28,16 +28,16 @@ async function setup() {
 const near = (x, y, eps = 1e-6) => assert.ok(Math.abs(x - y) < eps, x + " vs " + y);
 const point = node => node.getWorldPosition(new T.Vector3());
 
-test("kid12 ships the Blender 13 diver with the neck ring and all 19 clips", async () => {
+test("kid13 ships the Blender 14 diver with the rigid neck ring and all 19 clips", async () => {
   const kid = await setup();
   assert.equal(glb.length, 1685908);
   assert.equal(createHash("sha256").update(glb).digest("hex"),
-    "9a50a190c371a9b36aa5b14b9573e706ff02cc236423fa16470170df68d7bffd");
+    "527893a2ef44047f0fe5e124de54c8eec4eca56eb34a55f6e218b843eaad2f72");
   assert.equal(kid.mesh.geometry.index.count / 3, 10418);
   assert.equal(kid.mesh.skeleton.bones.length, 65);
   assert.equal(Object.keys(kid.clips).length, 19);
   const world = await readFile(new URL("../site/studies/captain-dive/reef-world.mjs", import.meta.url), "utf8");
-  assert.ok(world.includes("kid-captain-rigged.glb?v=kid12"));
+  assert.ok(world.includes("kid-captain-rigged.glb?v=kid13"));
 });
 
 test("the moving film starts on all 24 skinned band vertices at both sizes", async t => {
@@ -46,7 +46,10 @@ test("the moving film starts on all 24 skinned band vertices at both sizes", asy
   const positions = mesh.geometry.attributes.position;
   const edge = mesh.getObjectByName("Film edge");
   const v = new T.Vector3(), w = new T.Vector3();
-  let maxGap = 0, poses = 0;
+  let maxGap = 0, maxRingError = 0, poses = 0;
+  const rim = Array.from({length:24}, () => new T.Vector3());
+  const origin = new T.Vector3(), normal = new T.Vector3();
+  const bandRadius = .04904181930264289 * KID_UNIT;
   // Each of the 24 sections has 10 pairs of triangles (60 unshared vertices).
   // The first bright edge runs from vertex 15181 to 15180.
   for (const [name, action] of Object.entries(kid.clips)) {
@@ -68,11 +71,20 @@ test("the moving film starts on all 24 skinned band vertices at both sizes", asy
           v.applyMatrix4(kid.mesh.matrixWorld);
           w.fromBufferAttribute(positions, k * 2).add(mesh.position);
           maxGap = Math.max(maxGap, w.distanceTo(v));
+          rim[k].copy(w);
+        }
+        // The bright band must keep a constant radius in a single plane.
+        origin.lerpVectors(rim[0], rim[12], .5);
+        normal.crossVectors(v.subVectors(rim[0], origin), w.subVectors(rim[6], origin)).normalize();
+        for (const point of rim) {
+          v.subVectors(point, origin);
+          maxRingError = Math.max(maxRingError, Math.abs(v.length() - bandRadius), Math.abs(v.dot(normal)));
         }
       }
     }
   }
-  t.diagnostic(`${poses} poses × 2 radii × 24 anchors, max gap ${maxGap}`);
+  t.diagnostic(`${poses} poses × 2 radii × 24 anchors, max gap ${maxGap}, max ring error ${maxRingError}`);
+  assert.ok(maxRingError < 1e-5);
   assert.ok(maxGap < 1e-5);
   assert.ok(!edge.visible);
   const base = positions.array.slice(0, 48 * 3);

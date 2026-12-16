@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stickMode, steerFine, nudge } from "../site/studies/captain-dive/reef-aim.mjs?v=kid12";
-import { STICK_RANGE } from "../site/studies/captain-dive/reef-controls.mjs?v=kid12";
-import { newSwimmer, swimFromBoat, deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs?v=kid12";
+import { stickMode, steerFine, nudge } from "../site/studies/captain-dive/reef-aim.mjs?v=kid13";
+import { STICK_RANGE } from "../site/studies/captain-dive/reef-controls.mjs?v=kid13";
+import { newSwimmer, swimFromBoat, deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs?v=kid13";
 const rad = Math.PI / 180;
 const swimmer = () => ({ ...newSwimmer(), x:0, z:-4, y:-4, heading:0 });
 test("a thumb has a dead zone and a hysteresis band between aiming and swimming", () => {
