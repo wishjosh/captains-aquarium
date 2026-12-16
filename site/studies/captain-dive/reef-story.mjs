@@ -1,7 +1,7 @@
-import { FOREST_EDGE } from "./reef-species.mjs?v=kid10";
+import { FOREST_EDGE } from "./reef-species.mjs?v=kid11";
 export { FOREST_EDGE };
-import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid10";
-import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid10";
+import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid11";
+import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid11";
 
 export const story = {
   memo: "할아버지의 메모",

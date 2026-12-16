@@ -37,4 +37,5 @@ Reef dive captain (2026-12-14): the same model, byte-for-byte, is also served as
 Captain Dive app icon (2026-12-15)
 studies/captain-dive/captain-icon-192.png, captain-icon-512.png and captain-apple-touch-icon.png: the kid captain in front of a hand-drawn sea chart.
 New illustration made on 2026-12-15 with OpenAI's built-in image generation, using only this project's own character renders and concept art as references; the coastline is imaginary. The canvas edges were extended to fit a circular crop. Use follows that tool's terms; no separate licence was obtained.
+Recoloured on 2026-12-16: the teal sea (and the matching hat stripe and neck ring) was shifted to the soda blue of the title screen with a small script; nothing else was redrawn.
 Used by reef.html, tank.html, journey.html and grandpa.html. The earlier fish-and-globe icon in studies/faceted-habitat is unchanged and still used by the older study pages.
