@@ -1,9 +1,9 @@
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid13";
-import { deltaAngle } from "./reef-motion.mjs?v=kid13";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid14";
+import { deltaAngle } from "./reef-motion.mjs?v=kid14";
 
 const rad = Math.PI / 180;
 export const AIM = Object.freeze({
-  deadPixels: 6, swim: .40, resumeTurn: .33,
+  deadPixels: 7, swim: 22 / STICK_RANGE, resumeTurn: 22 * .33 / .40 / STICK_RANGE,
   slowDegrees: 36, fastDegrees: 192,
   assistDegrees: 5, assistRate: 18,
 });
@@ -11,6 +11,12 @@ export const AIM = Object.freeze({
 export function stickMode(length, swimming = false) {
   if (length < AIM.deadPixels) return "idle";
   return length < STICK_RANGE * (swimming ? AIM.resumeTurn : AIM.swim) ? "turn" : "swim";
+}
+
+// Keep 40% thrust at swim entry, 33% at exit and full speed at the rim.
+export function swimGain(length) {
+  if (length <= AIM.swim) return .40 / AIM.swim;
+  return (.40 + .60 * (length - AIM.swim) / (1 - AIM.swim)) / length;
 }
 
 // Process only manual input. The ordinary swim step still handles buoyancy,

@@ -1,9 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="39 583 106 106">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140">
   <!-- 시안 A · Gemini(gemini-4-hydrogen-high)가 2026-12-15에 만든 SVG를 고쳐 씀 -->
-    <circle cx="92" cy="636" r="52" fill="#093e49" fill-opacity="0.32" stroke="#093e49" stroke-width="2.5"/>
-    <circle cx="92" cy="636" r="50.5" fill="#baded1" fill-opacity="0.18" stroke="#ebfff2" stroke-opacity="0.6" stroke-width="1.5"/>
-    <circle cx="92" cy="636" r="35" fill="none" stroke="#baded1" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 5"/>
-    <circle cx="92" cy="636" r="9" fill="none" stroke="#ff9b7b" stroke-width="1.8" stroke-opacity="0.9"/>
-    <path d="M92,623 L92,627 M92,645 L92,649 M79,636 L83,636 M101,636 L105,636" stroke="#fffbe4" stroke-width="1.5" stroke-linecap="round"/>
-    <circle cx="92" cy="636" r="3.5" fill="#ff9b7b" stroke="#093e49" stroke-width="1"/>
+  <circle r="68.5" fill="#0b3a66" fill-opacity=".44" stroke="#093e49" stroke-width="2.5"/>
+  <circle r="66.5" fill="#fff1c9" fill-opacity=".10" stroke="#ebfff2" stroke-opacity=".85" stroke-width="1.5"/>
+  <circle r="48" fill="none" stroke="#fff1c9" stroke-opacity=".65" stroke-width="1.5" stroke-dasharray="4 5.425"/>
+  <path d="M-6-54 0-60 6-54 M54-6 60 0 54 6 M6 54 0 60 -6 54 M-54 6 -60 0 -54-6"
+        stroke="#fff1c9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle r="25" fill="none" stroke="#a1ffed" stroke-width="6" stroke-opacity=".65"/>
+  <circle r="22" fill="#47dec6" fill-opacity=".55" stroke="#0b3a66" stroke-width="5"/>
+  <circle r="22" fill="none" stroke="#ebfff2" stroke-width="2.4"/>
+  <circle r="7" fill="#0b3a66" fill-opacity=".65" stroke="#ebfff2" stroke-width="1.5"/>
 </svg>

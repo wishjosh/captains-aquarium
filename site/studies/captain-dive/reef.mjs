@@ -1,11 +1,11 @@
-import { entryPlan, entryLayout } from "./reef-entry.mjs?v=kid13";
-import { createChart } from "./reef-chart.mjs?v=kid13";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid13";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid13";
-import { AIM, steerFine, nudge } from "./reef-aim.mjs?v=kid13";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid13";
+import { entryPlan, entryLayout } from "./reef-entry.mjs?v=kid14";
+import { createChart } from "./reef-chart.mjs?v=kid14";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid14";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid14";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid14";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid14";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid13";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid14";
 import {
   HOME,
   BOAT,
@@ -70,12 +70,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid13";
+} from "./reef-motion.mjs?v=kid14";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid13";
+} from "./reef-story.mjs?v=kid14";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -136,6 +136,7 @@ let time = 0,
   last = 0,
   wentOut = false,
   breathTipUntil = 0,
+  turnTipUntil = 0,
   routeShown = false,
   homeDwell = 0,
   landing = 0,
@@ -283,8 +284,8 @@ function closeCover() {
 if (entry.cover) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid13";
-  $("entry-title").src = "entry-title.webp?v=kid13";
+  $("entry-sea").src = "entry-sea.webp?v=kid14";
+  $("entry-title").src = "entry-title.webp?v=kid14";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -377,6 +378,18 @@ const idleTip = () =>
     : isSector(mode)
       ? "자리돔이 갈 쪽으로 몸을 돌려 부채꼴 안에 두세요."
       : "한 마리를 원 안에 두고 따라가요.";
+// Use a separate flag so a lesson never changes the journey or its save schema.
+let explainedTurn = false;
+function firstTurnTip() {
+  if (explainedTurn || record.runs || record.counts.some(Boolean)) return false;
+  explainedTurn = true;
+  const flag = key + "-turn-tip";
+  try {
+    if (localStorage.getItem(flag)) return false;
+    localStorage.setItem(flag, "1");
+  } catch { /* Keep the once-per-page fallback when storage is unavailable. */ }
+  return true;
+}
 function clearInput() {
   releaseHold();
   if (stickTouch && canvas.hasPointerCapture(stickTouch.id)) canvas.releasePointerCapture(stickTouch.id);
@@ -472,7 +485,7 @@ function start(choice) {
   time = deckStart;
   noticeUntil = 0;
   wentOut = false;
-  breathTipUntil = 0;
+  breathTipUntil = turnTipUntil = 0;
   $("breath-tip").hidden = true;
   homeDwell = landing = 0;
   routeShown = false;
@@ -642,7 +655,10 @@ function showFill(fill) {
   $("wand-tip").setAttribute("transform", "rotate(" + 360 * fill + ")");
 }
 function beginDuel(fish) {
-  if (stickTouch) stickTouch.waitForLift = true;
+  if (stickTouch) {
+    stickTouch.waitForLift = true;
+    stick.hidden = true;
+  }
   pointerX = pointerZ = 0;
   keys.clear();
   opponent = fish;
@@ -970,6 +986,7 @@ function guidance(homeDistance) {
   if (time - lastJoined < 3.5 && time < tipUntil) return lastTip;
   if (duelStudy && outing.full) return FULL;
   if (boatRoute?.moving && time < followTipUntil) return "배가 가까운 부표로 와요.";
+  if (time < turnTipUntil) return "살짝 밀면 돌고, 더 밀면 헤엄쳐요.";
   if (!$("white-memo").hidden || !$("white-radio").hidden) return "";
   if (time < tipUntil) return lastTip;
   if (duelStudy && !routeShown && player.z < FOREST_EDGE && player.z > -58) return "↑ 섬 바위턱　·　↓ 감태숲";
@@ -984,7 +1001,7 @@ function cues() {
   chart?.update(player,boatRoute,!duel && (stage === "deck" || stage === "diving"));
   $("white-radio").hidden = time >= radioUntil || !!duel || stage !== "diving";
   $("white-memo").hidden = time >= memoUntil || !!duel || stage !== "diving";
-  $("breath-tip").hidden = time >= breathTipUntil || !$("white-memo").hidden || !underwater(player) || !!duel || stage !== "diving";
+  $("breath-tip").hidden = time < turnTipUntil || time >= breathTipUntil || !$("white-memo").hidden || !underwater(player) || !!duel || stage !== "diving";
   const home = guideBuoy(),
     homeDistance = dist(player, home),
     note = guidance(homeDistance);
@@ -1164,7 +1181,9 @@ function update(dt) {
       player = { ...newSwimmer(), x, y, z, air: 1 };
       stage = "diving";
       $("duel-controls").hidden = false;
-      breathTipUntil = time + 3;
+      // Show the steering line first, then the existing breathing tip in full.
+      turnTipUntil = firstTurnTip() ? time + 3.5 : time;
+      breathTipUntil = turnTipUntil + 3;
       tipUntil = 0;
     }
   } else if (stage === "diving") {
@@ -1176,7 +1195,14 @@ function update(dt) {
       pointerZ +
       Number(keys.has("ArrowDown") || keys.has("KeyS")) -
       Number(keys.has("ArrowUp") || keys.has("KeyW"));
-    if (duelStudy && !opponent && world.captain.kid && steerFine(player,ax,az,dt)) ax = az = 0;
+    if (duelStudy && !opponent && world.captain.kid) {
+      if (steerFine(player,ax,az,dt)) ax = az = 0;
+      else if (player.driving && Math.hypot(ax, az) < 1) {
+        const gain = swimGain(Math.hypot(ax, az));
+        ax *= gain;
+        az *= gain;
+      }
+    }
     const nearest = opponent || tracked || nearestFish(RANGE + 0.5, p => sameWater(p) ? dist(player, p) : Infinity);
     const autoOffset = nearest
       ? -routeDepth(player.z,player.x) - nearest.node.position.y
@@ -1472,26 +1498,40 @@ function leavesDuel(x, z) {
   return steersAway(x, z, p.x - player.x, p.z - player.z);
 }
 function placeStick() {
-  const center = stickCenter(stickTouch.x, stickTouch.y, canvas.clientWidth, canvas.clientHeight);
+  const wand = !$("duel-controls").hidden && getComputedStyle(holdButton).pointerEvents !== "none";
+  const center = stickCenter(stickTouch.x, stickTouch.y, canvas.clientWidth, canvas.clientHeight, {
+    map: !$("open-map").hidden && $("open-map").getBoundingClientRect(),
+    notes: $("hud").querySelector(".bottom-ui").getBoundingClientRect(),
+    wand: wand && holdButton.getBoundingClientRect(),
+    bait: wand && !$("duel-bait").hidden && $("duel-bait").getBoundingClientRect(),
+  });
   ui(stick, center.x, center.y);
 }
 function moveStick(e) {
   if (stickTouch?.id !== e.pointerId) return;
   const { length, x, z } = stickAxes(e.clientX - stickTouch.x, e.clientY - stickTouch.y);
-  stick.firstElementChild.style.transform = "translate(" + x * 29 + "px," + z * 29 + "px)";
+  stick.firstElementChild.style.transform = "translate(" + x * STICK_RANGE + "px," + z * STICK_RANGE + "px)";
+  stick.classList.toggle("swimming", stickMode(length, player.driving) === "swim");
   if (stickTouch.waitForLift) return;
   if (duel) {
-    if (length < 8 || !leavesDuel(x, z)) return;
+    if (length < 8 || !leavesDuel(x * STICK_RANGE / ACTION_RANGE, z * STICK_RANGE / ACTION_RANGE)) return;
     endDuel("left");
   }
-  if (stage === "deck" && length > STICK_RANGE * BOAT.push) pushed = true;
+  if (stage === "deck" && length > ACTION_RANGE * BOAT.push) pushed = true;
   pointerX = length < AIM.deadPixels ? 0 : x;
   pointerZ = length < AIM.deadPixels ? 0 : z;
 }
 if (duelStudy) {
+  // A notice can grow while the finger stays down. Only the drawing moves.
+  const layout = new ResizeObserver(() => {
+    if (stickTouch && !stick.hidden) placeStick();
+  });
+  layout.observe($("open-map"));
+  layout.observe($("hud").querySelector(".bottom-ui"));
   canvas.addEventListener("pointerdown", e => {
     if (!steering() || stickTouch || e.button !== 0) return;
-    if (!$("duel-controls").hidden && nearWand(e.clientX, e.clientY, holdButton.getBoundingClientRect())) return;
+    const wand = !holdButton.disabled && !$("duel-controls").hidden && holdButton.getBoundingClientRect();
+    if (nearWand(e.clientX, e.clientY, wand)) return;
     e.preventDefault();
     stickTouch = { id: e.pointerId, x: e.clientX, y: e.clientY, waitForLift: false };
     canvas.setPointerCapture(e.pointerId);
@@ -1612,7 +1652,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid13");
+    const { createWorld } = await import("./reef-world.mjs?v=kid14");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {

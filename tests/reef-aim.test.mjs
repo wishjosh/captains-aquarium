@@ -1,16 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stickMode, steerFine, nudge } from "../site/studies/captain-dive/reef-aim.mjs?v=kid13";
-import { STICK_RANGE } from "../site/studies/captain-dive/reef-controls.mjs?v=kid13";
-import { newSwimmer, swimFromBoat, deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs?v=kid13";
+import { stickMode, swimGain, steerFine, nudge } from "../site/studies/captain-dive/reef-aim.mjs?v=kid14";
+import { STICK_RANGE } from "../site/studies/captain-dive/reef-controls.mjs?v=kid14";
+import { newSwimmer, swimFromBoat, deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs?v=kid14";
 const rad = Math.PI / 180;
 const swimmer = () => ({ ...newSwimmer(), x:0, z:-4, y:-4, heading:0 });
 test("a thumb has a dead zone and a hysteresis band between aiming and swimming", () => {
-  assert.deepEqual([5.99,6,13.99,14,35].map(r=>stickMode(r)),["idle","turn","turn","swim","swim"]);
-  assert.equal(stickMode(12,true),"swim");
-  assert.equal(stickMode(11.5,true),"turn");
+  assert.deepEqual([6.99,7,21.99,22,48].map(r=>stickMode(r)),["idle","turn","turn","swim","swim"]);
+  assert.equal(stickMode(18.16,true),"swim");
+  assert.equal(stickMode(18.14,true),"turn");
   const a=swimmer(), b=swimmer();
-  for (const [r,p] of [[7,a],[13,b]]) {
+  for (const [r,p] of [[7,a],[21,b]]) {
     for(let i=0;i<20;i++){
       assert.ok(steerFine(p,r/STICK_RANGE,0,1/60));
       swimFromBoat(p,0,0,1/60);
@@ -21,6 +21,20 @@ test("a thumb has a dead zone and a hysteresis band between aiming and swimming"
   assert.equal(steerFine(b,1,0,1/60),false);
   swimFromBoat(b,1,0,1/60);
   assert.ok(b.x>0 && b.x<.1);
+});
+test("turn speed spans 36 to 192 degrees per second across 15 pixels", () => {
+  for(const [pixels,degrees] of [[7,36],[14.5,114],[21.99,191.896]]){
+    const p=swimmer();
+    steerFine(p,pixels/STICK_RANGE,0,1/60);
+    assert.ok(Math.abs(p.heading*60/rad-degrees)<1e-6);
+    assert.equal(p.fastTurn,degrees>75);
+  }
+});
+test("swim thrust at both thresholds and at full reach stays proportional",()=>{
+  for(const [pixels,speed] of [[18.15,.33],[22,.4],[35,.7],[48,1]]){
+    const r=pixels/STICK_RANGE;
+    assert.ok(Math.abs(r*swimGain(r)-speed)<1e-8);
+  }
 });
 test("a short rear flick outside the aiming band still backs away", () => {
   const p=swimmer();
