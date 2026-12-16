@@ -12,6 +12,24 @@ export function entryPlan(url, referrer, counts) {
   };
 }
 
+// The comparison decks may already show the instructions. Keep their first view.
+export function bindIntroReview({ button, info, title, tank, counts, onChange }) {
+  if (tank.hidden || !counts.some(Boolean)) return;
+  button.hidden = false;
+  function sync() {
+    button.textContent = info.hidden ? "설명 다시 보기" : "설명 닫기";
+    button.setAttribute("aria-expanded", String(!info.hidden));
+  }
+  sync();
+  button.onclick = () => {
+    info.hidden = !info.hidden;
+    title.hidden = true;
+    info.classList.add("review");
+    sync();
+    onChange();
+  };
+}
+
 // Interpolate the approved phone crops in the 854 × 1842 artwork.
 // Limit the crop on tablets and extra tall phones so the dome stays whole.
 export function entryLayout(width, height) {

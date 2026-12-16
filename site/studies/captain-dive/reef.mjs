@@ -1,11 +1,11 @@
-import { entryPlan, entryLayout } from "./reef-entry.mjs?v=kid16";
-import { createChart } from "./reef-chart.mjs?v=kid16";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid16";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid16";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid16";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid16";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid17";
+import { createChart } from "./reef-chart.mjs?v=kid17";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid17";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid17";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid17";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid17";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid16";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid17";
 import {
   HOME,
   BOAT,
@@ -70,12 +70,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid16";
+} from "./reef-motion.mjs?v=kid17";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid16";
+} from "./reef-story.mjs?v=kid17";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -284,8 +284,8 @@ function closeCover() {
 if (entry.cover) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid16";
-  $("entry-title").src = "entry-title.webp?v=kid16";
+  $("entry-sea").src = "entry-sea.webp?v=kid17";
+  $("entry-title").src = "entry-title.webp?v=kid17";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -366,6 +366,23 @@ if (duelStudy) {
     enableTap($(id));
   $("bait-stock").hidden = !baitOn;
   $("tank-link").hidden = false;
+  const review = $("review-intro");
+  bindIntroReview({
+    button: review, info: $("intro-info"), title: $("title"), tank: $("tank-link"),
+    counts: record.counts,
+    onChange() {
+      $("intro").setAttribute("aria-labelledby", "intro-place");
+      measureIntro();
+      if (world && stage === "ready") draw(0);
+    },
+  });
+  if (!review.hidden) {
+    enableTap(review);
+    // Restoring this document from the tank can bypass entryPlan entirely.
+    window.addEventListener("pageshow", e => {
+      if (e.persisted && !entry.info && !$("intro-info").hidden) review.click();
+    });
+  }
   $("shoal-link").hidden = $("catch-link").hidden = true;
   $("open-book").textContent = "수조와 도감 보기";
   $("open-tank").hidden = true;
@@ -1652,7 +1669,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid16");
+    const { createWorld } = await import("./reef-world.mjs?v=kid17");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {

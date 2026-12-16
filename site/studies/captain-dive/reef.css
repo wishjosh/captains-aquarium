@@ -739,6 +739,17 @@ header {
 }
 .duel-study #intro-actions .mode-actions { margin: 0; }
 .duel-study #intro-actions #tank-link { min-height: 44px; }
+/* Share the existing quiet row so the deck keeps its full height. */
+.duel-study #intro-actions:has(#review-intro:not([hidden])) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.duel-study #intro-actions > :is(.mode-actions, #load-status) { grid-column: 1 / -1; }
+.duel-study #intro-actions:has(#review-intro:not([hidden])) .quiet {
+  min-height: 44px;
+  padding-inline: 4px;
+}
+.duel-study #intro-info.review #intro-place { display: block; }
 .duel-study #intro-actions #load-status { color: #fff; text-align: center; }
 @media (max-height: 700px), (max-width: 345px) {
   .duel-study #intro-place { display: none; }
