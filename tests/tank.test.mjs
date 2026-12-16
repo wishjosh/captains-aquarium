@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { seaOpen, forestSpecies } from "../site/studies/captain-dive/reef-story.mjs";
 import { HABITATS, homeOf } from "../site/studies/captain-dive/reef-species.mjs";
-import { tankCollection, tanks, openingTank, tankCount, homePose } from "../site/studies/captain-dive/tank-rules.mjs";
+import { tankCollection, tanks, openingTank, tankCount, tankSummary, homePose } from "../site/studies/captain-dive/tank-rules.mjs";
 
 test("tank caps each shoal at its species' size while the guide keeps the full count", () => {
   const raw = { counts: [6, 2, 1, 0, 5, 1, 7, 7, 7, 7], target: 2, runs: 4 };
@@ -58,16 +59,17 @@ test("new requires an exact, known species ID, including zero", () => {
   );
 });
 
-test("Jeju groups resolve the actual dive habitats and leave the whole sea available", () => {
+test("the four tanks partition all ten species in habitat order", () => {
   const cards = tankCollection(null);
-  assert.deepEqual(tanks.map(t => [t.sea,t.name,t.scene,t.ids]), [
+  assert.deepEqual(tanks.map(t => [t.sea, t.name, t.scene, t.ids]), [
+    ["제주","바위 물살","surf",[7,0]],
     ["제주","바위 그늘","rock",[4,1,6]],
     ["제주","모래 물길","sand",[2,5]],
-    ["제주","앞바다 모두","all",cards.map(c => c.id)],
+    ["제주","숲 너머","deep",[3,9,8]],
   ]);
-  for (const t of tanks.filter(t => t.homes.length)) {
+  assert.deepEqual(tanks.flatMap(t => t.ids).sort((a,b) => a-b), cards.map(c => c.id));
+  for (const t of tanks) {
     assert.deepEqual(t.ids, t.homes.flatMap(h => HABITATS.find(p => p.name === h.name).ids));
-    assert.equal(new Set(t.ids).size,t.ids.length);
     for (const p of t.places) {
       assert.ok(t.homes.some(h => h.name === homeOf(p.id).name));
       assert.equal(cards[p.id].habitat,homeOf(p.id).name);
@@ -75,29 +77,62 @@ test("Jeju groups resolve the actual dive habitats and leave the whole sea avail
   }
 });
 
-test("tank totals count species, not encounters, and do not expose empty species", () => {
-  const cards = tankCollection({ counts:[1,8,2,0,0,0,2,0,0,0] });
-  assert.deepEqual(tanks.map(t => tankCount(t,cards)), [2,1,4]);
-  assert.deepEqual(tanks.map(t => tankCount(t,tankCollection(null))), [0,0,0]);
-  assert.deepEqual(tanks.map(t => tankCount(t,tankCollection({ counts:Array(10).fill(7) }))), [3,2,10]);
+test("overview totals count species once, including repeat encounters", () => {
+  const cards = tankCollection({ counts:[1,8,2,0,0,0,2,3,6,0] });
+  assert.deepEqual(tanks.map(t => tankCount(t,cards)), [2,2,1,1]);
+  assert.deepEqual(tanks.map(t => tankSummary(t,cards)), [
+    {count:2,total:2,complete:true}, {count:2,total:3,complete:false},
+    {count:1,total:2,complete:false}, {count:1,total:3,complete:false},
+  ]);
 });
 
-test("return order chooses the first saved arrival, including species outside a local tank", () => {
-  const cards = tankCollection({ counts:[1,1,1,0,1,1,1,1,1,1] });
-  for (const [query,scene] of [[null,"all"],["","all"],["4,1,2","rock"],["2,1","sand"],
-    ["3,5","sand"],["8,2","all"],["0,4","all"],["3,03,,01,10","all"],["6","rock"]]) {
-    assert.equal(openingTank(cards,query).scene, scene);
+test("only full tanks earn completion on the overview", () => {
+  for (const t of tanks) {
+    const total = t.ids.length;
+    assert.deepEqual(tankSummary(t,tankCollection(null)), {count:0,total,complete:false});
+    const full = tankCollection({ counts:Array(10).fill(7) });
+    assert.deepEqual(tankSummary(t,full), {count:total,total,complete:true});
   }
-  assert.equal(openingTank(tankCollection(null),"4").scene,"all");
 });
 
-test("all shoals stay at their spots at every sampled phase", () => {
+test("the fourth tank shares the dive's gate including older records", () => {
+  assert.deepEqual(new Set(tanks.slice(0,3).flatMap(t => t.ids)),new Set(forestSpecies));
+  const counts = Array(10).fill(0);
+  for (const id of forestSpecies.slice(0,4)) counts[id] = 1;
+  assert.equal(seaOpen({counts}), false);
+  counts[forestSpecies[4]] = 1;
+  assert.equal(seaOpen({counts, awaitingBoard:true}), false);
+  assert.equal(seaOpen({counts}), true);
+  for (const id of tanks[3].ids) {
+    counts.fill(0);
+    counts[id] = 1;
+    assert.equal(seaOpen({counts}), true);
+  }
+});
+
+test("open the overview by default and the first saved arrival on return", () => {
+  const cards = tankCollection({ counts:[1,1,1,0,1,1,1,1,1,1] });
+  for (const [query,scene] of [[null,null],["",null],["4,1,2","rock"],["2,1","sand"],
+    ["3,5","sand"],["8,2","deep"],["0,4","surf"],["3,03,,01,10",null],["6","rock"]]) {
+    assert.equal(openingTank(cards,query)?.scene ?? null, scene);
+  }
+  assert.equal(openingTank(tankCollection(null),"4"),null);
+});
+
+test("all shoals stay near their spots and the yellowtail crosses the open water", () => {
   for (const place of tanks.flatMap(t => t.places)) {
+    const wide = place.id === 9;
+    let left = 1, right = 0;
     for (let n=1;n<=3;n++) for(let i=0;i<n;i++) for(let j=0;j<600;j++) {
       const pose=homePose(place,i,n,j/20);
-      assert.ok(Math.abs(pose.x-place.x) <= .18 && Math.abs(pose.y-place.y) < .08);
-      assert.ok(pose.x>.10 && pose.x<.91 && pose.y>.2 && pose.y<.82);
+      assert.ok(Math.abs(pose.x-place.x) <= (wide ? .271 : .18) && Math.abs(pose.y-place.y) < .08);
+      assert.ok(pose.x>.10 && pose.x<.91 && pose.y>(wide ? .12 : .2) && pose.y<.82);
       assert.ok(Number.isFinite(pose.heading) && pose.size>0);
+      if (n===1) {
+        left = Math.min(left,pose.x);
+        right = Math.max(right,pose.x);
+      }
     }
+    if (wide) assert.ok(right-left>.5);
   }
 });

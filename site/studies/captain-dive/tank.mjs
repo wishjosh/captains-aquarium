@@ -1,6 +1,6 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid15";
-import { tankCollection, openingTank, tanks, tankCount } from "./tank-rules.mjs?v=kid15";
-import { forestCount, forestSpecies, seaOpen, story } from "./reef-story.mjs?v=kid15";
+import { initialRecord } from "./reef-motion.mjs?v=kid16";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid16";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid16";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -16,7 +16,9 @@ function readRecord() {
 const book = readRecord();
 const arrivals = new URLSearchParams(location.search).get("new");
 const cards = tankCollection(book, arrivals);
-let current = openingTank(cards, arrivals);
+const locked = group => group.ids.some(id => !forestSpecies.includes(id)) && !seaOpen(book);
+const arrival = openingTank(cards, arrivals);
+let current = arrival && !locked(arrival) ? arrival : null;
 const portraits = new Map(),
   badges = new Map(),
   buttons = [];
@@ -85,13 +87,14 @@ function hunt(id) {
 }
 function select(id, slot = 0) {
   const card = cards[id];
-  const locked = !forestSpecies.includes(id) && !seaOpen(book);
-  if (!current.ids.includes(id)) {
-    current = tanks.find(group => group.ids.includes(id));
+  const group = tanks.find(t => t.ids.includes(id));
+  const closed = locked(group);
+  if (group !== current) {
+    current = closed ? null : group;
     showTank();
   }
   selected = id;
-  tank?.focus(card.count ? id : null, slot);
+  if (current) tank?.focus(card.count ? id : null, slot);
   $("places").hidden = true;
   $("habitat").hidden = !card.count;
   $("habitat").textContent = card.habitat;
@@ -100,12 +103,12 @@ function select(id, slot = 0) {
   $("detail-name").textContent = card.count
     ? card.name + " · " + card.count + "회 만남"
     : "아직 만나지 못했어요";
-  $("description").textContent = locked ? story.progress(forestCount(book)) : card.count
+  $("description").textContent = closed ? story.progress(forestCount(book)) : card.count
     ? card.description
     : card.habitat + "에서 찾아보세요.";
   $("method").hidden = !card.count;
   $("method").textContent = card.method;
-  $("find").hidden = locked || !!card.count;
+  $("find").hidden = closed || !!card.count;
   $("view-tip").hidden = !card.count || !tank || graphicsFailed;
   $("close").focus({ preventScroll: true });
 }
@@ -113,7 +116,7 @@ function closeCard(switching = false) {
   if (selected === null) return;
   const id = selected;
   selected = null;
-  tank?.focus(null);
+  if (current && !switching) tank?.focus(null);
   $("habitat").hidden = true;
   updateGlass();
   $("view-tip").hidden = $("detail").hidden = true;
@@ -123,7 +126,9 @@ function closeCard(switching = false) {
 onActivate($("close"), closeCard);
 onActivate($("find"), () => hunt(selected));
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeCard();
+  if (e.key !== "Escape") return;
+  if (selected !== null) closeCard();
+  else if (current) overview();
 });
 const found = cards.filter((c) => c.count > 0).length;
 $("total").textContent = found + "/" + cards.length + "종";
@@ -152,36 +157,85 @@ for (const card of cards) {
   } else {
     portrait.append(element("span", "silhouette", "?"));
     button.append(element("b", "", "미발견"));
-    button.setAttribute("aria-label", "아직 못 만났어요. " + card.habitat);
+    button.setAttribute("aria-label", "아직 못 만났어요. " +
+      (forestSpecies.includes(card.id) || seaOpen(book) ? card.habitat : "숲 너머"));
   }
   // Ten slots share the space, so the hint and "찾으러 가기" live on the card a slot opens.
   slot.append(button);
   $("entries").append(slot);
 }
-const choices = tanks.map((group) => {
-  const button = element("button");
+const previews = new Map(), miniatures = new Map();
+const choices = tanks.map(group => {
+  const { count, total, complete } = tankSummary(group, cards);
+  const button = element("button", complete ? "complete" : "");
   button.type = "button";
   button.dataset.scene = group.scene;
-  button.append(element("b", "", group.name),
-    element("span", "", tankCount(group, cards) + "/" + group.ids.length));
-  onActivate(button, () => {
-    current = group;
-    closeCard(true);
-    showTank();
-  });
+  const view = element("span", "preview");
+  view.setAttribute("aria-hidden", "true");
+  const title = element("span", "caption");
+  title.append(element("b", "", group.name), element("span", "tally", count + "/" + total));
+  button.append(view, title);
+  let label = group.name + ", " + total + "종 중 " + count + "종 수집";
+  const image = element("img", "land");
+  image.alt = "";
+  previews.set(group.scene, image);
+  view.append(image, element("span", "light"));
+  for (const { id, x, y } of group.places) {
+    const card = cards[id];
+    const dot = card.count ? element("span", "mini-fish") : element("span", "missing", "?");
+    if (card.count) {
+      if (x < .5) dot.className += " facing-right";
+      miniatures.set(id, dot);
+      label += ", " + card.name;
+    }
+    dot.setAttribute("style", `left:${x * 100}%;top:${y * 100}%`);
+    view.append(dot);
+  }
+  if (locked(group)) {
+    button.disabled = true;
+    const left = GOAL - forestCount(book);
+    const hint = left > 0 ? "앞바다 " + left + "종 더 수집" : "배에 올라 열기";
+    const message = element("span", "condition", hint);
+    view.append(element("span", "lock"), message);
+    label += ", 잠김. " + hint;
+  } else {
+    if (complete) label += ", 모두 수집";
+    onActivate(button, () => {
+      closeCard(true);
+      current = group;
+      showTank();
+      $("overview").focus({ preventScroll: true });
+    });
+  }
+  button.setAttribute("aria-label", label);
   $("choices").append(button);
   return button;
 });
+function overview() {
+  const last = current;
+  closeCard(true);
+  current = null;
+  showTank();
+  choices[tanks.indexOf(last)]?.focus({ preventScroll: true });
+}
+onActivate($("overview"), overview);
 function updateGlass() {
-  $("places").hidden = !tank || graphicsFailed || selected !== null;
-  if (tank && !graphicsFailed) $("tank-status").hidden = current.scene !== "all" || !!found;
+  $("places").hidden = !current || !tank || graphicsFailed || selected !== null;
+  if (tank && !graphicsFailed) $("tank-status").hidden = true;
 }
 function showTank() {
+  $("choices").hidden = !!current;
+  $("tank-bar").hidden = $("glass").hidden = !current;
+  if (!current) {
+    tank?.choose(null);
+    return;
+  }
+  $("tank-name").textContent = current.name;
+  const count = tankCount(current, cards);
+  $("collected").textContent = count + "/" + current.ids.length;
   $("glass").dataset.scene = current.scene;
   $("glass").setAttribute("aria-label", current.name + " 수조");
-  choices.forEach((button, i) => button.setAttribute("aria-pressed", String(tanks[i] === current)));
-  // A floating banner can cover a neighbouring name, even with just one new fish.
-  const compact = current.places.length > 0 && tankCount(current, cards) > 1;
+  const compact = count > 1;
   const markers = current.places.map(({ id, x, y }) => {
     const card = cards[id];
     const mark = element("button", card.count ? "fish-name" : "vacancy", card.count ? card.name : "?");
@@ -189,8 +243,7 @@ function showTank() {
     if (compact && card.fresh) mark.classList.add("fresh");
     mark.setAttribute("aria-label", (card.count ? card.name : "미발견") + " · " + card.habitat +
       (card.fresh ? " · 새로 왔어요" : ""));
-    mark.style.left = x * 100 + "%";
-    mark.style.top = y * 100 + "%";
+    mark.setAttribute("style", `left:${x * 100}%;top:${y * 100}%`);
     onActivate(mark, () => select(id));
     return mark;
   });
@@ -207,26 +260,31 @@ function unavailable() {
     "3D 수조를 열 수 없어요. 아래 도감에서 기록을 볼 수 있어요.";
   $("view-tip").hidden = true;
   for (const b of badges.values()) b.hidden = true;
+  for (const [id, spot] of miniatures) {
+    spot.className = "fish-label";
+    spot.textContent = cards[id].name;
+  }
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid15");
+    const { createTank } = await import("./tank-scene.mjs?v=kid16");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
       onSelect: select,
       onLoss: unavailable,
+      previews,
       onPortrait(id, src) {
         const img = new Image();
         img.alt = "";
         img.src = src;
         portraits.get(id).append(img);
+        miniatures.get(id).append(img.cloneNode());
       },
     });
     if (!tank || graphicsFailed) return;
     showTank();
-    $("tank-status").textContent = "아직 수조가 비어 있어요.";
-    tank.focus(selected !== null && cards[selected].count ? selected : null);
+    if (current && selected !== null) tank.focus(cards[selected].count ? selected : null);
     $("view-tip").hidden = selected === null || !cards[selected].count;
   } catch {
     if (!lifetime.signal.aborted) unavailable();

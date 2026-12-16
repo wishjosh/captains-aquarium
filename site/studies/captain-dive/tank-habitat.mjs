@@ -43,66 +43,138 @@ export function habitatFloor(kind) {
       }
     }
   }
-  // Curving sand fading towards the far end of the channel.
-  const bank = x => rock ? .77+.024*Math.sin(x*5) : .265+.19*(x-.46)**2+.012*Math.sin(18*x);
-  const bed = (x,u) => [x,bank(x)*(1-u)+1.05*u+.009*Math.sin(x*10+u*16),-3.5+u];
-  for(let i=0;i<20;i++) for(let j=0;j<15;j++){
-    const x=i/20,v=(i+1)/20,u=j/15,t=(j+1)/15;
-    const tone = new T.Color(rock?"#cdb686":"#50bdd6").lerp(new T.Color("#fff1c9"),Math.min(1,u*1.68+.01)).multiplyScalar(.95+random()*.07);
-    tri(bed(x,u),bed(v,u),bed(v,t),tone);
-    tri(bed(x,u),bed(x,t),bed(v,t),tone);
-  }
-  for(let i=0;i<112;i++){
-    const x=random(), y=bank(x)+(1-bank(x))*random(), r=(.005+random()*.014)*y;
-    stone(x,y,r,r*.42,-2.39, i%3?"#e4d4a8":"#fffbe5");
-  }
-  if(rock) {
-    // A projecting slab on the left, a dark notch framed by two basalt
-    // pillars on the right. Both openings stay behind the fish.
-    stone(.087,.51,.258,.356,-3.84,"#135b7b");
-    stone(.015,.54,.134,.42,-2.02,"#205272");
-    stone(-.03,.285,.31,.205,-1.64,"#376988",-.18);
-    stone(.142,.179,.364,.141,-1.15,"#4686a0",.12);
-    stone(.021,.117,.209,.081,-.87,"#6396a0");
-    stone(.81,.55,.31,.36,-2.13,"#0b2d44");
-    stone(.786,.46,.23,.358,-1.84,"#123d58");
-    stone(.59,.55,.094,.285,-1.47,"#387092",-.12);
-    stone(.546,.71,.104,.159,-1.08,"#2e5873",.2);
-    stone(.96,.524,.136,.38,-1.41,"#316583");
-    stone(.816,.18,.261,.106,-1.15,"#447d96",-.14);
-    stone(.636,.217,.079,.101,-.87,"#6391a0");
-    stone(.965,.15,.147,.113,-.83,"#487585");
-    for (const x of [.03,.1,.19,.35,.49,.87,.98])stone(x,.824+random()*.023,.068,.042+random()*.058,-1.2,"#477488");
-    stone(.436,.758,.056,.055,-2.29,"#337891");
-    kelp(.448,.778,.165,-1.81);
-    kelp(.051,.871,.291,-.66);kelp(.356,.833,.136,-.7);kelp(.951,.879,.266,-.62);
-  } else {
-    for(const side of [-1,1]){
-      for(let i=0;i<11;i++){
-        const t=i/10, y=.312+t*.68, r=.065+t*.105;
-        const x=.46+.035*Math.sin(t*6.3)+side*(.164+t*.448+.023*Math.sin(t*8));
-        stone(x+side*.15,y,.206,.06+.078*t,-2.11,"#487e97");
-        stone(x,y,r,r*.68,-1.61,i%2?"#6695a0":"#558396",.25*side);
-        for(let j=0;j<5;j++){
-          const k=(.02+.035*random())*(.45+t);
-          stone(x-side*(r*.78+random()*.099),y+random()*.062,k,k*.67,-1.3-j*.044,j%3?"#87a6a4":"#bfb79e");
+  function surf() {
+    // Breakers taper away from the exposed rock. Keep open water above
+    // the lower shelf to the right, where the small school circles.
+    stone(.08,.74,.36,.52,-3.6,"#168faa");
+    stone(.94,.83,.45,.32,-3.5,"#147fab");
+    stone(.73,.877,.47,.28,-2.54,"#376d8a");
+    stone(.92,.683,.34,.16,-1.88,"#548b97",-.12);
+    stone(.975,.566,.235,.092,-1.3,"#91b3aa");
+    kelp(.968,.557,.133,-.83);
+    stone(.072,.763,.236,.42,-2.6,"#164869");
+    stone(-.07,.482,.251,.292,-2.23,"#366882");
+    stone(.019,.302,.222,.102,-1.8,"#529499",.11);
+    stone(.052,.854,.493,.172,-1.56,"#497485",.12);
+    stone(.045,.974,.402,.139,-1.26,"#274c69");
+    kelp(.051,.281,.21,-1.31);
+    kelp(.098,.76,.379,-1.06);
+    kelp(.428,.81,.173,-.99);
+    kelp(.8,.997,.206,-.74);
+    for (let i=0;i<16;i++) {
+      const x=random(), r=.044+random()*.082;
+      stone(x,1.019-r*.37,r,r*.66,-.65,i%2?"#396781":"#467e91");
+    }
+    kelp(.14,1.02,.193,-.4);
+    kelp(.966,1.04,.34,-.38);
+    for (const [x,y,length,thickness] of [
+      [-.01,.234,.52,.027],[.18,.196,.45,.01],[.41,.144,.46,.009],
+      [.008,.319,.4,.014],[.19,.348,.33,.006],[.61,.485,.4,.012],
+      [.496,.512,.373,.006],[.056,.136,.279,.007],
+    ]) {
+      let prev;
+      for (let i=0;i<=28;i++) {
+        const t=i/28, u=x+t*length;
+        const v=y+.012*Math.sin(20*u+9*y)+.007*Math.cos(30*u)-t*.038;
+        const pair=[[u,v,-.36],[u,v+Math.sin(t*Math.PI)*thickness,-.36]];
+        if (prev) {
+          tri(prev[0],prev[1],pair[0],"#eaffff");
+          tri(prev[1],pair[0],pair[1],"#eaffff");
         }
+        prev=pair;
       }
     }
-    kelp(.11,.429,.163,-.83);kelp(.052,.767,.234,-.9);
-    kelp(.94,.57,.278,-.84);kelp(.846,.783,.125,-.94);
   }
-  for(const [x,y,w,h] of [[.02,1,.21,.11],[.161,.981,.094,.056],[.93,1,.17,.1],[.773,1,.051,.036]])
-    stone(x,y,w,h,-.62,"#375e75");
-  kelp(.09,1.04,.205,-.39);kelp(.955,1.04,.236,-.39);
-  // Distant basalt behind the opening and a seam of light at the surface.
-  if (rock) {
-    stone(.38,.77,.22,.199,-4.16,"#227da0");
-    stone(.421,.775,.118,.086,-3.85,"#276c85");
-  } else {
-    stone(.2,.285,.18,.077,-4,"#5ac2d7");
-    stone(.883,.272,.26,.109,-4,"#50b3ca");
+  function deep() {
+    // Leave the top third unbroken. A foreground lip and a roof frame
+    // the dark crevice on the right, below the sunlit island shelf.
+    stone(.27,.95,.408,.405,-4.2,"#105682");
+    stone(.042,.74,.283,.422,-3.87,"#15658b");
+    stone(.04,.82,.286,.297,-3.1,"#154867");
+    stone(.161,.684,.326,.089,-2.24,"#4e8da4",.09);
+    stone(-.042,.528,.206,.165,-1.84,"#477e92",-.21);
+    stone(-.06,.38,.181,.083,-1.41,"#659eac");
+    kelp(.048,.4,.139,-1.1);
+    kelp(.107,.68,.135,-1.1);
+    stone(.79,.8,.408,.328,-2.88,"#061739");
+    stone(.942,.485,.388,.115,-2.15,"#23547a",.12);
+    stone(.92,.418,.202,.083,-1.82,"#367592");
+    stone(.539,.713,.102,.182,-1.75,"#24577a",-.12);
+    stone(.996,.693,.126,.283,-1.68,"#19416a",.23);
+    stone(.755,.987,.417,.11,-1.2,"#204968",-.09);
+    stone(.404,.894,.186,.143,-.88,"#32657c");
+    stone(.167,.967,.285,.104,-.69,"#17385b");
+    stone(.924,.98,.209,.156,-.59,"#193758");
+    kelp(.981,.497,.146,-1.4);
+    kelp(.047,1.018,.226,-.38);
+    kelp(.399,.855,.131,-.38);
+    kelp(.975,.958,.215,-.35);
   }
+  function shallows() {
+    // Curving sand fading towards the far end of the channel.
+    const bank = x => rock ? .77+.024*Math.sin(x*5) : .265+.19*(x-.46)**2+.012*Math.sin(18*x);
+    const bed = (x,u) => [x,bank(x)*(1-u)+1.05*u+.009*Math.sin(x*10+u*16),-3.5+u];
+    for(let i=0;i<20;i++) for(let j=0;j<15;j++){
+      const x=i/20,v=(i+1)/20,u=j/15,t=(j+1)/15;
+      const tone = new T.Color(rock?"#cdb686":"#50bdd6").lerp(new T.Color("#fff1c9"),Math.min(1,u*1.68+.01)).multiplyScalar(.95+random()*.07);
+      tri(bed(x,u),bed(v,u),bed(v,t),tone);
+      tri(bed(x,u),bed(x,t),bed(v,t),tone);
+    }
+    for(let i=0;i<112;i++){
+      const x=random(), y=bank(x)+(1-bank(x))*random(), r=(.005+random()*.014)*y;
+      stone(x,y,r,r*.42,-2.39, i%3?"#e4d4a8":"#fffbe5");
+    }
+    if(rock) {
+      // A projecting slab on the left, a dark notch framed by two basalt
+      // pillars on the right. Both openings stay behind the fish.
+      stone(.087,.51,.258,.356,-3.84,"#135b7b");
+      stone(.015,.54,.134,.42,-2.02,"#205272");
+      stone(-.03,.285,.31,.205,-1.64,"#376988",-.18);
+      stone(.142,.179,.364,.141,-1.15,"#4686a0",.12);
+      stone(.021,.117,.209,.081,-.87,"#6396a0");
+      stone(.81,.55,.31,.36,-2.13,"#0b2d44");
+      stone(.786,.46,.23,.358,-1.84,"#123d58");
+      stone(.59,.55,.094,.285,-1.47,"#387092",-.12);
+      stone(.546,.71,.104,.159,-1.08,"#2e5873",.2);
+      stone(.96,.524,.136,.38,-1.41,"#316583");
+      stone(.816,.18,.261,.106,-1.15,"#447d96",-.14);
+      stone(.636,.217,.079,.101,-.87,"#6391a0");
+      stone(.965,.15,.147,.113,-.83,"#487585");
+      for (const x of [.03,.1,.19,.35,.49,.87,.98])stone(x,.824+random()*.023,.068,.042+random()*.058,-1.2,"#477488");
+      stone(.436,.758,.056,.055,-2.29,"#337891");
+      kelp(.448,.778,.165,-1.81);
+      kelp(.051,.871,.291,-.66);kelp(.356,.833,.136,-.7);kelp(.951,.879,.266,-.62);
+    } else {
+      for(const side of [-1,1]){
+        for(let i=0;i<11;i++){
+          const t=i/10, y=.312+t*.68, r=.065+t*.105;
+          const x=.46+.035*Math.sin(t*6.3)+side*(.164+t*.448+.023*Math.sin(t*8));
+          stone(x+side*.15,y,.206,.06+.078*t,-2.11,"#487e97");
+          stone(x,y,r,r*.68,-1.61,i%2?"#6695a0":"#558396",.25*side);
+          for(let j=0;j<5;j++){
+            const k=(.02+.035*random())*(.45+t);
+            stone(x-side*(r*.78+random()*.099),y+random()*.062,k,k*.67,-1.3-j*.044,j%3?"#87a6a4":"#bfb79e");
+          }
+        }
+      }
+      kelp(.11,.429,.163,-.83);kelp(.052,.767,.234,-.9);
+      kelp(.94,.57,.278,-.84);kelp(.846,.783,.125,-.94);
+    }
+    for(const [x,y,w,h] of [[.02,1,.21,.11],[.161,.981,.094,.056],[.93,1,.17,.1],[.773,1,.051,.036]])
+      stone(x,y,w,h,-.62,"#375e75");
+    kelp(.09,1.04,.205,-.39);kelp(.955,1.04,.236,-.39);
+    // Distant basalt behind the opening and a seam of light at the surface.
+    if (rock) {
+      stone(.38,.77,.22,.199,-4.16,"#227da0");
+      stone(.421,.775,.118,.086,-3.85,"#276c85");
+    } else {
+      stone(.2,.285,.18,.077,-4,"#5ac2d7");
+      stone(.883,.272,.26,.109,-4,"#50b3ca");
+    }
+  }
+  if (kind === "surf") surf();
+  else if (kind === "deep") deep();
+  else shallows();
   basalt.dispose();
   const mesh = new T.BufferGeometry();
   mesh.setAttribute("position",new T.Float32BufferAttribute(points,3));

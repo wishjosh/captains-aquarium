@@ -1,10 +1,10 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid15";
+import { initialRecord } from "./reef-motion.mjs?v=kid16";
 import {
   HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid15";
+} from "./reef-species.mjs?v=kid16";
 
 export function tankCollection(raw, arrivals = "") {
   const { counts } = initialRecord(raw);
@@ -24,6 +24,10 @@ export function tankCollection(raw, arrivals = "") {
 // x and y are fractions of the glass. Each home owns its swim spots in
 // HABITATS order, so the tank and dive always use the same species list.
 export const tanks = [
+  { sea: "제주", name: "바위 물살", scene: "surf", homes: [
+    { name: "해조류 난 갯바위", spots: [[.285, .578, .098]] },
+    { name: "바위턱 위", spots: [[.713, .303, .131]] },
+  ] },
   { sea: "제주", name: "바위 그늘", scene: "rock", homes: [
     { name: "큰 돌 밑 그늘", spots: [[.236, .469, .077]] },
     { name: "큰 바위 틈과 입구", spots: [[.741, .366, .078], [.697, .726, .075]] },
@@ -32,7 +36,11 @@ export const tanks = [
     { name: "모래 홈", spots: [[.418, .64, .138]] },
     { name: "자갈과 돌 가장자리", spots: [[.765, .365, .104]] },
   ] },
-  { sea: "제주", name: "앞바다 모두", scene: "all", homes: [] },
+  { sea: "제주", name: "숲 너머", scene: "deep", homes: [
+    { name: "섬 바위턱", spots: [[.247, .487, .091]] },
+    { name: "열린 물", spots: [[.54, .189, .27]] },
+    { name: "깊은 바위의 그늘진 틈", spots: [[.724, .713, .115]] },
+  ] },
 ].map((tank) => {
   const places = tank.homes.flatMap(({ name, spots }) =>
     HABITATS.find((h) => h.name === name).ids.map((id, i) => {
@@ -40,14 +48,20 @@ export const tanks = [
       return { id, x, y, range };
     }),
   );
-  const ids = tank.scene === "all" ? reefSpecies.map((_, i) => i) : places.map(p => p.id);
+  const ids = places.map(p => p.id);
   return { ...tank, ids, places };
 });
+
+export function tankSummary(group, cards) {
+  const count = tankCount(group, cards);
+  const total = group.ids.length;
+  return { count, total, complete: count === total };
+}
 
 export function openingTank(cards, arrivals) {
   // Keep the order in the return link, not the numerical order in the guide.
   const id = (arrivals || "").split(",").map(speciesIdFrom).find(id => cards[id]?.count);
-  return tanks.find(t => t.ids.includes(id)) ?? tanks.find(t => t.scene === "all");
+  return tanks.find(t => t.ids.includes(id)) ?? null;
 }
 
 export function tankCount(tank, cards) {
@@ -58,8 +72,8 @@ export function tankCount(tank, cards) {
 // even a group of three doesn't mask its neighbours or the label beneath it.
 export function homePose(place, slot, members, time) {
   const { id, x, y, range } = place;
-  const speed = id === 5 ? 1.12 : id === 2 ? .88 : id === 4 ? .58 : .38;
-  const a = speed * time + (id === 1 || id === 5 ? Math.PI : 0) - slot * .37;
+  const speed = id === 5 ? 1.12 : id === 2 ? .88 : id === 4 ? .58 : id === 9 ? .68 : id === 0 ? .76 : id === 8 ? .26 : .38;
+  const a = speed * time + (id === 1 || id === 5 || id === 8 || id === 0 ? Math.PI : 0) - slot * .37;
   const spread = slot - (members - 1) / 2;
   return {
     x: x + spread * .103 + range * Math.sin(a) / members,

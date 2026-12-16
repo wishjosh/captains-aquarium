@@ -8,24 +8,29 @@
     />
     <meta name="theme-color" content="#7fd6ff" />
     <title>수조와 제주 도감 · 캡틴 다이브</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid15" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid15" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid15" />
-    <link rel="stylesheet" href="tank.css?v=kid15" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid16" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid16" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid16" />
+    <link rel="stylesheet" href="tank.css?v=kid16" />
   </head>
   <body>
     <main>
       <header>
         <div>
-          <small>캡틴 다이브 · 제주</small>
+          <small>제주 앞바다</small>
           <h1>선장의 수조</h1>
         </div>
         <a class="dive" href="reef.html"
           >잠영하러 가기 <span aria-hidden="true">↗</span></a
         >
       </header>
-      <nav id="choices" aria-label="수조 고르기"></nav>
-      <section id="glass" aria-label="3D 수조">
+      <nav id="choices" aria-label="수조 현황"></nav>
+      <div id="tank-bar" hidden>
+        <button id="overview" type="button">수조 현황으로</button>
+        <h2 id="tank-name"></h2>
+        <strong id="collected"></strong>
+      </div>
+      <section id="glass" aria-label="3D 수조" hidden>
         <canvas
           id="tank"
           aria-label="물고기를 누르면 가까이 볼 수 있어요."
@@ -56,6 +61,6 @@
         </p>
       </section>
     </main>
-    <script type="module" src="tank.mjs?v=kid15"></script>
+    <script type="module" src="tank.mjs?v=kid16"></script>
   </body>
 </html>

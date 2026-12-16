@@ -1,11 +1,11 @@
-import { entryPlan, entryLayout } from "./reef-entry.mjs?v=kid15";
-import { createChart } from "./reef-chart.mjs?v=kid15";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid15";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid15";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid15";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid15";
+import { entryPlan, entryLayout } from "./reef-entry.mjs?v=kid16";
+import { createChart } from "./reef-chart.mjs?v=kid16";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid16";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid16";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid16";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid16";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid15";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject } from "./reef-species.mjs?v=kid16";
 import {
   HOME,
   BOAT,
@@ -70,12 +70,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid15";
+} from "./reef-motion.mjs?v=kid16";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, seaOpen, needsGift, showMemo, showRadio,
   GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid15";
+} from "./reef-story.mjs?v=kid16";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -284,8 +284,8 @@ function closeCover() {
 if (entry.cover) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid15";
-  $("entry-title").src = "entry-title.webp?v=kid15";
+  $("entry-sea").src = "entry-sea.webp?v=kid16";
+  $("entry-title").src = "entry-title.webp?v=kid16";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -1652,7 +1652,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid15");
+    const { createWorld } = await import("./reef-world.mjs?v=kid16");
     world = await createWorld(canvas, shoal, duelStudy);
     if (stage === "lost") return;
     for (const f of world.animals) {
