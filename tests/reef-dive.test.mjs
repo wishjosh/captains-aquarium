@@ -1,4 +1,4 @@
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid17";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid18";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
