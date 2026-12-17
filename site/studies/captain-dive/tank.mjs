@@ -1,13 +1,22 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid19";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid19";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid19";
+import { initialRecord } from "./reef-motion.mjs?v=kid20";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid20";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid20";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
 const lifetime = new AbortController();
+const habitsTrial = new URLSearchParams(location.search).get("habitsTrial") === "1";
+const recordStorage = () => habitsTrial ? sessionStorage : localStorage;
+function diveAddress(target) {
+  const params = new URLSearchParams();
+  if (habitsTrial) params.set("habitsTrial", "1");
+  if (target != null) params.set("target", target);
+  return params.size ? "reef.html?" + params : "reef.html";
+}
+if (habitsTrial) document.querySelector(".dive").href = diveAddress();
 function readRecord() {
   try {
-    return initialRecord(JSON.parse(localStorage.getItem(key)));
+    return initialRecord(JSON.parse(recordStorage().getItem(key)));
   } catch {
     $("storage-status").hidden = false;
     return initialRecord(null);
@@ -79,10 +88,10 @@ function hunt(id) {
   const record = readRecord();
   record.target = id;
   try {
-    localStorage.setItem(key, JSON.stringify(record));
-    location.assign("reef.html");
+    recordStorage().setItem(key, JSON.stringify(record));
+    location.assign(diveAddress());
   } catch {
-    location.assign("reef.html?target=" + id);
+    location.assign(diveAddress(id));
   }
 }
 function select(id, slot = 0) {
@@ -267,7 +276,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid19");
+    const { createTank } = await import("./tank-scene.mjs?v=kid20");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

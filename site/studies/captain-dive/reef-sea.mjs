@@ -12,10 +12,20 @@ const ramp = (a,b,x) => {
   const t = Math.max(0, Math.min(1,(x-a)/(b-a)));
   return t*t*(3-2*t);
 };
-export const wall = x => ramp(-33,-29,x) * (1-ramp(-17,-13,x));
+export const wall = x => ramp(-33,-29,x) * (1-ramp(4,8,x));
 export const pale = x => 1-ramp(6,11,Math.abs(x));
 export const brightRock = (x,z) => Math.abs(x) <= 8 && z <= WHITE_Z && z > zAt(35);
-export const plungeAt = (x,z) => wall(x)*ramp(90,94,offshore(z))*(1-ramp(100,104,offshore(z)));
+// The swimmer follows a parallel route out in the water. The bed and
+// the chart still break at 94 and 100 m, the steep swim at 96 and 102 m.
+export const LEAD = 2;
+export const swimFoot = x => FOOT_Z - LEAD * wall(x);
+export const plungeAt = (x,z) => wall(x)*ramp(90,94,offshore(z))*(1-ramp(100+LEAD,105+LEAD,offshore(z)));
+export const cliffPitch = amount => {
+  const level = Math.atan2(13.6, 13);
+  return level + (Math.PI / 3 - level) * amount;
+};
+export const sameLayer = (p,q) => (p.z >= DEEP_Z && q.z >= DEEP_Z) ||
+  (p.z <= swimFoot(p.x) && q.z <= swimFoot(q.x));
 
 // The central limestone-covered shelf is shallower than the two sand gutters.
 // The two paths rejoin at 20 m. Continue drawing the bottom below the swim limit.
@@ -36,7 +46,12 @@ export function bedDepth(x,d) {
   return 20 + 4.7*ramp(112,117,d) + 5.3*ramp(125,135,d);
 }
 export const bottom = (x,z) => -bedDepth(x,offshore(z));
-export const routeDepth = (z,x=0) => Math.max(.6,Math.min(24,-bottom(x,z)-1.83));
+export function routeDepth(z,x=0) {
+  // On a steep face, vertical clearance alone puts the hat against the
+  // rock. Sample the shallower point inshore and lift the course as well.
+  const amount = plungeAt(x,z);
+  return Math.max(.6,Math.min(24,-bottom(x,z+LEAD*amount)-1.83-1.04*amount));
+}
 export const reef = { bottom, routeDepth, coastMix:z=>ramp(19,22,z),
   waterPose:(x,z)=>ramp(.12,1.74,-bottom(x,z)) };
 

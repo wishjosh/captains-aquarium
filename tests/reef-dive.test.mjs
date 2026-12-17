@@ -1,4 +1,5 @@
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid19";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid20";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid20";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -185,13 +186,14 @@ test("the open channel crosses the shelf and reaches the grouper via the eastern
   assert.ok(arrival >= 30 && arrival <= 37);
   assert.ok(-p.y > routeDepth(WHITE_Z) + 3);
 });
+const cliffTop = DEEP_Z - LEAD, cliffFoot = FOOT_Z - LEAD;
 test("crossing the lip takes three to four seconds without a jump in either direction", () => {
-  assert.ok(routeDepth(FOOT_Z,-22) - routeDepth(DEEP_Z,-22) > 8.8);
+  assert.ok(routeDepth(cliffFoot,-22) - routeDepth(cliffTop,-22) > 8.8);
   for (const hz of [10, 30, 60, 120]) {
     for (const direction of [-1, 1]) {
-      const z = direction < 0 ? DEEP_Z : FOOT_Z;
-      const end = direction < 0 ? FOOT_Z : DEEP_Z;
-      for (const x of [-24,-22,-20]) {
+      const z = direction < 0 ? cliffTop : cliffFoot;
+      const end = direction < 0 ? cliffFoot : cliffTop;
+      for (const x of [-24,-22,-20,-8,0,4]) {
         const p = { ...newSwimmer(), x, z, y: -routeDepth(z,x) };
         let frames = 0;
         while (direction * (end - p.z) > 0) {
@@ -210,7 +212,7 @@ test("crossing the lip takes three to four seconds without a jump in either dire
 });
 test("the dive lingers at the lip, plunges, and lands softly, the same on the way up", () => {
   for (const direction of [-1, 1]) {
-    const z = direction < 0 ? DEEP_Z : FOOT_Z, end = direction < 0 ? FOOT_Z : DEEP_Z;
+    const z = direction < 0 ? cliffTop : cliffFoot, end = direction < 0 ? cliffFoot : cliffTop;
     const p = { ...newSwimmer(), x:-22, z, y: -routeDepth(z,-22) };
     const speeds = [];
     while (direction * (end - p.z) > 0) {
@@ -428,8 +430,11 @@ test("resident height follows local terrain, leaving the comparison beach untouc
     const shift = routeDepth(now.z,now.x)-beach.routeDepth(old.z);
     assert.ok(Math.abs(old.y-now.y-shift)<1e-9);
   }
-  for (let z=LIMIT_Z;z<5.8;z+=.2)
-    assert.ok(Math.abs(Math.min(24,-bottom(0,z)-1.83)-routeDepth(z)) < 1e-9);
+  for (let z=LIMIT_Z;z<5.8;z+=.2) {
+    assert.ok(Math.abs(Math.min(24,-bottom(8,z)-1.83)-routeDepth(z,8)) < 1e-9);
+    const weight = plungeAt(0,z);
+    assert.ok(Math.abs(Math.min(24,-bottom(0,z+LEAD*weight)-1.83-1.04*weight)-routeDepth(z)) < 1e-9);
+  }
 });
 test("the head and crown define the bubble and the captain's height scales the deck view", () => {
   const child = { ...CAPTAIN, center: 0.25, radius: 0.62, height: CAPTAIN.height / 2 };

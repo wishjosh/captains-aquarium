@@ -1,15 +1,15 @@
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, FOREST_EDGE } from "./reef-sea.mjs?v=kid19";
-import { makeBowl } from "./reef-bowl.mjs?v=kid19";
-import { BUOYS } from "./reef-buoys.mjs?v=kid19";
-import { KidCaptain } from "./kid-captain.mjs?v=kid19";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid19";
-import { Parrot } from "./kid-parrot.mjs?v=kid19";
-import { SwimCamera } from "./kid-camera.mjs?v=kid19";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid20";
+import { makeBowl } from "./reef-bowl.mjs?v=kid20";
+import { BUOYS } from "./reef-buoys.mjs?v=kid20";
+import { KidCaptain } from "./kid-captain.mjs?v=kid20";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid20";
+import { Parrot } from "./kid-parrot.mjs?v=kid20";
+import { SwimCamera } from "./kid-camera.mjs?v=kid20";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid19";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid19";
+import { loadReefModels } from "./reef-fish.mjs?v=kid20";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid20";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -22,8 +22,6 @@ import {
   rocks,
   GROTTO, EAVE, seaweedRocks, jambs, offshoreRocks, shoreLimit, schoolPlace,
   comparisonRocks,
-  DEEP_Z,
-  FOOT_Z,
   boatCamera,
   splashPoint,
   entries,
@@ -35,7 +33,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid19";
+} from "./reef-motion.mjs?v=kid20";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -289,7 +287,11 @@ function makeSeaFloor(root,bottom) {
         c.lerp(chalk,shelf*T.MathUtils.smoothstep(d,14,19)*pale(x+.5*Math.sin(z))*(.86+.14*grain));
       }
       if(d>=35&&d<52)c.lerp(chalk,.42*Math.max(0,Math.sin(x+z)+.45*Math.cos(z*2)));
-      c.lerp(slate,wall(x)*.5*T.MathUtils.smoothstep(d,80,90));
+      const face = wall(x) * T.MathUtils.smoothstep(d,80,90);
+      c.lerp(slate,face*.5);
+      // Light along the lip, cool shadow on the drop. Fade to the right lane.
+      c.lerp(shelf, face * .48 * (1-T.MathUtils.smoothstep(Math.abs(d-94),.2,1.3)));
+      c.lerp(slate, face * .72 * T.MathUtils.smoothstep(d,94,96) * (1-T.MathUtils.smoothstep(d,99,101)));
       for (const [rx,rz,w,r,h] of rocks) {
         if(Math.abs(z-rz)>r+4) continue;
         const u=Math.hypot((x-rx-.24*h)/w,(z-rz+.1*h)/r);
@@ -316,11 +318,21 @@ function makeBanks(root,bottom) {
     stone(x,d-.62,w*1.08,h*.25,r*.97,"#526974",h*.81,.09);
     for(const s of [-1,1])stone(x+s*w*.73,d-1,w*.32,h*.48,r*.64,"#384f61",h*.38,s*.28);
   }
+  // Recessed mouth beneath the offshore ledge, between its two basalt jambs.
+  const [cx,cz,,radius] = DEN, lip = offshore(cz) - radius;
+  stone(cx,lip,1.56,1.08,.77,"#030e22",.91);
+  for (const side of [-1,1]) {
+    stone(cx+side*1.56,lip,.56,1.1,.65,"#435d72",.87);
+    stone(cx+side*1.06,lip+.05,.8,.48,.68,"#596f7d",1.92,side*.22);
+  }
+  stone(cx,lip+.08,.67,.46,.63,"#3f5766",2.18);
   for(let i=0;i<1120;i++) {
     const x=seed(i+1)*66-33,d=3+seed(i+911)*131;
     const bright=brightRock(x,zAt(d));
     if(d>52&&d<80&&i%6)continue;
     const r=.08+seed(i+72)**3*(bright ? .74 : d<35 ? .36 : d<80 ? .6 : 1.25);
+    // A broad horizontal patch of gravel would hang out of the steep face.
+    if (wall(x) > .1 && Math.abs(d-97) < 3 + 1.4*r && r > .28) continue;
     stone(x,d,r*1.4,r*.34,r,bright?["#ffb8b1","#ffe7da","#fff2d9"][i%3]:
       d<35?"#767e75":d<52&&i%3===0?"#efd4c1":"#405569",.03,i);
   }
@@ -868,7 +880,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const scene = new T.Scene();
   scene.background = new T.Color(sea.sky);
   scene.fog = new T.Fog(sea.mist, 14, 39);
-  const camera = new T.OrthographicCamera(-5, 5, 9, -9, 0.1, 85),
+  const camera = new T.OrthographicCamera(-5, 5, 9, -9, -12, 85),
     center = v(),
     projected = v(),
     view = v(),
@@ -883,7 +895,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid19" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid20" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1037,6 +1049,19 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     m.boundingBox.expandByScalar(0.85);
   }
   const schools = shelf && makeSchools(shelf, animals);
+  // Three tapering streaks fan out behind the tail before the sprint.
+  const runner = animals.find(f => f.e.lap);
+  const wake = new T.Group();
+  if (runner) {
+    scene.add(wake);
+    const foam = new T.MeshBasicMaterial({ color: 0xc1faff, transparent: true, depthWrite: false });
+    const trail = new T.ConeGeometry(.05, 1, 5);
+    for (const side of [-1,0,1]) {
+      const line = mesh(wake, trail, foam, side*.29, .05, side ? -1.03 : -1.32);
+      line.rotation.set(-Math.PI / 2, -side * .22, 0, "YXZ");
+      line.scale.y = side ? .77 : 1.13;
+    }
+  }
   const sphere = new T.SphereGeometry(1, 12, 9);
   const bubbleMaterial = new T.MeshPhongMaterial({
     color: "#b2f9ff",
@@ -1138,14 +1163,14 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   function follow(p, dt, snap = false, intro = null) {
     // Pitch only. North and the two sides of the stick never exchange places.
     plunge = duelStudy ? plungeAt(p.x,p.z) : 0;
-    const angle = Math.atan2(13.6, 13) + 0.59 * plunge;
+    const angle = cliffPitch(plunge);
     const distance = Math.hypot(13.6, 13);
     offset.set(0, Math.sin(angle), Math.cos(angle)).multiplyScalar(distance);
     view.set(p.x + 0.12 * p.vx, p.y, p.z - 0.56 + 0.15 * p.vz);
     const shot = duelStudy && boatCamera(p, camera.top);
-    if (kid && !shot && !p.deck && p.jump == null && !plunge && p.cruise != null) {
+    if (kid && !shot && !p.deck && p.jump == null && p.cruise != null) {
       // Return to the original framing before the cliff camera takes over.
-      const amount = 1-wall(p.x)*(1-T.MathUtils.smoothstep(Math.max(p.z - DEEP_Z, FOOT_Z - p.z), 1.2, 3.2));
+      const amount = 1 - plunge;
       const aim = swimCamera.follow(p, dt, snap, amount);
       view.x += (aim.x - view.x) * amount;
       view.z += (aim.z - view.z) * amount;
@@ -1204,6 +1229,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     return {
       x: ((projected.x + 1) * canvas.clientWidth) / 2,
       y: ((1 - projected.y) * canvas.clientHeight) / 2,
+      depth: projected.z,
     };
   }
   const shotPlane = new T.Plane(v(0, 1, 0), 0),
@@ -1348,10 +1374,20 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     shadowAt(captainShadow, p, 0.51 * CAPTAIN.scale, 0.31 * CAPTAIN.scale, p.heading);
     resultAge = 0;
     drawCompanions(t, dt, route);
+    if (runner) {
+      const { winding, darting } = runner.patrol;
+      wake.visible = !runner.caught && !!(winding || darting);
+      if (wake.visible) {
+        wake.position.copy(runner.node.position);
+        wake.rotation.y = runner.heading;
+        wake.scale.z = darting ? 1.55 : .94 + .14 * Math.sin(t*21);
+        wake.children[0].material.opacity = darting ? .88 : .72;
+      }
+    }
     for (const f of animals) {
       if (f.caught) continue;
       // Skinned fish can still submit draws when the whole shoal is offscreen.
-      f.node.visible = f.shadow.visible = Math.abs(f.node.position.z - p.z) < 20 &&
+      f.node.visible = f.shadow.visible = !f.den?.hidden && Math.abs(f.node.position.z - p.z) < 20 &&
         (eye !== camera || Math.abs(f.node.position.x - center.x) < camera.right + 2.8);
       if (p.rope !== undefined && eye.position.distanceToSquared(f.node.position) < 25)
         f.node.visible = f.shadow.visible = false;
@@ -1359,7 +1395,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       shadowAt(f.shadow, f.node.position, 0.36, 0.2, f.heading);
       // Fish far beyond the screen keep their place but skip the swim animation.
       if (Math.abs(f.node.position.z - p.z) < 11)
-        f.node.userData.update?.(dt * (f.struggling ? 2.8 : f.patrol?.darting ? 2.2 : 1));
+        f.node.userData.update?.(dt * (f.struggling ? 2.8 : f.patrol?.darting || f.patrol?.winding ? 2.2 : 1));
     }
     schools?.(t);
 

@@ -1,4 +1,4 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid19";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid20";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const HABITATS = [
@@ -51,9 +51,10 @@ export const reefSpecies = [
     name: "돌돔",
     gesture: "hold",
     tell: "shake",
+    hint: "돌돔은 몇 번이고 몸을 흔든단다. 멈출 때마다 다시 꾹 누르렴.",
     halfAngle: 15,
     description:
-      "높고 납작한 몸에 검은 세로 띠가 일곱 줄 있어요. 힘이 세서 몸을 세차게 흔들어요.",
+      "검은 세로 띠가 일곱 줄이에요. 여러 번 몸을 흔들어요. 멈출 때마다 다시 꾹 눌러요.",
   },
   {
     name: "범돔",
@@ -88,18 +89,21 @@ export const reefSpecies = [
     name: "자바리",
     gesture: "hold",
     tell: "burrow",
+    hint: "자바리는 굴로 숨는단다. 네가 먼저 굴 앞을 막아 보렴.",
+    clue: "섬 너머 깊은 바위 그늘을 보렴.",
     halfAngle: 16,
     shoal: 1,
     description:
-      "제주에서 다금바리라고 부르는 큰 물고기예요. 놀라면 바위틈으로 파고들어 버텨요.",
+      "제주에서 다금바리라고 부르는 큰 물고기예요. 굴로 숨기 전에 굴 앞을 막고 다가가요.",
   },
   {
     name: "방어",
+    hint: "방어는 크게 돌아 다시 온단다. 길목에서 기다려 보렴.",
     gesture: "follow",
     halfAngle: 14,
     shoal: 1,
     description:
-      "길고 날쌘 몸에 노란 옆줄이 있어요. 넓은 물을 크게 돌며 빠르게 헤엄쳐요.",
+      "길고 날쌘 몸에 노란 옆줄이 있어요. 물살이 일면 곧 빨라져요. 크게 돌아올 길목에서 기다려요.",
   },
 ].map((species, id) => ({ ...species, habitat: homeOf(id).name }));
 // How each hold species warns, in the guide and during the duel.
@@ -112,7 +116,7 @@ export const tells = {
   },
   shake: {
     method: "몸을 흔들면 손 떼기",
-    warning: "몸을 흔들기 시작해요, 손을 떼요.",
+    warning: "몸을 비틀어요. 지금 손을 떼요.",
     peak: "세차게 흔들어요, 손을 떼고 기다려요.",
     lost: "몸을 흔들 때는 손을 떼요.",
   },

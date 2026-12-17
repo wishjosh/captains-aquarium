@@ -1,5 +1,6 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint, reef } from "./reef-motion.mjs?v=kid19";
+import { offshore } from "./reef-sea.mjs?v=kid20";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint, reef } from "./reef-motion.mjs?v=kid20";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
 function builder() {
@@ -346,7 +347,17 @@ export function makeBoat(scene, buoys) {
     passing.visible = near > 0 && p.y < -1 && p.rope === undefined && p.jump === undefined;
     pilot.visible = passing.visible && sailing;
     if (passing.visible) {
-      const y = Math.max(reef.bottom(place.x, place.z) + 0.40, p.y - 1.4);
+      let y = Math.max(reef.bottom(place.x, place.z) + 0.40, p.y - 1.4);
+      // The stern can still be over the lip after the centre has crossed.
+      // Keep the entire moving silhouette on the water side of the drop.
+      if (sailing && Math.abs(offshore(place.z) - 97) < 8) {
+        const rim = passing.geometry.attributes.position;
+        const cos = Math.cos(boat.rotation.y), sin = Math.sin(boat.rotation.y);
+        for (let i = 0; i < rim.count; i++) {
+          const x = rim.getX(i), z = rim.getZ(i);
+          y = Math.max(y, reef.bottom(place.x + cos*x + sin*z, place.z - sin*x + cos*z) + .40);
+        }
+      }
       passing.position.set(place.x, y, place.z);
       passing.rotation.y = boat.rotation.y;
       passing.material.opacity = (sailing ? 0.56 : 0.24) * near;

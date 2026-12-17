@@ -1,7 +1,7 @@
-import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid19";
-import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid19";
-import { seaOpen } from "./reef-story.mjs?v=kid19";
-import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid19";
+import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid20";
+import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid20";
+import { seaOpen } from "./reef-story.mjs?v=kid20";
+import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid20";
 
 export const CAPACITY = 5;
 export const FULL = "물방울이 가득 찼어요. 가까운 부표에서 큰 어항으로 옮겨요.";
@@ -109,7 +109,10 @@ function clearPath(p,player,terrain,cliffs,age) {
   p.x = Math.max(-HALF_WIDTH+.55,Math.min(HALF_WIDTH-.55,p.x));
   p.z = Math.max(LIMIT_Z+.55,Math.min(16,p.z));
   slideRocks(p,.53,cliffs);
-  p.y = Math.min(-.57,Math.max(p.y,terrain.bottom(p.x,p.z)+.57));
+  // A sideways turn can swing the last bubble back towards the rock.
+  // Allow for the steepest grade (~2.2 vertical metres per metre).
+  const clearance = .57 + .83 * plungeAt(p.x,p.z);
+  p.y = Math.min(-.57,Math.max(p.y,terrain.bottom(p.x,p.z)+clearance));
 }
 
 function besideLine(home,i,y) {

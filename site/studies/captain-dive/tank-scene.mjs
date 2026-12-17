@@ -1,7 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid19";
-import { homePose } from "./tank-rules.mjs?v=kid19";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid19";
+import { loadReefModels } from "./reef-fish.mjs?v=kid20";
+import { homePose } from "./tank-rules.mjs?v=kid20";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid20";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));

@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid19";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid20";
 import { LONG, GLIDE } from "./kid-stroke.mjs";
 
 const { smoothstep, lerp } = T.MathUtils;
@@ -8,6 +8,10 @@ const vec = () => new T.Vector3();
 // One clock from toe-off through the camera cut. The three clips share
 // their boundary poses with Jump_Start and the first frame of Swim_Idle.
 const REACH = 0.25, GLIDE_IN = REACH + 0.30, OPEN = GLIDE_IN + 0.70, FLOAT = OPEN + 0.70;
+
+// A forward stroke already carries the torso about 7 degrees above horizontal.
+// Lift the head relative to that stroke rather than rotating the entire rig twice.
+export const climb = { body: 53 * Math.PI / 180, gaze: 31 * Math.PI / 180 };
 
 export class KidCaptain {
   constructor(asset, scene) {
@@ -51,6 +55,7 @@ export class KidCaptain {
         marker(this.bones["hand_" + side], (i ? -173 : 173) / 935, (399 - 89 * 0.43) / 935, -13 / 935)),
     };
     this.helmetAt = vec();
+    this.headSample = new T.Quaternion();
     this.mixer = new T.AnimationMixer(this.actor);
     this.clips = Object.fromEntries(asset.animations.map(c => [c.name, this.mixer.clipAction(c)]));
     this.pose = Object.values(this.bones).map(bone => ({
@@ -203,6 +208,9 @@ export class KidCaptain {
         fade = 0;
       } else this.floatAt = undefined;
     }
+    // Sample the unmodified clip even when a frame straddles the last kick.
+    if (this.lookingUp) this.bones.Head.quaternion.copy(this.headSample);
+    this.lookingUp = false;
     // A display frame may straddle the end of the kick. Blend from that exact
     // pose, using only the fraction of the frame spent coasting.
     if (s?.glide && name === "Swim_Idle_Loop" && this.lastName?.startsWith("Swim_Fwd")) {
@@ -247,13 +255,21 @@ export class KidCaptain {
       }
     }
     const north = Math.cos(p.heading);
-    const slope = plunge * north * (north > 0 ? 1.08 : 0.4);
+    const stroke = s && !s.turning && !p.reverse && !reaching;
+    // Unwind the extra rotation as the idle clip stands the body up.
+    const weight = stroke ? 1 - smoothstep(s.glide ?? 0, 0, GLIDE) : 0;
+    const slope = weight * plunge * north * smoothstep(p.cruise ?? 0, 0.1, 0.6);
+    if (slope < 0) {
+      this.headSample.copy(this.bones.Head.quaternion);
+      this.bones.Head.rotateX(climb.gaze * slope);
+      this.lookingUp = true;
+    }
     // Keep the entry angle through the splash, then steepen the glide
     // as forward speed falls off faster than downward speed.
     const pitch = p.dip != null ? 2.76*smoothstep(p.dip,0,.48)*(1-smoothstep(p.dip,.89,1.59)) :
       surface ? -0.46 * smoothstep(p.strokeTime, 0, 0.28) * (1 - p.stand) :
       jumping ? (p.pitch + 0.44 * smoothstep(p.jump, 0.66, OPEN)) * diveWeight :
-      (s && !s.turning && !p.reverse && !reaching ? slope * smoothstep(p.cruise, 0.1, 0.6) : 0);
+      slope * (north > 0 ? 1.08 : climb.body);
     this.tilt.rotation.set(pitch, 0, -(p.roll ?? 0));
     if (rail) {
       // Attach to a point below the rolling gunwale by the first contact frame.

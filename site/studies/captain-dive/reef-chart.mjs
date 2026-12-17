@@ -1,8 +1,8 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid19";
-import { BUOYS } from "./reef-buoys.mjs?v=kid19";
-import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid19";
-import { forestSpecies, GOAL } from "./reef-story.mjs?v=kid19";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid20";
+import { BUOYS } from "./reef-buoys.mjs?v=kid20";
+import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid20";
+import { forestSpecies, GOAL, story } from "./reef-story.mjs?v=kid20";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -86,9 +86,14 @@ function sea(locked) {
     ${join(BUOYS,b=>`<g transform="${translate(...chartPoint(b))}" opacity="${locked && b.z < FOREST_EDGE ? .35 : 1}">${float}</g>`)}
     <g class="chart-ink"></g><g class="chart-boat">${hull}</g><g class="chart-me">${captain}</g></svg>`;
 }
-function annotation({seen,next,full}) {
+// A clue takes the place of the oval and portrait until the first stamp.
+export function chartTarget({seen,next,full}) {
+  return full || (!seen.has(next) && species[next]?.clue) ? null : next;
+}
+function annotation(book) {
+  const {seen} = book, next = chartTarget(book);
   let ring = "";
-  if (!full && next != null) {
+  if (next != null) {
     const area = habitatOval(next);
     const e = oval(...chartPoint(area),area.rx,area.rz,"#ffe27844");
     ring = `<g stroke="#fff4bc" stroke-width="2.7">${e}</g><g stroke="${red}" stroke-dasharray="3 2" stroke-width="1.4">${e}</g>`;
@@ -115,9 +120,10 @@ export function createChart(root) {
     const n = shoreCount(seen);
     count.textContent = `앞바다 ${n}/${forestSpecies.length}종`;
     port.setAttribute("visibility",book.full ? "visible" : "hidden");
-    const fish = !book.full && species[next];
+    const fish = species[chartTarget(book)];
+    const clue = species[next]?.clue;
     const text = book.full ? "가까운 부표로 가요 · 큰 어항에 옮기기" : fish ? `${fish.name} · ${fish.habitat}` :
-      locked ? "일곱 종을 모두 수집했어요 · 부표로 가요" : "열 종을 모두 수집했어요";
+      clue ? "메모 · " + clue : locked ? "일곱 종을 모두 수집했어요 · 부표로 가요" : "열 종을 모두 수집했어요";
     get("family-copy").textContent = text;
     get("fish-sketch").hidden = !fish;
     get("chart-key").lastElementChild.hidden = !fish;
@@ -126,7 +132,8 @@ export function createChart(root) {
       pictured = next;
     }
     hint.classList.toggle("complete", !fish);
-    get("chart-goal").textContent = fish ? "다음 물고기　" + text : text;
+    hint.classList.toggle("clue", !book.full && !!clue);
+    get("chart-goal").textContent = fish ? "다음 물고기　" + text : !book.full && clue ? story.memo + "　" + clue : text;
     get("chart-count").textContent = `앞바다 ${n}/${forestSpecies.length}종　전체 ${seen.size}/${species.length}종`;
     get("chart-stamps").innerHTML = join([...seen].sort((a,b)=>a-b),id=>
       `<li><b>${id+1}</b><span>${species[id].name}<small>${species[id].habitat}</small></span></li>`);
@@ -174,6 +181,6 @@ export function createChart(root) {
   return { start, joined, update, open,
     resume(portrait) { book.full = false; print(portrait); },
     get count() { return shoreCount(book.seen); },
-    get nextName() { return species[book.next]?.name; }
+    get nextName() { return species[chartTarget(book)]?.name; }
   };
 }

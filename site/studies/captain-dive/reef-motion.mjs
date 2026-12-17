@@ -1,9 +1,9 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid19";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid20";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid19";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid20";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid19";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid20";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -95,6 +95,49 @@ const stripey = { s: 4, radiusX: 0.75, radiusZ: 0.5, pace: 0.6, phase: 0.4 };
 const damsel = { s: 5, radiusX: 0.46, radiusZ: 0.48, pace: 0.86, phase: 0 };
 const cardinal = { s: 6, radiusX: 0.48, radiusZ: 0.34, pace: 0.42, phase: 0.2 };
 const opaleye = { s: 7, radiusX: 0.51, radiusZ: 0.43, pace: 1.0, phase: 0.9 };
+// Chapter 2. The long straights alternate with two slow bends per lap.
+export const LAP = Object.freeze({ slow: .35, burstArc: .78, burst: .74, warn: .85, lostAfter: .12 });
+export const HIDE = Object.freeze({
+  x: DEN[0], z: DEN[1] + DEN[3], approach: 4.1, blockWidth: 1.55, minFront: .32,
+  turn: .72, dash: .46, wait: 1.6, emerge: .95,
+});
+export function lapAt(seconds, phase) {
+  const half = (Math.PI - LAP.burstArc) / LAP.slow + LAP.burst;
+  // Phase zero on this clock is the end of a dash.
+  const t = seconds + (phase - LAP.burstArc / 2) / LAP.slow;
+  const n = Math.floor(t / half), local = t - n * half;
+  const left = half - LAP.burst - local;
+  const angle = n * Math.PI + LAP.burstArc / 2 + LAP.slow * local +
+    (LAP.burstArc - LAP.slow * LAP.burst) * smooth(-left / LAP.burst);
+  return { angle, darting: left <= 0, winding: left > 0 && left <= LAP.warn };
+}
+
+// Between the fish and the lip of the actual den, not the nearer rock to its east.
+export function blocksDen(p, fish) {
+  const dx = HIDE.x - fish.x, dz = HIDE.z - fish.z, length = Math.hypot(dx, dz);
+  const x = p.x - fish.x, z = p.z - fish.z;
+  const along = (x * dx + z * dz) / length;
+  return along >= HIDE.minFront && along <= length &&
+    Math.abs(x * dz - z * dx) <= HIDE.blockWidth * length;
+}
+
+export function denStep(elapsed, fish, captain, dt) {
+  const { x, z, approach, turn, dash, wait, emerge } = HIDE;
+  const blocked = captain && blocksDen(captain, fish);
+  const near = captain && Math.hypot(captain.x - fish.x, captain.z - fish.z) <= approach;
+  // Turning is a chance to cut it off. Once it bolts, let it come all the way out again.
+  if (elapsed < turn && (!near || blocked)) elapsed = 0;
+  else elapsed += dt;
+  const back = turn + dash + wait;
+  if (elapsed >= back + emerge) elapsed = 0;
+  const depth = smooth((elapsed - turn) / dash) - smooth((elapsed - back) / emerge);
+  return {
+    elapsed, ready: !!blocked && !elapsed, turning: elapsed > 0 && elapsed < turn,
+    hidden: elapsed >= turn + dash && elapsed < back, emerging: elapsed >= back,
+    position: { x: mix(fish.x, x, depth), y: fish.y - .65 * depth, z: mix(fish.z, z - .42, depth) },
+  };
+}
+
 // Reuse the swimmers, school formations and patrol clocks on the new transect.
 export const duelEntries = [
   { ...entries[0], x: -21, z: zAt(24), offset: -0.48,
@@ -116,7 +159,7 @@ export const duelEntries = [
   { ...opaleye, x: -17, z: zAt(12), offset: 0.36, school: [[-0.72, -0.79], [0.62, -0.9]] },
   { ...opaleye, x: -14, z: zAt(11), offset: 0.5, phase: 3.6, school: [[-0.8, 0.4]] },
   { s: 8, x: 12, z: zAt(120.6), offset: 0.45, radiusX: 0.18, radiusZ: 0.2, pace: 0.3, phase: 0.6 },
-  { s: 9, x: 1, z: zAt(71), offset: -0.45, radiusX: 6, radiusZ: 3.5, pace: .46, phase: 2.2,
+  { s: 9, x: 1, z: zAt(71), offset: -0.45, radiusX: 6, radiusZ: 3.5, lap: true, pace: LAP.slow / SPEED.factor, phase: 2.2,
     school: [[-1.2,-.62],[1.35,.6],[.35,-1.3]] },
 ];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
@@ -602,15 +645,16 @@ export const DUEL = Object.freeze({
   baitFillRate: 1.4,
 });
 
-// The rock bream thrashes sooner and more abruptly than the puffer inflates.
+// Three calm windows together cannot fill the bubble. Four can, with time to spare.
 // The grouper is slow and heavy: long calm spells, long stands, few surprises.
 export const DUEL_PROFILES = Object.freeze({
   puff: DUEL,
   shake: Object.freeze({
     ...DUEL,
-    calmSeconds: [0.6, 1.7],
-    puffSeconds: [0.5, 1.0],
-    speedWeights: { sudden: 0.35, normal: 0.45, slow: 0.2 },
+    calmSeconds: [.82, .96],
+    warningSeconds: { normal: .70, slow: .85 },
+    puffSeconds: [.58, .78],
+    speedWeights: { sudden: 0, normal: .65, slow: .35 },
   }),
   burrow: Object.freeze({
     ...DUEL,
@@ -645,7 +689,7 @@ export function makeDuelPlan(random, beforeBait = null, profile = DUEL) {
       speed = roll < sudden + (1 - sudden) * normal ? "normal" : "slow";
     }
     const calm = sample(beforeBait ? DUEL.baitCalmSeconds : profile.calmSeconds);
-    const warning = DUEL.warningSeconds[speed];
+    const warning = profile.warningSeconds[speed];
     const puff = sample(beforeBait ? DUEL.baitPuffSeconds : profile.puffSeconds);
     plan.push({ speed, calm, warning, puff });
     total += calm + warning + puff;
@@ -882,7 +926,7 @@ export function newSwimmer() {
   };
 }
 export function fishPlace(e, time, { routeDepth } = reef) {
-  const a = time * e.pace * SPEED.factor + e.phase,
+  const a = e.lap ? lapAt(time, e.phase).angle : time * e.pace * SPEED.factor + e.phase,
     z = e.z + e.radiusZ * Math.cos(a),
     x = e.x + e.radiusX * Math.sin(a) + (e.skew ?? 0) * (z - e.z);
   return {
