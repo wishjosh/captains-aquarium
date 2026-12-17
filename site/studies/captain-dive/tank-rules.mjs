@@ -1,10 +1,10 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid18";
+import { initialRecord } from "./reef-motion.mjs?v=kid19";
 import {
   HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid18";
+} from "./reef-species.mjs?v=kid19";
 
 export function tankCollection(raw, arrivals = "") {
   const { counts } = initialRecord(raw);
@@ -33,12 +33,12 @@ export const tanks = [
     { name: "큰 바위 틈과 입구", spots: [[.741, .366, .078], [.697, .726, .075]] },
   ] },
   { sea: "제주", name: "모래 물길", scene: "sand", homes: [
-    { name: "모래 홈", spots: [[.418, .64, .138]] },
+    { name: "모래 물길", spots: [[.418, .64, .138]] },
     { name: "자갈과 돌 가장자리", spots: [[.765, .365, .104]] },
   ] },
   { sea: "제주", name: "숲 너머", scene: "deep", homes: [
     { name: "섬 바위턱", spots: [[.247, .487, .091]] },
-    { name: "열린 물", spots: [[.54, .189, .27]] },
+    { name: "넓은 바다", spots: [[.54, .189, .27]] },
     { name: "깊은 바위의 그늘진 틈", spots: [[.724, .713, .115]] },
   ] },
 ].map((tank) => {

@@ -5,8 +5,8 @@ export const HALF_WIDTH = 33, LIMIT_Z = zAt(135), FOREST_EDGE = zAt(52);
 export const WHITE_Z = zAt(16), RADIO_Z = zAt(57);
 export const DEEP_Z = zAt(94), FOOT_Z = zAt(100);
 export const zones = [
-  [0, "물가와 모자반"], [16, "밝은 바위와 모래 홈"], [35, "남은 감태숲"],
-  [52, "열린 물"], [85, "섬 바위 옆길"], [112, "산호 옆 그늘"],
+  [0, "물가와 모자반"], [16, "밝은 바위와 모래 물길"], [35, "남은 감태숲"],
+  [52, "넓은 바다"], [85, "섬 바위 옆길"], [112, "산호 옆 그늘"],
 ];
 const ramp = (a,b,x) => {
   const t = Math.max(0, Math.min(1,(x-a)/(b-a)));

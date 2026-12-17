@@ -1,10 +1,10 @@
-import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid18";
-import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid18";
-import { seaOpen } from "./reef-story.mjs?v=kid18";
-import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid18";
+import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid19";
+import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid19";
+import { seaOpen } from "./reef-story.mjs?v=kid19";
+import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid19";
 
 export const CAPACITY = 5;
-export const FULL = "물방울이 다섯이에요. 가까운 부표에서 큰 어항으로 옮겨요.";
+export const FULL = "물방울이 가득 찼어요. 가까운 부표에서 큰 어항으로 옮겨요.";
 export const FLIGHT = 1.18, INTERVAL = .51;
 const distance = (a,b) => Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z);
 const mix = (a,b,t) => a + (b-a)*t;

@@ -1,15 +1,15 @@
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, FOREST_EDGE } from "./reef-sea.mjs?v=kid18";
-import { makeBowl } from "./reef-bowl.mjs?v=kid18";
-import { BUOYS } from "./reef-buoys.mjs?v=kid18";
-import { KidCaptain } from "./kid-captain.mjs?v=kid18";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid18";
-import { Parrot } from "./kid-parrot.mjs?v=kid18";
-import { SwimCamera } from "./kid-camera.mjs?v=kid18";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, FOREST_EDGE } from "./reef-sea.mjs?v=kid19";
+import { makeBowl } from "./reef-bowl.mjs?v=kid19";
+import { BUOYS } from "./reef-buoys.mjs?v=kid19";
+import { KidCaptain } from "./kid-captain.mjs?v=kid19";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid19";
+import { Parrot } from "./kid-parrot.mjs?v=kid19";
+import { SwimCamera } from "./kid-camera.mjs?v=kid19";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid18";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid18";
+import { loadReefModels } from "./reef-fish.mjs?v=kid19";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid19";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -35,7 +35,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid18";
+} from "./reef-motion.mjs?v=kid19";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -725,6 +725,36 @@ function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE)
   }
   return { fan, reshape };
 }
+// Release from the rim over 90 ms, then leave the trail behind in world space.
+function makeEdgeBubbles(scene, bead) {
+  const burst = new T.Group();
+  burst.name = "Boundary bubbles";
+  burst.visible = false;
+  scene.add(burst);
+  const angles = [-1.25, .29, 1.17, -.55, 1.55, -.16, -.96, .76];
+  for (let i = 0; i < angles.length; i++) burst.add(bead.clone());
+  let start;
+  return (effect, head, eye, radius) => {
+    burst.visible = !!effect;
+    if (!effect) return;
+    if (start !== effect.start || effect.age < .09) {
+      start = effect.start;
+      burst.position.copy(head);
+      burst.quaternion.copy(eye.quaternion);
+    }
+    const { age, count } = effect;
+    burst.children.forEach((drop, i) => {
+      const t = (age - (i % 3) * .023) / (.87 + (i * 3 % 5) * .065);
+      drop.visible = i < count && t > 0 && t < 1;
+      if (!drop.visible) return;
+      const a = angles[i], drift = Math.sin(t * 8 + i) * t * .28;
+      drop.position.set(Math.sin(a) * (1 + 1.55 * t) + drift,
+        Math.cos(a) * .76 + t * (2.6 + (i % 3) * 1.22), .32).multiplyScalar(radius);
+      const size = .14 + (i * 3 % 4) * .036;
+      drop.scale.setScalar(radius * size * Math.min(1, t * 10, (1 - t) * 3.5));
+    });
+  };
+}
 function makeBreath(scene) {
   const kidHelmet = CAPTAIN.model === "kid";
   const hands = [v(), v()];
@@ -744,6 +774,7 @@ function makeBreath(scene) {
       varying vec3 n, eye, viewPoint;
       #ifdef KID_HELMET
         uniform vec3 handL, handR;
+        uniform float rimPulse;
         float handDistance(vec3 hand) {
           vec2 atHand = viewPoint.xy * (isOrthographic ? 1. : hand.z / viewPoint.z);
           return distance(atHand, hand.xy);
@@ -768,14 +799,20 @@ function makeBreath(scene) {
         #endif
         // Reflect white sky light at the rim against the bright shallows.
         float reflection = min(1., glint + rim * 1.45 + sheen + edge * .4);
-        gl_FragColor = vec4(mix(film, vec3(1.), reflection), alpha);
+        vec3 tint = mix(film, vec3(1.), reflection);
+        #ifdef KID_HELMET
+          float light = rimPulse * smoothstep(.18, .57, edge);
+          tint = mix(tint, vec3(1., .64448, .04971), sqrt(light)); // #ffd23f in linear RGB
+          alpha = max(alpha, light);
+        #endif
+        gl_FragColor = vec4(tint, alpha);
         #include <colorspace_fragment>
       }`,
   });
   const helmetFilm = kidHelmet ? film.clone() : film;
   if (kidHelmet) {
     helmetFilm.defines = { KID_HELMET: 1 };
-    helmetFilm.uniforms = film.uniforms;
+    helmetFilm.uniforms = { ...film.uniforms, rimPulse: { value: 0 } };
   }
   const collar = kidHelmet ? makeKidHelmet(helmetFilm) : null;
   const breath = collar?.mesh ?? new T.Mesh(new T.SphereGeometry(1, 40, 28), helmetFilm);
@@ -783,10 +820,11 @@ function makeBreath(scene) {
   const bead = new T.Mesh(new T.SphereGeometry(1, 12, 9), film);
   bead.renderOrder = 3;
   scene.add(breath, bead);
+  const bubbles = kidHelmet ? makeEdgeBubbles(scene, bead) : null;
   const head = v(), crown = v();
   return {
     breath, film,
-    update(captain, p, eye, t, size, shake, seal) {
+    update(captain, p, eye, t, size, shake, seal, pressure) {
       captain.bones[CAPTAIN.head].getWorldPosition(head);
       if (kidHelmet) {
         captain.equipment.center.getWorldPosition(head);
@@ -797,8 +835,9 @@ function makeBreath(scene) {
       const fit = helmetFit(head.toArray(), crown.toArray(), size * (kidHelmet ? 1 : p.air));
       const wave = p.y < 0 ? 0.016 * Math.sin(3.6 * t) : 0;
       if (collar) {
-        head.x += shake * fit.radius * 0.015;
-        collar.update(captain.bones, head, fit.radius * (1 + wave + 0.09 * Math.abs(shake)), seal);
+        helmetFilm.uniforms.rimPulse.value = pressure?.flash ?? 0;
+        collar.update(captain.bones, head, fit.radius * (1 + wave), seal, pressure?.squeeze, eye);
+        bubbles(pressure, head, eye, fit.radius);
       } else {
         breath.visible = fit.radius > 0.001;
         breath.position.fromArray(fit.center);
@@ -808,7 +847,7 @@ function makeBreath(scene) {
         breath.scale.set(1 + stretch, 1 - stretch, 1).multiplyScalar(fit.radius);
       }
       const age = t % 3.6;
-      bead.visible = age < 1.1 && p.y < -2.4 && breath.visible;
+      bead.visible = !pressure && age < 1.1 && p.y < -2.4 && breath.visible;
       if (bead.visible) {
         bead.position.copy((captain.kid || captain.stick) ? breath.position : head).addScaledVector(eye.up, fit.radius * 0.76 + age * 1.53);
         bead.position.x += fit.radius * 0.4 + 0.11 * Math.sin(age * 5);
@@ -844,7 +883,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid18" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid19" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1185,7 +1224,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     s.rotation.z = heading;
     s.scale.set(width, length, 1);
   }
-  function draw(p, t, dt, locked = false, size = 1, shake = 0, route, seal = p.air) {
+  function draw(p, t, dt, locked = false, size = 1, shake = 0, route, seal = p.air, pressure) {
     if (kid) p = swimCamera.display(p);
     seabed.time.value = t;
     // Cut away the near bank only when looking down through it.
@@ -1302,7 +1341,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       }
     }
     if (breath) {
-      helmet.update(captain, p, eye, t, size, shake, seal);
+      helmet.update(captain, p, eye, t, size, shake, seal, pressure);
     }
     drawBoat?.(p, t, breath, route);
     captainShadow.visible = !duelStudy || p.y < 0;

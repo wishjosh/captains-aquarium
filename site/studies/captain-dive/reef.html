@@ -8,11 +8,11 @@
     />
     <meta name="theme-color" content="#0b3a66" />
     <title>캡틴 아쿠아리움</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid18" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid18" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid18" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid19" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid19" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid19" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="reef.css?v=kid18" />
+    <link rel="stylesheet" href="reef.css?v=kid19" />
     <link rel="stylesheet" href="voyage.css?v=deck1" />
     <script>
       const query = new URLSearchParams(location.search);
@@ -51,7 +51,7 @@
       <div id="hud" hidden>
         <div class="gauges">
           <span>수심 <b id="depth">0.4 m</b></span
-          ><span>함께 <b id="count">0/5</b></span>
+          ><span>함께 <b id="count">0/5마리</b></span>
           <span id="bait-stock" hidden>미끼 <b id="bait-count">2개</b></span>
         </div>
         <button id="open-map" aria-label="할아버지의 해도 크게 펴기" aria-haspopup="dialog" hidden>
@@ -152,7 +152,7 @@
         </div>
         <div class="chart-key" id="chart-key"></div>
         <p id="chart-limit"></p>
-        <p id="chart-blank">만난 식구의 자리에 도장을 찍어요.</p>
+        <p id="chart-blank">수집한 물고기의 자리에 도장을 찍어요.</p>
         <ol id="chart-stamps"></ol>
       </dialog>
       <section id="intro" class="sheet" aria-labelledby="title">
@@ -170,7 +170,7 @@
         </div>
         <div id="intro-actions">
           <div class="mode-actions single">
-            <button id="start" class="primary" disabled>잠영 시작</button>
+            <button id="start" class="primary" disabled>잠수 시작</button>
             <button id="follow-start" hidden disabled>원 안에서 따라가기</button>
             <button id="burst-start" hidden disabled>부채꼴 · 가속과 선회</button>
           </div>
@@ -190,7 +190,7 @@
       <section id="rest" class="sheet" hidden>
         <h2>잠깐 쉬어요</h2>
         <p>계속하면 방금 있던 곳에서 이어져요.</p>
-        <button id="resume" class="primary">계속 잠영</button>
+        <button id="resume" class="primary">계속 잠수</button>
         <a class="quiet" id="choose-mode" href="?study=shoal" hidden
           >비교 방식 다시 고르기</a
         >
@@ -201,7 +201,7 @@
         </details>
       </section>
       <section id="result" class="sheet" hidden>
-        <small id="result-mode">제주 감태숲 · 귀환</small>
+        <small id="result-mode">제주 감태숲에서 올라왔어요</small>
         <h2 id="result-title"></h2>
         <div id="forest-progress" hidden></div>
         <div id="white-radio" class="story radio" hidden></div>
@@ -257,6 +257,6 @@
       </section>
       <div id="crossing" aria-hidden="true" hidden></div>
     </main>
-    <script type="module" src="reef.mjs?v=kid18"></script>
+    <script type="module" src="reef.mjs?v=kid19"></script>
   </body>
 </html>

@@ -71,7 +71,9 @@ test("the boundary names the current resident and stops requesting more after fi
     const name = reefSpecies[id].name;
     const message = story.edge(3,name);
     assert(message.includes("3/"+GOAL) && message.includes(name));
-    assert.equal(message.split("\n").length,2);
+    const [warning, ...progress] = message.split("\n");
+    assert.equal(warning, "물방울이 떨려요. 더 큰 물방울이 필요해요.");
+    assert.deepEqual(progress, ["앞바다 3/"+GOAL+"종", "해도의 "+name+"부터 수집해 봐요."]);
   }
   assert.match(story.edge(5,"자리돔"),/5\/7종\n부표로 .*자리돔/);
   assert.match(story.edge(5,"자리돔",true),/부표에서 큰 어항/);

@@ -1,4 +1,4 @@
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid18";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid19";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -279,7 +279,7 @@ test("both sides of the white outcrop are open, while the comparison dives keep 
   assert.equal(placeName(p.z, false), "감태숲 안쪽");
 });
 test("the compass gives only the entrance from either side, with no fish hint inside", () => {
-  assert.equal(placeName(WHITE_Z), "밝은 바위와 모래 홈");
+  assert.equal(placeName(WHITE_Z), "밝은 바위와 모래 물길");
   assert.equal(placeName(DEEP_Z), "섬 바위 옆길");
   assert.deepEqual(entrance(22), {x:0,z:21});
   assert.equal(entrance(-20),null);

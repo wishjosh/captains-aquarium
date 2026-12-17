@@ -871,6 +871,11 @@ header {
   font-size: clamp(12px,3.5vw,14px);
   padding: 6px 9px;
 }
+#note .edge-reason { white-space: nowrap; }
+.duel-study #hud .bottom-ui > #note:has(.edge-reason) {
+  font-size: clamp(12px, 3.32vw, 14px);
+  letter-spacing: -.035em;
+}
 #big-map {
   width: min(94vw,420px);
   max-width: none;
@@ -946,7 +951,9 @@ header {
 }
 @media (max-width: 374px) {
   #fish-sketch { width: 30px; height: 20px; }
-  #next-family { gap: 3px; }
+  #next-family { gap: 3px; line-height: 1.15; min-height: 30px; white-space: normal; }
+  #next-family::before, #fish-sketch { flex-shrink: 0; }
+  #family-copy { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 }
 
 /* The cover is independent of the deck, including its loading state. */

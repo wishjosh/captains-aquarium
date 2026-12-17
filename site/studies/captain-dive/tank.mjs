@@ -1,6 +1,6 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid18";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid18";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid18";
+import { initialRecord } from "./reef-motion.mjs?v=kid19";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid19";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid19";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -101,8 +101,8 @@ function select(id, slot = 0) {
   $("entries").hidden = true;
   $("detail").hidden = false;
   $("detail-name").textContent = card.count
-    ? card.name + " · " + card.count + "회 만남"
-    : "아직 만나지 못했어요";
+    ? card.name + " · " + card.count + "번 수집"
+    : "아직 수집하지 못했어요";
   $("description").textContent = closed ? story.progress(forestCount(book)) : card.count
     ? card.description
     : card.habitat + "에서 찾아보세요.";
@@ -144,11 +144,11 @@ for (const card of cards) {
     portraits.set(card.id, portrait);
     button.append(
       element("b", "", card.name),
-      element("span", "count", card.count + "회"),
+      element("span", "count", card.count + "번 수집"),
     );
     if (card.fresh) {
       button.classList.add("fresh");
-      button.setAttribute("aria-label", card.name + ", " + card.count + "회 만남, 새로 왔어요");
+      button.setAttribute("aria-label", card.name + ", " + card.count + "번 수집, 새로 왔어요");
       const badge = element("span", "arrival", "새로 왔어요");
       badge.hidden = true;
       $("arrivals").append(badge);
@@ -156,8 +156,8 @@ for (const card of cards) {
     }
   } else {
     portrait.append(element("span", "silhouette", "?"));
-    button.append(element("b", "", "미발견"));
-    button.setAttribute("aria-label", "아직 못 만났어요. " +
+    button.append(element("b", "", "아직 수집 전"));
+    button.setAttribute("aria-label", "아직 수집하지 못했어요. " +
       (forestSpecies.includes(card.id) || seaOpen(book) ? card.habitat : "숲 너머"));
   }
   // Ten slots share the space, so the hint and "찾으러 가기" live on the card a slot opens.
@@ -173,7 +173,7 @@ const choices = tanks.map(group => {
   const view = element("span", "preview");
   view.setAttribute("aria-hidden", "true");
   const title = element("span", "caption");
-  title.append(element("b", "", group.name), element("span", "tally", count + "/" + total));
+  title.append(element("b", "", group.name), element("span", "tally", count + "/" + total + "종"));
   button.append(view, title);
   let label = group.name + ", " + total + "종 중 " + count + "종 수집";
   const image = element("img", "land");
@@ -194,7 +194,7 @@ const choices = tanks.map(group => {
   if (locked(group)) {
     button.disabled = true;
     const left = GOAL - forestCount(book);
-    const hint = left > 0 ? "앞바다 " + left + "종 더 수집" : "배에 올라 열기";
+    const hint = left > 0 ? "앞바다 " + left + "종 더 수집" : "배에 오르면 열려요";
     const message = element("span", "condition", hint);
     view.append(element("span", "lock"), message);
     label += ", 잠김. " + hint;
@@ -232,7 +232,7 @@ function showTank() {
   }
   $("tank-name").textContent = current.name;
   const count = tankCount(current, cards);
-  $("collected").textContent = count + "/" + current.ids.length;
+  $("collected").textContent = count + "/" + current.ids.length + "종";
   $("glass").dataset.scene = current.scene;
   $("glass").setAttribute("aria-label", current.name + " 수조");
   const compact = count > 1;
@@ -241,7 +241,7 @@ function showTank() {
     const mark = element("button", card.count ? "fish-name" : "vacancy", card.count ? card.name : "?");
     mark.type = "button";
     if (compact && card.fresh) mark.classList.add("fresh");
-    mark.setAttribute("aria-label", (card.count ? card.name : "미발견") + " · " + card.habitat +
+    mark.setAttribute("aria-label", (card.count ? card.name : "아직 수집 전") + " · " + card.habitat +
       (card.fresh ? " · 새로 왔어요" : ""));
     mark.setAttribute("style", `left:${x * 100}%;top:${y * 100}%`);
     onActivate(mark, () => select(id));
@@ -267,7 +267,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid18");
+    const { createTank } = await import("./tank-scene.mjs?v=kid19");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

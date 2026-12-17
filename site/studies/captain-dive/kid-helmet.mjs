@@ -88,7 +88,12 @@ export function makeKidHelmet(material) {
   const lat = new Float64Array(H + 1), wide = new Float64Array(H + 1);
 
   // The head is the origin. All 24 neck weights are 1 for the rigid ring.
-  function update(bones, center, radius, progress) {
+  const across = vec(), up = vec();
+  function update(bones, center, radius, progress, squeeze = 0, camera) {
+    if (squeeze) {
+      across.setFromMatrixColumn(camera.matrixWorld, 0);
+      up.setFromMatrixColumn(camera.matrixWorld, 1);
+    }
     mesh.position.copy(center);
     mesh.visible = progress > 0;
     if (!mesh.visible) return;
@@ -137,6 +142,18 @@ export function makeKidHelmet(material) {
           normal.copy(axis).multiplyScalar(j === JOIN ? -depth : lat[j])
             .addScaledVector(dir, j === JOIN ? width : wide[j]);
           p.copy(normal).multiplyScalar(radius);
+        }
+        if (squeeze && j > 0) {
+          // Pin the neck seam. Compress the upper cap more than its sides,
+          // widening the film as it yields. Inverse scale keeps the rim lit.
+          const s = squeeze * Math.min(1, j / JOIN);
+          const y = p.dot(up), height = Math.max(0, y / radius);
+          const widthScale = 1 + .84 * s;
+          const slope = 1 - s * (.15 + 1.7 * height);
+          p.addScaledVector(across, (widthScale - 1) * p.dot(across))
+            .addScaledVector(up, -s * y * (.15 + .85 * height));
+          normal.addScaledVector(across, (1 / widthScale - 1) * normal.dot(across))
+            .addScaledVector(up, (1 / slope - 1) * normal.dot(up)).normalize();
         }
         pos.setXYZ(j*N+i, p.x, p.y, p.z);
         normals.setXYZ(j*N+i, normal.x, normal.y, normal.z);

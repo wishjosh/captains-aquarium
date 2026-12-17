@@ -1,8 +1,8 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid18";
-import { BUOYS } from "./reef-buoys.mjs?v=kid18";
-import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid18";
-import { forestSpecies, GOAL } from "./reef-story.mjs?v=kid18";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid19";
+import { BUOYS } from "./reef-buoys.mjs?v=kid19";
+import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid19";
+import { forestSpecies, GOAL } from "./reef-story.mjs?v=kid19";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -107,17 +107,17 @@ export function createChart(root) {
   const hint = get("next-family"), count = get("shore-count");
   const icon = content => `<svg width="21" height="19" viewBox="-7 -8 18 16" aria-hidden="true">${content}</svg>`;
   get("chart-key").innerHTML = `<span>${icon(captain)}나</span><span>${icon(float)}부표</span>
-    <span>${icon(hull)}배</span><span>${icon('<ellipse cx="1" rx="7" ry="5" stroke="#a63825" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>')}다음 식구</span>`;
+    <span>${icon(hull)}배</span><span>${icon('<ellipse cx="1" rx="7" ry="5" stroke="#a63825" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>')}다음 물고기</span>`;
   let book, boat, me, ink, port, pictured;
   function print(portrait) {
     const {seen,next,locked} = book;
     ink.innerHTML = annotation(book);
     const n = shoreCount(seen);
-    count.textContent = `앞바다 ${n}/${forestSpecies.length}`;
+    count.textContent = `앞바다 ${n}/${forestSpecies.length}종`;
     port.setAttribute("visibility",book.full ? "visible" : "hidden");
     const fish = !book.full && species[next];
     const text = book.full ? "가까운 부표로 가요 · 큰 어항에 옮기기" : fish ? `${fish.name} · ${fish.habitat}` :
-      locked ? "일곱 식구를 만났어요 · 부표로 가요" : "열 식구를 모두 만났어요";
+      locked ? "일곱 종을 모두 수집했어요 · 부표로 가요" : "열 종을 모두 수집했어요";
     get("family-copy").textContent = text;
     get("fish-sketch").hidden = !fish;
     get("chart-key").lastElementChild.hidden = !fish;
@@ -126,14 +126,14 @@ export function createChart(root) {
       pictured = next;
     }
     hint.classList.toggle("complete", !fish);
-    get("chart-goal").textContent = fish ? "다음 식구　" + text : text;
-    get("chart-count").textContent = `앞바다 ${n}/${forestSpecies.length}　전체 ${seen.size}/${species.length}`;
+    get("chart-goal").textContent = fish ? "다음 물고기　" + text : text;
+    get("chart-count").textContent = `앞바다 ${n}/${forestSpecies.length}종　전체 ${seen.size}/${species.length}종`;
     get("chart-stamps").innerHTML = join([...seen].sort((a,b)=>a-b),id=>
       `<li><b>${id+1}</b><span>${species[id].name}<small>${species[id].habitat}</small></span></li>`);
     get("chart-blank").hidden = seen.size !== 0;
     get("chart-limit").textContent = !locked ? "점선 너머 문섬까지 갈 수 있어요."
       : n >= GOAL ? "부표에서 큰 어항으로 옮기고 배에 올라요."
-      : "점선까지 갈 수 있어요. 앞바다 다섯 식구와 부표로 가요.";
+      : "점선까지 갈 수 있어요. 앞바다 물고기 다섯 종을 수집하고 부표로 가요.";
   }
   function start(record,player,locked,portrait) {
     if (book?.locked !== locked) {
