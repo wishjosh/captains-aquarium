@@ -1,16 +1,16 @@
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid21";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid21";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid21";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid21";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid21";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid21";
-import { createChart } from "./reef-chart.mjs?v=kid21";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid21";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid21";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid21";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid21";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid22";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid22";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid22";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid22";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid22";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid22";
+import { createChart } from "./reef-chart.mjs?v=kid22";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid22";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid22";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid22";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid22";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, asObject } from "./reef-species.mjs?v=kid21";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, asObject } from "./reef-species.mjs?v=kid22";
 import {
   HOME,
   BOAT,
@@ -73,12 +73,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid21";
+} from "./reef-motion.mjs?v=kid22";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid21";
+} from "./reef-story.mjs?v=kid22";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -286,7 +286,7 @@ const talk = talkBox($("talk"));
 const artReady = duelStudy ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid21";
+    image.src = src + "?v=kid22";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -310,8 +310,8 @@ function closeCover() {
 if (entry.cover && !giftTrial) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid21";
-  $("entry-title").src = "entry-title.webp?v=kid21";
+  $("entry-sea").src = "entry-sea.webp?v=kid22";
+  $("entry-title").src = "entry-title.webp?v=kid22";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -1846,7 +1846,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid21");
+    const { createWorld } = await import("./reef-world.mjs?v=kid22");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy), artReady]);
     if (stage === "lost") return;
     for (const f of world.animals) {

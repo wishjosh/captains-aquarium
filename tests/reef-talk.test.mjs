@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid21";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid21";
-import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid21";
-import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid21";
+import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid22";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid22";
+import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid22";
+import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid22";
 
 test("대사.md의 두 표에서 대사 열을 순서대로 줄바꿈 하나로 이은 UTF-8 원문과 일치한다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");
-  assert.equal(hash(opening), "b6efe594f29332ed7895e93704a74d5a1522d2638773b332a3d502af9717f7d7");
-  assert.equal(hash(giftCall), "7236aa212e7721aa54416f2ac4fa08e382010b053753e7c89b731f21117fa45a");
+  assert.equal(hash(opening), "c0d6937efb37b31c85ed6cdd79a9eb6ea9c4ac1cdbe2af83dc35b74bd2317c5f");
+  assert.equal(hash(giftCall), "a9e72e1588b4fd50603e285b0350fed5ab5301d3a333b86d998513d312fffd84");
   for (const scene of [opening,giftCall]) scene.lines.forEach(([side, face],i) => {
     assert.equal(side, i%2 ? "left" : "right");
     assert.ok(scene.left[face]);

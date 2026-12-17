@@ -1,15 +1,15 @@
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid21";
-import { makeBowl } from "./reef-bowl.mjs?v=kid21";
-import { BUOYS } from "./reef-buoys.mjs?v=kid21";
-import { KidCaptain } from "./kid-captain.mjs?v=kid21";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid21";
-import { Parrot } from "./kid-parrot.mjs?v=kid21";
-import { SwimCamera } from "./kid-camera.mjs?v=kid21";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid22";
+import { makeBowl } from "./reef-bowl.mjs?v=kid22";
+import { BUOYS } from "./reef-buoys.mjs?v=kid22";
+import { KidCaptain } from "./kid-captain.mjs?v=kid22";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid22";
+import { Parrot } from "./kid-parrot.mjs?v=kid22";
+import { SwimCamera } from "./kid-camera.mjs?v=kid22";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid21";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid21";
+import { loadReefModels } from "./reef-fish.mjs?v=kid22";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid22";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -33,7 +33,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid21";
+} from "./reef-motion.mjs?v=kid22";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -895,7 +895,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid21" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid22" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s)),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
