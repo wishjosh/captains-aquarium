@@ -1,16 +1,17 @@
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid22";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid22";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid22";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid22";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid22";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid22";
-import { createChart } from "./reef-chart.mjs?v=kid22";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid22";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid22";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid22";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid22";
+import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid23";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid23";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid23";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid23";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid23";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid23";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid23";
+import { createChart } from "./reef-chart.mjs?v=kid23";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid23";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid23";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid23";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid23";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, asObject } from "./reef-species.mjs?v=kid22";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, asObject } from "./reef-species.mjs?v=kid23";
 import {
   HOME,
   BOAT,
@@ -73,12 +74,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid22";
+} from "./reef-motion.mjs?v=kid23";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid22";
+} from "./reef-story.mjs?v=kid23";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -92,8 +93,8 @@ const cliffTrial = duelStudy && ["down","up","left"].includes(query.get("cliff")
 const edgeTrial = duelStudy && query.get("edgeStart") === "1";
 const textTrial = duelStudy ? query.get("textTrial") : null;
 const habitsTrial = duelStudy && query.get("habitsTrial") === "1";
-const recordStorage = () => cliffTrial || edgeTrial || habitsTrial || textTrial === "start" || textTrial === "gift"
-  ? sessionStorage : localStorage;
+const sessionOnly = !!cliffTrial || edgeTrial || habitsTrial || textTrial === "start" || textTrial === "gift";
+const recordStorage = () => sessionOnly ? sessionStorage : localStorage;
 let edgeHit = null;
 const chart = duelStudy ? createChart($("reef")) : null;
 const cliffs = duelStudy ? rocks : comparisonRocks;
@@ -109,7 +110,6 @@ const modes = shoal
 const comparing = modes.length > 1;
 const startLabel = comparing ? null : "잠수 시작";
 const nextMode = () => modes[(modes.indexOf(mode) + 1) % modes.length];
-const key = "captain-dive-jeju-journey-v1";
 let memory = initialRecord(null),
   storageOK = true;
 // A tank without writable storage can still point this dive at its selected species.
@@ -286,7 +286,7 @@ const talk = talkBox($("talk"));
 const artReady = duelStudy ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid22";
+    image.src = src + "?v=kid23";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -307,11 +307,11 @@ function closeCover() {
   cover.hidden = true;
   $("reef").inert = false;
 }
-if (entry.cover && !giftTrial) {
+if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid22";
-  $("entry-title").src = "entry-title.webp?v=kid22";
+  $("entry-sea").src = "entry-sea.webp?v=kid23";
+  $("entry-title").src = "entry-title.webp?v=kid23";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -391,6 +391,11 @@ if (duelStudy) {
     enableTap($(id));
   $("bait-stock").hidden = !baitOn;
   $("tank-link").hidden = false;
+  bindSettings($("open-settings"), $("settings"), () => {
+    clearJourney(sessionOnly);
+    // Drop deck and target shortcuts. Keep trial saves isolated through the tank.
+    location.replace(sessionOnly ? "reef.html?habitsTrial=1" : "reef.html");
+  });
   const review = $("review-intro");
   bindIntroReview({
     button: review, info: $("intro-info"), title: $("title"), tank: $("tank-link"),
@@ -1823,6 +1828,8 @@ function failure(message) {
   stage = "lost";
   if ($("big-map").open) $("big-map").close();
   if ($("talk").open) $("talk").close();
+  if ($("settings").open) $("settings").close();
+  $("open-settings").hidden = true;
   crossing = 0;
   $("crossing").hidden = true;
   clearInput();
@@ -1846,7 +1853,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid22");
+    const { createWorld } = await import("./reef-world.mjs?v=kid23");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy), artReady]);
     if (stage === "lost") return;
     for (const f of world.animals) {
@@ -1861,6 +1868,7 @@ async function prepareWorld() {
     }
     world.follow(player, 0, true);
     stage = "ready";
+    $("open-settings").hidden = !duelStudy;
     $("start").textContent = startLabel ?? modeNames[modes[0]];
     $("burst-start").disabled = !shoal;
     $("burst-start").classList.toggle("primary", mode === "burst");

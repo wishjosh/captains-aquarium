@@ -663,6 +663,65 @@ header {
 @media (max-height: 760px) {
 }
 
+/* The deck owns the gear. The cover makes the entire deck inert. */
+#reef[inert] #open-settings { display: none; }
+#open-settings {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #d3f6ff;
+  background: rgb(var(--ink) / 88%);
+  color: white;
+  box-shadow: 0 3px 8px #0b3a6633;
+  pointer-events: auto;
+}
+#open-settings:active { color: var(--sun); }
+@media (orientation: portrait), (min-height: 481px) {
+  #open-settings:not([hidden]) + #intro-info { margin-top: 56px; }
+}
+#settings {
+  width: min(356px, calc(100% - 28px));
+  padding: 20px 16px 16px;
+  color: white;
+  background: var(--navy);
+  border: 1px solid #9ee6ff;
+  border-radius: 20px;
+  box-shadow: 0 12px 36px #06203d55;
+  font-size: 16px;
+  text-align: center;
+  word-break: keep-all;
+}
+#settings::backdrop { background: rgb(4 27 54 / 52%); }
+#settings h2 { margin: 0 0 16px; font-size: 22px; color: var(--sun); }
+/* Keep the first tap in the message row, away from BOTH final actions. */
+#settings-menu, #reset-check {
+  display: grid;
+  grid-template-rows: minmax(54px, auto) auto;
+  gap: 16px;
+}
+#settings p { margin: 0; line-height: 1.5; align-self: center; text-wrap: balance; }
+#settings #reset-error { margin-top: 16px; }
+.reset-actions { display: grid; grid-template-columns: 1fr 1.32fr; gap: 10px; }
+#settings button {
+  min-height: 48px;
+  padding: 8px 4px;
+  border: 1px solid #7fd6ff;
+  border-radius: 12px;
+  color: white;
+  background: #164f80;
+}
+#settings :is(#cancel-reset, #close-settings) {
+  color: var(--navy);
+  background: var(--sun);
+  border-color: var(--sun);
+}
+#settings #confirm-reset { background: #ad3438; border-color: #ffaaa5; }
+#settings button:active { filter: brightness(.85); }
+
 /* Only the boat entry has a scene between the two panels. The older
    comparison modes keep the compact menu and their existing controls. */
 .duel-study #intro {

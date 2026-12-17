@@ -1,5 +1,5 @@
-import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid22";
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid22";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid23";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid23";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
