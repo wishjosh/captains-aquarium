@@ -1,0 +1,134 @@
+#talk[open] ~ #reef #heading { visibility: hidden; }
+#talk {
+  --gap: max(clamp(14px, 3.55dvh, 30px), env(safe-area-inset-bottom));
+  --width: min(93vw, 440px);
+  --inset: max(12px, calc((100vw - var(--width)) / 2));
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  color: white;
+  background: transparent;
+  user-select: none;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+#talk::backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  background: linear-gradient(180deg,#00375612 15%,#0741673b 38%,#062f50aa 76%,#072d50d9);
+}
+#talk.reveal::backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(transparent 58%,#062f50aa);
+}
+.talk-panel {
+  position: absolute;
+  inset: auto var(--inset) var(--gap);
+  min-height: clamp(159px, 22dvh, 183px);
+  padding: 34px clamp(15px,5.5vw,22px) 47px;
+  border-radius: 26px;
+  background: var(--navy);
+  border: 2px solid #acf2f9;
+  box-shadow: 0 5px 0 #062846, 0 10px 16px #01254350, inset 0 3px #256090;
+}
+.talk-art {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 100%;
+  height: min(72vw, 38dvh, 334px);
+  overflow: hidden;
+}
+.talk-art img { position: absolute; filter: drop-shadow(0 5px 6px #01213f40); }
+#talk-left { width: min(39.6%, 23.3dvh); left: 2.1%; bottom: 0; transform: translateY(15.6%); }
+#talk-right { width: min(56%, 31dvh); right: 2%; bottom: 27px; }
+#talk[data-side="left"] #talk-right, #talk[data-side="right"] #talk-left {
+  filter: brightness(.81) saturate(.84) drop-shadow(0 5px 6px #01213f40);
+  opacity: .94;
+}
+#talk.reveal #talk-left { width: min(24%, 14dvh); left: 6%; }
+#talk.reveal #talk-right { width: min(31%, 17dvh); bottom: 10px; }
+#talk-skip, .talk-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  gap: 8px;
+  border-radius: 24px;
+  font-weight: 700;
+}
+#talk-skip {
+  right: max(16px, env(safe-area-inset-right));
+  top: max(min(5.2dvh,44px),env(safe-area-inset-top));
+  padding: 0 15px;
+  height: 44px;
+  font-size: 15px;
+  color: white;
+  background: #073758b8;
+  border: 1px solid #ffffff82;
+}
+.talk-label {
+  top: -22px;
+  right: 8%;
+  min-width: 126px;
+  height: 42px;
+  border: 2px solid #ffedb5;
+  background: #ffcf67;
+  color: #0a365e;
+  box-shadow: 0 3px 0 #091f3e88;
+  font-size: 18px;
+  letter-spacing: -.5px;
+  padding: 0 13px 2px;
+}
+#talk[data-side="left"] .talk-label { left: 8%; right: auto; }
+#talk-line {
+  margin: 0;
+  font-size: clamp(17px, 4.95vw, 20px);
+  line-height: 1.48;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-text-stroke: .38px;
+}
+#talk-next {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: end;
+  gap: 8px;
+  padding: 0 calc(var(--inset) + 22px) calc(var(--gap) + 17px);
+  border: 0;
+  background: none;
+  color: #d1f8ff;
+  font-size: 15px;
+  outline-offset: -4px;
+}
+/* The whole screen is this button; a ring here would frame the scene. */
+#talk-next:focus-visible { outline: none; }
+#talk-next::after {
+  content: "";
+  margin-bottom: 5px;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top: 9px solid #ffcf67;
+}
+@media (max-height: 460px) {
+  #talk { --gap: 10px; --width: min(93vw, 570px); }
+  .talk-panel { min-height: 118px; padding: 26px 15px 33px; }
+  #talk-line { font-size: 16px; line-height: 1.32; }
+  #talk-next { padding-bottom: 18px; }
+  #talk-right { right: 16%; bottom: 12px; }
+  #talk-left { left: 18%; }
+  #talk-skip { top: 8px; right: 8px; }
+}

@@ -1,0 +1,62 @@
+export const needsOpening = record => !record.tutorial?.opening && !record.counts.some(Boolean);
+
+export const lessons = {
+  near: "물고기를 따라가 물방울로 감싸요.",
+  joined: "물방울 속 물고기는 다섯 마리까지 함께 다녀요.",
+  bowl: "큰 어항에 온 물고기는 잘 돌보고 도감에 실어요.",
+};
+
+export function remember(record, step) {
+  return { ...record, tutorial: { ...record.tutorial, [step]: true } };
+}
+
+// Only accepted advances reset the guard. Skip always completes the scene.
+export function conversation(scene, onLine, onFinish) {
+  let index = 0, allowed = -Infinity;
+  onLine(scene.lines[index], index);
+  return (skip, now) => {
+    if (index >= scene.lines.length || (!skip && now < allowed)) return;
+    allowed = now + 250;
+    index = skip ? scene.lines.length : index + 1;
+    if (index === scene.lines.length) onFinish();
+    else onLine(scene.lines[index], index);
+  };
+}
+
+export function talkBox(dialog) {
+  const get = id => dialog.querySelector("#talk-" + id);
+  const next = get("next"), skip = get("skip");
+  let advance;
+  next.onclick = () => advance(false, performance.now());
+  skip.onclick = () => advance(true, performance.now());
+  dialog.oncancel = event => {
+    event.preventDefault();
+    skip.click();
+  };
+  dialog.onkeydown = event => {
+    event.stopPropagation();
+    if (!["Enter", " ", "Escape"].includes(event.key)) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (event.key === "Escape" || event.target === skip) skip.click();
+    else next.click();
+  };
+  return (scene, onFinish, onLine) => {
+    advance = conversation(scene, ([side, expression, text], index) => {
+      dialog.dataset.side = side;
+      get("left").src = scene.left[expression] + "?v=kid21";
+      get("right").src = scene.right.radio + "?v=kid21";
+      get("speaker").textContent = scene[side].name;
+      get("line").textContent = text;
+      const last = index === scene.lines.length - 1;
+      next.textContent = last ? "마치기" : "다음";
+      onLine?.(index);
+    }, () => {
+      dialog.close();
+      dialog.classList.remove("reveal");
+      onFinish();
+    });
+    dialog.showModal();
+    next.focus({ preventScroll: true });
+  };
+}

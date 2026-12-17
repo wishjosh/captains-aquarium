@@ -1,6 +1,6 @@
 // Enter through the cover on a normal visit. A direct return from the
 // aquarium and the comparison links keep their existing shortcuts.
-export function entryPlan(url, referrer, counts) {
+export function entryPlan(url, referrer) {
   const { searchParams: query } = new URL(url);
   const comparison = query.has("who") || query.has("study");
   const tank = new URL("tank.html", url);
@@ -8,13 +8,13 @@ export function entryPlan(url, referrer, counts) {
   const back = from && from.origin === tank.origin && from.pathname === tank.pathname;
   return {
     cover: !comparison && !back && !query.has("target"),
-    info: comparison || !counts.some(Boolean),
+    info: comparison,
   };
 }
 
 // The comparison decks may already show the instructions. Keep their first view.
-export function bindIntroReview({ button, info, title, tank, counts, onChange }) {
-  if (tank.hidden || !counts.some(Boolean)) return;
+export function bindIntroReview({ button, info, title, tank, onChange }) {
+  if (tank.hidden) return;
   button.hidden = false;
   function sync() {
     button.textContent = info.hidden ? "설명 다시 보기" : "설명 닫기";

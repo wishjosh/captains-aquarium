@@ -1,14 +1,16 @@
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid20";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid20";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid20";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid20";
-import { createChart } from "./reef-chart.mjs?v=kid20";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid20";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid20";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid20";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid20";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid21";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid21";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid21";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid21";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid21";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid21";
+import { createChart } from "./reef-chart.mjs?v=kid21";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid21";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid21";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid21";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid21";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, asObject } from "./reef-species.mjs?v=kid20";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, asObject } from "./reef-species.mjs?v=kid21";
 import {
   HOME,
   BOAT,
@@ -71,12 +73,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid20";
+} from "./reef-motion.mjs?v=kid21";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, needsGift, showMemo, showRadio,
-  GIFT_SECONDS, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid20";
+  GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
+} from "./reef-story.mjs?v=kid21";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -174,6 +176,7 @@ const holdButton = $("duel-hold");
 const stick = $("stick");
 let stickTouch = null, shownAngle = DUEL_SEARCH_ANGLE;
 let station = null, chase = null;
+let growth = null, lesson = null, lessonUntil = 0;
 let locked = duelStudy && !seaOpen(record), giftNext = null, giftTime = 0;
 // One tip per missed species per outing. Don't overwrite the first crossing's radio.
 const hinted = new Set();
@@ -277,7 +280,15 @@ function enableTap(el) {
     el.click();
   }, { passive: false });
 }
-const entry = entryPlan(location.href, document.referrer, record.counts);
+const entry = entryPlan(location.href, document.referrer);
+const talk = talkBox($("talk"));
+// Fetch and decode during world loading, before the first line can be opened.
+const artReady = duelStudy ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
+  Object.values(poses).map(src => {
+    const image = new Image();
+    image.src = src + "?v=kid21";
+    return image.decode().catch(() => {}); // Text and both buttons still work offline.
+  }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
 const cover = $("entrance");
 function layoutCover() {
@@ -299,8 +310,8 @@ function closeCover() {
 if (entry.cover && !giftTrial) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid20";
-  $("entry-title").src = "entry-title.webp?v=kid20";
+  $("entry-sea").src = "entry-sea.webp?v=kid21";
+  $("entry-title").src = "entry-title.webp?v=kid21";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -315,7 +326,15 @@ if (entry.cover && !giftTrial) {
     closeCover();
     if (stage !== "ready") return;
     if (needsGift(record)) beginGift("ready");
-    else $("start").focus({ preventScroll: true, focusVisible: false });
+    else if (duelStudy && needsOpening(record)) {
+      showIntro(false);
+      talk(opening, () => {
+        saveRecord(remember(readRecord(), "opening"));
+        showIntro(true);
+        measureIntro();
+        $("start").focus({ preventScroll: true, focusVisible: false });
+      });
+    } else $("start").focus({ preventScroll: true, focusVisible: false });
   };
 }
 document.documentElement.classList.remove("entry-loading");
@@ -360,33 +379,23 @@ if (duelStudy) {
   document.title = "캡틴 아쿠아리움";
   $("title").textContent = "보목에서 문섬까지";
   $("intro-place").textContent = "캡틴 다이브 · 제주 앞바다";
-  $("instructions").textContent = [
-    "물고기를 따라가 물방울로 감싸요.",
-    "물방울 속 물고기는 다섯 마리까지 함께 다녀요.",
-    "큰 어항에 온 물고기는 잘 돌보고 도감에 실어요.",
-  ].join("\n");
+  $("instructions").textContent = Object.values(lessons).join("\n");
   $("load-status").textContent = "바다를 불러오는 중…";
   $("load-status").hidden = false;
   $("intro-info").hidden = !entry.info;
-  $("promise").hidden = record.counts.some(Boolean);
-  $("title").hidden = !$("promise").hidden;
-  card($("promise").firstElementChild, story.forest);
-  card($("promise").lastElementChild, story.promise);
-  card($("gift").firstElementChild, story.gift);
+  if (!entry.info) $("intro").setAttribute("aria-labelledby", "start");
   card($("white-memo"), story.white);
   $("white-memo").after($("white-radio"));
   card($("white-radio"), story.question);
-  $("gift").onclick = endGift;
-  for (const id of ["start", "gift", "pause", "resume", "home-text", "again", "open-book", "tank-link"])
+  for (const id of ["start", "pause", "resume", "home-text", "again", "open-book", "tank-link"])
     enableTap($(id));
   $("bait-stock").hidden = !baitOn;
   $("tank-link").hidden = false;
   const review = $("review-intro");
   bindIntroReview({
     button: review, info: $("intro-info"), title: $("title"), tank: $("tank-link"),
-    counts: record.counts,
     onChange() {
-      $("intro").setAttribute("aria-labelledby", "intro-place");
+      $("intro").setAttribute("aria-labelledby", $("intro-info").hidden ? "start" : "intro-place");
       measureIntro();
       if (world && stage === "ready") draw(0);
     },
@@ -418,8 +427,8 @@ function firstTurnTip() {
   explainedTurn = true;
   const flag = key + "-turn-tip";
   try {
-    if (localStorage.getItem(flag)) return false;
-    localStorage.setItem(flag, "1");
+    if (recordStorage().getItem(flag)) return false;
+    recordStorage().setItem(flag, "1");
   } catch { /* Keep the once-per-page fallback when storage is unavailable. */ }
   return true;
 }
@@ -436,7 +445,7 @@ function clearInput() {
   $("reticle").hidden = true;
 }
 function draw(dt) {
-  const size = giftNext ? giftScale(giftTime) : !locked && record.giftSeen ? LARGE : 1;
+  const size = giftNext ? giftScale(growth ?? 0) : !locked && record.giftSeen ? LARGE : 1;
   // Keep the input gate, the jump and the cut to the seat on their original clocks.
   if (CAPTAIN.model === "kid") {
     if (stage === "gift") {
@@ -462,8 +471,16 @@ function beginGift(next) {
   clearInput();
   showIntro(false);
   $("hud").hidden = true;
-  $("pause").hidden = $("gift").hidden = false;
-  $("gift").focus({ preventScroll: true });
+  $("pause").hidden = true;
+  growth = null;
+  talk(giftCall, endGift, index => {
+    $("talk").classList.toggle("reveal", index === 3);
+    if (index === 3) {
+      // Even rapid taps should reveal a complete small bubble before it grows.
+      giftTime = Math.max(giftTime, GIFT_SEAL_SECONDS + SEAL_SECONDS);
+      growth = GIFT_HOLD;
+    }
+  });
 }
 function endGift() {
   if (stage !== "gift") return;
@@ -473,7 +490,7 @@ function endGift() {
   player = onDeck(dock, time, BOAT.inflate);
   world.follow(player, 0, true);
   draw(0);
-  $("gift").hidden = $("pause").hidden = true;
+  $("pause").hidden = true;
   if (stage === "result") showResult();
   else if (stage === "deck") {
     $("hud").hidden = $("pause").hidden = false;
@@ -535,6 +552,7 @@ function start(choice) {
   outing = new Outing();
   $("surface-choice").hidden = true;
   lastJoined = -Infinity;
+  lesson = null;
   player = duelStudy ? onDeck(HOME, time) : beachStart();
   const quick = cliffTrial && !locked;
   if ((edgeTrial && locked) || quick) {
@@ -1068,6 +1086,16 @@ function showResult(newSpecies) {
     if (newSpecies.includes(0)) port.showCard(true, true);
   }
 }
+// Use the regular notice slot. A radio, a duel and the capture confirmation
+// take precedence. Record a lesson only when it actually reaches the HUD.
+function divingLesson() {
+  if (stage !== "diving" || duel || time < Math.max(edgeUntil, noticeUntil, radioUntil, memoUntil, turnTipUntil)
+      || record.counts.some(Boolean) || homeDwell > .05) return null;
+  if (lesson && time < lessonUntil) return lesson;
+  if (outing.count) return record.tutorial?.joined ? null : "joined";
+  if (!record.tutorial?.near && nearestFish(RANGE + .5, p => dist(player,p))) return "near";
+  return null;
+}
 function guidance(homeDistance) {
   if (stage === "transfer" || stage === "choice" || stage === "redive") return "";
   if (stage === "deck") return entryTip;
@@ -1120,20 +1148,26 @@ function cues() {
   }
   const home = guideBuoy(),
     homeDistance = dist(player, home),
-    note = guidance(homeDistance);
+    step = duelStudy && divingLesson(),
+    note = step ? lessons[step] : guidance(homeDistance);
   if (duelStudy) {
     const slots = noticeSlots({
       chart: !$("next-family").hidden,
       radio: diving && time < radioUntil,
       urgent: !!note && (!!duel || time < edgeUntil || time < noticeUntil),
       memo: diving && !duel && time < memoUntil,
-      timed: !!note && time < Math.max(tipUntil, turnTipUntil),
+      timed: !!step || (!!note && time < Math.max(tipUntil, turnTipUntil)),
       breath: diving && !duel && time >= turnTipUntil && time < breathTipUntil && underwater(player),
       buoy: diving && wentOut && !duel,
       note: !!note,
     });
     for (const id of ["white-radio", "white-memo", "breath-tip", "home-text", "note"]) {
       $(id).hidden = !slots.includes(id);
+    }
+    if (step && slots.includes("note") && !record.tutorial?.[step]) {
+      lesson = step;
+      lessonUntil = time + 3.5;
+      saveRecord(remember(record, step));
     }
     $("home-text").setAttribute("aria-pressed", String(routeShown));
   }
@@ -1296,11 +1330,17 @@ function waitingPlace() {
   p.breathLeft = RETURN.breath - landing;
   return p;
 }
+let firstTransfer = false;
 function showSurfaceChoice() {
   stage = "choice";
   $("transfer-text").textContent = outing.batch
     ? "큰 어항으로 옮겼어요. " + (storageOK ? "도감에 실었어요." : "이 화면을 닫으면 기록이 사라져요.")
     : "부표에 도착했어요.";
+  if (firstTransfer) {
+    $("transfer-text").textContent = lessons.bowl + (storageOK ? "" : " 이 화면을 닫으면 기록이 사라져요.");
+    saveRecord(remember(record, "bowl"));
+    firstTransfer = false;
+  }
   $("gift-call").hidden = !record.awaitingBoard;
   $("surface-choice").hidden = false;
 }
@@ -1459,6 +1499,7 @@ function update(dt) {
     if (stage === "transfer") {
       const next = outing.arrive(record,time);
       if (next) {
+        if (!record.counts.some(Boolean) && !record.tutorial?.bowl) firstTransfer = true;
         saveRecord(next);
         updateCount();
       }
@@ -1519,7 +1560,7 @@ function frame(stamp) {
   if (stage === "gift") {
     time += dt;
     giftTime += dt;
-    if (giftTime >= GIFT_SECONDS) return endGift();
+    if (growth != null) growth += dt;
     player = onDeck(dock, time, giftTime);
     updateAnimals(dt);
     world.follow(player, dt);
@@ -1568,7 +1609,7 @@ function frame(stamp) {
   if (stage === "boarding" && landing >= BOAT.board) finish();
 }
 function pause() {
-  if (!steering() && stage !== "gift" && !(duelStudy && ["surfacing","transfer","choice","redive","boarding"].includes(stage))) return;
+  if (!steering() && !(duelStudy && ["surfacing","transfer","choice","redive","boarding"].includes(stage))) return;
   pausedStage = stage;
   crossing = 0;
   $("crossing").hidden = true;
@@ -1576,7 +1617,6 @@ function pause() {
   stage = "rest";
   clearInput();
   $("rest").hidden = false;
-  $("gift").hidden = true;
   $("hud").hidden = $("pause").hidden = true;
 }
 function resume() {
@@ -1585,10 +1625,9 @@ function resume() {
   clearInput();
   last = performance.now();
   $("rest").hidden = true;
-  $("gift").hidden = stage !== "gift";
-  $("hud").hidden = stage === "gift";
+  $("hud").hidden = false;
   $("pause").hidden = false;
-  (stage === "gift" ? $("gift") : canvas).focus({ preventScroll: true });
+  canvas.focus({ preventScroll: true });
 }
 canvas.addEventListener("pointerdown", (e) => {
   if (duelStudy || stage !== "diving" || held || e.button > 0) return;
@@ -1783,7 +1822,7 @@ function failure(message) {
   closeCover();
   stage = "lost";
   if ($("big-map").open) $("big-map").close();
-  $("gift").hidden = true;
+  if ($("talk").open) $("talk").close();
   crossing = 0;
   $("crossing").hidden = true;
   clearInput();
@@ -1807,8 +1846,8 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid20");
-    world = await createWorld(canvas, shoal, duelStudy);
+    const { createWorld } = await import("./reef-world.mjs?v=kid21");
+    [world] = await Promise.all([createWorld(canvas, shoal, duelStudy), artReady]);
     if (stage === "lost") return;
     for (const f of world.animals) {
       f.patrol = newPatrol();

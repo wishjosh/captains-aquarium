@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { entryLayout, entryPlan, bindIntroReview } from "../site/studies/captain-dive/reef-entry.mjs";
 const reef = "https://game.invalid/dive/reef.html";
 
-test("입구를 열고 나면 첫 방문에는 안내와 단추가, 수집 기록이 있으면 단추만 남는다", () => {
-  assert.deepEqual(entryPlan(reef, "", [0,0]), {cover:true,info:true});
+test("첫 방문과 재방문 모두 갑판의 안내는 접힌 채로 시작한다", () => {
+  assert.deepEqual(entryPlan(reef, "", [0,0]), {cover:true,info:false});
   assert.deepEqual(entryPlan(reef, "", [0,1]), {cover:true,info:false});
   assert.equal(entryPlan(reef, "https://else.invalid/dive/tank.html", [1]).cover, true);
 });
@@ -39,12 +39,19 @@ function reviewDeck(counts, query = "", tankHidden = false) {
   return { button, info, title, changes };
 }
 
-test("첫 방문과 수조 링크가 없는 비교판에는 설명 단추가 없다", () => {
-  for (const page of [reviewDeck([0,0]), reviewDeck([1], "?study=ring", true)]) {
+test("수조 링크가 없는 비교판에는 설명 단추가 없다", () => {
+  for (const page of [reviewDeck([1], "?study=ring", true)]) {
     assert.equal(page.button.hidden, true);
     assert.equal(page.button.onclick, undefined);
     assert.equal(page.info.hidden, false);
   }
+});
+
+test("첫 대화가 끝난 빈 도감에서도 설명 세 줄을 다시 볼 수 있다", () => {
+  const { button, info, title } = reviewDeck([0,0]);
+  assert.ok(!button.hidden && info.hidden);
+  button.onclick();
+  assert.ok(!info.hidden && title.hidden);
 });
 
 test("수집 기록이 있으면 제목 없이 설명을 다시 열고 닫을 때마다 갑판을 맞춘다", () => {

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fitIntro } from "../site/studies/captain-dive/reef-motion.mjs";
-import { story } from "../site/studies/captain-dive/reef-story.mjs";
+import { opening } from "../site/studies/captain-dive/reef-lines.mjs";
 
 // Projected extents of a rocking boat, its passengers, bowl and buoy,
 // measured on the unshifted home shot, in viewport heights from centre.
@@ -41,7 +41,6 @@ test("가로판은 상자 오른쪽을 쓰고 비교용 선장도 화면 안에 
   }
 });
 
-test("첫 메모와 무전은 일곱 가지와 먼저 만날 다섯 가지를 구분하고 오렴 뒤에서 줄을 바꾼다", () => {
-  assert.equal(story.forest, "앞바다에는 일곱 가지 물고기가 산다.");
-  assert.equal(story.promise, "먼저 물고기 다섯 가지를 만나고 오렴.\n그러면 감태숲 너머에도 보내 주마.");
+test("첫 대화 아홉째 마디는 일곱 가지와 먼저 만날 다섯 가지를 구분한다", () => {
+  assert.equal(opening.lines[8][2], "앞바다에는 일곱 가지 물고기가 산다. 먼저 다섯 가지를 만나고 오렴. 그러면 감태숲 너머에도 보내 주마.");
 });
