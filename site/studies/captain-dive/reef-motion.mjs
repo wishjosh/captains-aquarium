@@ -1,9 +1,9 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid23";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid24";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid23";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid24";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid23";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid24";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -1173,6 +1173,8 @@ export function initialRecord(value) {
     Number.isFinite(n) ? clamp(Math.floor(n), 0, 999999) : 0;
   const counts = Array.isArray(value?.counts) ? value.counts : [];
   const seen = ["opening", "near", "joined", "bowl"].filter(key => value?.tutorial?.[key] === true);
+  const taken = Array.isArray(value?.photos) ? value.photos : [];
+  const photos = Array.from({ length: SPECIES_COUNT }, (_, i) => number(taken[i]));
   return {
     // Records saved when there were fewer species gain empty counts.
     counts: Array.from({ length: SPECIES_COUNT }, (_, i) => number(counts[i])),
@@ -1185,6 +1187,8 @@ export function initialRecord(value) {
     ...(value?.whiteRadioSeen === true && { whiteRadioSeen: true }),
     ...(value?.rockMemoSeen === true && { rockMemoSeen: true }),
     ...(value?.kelpRadioSeen === true && { kelpRadioSeen: true }),
+    // Photos of protected species taken after the first one came home.
+    ...(photos.some(Boolean) && { photos }),
   };
 }
 export function registerReturn(previous, sent) {

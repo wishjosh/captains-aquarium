@@ -41,6 +41,50 @@ test("가로판은 상자 오른쪽을 쓰고 비교용 선장도 화면 안에 
   }
 });
 
-test("첫 대화 아홉째 마디는 다섯 가지를 만나며 익숙해지면 힘이 생긴다고 말한다", () => {
-  assert.equal(opening.lines[8][2], "먼저 바닷속에 익숙해져야 한단다. 앞바다에 사는 다섯 가지 물고기들을 만나 보겠니? 그러고 나면 더 많은 바다 생물을 만날 힘이 생길 거다.");
+test("첫 대화 열한째 마디는 다섯 가지를 만나며 익숙해지면 힘이 생긴다고 말한다", () => {
+  assert.equal(opening.lines[10][2], "먼저 바닷속에 익숙해져야 한단다. 앞바다에 사는 다섯 가지 물고기들을 만나 보겠니? 그러고 나면 더 많은 바다 생물을 만날 힘이 생길 거다.");
+});
+
+test("수집 알림은 데려오는 이유를 함께 말하고, 지키는 물고기는 자바리부터 표시한다", async () => {
+  const { reefSpecies, caughtText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid24");
+  const byName = name => reefSpecies.find(s => s.name === name);
+  assert.equal(caughtText(byName("자리돔")), "자리돔을 수집했어요! 제주 바다를 알리러 함께 가요.");
+  assert.equal(caughtText(byName("자바리")), "자바리를 수집했어요! 귀한 물고기라 한 마리만 데려가 사람들에게 보여 줘요.");
+  assert.deepEqual(reefSpecies.filter(s => s.reason === "protect").map(s => s.name), ["자바리"]);
+});
+
+test("자바리는 한 번 데려온 뒤로 사진만 찍고, 사진 수는 기록과 수조 카드에 남는다", async () => {
+  const { reefSpecies, photoOnly, photoText, countText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid24");
+  const { initialRecord } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid24");
+  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid24");
+  const jabari = reefSpecies.findIndex(s => s.name === "자바리");
+  const damsel = reefSpecies.findIndex(s => s.name === "자리돔");
+  const fresh = initialRecord(null);
+  assert.ok(!photoOnly(fresh, jabari));
+  assert.ok(!("photos" in fresh));
+  const counts = Array(reefSpecies.length).fill(0);
+  counts[jabari] = 1; counts[damsel] = 4;
+  const brought = initialRecord({ counts });
+  assert.ok(photoOnly(brought, jabari));
+  assert.ok(!photoOnly(brought, damsel));
+  assert.equal(photoText(reefSpecies[jabari]), "자바리를 사진에 담았어요! 수족관에 이미 있으니 바다에 그대로 둬요.");
+  const photos = Array(reefSpecies.length).fill(0);
+  photos[jabari] = 2;
+  const saved = initialRecord(JSON.parse(JSON.stringify({ counts, photos })));
+  assert.equal(saved.photos[jabari], 2);
+  assert.deepEqual(saved.counts, counts);
+  assert.ok(!("photos" in initialRecord({ counts, photos: "x" })));
+  const cards = tankCollection({ counts, photos });
+  assert.equal(countText(cards[jabari]), "1번 수집 · 사진 2장");
+  assert.equal(countText(cards[damsel]), "4번 수집");
+  assert.equal(cards[jabari].visible, 1);
+});
+
+test("겨루기 단추에는 물방울 장치와 사진기 두 그림이 있고 시작할 때 고른다", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../site/studies/captain-dive/reef.html", import.meta.url), "utf8");
+  const code = await readFile(new URL("../site/studies/captain-dive/reef.mjs", import.meta.url), "utf8");
+  assert.match(html, /<g id="icon-cam"/);
+  assert.match(html, /<use id="wand-icon" href="#icon-a"\/>/);
+  assert.match(code, /wandFace\(duelStudy && photoOnly\(record, fish\.s\)\)/);
 });

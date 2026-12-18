@@ -1,6 +1,7 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid23";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid23";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid23";
+import { initialRecord } from "./reef-motion.mjs?v=kid24";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid24";
+import { countText } from "./reef-species.mjs?v=kid24";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid24";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -110,7 +111,7 @@ function select(id, slot = 0) {
   $("entries").hidden = true;
   $("detail").hidden = false;
   $("detail-name").textContent = card.count
-    ? card.name + " · " + card.count + "번 수집"
+    ? card.name + " · " + countText(card)
     : "아직 수집하지 못했어요";
   $("description").textContent = closed ? story.progress(forestCount(book)) : card.count
     ? card.description
@@ -153,11 +154,11 @@ for (const card of cards) {
     portraits.set(card.id, portrait);
     button.append(
       element("b", "", card.name),
-      element("span", "count", card.count + "번 수집"),
+      element("span", "count", countText(card)),
     );
     if (card.fresh) {
       button.classList.add("fresh");
-      button.setAttribute("aria-label", card.name + ", " + card.count + "번 수집, 새로 왔어요");
+      button.setAttribute("aria-label", card.name + ", " + countText(card) + ", 새로 왔어요");
       const badge = element("span", "arrival", "새로 왔어요");
       badge.hidden = true;
       $("arrivals").append(badge);
@@ -276,7 +277,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid23");
+    const { createTank } = await import("./tank-scene.mjs?v=kid24");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

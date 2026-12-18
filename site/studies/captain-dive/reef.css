@@ -1064,3 +1064,18 @@ header {
   #entry-title { width: min(42%, 115dvh); top: 15%; }
   #entry-action { width: min(36%, 302px); bottom: 19%; }
 }
+
+/* A camera flash when a protected fish is photographed instead of brought home. */
+#photo-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: #fff;
+  opacity: 0;
+}
+#photo-flash.on { animation: photo-flash 0.6s ease-out; }
+@keyframes photo-flash {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}

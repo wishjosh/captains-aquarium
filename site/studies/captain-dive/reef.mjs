@@ -1,17 +1,17 @@
-import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid23";
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid23";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid23";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid23";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid23";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid23";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid23";
-import { createChart } from "./reef-chart.mjs?v=kid23";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid23";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid23";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid23";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid23";
+import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid24";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid24";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid24";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid24";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid24";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid24";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid24";
+import { createChart } from "./reef-chart.mjs?v=kid24";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid24";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid24";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid24";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid24";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, asObject } from "./reef-species.mjs?v=kid23";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid24";
 import {
   HOME,
   BOAT,
@@ -74,12 +74,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid23";
+} from "./reef-motion.mjs?v=kid24";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid23";
+} from "./reef-story.mjs?v=kid24";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -181,6 +181,23 @@ let locked = duelStudy && !seaOpen(record), giftNext = null, giftTime = 0;
 // One tip per missed species per outing. Don't overwrite the first crossing's radio.
 const hinted = new Set();
 const pendingHints = new Set();
+// A protected species already in the aquarium can still be met for a photo,
+// even when the bubble is full.
+const canMeet = id => photoOnly(record, id) || outing.canJoin(id);
+function takePhoto(f) {
+  const next = readRecord();
+  next.photos = next.photos ?? Array(species.length).fill(0);
+  next.photos[f.s] = Math.min(999999, next.photos[f.s] + 1);
+  saveRecord(next);
+  f.fleeLeft = DUEL.fleeSeconds;
+  say(photoText(species[f.s]), 3.5);
+  noticeUntil = tipUntil;
+  const flash = $("photo-flash");
+  flash.classList.remove("on");
+  void flash.offsetWidth;
+  flash.classList.add("on");
+  audio.cue("shot");
+}
 function missed(f) {
   if (species[f.s].hint && !hinted.has(f.s)) pendingHints.add(f.s);
 }
@@ -286,7 +303,7 @@ const talk = talkBox($("talk"));
 const artReady = duelStudy ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid23";
+    image.src = src + "?v=kid24";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -310,8 +327,8 @@ function closeCover() {
 if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid23";
-  $("entry-title").src = "entry-title.webp?v=kid23";
+  $("entry-sea").src = "entry-sea.webp?v=kid24";
+  $("entry-title").src = "entry-title.webp?v=kid24";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -606,7 +623,7 @@ function start(choice) {
 function nearestFish(distance, measure) {
   let best = null;
   for (const fish of world.animals) {
-    if (fish.caught || fish.fleeLeft > 0 || fish.den?.elapsed || (duelStudy && !outing.canJoin(fish.s))) continue;
+    if (fish.caught || fish.fleeLeft > 0 || fish.den?.elapsed || (duelStudy && !canMeet(fish.s))) continue;
     const d = measure(fish.node.position);
     if (d < distance) {
       best = fish;
@@ -671,7 +688,7 @@ function capture(f) {
     $("home-text").hidden = false;
   }
   updateCount();
-  say(asObject(species[f.s].name) + " 수집했어요! 물방울을 타고 함께 가요.", outing.full ? 1.25 : 3.5);
+  say(caughtText(species[f.s]), outing.full ? 1.25 : 3.5);
   noticeUntil = tipUntil;
   world.bubble.visible = false;
   shot = null;
@@ -728,6 +745,11 @@ function showFill(fill) {
   $("wand-ring").setAttribute("stroke-dashoffset", 1 - fill);
   $("wand-tip").setAttribute("transform", "rotate(" + 360 * fill + ")");
 }
+// Before pressing, the button shows whether a win brings the fish or takes a photo.
+function wandFace(camera) {
+  $("wand-icon").setAttribute("href", camera ? "#icon-cam" : "#icon-a");
+  holdButton.setAttribute("aria-label", camera ? "사진기 꾹 누르기" : "물방울 장치 꾹 누르기");
+}
 function beginDuel(fish) {
   if (stickTouch) {
     stickTouch.waitForLift = true;
@@ -745,6 +767,7 @@ function beginDuel(fish) {
   chase = species[fish.s].tell === "burrow"
     ? duelChase(station, fish.node.position, fish.refuge) : { x: 0, z: 0 };
   duel = newDuel(makeDuelPlan(Math.random, null, DUEL_PROFILES[species[fish.s].tell]));
+  wandFace(duelStudy && photoOnly(record, fish.s));
   holdButton.disabled = false;
   $("duel-bait").hidden = !baitOn;
   $("duel-meter").hidden = false;
@@ -757,6 +780,7 @@ function endDuel(outcome) {
   duel = opponent = null;
   releaseHold();
   holdButton.disabled = true;
+  wandFace(false);
   $("duel-bait").hidden = true;
   $("duel-meter").hidden = true;
   showFill(outcome === "caught" ? 1 : 0);
@@ -772,7 +796,8 @@ function endDuel(outcome) {
     fish.heading = fish.node.rotation.y;
     fish.dodge = { x: fish.node.position.x - fish.duelX, z: fish.node.position.z - fish.duelZ };
   } else fish.node.position.x = fish.duelX;
-  if (outcome === "caught") {
+  if (outcome === "caught" && photoOnly(record, fish.s)) takePhoto(fish);
+  else if (outcome === "caught") {
     capture(fish);
     lastTrackPlace = { x: player.x, z: player.z };
   } else {
@@ -879,7 +904,7 @@ function updateTracking(dt) {
       // Respect the same depth, rock, distance and species filters as tracking.
       let best = Infinity, candidate;
       for (const f of world.animals) {
-        if (f.caught || f.fleeLeft > 0 || f.den?.elapsed || !outing.canJoin(f.s)) continue;
+        if (f.caught || f.fleeLeft > 0 || f.den?.elapsed || !canMeet(f.s)) continue;
         const half = DUEL_HALF_ANGLES[f.s];
         const d = range(f.node.position, half + AIM.assistDegrees * Math.PI / 180);
         if (!Number.isFinite(d)) continue;
@@ -977,7 +1002,7 @@ function updateAnimals(dt) {
       f.patrol.time += dt;
       next = moveAside(f, pufferPlace(f.e, f.patrol.time, f.fleeLeft), dt);
       if (species[f.s].tell === "burrow" && !f.fleeLeft) {
-        const active = !locked && !opponent && stage === "diving" && outing.canJoin(f.s) &&
+        const active = !locked && !opponent && stage === "diving" && canMeet(f.s) &&
           sameWater(next) && dist(player, next) <= HIDE.approach && !rockBlocksTrack(player, next);
         const before = f.den;
         f.den = denStep(before?.elapsed ?? 0, next, active ? player : null, dt);
@@ -1853,7 +1878,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid23");
+    const { createWorld } = await import("./reef-world.mjs?v=kid24");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy), artReady]);
     if (stage === "lost") return;
     for (const f of world.animals) {

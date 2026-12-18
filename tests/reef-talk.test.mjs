@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid23";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid23";
-import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid23";
-import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid23";
+import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid24";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid24";
+import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid24";
+import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid24";
 
 test("대사.md의 두 표에서 대사 열을 순서대로 줄바꿈 하나로 이은 UTF-8 원문과 일치한다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");
-  assert.equal(hash(opening), "c0d6937efb37b31c85ed6cdd79a9eb6ea9c4ac1cdbe2af83dc35b74bd2317c5f");
+  assert.equal(hash(opening), "81cebbeef4717f3699eca2489b78066ee0eebcfca36b350369a1889d47b74afb");
   assert.equal(hash(giftCall), "a9e72e1588b4fd50603e285b0350fed5ab5301d3a333b86d998513d312fffd84");
   for (const scene of [opening,giftCall]) scene.lines.forEach(([side, face],i) => {
     assert.equal(side, i%2 ? "left" : "right");
@@ -37,7 +37,7 @@ test("아무리 오래 멈춰도 한 번에 한 마디, 250밀리초 안에 다�
   assert.equal(heard.length,3);
   next(false,90000);
   assert.equal(heard.length,4);
-  for (let i=1; i<=7; i++) next(false,90000+i*250);
+  for (let i=1; i<=9; i++) next(false,90000+i*250);
   assert.deepEqual(heard, opening.lines);
   assert.equal(ends,1);
 });

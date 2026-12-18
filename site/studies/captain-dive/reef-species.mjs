@@ -1,4 +1,4 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid23";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid24";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const HABITATS = [
@@ -91,6 +91,7 @@ export const reefSpecies = [
     tell: "burrow",
     hint: "자바리는 굴로 숨는단다. 네가 먼저 굴 앞을 막아 보렴.",
     clue: "섬 너머 깊은 바위 그늘을 보렴.",
+    reason: "protect",
     halfAngle: 16,
     shoal: 1,
     description:
@@ -127,6 +128,23 @@ export const tells = {
     lost: "바위로 달아날 때는 손을 떼요.",
   },
 };
+// Why the captain brings a species along (direction doc, 12-18): to show the
+// Jeju sea to people, or to protect a fish that is growing scarce. Species
+// without a `reason` are shown to people; which ones need protecting waits on
+// the species research. A protected species comes to the aquarium once; after
+// that a won duel only takes its photo and the fish stays in the sea.
+export const reasons = {
+  share: "제주 바다를 알리러 함께 가요.",
+  protect: "귀한 물고기라 한 마리만 데려가 사람들에게 보여 줘요.",
+};
+export const caughtText = (species) =>
+  asObject(species.name) + " 수집했어요! " + reasons[species.reason ?? "share"];
+export const photoText = (species) =>
+  asObject(species.name) + " 사진에 담았어요! 수족관에 이미 있으니 바다에 그대로 둬요.";
+export const photoOnly = (record, id) =>
+  reefSpecies[id]?.reason === "protect" && record.counts[id] > 0;
+export const countText = ({ count, photos = 0 }) =>
+  count + "번 수집" + (photos ? " · 사진 " + photos + "장" : "");
 export const SPECIES_COUNT = reefSpecies.length;
 export const isSpeciesId = (value) =>
   Number.isInteger(value) && value >= 0 && value < SPECIES_COUNT;
