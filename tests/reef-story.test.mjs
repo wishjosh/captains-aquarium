@@ -11,6 +11,7 @@ import {
 
 const four = registerReturn(null, [0, 1, 2, 4, 4, 4]);
 const five = registerReturn(four, [5]);
+const shore = registerReturn(five, [6, 7]);
 
 test("the book counts seven distinct near-shore residents, wherever their patrol starts", () => {
   assert.deepEqual([...forestSpecies].sort(), [0, 1, 2, 4, 5, 6, 7]);
@@ -20,7 +21,13 @@ test("the book counts seven distinct near-shore residents, wherever their patrol
   }
   assert.equal(forestCount(four), 4);
   assert.equal(seaOpen(four), false);
-  assert.equal(seaOpen(five), true);
+  assert.equal(seaOpen(five), false);
+  assert.equal(seaOpen(registerReturn(five, [6])), false);
+  assert.equal(seaOpen(shore), true);
+  assert.equal(needsGift(shore), true);
+  // Five used to be enough: whoever already heard grandpa keeps the open sea.
+  assert.equal(seaOpen(initialRecord({ ...five, giftSeen: true })), true);
+  assert.equal(seaOpen(initialRecord({ ...four, giftSeen: true })), false);
   for (const id of [3, 8, 9]) {
     const counts = [];
     counts[id] = 1;
@@ -44,7 +51,7 @@ test("damaged counts and story flags cannot unlock a sea or impersonate a viewin
 });
 
 test("gift, first white rocks and open water each have their own trigger", () => {
-  for (const old of [five, registerReturn(null, [3]), registerReturn(null, [8])]) {
+  for (const old of [shore, registerReturn(null, [3]), registerReturn(null, [8])]) {
     assert.equal(needsGift(old), true);
     assert.equal(showMemo(old, WHITE_Z,0), true);
     assert.equal(showMemo(four, WHITE_Z,0),true);

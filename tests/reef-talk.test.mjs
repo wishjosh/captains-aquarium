@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid24";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid24";
-import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid24";
-import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid24";
+import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid25";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid25";
+import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid25";
+import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid25";
 
 test("대사.md의 두 표에서 대사 열을 순서대로 줄바꿈 하나로 이은 UTF-8 원문과 일치한다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");
-  assert.equal(hash(opening), "81cebbeef4717f3699eca2489b78066ee0eebcfca36b350369a1889d47b74afb");
-  assert.equal(hash(giftCall), "a9e72e1588b4fd50603e285b0350fed5ab5301d3a333b86d998513d312fffd84");
+  assert.equal(hash(opening), "49b2cf062813fe55cc8d9944fe48803b73c095f12335b63a4c8484a41d1e01e2");
+  assert.equal(hash(giftCall), "c07ce6fc7296b517e452d514965d0b9567fca5a497637af46700542de16b6ccf");
   for (const scene of [opening,giftCall]) scene.lines.forEach(([side, face],i) => {
     assert.equal(side, i%2 ? "left" : "right");
     assert.ok(scene.left[face]);
@@ -53,8 +53,8 @@ test("건너뛰기와 마지막 대사는 완료 처리를 한 번만 거친다"
     assert.equal(ends,1);
   }
 });
-test("다섯 종을 옮겨도 승선 전에는 잠기고, 선물 무전을 건너뛰면 다시 울리지 않는다", () => {
-  const r = initialRecord({counts:[1,1,1,0,1,1], awaitingBoard:true});
+test("앞바다 종을 모두 옮겨도 승선 전에는 잠기고, 선물 무전을 건너뛰면 다시 울리지 않는다", () => {
+  const r = initialRecord({counts:[1,1,1,0,1,1,1,1], awaitingBoard:true});
   assert.ok(!needsGift(r) && !seaOpen(r));
   delete r.awaitingBoard;
   assert.ok(needsGift(r));

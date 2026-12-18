@@ -1,7 +1,7 @@
 {
   "name": "캡틴 아쿠아리움",
   "short_name": "캡틴 아쿠아리움",
-  "description": "꼬마 선장과 바다 생물을 수집해 수조와 도감을 채우는 게임",
+  "description": "꼬마 선장과 바다 생물을 수집해 수조와 바다 생물 노트를 채우는 게임",
   "lang": "ko",
   "start_url": "reef.html",
   "scope": "./",

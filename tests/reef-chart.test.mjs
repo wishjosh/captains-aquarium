@@ -66,7 +66,7 @@ test("the gift waits for return even after seven stamps and ten has no next resi
   assert.equal(nextFamily(edge,seen,true),0);
   assert.equal(nextFamily(edge,new Set(reefSpecies.keys()),false),null);
 });
-test("the boundary names the current resident and stops requesting more after five",()=>{
+test("the boundary names the current resident and stops requesting more after all seven",()=>{
   for (const id of forestSpecies) {
     const name = reefSpecies[id].name;
     const message = story.edge(3,name);
@@ -75,7 +75,8 @@ test("the boundary names the current resident and stops requesting more after fi
     assert.equal(warning, "물방울이 떨려요. 더 큰 물방울이 필요해요.");
     assert.deepEqual(progress, ["앞바다 3/"+GOAL+"종", "해도의 "+name+"부터 수집해 봐요."]);
   }
-  assert.match(story.edge(5,"자리돔"),/5\/7종\n부표로 .*자리돔/);
+  assert.match(story.edge(6,"자리돔"),/6\/7종\n해도의 자리돔부터/);
+  assert.match(story.edge(7),/7\/7종\n부표에서 배에 올라/);
   assert.match(story.edge(5,"자리돔",true),/부표에서 큰 어항/);
   assert.doesNotMatch(story.edge(7),/undefined/);
 });

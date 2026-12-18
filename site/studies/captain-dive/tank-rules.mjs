@@ -1,18 +1,19 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid24";
+import { initialRecord } from "./reef-motion.mjs?v=kid25";
 import {
   HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid24";
+} from "./reef-species.mjs?v=kid25";
 
 export function tankCollection(raw, arrivals = "") {
   const { counts, photos = [] } = initialRecord(raw);
   const fresh = new Set((arrivals || "").split(",").map(speciesIdFrom));
-  return reefSpecies.map(({ name, habitat, description, shoal = 3, ...species }, id) => ({
+  return reefSpecies.map(({ name, habitat, description, memo, shoal = 3, ...species }, id) => ({
     name,
     habitat,
     description,
+    memo,
     id,
     count: counts[id],
     photos: photos[id] ?? 0,

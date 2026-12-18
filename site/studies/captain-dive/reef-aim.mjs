@@ -1,5 +1,5 @@
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid24";
-import { deltaAngle } from "./reef-motion.mjs?v=kid24";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid25";
+import { deltaAngle } from "./reef-motion.mjs?v=kid25";
 
 const rad = Math.PI / 180;
 export const AIM = Object.freeze({

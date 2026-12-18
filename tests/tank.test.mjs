@@ -98,9 +98,10 @@ test("only full tanks earn completion on the overview", () => {
 test("the fourth tank shares the dive's gate including older records", () => {
   assert.deepEqual(new Set(tanks.slice(0,3).flatMap(t => t.ids)),new Set(forestSpecies));
   const counts = Array(10).fill(0);
-  for (const id of forestSpecies.slice(0,4)) counts[id] = 1;
+  for (const id of forestSpecies.slice(0,6)) counts[id] = 1;
   assert.equal(seaOpen({counts}), false);
-  counts[forestSpecies[4]] = 1;
+  assert.equal(seaOpen({counts, giftSeen:true}), true);
+  counts[forestSpecies[6]] = 1;
   assert.equal(seaOpen({counts, awaitingBoard:true}), false);
   assert.equal(seaOpen({counts}), true);
   for (const id of tanks[3].ids) {

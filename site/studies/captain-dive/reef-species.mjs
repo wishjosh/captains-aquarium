@@ -1,4 +1,4 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid24";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid25";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const HABITATS = [
@@ -23,10 +23,12 @@ export const contains = (h, x, z) =>
 // number saved in the record, so new species go at the end.
 // gesture: "follow" keeps the fish inside the forward sector; "hold" opens a
 // press-and-release duel whose warning shows as `tell`. `shoal` is how many of
-// one species the tank shows at once (three unless stated).
+// one species the tank shows at once (three unless stated). `memo` is what
+// grandpa had written in the note before the captain filled in the picture.
 export const reefSpecies = [
   {
     name: "자리돔",
+    memo: "바위턱 위에 모여 산다. 늘 여럿이 함께 다닌다.",
     gesture: "follow",
     halfAngle: 21,
     description:
@@ -34,6 +36,7 @@ export const reefSpecies = [
   },
   {
     name: "가시복",
+    memo: "큰 바위 틈에 산다. 놀라면 몸을 둥글게 부풀린다.",
     gesture: "hold",
     tell: "puff",
     halfAngle: 17,
@@ -42,6 +45,7 @@ export const reefSpecies = [
   },
   {
     name: "용치놀래기",
+    memo: "모래 물길에 산다. 길쭉한 몸에 무늬가 알록달록하다.",
     gesture: "follow",
     halfAngle: 12,
     description:
@@ -49,6 +53,7 @@ export const reefSpecies = [
   },
   {
     name: "돌돔",
+    memo: "섬 바위턱에 산다. 검은 세로 띠가 일곱 줄이다.",
     gesture: "hold",
     tell: "shake",
     hint: "돌돔은 몇 번이고 몸을 흔든단다. 멈출 때마다 다시 꾹 누르렴.",
@@ -58,6 +63,7 @@ export const reefSpecies = [
   },
   {
     name: "범돔",
+    memo: "큰 돌 밑 그늘에 산다. 노란 몸에 검은 띠가 비스듬하다.",
     gesture: "follow",
     halfAngle: 15,
     description:
@@ -65,6 +71,7 @@ export const reefSpecies = [
   },
   {
     name: "파랑돔",
+    memo: "자갈과 돌 가장자리에 산다. 작고 파란데 꼬리만 노랗다.",
     gesture: "follow",
     halfAngle: 18,
     description:
@@ -72,6 +79,7 @@ export const reefSpecies = [
   },
   {
     name: "줄도화돔",
+    memo: "큰 바위 틈 그늘에 산다. 여럿이 모여 가만히 떠 있다.",
     gesture: "follow",
     halfAngle: 20,
     description:
@@ -79,6 +87,7 @@ export const reefSpecies = [
   },
   {
     name: "벵에돔",
+    memo: "해조류 난 갯바위에 산다. 검푸른 몸으로 재빠르게 방향을 바꾼다.",
     gesture: "follow",
     halfAngle: 13,
     shoal: 2,
@@ -87,6 +96,7 @@ export const reefSpecies = [
   },
   {
     name: "자바리",
+    memo: "섬 너머 깊은 바위 그늘에 산다. 굴로 잘 숨는다.",
     gesture: "hold",
     tell: "burrow",
     hint: "자바리는 굴로 숨는단다. 네가 먼저 굴 앞을 막아 보렴.",
@@ -99,6 +109,7 @@ export const reefSpecies = [
   },
   {
     name: "방어",
+    memo: "넓은 바다를 크게 돈다. 지나가도 다시 온다.",
     hint: "방어는 크게 돌아 다시 온단다. 길목에서 기다려 보렴.",
     gesture: "follow",
     halfAngle: 14,

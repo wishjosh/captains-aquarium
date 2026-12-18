@@ -1,17 +1,17 @@
-import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid24";
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid24";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid24";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid24";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid24";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid24";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid24";
-import { createChart } from "./reef-chart.mjs?v=kid24";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid24";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid24";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid24";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid24";
+import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid25";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid25";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid25";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid25";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid25";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid25";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid25";
+import { createChart } from "./reef-chart.mjs?v=kid25";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid25";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid25";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid25";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid25";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid24";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid25";
 import {
   HOME,
   BOAT,
@@ -74,12 +74,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid24";
+} from "./reef-motion.mjs?v=kid25";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid24";
+} from "./reef-story.mjs?v=kid25";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -303,7 +303,7 @@ const talk = talkBox($("talk"));
 const artReady = duelStudy ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid24";
+    image.src = src + "?v=kid25";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -327,8 +327,8 @@ function closeCover() {
 if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid24";
-  $("entry-title").src = "entry-title.webp?v=kid24";
+  $("entry-sea").src = "entry-sea.webp?v=kid25";
+  $("entry-title").src = "entry-title.webp?v=kid25";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -430,7 +430,7 @@ if (duelStudy) {
     });
   }
   $("shoal-link").hidden = $("catch-link").hidden = true;
-  $("open-book").textContent = "수조와 도감 보기";
+  $("open-book").textContent = "수조와 노트 보기";
   if (habitsTrial) $("tank-link").href = "tank.html?habitsTrial=1";
   $("open-tank").hidden = true;
 }
@@ -496,8 +496,8 @@ function beginGift(next) {
   $("pause").hidden = true;
   growth = null;
   talk(giftCall, endGift, index => {
-    $("talk").classList.toggle("reveal", index === 3);
-    if (index === 3) {
+    $("talk").classList.toggle("reveal", index === 5);
+    if (index === 5) {
       // Even rapid taps should reveal a complete small bubble before it grows.
       giftTime = Math.max(giftTime, GIFT_SEAL_SECONDS + SEAL_SECONDS);
       growth = GIFT_HOLD;
@@ -1069,7 +1069,7 @@ function finish() {
     ? "함께 돌아온 " + ids.map((i) => species[i].name).join(" · ")
     : duelStudy ? "배로 돌아왔어요" : "부표로 돌아왔어요";
   const newSpecies = ids.filter((i) => !previous.counts[i]);
-  const total = "제주 도감 " + record.counts.filter(Boolean).length + "/" + species.length + "종";
+  const total = "바다 생물 노트 " + record.counts.filter(Boolean).length + "/" + species.length + "종";
   const storageNote = storageOK ? "" : "이 화면을 닫으면 기록이 사라져요.";
   if (duelStudy) {
     locked = !seaOpen(record);
@@ -1091,7 +1091,7 @@ function finish() {
     $("result-note").textContent = [locked ? "" : total, storageNote].filter(Boolean).join(" · ");
   } else $("result-note").textContent =
     (newSpecies.length
-      ? "새 도감 카드 · " +
+      ? "노트에 새로 적은 물고기 · " +
         newSpecies.map((i) => species[i].name).join(", ") +
         ". "
       : ids.length
@@ -1155,7 +1155,7 @@ function guidance(homeDistance) {
   if (routeShown)
     return duelStudy ? "화살표를 따라가 부표 고리 안에서 잠시 기다려요." : "나침반을 따라 주황 부표로 돌아가요.";
   if (outing.count && (!duelStudy || homeDistance < 8))
-    return duelStudy ? "부표 고리 안에 머물면 큰 어항으로 옮겨요." : "주황 부표로 돌아가면 함께한 물고기가 도감에 남아요.";
+    return duelStudy ? "부표 고리 안에 머물면 큰 어항으로 옮겨요." : "주황 부표로 돌아가면 함께한 물고기가 노트에 남아요.";
   if (!sameWater(player)) return "";
   return idleTip();
 }
@@ -1364,7 +1364,7 @@ let firstTransfer = false;
 function showSurfaceChoice() {
   stage = "choice";
   $("transfer-text").textContent = outing.batch
-    ? "큰 어항으로 옮겼어요. " + (storageOK ? "도감에 실었어요." : "이 화면을 닫으면 기록이 사라져요.")
+    ? "큰 어항으로 옮겼어요. " + (storageOK ? "노트에 적었어요." : "이 화면을 닫으면 기록이 사라져요.")
     : "부표에 도착했어요.";
   if (firstTransfer) {
     $("transfer-text").textContent = lessons.bowl + (storageOK ? "" : " 이 화면을 닫으면 기록이 사라져요.");
@@ -1874,11 +1874,11 @@ function failure(message) {
 }
 canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
-  failure("화면 연결이 끊겼어요. 다시 열면 도감 기록을 이어갈 수 있어요.");
+  failure("화면 연결이 끊겼어요. 다시 열면 노트 기록을 이어갈 수 있어요.");
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid24");
+    const { createWorld } = await import("./reef-world.mjs?v=kid25");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy), artReady]);
     if (stage === "lost") return;
     for (const f of world.animals) {

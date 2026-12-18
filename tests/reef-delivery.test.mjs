@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid24";
-import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid24";
-import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid24";
+import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid25";
+import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid25";
+import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid25";
 
-import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid24";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid24";
-import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid24";
+import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid25";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid25";
+import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid25";
 
 const fish = s => ({s,heading:0,node:{position:{x:0,y:-3,z:1}}});
 test("a bubble follows its own surface arc to the actual bowl at every berth",()=>{
@@ -65,12 +65,13 @@ test("save one arrival at a time, dive again with five free slots, board once to
     assert.equal(g.count,4-i);assert.equal(g.fish[i].bowlSlot,i);
   }
   r=initialRecord(JSON.parse(JSON.stringify(r)));
-  assert.ok(!seaOpen(r)&&r.awaitingBoard&&!needsGift(r)&&!r.runs);
+  assert.ok(!seaOpen(r)&&!r.awaitingBoard&&!needsGift(r)&&!r.runs);
   assert.ok(!g.join(fish(0),20));
   for(const i of [3,6,7,8,9])assert.ok(g.join(fish(i),20));
   assert.ok(g.full);
   g.unload(30);
   while(g.count)r=g.arrive(r,40);
+  assert.ok(!seaOpen(r)&&r.awaitingBoard&&!needsGift(r));
   const next=g.end(r);
   assert.ok(seaOpen(next)&&needsGift(next));assert.equal(next.runs,1);
   assert.deepEqual(next.counts,Array(10).fill(1));

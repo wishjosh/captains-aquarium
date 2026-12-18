@@ -1,8 +1,8 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid24";
-import { BUOYS } from "./reef-buoys.mjs?v=kid24";
-import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid24";
-import { forestSpecies, GOAL, story } from "./reef-story.mjs?v=kid24";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid25";
+import { BUOYS } from "./reef-buoys.mjs?v=kid25";
+import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid25";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid25";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -37,7 +37,7 @@ const shoreCount = seen => forestSpecies.filter(id => seen.has(id)).length;
 export function expedition(record, player, locked) {
   const seen = new Set([...species.keys()].filter(id => record.counts[id]));
   // The gift explicitly invites the first visit beyond the forest.
-  const firstVisit = !locked && shoreCount(seen) >= GOAL && !record.kelpRadioSeen &&
+  const firstVisit = !locked && shoreDone(record) && !record.kelpRadioSeen &&
     seen.size === shoreCount(seen);
   return { seen, next: nextFamily(player, seen, locked, record.target, firstVisit), locked };
 }
@@ -140,7 +140,7 @@ export function createChart(root) {
     get("chart-blank").hidden = seen.size !== 0;
     get("chart-limit").textContent = !locked ? "점선 너머 문섬까지 갈 수 있어요."
       : n >= GOAL ? "부표에서 큰 어항으로 옮기고 배에 올라요."
-      : "점선까지 갈 수 있어요. 앞바다 물고기 다섯 종을 수집하고 부표로 가요.";
+      : "점선까지 갈 수 있어요. 앞바다 물고기를 모두 수집하고 부표로 가요.";
   }
   function start(record,player,locked,portrait) {
     if (book?.locked !== locked) {

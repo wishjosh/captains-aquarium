@@ -4,12 +4,12 @@ import {
   LAP, HIDE, SPEED, CAPTAIN, lapAt, denStep, blocksDen, duelEntries, fishPlace,
   DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS, inTrackRange,
   makeDuelPlan, newDuel, advanceDuel, rockBlocksTrack, initialRecord
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid24";
-import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid24";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid24";
-import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid24";
-import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid24";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid24";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid25";
+import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid25";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid25";
+import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid25";
+import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid25";
+import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid25";
 
 const entry = id => duelEntries.find(e => e.s === id);
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
@@ -115,7 +115,7 @@ test("only the missing grouper replaces its chart target with a memo, even on di
   assert.match(cards[9].description,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid24";
+import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid25";
 
 test("the chart prompt reserves a slot and radios win over duel, memo and buoy copy", () => {
   const busy = { radio: true, urgent: true, memo: true, buoy: true, note: true };

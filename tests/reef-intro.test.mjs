@@ -41,22 +41,35 @@ test("가로판은 상자 오른쪽을 쓰고 비교용 선장도 화면 안에 
   }
 });
 
-test("첫 대화 열한째 마디는 다섯 가지를 만나며 익숙해지면 힘이 생긴다고 말한다", () => {
-  assert.equal(opening.lines[10][2], "먼저 바닷속에 익숙해져야 한단다. 앞바다에 사는 다섯 가지 물고기들을 만나 보겠니? 그러고 나면 더 많은 바다 생물을 만날 힘이 생길 거다.");
+test("첫 대화 열한째 마디는 앞바다 물고기를 모두 만나며 익숙해지면 힘이 생긴다고 말한다", () => {
+  assert.equal(opening.lines[10][2], "먼저 바닷속에 익숙해져야 한단다. 앞바다에 사는 물고기들을 모두 만나 보겠니? 그러고 나면 더 많은 바다 생물을 만날 힘이 생길 거다.");
 });
 
 test("수집 알림은 데려오는 이유를 함께 말하고, 지키는 물고기는 자바리부터 표시한다", async () => {
-  const { reefSpecies, caughtText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid24");
+  const { reefSpecies, caughtText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid25");
   const byName = name => reefSpecies.find(s => s.name === name);
   assert.equal(caughtText(byName("자리돔")), "자리돔을 수집했어요! 제주 바다를 알리러 함께 가요.");
   assert.equal(caughtText(byName("자바리")), "자바리를 수집했어요! 귀한 물고기라 한 마리만 데려가 사람들에게 보여 줘요.");
   assert.deepEqual(reefSpecies.filter(s => s.reason === "protect").map(s => s.name), ["자바리"]);
 });
 
+test("노트의 빈칸에는 종마다 할아버지 메모가 있고, 대화와 메모는 물고기 수를 말하지 않는다", async () => {
+  const { reefSpecies } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid25");
+  const { giftCall } = await import("../site/studies/captain-dive/reef-lines.mjs?v=kid25");
+  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid25");
+  const cards = tankCollection(null);
+  for (const [i, s] of reefSpecies.entries()) {
+    assert.match(s.memo, /다\.$/);
+    assert.ok(!s.memo.includes(s.name));
+    assert.equal(cards[i].memo, s.memo);
+  }
+  for (const [, , line] of [...opening.lines, ...giftCall.lines]) assert.doesNotMatch(line, /도감|(다섯|일곱|열) (가지|종|마리)/);
+});
+
 test("자바리는 한 번 데려온 뒤로 사진만 찍고, 사진 수는 기록과 수조 카드에 남는다", async () => {
-  const { reefSpecies, photoOnly, photoText, countText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid24");
-  const { initialRecord } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid24");
-  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid24");
+  const { reefSpecies, photoOnly, photoText, countText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid25");
+  const { initialRecord } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid25");
+  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid25");
   const jabari = reefSpecies.findIndex(s => s.name === "자바리");
   const damsel = reefSpecies.findIndex(s => s.name === "자리돔");
   const fresh = initialRecord(null);

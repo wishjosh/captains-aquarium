@@ -1,4 +1,4 @@
-import { BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid24";
+import { BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid25";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs";
@@ -7,11 +7,11 @@ import {
   BOAT, BRAKE, HOME, SHORE, CAPTAIN, GROTTO, EAVE, seaweedRocks, newSwimmer, routeDepth, coast, bottom,
   fishClear, fishPlace, schoolPlace, shyFish, pufferPlace, DUEL, duelEntries, placeName, shoreLimit,
   swimFromBoat, boatPlace, returnDwell, upRope, riseSeconds, boardPlace,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid24";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid25";
 
 const here = (x, z) => ({ ...newSwimmer(), x, z, y: -routeDepth(z,x) });
 test("the atlas, habitat names and patrols agree, including the puffer's escape and every shy fish", () => {
-  assert.equal(GOAL, 5);
+  assert.equal(GOAL, 7);
   assert.equal(forestSpecies.length, 7);
   assert.equal(HABITATS.flatMap(h => h.ids).length, reefSpecies.length);
   for (const h of HABITATS.slice(0, 6)) {

@@ -1,7 +1,7 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid24";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid24";
-import { countText } from "./reef-species.mjs?v=kid24";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid24";
+import { initialRecord } from "./reef-motion.mjs?v=kid25";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid25";
+import { countText } from "./reef-species.mjs?v=kid25";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid25";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -112,12 +112,13 @@ function select(id, slot = 0) {
   $("detail").hidden = false;
   $("detail-name").textContent = card.count
     ? card.name + " · " + countText(card)
-    : "아직 수집하지 못했어요";
-  $("description").textContent = closed ? story.progress(forestCount(book)) : card.count
-    ? card.description
-    : card.habitat + "에서 찾아보세요.";
-  $("method").hidden = !card.count;
-  $("method").textContent = card.method;
+    : "그림이 비어 있어요";
+  // Grandpa's words stay in an empty slot until the captain brings the picture.
+  $("memo-by").hidden = !!card.count;
+  $("description").classList.toggle("memo", !card.count);
+  $("description").textContent = card.count ? card.description : card.memo;
+  $("method").hidden = !card.count && !closed;
+  $("method").textContent = card.count ? card.method : story.progress(forestCount(book)) + " · 모두 만나면 갈 수 있어요.";
   $("find").hidden = closed || !!card.count;
   $("view-tip").hidden = !card.count || !tank || graphicsFailed;
   $("close").focus({ preventScroll: true });
@@ -267,7 +268,7 @@ function unavailable() {
   graphicsFailed = true;
   $("tank-status").hidden = false;
   $("tank-status").textContent =
-    "3D 수조를 열 수 없어요. 아래 도감에서 기록을 볼 수 있어요.";
+    "3D 수조를 열 수 없어요. 아래 노트에서 기록을 볼 수 있어요.";
   $("view-tip").hidden = true;
   for (const b of badges.values()) b.hidden = true;
   for (const [id, spot] of miniatures) {
@@ -277,7 +278,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid24");
+    const { createTank } = await import("./tank-scene.mjs?v=kid25");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
