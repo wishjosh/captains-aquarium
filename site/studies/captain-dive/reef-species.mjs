@@ -1,7 +1,8 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid27";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid28";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const GURNARD_ID = 10;
+export const CATSHARK_ID = 11;
 export const HABITATS = [
   habitat("해조류 난 갯바위",[-33,-9],0,16,7),
   habitat("큰 돌 밑 그늘",[9,33],0,16,4),
@@ -16,6 +17,7 @@ export const HABITATS = [
   habitat("산호 벽",[-30,-16],85,112),
   habitat("깊은 바위의 그늘진 틈",[6,20],116,128,8),
   habitat("깊은 모래 바닥",[-13,3],117,125,GURNARD_ID),
+  habitat("깊은 바위 둘레",[-2,8],104,113,CATSHARK_ID),
 ];
 export const homeOf = id => HABITATS.find(h => h.ids.includes(id));
 export const contains = (h, x, z) =>
@@ -158,6 +160,20 @@ export const reefSpecies = [
     tip: "다가가면 떠올라요. 그때 뒤를 따라가요.",
     hint: "성대는 다가가면 지느러미를 펴고 떠오른단다. 그때 뒤를 따라가 보렴.",
     clue: "섬 너머 깊은 모래 바닥을 보렴.",
+  },
+  {
+    name: "두툽상어",
+    size: "보통 50cm쯤이고, 크면 78cm까지 자라요.",
+    gesture: "follow",
+    halfAngle: 15,
+    shoal: 1,
+    memo: "깊은 바위 둘레를 천천히 돈다. 작지만 상어다.",
+    why: "주머니처럼 생긴 알집에 알을 낳는다는 걸 알리고 싶어요.",
+    livesIn: "바다 바닥 가까이. 얕은 곳부터 깊은 곳까지 살아요.",
+    trait: "등에 구름 같은 갈색 띠가 있어요. 작은 물고기와 갯지렁이를 먹어요.",
+    tip: "바위를 따라 함께 돌아요.",
+    hint: "두툽상어는 바위 둘레를 빙 돈단다. 너도 바위를 따라 함께 돌아 보렴.",
+    clue: "섬 너머 깊은 바위 둘레를 보렴.",
   },
 ].map((species, id) => ({ ...species, habitat: homeOf(id).name }));
 // How each hold species warns, in the guide and during the duel.

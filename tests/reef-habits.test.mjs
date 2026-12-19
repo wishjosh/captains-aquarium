@@ -4,12 +4,12 @@ import {
   LAP, HIDE, SPEED, CAPTAIN, lapAt, denStep, blocksDen, duelEntries, fishPlace,
   DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS, inTrackRange,
   makeDuelPlan, newDuel, advanceDuel, rockBlocksTrack, initialRecord
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid27";
-import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid27";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid27";
-import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid27";
-import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid27";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid27";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid28";
+import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid28";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid28";
+import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid28";
+import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid28";
+import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid28";
 
 const entry = id => duelEntries.find(e => e.s === id);
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
@@ -100,14 +100,14 @@ test("only a missing species with a clue replaces its chart target with a memo, 
     const record = initialRecord({counts:counts.map((v,i)=>i===id?0:v),target:id,giftSeen:true});
     const book = expedition(record,{x:0,z:5},false);
     assert.equal(book.next,id);
-    assert.equal(chartTarget(book),id===8 || id===10 ? null : id);
-    assert.equal(!!reefSpecies[id].clue,id===8 || id===10);
+    assert.equal(chartTarget(book),id===8 || id===10 || id===11 ? null : id);
+    assert.equal(!!reefSpecies[id].clue,id===8 || id===10 || id===11);
     assert.equal(chartTarget({...book,full:true}),null);
   }
   assert.equal(chartTarget(expedition(initialRecord({counts}),{x:0,z:5},false)),null);
   assert.equal(DUEL_PROFILES.puff,DUEL);
   assert.deepEqual(duelEntries.filter(e=>e.lap).map(e=>e.s),[9]);
-  assert.deepEqual(reefSpecies.flatMap((s,i)=>s.hint?[i]:[]),[3,8,9,10]);
+  assert.deepEqual(reefSpecies.flatMap((s,i)=>s.hint?[i]:[]),[3,8,9,10,11]);
   assert.equal(forestSpecies.length,7);
   const cards = tankCollection({counts});
   assert.match(cards[3].tip,/멈출 때마다/);
@@ -115,7 +115,7 @@ test("only a missing species with a clue replaces its chart target with a memo, 
   assert.match(cards[9].tip,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid27";
+import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid28";
 
 test("the chart prompt reserves a slot and radios win over duel, memo and buoy copy", () => {
   const busy = { radio: true, urgent: true, memo: true, buoy: true, note: true };

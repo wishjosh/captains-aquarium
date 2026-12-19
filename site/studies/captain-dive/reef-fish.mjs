@@ -2,14 +2,16 @@ import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=20
 import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs";
 import { createGardenResident } from "../faceted-habitat/garden-resident.mjs";
 import { loadFish } from "../faceted-habitat/runtime/fish.js";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid27";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid28";
 
-import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid27";
-import { GURNARD_ID } from "./reef-species.mjs?v=kid27";
+import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid28";
+import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid28";
+import { GURNARD_ID, CATSHARK_ID } from "./reef-species.mjs?v=kid28";
 
-import { reefSizes } from "./reef-size.mjs?v=kid27";
+import { reefSizes } from "./reef-size.mjs?v=kid28";
 
 const TANK_GURNARD_LENGTH = 1.25;
+const TANK_CATSHARK_LENGTH = 1.75;
 
 // Species shaped by the coastal factory on the shared snapper rig, by species ID.
 const coastal = {
@@ -27,7 +29,7 @@ const coastal = {
 export async function loadReefModels(ids, { sea = false } = {}) {
   const [puffer, snapper] = await Promise.all([
     ids.includes(1) ? loadFish({ kind: "puffer" }) : null,
-    ids.some((id) => id !== 1 && id !== GURNARD_ID)
+    ids.some((id) => id !== 1 && id !== GURNARD_ID && id !== CATSHARK_ID)
       ? new GLTFLoader().loadAsync(
           new URL(
             "../faceted-habitat/assets/RedSnapper-source.glb",
@@ -41,6 +43,10 @@ export async function loadReefModels(ids, { sea = false } = {}) {
     if (id === GURNARD_ID) return createGurnard({
       length: sea ? reefSizes[id].length : TANK_GURNARD_LENGTH,
       bodyColor: "redder",
+    });
+    if (id === CATSHARK_ID) return createCatshark({
+      length: sea ? reefSizes[id].length : TANK_CATSHARK_LENGTH,
+      deepContrast: sea,
     });
     let node;
     if (id === 0) node = createSnapperClay(snapper, { length: 0.96, appearance: "fins" });

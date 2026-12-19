@@ -135,8 +135,8 @@ export function habitatFloor(kind) {
         before = [a, b];
       }
     }
-    for (const [x,y,w,h] of [[.02,.64,.11,.06],[.89,.48,.19,.054],[.95,.89,.072,.043]])
-      stone(x,y,w,h,-1.2,"#687e80");
+    for (const [x,y,w,h] of [[.02,.64,.11,.06],[.86,.45,.18,.08],[.73,.49,.11,.055],[.95,.89,.072,.043]])
+      stone(x,y,w,h,-1.2,"#4e646e");
   }
   function shallows() {
     // Curving sand fading towards the far end of the channel.

@@ -1,7 +1,7 @@
-import { FOREST_EDGE } from "./reef-species.mjs?v=kid27";
+import { FOREST_EDGE } from "./reef-species.mjs?v=kid28";
 export { FOREST_EDGE };
-import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid27";
-import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid27";
+import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid28";
+import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid28";
 
 export const edgeWarning = "물방울이 떨려요. 더 큰 물방울이 필요해요.";
 export const story = {

@@ -1,5 +1,5 @@
-import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid27";
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid27";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid28";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid28";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -140,10 +140,10 @@ test("the habitat dive has its own residents, with clear patrol and retreat path
   assert.ok(entries.every(e => e.s < 3));
   assert.deepEqual(
     reefSpecies.map((_, s) => duelEntries.filter(e => e.s === s).length),
-    [2, 1, 2, 1, 2, 4, 2, 2, 1, 1, 2],
+    [2, 1, 2, 1, 2, 4, 2, 2, 1, 1, 2, 1],
   );
   // Every resident patrols clear of the basalt and inside the swimmer's reach.
-  for (const e of duelEntries.filter(e => e.s !== 10)) {
+  for (const e of duelEntries.filter(e => e.s < 10)) {
     for (let t = 0; t < Math.max(15, Math.PI * 2 / e.pace); t += 0.1) {
       const p = fishPlace(e, t), before = { ...p };
       slideRocks(p, 0.4);
@@ -423,7 +423,7 @@ test("resident height follows local terrain, leaving the comparison beach untouc
   assert.equal(beach.bottom(0, 13.8), 0.42);
   assert.equal(beachStart().y, beach.bottom(0.45, 14.4) + 1.06);
   assert.equal(reef.coastMix(10.4), 0);
-  for (const e of duelEntries.filter(e => e.s !== 10)) {
+  for (const e of duelEntries.filter(e => e.s < 10)) {
     const old = fishPlace(e, 1.7, beach), now = fishPlace(e, 1.7, reef);
     assert.equal(old.x, now.x);
     assert.equal(old.z, now.z);
@@ -637,28 +637,28 @@ test("a manually aimed bubble strikes the first live fish along its path on the 
 test("return preserves the existing guide, its target and previous catches", () => {
   const r = { counts: [2, 0, 1], runs: 4, target: 1 };
   assert.deepEqual(registerReturn(r, [0, 1]), {
-    counts: [3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+    counts: [3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     runs: 5,
     target: 1,
   });
   assert.deepEqual(r, { counts: [2, 0, 1], runs: 4, target: 1 });
   assert.deepEqual(registerReturn(null, []), {
-    counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     runs: 1,
     target: null,
   });
   assert.deepEqual(registerReturn({ counts: [1, 0, 0, 2], target: 5 }, [3, 5, 5]), {
-    counts: [1, 0, 0, 3, 0, 2, 0, 0, 0, 0, 0],
+    counts: [1, 0, 0, 3, 0, 2, 0, 0, 0, 0, 0, 0],
     runs: 1,
     target: 5,
   });
-  // A record saved with six species keeps its counts and gains five empty ones.
+  // A record saved with six species keeps its counts and gains six empty ones.
   assert.deepEqual(registerReturn({ counts: [1, 2, 3, 4, 5, 6], runs: 7, target: 9 }, [9, 6]), {
-    counts: [1, 2, 3, 4, 5, 6, 1, 0, 0, 1, 0],
+    counts: [1, 2, 3, 4, 5, 6, 1, 0, 0, 1, 0, 0],
     runs: 8,
     target: 9,
   });
-  assert.equal(initialRecord({ target: 11 }).target, null);
+  assert.equal(initialRecord({ target: 12 }).target, null);
   assert.equal(initialRecord({ target: 2.5 }).target, null);
 });
 test("each species has its own fan, and a hold species warns in its own way", () => {
@@ -694,7 +694,7 @@ test("the rock bream thrashes sooner than the puffer inflates, yet clean play al
 });
 test("a swimmer who steers straight at a follow fish keeps it in the fan long enough", () => {
   for (const [index, entry] of duelEntries.entries()) {
-    if (entry.s === 10 || reefSpecies[entry.s].gesture !== "follow") continue;
+    if (entry.s >= 10 || reefSpecies[entry.s].gesture !== "follow") continue;
     for (const start of [0, 2.5, 5, 7.5]) {
       const player = { ...newSwimmer(), x: entry.x, z: entry.z + entry.radiusZ + 3.2 };
       let held = 0, caught = false, patrol = { time: start };
@@ -936,7 +936,7 @@ test("duel steering bypasses the flick and a new dive clears its timer", () => {
   assert.ok(!newSwimmer().reverse);
 });
 test("startled follow fish keep clear of basalt and can regain their patrol", () => {
-  for (const e of duelEntries.filter(e => e.s !== 10 && reefSpecies[e.s].gesture === "follow")) {
+  for (const e of duelEntries.filter(e => e.s < 10 && reefSpecies[e.s].gesture === "follow")) {
     for (let i = 0; i < 16; i++) {
       let patrol = { time: i * 0.85 };
       const origin = fishPlace(e, patrol.time), dt = 1 / 30;

@@ -1,3 +1,5 @@
+export const CATSHARK_LENGTH = 1.75;
+
 // Measured at the model root. The radius includes the animated tail and fins.
 const bodies = [
   // Length, sea multiplier, radius, half width, lowest point, front, tail.
@@ -12,6 +14,7 @@ const bodies = [
   [1.791, 1.15, 1.03, .54, .43, .85, .99],
   [1.924, 1.15, 1.18, .59, .47, .87, 1.11],
   [1.25, 1.36 * 1.15 / 1.25, .67, .54, .20, .63, .63],
+  [1, CATSHARK_LENGTH, .525, .205, .10, .505, .505],
 ];
 
 export const schoolSize = 1.15;

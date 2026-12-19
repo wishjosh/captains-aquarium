@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid27";
-import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid27";
-import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid27";
+import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid28";
+import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid28";
+import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid28";
 
-import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid27";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid27";
-import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid27";
+import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid28";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid28";
+import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid28";
 
 const fish = s => ({s,heading:0,node:{position:{x:0,y:-3,z:1}}});
 test("a bubble follows its own surface arc to the actual bowl at every berth",()=>{
@@ -74,7 +74,7 @@ test("save one arrival at a time, dive again with five free slots, board once to
   assert.ok(!seaOpen(r)&&r.awaitingBoard&&!needsGift(r));
   const next=g.end(r);
   assert.ok(seaOpen(next)&&needsGift(next));assert.equal(next.runs,1);
-  assert.deepEqual(next.counts,[...Array(10).fill(1), 0]);
+  assert.deepEqual(next.counts,[...Array(10).fill(1), 0, 0]);
   assert.ok(new Outing().join(fish(0),0));
 });
 test("the second dive ends below and outside the return ring at that same float",()=>{

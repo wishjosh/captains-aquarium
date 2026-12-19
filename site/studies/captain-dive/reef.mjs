@@ -1,19 +1,20 @@
-import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid27";
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid27";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid27";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid27";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid27";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid27";
-import { holdBubbleScale } from "./reef-size.mjs?v=kid27";
-import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid27";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid27";
-import { createChart } from "./reef-chart.mjs?v=kid27";
-import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid27";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid27";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid27";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid27";
+import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid28";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid28";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid28";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid28";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid28";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid28";
+import { holdBubbleScale } from "./reef-size.mjs?v=kid28";
+import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid28";
+import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid28";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid28";
+import { createChart } from "./reef-chart.mjs?v=kid28";
+import { CAPACITY, FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid28";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid28";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid28";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid28";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid27";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid28";
 import {
   HOME,
   BOAT,
@@ -77,12 +78,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid27";
+} from "./reef-motion.mjs?v=kid28";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid27";
+} from "./reef-story.mjs?v=kid28";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -306,7 +307,7 @@ const talk = talkBox($("talk"));
 const artReady = duelStudy ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid27";
+    image.src = src + "?v=kid28";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -330,8 +331,8 @@ function closeCover() {
 if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid27";
-  $("entry-title").src = "entry-title.webp?v=kid27";
+  $("entry-sea").src = "entry-sea.webp?v=kid28";
+  $("entry-title").src = "entry-title.webp?v=kid28";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -594,7 +595,8 @@ function start(choice) {
   world.bubble.visible = false;
   for (const f of world.animals) {
     if (f.gurnard) f.gurnard = newGurnard(f.e, f.node.userData.footY);
-    const p = f.gurnard?.position ?? fishPlace(f.e, 0, terrain);
+    if (f.catshark) f.catshark = newCatshark(f.e, f.node.userData.bellyY);
+    const p = f.gurnard?.position ?? f.catshark?.position ?? fishPlace(f.e, 0, terrain);
     f.node.position.set(p.x, p.y, p.z);
     f.patrol = newPatrol();
     f.den = null;
@@ -609,6 +611,10 @@ function start(choice) {
       -Math.sin(f.e.phase) * f.e.radiusZ,
     );
     if (f.gurnard) f.heading = p.heading;
+    if (f.catshark) {
+      f.heading = p.heading;
+      f.node.userData.setTurn(f.catshark.turn);
+    }
     f.node.rotation.set(0, f.heading, 0, "XYZ");
   }
   showIntro(false);
@@ -933,7 +939,7 @@ function updateTracking(dt) {
         missed(tracked);
         tracked.patrol.attempt = false;
       }
-      if (tracked?.gurnard && trackingTime > 0) missed(tracked);
+      if ((tracked?.gurnard || tracked?.catshark) && trackingTime > 0) missed(tracked);
       tracked = nearestFish(Infinity, search, canTrack);
       trackingTime = 0;
       if (tracked && !isHoldDuel(tracked) && time >= noticeUntil)
@@ -1007,6 +1013,14 @@ function updateAnimals(dt) {
       stepGurnard(f.gurnard, f.e, f.node.userData, active ? player : null, dt);
       f.node.position.copy(f.gurnard.position);
       f.node.rotation.y = f.heading = f.gurnard.position.heading;
+      continue;
+    }
+    if (f.catshark) {
+      const active = stage === "diving" && !locked && !opponent && sameWater(f.node.position) &&
+        !rockBlocksTrack(player, f.node.position);
+      stepCatshark(f.catshark, f.e, f.node.userData, active ? player : null, dt);
+      f.node.position.copy(f.catshark.position);
+      f.node.rotation.y = f.heading = f.catshark.position.heading;
       continue;
     }
     let next;
@@ -1899,7 +1913,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid27");
+    const { createWorld } = await import("./reef-world.mjs?v=kid28");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy), artReady]);
     if (stage === "lost") return;
     for (const f of world.animals) {

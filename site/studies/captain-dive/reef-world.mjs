@@ -1,19 +1,20 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid27";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid27";
-import { GURNARD_ID } from "./reef-species.mjs?v=kid27";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid27";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid27";
-import { makeBowl } from "./reef-bowl.mjs?v=kid27";
-import { BUOYS } from "./reef-buoys.mjs?v=kid27";
-import { KidCaptain } from "./kid-captain.mjs?v=kid27";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid27";
-import { Parrot } from "./kid-parrot.mjs?v=kid27";
-import { SwimCamera } from "./kid-camera.mjs?v=kid27";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid28";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid28";
+import { GURNARD_ID, CATSHARK_ID } from "./reef-species.mjs?v=kid28";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid28";
+import { newCatshark } from "./reef-catshark.mjs?v=kid28";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid28";
+import { makeBowl } from "./reef-bowl.mjs?v=kid28";
+import { BUOYS } from "./reef-buoys.mjs?v=kid28";
+import { KidCaptain } from "./kid-captain.mjs?v=kid28";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid28";
+import { Parrot } from "./kid-parrot.mjs?v=kid28";
+import { SwimCamera } from "./kid-camera.mjs?v=kid28";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid27";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid27";
+import { loadReefModels } from "./reef-fish.mjs?v=kid28";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid28";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -24,7 +25,7 @@ import {
   CAPTAIN,
   helmetFit,
   rocks,
-  GROTTO, EAVE, seaweedRocks, jambs, offshoreRocks, shoreLimit, schoolFormation, schoolMember,
+  GROTTO, EAVE, seaweedRocks, jambs, offshoreRocks, shoreLimit, schoolFormation, schoolMember, stepSchoolAnchor,
   comparisonRocks,
   boatCamera,
   splashPoint,
@@ -37,7 +38,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid27";
+} from "./reef-motion.mjs?v=kid28";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -388,7 +389,9 @@ function makeSchools(shelf, animals) {
     5: ["#2685eb", "#ffda39"], 6: ["#ec816e", "#ffbb82"], 7: ["#2b485c", "#223547"],
   };
   const schools = animals.filter(f=>f.e.school).map(f => ({
-    f, members:schoolFormation(f.e).map((slot,i)=>({
+    f,
+    anchor: { x: 0, y: 0, z: 0, heading: 0, spread: 1, lagging: false, init: false },
+    members:schoolFormation(f.e).map((slot,i)=>({
       slot, paint:colors[f.s].map(c=>new T.Color(c)),
       size:schoolSize*(.61+i%3*.048)*(f.s===5 || f.s===6 ? .81 : 1),
     })),
@@ -402,16 +405,21 @@ function makeSchools(shelf, animals) {
   eye.material.color.set("#162539");
   const o = new T.Object3D();
   for (const m of [body, tail, eye]) m.frustumCulled = false;
-  return t => {
+  return (t, dt = 1 / 60) => {
     let count = 0;
-    for (const {f,members} of schools) {
-      if (f.caught || !f.node.visible) continue;
-      const home = f.patrol.fleeing || f.patrol.place || f.patrol.trim
+    for (const {f,anchor,members} of schools) {
+      if (f.caught || !f.node.visible) {
+        anchor.init = false;
+        continue;
+      }
+      const away = !!(f.patrol.fleeing || f.patrol.place);
+      const home = away
         ? fishPlace(f.e, f.patrol.time) : f.node.position;
+      stepSchoolAnchor(anchor, f.node.position, home, f.heading, dt);
       for (const {slot,size,paint} of members) {
-        const q = schoolMember(home,slot,t);
+        const q = schoolMember(anchor, slot, t, anchor.spread);
         const a = t*1.55+slot.phase;
-        o.rotation.y = f.heading + .17*Math.sin(a*3);
+        o.rotation.y = anchor.heading + .17*Math.sin(a*3);
         o.position.copy(q);
         const part = (mesh, w, h, length) => {
           o.scale.set(size * w, size * h, size * length);
@@ -911,7 +919,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid27" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid28" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1003,12 +1011,14 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     (e, i) => {
       const node = makeFish(e.s);
       const gurnard = e.s === GURNARD_ID ? newGurnard(e, node.userData.footY) : null;
-      const p = gurnard?.position ?? fishPlace(e, 0, terrain);
+      const catshark = e.s === CATSHARK_ID ? newCatshark(e, node.userData.bellyY) : null;
+      const p = gurnard?.position ?? catshark?.position ?? fishPlace(e, 0, terrain);
       node.position.set(p.x, p.y, p.z);
       scene.add(node);
       return {
         e,
         gurnard,
+        catshark,
         s: e.s,
         i,
         node,
@@ -1033,8 +1043,9 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     node.visible = true;
     node.position.set(0,0,0);
     node.scale.copy(fish.baseScale);
-    node.rotation.set(0,-1.18,0);
+    node.rotation.set(0,-1.18,fish.catshark ? -.14 : 0);
     if (fish.gurnard) node.userData.setSpread(1);
+    if (fish.catshark) node.userData.setTurn(0);
     node.updateMatrixWorld(true);
     node.traverse(o => o.skeleton?.update());
     const box = new T.Box3().setFromObject(node,true);
@@ -1057,6 +1068,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     node.rotation.copy(rotation);
     node.scale.copy(scale);
     if (fish.gurnard && !fish.caught) node.userData.setSpread(gurnardSpread(fish.gurnard));
+    if (fish.catshark && !fish.caught) node.userData.setTurn(fish.catshark.turn);
     node.updateMatrixWorld(true);
   }
   // An instanced strip can span the whole screen vertically but be entirely
@@ -1136,7 +1148,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       node.scale.copy(f.baseScale).multiplyScalar(bubbleFishScale(f.s, pose.scale, pose.radius, Math.abs(bob)));
       if (f.gurnard) node.userData.setSpread(1);
       node.visible = true;
-      node.userData.update?.(dt);
+      if (f.catshark) node.userData.update?.(dt, 0);
+      else node.userData.update?.(dt);
     }
     drawBowl?.(animals, route, t, dt);
   }
@@ -1419,10 +1432,12 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       // Fish far beyond the screen keep their place but skip the swim animation.
       if (f.gurnard) {
         f.node.userData.setTime(f.gurnard.clock, gurnardSpread(f.gurnard));
+      } else if (f.catshark) {
+        f.node.userData.setTime(f.catshark.clock, f.catshark.turn);
       } else if (Math.abs(f.node.position.z - p.z) < 11)
         f.node.userData.update?.(dt * (f.struggling ? 2.8 : f.patrol?.darting || f.patrol?.winding ? 2.2 : 1));
     }
-    schools?.(t);
+    schools?.(t, dt);
 
     drawSand(t);
     // The rim faces the camera even when the bubble is turned and stretched.

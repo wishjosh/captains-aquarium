@@ -1,12 +1,13 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid27";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid28";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid27";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid28";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid27";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid28";
 
-import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid27";
-import { gurnardResidents } from "./reef-gurnard.mjs?v=kid27";
+import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid28";
+import { gurnardResidents } from "./reef-gurnard.mjs?v=kid28";
+import { catsharkResidents } from "./reef-catshark.mjs?v=kid28";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -165,6 +166,7 @@ export const duelEntries = [
   { s: 9, x: 1, z: zAt(71), offset: -0.45, radiusX: 6, radiusZ: 3.5, lap: true, pace: LAP.slow / SPEED.factor, phase: 2.2,
     school: [[-1.2,-.62],[1.35,.6],[.35,-1.3]] },
   ...gurnardResidents,
+  ...catsharkResidents,
 ];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
 export const comparisonRocks = [
@@ -970,43 +972,137 @@ export function shyFish(entry, patrol, captain, dt, heading) {
   }
   // Wait at a safe distance instead of repeatedly approaching a stationary swimmer.
   if (!fleeing && captain && Math.hypot(home.x - captain.x, home.z - captain.z) < SHY.far)
-    return { time: patrol.time, position: p, place: p, fleeing };
+    return { time: patrol.time, position: p, place: p, fleeing, dodgeSide: patrol.dodgeSide, dodgeHold: 0 };
   const length = Math.hypot(home.x - p.x, home.z - p.z);
-  if (!fleeing && length <= SHY.returnSpeed * dt)
-    return { time: patrol.time, position: home, fleeing };
+  const dist3d = Math.hypot(home.x - p.x, home.y - p.y, home.z - p.z);
+  const step = SHY.returnSpeed * dt;
+  const body = reefSizes[entry.s];
+  if (!fleeing && dist3d <= step) {
+    const snapBearing = length > 3e-4 ? Math.atan2(home.x - p.x, home.z - p.z) : (heading ?? 0);
+    const snapFacing = heading == null ? snapBearing : heading + deltaAngle(heading, snapBearing) * blend(8, dt);
+    if (heading == null || fishBodyClear(home, snapFacing, body)) {
+      return { time: patrol.time, position: home, fleeing: false };
+    }
+  }
   if (fleeing) {
     return fleeAlongRock(entry, patrol, home, p, dx, dz, distance, dt, heading);
   }
-  const k = SHY.returnSpeed * dt / length;
-  const place = {x:mix(p.x,home.x,k),y:home.y,z:mix(p.z,home.z,k)};
-  return {time:patrol.time,position:place,place,fleeing};
+  // Smooth obstacle-clear return: lift over the seabed slope and glide around rock lips,
+  // keeping the 3D step within SHY.returnSpeed * dt and never stepping into a rock or seabed.
+  const dir = Math.atan2(home.x - p.x, home.z - p.z);
+  const side = patrol.dodgeSide ?? 1;
+  // Prefer gentle bends on both sides before steep angles, and never exceed 1.4 rad
+  // from dir so the returning fish always closes toward home smoothly.
+  const returnTurns = [
+    0,
+    side * .35, side * .70,
+    -side * .35, -side * .70,
+    side * 1.05, -side * 1.05,
+    side * 1.40, -side * 1.40,
+  ];
+  for (const frac of [1, 0.5, 0.25]) {
+    const subStep = step * frac;
+    for (const turn of returnTurns) {
+      const angle = dir + turn;
+      let x = turn === 0 ? mix(p.x, home.x, Math.min(1, subStep / (length || 1))) : p.x + Math.sin(angle) * subStep;
+      let z = turn === 0 ? mix(p.z, home.z, Math.min(1, subStep / (length || 1))) : p.z + Math.cos(angle) * subStep;
+      const facing = heading == null ? angle : heading + deltaAngle(heading, angle) * blend(8, dt);
+      const floorY = fishBodyFloor({ x, y: home.y, z }, facing, body);
+      const targetY = Math.max(home.y, floorY);
+      const maxDy = subStep * 0.92;
+      const y = targetY > p.y ? Math.min(targetY, p.y + maxDy) : Math.max(targetY, p.y - maxDy);
+      const dy = y - p.y;
+      const horizStep = Math.sqrt(Math.max(0, subStep * subStep - dy * dy));
+      const hDist = Math.hypot(x - p.x, z - p.z);
+      if (hDist > horizStep + 1e-12) {
+        const ratio = horizStep / hDist;
+        x = p.x + (x - p.x) * ratio;
+        z = p.z + (z - p.z) * ratio;
+      }
+      const needY = heading == null ? home.y : fishBodyFloor({ x, y, z }, facing, body);
+      const place = { x, y: Math.max(y, needY), z };
+      if (Math.hypot(place.x - p.x, place.y - p.y, place.z - p.z) <= step + 1e-8 &&
+          fishClear(p, place, entry.s) && (heading == null || fishBodyClear(place, facing, body))) {
+        return { time: patrol.time, position: place, place, fleeing: false, dodgeSide: turn ? Math.sign(turn) : side };
+      }
+      // If a low rock lip blocks direct travel at home depth, glide smoothly up and forward over it.
+      if (heading != null && frac === 1 && turn === -side * .70) {
+        const liftDy = Math.min(step * 0.72, Math.max(0, -0.55 - p.y));
+        const liftH = Math.sqrt(Math.max(0, step * step - liftDy * liftDy));
+        const lx = mix(p.x, home.x, Math.min(1, liftH / (length || 1)));
+        const lz = mix(p.z, home.z, Math.min(1, liftH / (length || 1)));
+        const lf = heading + deltaAngle(heading, dir) * blend(8, dt);
+        const lp = { x: lx, y: Math.max(p.y + liftDy, fishBodyFloor({ x: lx, y: p.y + liftDy, z: lz }, lf, body)), z: lz };
+        if (Math.hypot(lp.x - p.x, lp.y - p.y, lp.z - p.z) <= step + 1e-8 &&
+            fishClear(p, lp, entry.s) && fishBodyClear(lp, lf, body)) {
+          return { time: patrol.time, position: lp, place: lp, fleeing: false, dodgeSide: side };
+        }
+      }
+    }
+  }
+  // If horizontal moves are blocked by a rock or slope lip, lift gently over it within step.
+  const liftY = Math.min(-0.55, p.y + step);
+  const lifted = { x: p.x, y: liftY, z: p.z };
+  if (heading != null && liftY > p.y + 1e-6 && fishClear(p, lifted, entry.s) && fishBodyClear(lifted, heading, body)) {
+    return { time: patrol.time, position: lifted, place: lifted, fleeing: false, dodgeSide: side };
+  }
+  return { time: patrol.time, position: p, place: p, fleeing: false, dodgeSide: -side };
 }
 
 function fleeAlongRock(entry, patrol, home, p, dx, dz, distance, dt, heading) {
   const length = SPEED.water * SPEED.factor * SHY.share * dt;
-  const direction = distance ? Math.atan2(dx,dz) : heading ?? 0;
+  const direction = distance ? Math.atan2(dx, dz) : heading ?? 0;
   const radius = Math.max(SHY.leash, entry.radiusX, entry.radiusZ * (1 + Math.abs(entry.skew ?? 0)));
   const side = patrol.dodgeSide ?? 1;
-  for (const turn of [0, side*.28, -side*.28, side*.55, -side*.55, side*.9, -side*.9, side*1.57, -side*1.57, side*2.2, -side*2.2, Math.PI]) {
-    const angle = direction + turn, step = length;
-    let x = p.x + Math.sin(angle)*step, z = p.z + Math.cos(angle)*step;
-    const ratio = Math.min(1, radius / (Math.hypot(x - entry.x, z - entry.z) || 1));
-    x = entry.x + (x - entry.x) * ratio;
-    z = entry.z + (z - entry.z) * ratio;
-    const span = Math.hypot(x - home.x, z - home.z);
-    if (span > SHY.leash) {
-      x = mix(home.x, x, SHY.leash / span);
-      z = mix(home.z, z, SHY.leash / span);
+  const hold = Math.max(0, (patrol.dodgeHold ?? 0) - dt);
+  const refHeading = patrol.lastBearing ?? heading;
+  const sameSide = [0, side * .28, side * .55, side * .9, side * 1.35, side * 1.75, side * 2.15, side * 2.55];
+  const otherSide = [-side * .28, -side * .55, -side * .9, -side * 1.35, -side * 1.75, -side * 2.15, -side * 2.55];
+  const backTurns = [Math.PI];
+
+  const tryList = (turns, minProgress, maxSwing) => {
+    for (const turn of turns) {
+      const angle = direction + turn;
+      let x = p.x + Math.sin(angle) * length, z = p.z + Math.cos(angle) * length;
+      const ratio = Math.min(1, radius / (Math.hypot(x - entry.x, z - entry.z) || 1));
+      x = entry.x + (x - entry.x) * ratio;
+      z = entry.z + (z - entry.z) * ratio;
+      const span = Math.hypot(x - home.x, z - home.z);
+      if (span > SHY.leash) {
+        x = mix(home.x, x, SHY.leash / span);
+        z = mix(home.z, z, SHY.leash / span);
+      }
+      if (Math.hypot(x - p.x, z - p.z) < length * minProgress) continue;
+      const bearing = Math.atan2(x - p.x, z - p.z);
+      // Do not let a leash-clamped angle deflect sharply off its intended direction or reverse travel.
+      if (maxSwing != null) {
+        if (Math.cos(bearing - angle) < 0.42) continue;
+        if (refHeading != null && Math.abs(deltaAngle(refHeading, bearing)) > maxSwing) continue;
+      }
+      const facing = heading == null ? bearing : heading + deltaAngle(heading, bearing) * blend(8, dt);
+      const targetY = heading != null ? Math.max(home.y, fishBodyFloor({ x, y: home.y, z }, facing, reefSizes[entry.s])) : home.y;
+      const place = { x, y: targetY, z };
+      if (!fishClear(home, place, entry.s) || !fishClear(p, place)) continue;
+      if (heading != null && !fishBodyClear(place, facing, reefSizes[entry.s])) continue;
+      const nextSide = turn && Math.abs(turn) < Math.PI - 1e-4 ? Math.sign(turn) : side;
+      const reversed = maxSwing == null && refHeading != null && Math.abs(deltaAngle(refHeading, bearing)) > 1.55;
+      const nextHold = nextSide !== side || reversed ? 0.65 : turn ? Math.max(hold, 0.35) : hold;
+      return { time: patrol.time, position: place, place, fleeing: true, dodgeSide: nextSide, dodgeHold: nextHold, lastBearing: bearing };
     }
-    if (Math.hypot(x-p.x,z-p.z) < step*.04) continue;
-    const place = {x,y:home.y,z};
-    if (!fishClear(home,place,entry.s) || !fishClear(p,place)) continue;
-    const bearing = Math.atan2(x-p.x,z-p.z);
-    const facing = heading == null ? bearing : heading + deltaAngle(heading,bearing)*blend(8,dt);
-    if (heading != null && !fishBodyClear(place,facing,reefSizes[entry.s])) continue;
-    return {time:patrol.time,position:place,place,fleeing:true,dodgeSide:turn ? Math.sign(turn) : side};
-  }
-  return {time:patrol.time,position:p,place:p,fleeing:true,dodgeSide:side};
+    return null;
+  };
+
+  return tryList(sameSide, 0.20, 1.55)
+    ?? tryList(sameSide, 0.04, 1.55)
+    ?? (hold <= 0 ? tryList(otherSide, 0.20, 1.55) : null)
+    ?? (hold <= 0 ? tryList(otherSide, 0.04, 1.55) : null)
+    ?? tryList(sameSide, 0.20, null)
+    ?? tryList(backTurns, 0.20, null)
+    ?? tryList(otherSide, 0.20, null)
+    ?? tryList(sameSide, 0.04, null)
+    ?? tryList(otherSide, 0.04, null)
+    ?? tryList(backTurns, 0.04, null)
+    ?? { time: patrol.time, position: p, place: p, fleeing: true, dodgeSide: side, dodgeHold: hold, lastBearing: patrol.lastBearing };
 }
 
 export function fishClear(from, to, id) {
@@ -1093,12 +1189,114 @@ export function schoolFormation(entry) {
   return slots;
 }
 
-export function schoolMember(home, slot, time) {
+export function stepSchoolAnchor(anchor, leader, home, leaderHeading, dt) {
+  if (!anchor.init) {
+    anchor.x = leader.x;
+    anchor.y = leader.y;
+    anchor.z = leader.z;
+    anchor.lx = leader.x;
+    anchor.ly = leader.y;
+    anchor.lz = leader.z;
+    anchor.heading = leaderHeading;
+    anchor.spread = 1;
+    anchor.lagging = false;
+    anchor.init = true;
+    return anchor;
+  }
+  const excursion = Math.hypot(leader.x - home.x, leader.z - home.z);
+  const away = excursion > 0.02;
+  if (away || anchor.lagging) {
+    anchor.lagging = true;
+    let nx, ny, nz, nextSpread;
+    if (away) {
+      const k = blend(2.8, dt);
+      nx = anchor.x + (leader.x - anchor.x) * k;
+      nz = anchor.z + (leader.z - anchor.z) * k;
+      const rFloor = 0.65 + 0.9 * anchor.spread;
+      const floorY = fishBodyFloor({ x: nx, y: leader.y, z: nz }, 0, { width: rFloor, below: 0.34, front: rFloor + 0.65, tail: rFloor + 0.65 });
+      const targetY = Math.max(leader.y, home.y, floorY);
+      ny = anchor.y + (targetY - anchor.y) * k;
+      const targetSpread = 1 - 0.60 * smooth(excursion / 0.85);
+      nextSpread = anchor.spread + (targetSpread - anchor.spread) * blend(5.5, dt);
+    } else {
+      // Adult is back on normal patrol: smoothly close residual offset at capped swim speed.
+      const decay = Math.exp(-3.5 * dt);
+      nx = leader.x + (anchor.x - anchor.lx) * decay;
+      ny = leader.y + (anchor.y - anchor.ly) * decay;
+      nz = leader.z + (anchor.z - anchor.lz) * decay;
+      nextSpread = 1 + (anchor.spread - 1) * decay;
+    }
+    const maxStep = 2.6 * dt;
+    const stepLen = Math.hypot(nx - anchor.x, ny - anchor.y, nz - anchor.z);
+    if (stepLen > maxStep && stepLen > 1e-6) {
+      const s = maxStep / stepLen;
+      nx = anchor.x + (nx - anchor.x) * s;
+      ny = anchor.y + (ny - anchor.y) * s;
+      nz = anchor.z + (nz - anchor.z) * s;
+    }
+    const mx = nx - anchor.x, mz = nz - anchor.z;
+    const desired = Math.hypot(mx, mz) > 0.0008 ? Math.atan2(mx, mz) : leaderHeading;
+    const nextHeading = anchor.heading + deltaAngle(anchor.heading, desired) * blend(5.5, dt);
+    // Check one center point with the tightened school envelope; if blocked, wait in place.
+    const r = 0.80 + 1.15 * nextSpread;
+    const env = { width: r, below: 0.32, front: r, tail: r };
+    const nearHome = !away && Math.hypot(nx - home.x, nz - home.z) < 0.12;
+    const clear = nearHome || fishBodyClear({ x: nx, y: ny, z: nz }, 0, env);
+    if (clear) {
+      anchor.x = nx;
+      anchor.y = ny;
+      anchor.z = nz;
+      anchor.spread = nextSpread;
+      anchor.heading = nextHeading;
+    } else if (!away) {
+      // Returning to patrol near a rock lip: lift gently over the lip while tightening smoothly.
+      const liftY = Math.min(-0.55, Math.max(ny, anchor.y + 1.4 * dt));
+      const tight = Math.min(anchor.spread, Math.max(0.42, anchor.spread - 1.5 * dt));
+      const rTight = 0.80 + 1.15 * tight;
+      const envTight = { width: rTight, below: 0.32, front: rTight, tail: rTight };
+      if (fishBodyClear({ x: nx, y: liftY, z: nz }, 0, envTight)) {
+        anchor.x = nx;
+        anchor.y = liftY;
+        anchor.z = nz;
+        anchor.spread = tight;
+        anchor.heading = nextHeading;
+      } else {
+        anchor.y = liftY;
+        anchor.spread = tight;
+        anchor.heading = nextHeading;
+      }
+    } else {
+      anchor.spread = nextSpread;
+      anchor.heading += deltaAngle(anchor.heading, leaderHeading) * blend(4.0, dt);
+    }
+    if (!away && Math.hypot(leader.x - anchor.x, leader.y - anchor.y, leader.z - anchor.z) <= 0.02 && anchor.spread > 0.98) {
+      anchor.x = leader.x;
+      anchor.y = leader.y;
+      anchor.z = leader.z;
+      anchor.heading = leaderHeading;
+      anchor.spread = 1;
+      anchor.lagging = false;
+    }
+  } else {
+    anchor.x = leader.x;
+    anchor.y = leader.y;
+    anchor.z = leader.z;
+    anchor.heading = leaderHeading;
+    anchor.spread = 1;
+    anchor.lagging = false;
+  }
+  anchor.lx = leader.x;
+  anchor.ly = leader.y;
+  anchor.lz = leader.z;
+  return anchor;
+}
+
+export function schoolMember(home, slot, time, spread = 1) {
   const phase = time*1.55+slot.phase;
   return {
-    x:home.x+slot.x+.055*Math.sin(phase),
+    x:home.x+slot.x*spread+.055*Math.sin(phase),
     y:home.y+slot.y+.075*Math.sin(phase*.7),
-    z:home.z+slot.z+.045*Math.cos(phase),
+    z:home.z+slot.z*spread+.045*Math.cos(phase),
   };
 }
 

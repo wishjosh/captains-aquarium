@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>두툽상어 모형 보기</title>
+<style>
+  :root{color-scheme:dark;font-family:system-ui,"Malgun Gothic",sans-serif;background:#0a1821;color:#ecf3f4}
+  *{box-sizing:border-box}
+  body{margin:0}
+  main{max-width:1060px;margin:auto;padding:clamp(14px,3vw,32px)}
+  h1{font-size:clamp(1.3rem,3vw,1.9rem);margin:0 0 16px;font-weight:650}
+  #stage{position:relative;border-radius:12px;overflow:hidden;background:#16313d}
+  canvas{display:block;width:100%;height:clamp(260px,55vw,540px)}
+  #names{position:absolute;inset:auto 0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;text-align:center;
+    font-size:clamp(12px,2vw,16px);text-shadow:0 1px 4px #0b1924;color:#fff;pointer-events:none}
+  #names[hidden], [hidden]{display:none}
+  #status{position:absolute;bottom:10px;left:16px;margin:0;font-size:.88rem}
+  #status:empty{display:none}
+  .controls{display:flex;gap:12px 20px;flex-wrap:wrap;margin-top:16px}
+  fieldset{padding:0;border:0;margin:0;min-width:0}
+  legend{padding:0;margin-bottom:6px;color:#b9cbd1;font-size:.83rem}
+  button{font:inherit;font-size:.87rem;min-height:40px;padding:5px 11px;border:1px solid #4d6871;
+    border-radius:7px;background:#142a36;color:#eaf3f4;cursor:pointer}
+  button[aria-pressed="true"]{background:#b9e4e3;color:#102d3c;border-color:#b9e4e3}
+  button:disabled{opacity:.45;cursor:default}
+  button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  body.capture main{padding:0;max-width:none}
+  body.capture #stage{border-radius:0}
+  body.capture canvas{height:100dvh}
+  body.capture h1, body.capture .controls{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>두툽상어 모형 보기</h1>
+  <div id="stage">
+    <canvas aria-label="두툽상어의 생김새와 헤엄치는 모습"></canvas>
+    <div id="names" hidden><span>돌돔</span><span>자바리</span><span>성대</span><span>두툽상어</span></div>
+    <p id="status" role="status"></p>
+  </div>
+  <div class="controls">
+    <fieldset data-control="motion"><legend>움직임</legend>
+      <button type="button" data-value="swim">헤엄치기</button>
+      <button type="button" data-value="stop">멈추기</button>
+    </fieldset>
+    <fieldset data-control="turn"><legend>방향 틀기</legend>
+      <button type="button" data-value="left">왼쪽</button>
+      <button type="button" data-value="straight">곧장</button>
+      <button type="button" data-value="right">오른쪽</button>
+    </fieldset>
+    <fieldset data-control="mode"><legend>표면</legend>
+      <button type="button" data-value="clay">회색</button>
+      <button type="button" data-value="color">색</button>
+      <button type="button" data-value="wire">선 보기</button>
+    </fieldset>
+    <fieldset data-control="view"><legend>방향</legend>
+      <button type="button" data-value="side">옆</button>
+      <button type="button" data-value="top">위</button>
+      <button type="button" data-value="front">앞</button>
+      <button type="button" data-value="angle">비스듬히</button>
+    </fieldset>
+    <fieldset data-control="scene"><legend>장면</legend>
+      <button type="button" data-value="sand">모래 바닥</button>
+      <button type="button" data-value="compare">비교</button>
+    </fieldset>
+  </div>
+</main>
+<script type="module" src="./catshark-study.mjs"></script>
+</body>
+</html>

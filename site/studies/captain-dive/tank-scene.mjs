@@ -1,8 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid27";
-import { homePose } from "./tank-rules.mjs?v=kid27";
-import { GURNARD_ID } from "./reef-species.mjs?v=kid27";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid27";
+import { loadReefModels } from "./reef-fish.mjs?v=kid28";
+import { homePose } from "./tank-rules.mjs?v=kid28";
+import { GURNARD_ID, CATSHARK_ID } from "./reef-species.mjs?v=kid28";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid28";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));
@@ -108,7 +108,7 @@ export async function createTank(
         photoCamera.top = (half * 0.46) / 0.76;
         photoCamera.bottom = -photoCamera.top;
         photoCamera.updateProjectionMatrix();
-        node.rotation.set(0, -1.18, card.id === GURNARD_ID ? -.26 : 0);
+        node.rotation.set(0, -1.18, card.id === GURNARD_ID ? -.26 : card.id === CATSHARK_ID ? -.14 : 0);
         node.position.copy(shift).negate();
         photoScene.add(node);
         renderer.render(photoScene, photoCamera);
@@ -194,12 +194,12 @@ export async function createTank(
         r.node.position.set((pose.x - .5)*halfW*2, (.5 - pose.y)*camera.top*2, pose.z);
         r.node.rotation.y = pose.heading;
         // Reserve space for the name, and keep fish clear of the roof on small screens.
-        const width = r.id === 9 ? .35 : r.id === 2 || r.id === 8 ? .306
+        const width = r.id === 9 ? .35 : r.id === CATSHARK_ID ? .34 : r.id === 2 || r.id === 8 ? .306
           : r.id === 6 || r.id === 5 || r.id === 0 ? .197 : .226;
         pose.size *= (r.id === GURNARD_ID ? 1.25 : 1) * Math.min(width * 2 * halfW, camera.top * (r.id === 9 ? .76 : .416)) / r.span;
       } else {
         r.node.position.set(0, 0.035 * Math.sin(t), 0).sub(r.shift);
-        r.node.rotation.set(0, -1.18, r.id === GURNARD_ID ? -.34 : 0);
+        r.node.rotation.set(0, -1.18, r.id === GURNARD_ID ? -.34 : r.id === CATSHARK_ID ? -.12 : 0);
       }
       r.node.scale.copy(r.baseScale).multiplyScalar(pose.size);
       r.swimCenter.copy(r.node.position);
@@ -210,7 +210,9 @@ export async function createTank(
         r.node.position.sub(point);
       }
       if (!local && r.id === GURNARD_ID) r.node.userData.setTime(t, 1);
-      else if (r.id !== GURNARD_ID) r.node.userData.update?.(dt);
+      else if (r.id === CATSHARK_ID) {
+        r.node.userData.update?.(dt, local ? .22 * Math.sin(.34 * t) : 0);
+      } else if (r.id !== GURNARD_ID) r.node.userData.update?.(dt);
       const badge = badges.get(r.id);
       if (r.slot === (focused === null ? 0 : focusedSlot) && badge && !badge.hidden) {
         point.copy(r.swimCenter);

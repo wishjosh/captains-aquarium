@@ -1,10 +1,10 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid27";
+import { initialRecord } from "./reef-motion.mjs?v=kid28";
 import {
   HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid27";
+} from "./reef-species.mjs?v=kid28";
 
 export function tankCollection(raw, arrivals = "") {
   const { counts, photos = [] } = initialRecord(raw);
@@ -48,7 +48,8 @@ export const tanks = [
     { name: "깊은 바위의 그늘진 틈", spots: [[.724, .713, .115]] },
   ] },
   { sea: "제주", name: "모래 바닥", scene: "seabed", homes: [
-    { name: "깊은 모래 바닥", spots: [[.47, .69, .22], [.76, .58, .11], [.22, .81, .12]] },
+    { name: "깊은 모래 바닥", spots: [[.34, .73, .15]] },
+    { name: "깊은 바위 둘레", spots: [[.68, .44, .14]] },
   ] },
 ].map((tank) => {
   const places = tank.homes.flatMap(({ name, spots }) =>
@@ -81,7 +82,7 @@ export function tankCount(tank, cards) {
 // even a group of three doesn't mask its neighbours or the label beneath it.
 export function homePose(place, slot, members, time) {
   const { id, x, y, range } = place;
-  const speed = id === 5 ? 1.12 : id === 2 ? .88 : id === 4 ? .58 : id === 9 ? .68 : id === 0 ? .76 : id === 8 ? .26 : .38;
+  const speed = id === 5 ? 1.12 : id === 2 ? .88 : id === 4 ? .58 : id === 9 ? .68 : id === 0 ? .76 : id === 8 ? .26 : id === 11 ? .34 : .38;
   const a = speed * time + (id === 1 || id === 5 || id === 8 || id === 0 ? Math.PI : 0) - slot * .37;
   const spread = slot - (members - 1) / 2;
   return {

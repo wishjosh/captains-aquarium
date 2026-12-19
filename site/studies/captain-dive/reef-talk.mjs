@@ -44,8 +44,8 @@ export function talkBox(dialog) {
   return (scene, onFinish, onLine) => {
     advance = conversation(scene, ([side, expression, text], index) => {
       dialog.dataset.side = side;
-      get("left").src = scene.left[expression] + "?v=kid27";
-      get("right").src = scene.right.radio + "?v=kid27";
+      get("left").src = scene.left[expression] + "?v=kid28";
+      get("right").src = scene.right.radio + "?v=kid28";
       get("speaker").textContent = scene[side].name;
       get("line").textContent = text;
       const last = index === scene.lines.length - 1;

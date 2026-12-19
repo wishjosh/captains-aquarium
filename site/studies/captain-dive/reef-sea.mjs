@@ -59,6 +59,7 @@ export const reef = { bottom, routeDepth, coastMix:z=>ramp(19,22,z),
 const rock = (x,d,w,r,h) => [x,zAt(d),w,r,h];
 export const GROTTO = rock(16,26,3.2,2.4,3.5), EAVE = rock(19.6,11.6,2.5,1.8,2.9);
 export const DEN = rock(12,125.6,3.7,2.35,3.9);
+export const SHARK_ROCK = rock(3,108.5,1.9,1.6,3.4);
 export const jambs = [GROTTO,DEN].flatMap(([x,z,w])=>[-1,1].map(s=>[x+s*(w-.74),z+2,.8,1.1,2.5]));
 export const seaweedRocks = [rock(-20,12,2,1.6,1.8),rock(-16,9,1.6,1.4,1.5),rock(-25,9,2,1.6,2)];
 export const offshoreRocks = [
@@ -68,11 +69,13 @@ export const offshoreRocks = [
   rock(-16,109,2.6,2,4),rock(27,100,3.2,3,4),rock(30,112,3,3,5),
   rock(-6,121,3.2,2.6,4),rock(15.08,120.6,2.03,2.4,2.85),rock(5,126,3,2,3.8),
   rock(-12,130,3,2,5.4),rock(23,129,3,3,5.2),
+  SHARK_ROCK,
 ];
-export const rocks = [GROTTO,EAVE,DEN,...jambs,...seaweedRocks,...offshoreRocks,
+export const rocks = [GROTTO,EAVE,DEN,...jambs,...seaweedRocks,...offshoreRocks.slice(0,-1),
   rock(-28,25,2.8,2.5,3),rock(-18,30,2,1.5,2.8),rock(-12,32,1.3,1.7,2.3),
   rock(23,25,3,3,3.1),rock(13,33,1.8,1.4,2.5),rock(24,8,2,2,2.5),
-  rock(-14,44,1.4,1.3,2),rock(10,43,1.5,1.6,2.1),rock(24,48,1.8,1.3,2.1)];
+  rock(-14,44,1.4,1.3,2),rock(10,43,1.5,1.6,2.1),rock(24,48,1.8,1.3,2.1),
+  SHARK_ROCK];
 export const urchins = [[1,20,.18],[1.55,20.4,.12],[-2,23,.16],[2.1,26,.17],
   [2.6,26.3,.11],[-.65,30,.15],[-.2,30.1,.2]];
 // Centres and radii used by both the field guide map and the instanced scenery.
