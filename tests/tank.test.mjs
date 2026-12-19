@@ -47,7 +47,7 @@ test("empty or damaged records retain the search hints and never announce unseen
     cards.map((c) => c.habitat).slice(0, 3),
     ["바위턱 위", "큰 바위 틈과 입구", "모래 물길"],
   );
-  assert.ok(cards.every((c) => c.habitat && c.description));
+  assert.ok(cards.every((c) => c.habitat && c.livesIn && c.trait));
   assert.ok(cards.every((c) => !c.visible && !c.fresh));
   assert.ok(tankCollection(null).every((c) => !c.count));
 });

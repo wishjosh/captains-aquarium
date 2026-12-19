@@ -8,11 +8,11 @@
     />
     <meta name="theme-color" content="#7fd6ff" />
     <title>수조와 바다 생물 노트 · 캡틴 다이브</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid25" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid25" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid25" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid26" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid26" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid26" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="tank.css?v=kid25" />
+    <link rel="stylesheet" href="tank.css?v=kid26" />
   </head>
   <body>
     <main>
@@ -50,12 +50,33 @@
         <div id="entries"></div>
         <article id="detail" hidden>
           <div class="detail-heading">
-            <div><h3 id="detail-name"></h3><p id="habitat" hidden></p></div>
+            <h3 id="detail-name"></h3>
             <button id="close" type="button">닫기</button>
           </div>
           <p id="memo-by" hidden>할아버지의 메모</p>
-          <p id="description"></p>
-          <p id="method"></p>
+          <p id="description" class="memo" hidden></p>
+          <p id="method" hidden></p>
+          <div id="facts" data-side="real" hidden>
+            <div class="sides">
+              <button id="side-real" type="button" aria-pressed="true">실제 바다 이야기</button>
+              <button id="side-game" type="button" aria-pressed="false">게임 정보</button>
+            </div>
+            <div class="real">
+              <section>
+                <p><b>사는 곳</b><span id="lives-in"></span></p>
+                <p><b>특징</b><span id="trait"></span></p>
+              </section>
+              <section class="why">
+                <h4>데려온 이유</h4>
+                <p id="why-text"></p>
+              </section>
+            </div>
+            <section class="game">
+              <p><b>기록</b><span id="record"></span></p>
+              <p><b>만나는 곳</b><span id="habitat"></span></p>
+              <p><b>수집 방법</b><span id="how"></span></p>
+            </section>
+          </div>
           <a id="find" class="find" href="reef.html" hidden>찾으러 가기 ↗</a>
         </article>
         <p id="storage-status" role="status" hidden>
@@ -63,6 +84,6 @@
         </p>
       </section>
     </main>
-    <script type="module" src="tank.mjs?v=kid25"></script>
+    <script type="module" src="tank.mjs?v=kid26"></script>
   </body>
 </html>

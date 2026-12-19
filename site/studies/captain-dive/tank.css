@@ -245,14 +245,15 @@ h2 {
   );
 }
 .slot b {
-  font-size: clamp(0.64rem, 3vw, 0.86rem);
-  letter-spacing: -0.04em;
+  font-size: clamp(0.7rem, 3.4vw, 0.95rem);
+  letter-spacing: -0.06em;
   white-space: nowrap;
 }
 .slot span.count,
 .hint {
   color: var(--ink);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
+  letter-spacing: -0.03em;
 }
 /* A newly arrived species gets a warm dot on its portrait. */
 .slot button.fresh .portrait::after {
@@ -278,11 +279,13 @@ h2 {
   border: 1px solid #a3d8ef;
   border-radius: 12px;
   background: var(--foam);
-  padding: 10px 13px;
+  padding: 11px 13px 13px;
   min-height: 140px;
+  max-height: 60dvh;
 }
 h3 {
-  font-size: 1.12rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.04em;
 }
 #close {
   padding: 7px 13px;
@@ -290,34 +293,100 @@ h3 {
   border: 0;
   border-radius: 16px;
 }
-#description,
-#method {
-  font-size: 0.85rem;
-  margin-top: 7px;
+#detail {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 1.06rem;
+  line-height: 1.42;
   word-break: keep-all;
-}
-#method {
-  color: var(--ink);
-  font-weight: 650;
+  text-wrap: pretty;
 }
 #memo-by {
-  margin-top: 7px;
-  font-size: .74rem;
+  margin-top: 8px;
+  font-size: .9rem;
   font-weight: 750;
   color: #8a5a1c;
 }
 /* Grandpa's line reads as a strip of old paper. */
-#description.memo {
-  margin-top: 3px;
-  padding: 8px 11px;
+#description {
+  margin-top: 4px;
+  padding: 10px 13px;
   border-left: 4px solid #d9a441;
   border-radius: 4px 9px 9px 4px;
   background: var(--sand);
   color: #5a3a12;
   font-weight: 650;
 }
+#method {
+  margin-top: 9px;
+  font-weight: 650;
+}
+/* One side for the real animal, one for the game. Both share a grid cell, so
+   switching never changes the height of the card or the tank above it. */
+#facts {
+  display: grid;
+  margin-top: 8px;
+}
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.sides button {
+  min-height: 42px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 11px 11px 0 0;
+  background: #e6eef4;
+  color: #47657f;
+  font-size: 1rem;
+  letter-spacing: -.02em;
+}
+#side-real[aria-pressed=true] { background: #d3f1e1; color: #0b5a3e; }
+#side-game[aria-pressed=true] { background: var(--ink); color: white; }
+.real, .game { grid-area: 2 / 1; }
+[data-side=real] .game, [data-side=game] .real { visibility: hidden; }
+.real section, .game { padding: 10px 12px; }
+.real section { background: #d3f1e1; }
+.real b { color: #0b5a3e; }
+.real .why {
+  margin-top: 7px;
+  padding-block: 8px 9px;
+  border-radius: 11px;
+  background: #fff0bd;
+  font-weight: 700;
+}
+#facts h4 {
+  margin: 0;
+  color: #7a5200;
+  font-size: .92rem;
+  font-weight: 800;
+}
+#facts p:has(b) {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 10px;
+}
+#facts p + p { margin-top: 6px; }
+#facts b { font-weight: 800; }
+.real section:first-child, .game { border-radius: 0 0 11px 11px; }
+.real p > b { min-width: 3.3em; }
+.game { background: var(--ink); color: white; }
+.game b { min-width: 4.4em; color: var(--sun); }
+#how { white-space: pre-line; }
+/* An open card takes the space of the headings around it. */
+#catalog:has(#detail:not([hidden])) .book-heading { display: none; }
+@media (max-height: 740px) and (min-height: 481px) {
+  main:has(#facts:not([hidden])) #tank-bar { display: none; }
+  main:has(#facts:not([hidden])) #view-tip { bottom: 4px; padding: 2px 9px; font-size: .7rem; }
+}
 #detail .find {
-  margin-top: 6px;
+  margin-top: 11px;
+  padding: 11px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--sun);
+  font-size: 1rem;
 }
 #storage-status {
   font-size: 0.76rem;
@@ -349,6 +418,7 @@ h3 {
   grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
   gap: clamp(8px, 2.6vw, 14px);
 }
+#glass { grid-row: 3; }
 #catalog { grid-row: 4; }
 #choices button {
   display: flex;
@@ -539,12 +609,6 @@ h3 {
   border: 2px solid white;
   box-shadow: inset 0 3px #ffeb9f, 0 3px #0b3a6685, 0 0 0 6px #ffffff24;
 }
-#habitat {
-  font-weight: 700;
-  font-size: .82rem;
-  color: #095487;
-  word-break: keep-all;
-}
 #total {
   background: var(--ink);
   color: white;
@@ -564,11 +628,10 @@ h3 {
   #places button.fish-name { font-size: .70rem; padding: 3px 7px; }
   .book-heading { margin-bottom: 5px; }
   #detail { padding: 7px 10px; }
-  #method, #description { font-size: .8rem; }
-  h3 { font-size: 1rem; }
 }
 @media (max-height: 480px) {
   main { overflow-y: auto; grid-template-rows: auto auto minmax(225px,1fr) auto; }
+  #detail { max-height: none; }
 }
 
 .light::before {

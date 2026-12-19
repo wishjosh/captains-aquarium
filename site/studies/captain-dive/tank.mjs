@@ -1,7 +1,7 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid25";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid25";
-import { countText } from "./reef-species.mjs?v=kid25";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid25";
+import { initialRecord } from "./reef-motion.mjs?v=kid26";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid26";
+import { countText } from "./reef-species.mjs?v=kid26";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid26";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -95,6 +95,14 @@ function hunt(id) {
     location.assign(diveAddress(id));
   }
 }
+// The card keeps the real animal and the game's own rules on separate sides.
+function showSide(side) {
+  $("facts").dataset.side = side;
+  $("side-real").setAttribute("aria-pressed", String(side === "real"));
+  $("side-game").setAttribute("aria-pressed", String(side === "game"));
+}
+onActivate($("side-real"), () => showSide("real"));
+onActivate($("side-game"), () => showSide("game"));
 function select(id, slot = 0) {
   const card = cards[id];
   const group = tanks.find(t => t.ids.includes(id));
@@ -106,19 +114,25 @@ function select(id, slot = 0) {
   selected = id;
   if (current) tank?.focus(card.count ? id : null, slot);
   $("places").hidden = true;
-  $("habitat").hidden = !card.count;
-  $("habitat").textContent = card.habitat;
   $("entries").hidden = true;
   $("detail").hidden = false;
-  $("detail-name").textContent = card.count
-    ? card.name + " · " + countText(card)
-    : "그림이 비어 있어요";
+  $("detail").scrollTop = 0;
+  $("detail-name").textContent = card.count ? card.name : "그림이 비어 있어요";
   // Grandpa's words stay in an empty slot until the captain brings the picture.
-  $("memo-by").hidden = !!card.count;
-  $("description").classList.toggle("memo", !card.count);
-  $("description").textContent = card.count ? card.description : card.memo;
-  $("method").hidden = !card.count && !closed;
-  $("method").textContent = card.count ? card.method : story.progress(forestCount(book)) + " · 모두 만나면 갈 수 있어요.";
+  $("memo-by").hidden = $("description").hidden = !!card.count;
+  $("description").textContent = card.count ? "" : card.memo;
+  $("method").hidden = !!card.count || !closed;
+  $("method").textContent = story.progress(forestCount(book)) + " · 모두 만나면 갈 수 있어요.";
+  $("facts").hidden = !card.count;
+  showSide("real");
+  if (card.count) {
+    $("lives-in").textContent = card.livesIn;
+    $("trait").textContent = card.trait;
+    $("why-text").textContent = card.why;
+    $("record").textContent = countText(card);
+    $("habitat").textContent = card.habitat;
+    $("how").textContent = card.method + (card.tip ? "\n" + card.tip : "");
+  }
   $("find").hidden = closed || !!card.count;
   $("view-tip").hidden = !card.count || !tank || graphicsFailed;
   $("close").focus({ preventScroll: true });
@@ -128,7 +142,6 @@ function closeCard(switching = false) {
   const id = selected;
   selected = null;
   if (current && !switching) tank?.focus(null);
-  $("habitat").hidden = true;
   updateGlass();
   $("view-tip").hidden = $("detail").hidden = true;
   $("entries").hidden = false;
@@ -167,7 +180,7 @@ for (const card of cards) {
     }
   } else {
     portrait.append(element("span", "silhouette", "?"));
-    button.append(element("b", "", "아직 수집 전"));
+    button.append(element("b", "", "수집 전"));
     button.setAttribute("aria-label", "아직 수집하지 못했어요. " +
       (forestSpecies.includes(card.id) || seaOpen(book) ? card.habitat : "숲 너머"));
   }
@@ -264,7 +277,7 @@ function showTank() {
 }
 showTank();
 function unavailable() {
-  $("places").hidden = $("habitat").hidden = true;
+  $("places").hidden = true;
   graphicsFailed = true;
   $("tank-status").hidden = false;
   $("tank-status").textContent =
@@ -278,7 +291,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid25");
+    const { createTank } = await import("./tank-scene.mjs?v=kid26");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

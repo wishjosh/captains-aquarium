@@ -1,4 +1,4 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid25";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid26";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const HABITATS = [
@@ -25,78 +25,91 @@ export const contains = (h, x, z) =>
 // press-and-release duel whose warning shows as `tell`. `shoal` is how many of
 // one species the tank shows at once (three unless stated). `memo` is what
 // grandpa had written in the note before the captain filled in the picture.
+// `why` is the captain's own line on why this species was brought along.
+// `livesIn` and `trait` describe the real animal (sources: the habitat survey of
+// 12-14); `habitat` and `tip` are about this game. The note shows them apart.
 export const reefSpecies = [
   {
     name: "자리돔",
     memo: "바위턱 위에 모여 산다. 늘 여럿이 함께 다닌다.",
+    why: "제주의 여름 음식인 자리물회를 알리고 싶어요.",
     gesture: "follow",
     halfAngle: 21,
-    description:
-      "제주 연안에서 무리 지어 살아요. 수조에서도 이웃 자리돔과 나란히 헤엄쳐요.",
+    livesIn: "바위가 많은 얕은 바다. 바위 위쪽 물 가운데에서 지내요.",
+    trait: "여럿이 무리 지어 헤엄쳐요. 물에 떠다니는 아주 작은 동물을 먹어요.",
   },
   {
     name: "가시복",
     memo: "큰 바위 틈에 산다. 놀라면 몸을 둥글게 부풀린다.",
+    why: "놀라면 가시를 세우는 모습을 보여 주고 싶어요.",
     gesture: "hold",
     tell: "puff",
     halfAngle: 17,
-    description:
-      "놀라면 몸을 둥글게 부풀려요. 수조에서도 가끔 통통하게 부푼 모습을 볼 수 있어요.",
+    livesIn: "바위틈과 굴이 있는 바다.",
+    trait: "낮에는 바위틈에서 쉬고 밤에 먹이를 찾아요. 놀라면 물을 들이켜 몸을 부풀려요.",
   },
   {
     name: "용치놀래기",
     memo: "모래 물길에 산다. 길쭉한 몸에 무늬가 알록달록하다.",
+    why: "밤이면 모래 속에 들어가 쉬는 모습을 보여 주고 싶어요.",
     gesture: "follow",
     halfAngle: 12,
-    description:
-      "길쭉한 몸에 알록달록한 무늬가 있어요. 방향을 틀 때 옆모습을 살펴보세요.",
+    livesIn: "바위 옆의 자갈과 모래 바닥.",
+    trait: "낮에 바닥의 작은 동물을 먹어요. 자라면서 암컷이 수컷으로 바뀌기도 해요.",
   },
   {
     name: "돌돔",
     memo: "섬 바위턱에 산다. 검은 세로 띠가 일곱 줄이다.",
+    why: "단단한 이빨로 성게를 깨 먹는 모습을 보여 주고 싶어요.",
     gesture: "hold",
     tell: "shake",
     hint: "돌돔은 몇 번이고 몸을 흔든단다. 멈출 때마다 다시 꾹 누르렴.",
     halfAngle: 15,
-    description:
-      "검은 세로 띠가 일곱 줄이에요. 여러 번 몸을 흔들어요. 멈출 때마다 다시 꾹 눌러요.",
+    livesIn: "바위가 많은 얕은 바다.",
+    trait: "검은 세로 띠가 일곱 줄이에요. 바위에 붙은 따개비와 소라도 깨 먹어요.",
+    tip: "멈출 때마다 다시 꾹 눌러요.",
   },
   {
     name: "범돔",
     memo: "큰 돌 밑 그늘에 산다. 노란 몸에 검은 띠가 비스듬하다.",
+    why: "바위 그늘에 여럿이 모여 지내는 모습을 보여 주고 싶어요.",
     gesture: "follow",
     halfAngle: 15,
-    description:
-      "노란 몸에 비스듬한 검은 띠가 있어요. 둥근 옆모습을 살펴보세요.",
+    livesIn: "바위 턱 밑과 굴.",
+    trait: "노란 몸에 비스듬한 검은 띠가 있어요. 새우와 조개, 갯지렁이를 먹어요.",
   },
   {
     name: "파랑돔",
     memo: "자갈과 돌 가장자리에 산다. 작고 파란데 꼬리만 노랗다.",
+    why: "작은 바위 조각 사이에 모여 사는 모습을 보여 주고 싶어요.",
     gesture: "follow",
     halfAngle: 18,
-    description:
-      "작은 파란 몸에 노란 꼬리가 달렸어요. 여럿이 모여 재빠르게 헤엄쳐요.",
+    livesIn: "부서진 돌이 깔린 얕은 바다 바닥.",
+    trait: "몸은 파랗고 꼬리는 노란색이에요. 물에 떠다니는 아주 작은 동물을 먹어요.",
   },
   {
     name: "줄도화돔",
     memo: "큰 바위 틈 그늘에 산다. 여럿이 모여 가만히 떠 있다.",
+    why: "아빠가 알을 입에 물고 돌보는 모습을 보여 주고 싶어요.",
     gesture: "follow",
     halfAngle: 20,
-    description:
-      "분홍빛 작은 몸에 큰 눈과 검은 줄이 있어요. 바위 그늘에 여럿이 모여 가만히 떠 있어요.",
+    livesIn: "바위가 많은 바다의 그늘.",
+    trait: "낮에는 그늘에 모여 있고, 밤에는 흩어져 한 마리씩 헤엄쳐요.",
   },
   {
     name: "벵에돔",
     memo: "해조류 난 갯바위에 산다. 검푸른 몸으로 재빠르게 방향을 바꾼다.",
+    why: "어릴 때 바위 웅덩이에서도 산다는 걸 알리고 싶어요.",
     gesture: "follow",
     halfAngle: 13,
     shoal: 2,
-    description:
-      "검푸른 몸에 비늘마다 점이 있어요. 바위 가까이에서 재빠르게 방향을 바꿔요.",
+    livesIn: "해조류가 많은 바위와 자갈 바닷가.",
+    trait: "검푸른 몸에 비늘마다 점이 있어요. 해조류와 작은 동물을 먹어요.",
   },
   {
     name: "자바리",
     memo: "섬 너머 깊은 바위 그늘에 산다. 굴로 잘 숨는다.",
+    why: "수가 줄어 걱정되는 물고기라 지켜 주고 싶어요.",
     gesture: "hold",
     tell: "burrow",
     hint: "자바리는 굴로 숨는단다. 네가 먼저 굴 앞을 막아 보렴.",
@@ -104,18 +117,21 @@ export const reefSpecies = [
     reason: "protect",
     halfAngle: 16,
     shoal: 1,
-    description:
-      "제주에서 다금바리라고 부르는 큰 물고기예요. 굴로 숨기 전에 굴 앞을 막고 다가가요.",
+    livesIn: "바위 구멍과 그늘. 다 자라면 깊은 곳에서도 살아요.",
+    trait: "제주에서는 다금바리라고 불러요. 낮에는 바위 구멍에서 쉬고 저녁에 작은 물고기를 먹어요.",
+    tip: "굴로 숨기 전에 굴 앞을 막고 다가가요.",
   },
   {
     name: "방어",
     memo: "넓은 바다를 크게 돈다. 지나가도 다시 온다.",
+    why: "겨울이 제철인 제주 방어를 알리고 싶어요.",
     hint: "방어는 크게 돌아 다시 온단다. 길목에서 기다려 보렴.",
     gesture: "follow",
     halfAngle: 14,
     shoal: 1,
-    description:
-      "길고 날쌘 몸에 노란 옆줄이 있어요. 물살이 일면 곧 빨라져요. 크게 돌아올 길목에서 기다려요.",
+    livesIn: "가까운 바다와 먼바다를 오가요.",
+    trait: "따뜻한 바닷물을 따라 무리 지어 다녀요. 작은 물고기를 먹어요.",
+    tip: "크게 돌아올 길목에서 기다려요.",
   },
 ].map((species, id) => ({ ...species, habitat: homeOf(id).name }));
 // How each hold species warns, in the guide and during the duel.
@@ -141,8 +157,7 @@ export const tells = {
 };
 // Why the captain brings a species along (direction doc, 12-18): to show the
 // Jeju sea to people, or to protect a fish that is growing scarce. Species
-// without a `reason` are shown to people; which ones need protecting waits on
-// the species research. A protected species comes to the aquarium once; after
+// without a `reason` are shown to people. A protected species comes to the aquarium once; after
 // that a won duel only takes its photo and the fish stays in the sea.
 export const reasons = {
   share: "제주 바다를 알리러 함께 가요.",

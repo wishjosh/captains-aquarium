@@ -4,12 +4,12 @@ import {
   LAP, HIDE, SPEED, CAPTAIN, lapAt, denStep, blocksDen, duelEntries, fishPlace,
   DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS, inTrackRange,
   makeDuelPlan, newDuel, advanceDuel, rockBlocksTrack, initialRecord
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid25";
-import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid25";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid25";
-import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid25";
-import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid25";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid25";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid26";
+import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid26";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid26";
+import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid26";
+import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid26";
+import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid26";
 
 const entry = id => duelEntries.find(e => e.s === id);
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
@@ -110,12 +110,12 @@ test("only the missing grouper replaces its chart target with a memo, even on di
   assert.deepEqual(reefSpecies.flatMap((s,i)=>s.hint?[i]:[]),[3,8,9]);
   assert.equal(forestSpecies.length,7);
   const cards = tankCollection({counts});
-  assert.match(cards[3].description,/멈출 때마다/);
-  assert.match(cards[8].description,/굴 앞/);
-  assert.match(cards[9].description,/길목/);
+  assert.match(cards[3].tip,/멈출 때마다/);
+  assert.match(cards[8].tip,/굴 앞/);
+  assert.match(cards[9].tip,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid25";
+import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid26";
 
 test("the chart prompt reserves a slot and radios win over duel, memo and buoy copy", () => {
   const busy = { radio: true, urgent: true, memo: true, buoy: true, note: true };
