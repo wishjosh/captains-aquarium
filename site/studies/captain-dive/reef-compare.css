@@ -1,4 +1,4 @@
-.compare-trial .duel-study #hud #white-memo {
+.duel-study #hud.chapter-observing #white-memo {
   width: min(212px, 100%);
   font-size: 14px;
   padding: 5px 9px;
@@ -12,7 +12,10 @@
 .compare-trial #board-boat,
 .compare-trial #again-dive,
 .compare-trial #open-chapter-note { min-height: 48px; }
-.compare-trial #next-family.complete { display: none; }
+.compare-trial #next-family.complete,
+.duel-study #hud.chapter-observing #next-family.complete { display: none; }
+.duel-study :is(#intro-actions, #result) .chapter-note-button { min-height: 48px; }
+#deck-chapter-note { grid-column: 1 / -1; }
 
 #compare-signal {
   position: absolute;
@@ -83,6 +86,7 @@
 }
 #compare-dialog button:focus-visible { outline: 3px solid #b57824; outline-offset: 1px; }
 .compare-actions, .compare-pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#compare-notebook .compare-pictures:has(figure:only-child) { grid-template-columns: 1fr; }
 .compare-pictures figure { margin: 0; min-width: 0; position: relative; }
 .compare-pictures img {
   display: block;
@@ -128,7 +132,7 @@
   #compare-dialog { width: min(625px, calc(100% - 20px)); }
   #compare-dialog[data-mode="compare"] .compare-pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #compare-notebook:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 14px; }
-  #compare-notebook > :is(h2,button) { grid-column: 1 / -1; }
+  #compare-notebook > :is(h2,button,.compare-next-memo) { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   #compare-writing strong { animation: none; }

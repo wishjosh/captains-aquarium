@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  chapterKey, chapterRecord, correct, debrief, edgeMark, finished, places, recorded,
+  chapterKey, chapterNotebookKey, chapterRecord, collectedAll, comparisonMode, correct, debrief, edgeMark, finished, places, recorded,
   request, SHINE_TIME, shineStep, storedProgress, words,
 } from "../site/studies/captain-dive/reef-compare.mjs";
 import { story } from "../site/studies/captain-dive/reef-story.mjs";
 import { bottom } from "../site/studies/captain-dive/reef-sea.mjs";
 import { DUEL_SEARCH_ANGLE, initialRecord } from "../site/studies/captain-dive/reef-motion.mjs";
-import { journeyKey } from "../site/studies/captain-dive/reef-settings.mjs";
+import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs";
 
 const swimmer = (spot, dx, dz, heading = Math.atan2(-dx, dz)) => {
   const x = spot.x + dx, z = spot.z + dz;
@@ -96,4 +96,86 @@ test("감태숲 시험판의 대사와 글이 기획 문서에서 발췌한 원�
   const doc = readFileSync(new URL("./reef-compare-script.txt", import.meta.url), "utf8").trimEnd();
   const lines = [...request.lines, ...debrief.lines].map(line => line[2]);
   assert.equal([...lines, story.white, ...Object.values(words), ...places.map(p => p.line)].join("\n"), doc);
+});
+
+
+test("chapter three requires all current species and is isolated from the trial URLs", () => {
+  const roster = Array.from({length: 13}, (_, i) => i);
+  assert.ok(!collectedAll(initialRecord(), roster));
+  for (const missing of roster) {
+    const almost = initialRecord({ counts: roster.map(i => i === missing ? 0 : 2) });
+    assert.ok(!collectedAll(almost, roster), String(missing));
+  }
+  assert.ok(collectedAll(initialRecord(chapterRecord(roster.length)), roster));
+  for (const query of ["", "target=12"]) assert.equal(comparisonMode(new URLSearchParams(query)), "journey");
+  assert.equal(comparisonMode(new URLSearchParams("chapter=3")), "trial");
+  for (const query of ["cliff=up", "cliff=", "edgeStart=1", "habitsTrial=1", "textTrial=gift", "study=catch"]) {
+    assert.equal(comparisonMode(new URLSearchParams(query)), null, query);
+  }
+});
+
+function notebookStorage(maxLength = Infinity) {
+  const entries = new Map();
+  return {
+    get length() { return entries.size; },
+    key(i) { return [...entries.keys()][i]; },
+    getItem(key) { return entries.get(key) ?? null; },
+    removeItem(key) { entries.delete(key); },
+    setItem(key, value) {
+      if (value.length > maxLength) throw new Error("QuotaExceededError");
+      entries.set(key, value);
+    },
+  };
+}
+
+test("chapter observations survive a photo quota failure and remain usable after reload", () => {
+  const store = notebookStorage(100);
+  const photo = "data:image/jpeg;base64," + "A".repeat(128);
+  storedProgress(() => store).save({ asked: true, seen: { white: photo } });
+  const resumed = storedProgress(() => store).read();
+  assert.deepEqual(resumed, { asked: true, seen: { white: true }, reported: false });
+  assert.equal(recorded(resumed.seen), words.farther);
+  storedProgress(() => store).save({ ...resumed, seen: { ...resumed.seen, forest: photo }, reported: true });
+  assert.deepEqual(storedProgress(() => store).read(), {
+    asked: true, seen: { white: true, forest: true }, reported: true,
+  });
+});
+
+test("broken or unknown storage values do not report a finished chapter", () => {
+  const store = notebookStorage();
+  const read = () => storedProgress(() => store).read();
+  for (const value of ["{", "null", "42", "[]", '{"asked":"yes","seen":[1,2],"reported":true}']) {
+    store.setItem(chapterNotebookKey, value);
+    assert.deepEqual(read(), { asked: false, seen: {}, reported: false });
+  }
+  store.setItem(chapterNotebookKey, '{"asked":true,"seen":{"white":{},"forest":true,"unknown":true},"reported":true}');
+  assert.deepEqual(read(), { asked: true, seen: { forest: true }, reported: false });
+  assert.deepEqual(storedProgress(() => { throw new Error("storage blocked"); }).read(),
+    { asked: false, seen: {}, reported: false });
+});
+
+test("both notebook stores are isolated, and journey reset clears chapter progress", () => {
+  const localStorage = notebookStorage(), sessionStorage = notebookStorage();
+  const local = storedProgress(() => localStorage), trial = storedProgress(() => sessionStorage);
+  localStorage.setItem(journeyKey, "original record");
+  local.save({ asked:true, seen:{ white:true } });
+  trial.save({ asked:true, seen:{ forest:true } });
+  assert.deepEqual(local.read().seen, { white:true });
+  assert.deepEqual(trial.read().seen, { forest:true });
+  clearJourney(true, { sessionStorage, get localStorage() { assert.fail("trial opened localStorage"); } });
+  assert.deepEqual(trial.read().seen, {});
+  assert.deepEqual(local.read().seen, { white:true });
+  assert.equal(localStorage.getItem(journeyKey), "original record");
+  clearJourney(false, { localStorage, sessionStorage });
+  assert.equal(localStorage.getItem(chapterNotebookKey), null);
+  assert.equal(localStorage.getItem(journeyKey), null);
+});
+
+test("the off-screen arrow uses the current bottom of the notices", () => {
+  const point = { x: 10, y: -120 };
+  const mark = edgeMark(point, 320, 568, 315);
+  assert.equal(mark.y, 315);
+  assert.ok(mark.turn < 0);
+  const visible = { x: 80, y: 270 };
+  assert.deepEqual(edgeMark(visible, 320, 568, 315), { ...visible, away: false });
 });

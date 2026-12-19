@@ -1,8 +1,18 @@
-import { portraits } from "./reef-lines.mjs?v=kid31";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid31";
-import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid31";
+import { portraits } from "./reef-lines.mjs?v=kid32";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid32";
+import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid32";
 
-export const chapterKey = "captain-dive-jeju-journey-v1-chapter-3";
+import { journeyKey } from "./reef-settings.mjs?v=kid32";
+
+export const chapterKey = journeyKey + "-chapter-3";
+export const chapterNotebookKey = chapterKey + "-notebook";
+export function comparisonMode(query) {
+  if (query.get("chapter") === "3") return "trial";
+  if (!query.has("study") && !query.has("cliff") && query.get("edgeStart") !== "1"
+      && query.get("habitsTrial") !== "1" && !query.has("textTrial")) return "journey";
+  return null;
+}
+export const collectedAll = (record, species) => species.every((_, i) => record.counts[i] > 0);
 export const chapterRecord = count => ({
   counts: Array(count).fill(1),
   giftSeen: true, rockMemoSeen: true, kelpRadioSeen: true,
@@ -42,7 +52,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid31` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid32` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -50,7 +60,7 @@ export const places = [
   place("forest", -7, 45, "same", "조금 더 바깥: 감태숲이 남아 있다.", 17),
 ];
 // Bleached rocks round the first place: x, metres offshore, half sizes, colour.
-// Only this chapter lays them, so the sea and its photograph agree.
+// The same rocks appear in ordinary dives and in the comparison photograph.
 export const bareRocks = [
   [.3, 27.5, 1.15, .5, .9, "#fff6e6"], [2.5, 28.2, 1.25, .52, .8, "#ffeede"],
   [4.3, 27.2, 1, .46, .85, "#fff2d9"], [-.2, 25.3, .95, .4, .75, "#ffeede"],
@@ -82,29 +92,47 @@ export const finished = seen => places.every(p => !!seen[p.id]);
 export const recorded = seen => finished(seen) ? words.both : seen.white ? words.farther : words.nearer;
 
 // Keeps the mark on screen, below the notes, and turns its arrow toward the place.
-export function edgeMark(point, width, height) {
-  const left = 34, right = width - 34, top = height * .44, low = height * .86;
+export function edgeMark(point, width, height, top = height * .44) {
+  const left = 34, right = width - 34, low = Math.max(top, height * .86);
   const x = Math.min(right, Math.max(left, point.x)), y = Math.min(low, Math.max(top, point.y));
   const away = point.x < 0 || point.x > width || point.y < 0 || point.y > height;
   return away ? { x, y, away, turn: Math.atan2(point.y - y, point.x - x) } : { ...point, away };
 }
-export const storedProgress = (storage = () => sessionStorage) => {
-  const key = chapterKey + "-notebook";
-  return {
-    read() {
-      try { return JSON.parse(storage().getItem(key)) ?? {}; }
-      catch { return {}; }
-    },
-    save(value) {
-      try { storage().setItem(key, JSON.stringify(value)); }
-      catch { /* Preserve this page's observations even if storage is unavailable. */ }
-    },
-  };
-};
+const hasPhoto = value => typeof value === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/u.test(value);
+export const storedProgress = (storage = () => sessionStorage) => ({
+  read() {
+    const seen = {};
+    try {
+      const value = JSON.parse(storage().getItem(chapterNotebookKey));
+      const asked = value?.asked === true;
+      for (const { id } of places) {
+        const photo = value?.seen?.[id];
+        if (asked && (photo === true || typeof photo === "string" && photo)) {
+          seen[id] = hasPhoto(photo) ? photo : true;
+        }
+      }
+      return { asked, seen, reported: asked && finished(seen) && value?.reported === true };
+    } catch {
+      return { asked: false, seen, reported: false };
+    }
+  },
+  save(value) {
+    try {
+      const store = storage();
+      try {
+        store.setItem(chapterNotebookKey, JSON.stringify(value));
+      } catch {
+        const seen = Object.fromEntries(Object.keys(value.seen).map(id => [id, true]));
+        store.setItem(chapterNotebookKey, JSON.stringify({ ...value, seen }));
+      }
+    } catch { /* Preserve this page's observations even if storage is unavailable. */ }
+  },
+});
 
 function picture(src, label) {
   const figure = document.createElement("figure");
   const img = new Image();
+  img.onerror = () => figure.remove();
   img.src = src;
   img.alt = "";
   const caption = document.createElement("figcaption");
@@ -116,14 +144,15 @@ function picture(src, label) {
 function pictures(spot, photo) {
   const pair = document.createElement("div");
   pair.className = "compare-pictures";
-  pair.append(picture(spot.sketch, "옛 그림"), picture(photo, "지금 모습"));
+  pair.append(picture(spot.sketch, "옛 그림"));
+  if (hasPhoto(photo)) pair.append(picture(photo, "지금 모습"));
   return pair;
 }
 
-export function createCompare(hud, talk, enableTap) {
-  const progress = storedProgress();
+export function createCompare(hud, talk, enableTap, trial) {
+  const progress = storedProgress(() => trial ? sessionStorage : localStorage);
   const state = progress.read();
-  state.seen ??= {};
+  const notices = hud.querySelector(".bottom-ui");
   const signals = document.createElement("div");
   signals.id = "compare-signal";
   signals.hidden = true;
@@ -161,14 +190,14 @@ export function createCompare(hud, talk, enableTap) {
   };
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid31";
+  css.href = "reef-compare.css?v=kid32";
   document.head.append(css);
   const art = Promise.all(places.map(spot => {
     const image = new Image();
     image.src = spot.sketch;
     return image.decode().catch(() => {});
   }));
-  document.documentElement.classList.add("compare-trial");
+  if (trial) document.documentElement.classList.add("compare-trial");
 
   function showNote() {
     views.hidden = prompt.hidden = writing.hidden = true;
@@ -184,6 +213,10 @@ export function createCompare(hud, talk, enableTap) {
       entry.append(pictures(spot, state.seen[spot.id]), line);
       notebook.append(entry);
     }
+    const next = document.createElement("p");
+    next.className = "compare-next-memo";
+    next.textContent = "다음 메모는 준비하고 있어요.";
+    notebook.append(next);
     const close = document.createElement("button");
     close.type = "button";
     close.textContent = "닫기";
@@ -201,6 +234,9 @@ export function createCompare(hud, talk, enableTap) {
     get active() { return dialog.open; },
     get shining() { return !!encounter?.lit; },
     get reported() { return state.reported; },
+    get observing() { return state.asked && !state.reported; },
+    get needsRequest() { return !state.asked; },
+    get needsDebrief() { return state.asked && finished(state.seen) && !state.reported; },
     ask(done) {
       if (state.asked) return done();
       talk(request, () => {
@@ -214,13 +250,16 @@ export function createCompare(hud, talk, enableTap) {
       return Object.keys(state.seen).length ? recorded(state.seen) : words.look;
     },
     frame({ world, player, diving, dt, angle, interrupted, stop, sound }) {
-      encounter = diving ? shineStep(encounter, state.seen, player, dt, angle, interrupted,
+      encounter = this.observing && diving && !interrupted ? shineStep(encounter, state.seen, player, dt, angle, false,
         p => world.onRadarPlane(p, player.y)) : null;
       const spot = encounter?.spot;
       signals.hidden = true;
       if (!spot) return;
       const point = world.project(spot);
-      const mark = edgeMark(point, hud.clientWidth, hud.clientHeight);
+      const width = hud.clientWidth, height = hud.clientHeight;
+      const away = point.x < 0 || point.x > width || point.y < 0 || point.y > height;
+      const top = away ? notices.getBoundingClientRect().bottom - hud.getBoundingClientRect().top + 22 : undefined;
+      const mark = edgeMark(point, width, height, top);
       signals.style.left = mark.x + "px";
       signals.style.top = mark.y + "px";
       signals.style.setProperty("--turn", (mark.turn ?? 0) + "rad");
@@ -230,7 +269,8 @@ export function createCompare(hud, talk, enableTap) {
       signals.hidden = point.depth < -1 || point.depth > 1;
       if (encounter.seconds < SHINE_TIME) return;
       current = spot;
-      photo = world.compareFrame(spot);
+      try { photo = world.compareFrame(spot); }
+      catch { photo = null; }
       signals.hidden = true;
       stop();
       views.replaceChildren(pictures(spot, photo));
@@ -244,7 +284,7 @@ export function createCompare(hud, talk, enableTap) {
             response.textContent = words.again;
             return;
           }
-          state.seen[current.id] = photo;
+          state.seen[current.id] = hasPhoto(photo) ? photo : true;
           progress.save(state);
           sound();
           prompt.hidden = true;
@@ -263,11 +303,12 @@ export function createCompare(hud, talk, enableTap) {
       dialog.showModal();
       views.scrollIntoView({ block: "nearest" });
     },
-    back() {
-      if (!finished(state.seen) || state.reported) return;
+    back(done) {
+      if (!this.needsDebrief) return;
       talk(debrief, () => {
         state.reported = true;
         progress.save(state);
+        done();
         showNote();
       });
     },
