@@ -1,20 +1,21 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid29";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid29";
-import { GURNARD_ID, CATSHARK_ID } from "./reef-species.mjs?v=kid29";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid29";
-import { newCatshark } from "./reef-catshark.mjs?v=kid29";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid29";
-import { makeBowl } from "./reef-bowl.mjs?v=kid29";
-import { BUOYS } from "./reef-buoys.mjs?v=kid29";
-import { KidCaptain } from "./kid-captain.mjs?v=kid29";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid29";
-import { Parrot } from "./kid-parrot.mjs?v=kid29";
-import { SwimCamera } from "./kid-camera.mjs?v=kid29";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid30";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid30";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid30";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid30";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid30";
+import { newCatshark } from "./reef-catshark.mjs?v=kid30";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid30";
+import { makeBowl } from "./reef-bowl.mjs?v=kid30";
+import { BUOYS } from "./reef-buoys.mjs?v=kid30";
+import { KidCaptain } from "./kid-captain.mjs?v=kid30";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid30";
+import { Parrot } from "./kid-parrot.mjs?v=kid30";
+import { SwimCamera } from "./kid-camera.mjs?v=kid30";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid29";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid29";
+import { loadReefModels } from "./reef-fish.mjs?v=kid30";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid30";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -38,7 +39,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid29";
+} from "./reef-motion.mjs?v=kid30";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -304,6 +305,11 @@ function makeSeaFloor(root,bottom) {
         c.lerp(slate,.84*(1-T.MathUtils.smoothstep(u,.72,1.75)));
       }
       c.lerp(seabedSand, sandPatch(x, z) * .78);
+      const fineSand = stingraySand(x, z);
+      if (fineSand) {
+        c.lerp(seabedSand, fineSand * .44);
+        c.multiplyScalar(1 + .098 * fineSand * Math.sin(z * 2.75 + Math.sin(x * .61)));
+      }
       c.multiplyScalar(.92+.09*grain+.045*Math.sin(z*1.2+x*.42));
       colors.push(c.r,c.g,c.b);
     }
@@ -919,7 +925,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid29" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid30" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1007,18 +1013,51 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const seaTint = new T.Color(sea.mist),
     deepTint = new T.Color(sea.deep).lerp(new T.Color(sea.sky),.10),
     skyTint = new T.Color(sea.sky);
+  function raySandCover(node) {
+    const disc = node.getObjectByName("disc").geometry;
+    const rim = disc.userData.rim;
+    const position = disc.attributes.restPos, width = reefSizes[STINGRAY_ID].width * 2;
+    const vertices = [], triangles = [];
+    for (const side of [0, 1]) {
+      for (const [start, end] of side ? [[5, 10], [12, 14]] : [[3, 7], [9, 12]]) {
+        const startIndex = vertices.length / 3;
+        for (let i = start; i <= end; i++) {
+          const x = position.getX(rim[i][side]) * width, z = position.getZ(rim[i][side]) * width;
+          const shape = Math.sin(Math.PI * (i - start) / (end - start));
+          vertices.push(x - Math.sign(x) * .046 * shape, .027 * shape + .003, z,
+            x + Math.sign(x) * .09, .002, z);
+          const a = startIndex + (i - start) * 2;
+          if (i > start) triangles.push(a - 2, a - 1, a, a - 1, a + 1, a);
+        }
+      }
+    }
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+    geometry.setIndex(triangles);
+    geometry.computeVertexNormals();
+    const cover = new T.Mesh(geometry, new T.MeshStandardMaterial({
+      color: "#a69a83", flatShading: true, side: T.DoubleSide, roughness: 1,
+    }));
+    cover.visible = false;
+    scene.add(cover);
+    return cover;
+  }
   const animals = roster.map(
     (e, i) => {
       const node = makeFish(e.s);
       const gurnard = e.s === GURNARD_ID ? newGurnard(e, node.userData.footY) : null;
       const catshark = e.s === CATSHARK_ID ? newCatshark(e, node.userData.bellyY) : null;
-      const p = gurnard?.position ?? catshark?.position ?? fishPlace(e, 0, terrain);
+      const stingray = e.s === STINGRAY_ID ? newStingray(e, node.userData.bellyY) : null;
+      const sandCover = stingray ? raySandCover(node) : null;
+      const p = gurnard?.position ?? catshark?.position ?? stingray?.position ?? fishPlace(e, 0, terrain);
       node.position.set(p.x, p.y, p.z);
       scene.add(node);
       return {
         e,
         gurnard,
         catshark,
+        stingray,
+        sandCover,
         s: e.s,
         i,
         node,
@@ -1046,6 +1085,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     node.rotation.set(0,-1.18,fish.catshark ? -.14 : 0);
     if (fish.gurnard) node.userData.setSpread(1);
     if (fish.catshark) node.userData.setTurn(0);
+    const rayPose = fish.stingray ? node.userData.inspect() : null;
+    if (rayPose) {
+      node.rotation.set(.60, -.57, .30);
+      node.userData.setPose(.2, .62, 0, 1);
+    }
     node.updateMatrixWorld(true);
     node.traverse(o => o.skeleton?.update());
     const box = new T.Box3().setFromObject(node,true);
@@ -1069,11 +1113,13 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     node.scale.copy(scale);
     if (fish.gurnard && !fish.caught) node.userData.setSpread(gurnardSpread(fish.gurnard));
     if (fish.catshark && !fish.caught) node.userData.setTurn(fish.catshark.turn);
+    if (rayPose) node.userData.setPose(rayPose.time, rayPose.lift, rayPose.turn, rayPose.tuck, rayPose.translate);
     node.updateMatrixWorld(true);
   }
   // An instanced strip can span the whole screen vertically but be entirely
   // outside its narrow sides. Test its box before submitting all its triangles.
   const clip = new T.Frustum(), projection = new T.Matrix4();
+  const rayClip = new T.Sphere(v(), reefSizes[STINGRAY_ID].radius);
   const strips = shelf?.children.filter(m => m !== boundary) ?? [];
   for (const m of strips) {
     if (m.isInstancedMesh) m.computeBoundingBox();
@@ -1148,7 +1194,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       node.scale.copy(f.baseScale).multiplyScalar(bubbleFishScale(f.s, pose.scale, pose.radius, Math.abs(bob)));
       if (f.gurnard) node.userData.setSpread(1);
       node.visible = true;
-      if (f.catshark) node.userData.update?.(dt, 0);
+      if (f.stingray) node.userData.setPose(age, .59, 0, 1);
+      else if (f.catshark) node.userData.update?.(dt, 0);
       else node.userData.update?.(dt);
     }
     drawBowl?.(animals, route, t, dt);
@@ -1164,17 +1211,18 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     return puff;
   });
   const sandSource = v();
-  let sandStrength = 0;
-  function stirSand(place, strength) {
+  let sandStrength = 0, sandWidth = 1;
+  function stirSand(place, strength, width = 1) {
     if (place) sandSource.copy(place);
     sandStrength = strength;
+    sandWidth = width;
   }
   function drawSand(t) {
     for (const [i, puff] of sand.entries()) {
       const age = (t * 1.5 + i / sand.length) % 1, angle = i * 2.4;
       puff.visible = sandStrength > 0.05;
       if (!puff.visible) continue;
-      const spread = 0.2 + 0.7 * age;
+      const spread = (0.2 + 0.7 * age) * sandWidth;
       puff.position.set(sandSource.x + Math.cos(angle) * spread,
         sandSource.y - 0.3 + 0.75 * age, sandSource.z + Math.sin(angle) * spread * 0.8);
       puff.scale.setScalar(0.08 + 0.15 * age);
@@ -1420,18 +1468,31 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       }
     }
     for (const f of animals) {
+      if (f.sandCover) f.sandCover.visible = false;
       if (f.caught) continue;
       // Skinned fish can still submit draws when the whole shoal is offscreen.
       f.node.visible = f.shadow.visible = !f.den?.hidden && Math.abs(f.node.position.z - p.z) < 20 &&
         (eye !== camera || Math.abs(f.node.position.x - center.x) < camera.right + 2.8);
       if (p.rope !== undefined && eye.position.distanceToSquared(f.node.position) < 25)
         f.node.visible = f.shadow.visible = false;
+      if (f.stingray && f.node.visible) {
+        rayClip.center.copy(f.node.position);
+        f.node.visible = f.shadow.visible = clip.intersectsSphere(rayClip);
+      }
       if (!f.node.visible) continue;
       const size = reefSizes[f.s].scale;
       shadowAt(f.shadow, f.node.position, .36 * size, .2 * size, f.heading);
       // Fish far beyond the screen keep their place but skip the swim animation.
       if (f.gurnard) {
         f.node.userData.setTime(f.gurnard.clock, gurnardSpread(f.gurnard));
+      } else if (f.stingray) {
+        const ray = f.stingray;
+        f.node.userData.setPose(ray.clock, ray.lift, ray.turn, ray.tuck);
+        f.sandCover.visible = ray.lift < .15;
+        if (f.sandCover.visible) {
+          f.sandCover.position.set(ray.position.x, bottom(ray.position.x, ray.position.z), ray.position.z);
+          f.sandCover.rotation.y = ray.position.heading;
+        }
       } else if (f.catshark) {
         f.node.userData.setTime(f.catshark.clock, f.catshark.turn);
       } else if (Math.abs(f.node.position.z - p.z) < 11)

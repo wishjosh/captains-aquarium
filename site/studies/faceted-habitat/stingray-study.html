@@ -1,0 +1,80 @@
+
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>노랑가오리 모형</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #e2eef0; background: #0d2029; font: 15px system-ui, sans-serif; }
+    main { max-width: 1240px; margin: auto; padding: 20px; }
+    h1 { font-size: 22px; margin: 0 0 14px; }
+    .stage { position: relative; height: clamp(258px, 52vh, 610px); overflow: hidden; border-radius: 12px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #names { position: absolute; inset: auto 0 10px; display: grid; grid-template-columns: repeat(4, 1fr);
+      text-align: center; font-size: clamp(11px, 2.5vw, 15px); pointer-events: none; }
+    #names.stacked { inset: 0; grid-template-rows: repeat(2, 1fr); align-items: end; }
+    #names.stacked span { padding-bottom: 5px; }
+    #names[hidden] { display: none; }
+    #status { margin: 6px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    legend { padding: 3px 0; color: #b0c7cd; font-size: 13px; }
+    button { background: #173440; color: inherit; border: 1px solid #375362; border-radius: 7px;
+      padding: 7px 10px; margin: 0 2px 4px 0; font: inherit; cursor: pointer; min-height: 36px; }
+    button[aria-pressed="true"] { color: #122a33; background: #efd38e; border-color: #efd38e; }
+    button:focus-visible { outline: 2px solid #f6e9bf; outline-offset: 2px; }
+    .capture main { padding: 0; max-width: none; }
+    .capture h1, .capture .controls, .capture #status { display: none; }
+    .capture .stage { height: 100dvh; border-radius: 0; }
+    @media (max-width: 500px) {
+      main { padding: 12px; }
+      .stage { height: clamp(235px, 44vh, 395px); }
+      .controls { gap: 5px 9px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>노랑가오리 모형</h1>
+  <div class="stage">
+    <canvas aria-label="노랑가오리 3차원 모형"></canvas>
+    <div id="names" hidden><span>성대</span><span>두툽상어</span><span>자바리</span><span>노랑가오리</span></div>
+  </div>
+  <p id="status" role="status"></p>
+  <div class="controls">
+    <fieldset data-control="motion"><legend>움직임</legend>
+      <button type="button" data-value="rest">엎드리기</button>
+      <button type="button" data-value="rise">떠오르기</button>
+      <button type="button" data-value="swim">헤엄치기</button>
+      <button type="button" data-value="stop">멈추기</button>
+    </fieldset>
+    <fieldset data-control="turn"><legend>방향 틀기</legend>
+      <button type="button" data-value="left">왼쪽</button>
+      <button type="button" data-value="straight">곧장</button>
+      <button type="button" data-value="right">오른쪽</button>
+    </fieldset>
+    <fieldset data-control="mode"><legend>표면</legend>
+      <button type="button" data-value="clay">회색</button>
+      <button type="button" data-value="color">색</button>
+      <button type="button" data-value="wire">선 보기</button>
+    </fieldset>
+    <fieldset data-control="view"><legend>보는 곳</legend>
+      <button type="button" data-value="top">위</button>
+      <button type="button" data-value="side">옆</button>
+      <button type="button" data-value="front">앞</button>
+      <button type="button" data-value="angle">비스듬히</button>
+      <button type="button" data-value="below">아래</button>
+    </fieldset>
+    <fieldset data-control="scene"><legend>장면</legend>
+      <button type="button" data-value="sand">모래 바닥</button>
+      <button type="button" data-value="compare">비교</button>
+    </fieldset>
+  </div>
+</main>
+<script type="module" src="./stingray-study.mjs"></script>
+</body>
+</html>
+

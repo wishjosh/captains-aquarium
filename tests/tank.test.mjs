@@ -22,6 +22,7 @@ test("tank caps each shoal at its species' size while the guide keeps the full c
       [7, 1, false],
       [0, 0, false],
       [0, 0, false],
+      [0, 0, false],
     ],
   );
   assert.deepEqual(raw, { counts: [6, 2, 1, 0, 5, 1, 7, 7, 7, 7], target: 2, runs: 4 });
@@ -30,18 +31,18 @@ test("a record saved with three species keeps its counts and gains empty slots",
   const cards = tankCollection({ counts: [4, 2, 1], target: 1, runs: 3 });
   assert.deepEqual(
     cards.map((c) => c.count),
-    [4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   );
   assert.deepEqual(
     cards.map((c) => c.name),
-    ["자리돔", "가시복", "용치놀래기", "돌돔", "범돔", "파랑돔", "줄도화돔", "벵에돔", "자바리", "방어", "성대", "두툽상어"],
+    ["자리돔", "가시복", "용치놀래기", "돌돔", "범돔", "파랑돔", "줄도화돔", "벵에돔", "자바리", "방어", "성대", "두툽상어", "노랑가오리"],
   );
   assert.deepEqual(
     cards.map((c) => c.method.split(" · ")[0]),
-    ["따라붙기", "꾹 누르기", "따라붙기", "꾹 누르기", "따라붙기", "따라붙기", "따라붙기", "따라붙기", "꾹 누르기", "따라붙기", "따라붙기", "따라붙기"],
+    ["따라붙기", "꾹 누르기", "따라붙기", "꾹 누르기", "따라붙기", "따라붙기", "따라붙기", "따라붙기", "꾹 누르기", "따라붙기", "따라붙기", "따라붙기", "꾹 누르기"],
   );
-  // The three hold species each warn in their own way.
-  assert.equal(new Set([1, 3, 8].map((id) => cards[id].method)).size, 3);
+  // The four hold species each warn in their own way.
+  assert.equal(new Set([1, 3, 8, 12].map((id) => cards[id].method)).size, 4);
 });
 test("empty or damaged records retain the search hints and never announce unseen fish", () => {
   const cards = tankCollection({ counts: [-1, NaN, null] }, "1,2");
@@ -57,18 +58,18 @@ test("new requires an exact, known species ID, including zero", () => {
   const cards = tankCollection({ counts: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] }, "0,,01,-1,10,1x,5,9");
   assert.deepEqual(
     cards.map((c) => c.fresh),
-    [true, false, false, false, false, true, false, false, false, true, false, false],
+    [true, false, false, false, false, true, false, false, false, true, false, false, false],
   );
 });
 
-test("the five tanks partition all twelve species in habitat order", () => {
+test("the five tanks partition all thirteen species in habitat order", () => {
   const cards = tankCollection(null);
   assert.deepEqual(tanks.map(t => [t.sea, t.name, t.scene, t.ids]), [
     ["제주","바위 물살","surf",[7,0]],
     ["제주","바위 그늘","rock",[4,1,6]],
     ["제주","모래 물길","sand",[2,5]],
     ["제주","숲 너머","deep",[3,9,8]],
-    ["제주","모래 바닥","seabed",[10,11]],
+    ["제주","모래 바닥","seabed",[10,11,12]],
   ]);
   assert.deepEqual(tanks.flatMap(t => t.ids).sort((a,b) => a-b), cards.map(c => c.id));
   for (const t of tanks) {
@@ -86,7 +87,7 @@ test("overview totals count species once, including repeat encounters", () => {
   assert.deepEqual(tanks.map(t => tankSummary(t,cards)), [
     {count:2,total:2,complete:true}, {count:2,total:3,complete:false},
     {count:1,total:2,complete:false}, {count:1,total:3,complete:false},
-    {count:0,total:2,complete:false},
+    {count:0,total:3,complete:false},
   ]);
 });
 
@@ -94,7 +95,7 @@ test("only full tanks earn completion on the overview", () => {
   for (const t of tanks) {
     const total = t.ids.length;
     assert.deepEqual(tankSummary(t,tankCollection(null)), {count:0,total,complete:false});
-    const full = tankCollection({ counts:Array(12).fill(7) });
+    const full = tankCollection({ counts:Array(13).fill(7) });
     assert.deepEqual(tankSummary(t,full), {count:total,total,complete:true});
   }
 });
@@ -125,7 +126,7 @@ test("open the overview by default and the first saved arrival on return", () =>
 });
 
 test("all shoals stay near their spots and the yellowtail crosses the open water", () => {
-  for (const place of tanks.flatMap(t => t.places).filter(p => p.id !== 10)) {
+  for (const place of tanks.flatMap(t => t.places).filter(p => p.id !== 10 && p.id !== 12)) {
     const wide = place.id === 9;
     let left = 1, right = 0;
     for (let n=1;n<=3;n++) for(let i=0;i<n;i++) for(let j=0;j<600;j++) {

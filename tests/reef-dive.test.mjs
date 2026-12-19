@@ -1,5 +1,5 @@
-import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid29";
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid29";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid30";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid30";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -140,7 +140,7 @@ test("the habitat dive has its own residents, with clear patrol and retreat path
   assert.ok(entries.every(e => e.s < 3));
   assert.deepEqual(
     reefSpecies.map((_, s) => duelEntries.filter(e => e.s === s).length),
-    [2, 1, 2, 1, 2, 4, 2, 2, 1, 1, 2, 1],
+    [2, 1, 2, 1, 2, 4, 2, 2, 1, 1, 2, 1, 1],
   );
   // Every resident patrols clear of the basalt and inside the swimmer's reach.
   for (const e of duelEntries.filter(e => e.s < 10)) {
@@ -154,7 +154,7 @@ test("the habitat dive has its own residents, with clear patrol and retreat path
       assert.ok(p.y > bottom(p.x, p.z) + 0.5);
     }
   }
-  for (const e of duelEntries.filter(e => reefSpecies[e.s].gesture === "hold")) {
+  for (const e of duelEntries.filter(e => ["puff", "shake", "burrow"].includes(reefSpecies[e.s].tell))) {
     for (let t = 0; t < Math.max(15, Math.PI * 2 / e.pace); t += 0.1) {
       assert.deepEqual(pufferPlace(e, t, 0), fishPlace(e, t));
       assert.deepEqual(pufferPlace(e, t, DUEL.fleeSeconds), fishPlace(e, t));
@@ -637,28 +637,28 @@ test("a manually aimed bubble strikes the first live fish along its path on the 
 test("return preserves the existing guide, its target and previous catches", () => {
   const r = { counts: [2, 0, 1], runs: 4, target: 1 };
   assert.deepEqual(registerReturn(r, [0, 1]), {
-    counts: [3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    counts: [3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     runs: 5,
     target: 1,
   });
   assert.deepEqual(r, { counts: [2, 0, 1], runs: 4, target: 1 });
   assert.deepEqual(registerReturn(null, []), {
-    counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     runs: 1,
     target: null,
   });
   assert.deepEqual(registerReturn({ counts: [1, 0, 0, 2], target: 5 }, [3, 5, 5]), {
-    counts: [1, 0, 0, 3, 0, 2, 0, 0, 0, 0, 0, 0],
+    counts: [1, 0, 0, 3, 0, 2, 0, 0, 0, 0, 0, 0, 0],
     runs: 1,
     target: 5,
   });
-  // A record saved with six species keeps its counts and gains six empty ones.
+  // A record saved with six species keeps its counts and gains seven more slots.
   assert.deepEqual(registerReturn({ counts: [1, 2, 3, 4, 5, 6], runs: 7, target: 9 }, [9, 6]), {
-    counts: [1, 2, 3, 4, 5, 6, 1, 0, 0, 1, 0, 0],
+    counts: [1, 2, 3, 4, 5, 6, 1, 0, 0, 1, 0, 0, 0],
     runs: 8,
     target: 9,
   });
-  assert.equal(initialRecord({ target: 12 }).target, null);
+  assert.equal(initialRecord({ target: 13 }).target, null);
   assert.equal(initialRecord({ target: 2.5 }).target, null);
 });
 test("each species has its own fan, and a hold species warns in its own way", () => {

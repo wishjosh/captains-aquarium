@@ -1,8 +1,8 @@
-import { reefSizes, bubbleFishScale } from "./reef-size.mjs?v=kid29";
-import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid29";
-import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid29";
-import { seaOpen, GOAL } from "./reef-story.mjs?v=kid29";
-import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid29";
+import { bubbleBodyRadius, bubbleFishScale } from "./reef-size.mjs?v=kid30";
+import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid30";
+import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid30";
+import { seaOpen, GOAL } from "./reef-story.mjs?v=kid30";
+import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid30";
 
 export const FULL = "물방울이 가득 찼어요. 가까운 부표에서 큰 어항으로 옮겨요.";
 export const JOIN_SECONDS = .42;
@@ -28,7 +28,7 @@ export class Outing {
     if (limited && !this.canJoin(f.s)) return false;
     f.caught = true;
     f.orb = { ...point(f.node.position), joined: time, index: this.count,
-      radius: Math.max(.76, (reefSizes[f.s]?.radius ?? 0) / .96), scale: 1, heading: f.heading,
+      radius: Math.max(.76, (bubbleBodyRadius(f.s) ?? 0) / .96), scale: 1, heading: f.heading,
       species: f.s };
     f.orb.startRadius = f.orb.radius;
     this.fish.push(f);

@@ -1,27 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CATSHARK_ID, GURNARD_ID, HABITATS, contains, homeOf, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid29";
-import { CATSHARK_LENGTH, reefSizes, bubbleFishScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid29";
+import { CATSHARK_ID, GURNARD_ID, HABITATS, contains, homeOf, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid30";
+import { CATSHARK_LENGTH, reefSizes, bubbleFishScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid30";
 import {
   initialRecord, duelEntries, fishPlace, shyFish, fishBodyClear, deltaAngle, blend,
   inTrackRange, rockBlocksTrack, swim, newSwimmer, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS,
   schoolFormation, schoolMember, stepSchoolAnchor, youngBodyClear, comparisonRocks,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid29";
-import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid29";
-import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid29";
-import { CATSHARK, catsharkClear, catsharkResidents, newCatshark, stepCatshark } from "../site/studies/captain-dive/reef-catshark.mjs?v=kid29";
-import { SHARK_ROCK, bottom, corals, offshore, offshoreRocks, rocks, routeDepth } from "../site/studies/captain-dive/reef-sea.mjs?v=kid29";
-import { createCatshark } from "../site/studies/faceted-habitat/catshark-model.mjs?v=kid29";
-import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid29";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid29";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid30";
+import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid30";
+import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid30";
+import { CATSHARK, catsharkClear, catsharkResidents, newCatshark, stepCatshark } from "../site/studies/captain-dive/reef-catshark.mjs?v=kid30";
+import { SHARK_ROCK, bottom, corals, offshore, offshoreRocks, rocks, routeDepth } from "../site/studies/captain-dive/reef-sea.mjs?v=kid30";
+import { createCatshark } from "../site/studies/faceted-habitat/catshark-model.mjs?v=kid30";
+import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid30";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid30";
 
 test("the 12th notebook slot accepts exact species ID 11 and preserves 10- and 11-species records", () => {
   assert.equal(CATSHARK_ID, 11);
   assert.equal(CATSHARK_LENGTH, 1.75);
   assert.equal(reefSizes[CATSHARK_ID].length, 1.75);
   assert.equal(speciesIdFrom("11"), CATSHARK_ID);
-  for (const invalid of ["12", "011", " 11", "11 ", "11.0", "+11", 11]) {
+  for (const invalid of ["13", "011", " 11", "11 ", "11.0", "+11", 11]) {
     assert.equal(speciesIdFrom(invalid), null);
   }
 
@@ -54,7 +54,7 @@ test("the 12th notebook slot accepts exact species ID 11 and preserves 10- and 1
     tutorial: { opening: true, near: true, joined: true, bowl: true },
   };
   const r10 = initialRecord(old10);
-  assert.deepEqual(r10, { ...old10, counts: [...old10.counts, 0, 0], photos: [...old10.photos, 0, 0] });
+  assert.deepEqual(r10, { ...old10, counts: [...old10.counts, 0, 0, 0], photos: [...old10.photos, 0, 0, 0] });
   assert.deepEqual(tanks.map((t) => tankSummary(t, tankCollection(r10)).count), [2, 3, 2, 3, 0]);
   assert.ok(seaOpen(r10));
 
@@ -66,11 +66,11 @@ test("the 12th notebook slot accepts exact species ID 11 and preserves 10- and 1
     target: GURNARD_ID,
   };
   const r11 = initialRecord(old11);
-  assert.deepEqual(r11, { ...old11, counts: [...old11.counts, 0], photos: [...old11.photos, 0] });
+  assert.deepEqual(r11, { ...old11, counts: [...old11.counts, 0, 0], photos: [...old11.photos, 0, 0] });
   const cards11 = tankCollection(r11);
   assert.equal(cards11[GURNARD_ID].count, 3);
   assert.equal(cards11[CATSHARK_ID].count, 0);
-  assert.deepEqual(tankSummary(tanks[4], cards11), { count: 1, total: 2, complete: false });
+  assert.deepEqual(tankSummary(tanks[4], cards11), { count: 1, total: 3, complete: false });
 
   // Arrival ?new=11 opens fifth tank "모래 바닥" and marks catshark fresh.
   const cards12 = tankCollection({ counts: [...Array(11).fill(1), 1] }, "11");

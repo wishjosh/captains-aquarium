@@ -1,8 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid29";
-import { homePose } from "./tank-rules.mjs?v=kid29";
-import { GURNARD_ID, CATSHARK_ID } from "./reef-species.mjs?v=kid29";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid29";
+import { loadReefModels } from "./reef-fish.mjs?v=kid30";
+import { homePose } from "./tank-rules.mjs?v=kid30";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid30";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid30";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));
@@ -95,6 +95,8 @@ export async function createTank(
   for (const card of collection) {
     for (let slot = 0; slot < card.visible; slot++) {
       const node = makeFish(card.id);
+      const ray = card.id === STINGRAY_ID;
+      if (ray) node.userData.setPose(.35, .52, 0, 1);
       // Long fish widen the portrait and the close view so the tail stays in frame.
       const box = drawnBounds(node),
         size = box.getSize(point),
@@ -110,6 +112,11 @@ export async function createTank(
         photoCamera.updateProjectionMatrix();
         node.rotation.set(0, -1.18, card.id === GURNARD_ID ? -.26 : card.id === CATSHARK_ID ? -.14 : 0);
         node.position.copy(shift).negate();
+        if (ray) {
+          node.rotation.set(.63, -.57, .27);
+          node.position.set(0, 0, 0);
+          node.position.sub(drawnBounds(node).getCenter(point));
+        }
         photoScene.add(node);
         renderer.render(photoScene, photoCamera);
         onPortrait(card.id, canvas.toDataURL("image/png"));
@@ -167,7 +174,8 @@ export async function createTank(
     const halfW =
       focused === null
         ? Math.max(2.65, aspect * 1.95)
-        : Math.max(0.87, aspect * 0.62, closeSpan * 0.56);
+        : focused === STINGRAY_ID ? Math.max(1.15, aspect * .88)
+          : Math.max(0.87, aspect * 0.62, closeSpan * 0.56);
     camera.left = -halfW;
     camera.right = halfW;
     camera.top = halfW / aspect;
@@ -203,7 +211,19 @@ export async function createTank(
       }
       r.node.scale.copy(r.baseScale).multiplyScalar(pose.size);
       r.swimCenter.copy(r.node.position);
-      if (local && r.id === GURNARD_ID) {
+      if (r.id === STINGRAY_ID) {
+        const raised = local ? T.MathUtils.smoothstep(Math.cos(t * .55 + 2.5), .30, .92) : .52;
+        if (local) {
+          r.node.position.set((r.place.x - .5) * halfW * 2 + .45 * raised * Math.sin(t * .8),
+            (.5 - r.place.y) * camera.top * 2 + .47 * raised, .46);
+          r.node.rotation.set(.24, -.64 + .30 * raised * Math.cos(t), 0);
+        } else {
+          r.node.position.set(-.10, .04, .08);
+          r.node.rotation.set(.53, -.57, .24);
+        }
+        r.node.userData.setPose(t, raised, 0, 1);
+        r.swimCenter.copy(r.node.position);
+      } else if (local && r.id === GURNARD_ID) {
         walkOnSand(r, halfW, pose.size);
       } else if (local) {
         point.copy(r.center).multiplyScalar(pose.size).applyAxisAngle(upward, pose.heading);
@@ -212,7 +232,7 @@ export async function createTank(
       if (!local && r.id === GURNARD_ID) r.node.userData.setTime(t, 1);
       else if (r.id === CATSHARK_ID) {
         r.node.userData.update?.(dt, local ? .22 * Math.sin(.34 * t) : 0);
-      } else if (r.id !== GURNARD_ID) r.node.userData.update?.(dt);
+      } else if (r.id !== GURNARD_ID && r.id !== STINGRAY_ID) r.node.userData.update?.(dt);
       const badge = badges.get(r.id);
       if (r.slot === (focused === null ? 0 : focusedSlot) && badge && !badge.hidden) {
         point.copy(r.swimCenter);

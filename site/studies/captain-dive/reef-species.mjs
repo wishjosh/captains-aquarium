@@ -1,8 +1,9 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid29";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid30";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const GURNARD_ID = 10;
 export const CATSHARK_ID = 11;
+export const STINGRAY_ID = 12;
 export const HABITATS = [
   habitat("해조류 난 갯바위",[-33,-9],0,16,7),
   habitat("큰 돌 밑 그늘",[9,33],0,16,4),
@@ -18,6 +19,7 @@ export const HABITATS = [
   habitat("깊은 바위의 그늘진 틈",[6,20],116,128,8),
   habitat("깊은 모래 바닥",[-13,3],117,125,GURNARD_ID),
   habitat("깊은 바위 둘레",[-2,8],104,113,CATSHARK_ID),
+  habitat("고운 모래밭",[-30,-17],117,125,STINGRAY_ID),
 ];
 export const homeOf = id => HABITATS.find(h => h.ids.includes(id));
 export const contains = (h, x, z) =>
@@ -175,6 +177,22 @@ export const reefSpecies = [
     hint: "두툽상어는 바위 둘레를 빙 돈단다. 너도 바위를 따라 함께 돌아 보렴.",
     clue: "섬 너머 깊은 바위 둘레를 보렴.",
   },
+  {
+    name: "노랑가오리",
+    gesture: "hold",
+    tell: "rise",
+    reason: "protect",
+    shoal: 1,
+    halfAngle: 16,
+    memo: "깊은 모래에 납작 엎드려 있다. 눈만 보일 때도 있다.",
+    why: "세계 바다에서 줄고 있어서 지켜 주고 싶어요.",
+    size: "크면 꼬리 끝까지 200cm쯤 돼요.",
+    livesIn: "모래나 펄이 깔린 바다 바닥.",
+    trait: "모래에 몸을 숨기고 눈만 내놓기도 해요. 꼬리에 독가시가 있으니 만지지 않고 떨어져서 봐요.",
+    tip: "모래에 엎드려 있을 때 꾹 누르고, 떠오르면 손을 떼요.",
+    hint: "노랑가오리는 떠오를 때 힘이 세단다. 다시 엎드리면 그때 꾹 눌러 보렴.",
+    clue: "산호 벽 아래 고운 모래밭을 보렴.",
+  },
 ].map((species, id) => ({ ...species, habitat: homeOf(id).name }));
 // How each hold species warns, in the guide and during the duel.
 export const tells = {
@@ -195,6 +213,12 @@ export const tells = {
     warning: "바위로 달아나요, 손을 떼요.",
     peak: "바위틈에서 버텨요, 손을 떼고 기다려요.",
     lost: "바위로 달아날 때는 손을 떼요.",
+  },
+  rise: {
+    method: "떠오르면 손 떼기",
+    warning: "몸 가장자리를 들어요. 지금 손을 떼요.",
+    peak: "모래 위로 떠올라요, 손을 떼고 기다려요.",
+    lost: "떠오를 때는 손을 떼요.",
   },
 };
 // Why the captain brings a species along (direction doc, 12-18): to show the

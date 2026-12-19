@@ -1,10 +1,10 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid29";
+import { initialRecord } from "./reef-motion.mjs?v=kid30";
 import {
   HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid29";
+} from "./reef-species.mjs?v=kid30";
 
 export function tankCollection(raw, arrivals = "") {
   const { counts, photos = [] } = initialRecord(raw);
@@ -50,6 +50,7 @@ export const tanks = [
   { sea: "제주", name: "모래 바닥", scene: "seabed", homes: [
     { name: "깊은 모래 바닥", spots: [[.34, .73, .15]] },
     { name: "깊은 바위 둘레", spots: [[.68, .44, .14]] },
+    { name: "고운 모래밭", spots: [[.73, .74, .085]] },
   ] },
 ].map((tank) => {
   const places = tank.homes.flatMap(({ name, spots }) =>

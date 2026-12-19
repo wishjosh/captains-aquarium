@@ -1,4 +1,9 @@
+import { STINGRAY_ID } from "./reef-species.mjs?v=kid30";
+
 export const CATSHARK_LENGTH = 1.75;
+export const STINGRAY_WIDTH = 1.4;
+// Full circle, including the trailing tip, with the tail rolled into the film.
+export const STINGRAY_TUCKED_RADIUS = 1.01;
 
 // Measured at the model root. The radius includes the animated tail and fins.
 const bodies = [
@@ -15,6 +20,7 @@ const bodies = [
   [1.924, 1.15, 1.18, .59, .47, .87, 1.11],
   [1.25, 1.36 * 1.15 / 1.25, .67, .54, .20, .63, .63],
   [1, CATSHARK_LENGTH, .525, .205, .10, .505, .505],
+  [3.12, 1, 2.57, .70, .067, .64, 2.53],
 ];
 
 export const schoolSize = 1.15;
@@ -25,11 +31,13 @@ export const reefSizes = bodies.map(([length, scale, radius, width, below, front
   }),
 );
 
+export const bubbleBodyRadius = id => id === STINGRAY_ID ? STINGRAY_TUCKED_RADIUS : reefSizes[id]?.radius;
+
 // Keep a margin inside the film. The centre can shift because of bob, the
 // stretched hold bubble, or an off-centre slot in the larger bowl.
 export function bubbleFishScale(id, requested, radius, offset = 0) {
-  const body = reefSizes[id];
-  return body ? Math.min(requested, Math.max(0, radius * .96 - offset) / body.radius) : requested;
+  const envelope = bubbleBodyRadius(id);
+  return envelope ? Math.min(requested, Math.max(0, radius * .96 - offset) / envelope) : requested;
 }
 
 export function holdBubbleScale(id, requested, bubble) {

@@ -1,20 +1,21 @@
-import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid29";
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid29";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid29";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid29";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid29";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid29";
-import { holdBubbleScale } from "./reef-size.mjs?v=kid29";
-import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid29";
-import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid29";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid29";
-import { createChart } from "./reef-chart.mjs?v=kid29";
-import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid29";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid29";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid29";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid29";
+import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid30";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid30";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid30";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid30";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid30";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid30";
+import { holdBubbleScale } from "./reef-size.mjs?v=kid30";
+import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid30";
+import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid30";
+import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid30";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid30";
+import { createChart } from "./reef-chart.mjs?v=kid30";
+import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid30";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid30";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid30";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid30";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid29";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid30";
 import {
   HOME,
   BOAT,
@@ -78,12 +79,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid29";
+} from "./reef-motion.mjs?v=kid30";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, tripSize, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid29";
+} from "./reef-story.mjs?v=kid30";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -307,7 +308,7 @@ const talk = talkBox($("talk"));
 const artReady = duelStudy ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid29";
+    image.src = src + "?v=kid30";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -331,8 +332,8 @@ function closeCover() {
 if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid29";
-  $("entry-title").src = "entry-title.webp?v=kid29";
+  $("entry-sea").src = "entry-sea.webp?v=kid30";
+  $("entry-title").src = "entry-title.webp?v=kid30";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -596,7 +597,8 @@ function start(choice) {
   for (const f of world.animals) {
     if (f.gurnard) f.gurnard = newGurnard(f.e, f.node.userData.footY);
     if (f.catshark) f.catshark = newCatshark(f.e, f.node.userData.bellyY);
-    const p = f.gurnard?.position ?? f.catshark?.position ?? fishPlace(f.e, 0, terrain);
+    if (f.stingray) f.stingray = newStingray(f.e, f.node.userData.bellyY);
+    const p = f.gurnard?.position ?? f.catshark?.position ?? f.stingray?.position ?? fishPlace(f.e, 0, terrain);
     f.node.position.set(p.x, p.y, p.z);
     f.patrol = newPatrol();
     f.den = null;
@@ -777,7 +779,7 @@ function beginDuel(fish) {
   const burrow = species[fish.s].tell === "burrow";
   fish.refuge = burrow ? grouperRefuge(fish.node.position) : duelRefuge(fish.node.position);
   fish.shownSignal = 0;
-  station = duelStation(fish.node.position, player);
+  station = (fish.stingray && stingrayStation(fish.node.position, player)) || duelStation(fish.node.position, player);
   chase = species[fish.s].tell === "burrow"
     ? duelChase(station, fish.node.position, fish.refuge) : { x: 0, z: 0 };
   duel = newDuel(makeDuelPlan(Math.random, null, DUEL_PROFILES[species[fish.s].tell]));
@@ -812,6 +814,11 @@ function endDuel(outcome) {
     fish.dodge = { x: fish.node.position.x - fish.duelX, z: fish.node.position.z - fish.duelZ };
     fish.retreatY = retreatY;
   } else fish.node.position.x = fish.duelX;
+  if (fish.stingray) {
+    fish.stingray.releaseLift = Math.max(0, retreatY / .92);
+    fish.stingray.settle = .82;
+    fish.stingray.tuck = 1;
+  }
   if (outcome === "caught" && photoOnly(record, fish.s)) takePhoto(fish);
   else if (outcome === "caught") {
     capture(fish);
@@ -867,6 +874,17 @@ function updateDuel(dt) {
     world.bubble.scale.set(pose.radius, pose.radius, pose.length);
     world.stirSand({x:pose.x + refuge.x*.5,y:pose.y,z:pose.z + refuge.z*.5}, pose.travel*.5);
     opponent.node.scale.copy(opponent.baseScale).multiplyScalar(pose.scale);
+  } else if (opponent.stingray) {
+    const ray = opponent.stingray;
+    opponent.shownSignal += (signal - opponent.shownSignal) * blend(11, dt);
+    const { lift, height, sand } = stingrayDuelPose(opponent.shownSignal);
+    ray.clock += dt;
+    ray.lift = lift;
+    ray.tuck = 1;
+    opponent.node.position.y = opponent.duelY + height;
+    world.bubble.position.copy(opponent.node.position);
+    world.stirSand({ x: opponent.duelX, y: opponent.duelY + .16, z: opponent.duelZ }, sand, 1.55);
+    opponent.node.scale.copy(opponent.baseScale).multiplyScalar(holdBubbleScale(opponent.s, 1, world.bubble.scale));
   } else {
     opponent.node.scale.copy(opponent.baseScale).multiplyScalar(holdBubbleScale(opponent.s, size, world.bubble.scale));
   }
@@ -894,10 +912,14 @@ function updateTracking(dt) {
   if (!captureLocked) lastTrackPlace = null;
   function range(p, halfAngle) {
     if ((locked && p.z <= FOREST_EDGE) || !sameWater(p)) return Infinity;
+    const ray = world.animals.some(f => f.stingray && !f.caught && f.node.position === p);
+    if (ray && dist(player, p) > STINGRAY_SEEN) return Infinity;
     const position = world.onRadarPlane(p, player.y);
     const d = dist(player, position);
+    // The captain covers a flat ray when right on top of it, so any facing counts there.
+    const over = ray && dist(player, p) < STINGRAY_NEAR;
     if (
-      !inTrackRange(
+      !over && !inTrackRange(
         mode,
         position.x - player.x,
         position.z - player.z,
@@ -910,7 +932,7 @@ function updateTracking(dt) {
     return rockBlocksTrack(player, p, 0, 0.9, cliffs) ? Infinity : d;
   }
   if (duelStudy) {
-    const canTrack = f => gurnardCanTrack(f.gurnard);
+    const canTrack = f => gurnardCanTrack(f.gurnard) && stingrayCanTrack(f.stingray);
     if (player.aimBase != null && !player.fastTurn && !captureLocked && !player.stroke && !player.reverse) {
       // Respect the same depth, rock, distance and species filters as tracking.
       let best = Infinity, candidate;
@@ -1007,6 +1029,22 @@ function updateAnimals(dt) {
     followGroup(outing,player,time,dt,terrain,cliffs,opponent || tracked,boatRoute);
   for (const f of world.animals) {
     if (f.caught) continue;
+    if (f.stingray) {
+      if (f === opponent) continue;
+      f.fleeLeft = Math.max(0, f.fleeLeft - dt);
+      const active = stage === "diving" && !locked && !opponent && sameWater(f.node.position);
+      const ray = f.stingray;
+      stepStingray(ray, active ? player : null, dt);
+      if (!ray.settle) {
+        // Wind in the tail during the hook, before the film is drawn around it.
+        ray.tuck = !ray.trip && tracked === f && trackingTime > 0
+          ? smooth(clamp(trackingTime / (DUEL.hookSeconds * .86), 0, 1))
+          : Math.max(0, ray.tuck - dt * 3.4);
+      }
+      f.node.position.copy(ray.position);
+      f.node.rotation.y = f.heading = f.stingray.position.heading;
+      continue;
+    }
     if (f.gurnard) {
       const active = stage === "diving" && !locked && !opponent && sameWater(f.node.position) &&
         !rockBlocksTrack(player, f.node.position);
@@ -1466,7 +1504,7 @@ function update(dt) {
     }
     const nearest = opponent || tracked || nearestFish(RANGE + 0.5, p => sameWater(p) ? dist(player, p) : Infinity);
     const autoOffset = nearest
-      ? -routeDepth(player.z,player.x) - nearest.node.position.y
+      ? -routeDepth(player.z,player.x) - (opponent?.stingray ? opponent.duelY + .6 : nearest.node.position.y)
       : 0;
     player.offset += (autoOffset - player.offset) * blend(4, dt);
     if (opponent) {
@@ -1913,7 +1951,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid29");
+    const { createWorld } = await import("./reef-world.mjs?v=kid30");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy), artReady]);
     if (stage === "lost") return;
     for (const f of world.animals) {

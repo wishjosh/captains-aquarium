@@ -1,18 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid29";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid29";
-import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRefuge, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid29";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid29";
-import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid29";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid29";
-import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid29";
+import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid30";
+import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid30";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid30";
+import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRefuge, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid30";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid30";
+import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid30";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid30";
+import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid30";
 
-import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid29";
+import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid30";
 import { Vector3 } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("sea lengths apply the approved multipliers and keep the tank sizes independent", () => {
-  assert.deepEqual(reefSizes.map(s=>+s.length.toFixed(2)),[1.12,.98,1.66,1.38,1.03,.74,.75,1.35,2.06,2.21,1.56,1.75]);
+  assert.deepEqual(reefSizes.map(s=>+s.length.toFixed(2)),[1.12,.98,1.66,1.38,1.03,.74,.75,1.35,2.06,2.21,1.56,1.75,3.12]);
   assert.deepEqual(reefSizes.slice(0,10).map(s=>s.scale),[1.15,.94,1.15,1.08,1.15,1.15,1.15,1.15,1.15,1.15]);
   assert.equal(schoolSize,1.15);
 });
@@ -23,7 +24,7 @@ test("all species fit through joining, following, flying and seating in the bowl
     function check(requested,radius,offset=0) {
       const fit = bubbleFishScale(id,requested,radius,offset);
       assert.ok(fit > 0 && fit <= requested);
-      assert.ok(radius-offset-b.radius*fit >= .04*radius-1e-10);
+      assert.ok(radius-offset-(id===12 ? STINGRAY_TUCKED_RADIUS : b.radius)*fit >= .04*radius-1e-10);
     }
     for (let i=0;i<=20;i++) {
       const age=i/20;
@@ -31,7 +32,7 @@ test("all species fit through joining, following, flying and seating in the bowl
       check(scale,r,.065*scale);
       const flight=transfer({from:{x:2,y:-.24,z:0},depart:0,index:4,before:4},route,age*1.18);
       check(flight.scale,flight.radius,.065*flight.scale);
-      for(let total=1;total<=12;total++) {
+      for(let total=1;total<=13;total++) {
         const slot=bowlSlot(total-1,total,age*6);
         check(slot.scale,1,Math.hypot(slot.x,slot.y,slot.z));
       }
@@ -91,12 +92,12 @@ test("the enlarged bodies have clearance on the routes, with room to retreat at 
   fish.userData.dispose();
 });
 
-test("the real ocean card lists a size for all twelve species", () => {
+test("the real ocean card lists a size for all thirteen species", () => {
   assert.deepEqual(reefSpecies.map(s=>s.size),[
     "크면 17cm까지 자라요.","보통 15cm쯤이고, 크면 50cm까지 자라요.","크면 34cm까지 자라요.",
     "크면 80cm까지 자라요.","크면 16cm쯤까지 자라요.","크면 9cm까지 자라요.",
     "보통 8cm쯤이고, 크면 12cm까지 자라요.","크면 50cm까지 자라요.","보통 60cm쯤이고, 크면 136cm까지 자라요.",
-    "크면 150cm까지 자라요.","크면 40cm까지 자라요.","보통 50cm쯤이고, 크면 78cm까지 자라요.",
+    "크면 150cm까지 자라요.","크면 40cm까지 자라요.","보통 50cm쯤이고, 크면 78cm까지 자라요.", "크면 꼬리 끝까지 200cm쯤 돼요.",
   ]);
 });
 

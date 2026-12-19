@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid29";
-import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid29";
-import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid29";
+import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid30";
+import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid30";
+import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid30";
 
-import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid29";
-import { needsGift, seaOpen, tripSize, forestSpecies, GOAL } from "../site/studies/captain-dive/reef-story.mjs?v=kid29";
-import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid29";
+import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid30";
+import { needsGift, seaOpen, tripSize, forestSpecies, GOAL } from "../site/studies/captain-dive/reef-story.mjs?v=kid30";
+import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid30";
 
 const fish = s => ({s,heading:0,node:{position:{x:0,y:-3,z:1}}});
 test("a bubble follows its own surface arc to the actual bowl at every berth",()=>{
@@ -42,9 +42,9 @@ test("a moving boat and a shaking opponent cannot tow or spin a resting companio
   assert.equal(g.stored,0);
 });
 test("one trip has room for every animal of the mission, one per species",()=>{
-  const counts=ids=>{const c=Array(12).fill(0);for(const i of ids)c[i]=1;return c;};
+  const counts=ids=>{const c=Array(13).fill(0);for(const i of ids)c[i]=1;return c;};
   const beyond=[...new Set(duelEntries.map(e=>e.s))].filter(s=>!forestSpecies.includes(s));
-  assert.equal(forestSpecies.length,7);assert.equal(beyond.length,5);
+  assert.equal(forestSpecies.length,7);assert.equal(beyond.length,6);
   // Near shore the room stays at seven however many are already in the note.
   for(const r of [{},{counts:counts([0])},{counts:counts(forestSpecies.slice(0,5))},
     {counts:counts(forestSpecies),awaitingBoard:true}])
@@ -52,7 +52,7 @@ test("one trip has room for every animal of the mission, one per species",()=>{
   // An old record that was given the forest at five also counts the far sea.
   for(const r of [{counts:counts(forestSpecies)},{counts:counts(forestSpecies.slice(0,5)),giftSeen:true},
     {counts:Array(12).fill(1)}])
-    assert.equal(tripSize(initialRecord(r)),5);
+    assert.equal(tripSize(initialRecord(r)),6);
   for(const [ids,other] of [[forestSpecies,beyond[0]],[beyond,forestSpecies[0]]]){
     const g=new Outing(ids.length);
     for(const i of ids){
@@ -78,7 +78,7 @@ test("all seven near-shore fish come home in one trip and unlock on boarding",()
   for(let i=0;i<7;i++){assert.ok(!r.awaitingBoard);r=g.arrive(r,40);}
   assert.ok(!g.count&&r.awaitingBoard&&!seaOpen(r));
   const next=g.end(r);
-  assert.ok(seaOpen(next)&&needsGift(next));assert.equal(tripSize(next),5);
+  assert.ok(seaOpen(next)&&needsGift(next));assert.equal(tripSize(next),6);
 });
 test("save one arrival at a time, dive again with five free slots, board once to end and unlock",()=>{
   const g=new Outing(5);
@@ -104,7 +104,7 @@ test("save one arrival at a time, dive again with five free slots, board once to
   assert.ok(!seaOpen(r)&&r.awaitingBoard&&!needsGift(r));
   const next=g.end(r);
   assert.ok(seaOpen(next)&&needsGift(next));assert.equal(next.runs,1);
-  assert.deepEqual(next.counts,[...Array(10).fill(1), 0, 0]);
+  assert.deepEqual(next.counts,[...Array(10).fill(1), 0, 0, 0]);
   assert.ok(new Outing().join(fish(0),0));
 });
 test("the second dive ends below and outside the return ring at that same float",()=>{

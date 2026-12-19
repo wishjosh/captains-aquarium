@@ -1,4 +1,4 @@
-import { BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid29";
+import { BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid30";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs";
@@ -7,7 +7,7 @@ import {
   BOAT, BRAKE, HOME, SHORE, CAPTAIN, GROTTO, EAVE, seaweedRocks, newSwimmer, routeDepth, coast, bottom,
   fishClear, fishPlace, schoolPlace, shyFish, pufferPlace, DUEL, duelEntries, placeName, shoreLimit,
   swimFromBoat, boatPlace, returnDwell, upRope, riseSeconds, boardPlace,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid29";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid30";
 
 const here = (x, z) => ({ ...newSwimmer(), x, z, y: -routeDepth(z,x) });
 test("the atlas, habitat names and patrols agree, including the puffer's escape and every shy fish", () => {
@@ -48,7 +48,7 @@ test("the atlas, habitat names and patrols agree, including the puffer's escape 
       }
     }
   }
-  assert.deepEqual(shoals, [13, 1, 2, 1, 6, 6, 6, 5, 1, 4, 2, 1]);
+  assert.deepEqual(shoals, [13, 1, 2, 1, 6, 6, 6, 5, 1, 4, 2, 1, 1]);
 });
 test("both banks slow the inward component and the widened shore preserves the boat lane", () => {
   for (const sign of [-1, 1]) {
