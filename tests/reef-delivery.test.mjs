@@ -1,16 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid28";
-import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid28";
-import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid28";
+import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid29";
+import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid29";
+import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid29";
 
-import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid28";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid28";
-import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid28";
+import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid29";
+import { needsGift, seaOpen, tripSize, forestSpecies, GOAL } from "../site/studies/captain-dive/reef-story.mjs?v=kid29";
+import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid29";
 
 const fish = s => ({s,heading:0,node:{position:{x:0,y:-3,z:1}}});
 test("a bubble follows its own surface arc to the actual bowl at every berth",()=>{
-  for(const home of BUOYS) for(let i=0;i<5;i++){
+  for(const home of BUOYS) for(let i=0;i<GOAL;i++){
     const route = new BoatRoute(boatPlace);
     route.follow(home,20);
     const orb={index:i,from:surfaceSlot(home,i),depart:10+i*INTERVAL};
@@ -41,17 +41,47 @@ test("a moving boat and a shaking opponent cannot tow or spin a resting companio
   assert.ok(Math.hypot(x-orb.x,z-orb.z,heading-orb.heading)<1e-6);
   assert.equal(g.stored,0);
 });
-test("only one fish per species and five companions per trip to the float",()=>{
-  const g=new Outing();
-  for(const i of [0,1,2,4,5]){
-    assert.ok(g.join(fish(i),0));assert.ok(!g.join(fish(i),1));
+test("one trip has room for every animal of the mission, one per species",()=>{
+  const counts=ids=>{const c=Array(12).fill(0);for(const i of ids)c[i]=1;return c;};
+  const beyond=[...new Set(duelEntries.map(e=>e.s))].filter(s=>!forestSpecies.includes(s));
+  assert.equal(forestSpecies.length,7);assert.equal(beyond.length,5);
+  // Near shore the room stays at seven however many are already in the note.
+  for(const r of [{},{counts:counts([0])},{counts:counts(forestSpecies.slice(0,5))},
+    {counts:counts(forestSpecies),awaitingBoard:true}])
+    assert.equal(tripSize(initialRecord(r)),7);
+  // An old record that was given the forest at five also counts the far sea.
+  for(const r of [{counts:counts(forestSpecies)},{counts:counts(forestSpecies.slice(0,5)),giftSeen:true},
+    {counts:Array(12).fill(1)}])
+    assert.equal(tripSize(initialRecord(r)),5);
+  for(const [ids,other] of [[forestSpecies,beyond[0]],[beyond,forestSpecies[0]]]){
+    const g=new Outing(ids.length);
+    for(const i of ids){
+      assert.ok(!g.full);
+      assert.ok(g.join(fish(i),0));assert.ok(!g.join(fish(i),1));
+    }
+    assert.equal(g.count,ids.length);assert.ok(g.full);
+    assert.ok(!g.join(fish(other),3));
+    assert.throws(()=>g.end(initialRecord()));
   }
-  assert.equal(g.count,5);assert.ok(g.full);
-  assert.ok(!g.join(fish(6),3));
-  assert.throws(()=>g.end(initialRecord()));
+});
+test("seven bubbles keep apart at the surface",()=>{
+  for(const home of BUOYS) for(let i=0;i<GOAL;i++) for(let j=0;j<i;j++){
+    const a=surfaceSlot(home,i), b=surfaceSlot(home,j);
+    assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>.95,[i,j].join());
+  }
+});
+test("all seven near-shore fish come home in one trip and unlock on boarding",()=>{
+  const g=new Outing(tripSize(initialRecord()));
+  let r=initialRecord();
+  for(const id of forestSpecies)assert.ok(g.join(fish(id),0));
+  g.unload(10);
+  for(let i=0;i<7;i++){assert.ok(!r.awaitingBoard);r=g.arrive(r,40);}
+  assert.ok(!g.count&&r.awaitingBoard&&!seaOpen(r));
+  const next=g.end(r);
+  assert.ok(seaOpen(next)&&needsGift(next));assert.equal(tripSize(next),5);
 });
 test("save one arrival at a time, dive again with five free slots, board once to end and unlock",()=>{
-  const g=new Outing();
+  const g=new Outing(5);
   let r=initialRecord();
   for(const id of [0,1,2,4,5])g.join(fish(id),0);
   g.unload(10);
@@ -110,7 +140,7 @@ test("the middle line clears the patrols and their schools for a minute",()=>{
 });
 test("the returning swimmer can double back through the line without pushing through the group",()=>{
   const group=new Outing(), p={x:0,y:-4,z:-5,heading:0};
-  for(let i=0;i<5;i++)group.join(fish(i),0);
+  for(let i=0;i<GOAL;i++)group.join(fish(i),0);
   for(let i=0;i<480;i++){
     p.z+=i<240 ? -.07 : .07;
     if(i===240)p.heading=Math.PI;

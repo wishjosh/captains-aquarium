@@ -1,10 +1,9 @@
-import { reefSizes, bubbleFishScale } from "./reef-size.mjs?v=kid28";
-import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid28";
-import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid28";
-import { seaOpen } from "./reef-story.mjs?v=kid28";
-import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid28";
+import { reefSizes, bubbleFishScale } from "./reef-size.mjs?v=kid29";
+import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid29";
+import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid29";
+import { seaOpen, GOAL } from "./reef-story.mjs?v=kid29";
+import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid29";
 
-export const CAPACITY = 5;
 export const FULL = "물방울이 가득 찼어요. 가까운 부표에서 큰 어항으로 옮겨요.";
 export const JOIN_SECONDS = .42;
 export const FLIGHT = 1.18, INTERVAL = .51;
@@ -15,13 +14,14 @@ const point = ({x,y,z}) => ({x,y,z});
 // The first stored entries are in the bowl. Keep the entire roster until
 // boarding, so both groups exclude the same species on the next dive.
 export class Outing {
-  constructor() {
+  constructor(capacity = GOAL) {
+    this.capacity = capacity;
     this.fish = [];
     this.stored = 0;
     this.trail = [];
   }
   get count() { return this.fish.length - this.stored; }
-  get full() { return this.count >= CAPACITY; }
+  get full() { return this.count >= this.capacity; }
   has(id) { return this.fish.some(f => f.s === id); }
   canJoin(id) { return !this.full && !this.has(id); }
   join(f, time, limited = true) {
@@ -119,10 +119,13 @@ function clearPath(p,player,terrain,cliffs,age) {
   p.y = Math.min(-.57,Math.max(p.y,terrain.bottom(p.x,p.z)+clearance));
 }
 
+// Around the line: sideways, forward, and the row below the swimmer. The float
+// hangs in shallow water, so the later fish wait outward instead of deeper.
+const LINE = [[-1.64,-.86,0],[-1.64,-.86,1],[2.62,-1.27,0],[2.62,-1.27,1],
+  [3.45,-.15,.5],[-2.50,.22,.5],[1.40,-.15,.55]];
 function besideLine(home,i,y) {
-  const left = i < 2;
-  return {x:home.x+(left ? -1.64 : 2.62), z:home.z-(left ? .86 : 1.27),
-    y:y-.37-1.14*(left ? i : i-2)};
+  const [x,z,row] = LINE[i];
+  return {x:home.x+x, z:home.z+z, y:y-.37-1.14*row};
 }
 
 // Two staggered rows in the portrait shot. The outside fish go first.
@@ -130,6 +133,7 @@ function besideLine(home,i,y) {
 const QUEUE = [
   [-1,-1.60, .50], [.24,-1.54,-.45], [1.02,-2.75,.10],
   [2.01,-1.97,-.92], [3.18,-1.54,-1.88],
+  [-.10,-2.72,.30], [2.15,-3.05,-.55],
 ];
 export function surfaceSlot(home,i) {
   const [x,z] = QUEUE[i];
@@ -184,6 +188,8 @@ export function followGroup(group,player,t,dt,terrain,cliffs=rocks,focus=false,r
         if (player.sideAt != null) {
           q.y -= (i < 2 ? 1.10 : .50) * 4*gather*(1-gather);
         }
+        // The lowest pair waits above the sand until the swimmer has risen.
+        q.y = Math.min(-.23,Math.max(q.y,terrain.bottom(q.x,q.z)+.62));
       } else q=follower(group,orb,player,focus);
       const k=blend(player.rope!=null || orb.depart!=null ? 9 : 6.8,dt)*smooth((age-.1)/.34);
       orb.x=mix(orb.x,q.x,k);

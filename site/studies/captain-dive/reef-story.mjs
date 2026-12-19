@@ -1,7 +1,7 @@
-import { FOREST_EDGE } from "./reef-species.mjs?v=kid28";
+import { FOREST_EDGE } from "./reef-species.mjs?v=kid29";
 export { FOREST_EDGE };
-import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid28";
-import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid28";
+import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid29";
+import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid29";
 
 export const edgeWarning = "물방울이 떨려요. 더 큰 물방울이 필요해요.";
 export const story = {
@@ -28,6 +28,9 @@ const OLD_GOAL = 5;
 export const forestCount = record => forestSpecies.filter(id => record.counts[id]).length;
 export const shoreDone = record => forestCount(record) >= (record.giftSeen ? OLD_GOAL : GOAL);
 export const seaOpen = record => !record.awaitingBoard && (shoreDone(record) || beyond.some(id => record.counts[id]));
+// One trip has room for every animal of the mission (user, 12-19): the seven
+// near-shore residents first, then those beyond the forest. A new resident adds its own place.
+export const tripSize = record => (seaOpen(record) ? beyond : forestSpecies).length;
 export const needsGift = record => seaOpen(record) && !record.giftSeen;
 export const showMemo = (record,z,x) => brightRock(x,z) && !record.rockMemoSeen;
 export const showRadio = (record,z) => z <= RADIO_Z && seaOpen(record) && !record.kelpRadioSeen;

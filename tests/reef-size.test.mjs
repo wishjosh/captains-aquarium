@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid28";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid28";
-import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRefuge, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid28";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid28";
-import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid28";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid28";
-import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid28";
+import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid29";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid29";
+import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRefuge, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid29";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid29";
+import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid29";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid29";
+import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid29";
 
-import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid28";
+import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid29";
 import { Vector3 } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("sea lengths apply the approved multipliers and keep the tank sizes independent", () => {

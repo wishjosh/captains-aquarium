@@ -2,7 +2,7 @@ export const needsOpening = record => !record.tutorial?.opening && !record.count
 
 export const lessons = {
   near: "물고기를 따라가 물방울로 감싸요.",
-  joined: "물방울 속 물고기는 다섯 마리까지 함께 다녀요.",
+  joined: "물방울 속 물고기는 함께 다녀요.",
   bowl: "큰 어항에 온 물고기는 잘 돌보고 노트에 적어요.",
 };
 
@@ -44,8 +44,8 @@ export function talkBox(dialog) {
   return (scene, onFinish, onLine) => {
     advance = conversation(scene, ([side, expression, text], index) => {
       dialog.dataset.side = side;
-      get("left").src = scene.left[expression] + "?v=kid28";
-      get("right").src = scene.right.radio + "?v=kid28";
+      get("left").src = scene.left[expression] + "?v=kid29";
+      get("right").src = scene.right.radio + "?v=kid29";
       get("speaker").textContent = scene[side].name;
       get("line").textContent = text;
       const last = index === scene.lines.length - 1;

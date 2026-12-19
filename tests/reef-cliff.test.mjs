@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { wall, bedDepth, routeDepth, zAt, plungeAt, cliffPitch, sameLayer, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid28";
+import { wall, bedDepth, routeDepth, zAt, plungeAt, cliffPitch, sameLayer, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid29";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 
 const previous = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
-const { newSwimmer, swimFromBoat, CAPTAIN } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid28");
-const { Outing, followGroup } = await import("../site/studies/captain-dive/reef-companions.mjs?v=kid28");
+const { newSwimmer, swimFromBoat, CAPTAIN } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid29");
+const { Outing, followGroup } = await import("../site/studies/captain-dive/reef-companions.mjs?v=kid29");
 if (previous === undefined) delete globalThis.location;
 else globalThis.location = previous;
 
@@ -45,12 +45,12 @@ test("the whole steep swim clears the face by about three metres in either direc
   }
 });
 
-test("traversing the new east shoulder has no vertical step and five followers stay clear", () => {
+test("traversing the new east shoulder has no vertical step and seven followers stay clear", () => {
   for (const sign of [1,-1]) {
     const x = sign===1 ? 0 : 11, z = zAt(100);
     const p = {...newSwimmer(), x, z, y:-routeDepth(z,x), heading:sign*Math.PI/2};
     const group = new Outing();
-    for(let s=0; s<5; s++) group.join({s, node:{position:p}, heading:p.heading},-2);
+    for(let s=0; s<7; s++) group.join({s, node:{position:p}, heading:p.heading},-2);
     for(let i=0; i<360; i++) {
       const y = p.y;
       swimFromBoat(p,sign,0,1/60);
