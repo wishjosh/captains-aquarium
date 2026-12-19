@@ -1,5 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid30";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid31";
 import { LONG, GLIDE } from "./kid-stroke.mjs";
 
 const { smoothstep, lerp } = T.MathUtils;
@@ -191,6 +191,9 @@ export class KidCaptain {
       name = swim ? "Swim_Fwd_Short" : "Swim_Idle_Loop";
       time = swim ? p.strokeTime : 0;
       fade = swim ? 0.28 : p.returnStage === "turn" ? 0.22 : RETURN.swim - 1;
+    } else if (p.shining) {
+      name = "Dive_Glide_Loop";
+      fade = .18;
     } else if (pushTime < 0.60) {
       name = "Swim_Back_Push";
       time = pushTime;

@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { createStingray } from "../site/studies/faceted-habitat/stingray-model.mjs?v=kid30";
+import { createStingray } from "../site/studies/faceted-habitat/stingray-model.mjs?v=kid31";
 import { stingrayResidents, newStingray, stepStingray, stingrayClear, stingrayCanTrack, stingrayDuelPose, stingrayStation }
-  from "../site/studies/captain-dive/reef-stingray.mjs?v=kid30";
-import { reefSpecies, STINGRAY_ID, homeOf, contains, photoOnly, photoText } from "../site/studies/captain-dive/reef-species.mjs?v=kid30";
-import { bottom, rocks, corals, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid30";
-import { bubbleFishScale, STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid30";
-import { Outing, companionSize } from "../site/studies/captain-dive/reef-companions.mjs?v=kid30";
-import { tripSize } from "../site/studies/captain-dive/reef-story.mjs?v=kid30";
+  from "../site/studies/captain-dive/reef-stingray.mjs?v=kid31";
+import { reefSpecies, STINGRAY_ID, homeOf, contains, photoOnly, photoText } from "../site/studies/captain-dive/reef-species.mjs?v=kid31";
+import { bottom, rocks, corals, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid31";
+import { bubbleFishScale, STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid31";
+import { Outing, companionSize } from "../site/studies/captain-dive/reef-companions.mjs?v=kid31";
+import { tripSize } from "../site/studies/captain-dive/reef-story.mjs?v=kid31";
 import { initialRecord, DUEL_PROFILES, newDuel, advanceDuel, makeDuelPlan, registerReturn }
-  from "../site/studies/captain-dive/reef-motion.mjs?v=kid30";
+  from "../site/studies/captain-dive/reef-motion.mjs?v=kid31";
 
 const [entry] = stingrayResidents;
 const clearance = .0658;

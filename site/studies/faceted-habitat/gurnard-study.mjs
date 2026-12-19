@@ -1,6 +1,6 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import { loadReefModels } from '../captain-dive/reef-fish.mjs?v=kid30';
-import { createGurnard } from './gurnard-model.mjs?v=kid30';
+import { loadReefModels } from '../captain-dive/reef-fish.mjs?v=kid31';
+import { createGurnard } from './gurnard-model.mjs?v=kid31';
 
 const canvas = document.querySelector('canvas');
 const status = document.querySelector('#status');

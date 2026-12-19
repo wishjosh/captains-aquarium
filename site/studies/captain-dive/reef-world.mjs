@@ -1,21 +1,21 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid30";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid30";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid30";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid30";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid30";
-import { newCatshark } from "./reef-catshark.mjs?v=kid30";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid30";
-import { makeBowl } from "./reef-bowl.mjs?v=kid30";
-import { BUOYS } from "./reef-buoys.mjs?v=kid30";
-import { KidCaptain } from "./kid-captain.mjs?v=kid30";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid30";
-import { Parrot } from "./kid-parrot.mjs?v=kid30";
-import { SwimCamera } from "./kid-camera.mjs?v=kid30";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid31";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid31";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid31";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid31";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid31";
+import { newCatshark } from "./reef-catshark.mjs?v=kid31";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid31";
+import { makeBowl } from "./reef-bowl.mjs?v=kid31";
+import { BUOYS } from "./reef-buoys.mjs?v=kid31";
+import { KidCaptain } from "./kid-captain.mjs?v=kid31";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid31";
+import { Parrot } from "./kid-parrot.mjs?v=kid31";
+import { SwimCamera } from "./kid-camera.mjs?v=kid31";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid30";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid30";
+import { loadReefModels } from "./reef-fish.mjs?v=kid31";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid31";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -39,7 +39,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid30";
+} from "./reef-motion.mjs?v=kid31";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -319,7 +319,7 @@ function makeSeaFloor(root,bottom) {
   }
   return {time,cutaway};
 }
-function makeBanks(root,bottom) {
+function makeBanks(root,bottom,bareRocks) {
   const stones=[],branches=[],lights=[];
   const stone=(x,d,w,h,r,color,offset=0,turn=0)=>
     stones.push([x,bottom(x,zAt(d))+offset,zAt(d),w,h,r,turn,color]);
@@ -378,6 +378,7 @@ function makeBanks(root,bottom) {
       }
     }
   }
+  for(const [x,d,w,h,r,color] of bareRocks)stone(x,d,w,h,r,color,.06,x+d);
   const white=mat("#ffffff");
   patches(root,new T.DodecahedronGeometry(1),white,stones);
   patches(root,new T.OctahedronGeometry(1),white,lights);
@@ -898,7 +899,7 @@ function makeBreath(scene) {
     },
   };
 }
-export async function createWorld(canvas, singleChromis = false, duelStudy = false) {
+export async function createWorld(canvas, singleChromis = false, duelStudy = false, bareRocks = []) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: false,
@@ -925,7 +926,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid30" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid31" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -938,7 +939,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const seabed = shelf ? makeSeaFloor(shelf,bottom) : makeBeachFloor(scene,terrain);
   makeCliffs(scene, stones, cliffs, shelf, bottom);
   if (shelf) makeUrchins(shelf, bottom);
-  const boundary = shelf && makeBanks(shelf, bottom);
+  const boundary = shelf && makeBanks(shelf, bottom, bareRocks);
   const shore = shoreline(scene, bottom, duelStudy);
   const radar = new T.Group();
   scene.add(radar);
@@ -1510,20 +1511,67 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     x: p.x,
     z: p.z + ((y - p.y) * offset.z) / offset.y,
   });
+  function compareFrame(spot) {
+    const width = 480, height = 288, halfWidth = 3.5;
+    const halfHeight = halfWidth * height / width;
+    const lens = new T.OrthographicCamera(-halfWidth, halfWidth, halfHeight, -halfHeight, .1, 25);
+    lens.position.set(spot.x, spot.y + 4.6, spot.z + 4.4);
+    lens.lookAt(spot.x, spot.y - .15, spot.z);
+    lens.updateMatrixWorld();
+    const target = new T.WebGLRenderTarget(width, height);
+    target.texture.colorSpace = T.SRGBColorSpace;
+    const view = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse),
+    );
+    const hidden = [captain.root, captainShadow, breath, radar, bubble, shore.water];
+    const visibility = [...strips, ...hidden].map(node => [node, node.visible]);
+    const pixels = new Uint8Array(width * height * 4);
+    const previousTarget = renderer.getRenderTarget();
+    try {
+      for (const strip of strips) strip.visible = view.intersectsBox(strip.boundingBox);
+      for (const node of hidden) node.visible = false;
+      renderer.setRenderTarget(target);
+      renderer.render(scene, lens);
+      renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+    } finally {
+      renderer.setRenderTarget(previousTarget);
+      for (const [node, visible] of visibility) node.visible = visible;
+      target.dispose();
+    }
+    const picture = document.createElement("canvas");
+    picture.width = width;
+    picture.height = height;
+    const ctx = picture.getContext("2d"), image = ctx.createImageData(width, height);
+    const stride = width * 4;
+    for (let y = 0; y < height; y++) {
+      const source = (height - y - 1) * stride;
+      image.data.set(pixels.subarray(source, source + stride), y * stride);
+    }
+    ctx.putImageData(image, 0, 0);
+    return picture.toDataURL("image/jpeg", .87);
+  }
+  let shining = false;
   return {
     captain, parrot, scene, T, animals, portrait,
     bubble,
     radar,
     stirSand,
-    setRangeMode(mode, length = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE) {
+    setRangeMode(mode, length = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE, light = false) {
       sector.fan.visible = isSector(mode);
       ring.visible = !sector.fan.visible;
       if (sector.fan.visible) sector.reshape(length, halfAngle);
+      if (shining !== light) {
+        shining = light;
+        sector.fan.children[0].material.color.set(light ? "#ffcd73" : sea.signal);
+        sector.fan.children[0].material.opacity = light ? .24 : .15;
+        sector.fan.children[1].material.color.set(light ? "#ffe2a3" : sea.foam);
+      }
     },
     onRadarPlane,
     follow,
     resize,
     draw,
+    compareFrame,
     // Leave gameplay frozen while the bowl and its residents keep moving.
     drawResult(p, t, size, seal, dt, route) {
       resultAge += dt;
