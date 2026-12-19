@@ -1,8 +1,8 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid26";
-import { BUOYS } from "./reef-buoys.mjs?v=kid26";
-import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid26";
-import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid26";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid27";
+import { BUOYS } from "./reef-buoys.mjs?v=kid27";
+import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid27";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid27";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -101,7 +101,7 @@ function annotation(book) {
   return ring + join([...seen],id=>{
     const h = homeOf(id), [x,y] = chartPoint(habitatOval(id));
     const shift = (h.ids.indexOf(id) - (h.ids.length-1)/2)*8;
-    return `<g transform="${translate(x+shift,y)}"><circle r="3.75" fill="${red}" stroke="${paper}" stroke-width=".7"/>
+    return `<g transform="${translate(x+shift,y)}"><circle r="${id >= 9 ? 4.5 : 3.75}" fill="${red}" stroke="${paper}" stroke-width=".7"/>
       <text text-anchor="middle" y="1.85" font-size="5.4" font-weight="bold" fill="white">${id+1}</text></g>`;
   });
 }
@@ -123,7 +123,7 @@ export function createChart(root) {
     const fish = species[chartTarget(book)];
     const clue = species[next]?.clue;
     const text = book.full ? "가까운 부표로 가요 · 큰 어항에 옮기기" : fish ? `${fish.name} · ${fish.habitat}` :
-      clue ? "메모 · " + clue : locked ? "일곱 종을 모두 수집했어요 · 부표로 가요" : "열 종을 모두 수집했어요";
+      clue ? "메모 · " + clue : locked ? "일곱 종을 모두 수집했어요 · 부표로 가요" : species.length + "종을 모두 수집했어요";
     get("family-copy").textContent = text;
     get("fish-sketch").hidden = !fish;
     get("chart-key").lastElementChild.hidden = !fish;

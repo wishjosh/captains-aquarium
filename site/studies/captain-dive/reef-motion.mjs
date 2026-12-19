@@ -1,9 +1,12 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks } from "./reef-sea.mjs?v=kid26";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid27";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid26";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid27";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid26";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid27";
+
+import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid27";
+import { gurnardResidents } from "./reef-gurnard.mjs?v=kid27";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -156,11 +159,12 @@ export const duelEntries = [
   { ...damsel, x: 10, z: zAt(25), offset: 0.97, phase: 1.7 },
   { ...cardinal, x: 13.6, z: zAt(21), offset: 0.65, school: [[-0.78, 0.05], [-0.39, -0.95], [0.32, 0.78]] },
   { ...cardinal, x: 14, z: zAt(20), offset: 0.72, phase: 0.75, school: [[0.91, 0.1]] },
-  { ...opaleye, x: -17, z: zAt(12), offset: 0.36, school: [[-0.72, -0.79], [0.62, -0.9]] },
+  { ...opaleye, x: -16.75, z: zAt(12), offset: 0.36, school: [[-0.72, -0.79], [0.62, -0.9]] },
   { ...opaleye, x: -14, z: zAt(11), offset: 0.5, phase: 3.6, school: [[-0.8, 0.4]] },
-  { s: 8, x: 12, z: zAt(120.6), offset: 0.45, radiusX: 0.18, radiusZ: 0.2, pace: 0.3, phase: 0.6 },
+  { s: 8, x: 11.65, z: zAt(120.6), offset: -.52, radiusX: 0.12, radiusZ: 0.13, pace: 0.3, phase: 0.6 },
   { s: 9, x: 1, z: zAt(71), offset: -0.45, radiusX: 6, radiusZ: 3.5, lap: true, pace: LAP.slow / SPEED.factor, phase: 2.2,
     school: [[-1.2,-.62],[1.35,.6],[.35,-1.3]] },
+  ...gurnardResidents,
 ];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
 export const comparisonRocks = [
@@ -794,6 +798,24 @@ export function duelRefuge(fish) {
   }
   return { x, z, travel: clamp(edge - 0.2, 0.85, 1.25), heading: Math.atan2(x, z) };
 }
+// A short upward run toward the open lip of the den keeps the flank off
+// the basalt to the east. The bubble can follow the whole fish at full size.
+export function grouperRefuge(fish) {
+  const dx = HIDE.x - fish.x, dz = HIDE.z - fish.z;
+  const distance = Math.hypot(dx, dz);
+  return { x: dx / distance, z: dz / distance, travel: .92, heading: Math.atan2(dx,dz) };
+}
+export function grouperRetreat(fish, heading, refuge, signal, elapsed, fill) {
+  const {turn, travel} = refugePull(signal);
+  const pull = refuge.travel * travel;
+  const radius = reefSizes[8].radius / .96 + .05 * fill;
+  return {
+    x: fish.x + refuge.x * pull, y: fish.y + .28 * travel, z: fish.z + refuge.z * pull,
+    heading: heading + deltaAngle(heading, refuge.heading) * turn +
+      .15 * signal * Math.sin(elapsed * 13),
+    scale:1, radius, length: radius + .18 * travel, travel,
+  };
+}
 // It turns its head first, then swims: both run from 0 (calm) to 1 (in the rock).
 export const refugePull = (signal) => ({
   turn: smooth(signal * 2.5),
@@ -936,7 +958,7 @@ export function fishPlace(e, time, { routeDepth } = reef) {
 }
 // Pause the ellipse while startled. Retrace a clear segment to the same point
 // before resuming it, even if the captain circles back during the return.
-export function shyFish(entry, patrol, captain, dt) {
+export function shyFish(entry, patrol, captain, dt, heading) {
   const home = fishPlace(entry, patrol.time);
   const p = patrol.place ?? home;
   const dx = captain ? p.x - captain.x : 0, dz = captain ? p.z - captain.z : 0;
@@ -952,13 +974,22 @@ export function shyFish(entry, patrol, captain, dt) {
   const length = Math.hypot(home.x - p.x, home.z - p.z);
   if (!fleeing && length <= SHY.returnSpeed * dt)
     return { time: patrol.time, position: home, fleeing };
-  let x, z;
   if (fleeing) {
-    const step = SPEED.water * SPEED.factor * SHY.share * dt;
-    x = p.x + step * dx / (distance || 1);
-    z = p.z + step * dz / (distance || 1);
-    // Include the long axis of the offshore patrol.
-    const radius = Math.max(SHY.leash, entry.radiusX, entry.radiusZ * (1 + Math.abs(entry.skew ?? 0)));
+    return fleeAlongRock(entry, patrol, home, p, dx, dz, distance, dt, heading);
+  }
+  const k = SHY.returnSpeed * dt / length;
+  const place = {x:mix(p.x,home.x,k),y:home.y,z:mix(p.z,home.z,k)};
+  return {time:patrol.time,position:place,place,fleeing};
+}
+
+function fleeAlongRock(entry, patrol, home, p, dx, dz, distance, dt, heading) {
+  const length = SPEED.water * SPEED.factor * SHY.share * dt;
+  const direction = distance ? Math.atan2(dx,dz) : heading ?? 0;
+  const radius = Math.max(SHY.leash, entry.radiusX, entry.radiusZ * (1 + Math.abs(entry.skew ?? 0)));
+  const side = patrol.dodgeSide ?? 1;
+  for (const turn of [0, side*.28, -side*.28, side*.55, -side*.55, side*.9, -side*.9, side*1.57, -side*1.57, side*2.2, -side*2.2, Math.PI]) {
+    const angle = direction + turn, step = length;
+    let x = p.x + Math.sin(angle)*step, z = p.z + Math.cos(angle)*step;
     const ratio = Math.min(1, radius / (Math.hypot(x - entry.x, z - entry.z) || 1));
     x = entry.x + (x - entry.x) * ratio;
     z = entry.z + (z - entry.z) * ratio;
@@ -967,19 +998,108 @@ export function shyFish(entry, patrol, captain, dt) {
       x = mix(home.x, x, SHY.leash / span);
       z = mix(home.z, z, SHY.leash / span);
     }
-  } else {
-    x = mix(p.x, home.x, SHY.returnSpeed * dt / length);
-    z = mix(p.z, home.z, SHY.returnSpeed * dt / length);
+    if (Math.hypot(x-p.x,z-p.z) < step*.04) continue;
+    const place = {x,y:home.y,z};
+    if (!fishClear(home,place,entry.s) || !fishClear(p,place)) continue;
+    const bearing = Math.atan2(x-p.x,z-p.z);
+    const facing = heading == null ? bearing : heading + deltaAngle(heading,bearing)*blend(8,dt);
+    if (heading != null && !fishBodyClear(place,facing,reefSizes[entry.s])) continue;
+    return {time:patrol.time,position:place,place,fleeing:true,dodgeSide:turn ? Math.sign(turn) : side};
   }
-  let place = { x, y: home.y, z };
-  if (fleeing && (!fishClear(home, place, entry.s) || !fishClear(p, place))) place = p;
-  return { time: patrol.time, position: place, place, fleeing };
+  return {time:patrol.time,position:p,place:p,fleeing:true,dodgeSide:side};
 }
 
 export function fishClear(from, to, id) {
   return (id === undefined || contains(homeOf(id), to.x, to.z)) &&
     Math.abs(to.x) <= channelWidth(true) && to.z >= LIMIT_Z && to.z <= shoreLimit(to.x) &&
     to.y >= bottom(to.x, to.z) + SHY.padding && !rockBlocksTrack(from, to, SHY.padding, 1);
+}
+
+// Drawn bodies have length. The gameplay ray, sector and shy limits still
+// use their own centre-based rules.
+const bodyObstacles = [...rocks, ...corals.map(([x, d, width, depth]) => [x,zAt(d),width,depth,1.54])];
+const bodySamples = [-1, -.5, 0, .5, 1];
+export function fishBodyFloor(place, heading, body, terrain = reef) {
+  const x = Math.sin(heading), z = Math.cos(heading);
+  let floor = -Infinity;
+  for (const t of bodySamples) {
+    const reach = Math.max(0, (t < 0 ? body.tail : body.front) - body.width) * t;
+    const atX = place.x + x * reach, atZ = place.z + z * reach;
+    const across = body.width * (1 - Math.abs(t) * .65);
+    floor = Math.max(floor, terrain.bottom(atX, atZ),
+      terrain.bottom(atX + z*across, atZ - x*across),
+      terrain.bottom(atX - z*across, atZ + x*across));
+  }
+  return floor + body.below + .035;
+}
+
+export function fishBodyClear(place, heading, body, terrain = reef, obstacles = bodyObstacles) {
+  return place.y >= fishBodyFloor(place, heading, body, terrain) - 1e-6 &&
+    fishRockClear(place, heading, body, terrain, obstacles);
+}
+
+function fishRockClear(place, heading, body, terrain, obstacles = bodyObstacles) {
+  const spread = Math.max(body.front, body.tail);
+  const x = Math.sin(heading), z = Math.cos(heading);
+  const back = Math.max(0, body.tail - body.width), front = Math.max(0, body.front - body.width);
+  for (const [rx, rz, w, r, h] of obstacles) {
+    if (Math.abs(place.x - rx) > w + spread || Math.abs(place.z - rz) > r + spread ||
+        place.y - body.below >= terrain.bottom(rx, rz) + h) continue;
+    const a = (place.x - rx) / (w + body.width), b = (place.z - rz) / (r + body.width);
+    const dx = x / (w + body.width), dz = z / (r + body.width);
+    const t = clamp(-(a * dx + b * dz) / (dx * dx + dz * dz), -back, front);
+    if ((a + t * dx) ** 2 + (b + t * dz) ** 2 < 1) return false;
+  }
+  return true;
+}
+
+const youngBody = { width: .16, below: .19, front: .27, tail: .49 };
+export function youngBodyClear(place, heading) {
+  return fishBodyClear(place, heading, youngBody);
+}
+
+export function clearResident(place, heading, id, terrain = reef, obstacles) {
+  const body = reefSizes[id];
+  place.y = Math.max(place.y, fishBodyFloor(place, heading, body, terrain));
+  return fishRockClear(place, heading, body, terrain, obstacles);
+}
+
+// Fit each school once against one cycle of its leader's patrol. The
+// school stays with that route while the adult makes a startled excursion.
+export function schoolFormation(entry) {
+  const slots = [];
+  const period = entry.lap ? 2*((Math.PI-LAP.burstArc)/LAP.slow + LAP.burst)
+    : 2*Math.PI/(entry.pace*SPEED.factor);
+  const samples = Array.from({length:36}, (_,i)=>fishPlace(entry,period*i/36));
+  const envelope = {width:.49,below:.35,front:.49,tail:.49};
+  for (const [j,[x,z]] of (entry.school ?? []).entries()) {
+    let slot;
+    for (const turn of [0,-.6,.6,-1.2,1.2]) {
+      const reach = Math.hypot(x,z)*schoolSize;
+      const direction = Math.atan2(x,z)+turn;
+      for (const height of [0,.26,.52,.78,1.04]) {
+        const q = {x:Math.sin(direction)*reach,y:height,z:Math.cos(direction)*reach,phase:j*2.1};
+        if (Math.hypot(q.x,q.z,2*q.y)<.76 || slots.some(member =>
+          Math.hypot(q.x-member.x,q.z-member.z,2*(q.y-member.y))<.61)) continue;
+        if (samples.every(p => fishBodyClear({x:p.x+q.x,y:p.y+q.y,z:p.z+q.z},0,envelope))) {
+          slot=q;
+          break;
+        }
+      }
+      if (slot) break;
+    }
+    if (slot) slots.push(slot);
+  }
+  return slots;
+}
+
+export function schoolMember(home, slot, time) {
+  const phase = time*1.55+slot.phase;
+  return {
+    x:home.x+slot.x+.055*Math.sin(phase),
+    y:home.y+slot.y+.075*Math.sin(phase*.7),
+    z:home.z+slot.z+.045*Math.cos(phase),
+  };
 }
 
 // A young fish follows its leader but compresses the formation against a bank.

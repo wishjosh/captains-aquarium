@@ -1,7 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid26";
-import { homePose } from "./tank-rules.mjs?v=kid26";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid26";
+import { loadReefModels } from "./reef-fish.mjs?v=kid27";
+import { homePose } from "./tank-rules.mjs?v=kid27";
+import { GURNARD_ID } from "./reef-species.mjs?v=kid27";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid27";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));
@@ -107,7 +108,7 @@ export async function createTank(
         photoCamera.top = (half * 0.46) / 0.76;
         photoCamera.bottom = -photoCamera.top;
         photoCamera.updateProjectionMatrix();
-        node.rotation.y = -1.18;
+        node.rotation.set(0, -1.18, card.id === GURNARD_ID ? -.26 : 0);
         node.position.copy(shift).negate();
         photoScene.add(node);
         renderer.render(photoScene, photoCamera);
@@ -145,6 +146,21 @@ export async function createTank(
     aspect = width / height;
     renderer.setSize(width, height, false);
   }
+  function walkOnSand(r, halfW, size) {
+    const model = r.node.userData;
+    const width = r.place.range * halfW;
+    const speed = model.strideLength * size / model.strideDuration;
+    const radius = Math.min(.38, width * .53);
+    const angle = .5 + t * speed / radius;
+    const spread = T.MathUtils.smoothstep(Math.cos(t * .68 + 2.6), .6, 1);
+    r.node.position.set((r.place.x - .5) * halfW * 2 + radius * Math.sin(angle),
+      (.5 - r.place.y) * camera.top * 2 - model.footY * size + .12 * size * spread,
+      .21 + radius * Math.cos(angle));
+    r.node.rotation.y = Math.PI / 2 + angle;
+    r.node.rotation.z = 0;
+    model.setTime(t, spread);
+    r.swimCenter.copy(r.node.position);
+  }
   function draw(dt) {
     if (!current) return;
     t += dt;
@@ -180,18 +196,21 @@ export async function createTank(
         // Reserve space for the name, and keep fish clear of the roof on small screens.
         const width = r.id === 9 ? .35 : r.id === 2 || r.id === 8 ? .306
           : r.id === 6 || r.id === 5 || r.id === 0 ? .197 : .226;
-        pose.size *= Math.min(width * 2 * halfW, camera.top * (r.id === 9 ? .76 : .416)) / r.span;
+        pose.size *= (r.id === GURNARD_ID ? 1.25 : 1) * Math.min(width * 2 * halfW, camera.top * (r.id === 9 ? .76 : .416)) / r.span;
       } else {
         r.node.position.set(0, 0.035 * Math.sin(t), 0).sub(r.shift);
-        r.node.rotation.y = -1.18;
+        r.node.rotation.set(0, -1.18, r.id === GURNARD_ID ? -.34 : 0);
       }
       r.node.scale.copy(r.baseScale).multiplyScalar(pose.size);
       r.swimCenter.copy(r.node.position);
-      if (local) {
+      if (local && r.id === GURNARD_ID) {
+        walkOnSand(r, halfW, pose.size);
+      } else if (local) {
         point.copy(r.center).multiplyScalar(pose.size).applyAxisAngle(upward, pose.heading);
         r.node.position.sub(point);
       }
-      r.node.userData.update?.(dt);
+      if (!local && r.id === GURNARD_ID) r.node.userData.setTime(t, 1);
+      else if (r.id !== GURNARD_ID) r.node.userData.update?.(dt);
       const badge = badges.get(r.id);
       if (r.slot === (focused === null ? 0 : focusedSlot) && badge && !badge.hidden) {
         point.copy(r.swimCenter);

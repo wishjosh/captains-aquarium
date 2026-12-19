@@ -1,7 +1,7 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid26";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid26";
-import { countText } from "./reef-species.mjs?v=kid26";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid26";
+import { initialRecord } from "./reef-motion.mjs?v=kid27";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid27";
+import { countText } from "./reef-species.mjs?v=kid27";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid27";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -126,6 +126,7 @@ function select(id, slot = 0) {
   $("facts").hidden = !card.count;
   showSide("real");
   if (card.count) {
+    $("fish-size").textContent = card.size;
     $("lives-in").textContent = card.livesIn;
     $("trait").textContent = card.trait;
     $("why-text").textContent = card.why;
@@ -184,9 +185,21 @@ for (const card of cards) {
     button.setAttribute("aria-label", "아직 수집하지 못했어요. " +
       (forestSpecies.includes(card.id) || seaOpen(book) ? card.habitat : "숲 너머"));
   }
-  // Ten slots share the space, so the hint and "찾으러 가기" live on the card a slot opens.
+  // The hint and "찾으러 가기" live on the card a slot opens.
   slot.append(button);
   $("entries").append(slot);
+}
+const entries = $("entries");
+if (typeof ResizeObserver === "function") {
+  const showScrollDirection = () => {
+    const { scrollTop, clientHeight, scrollHeight } = entries;
+    entries.dataset.more = scrollTop + clientHeight + 2 < scrollHeight
+      ? "down" : scrollTop > 2 ? "up" : "";
+  };
+  entries.addEventListener("scroll", showScrollDirection, { passive: true });
+  const scrollSize = new ResizeObserver(showScrollDirection);
+  scrollSize.observe(entries);
+  lifetime.signal.addEventListener("abort", () => scrollSize.disconnect());
 }
 const previews = new Map(), miniatures = new Map();
 const choices = tanks.map(group => {
@@ -291,7 +304,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid26");
+    const { createTank } = await import("./tank-scene.mjs?v=kid27");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

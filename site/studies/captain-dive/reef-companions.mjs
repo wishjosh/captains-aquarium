@@ -1,10 +1,12 @@
-import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid26";
-import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid26";
-import { seaOpen } from "./reef-story.mjs?v=kid26";
-import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid26";
+import { reefSizes, bubbleFishScale } from "./reef-size.mjs?v=kid27";
+import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid27";
+import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid27";
+import { seaOpen } from "./reef-story.mjs?v=kid27";
+import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid27";
 
 export const CAPACITY = 5;
 export const FULL = "물방울이 가득 찼어요. 가까운 부표에서 큰 어항으로 옮겨요.";
+export const JOIN_SECONDS = .42;
 export const FLIGHT = 1.18, INTERVAL = .51;
 const distance = (a,b) => Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z);
 const mix = (a,b,t) => a + (b-a)*t;
@@ -26,7 +28,9 @@ export class Outing {
     if (limited && !this.canJoin(f.s)) return false;
     f.caught = true;
     f.orb = { ...point(f.node.position), joined: time, index: this.count,
-      radius: .76, scale: 1, heading: f.heading };
+      radius: Math.max(.76, (reefSizes[f.s]?.radius ?? 0) / .96), scale: 1, heading: f.heading,
+      species: f.s };
+    f.orb.startRadius = f.orb.radius;
     this.fish.push(f);
     return true;
   }
@@ -143,6 +147,13 @@ export function transfer(orb,route,time) {
     radius:r, scale:r*1.13};
 }
 
+export function companionSize(orb, age, gather) {
+  const t = smooth(age / JOIN_SECONDS);
+  const radius = .51 - .08 * gather;
+  const scale = bubbleFishScale(orb.species, .60 - .11 * gather, radius, .039);
+  return { radius: mix(orb.startRadius ?? .76, radius, t), scale: mix(1, scale, t) };
+}
+
 export function followGroup(group,player,t,dt,terrain,cliffs=rocks,focus=false,route) {
   const trail = group.trail;
   if (player.rope == null && player.surface == null && player.dip == null && !player.deck) {
@@ -178,9 +189,8 @@ export function followGroup(group,player,t,dt,terrain,cliffs=rocks,focus=false,r
       orb.x=mix(orb.x,q.x,k);
       orb.z=mix(orb.z,q.z,k);
       orb.y=mix(orb.y,q.y+.065*Math.sin(2.6*t+1.65*i),k);
-      if (orb.depart == null && player.rope == null) clearPath(orb,player,terrain,cliffs,age);
-      orb.radius=mix(.76,.51-.08*gather,smooth(age/.48));
-      orb.scale=mix(1,.60-.11*gather,smooth(age/.48));
+      if (orb.depart == null && player.rope == null && age > .1) clearPath(orb,player,terrain,cliffs,age);
+      Object.assign(orb,companionSize(orb,age,gather));
     }
     const dx=orb.x-oldX, dz=orb.z-oldZ, step=Math.hypot(dx,dz);
     if (step>.0001) orb.heading+=deltaAngle(orb.heading,Math.atan2(dx,dz))*blend(8,dt)*Math.min(1,step/(dt*.85));

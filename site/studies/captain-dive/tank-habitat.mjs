@@ -110,6 +110,34 @@ export function habitatFloor(kind) {
     kelp(.399,.855,.131,-.38);
     kelp(.975,.958,.215,-.35);
   }
+  function seabed() {
+    const sand = new T.Color("#e3c59b"), blue = new T.Color("#2989b0");
+    const bed = (x, y) => [x, .39 + .67 * y + .04 * Math.sin(4.8 * x), -4 + y * 3.5];
+    for (let i = 0; i < 20; i++) for (let j = 0; j < 14; j++) {
+      const x = i / 20, u = (i + 1) / 20, y = j / 14, v = (j + 1) / 14;
+      const tone = blue.clone().lerp(sand, Math.min(1, y * 1.48))
+        .multiplyScalar(.94 + .055 * random());
+      tri(bed(x,y), bed(u,y), bed(u,v), tone);
+      tri(bed(x,y), bed(u,v), bed(x,v), tone);
+    }
+    for (let row = 0; row < 12; row++) {
+      let before;
+      for (let i = 0; i <= 24; i++) {
+        const x = i / 24, y = .13 + row * .075 + .017 * Math.sin(x * 13 + row * .97);
+        const a = bed(x, y), b = bed(x, y + .012 * Math.sin(Math.PI * x));
+        a[2] += .012;
+        b[2] += .012;
+        if (before) {
+          const tone = blue.clone().lerp(sand, Math.min(1, y * 1.48)).multiplyScalar(1.13);
+          tri(before[0], before[1], a, tone);
+          tri(before[1], b, a, tone);
+        }
+        before = [a, b];
+      }
+    }
+    for (const [x,y,w,h] of [[.02,.64,.11,.06],[.89,.48,.19,.054],[.95,.89,.072,.043]])
+      stone(x,y,w,h,-1.2,"#687e80");
+  }
   function shallows() {
     // Curving sand fading towards the far end of the channel.
     const bank = x => rock ? .77+.024*Math.sin(x*5) : .265+.19*(x-.46)**2+.012*Math.sin(18*x);
@@ -174,6 +202,7 @@ export function habitatFloor(kind) {
   }
   if (kind === "surf") surf();
   else if (kind === "deep") deep();
+  else if (kind === "seabed") seabed();
   else shallows();
   basalt.dispose();
   const mesh = new T.BufferGeometry();

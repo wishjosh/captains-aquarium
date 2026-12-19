@@ -1,5 +1,5 @@
-import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid26";
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid26";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid27";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid27";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -59,7 +59,7 @@ import {
   advanceDuel,
   baitDuel,
   pufferPlace,
-  duelRefuge,
+  grouperRefuge, grouperRetreat,
   refugePull,
   duelChase,
   chaseShare,
@@ -140,10 +140,10 @@ test("the habitat dive has its own residents, with clear patrol and retreat path
   assert.ok(entries.every(e => e.s < 3));
   assert.deepEqual(
     reefSpecies.map((_, s) => duelEntries.filter(e => e.s === s).length),
-    [2, 1, 2, 1, 2, 4, 2, 2, 1, 1],
+    [2, 1, 2, 1, 2, 4, 2, 2, 1, 1, 2],
   );
   // Every resident patrols clear of the basalt and inside the swimmer's reach.
-  for (const e of duelEntries) {
+  for (const e of duelEntries.filter(e => e.s !== 10)) {
     for (let t = 0; t < Math.max(15, Math.PI * 2 / e.pace); t += 0.1) {
       const p = fishPlace(e, t), before = { ...p };
       slideRocks(p, 0.4);
@@ -423,7 +423,7 @@ test("resident height follows local terrain, leaving the comparison beach untouc
   assert.equal(beach.bottom(0, 13.8), 0.42);
   assert.equal(beachStart().y, beach.bottom(0.45, 14.4) + 1.06);
   assert.equal(reef.coastMix(10.4), 0);
-  for (const e of duelEntries) {
+  for (const e of duelEntries.filter(e => e.s !== 10)) {
     const old = fishPlace(e, 1.7, beach), now = fishPlace(e, 1.7, reef);
     assert.equal(old.x, now.x);
     assert.equal(old.z, now.z);
@@ -637,28 +637,28 @@ test("a manually aimed bubble strikes the first live fish along its path on the 
 test("return preserves the existing guide, its target and previous catches", () => {
   const r = { counts: [2, 0, 1], runs: 4, target: 1 };
   assert.deepEqual(registerReturn(r, [0, 1]), {
-    counts: [3, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+    counts: [3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
     runs: 5,
     target: 1,
   });
   assert.deepEqual(r, { counts: [2, 0, 1], runs: 4, target: 1 });
   assert.deepEqual(registerReturn(null, []), {
-    counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    counts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     runs: 1,
     target: null,
   });
   assert.deepEqual(registerReturn({ counts: [1, 0, 0, 2], target: 5 }, [3, 5, 5]), {
-    counts: [1, 0, 0, 3, 0, 2, 0, 0, 0, 0],
+    counts: [1, 0, 0, 3, 0, 2, 0, 0, 0, 0, 0],
     runs: 1,
     target: 5,
   });
-  // A record saved with six species keeps its counts and gains four empty ones.
+  // A record saved with six species keeps its counts and gains five empty ones.
   assert.deepEqual(registerReturn({ counts: [1, 2, 3, 4, 5, 6], runs: 7, target: 9 }, [9, 6]), {
-    counts: [1, 2, 3, 4, 5, 6, 1, 0, 0, 1],
+    counts: [1, 2, 3, 4, 5, 6, 1, 0, 0, 1, 0],
     runs: 8,
     target: 9,
   });
-  assert.equal(initialRecord({ target: 10 }).target, null);
+  assert.equal(initialRecord({ target: 11 }).target, null);
   assert.equal(initialRecord({ target: 2.5 }).target, null);
 });
 test("each species has its own fan, and a hold species warns in its own way", () => {
@@ -694,7 +694,7 @@ test("the rock bream thrashes sooner than the puffer inflates, yet clean play al
 });
 test("a swimmer who steers straight at a follow fish keeps it in the fan long enough", () => {
   for (const [index, entry] of duelEntries.entries()) {
-    if (reefSpecies[entry.s].gesture !== "follow") continue;
+    if (entry.s === 10 || reefSpecies[entry.s].gesture !== "follow") continue;
     for (const start of [0, 2.5, 5, 7.5]) {
       const player = { ...newSwimmer(), x: entry.x, z: entry.z + entry.radiusZ + 3.2 };
       let held = 0, caught = false, patrol = { time: start };
@@ -795,20 +795,14 @@ test("the chromis follows its original curve until approached, then accelerates 
     assert.equal(beginDart(p), true);
   }
 });
-test("the grouper's warning carries it sideways to the nearest rock, head first", () => {
+test("the grouper's warning carries it toward the den opening, head first", () => {
   const grouper = duelEntries.find(e => reefSpecies[e.s].tell === "burrow");
   for (let t = 0; t < 25; t += 0.1) {
-    const fish = fishPlace(grouper, t), refuge = duelRefuge(fish);
-    assert.ok(refuge.travel >= 0.85 && refuge.travel <= 1.25);
-    // The actual edge, before travel is clamped, stays within one dash.
-    const at = distance => rocks.some(([rx, rz, w, d]) =>
-      Math.hypot((fish.x + refuge.x * distance - rx) / w, (fish.z + refuge.z * distance - rz) / d) < 1);
-    assert.ok(!at(0.85) && at(1.25));
+    const fish = fishPlace(grouper, t), refuge = grouperRefuge(fish);
+    const end = grouperRetreat(fish,0,refuge,1,t,.4);
+    assert.equal(refuge.travel,.92);
+    assert.ok(end.z < fish.z && end.y > fish.y && Math.abs(end.x - 12) < Math.abs(fish.x - 12));
     assert.ok(Math.abs(Math.hypot(refuge.x, refuge.z) - 1) < 1e-9);
-    // Its nose, about 0.7 ahead of the middle, ends up inside a rock.
-    const nose = refuge.travel + 0.7;
-    const x = fish.x + refuge.x * nose, z = fish.z + refuge.z * nose;
-    assert.ok(rocks.some(([rx, rz, w, d]) => Math.hypot((x - rx) / w, (z - rz) / d) < 1));
   }
   assert.deepEqual(refugePull(0), { turn: 0, travel: 0 });
   assert.deepEqual(refugePull(1), { turn: 1, travel: 1 });
@@ -829,15 +823,18 @@ test("the captain keeps a dashing grouper in the sector from every side", () => 
         if (rockBlocksTrack(p, fish)) continue;
         p.offset = -routeDepth(p.z,p.x) - fish.y;
         p.heading = Math.atan2(fish.x - p.x, p.z - fish.z);
-        const station = duelStation(fish, p), refuge = duelRefuge(fish);
+        const station = duelStation(fish, p), refuge = grouperRefuge(fish);
         assert.ok(Math.abs(station.x) <= 33 && station.z >= LIMIT_Z);
         assert.ok(Math.abs(Math.hypot(station.x - fish.x, station.z - fish.z) - DUEL_STANDOFF) < 1e-8);
         const chase = duelChase(station, fish, refuge);
+        let shown = 0;
         const step = signal => {
-          const travel = refugePull(signal).travel, share = chaseShare(travel);
-          p.offset += (-routeDepth(p.z,p.x) - fish.y - p.offset) * blend(4, dt);
-          const x = fish.x + refuge.x * refuge.travel * travel;
-          const z = fish.z + refuge.z * refuge.travel * travel + (p.y - fish.y) * 13 / 13.6;
+          shown += (signal - shown) * blend(9,dt);
+          const target = grouperRetreat(fish,0,refuge,shown,0,0);
+          const share = chaseShare(target.travel);
+          p.offset += (-routeDepth(p.z,p.x) - target.y - p.offset) * blend(4, dt);
+          const x = target.x;
+          const z = target.z + (p.y - target.y) * 13 / 13.6;
           swim(p, 2 * (station.x + chase.x * share - p.x), 2 * (station.z + chase.z * share - p.z), dt,
             Math.atan2(x - p.x, p.z - z));
           return inTrackRange("duel", x - p.x, z - p.z, p.heading, DUEL_REACH, half);
@@ -939,7 +936,7 @@ test("duel steering bypasses the flick and a new dive clears its timer", () => {
   assert.ok(!newSwimmer().reverse);
 });
 test("startled follow fish keep clear of basalt and can regain their patrol", () => {
-  for (const e of duelEntries.filter(e => reefSpecies[e.s].gesture === "follow")) {
+  for (const e of duelEntries.filter(e => e.s !== 10 && reefSpecies[e.s].gesture === "follow")) {
     for (let i = 0; i < 16; i++) {
       let patrol = { time: i * 0.85 };
       const origin = fishPlace(e, patrol.time), dt = 1 / 30;

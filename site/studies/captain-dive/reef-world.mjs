@@ -1,15 +1,19 @@
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid26";
-import { makeBowl } from "./reef-bowl.mjs?v=kid26";
-import { BUOYS } from "./reef-buoys.mjs?v=kid26";
-import { KidCaptain } from "./kid-captain.mjs?v=kid26";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid26";
-import { Parrot } from "./kid-parrot.mjs?v=kid26";
-import { SwimCamera } from "./kid-camera.mjs?v=kid26";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid27";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid27";
+import { GURNARD_ID } from "./reef-species.mjs?v=kid27";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid27";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid27";
+import { makeBowl } from "./reef-bowl.mjs?v=kid27";
+import { BUOYS } from "./reef-buoys.mjs?v=kid27";
+import { KidCaptain } from "./kid-captain.mjs?v=kid27";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid27";
+import { Parrot } from "./kid-parrot.mjs?v=kid27";
+import { SwimCamera } from "./kid-camera.mjs?v=kid27";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid26";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid26";
+import { loadReefModels } from "./reef-fish.mjs?v=kid27";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid27";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -20,20 +24,20 @@ import {
   CAPTAIN,
   helmetFit,
   rocks,
-  GROTTO, EAVE, seaweedRocks, jambs, offshoreRocks, shoreLimit, schoolPlace,
+  GROTTO, EAVE, seaweedRocks, jambs, offshoreRocks, shoreLimit, schoolFormation, schoolMember,
   comparisonRocks,
   boatCamera,
   splashPoint,
   entries,
   duelEntries,
   HOME,
-  blend,
+  blend, smooth,
   fishPlace,
   TRACK_RADIUS,
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid26";
+} from "./reef-motion.mjs?v=kid27";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -263,12 +267,13 @@ function makeSeaFloor(root,bottom) {
     s.vertexShader="varying vec2 bed;\n"+s.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\nbed=position.xz;");
     s.fragmentShader="uniform float tide;varying vec2 bed;\n"+s.fragmentShader.replace("#include <color_fragment>",
-      "#include <color_fragment>\nfloat wave=sin(bed.x*2.55+sin(bed.y*2.+tide*.46))+sin(bed.y*2.15+sin(bed.x*2.55-tide*.28));diffuseColor.rgb*=.97+.14*smoothstep(1.46,1.91,wave);");
+      "#include <color_fragment>\nfloat wave=sin(bed.x*2.55+sin(bed.y*2.+tide*.46))+sin(bed.y*2.15+sin(bed.x*2.55-tide*.28));float edge=3.25+.9*sin((bed.y+100.)*.48)+.28*sin((bed.y+100.)*1.09);float sandAmount=smoothstep(0.,3.25,edge-bed.x)*smoothstep(0.,1.7,min(bed.x+13.,min(bed.y+104.,-96.-bed.y)));float ripple=sin(bed.y*10.+sin(bed.x*1.7)+.4*sin(bed.x*4.));diffuseColor.rgb*=(.97+.14*smoothstep(1.46,1.91,wave))*(1.+sandAmount*.095*ripple);");
   };
   const slate = new T.Color(sea.shade), shelf = new T.Color(sea.shelf);
   // Pale streaks in the floor seen through the water, not the rock meshes.
   const chalk = new T.Color(sea.shallows);
   const sand = new T.Color(sea.sand).lerp(shelf, .20);
+  const seabedSand = new T.Color("#cbbd97");
   for(let left=-48;left<48;left+=16) for(let near=-16;near<160;near+=16) {
     const g = new T.PlaneGeometry(16,16,20,20).rotateX(-Math.PI/2);
     g.translate(left+8,0,zAt(near+8));
@@ -297,6 +302,7 @@ function makeSeaFloor(root,bottom) {
         const u=Math.hypot((x-rx-.24*h)/w,(z-rz+.1*h)/r);
         c.lerp(slate,.84*(1-T.MathUtils.smoothstep(u,.72,1.75)));
       }
+      c.lerp(seabedSand, sandPatch(x, z) * .78);
       c.multiplyScalar(.92+.09*grain+.045*Math.sin(z*1.2+x*.42));
       colors.push(c.r,c.g,c.b);
     }
@@ -333,6 +339,9 @@ function makeBanks(root,bottom) {
     const r=.08+seed(i+72)**3*(bright ? .74 : d<35 ? .36 : d<80 ? .6 : 1.25);
     // A broad horizontal patch of gravel would hang out of the steep face.
     if (wall(x) > .1 && Math.abs(d-97) < 3 + 1.4*r && r > .28) continue;
+    const z = zAt(d);
+    if (d > 116 && d < 127 && (sandPatch(x, z) > .3 || gurnardResidents.some(home =>
+      Math.hypot(x - home.x, z - home.z) < home.radius + reefSizes[GURNARD_ID].radius + 1.4*r))) continue;
     stone(x,d,r*1.4,r*.34,r,bright?["#ffb8b1","#ffe7da","#fff2d9"][i%3]:
       d<35?"#767e75":d<52&&i%3===0?"#efd4c1":"#405569",.03,i);
   }
@@ -378,11 +387,15 @@ function makeSchools(shelf, animals) {
     9: ["#5889a5","#f6d664"], 0: ["#948774", "#735247"], 4: ["#ffcd49", "#362a36"],
     5: ["#2685eb", "#ffda39"], 6: ["#ec816e", "#ffbb82"], 7: ["#2b485c", "#223547"],
   };
-  const young = animals.flatMap(f => (f.e.school ?? []).map(([x, z], i) => ({
-    f, x, z, paint: colors[f.s].map(c => new T.Color(c)), size: (0.61 + i % 3 * 0.048) * (f.s === 5 || f.s === 6 ? 0.81 : 1),
-  })));
+  const schools = animals.filter(f=>f.e.school).map(f => ({
+    f, members:schoolFormation(f.e).map((slot,i)=>({
+      slot, paint:colors[f.s].map(c=>new T.Color(c)),
+      size:schoolSize*(.61+i%3*.048)*(f.s===5 || f.s===6 ? .81 : 1),
+    })),
+  }));
+  const young = schools.flatMap(({f,members})=>members.map(()=>f));
   const parts = (geometry, index) => batch(shelf, geometry, mat("#ffffff"),
-    young.map(({ f }) => [0, 0, 0, 1, 1, 1, 0, colors[f.s][index]]));
+    young.map(f => [0, 0, 0, 1, 1, 1, 0, colors[f.s][index]]));
   const body = parts(new T.IcosahedronGeometry(1, 0), 0);
   const tail = parts(new T.ConeGeometry(1, 1, 4).rotateX(Math.PI / 2), 1);
   const eye = parts(new T.OctahedronGeometry(1), 1);
@@ -391,28 +404,31 @@ function makeSchools(shelf, animals) {
   for (const m of [body, tail, eye]) m.frustumCulled = false;
   return t => {
     let count = 0;
-    for (const [i, { f, x, z, size, paint }] of young.entries()) {
+    for (const {f,members} of schools) {
       if (f.caught || !f.node.visible) continue;
-      const a = t * 1.55 + i;
-      const q = schoolPlace(f.node.position, f.s, x, z, a);
-      if (!q) continue;
-      o.rotation.y = f.heading + 0.17 * Math.sin(a * 3);
-      o.position.copy(q);
-      const part = (mesh, w, h, length) => {
-        o.scale.set(size * w, size * h, size * length);
-        o.updateMatrix();
-        mesh.setMatrixAt(count, o.matrix);
-        mesh.setColorAt(count, paint[mesh === tail ? 1 : 0]);
-      };
-      part(body, 0.15, 0.23, 0.44);
-      o.translateZ(-size * 0.44);
-      o.translateX(0.063 * Math.sin(t * 9 + i));
-      part(tail, 0.047, 0.17, 0.22);
-      o.position.copy(q);
-      o.translateZ(size * 0.246);
-      o.position.y += size * 0.06;
-      part(eye, 0.118, 0.057, 0.057);
-      count++;
+      const home = f.patrol.fleeing || f.patrol.place || f.patrol.trim
+        ? fishPlace(f.e, f.patrol.time) : f.node.position;
+      for (const {slot,size,paint} of members) {
+        const q = schoolMember(home,slot,t);
+        const a = t*1.55+slot.phase;
+        o.rotation.y = f.heading + .17*Math.sin(a*3);
+        o.position.copy(q);
+        const part = (mesh, w, h, length) => {
+          o.scale.set(size * w, size * h, size * length);
+          o.updateMatrix();
+          mesh.setMatrixAt(count, o.matrix);
+          mesh.setColorAt(count, paint[mesh === tail ? 1 : 0]);
+        };
+        part(body, 0.15, 0.23, 0.44);
+        o.translateZ(-size * 0.44);
+        o.translateX(0.063 * Math.sin(t * 9 + slot.phase));
+        part(tail, 0.047, 0.17, 0.22);
+        o.position.copy(q);
+        o.translateZ(size * 0.246);
+        o.position.y += size * 0.06;
+        part(eye, 0.118, 0.057, 0.057);
+        count++;
+      }
     }
     for (const m of [body, tail, eye]) {
       m.count = count;
@@ -895,9 +911,9 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid26" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid27" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
-    loadReefModels(roster.map((e) => e.s)),
+    loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
   ]);
   const cliffs = duelStudy ? rocks : comparisonRocks;
@@ -986,11 +1002,13 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const animals = roster.map(
     (e, i) => {
       const node = makeFish(e.s);
-      const p = fishPlace(e, 0, terrain);
+      const gurnard = e.s === GURNARD_ID ? newGurnard(e, node.userData.footY) : null;
+      const p = gurnard?.position ?? fishPlace(e, 0, terrain);
       node.position.set(p.x, p.y, p.z);
       scene.add(node);
       return {
         e,
+        gurnard,
         s: e.s,
         i,
         node,
@@ -1016,6 +1034,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     node.position.set(0,0,0);
     node.scale.copy(fish.baseScale);
     node.rotation.set(0,-1.18,0);
+    if (fish.gurnard) node.userData.setSpread(1);
     node.updateMatrixWorld(true);
     node.traverse(o => o.skeleton?.update());
     const box = new T.Box3().setFromObject(node,true);
@@ -1037,6 +1056,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     node.position.copy(position);
     node.rotation.copy(rotation);
     node.scale.copy(scale);
+    if (fish.gurnard && !fish.caught) node.userData.setSpread(gurnardSpread(fish.gurnard));
     node.updateMatrixWorld(true);
   }
   // An instanced strip can span the whole screen vertically but be entirely
@@ -1110,9 +1130,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       orb.position.copy(pose);
       const age = t - pose.joined;
       node.position.copy(pose);
-      node.position.y += 0.065 * pose.scale * Math.sin(6 * age);
+      const bob = Math.min(.039 * smooth(age / JOIN_SECONDS), .065 * pose.scale) * Math.sin(6 * age);
+      node.position.y += bob;
       node.rotation.set(0, pose.heading + 0.28 * Math.sin(age * 3.4), 0);
-      node.scale.copy(f.baseScale).multiplyScalar(pose.scale);
+      node.scale.copy(f.baseScale).multiplyScalar(bubbleFishScale(f.s, pose.scale, pose.radius, Math.abs(bob)));
+      if (f.gurnard) node.userData.setSpread(1);
       node.visible = true;
       node.userData.update?.(dt);
     }
@@ -1392,9 +1414,12 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       if (p.rope !== undefined && eye.position.distanceToSquared(f.node.position) < 25)
         f.node.visible = f.shadow.visible = false;
       if (!f.node.visible) continue;
-      shadowAt(f.shadow, f.node.position, 0.36, 0.2, f.heading);
+      const size = reefSizes[f.s].scale;
+      shadowAt(f.shadow, f.node.position, .36 * size, .2 * size, f.heading);
       // Fish far beyond the screen keep their place but skip the swim animation.
-      if (Math.abs(f.node.position.z - p.z) < 11)
+      if (f.gurnard) {
+        f.node.userData.setTime(f.gurnard.clock, gurnardSpread(f.gurnard));
+      } else if (Math.abs(f.node.position.z - p.z) < 11)
         f.node.userData.update?.(dt * (f.struggling ? 2.8 : f.patrol?.darting || f.patrol?.winding ? 2.2 : 1));
     }
     schools?.(t);

@@ -1,6 +1,7 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid26";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid27";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
+export const GURNARD_ID = 10;
 export const HABITATS = [
   habitat("해조류 난 갯바위",[-33,-9],0,16,7),
   habitat("큰 돌 밑 그늘",[9,33],0,16,4),
@@ -14,6 +15,7 @@ export const HABITATS = [
   habitat("넓은 바다",[-33,33],52,79,9),
   habitat("산호 벽",[-30,-16],85,112),
   habitat("깊은 바위의 그늘진 틈",[6,20],116,128,8),
+  habitat("깊은 모래 바닥",[-13,3],117,125,GURNARD_ID),
 ];
 export const homeOf = id => HABITATS.find(h => h.ids.includes(id));
 export const contains = (h, x, z) =>
@@ -31,6 +33,7 @@ export const contains = (h, x, z) =>
 export const reefSpecies = [
   {
     name: "자리돔",
+    size: "크면 17cm까지 자라요.",
     memo: "바위턱 위에 모여 산다. 늘 여럿이 함께 다닌다.",
     why: "제주의 여름 음식인 자리물회를 알리고 싶어요.",
     gesture: "follow",
@@ -40,6 +43,7 @@ export const reefSpecies = [
   },
   {
     name: "가시복",
+    size: "보통 15cm쯤이고, 크면 50cm까지 자라요.",
     memo: "큰 바위 틈에 산다. 놀라면 몸을 둥글게 부풀린다.",
     why: "놀라면 가시를 세우는 모습을 보여 주고 싶어요.",
     gesture: "hold",
@@ -50,6 +54,7 @@ export const reefSpecies = [
   },
   {
     name: "용치놀래기",
+    size: "크면 34cm까지 자라요.",
     memo: "모래 물길에 산다. 길쭉한 몸에 무늬가 알록달록하다.",
     why: "밤이면 모래 속에 들어가 쉬는 모습을 보여 주고 싶어요.",
     gesture: "follow",
@@ -59,6 +64,7 @@ export const reefSpecies = [
   },
   {
     name: "돌돔",
+    size: "크면 80cm까지 자라요.",
     memo: "섬 바위턱에 산다. 검은 세로 띠가 일곱 줄이다.",
     why: "단단한 이빨로 성게를 깨 먹는 모습을 보여 주고 싶어요.",
     gesture: "hold",
@@ -71,6 +77,7 @@ export const reefSpecies = [
   },
   {
     name: "범돔",
+    size: "크면 16cm쯤까지 자라요.",
     memo: "큰 돌 밑 그늘에 산다. 노란 몸에 검은 띠가 비스듬하다.",
     why: "바위 그늘에 여럿이 모여 지내는 모습을 보여 주고 싶어요.",
     gesture: "follow",
@@ -80,6 +87,7 @@ export const reefSpecies = [
   },
   {
     name: "파랑돔",
+    size: "크면 9cm까지 자라요.",
     memo: "자갈과 돌 가장자리에 산다. 작고 파란데 꼬리만 노랗다.",
     why: "작은 바위 조각 사이에 모여 사는 모습을 보여 주고 싶어요.",
     gesture: "follow",
@@ -89,6 +97,7 @@ export const reefSpecies = [
   },
   {
     name: "줄도화돔",
+    size: "보통 8cm쯤이고, 크면 12cm까지 자라요.",
     memo: "큰 바위 틈 그늘에 산다. 여럿이 모여 가만히 떠 있다.",
     why: "아빠가 알을 입에 물고 돌보는 모습을 보여 주고 싶어요.",
     gesture: "follow",
@@ -98,6 +107,7 @@ export const reefSpecies = [
   },
   {
     name: "벵에돔",
+    size: "크면 50cm까지 자라요.",
     memo: "해조류 난 갯바위에 산다. 검푸른 몸으로 재빠르게 방향을 바꾼다.",
     why: "어릴 때 바위 웅덩이에서도 산다는 걸 알리고 싶어요.",
     gesture: "follow",
@@ -108,6 +118,7 @@ export const reefSpecies = [
   },
   {
     name: "자바리",
+    size: "보통 60cm쯤이고, 크면 136cm까지 자라요.",
     memo: "섬 너머 깊은 바위 그늘에 산다. 굴로 잘 숨는다.",
     why: "수가 줄어 걱정되는 물고기라 지켜 주고 싶어요.",
     gesture: "hold",
@@ -123,6 +134,7 @@ export const reefSpecies = [
   },
   {
     name: "방어",
+    size: "크면 150cm까지 자라요.",
     memo: "넓은 바다를 크게 돈다. 지나가도 다시 온다.",
     why: "겨울이 제철인 제주 방어를 알리고 싶어요.",
     hint: "방어는 크게 돌아 다시 온단다. 길목에서 기다려 보렴.",
@@ -132,6 +144,20 @@ export const reefSpecies = [
     livesIn: "가까운 바다와 먼바다를 오가요.",
     trait: "따뜻한 바닷물을 따라 무리 지어 다녀요. 작은 물고기를 먹어요.",
     tip: "크게 돌아올 길목에서 기다려요.",
+  },
+  {
+    name: "성대",
+    size: "크면 40cm까지 자라요.",
+    gesture: "follow",
+    halfAngle: 15,
+    shoal: 1,
+    memo: "깊은 모래 바닥에 산다. 걷는 것처럼 바닥을 짚고 다닌다.",
+    why: "지느러미로 바닥을 짚고 다니는 모습을 보여 주고 싶어요.",
+    livesIn: "모래나 펄이 깔린 바다 바닥.",
+    trait: "가슴지느러미를 펴면 파란색이 보여요. 새우와 게, 작은 물고기를 먹어요.",
+    tip: "다가가면 떠올라요. 그때 뒤를 따라가요.",
+    hint: "성대는 다가가면 지느러미를 펴고 떠오른단다. 그때 뒤를 따라가 보렴.",
+    clue: "섬 너머 깊은 모래 바닥을 보렴.",
   },
 ].map((species, id) => ({ ...species, habitat: homeOf(id).name }));
 // How each hold species warns, in the guide and during the duel.
@@ -176,7 +202,7 @@ export const isSpeciesId = (value) =>
   Number.isInteger(value) && value >= 0 && value < SPECIES_COUNT;
 // Accepts only the exact text of a known ID, as it appears in an address.
 export const speciesIdFrom = (text) =>
-  /^\d$/.test(text ?? "") && isSpeciesId(Number(text)) ? Number(text) : null;
+  typeof text === "string" && String(Number(text)) === text && isSpeciesId(Number(text)) ? Number(text) : null;
 const hasFinalConsonant = (name) =>
   (name.charCodeAt(name.length - 1) - 0xac00) % 28 !== 0;
 export const asSubject = (name) => name + (hasFinalConsonant(name) ? "이" : "가");
