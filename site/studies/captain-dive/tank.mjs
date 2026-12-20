@@ -1,7 +1,7 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid32";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid32";
-import { countText, STINGRAY_ID } from "./reef-species.mjs?v=kid32";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid32";
+import { initialRecord } from "./reef-motion.mjs?v=kid33";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid33";
+import { countText, STINGRAY_ID } from "./reef-species.mjs?v=kid33";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid33";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -305,7 +305,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid32");
+    const { createTank } = await import("./tank-scene.mjs?v=kid33");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

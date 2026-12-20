@@ -29,7 +29,7 @@ test("the four corners run from shore at the bottom to offshore at the top", () 
   assert.deepEqual(chartPoint(boat),chartPoint(boatPlace(DEEP_BUOY,0)));
 });
 
-test("each search oval spans its habitat, including the two species sharing a cave",()=>{
+test("each habitat mark spans its habitat, including the two species sharing a cave",()=>{
   for (const id of reefSpecies.keys()) {
     const {x,z,rx,rz} = habitatOval(id);
     assert.deepEqual([x-rx,x+rx],homeOf(id).x);
@@ -57,6 +57,20 @@ test("the first crossing after the gift offers open water unless the book chose 
   assert.equal(expedition({...record,target:7},boat,false).next,7);
   assert.equal(expedition({...record,kelpRadioSeen:true},boat,false).next,7);
   assert.equal(expedition({...record,target:0},boat,true).next,7);
+});
+test("the two clue species wait until every radar contact is home, wherever the captain is",()=>{
+  const radar = [3,9,10,11];
+  for (const at of [{x:11.65,z:zAt(120.6)},{x:-23.6,z:zAt(121)},{x:0,z:5}]) {
+    const seen = new Set(forestSpecies), order = [];
+    for (let i=0;i<6;i++) {
+      order.push(nextFamily(at,seen,false));
+      seen.add(order[i]);
+    }
+    assert.deepEqual(order.slice(0,4).sort((a,b)=>a-b),radar);
+    assert.deepEqual(order.slice(4).sort((a,b)=>a-b),[8,12]);
+    assert.equal(nextFamily(at,seen,false),null);
+  }
+  assert.equal(nextFamily({x:0,z:5},new Set(forestSpecies),false,8),8);
 });
 test("the gift waits for return even after seven stamps and ten has no next resident",()=>{
   const edge = {x:0,z:FOREST_EDGE}, seen = new Set(forestSpecies);

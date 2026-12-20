@@ -1,4 +1,4 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid32";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid33";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const GURNARD_ID = 10;
@@ -128,7 +128,7 @@ export const reefSpecies = [
     gesture: "hold",
     tell: "burrow",
     hint: "자바리는 굴로 숨는단다. 네가 먼저 굴 앞을 막아 보렴.",
-    clue: "섬 너머 깊은 바위 그늘을 보렴.",
+    clue: "해도 맨 위, 깊은 바위 그늘을 보렴.",
     reason: "protect",
     halfAngle: 16,
     shoal: 1,
@@ -161,7 +161,6 @@ export const reefSpecies = [
     trait: "가슴지느러미를 펴면 파란색이 보여요. 새우와 게, 작은 물고기를 먹어요.",
     tip: "다가가면 떠올라요. 그때 뒤를 따라가요.",
     hint: "성대는 다가가면 지느러미를 펴고 떠오른단다. 그때 뒤를 따라가 보렴.",
-    clue: "섬 너머 깊은 모래 바닥을 보렴.",
   },
   {
     name: "두툽상어",
@@ -175,7 +174,6 @@ export const reefSpecies = [
     trait: "등에 구름 같은 갈색 띠가 있어요. 작은 물고기와 갯지렁이를 먹어요.",
     tip: "바위를 따라 함께 돌아요.",
     hint: "두툽상어는 바위 둘레를 빙 돈단다. 너도 바위를 따라 함께 돌아 보렴.",
-    clue: "섬 너머 깊은 바위 둘레를 보렴.",
   },
   {
     name: "노랑가오리",
@@ -191,7 +189,7 @@ export const reefSpecies = [
     trait: "모래에 몸을 숨기고 눈만 내놓기도 해요. 꼬리에 독가시가 있으니 만지지 않고 떨어져서 봐요.",
     tip: "모래에 엎드려 있을 때 꾹 누르고, 떠오르면 손을 떼요.",
     hint: "노랑가오리는 떠오를 때 힘이 세단다. 다시 엎드리면 그때 꾹 눌러 보렴.",
-    clue: "산호 벽 아래 고운 모래밭을 보렴.",
+    clue: "해도 왼쪽 위, 산호 벽 아래 모래밭을 보렴.",
   },
 ].map((species, id) => ({ ...species, habitat: homeOf(id).name }));
 // How each hold species warns, in the guide and during the duel.

@@ -926,6 +926,24 @@ header {
   letter-spacing: -.035em;
   background: linear-gradient(110deg,#f5d598,#ffefc6 16%,#fff4d6 66%,#f5ddac);
 }
+/* The next fish blinks on both charts like a radar contact. */
+.blip-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blip-wave 2.4s ease-out infinite;
+}
+.blip-dot { animation: blip-dot 2.4s ease-out infinite; }
+@keyframes blip-wave {
+  0% { transform: scale(.3); opacity: 1; }
+  55%, 100% { transform: scale(1.15); opacity: 0; }
+}
+@keyframes blip-dot {
+  0%, 45% { opacity: 1; }
+  100% { opacity: .25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blip-wave, .blip-dot { animation: none; }
+}
 #big-map::backdrop { background: #052f3dcc; }
 .chart-heading, .chart-key, .chart-body { display:flex; align-items:center; justify-content:space-between; }
 .chart-heading h2 { margin:0; font-size:21px; }

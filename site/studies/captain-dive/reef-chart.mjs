@@ -1,8 +1,8 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid32";
-import { BUOYS } from "./reef-buoys.mjs?v=kid32";
-import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid32";
-import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid32";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid33";
+import { BUOYS } from "./reef-buoys.mjs?v=kid33";
+import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid33";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid33";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -14,18 +14,22 @@ export function habitatOval(id) {
 }
 
 // Measure to the edge of the habitat, breaking ties by its centre. No live fish positions.
+// The species grandpa only left a clue for wait until every other one is home.
 export function nextFamily(player, seen, locked, current = null, beyondFirst = false) {
   const available = id => !seen.has(id) && (!locked || homeOf(id).z[1] > FOREST_EDGE);
   if (current != null && available(current)) return current;
   const gap = (v,[a,b]) => Math.max(a-v, v-b, 0);
-  let best = null, distance = Infinity, centre = Infinity;
+  let best = null, distance = Infinity, centre = Infinity, hidden = true;
   for (const h of HABITATS) {
     if (beyondFirst && h.z[1] > FOREST_EDGE) continue;
     const d = Math.hypot(gap(player.x,h.x), gap(player.z,h.z));
     const c = Math.hypot(player.x-middle(h.x), player.z-middle(h.z));
     for (const id of h.ids) {
-      if (!available(id) || d > distance || (d === distance && c >= centre)) continue;
+      if (!available(id)) continue;
+      const clue = !!species[id].clue;
+      if (clue !== hidden ? clue : d > distance || (d === distance && c >= centre)) continue;
       best = id;
+      hidden = clue;
       distance = d;
       centre = c;
     }
@@ -49,6 +53,9 @@ const oval = (x,y,rx,ry,fill) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${
 const join = (items,fn) => items.map(fn).join("");
 const float = '<path d="M0 0l-2-7 5 1-4 2" stroke="#743d20" stroke-width=".85" fill="#fc8232"/><circle r="2.3" fill="#f5822e" stroke="#fff5cf" stroke-width=".9"/>';
 const hull = '<path d="M0 0l5 4m-5-1 2 3h6l2-3Z" fill="#8d4827" stroke="#fff5cf" stroke-width="1" stroke-linejoin="round"/>';
+// Seconds between two radar pings. The stylesheet fades the blip over the same time.
+export const PING = 2.4;
+const blip = '<circle class="blip-wave" r="13" fill="none" stroke="#fffbe0" stroke-width="1.7"/><circle class="blip-dot" r="4.8" fill="#ffe14a" stroke="#a63825" stroke-width="1.3"/>';
 const captain = '<path d="M0-5 3.6 3.2 0 2-3.6 3.2Z" fill="#102c56" stroke="white" stroke-width="1.25" stroke-linejoin="round"/>';
 
 function weed([x,d,w,r],coral = false) {
@@ -84,21 +91,14 @@ function sea(locked) {
     <path d="M0 ${edge}h${width}" stroke="${locked?red:paper}" stroke-width="1.2" stroke-dasharray="3 3"/>
     <circle class="chart-port" r="8" stroke="#a63825" stroke-width="1.6" fill="#ffe685" visibility="hidden"/>
     ${join(BUOYS,b=>`<g transform="${translate(...chartPoint(b))}" opacity="${locked && b.z < FOREST_EDGE ? .35 : 1}">${float}</g>`)}
-    <g class="chart-ink"></g><g class="chart-boat">${hull}</g><g class="chart-me">${captain}</g></svg>`;
+    <g class="chart-ink"></g><g class="chart-blip"></g><g class="chart-boat">${hull}</g><g class="chart-me">${captain}</g></svg>`;
 }
-// A clue takes the place of the oval and portrait until the first stamp.
+// A clue takes the place of the blip and portrait until the first stamp.
 export function chartTarget({seen,next,full}) {
   return full || (!seen.has(next) && species[next]?.clue) ? null : next;
 }
-function annotation(book) {
-  const {seen} = book, next = chartTarget(book);
-  let ring = "";
-  if (next != null) {
-    const area = habitatOval(next);
-    const e = oval(...chartPoint(area),area.rx,area.rz,"#ffe27844");
-    ring = `<g stroke="#fff4bc" stroke-width="2.7">${e}</g><g stroke="${red}" stroke-dasharray="3 2" stroke-width="1.4">${e}</g>`;
-  }
-  return ring + join([...seen],id=>{
+function annotation({seen}) {
+  return join([...seen],id=>{
     const h = homeOf(id), [x,y] = chartPoint(habitatOval(id));
     const shift = (h.ids.indexOf(id) - (h.ids.length-1)/2)*8;
     return `<g transform="${translate(x+shift,y)}"><circle r="${id >= 9 ? 4.5 : 3.75}" fill="${red}" stroke="${paper}" stroke-width=".7"/>
@@ -112,11 +112,13 @@ export function createChart(root) {
   const hint = get("next-family"), count = get("shore-count");
   const icon = content => `<svg width="21" height="19" viewBox="-7 -8 18 16" aria-hidden="true">${content}</svg>`;
   get("chart-key").innerHTML = `<span>${icon(captain)}나</span><span>${icon(float)}부표</span>
-    <span>${icon(hull)}배</span><span>${icon('<ellipse cx="1" rx="7" ry="5" stroke="#a63825" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>')}다음 물고기</span>`;
-  let book, boat, me, ink, port, pictured;
+    <span>${icon(hull)}배</span><span>${icon('<circle cx="1" r="6.5" stroke="#a63825" stroke-opacity=".4" stroke-width="1.3" fill="none"/><circle cx="1" r="3.7" fill="#ffe14a" stroke="#a63825" stroke-width="1.3"/>')}다음 물고기</span>`;
+  let book, boat, me, ink, port, pictured, spot, pinged;
   function print(portrait) {
     const {seen,next,locked} = book;
     ink.innerHTML = annotation(book);
+    spot.innerHTML = "";
+    pinged = -Infinity;
     const n = shoreCount(seen);
     count.textContent = `앞바다 ${n}/${forestSpecies.length}종`;
     port.setAttribute("visibility",book.full ? "visible" : "hidden");
@@ -149,6 +151,7 @@ export function createChart(root) {
       boat = small.querySelector(".chart-boat");
       me = small.querySelector(".chart-me");
       ink = small.querySelector(".chart-ink");
+      spot = small.querySelector(".chart-blip");
       get("chart-zones").innerHTML = zones.map(([d,name],i)=>{
         const far = zones[i+1]?.[0] ?? length;
         const blank = locked && yAt(d) <= yAt(offshore(FOREST_EDGE));
@@ -164,9 +167,18 @@ export function createChart(root) {
     book.next = nextFamily(player,book.seen,book.locked,book.next);
     print(portrait);
   }
-  function update(player,route,show) {
+  // Like a radar, each ping marks where the fish is at that moment and then fades.
+  function ping(time,where) {
+    if (time >= pinged && time - pinged < PING) return;
+    const id = chartTarget(book), fish = id == null ? null : where(id);
+    pinged = time;
+    spot.innerHTML = fish ? blip : "";
+    if (fish) spot.setAttribute("transform", translate(...chartPoint(fish)));
+  }
+  function update(player,route,show,time,where) {
     if (button.hidden === show) button.hidden = hint.hidden = !show;
     if (!show) return;
+    ping(time,where);
     if (book.full) port.setAttribute("transform", translate(...chartPoint(route.target)));
     const facing = translate(...chartPoint(player)) + ` rotate(${player.heading*180/Math.PI})`;
     if (me.getAttribute("transform") !== facing) me.setAttribute("transform",facing);
