@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { wall, bedDepth, routeDepth, zAt, plungeAt, cliffPitch, sameLayer, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid34";
+import { wall, bedDepth, routeDepth, zAt, plungeAt, cliffPitch, sameLayer, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid35";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 
 const previous = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
-const { newSwimmer, swimFromBoat, CAPTAIN } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid34");
-const { Outing, followGroup } = await import("../site/studies/captain-dive/reef-companions.mjs?v=kid34");
+const { newSwimmer, swimFromBoat, CAPTAIN } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid35");
+const { Outing, followGroup } = await import("../site/studies/captain-dive/reef-companions.mjs?v=kid35");
 if (previous === undefined) delete globalThis.location;
 else globalThis.location = previous;
 

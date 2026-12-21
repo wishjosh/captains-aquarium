@@ -1,7 +1,8 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid34";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid34";
-import { countText, STINGRAY_ID } from "./reef-species.mjs?v=kid34";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid34";
+import { notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid35";
+import { initialRecord } from "./reef-motion.mjs?v=kid35";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid35";
+import { countText, STINGRAY_ID } from "./reef-species.mjs?v=kid35";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid35";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -390,7 +391,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid34");
+    const { createTank } = await import("./tank-scene.mjs?v=kid35");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
@@ -414,6 +415,17 @@ async function openTank() {
   }
 }
 window.addEventListener("pagehide", () => lifetime.abort(), { once: true });
+if (!habitsTrial) {
+  const chapter = storedProgress(() => localStorage).read();
+  if (chapter.ending === 4) {
+    const button = element("button", "dive", "달라진 바다");
+    button.id = "tank-chapter-note";
+    button.type = "button";
+    const note = notebookDialog(chapter, button => onActivate(button, () => note.close()));
+    onActivate(button, note.showNote);
+    document.querySelector("header").after(button);
+  }
+}
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });

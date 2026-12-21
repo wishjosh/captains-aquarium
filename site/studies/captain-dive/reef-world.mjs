@@ -1,21 +1,21 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid34";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid34";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid34";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid34";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid34";
-import { newCatshark } from "./reef-catshark.mjs?v=kid34";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid34";
-import { makeBowl } from "./reef-bowl.mjs?v=kid34";
-import { BUOYS } from "./reef-buoys.mjs?v=kid34";
-import { KidCaptain } from "./kid-captain.mjs?v=kid34";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid34";
-import { Parrot } from "./kid-parrot.mjs?v=kid34";
-import { SwimCamera } from "./kid-camera.mjs?v=kid34";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid35";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid35";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid35";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid35";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid35";
+import { newCatshark } from "./reef-catshark.mjs?v=kid35";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid35";
+import { makeBowl } from "./reef-bowl.mjs?v=kid35";
+import { BUOYS } from "./reef-buoys.mjs?v=kid35";
+import { KidCaptain } from "./kid-captain.mjs?v=kid35";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid35";
+import { Parrot } from "./kid-parrot.mjs?v=kid35";
+import { SwimCamera } from "./kid-camera.mjs?v=kid35";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid34";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid34";
+import { loadReefModels } from "./reef-fish.mjs?v=kid35";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid35";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -39,7 +39,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid34";
+} from "./reef-motion.mjs?v=kid35";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -926,7 +926,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid34" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid35" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1511,11 +1511,12 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     x: p.x,
     z: p.z + ((y - p.y) * offset.z) / offset.y,
   });
-  function compareFrame(spot) {
+  function compareFrame(spot, opening) {
     const width = 480, height = 288, halfWidth = 3.5;
     const halfHeight = halfWidth * height / width;
     const lens = new T.OrthographicCamera(-halfWidth, halfWidth, halfHeight, -halfHeight, .1, 25);
-    lens.position.set(spot.x, spot.y + 4.6, spot.z + 4.4);
+    if (opening == null) lens.position.set(spot.x, spot.y + 4.6, spot.z + 4.4);
+    else lens.position.set(spot.x + 5.8 * Math.sin(opening), spot.y + .75, spot.z + 5.8 * Math.cos(opening));
     lens.lookAt(spot.x, spot.y - .15, spot.z);
     lens.updateMatrixWorld();
     const target = new T.WebGLRenderTarget(width, height);

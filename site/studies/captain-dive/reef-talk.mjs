@@ -42,11 +42,11 @@ export function talkBox(dialog) {
     else next.click();
   };
   return (scene, onFinish, onLine) => {
-    advance = conversation(scene, ([side, expression, text], index) => {
+    advance = conversation(scene, ([side, expression, text, speaker], index) => {
       dialog.dataset.side = side;
-      get("left").src = scene.left[expression] + "?v=kid34";
-      get("right").src = scene.right.radio + "?v=kid34";
-      get("speaker").textContent = scene[side].name;
+      get("left").src = scene.left[expression] + "?v=kid35";
+      get("right").src = scene.right.radio + "?v=kid35";
+      get("speaker").textContent = speaker ?? scene[side].name;
       get("line").textContent = text;
       const last = index === scene.lines.length - 1;
       next.textContent = last ? "마치기" : "다음";

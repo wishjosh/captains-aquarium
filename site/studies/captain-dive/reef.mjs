@@ -1,22 +1,24 @@
-import { bareRocks, chapterKey, chapterRecord, collectedAll, comparisonMode, createCompare } from "./reef-compare.mjs?v=kid34";
-import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid34";
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid34";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid34";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid34";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid34";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid34";
-import { holdBubbleScale } from "./reef-size.mjs?v=kid34";
-import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid34";
-import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid34";
-import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid34";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid34";
-import { createChart } from "./reef-chart.mjs?v=kid34";
-import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid34";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid34";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid34";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid34";
+import { bareRocks, chapterKey, chapterRecord, collectedAll, comparisonMode, createCompare, memoTrial } from "./reef-compare.mjs?v=kid35";
+import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid35";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid35";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid35";
+import { trialStarts } from "./reef-field-memos.mjs?v=kid35";
+import { createChapterChase } from "./reef-chase.mjs?v=kid35";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid35";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid35";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid35";
+import { holdBubbleScale } from "./reef-size.mjs?v=kid35";
+import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid35";
+import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid35";
+import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid35";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid35";
+import { createChart } from "./reef-chart.mjs?v=kid35";
+import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid35";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid35";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid35";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid35";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid34";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid35";
 import {
   HOME,
   BOAT,
@@ -80,12 +82,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid34";
+} from "./reef-motion.mjs?v=kid35";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, tripSize, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid34";
+} from "./reef-story.mjs?v=kid35";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -96,6 +98,7 @@ const urlQuery = new URLSearchParams(location.search);
 const chaseTest = urlQuery.size === 1 && urlQuery.get("chase") === "1";
 const chapterMode = chaseTest ? null : comparisonMode(urlQuery);
 const chapter = chapterMode === "trial";
+const startMemo = memoTrial(urlQuery);
 const query = chapter ? new URLSearchParams() : urlQuery;
 const shoal = query.get("study") === "shoal";
 const duelStudy = !query.has("study") || query.get("study") === "duel";
@@ -290,10 +293,11 @@ if (catchStudy) {
   $("catch-link").hidden = true;
 }
 $("home-text").disabled = !duelStudy;
-function card(el, text) {
+function card(el, text, heading = true) {
   const title = document.createElement("b");
   title.textContent = el.classList.contains("memo") ? story.memo : story.radio;
-  el.replaceChildren(title, text);
+  if (heading) el.replaceChildren(title, text);
+  else el.replaceChildren(text);
 }
 // Chrome can omit the first click after steering. Activate a stationary tap once.
 function enableTap(el) {
@@ -308,12 +312,12 @@ function enableTap(el) {
     el.click();
   }, { passive: false });
 }
-const entry = chaseTest ? { cover: false, info: false } : chapter ? { cover: true, info: false } : entryPlan(location.href, document.referrer);
+const entry = chaseTest || startMemo ? { cover: false, info: false } : chapter ? { cover: true, info: false } : entryPlan(location.href, document.referrer);
 const talk = talkBox($("talk"));
-let compare, chaseTrial;
+let compare, chaseTrial, chapterChase;
 function loadChapter() {
   if (!chapterMode || compare || (!chapter && !collectedAll(record, species))) return;
-  compare = createCompare($("hud"), talk, enableTap, chapter);
+  compare = createCompare($("hud"), talk, enableTap, chapter, startMemo);
   const addButton = (id, anchor) => {
     const button = document.createElement("button");
     button.id = id;
@@ -343,17 +347,19 @@ function readyOnDeck() {
   showIntro(true);
   measureIntro();
   $("start").focus({ preventScroll: true, focusVisible: false });
+  if (compare?.needsEnding) compare.end(syncChapterButtons);
 }
 function resultOnDeck(newSpecies) {
   showResult(newSpecies);
   if (compare?.needsRequest) compare.ask(() => $("open-book").focus({ preventScroll: true }));
   else if (compare?.needsDebrief) compare.back(syncChapterButtons);
+  else if (compare?.needsEnding) compare.end(syncChapterButtons);
 }
 // Fetch and decode during world loading, before the first line can be opened.
 const artReady = duelStudy && !chaseTest ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid34";
+    image.src = src + "?v=kid35";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -377,8 +383,8 @@ function closeCover() {
 if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid34";
-  $("entry-title").src = "entry-title.webp?v=kid34";
+  $("entry-sea").src = "entry-sea.webp?v=kid35";
+  $("entry-title").src = "entry-title.webp?v=kid35";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -597,6 +603,7 @@ function start(choice) {
   $("track-meter").hidden = true;
   $("place").textContent = duelStudy ? deckName : "감태 해안";
   $("home-text").hidden = true;
+  chapterChase?.reset();
   stage = duelStudy ? "deck" : "diving";
   followTipUntil = 0;
   pushed = false;
@@ -637,6 +644,15 @@ function start(choice) {
     stage = "diving";
     $("duel-controls").hidden = false;
   }
+  if (startMemo) {
+    const [x, z] = trialStarts[startMemo - 1];
+    player = { ...newSwimmer(), x, z, y: -routeDepth(z, x), air: 1 };
+    stage = "diving";
+    wentOut = true;
+    introFrame = null;
+    $("duel-controls").hidden = false;
+    boatRoute?.follow(player, 20);
+  }
   world.bubble.visible = false;
   for (const f of world.animals) {
     if (f.gurnard) f.gurnard = newGurnard(f.e, f.node.userData.footY);
@@ -671,7 +687,7 @@ function start(choice) {
   world.follow(player, 0, true, introFrame);
   chart?.start(record,player,locked,world.portrait);
   draw(0);
-  if ((edgeTrial && locked) || quick) tipUntil = 0;
+  if ((edgeTrial && locked) || quick || startMemo) tipUntil = 0;
   else say(entryTip, 2);
   if (duelStudy) cues();
   audio.unlock();
@@ -944,7 +960,7 @@ function updateTracking(dt) {
     stage === "diving";
   // Nothing can be collected on the way down or up the cliff.
   world.radar.visible = active && sameWater(player);
-  if (!active || (duelStudy && outing.full)) {
+  if (!active || chapterChase?.active || (duelStudy && outing.full)) {
     if (tracked?.e.lap) tracked.patrol.attempt = false;
     tracked = null;
     trackingTime = 0;
@@ -1072,7 +1088,7 @@ function updateAnimals(dt) {
   if (stage === "diving" || stage === "surfacing" || stage === "transfer")
     followGroup(outing,player,time,dt,terrain,cliffs,opponent || tracked,boatRoute);
   for (const f of world.animals) {
-    if (f.caught) continue;
+    if (f.caught || chapterChase?.controls(f)) continue;
     if (f.stingray) {
       if (f === opponent) continue;
       f.fleeLeft = Math.max(0, f.fleeLeft - dt);
@@ -1176,6 +1192,7 @@ function updateAnimals(dt) {
 }
 function finish() {
   if (stage !== (duelStudy ? "boarding" : "surfacing")) return;
+  chapterChase?.reset();
   stage = "result";
   const previous = readRecord(),
     haul = outing.fish.map((f) => f.s),
@@ -1283,9 +1300,14 @@ const whereIs = id => world.animals.filter(f => f.s === id && !f.caught)
 const cliffGuidance = () => player.z < FOREST_EDGE && player.z > -58;
 // The arrow still turns a captain back from just beyond the kelp.
 const pastKelp = () => player.z < -46;
+function chapterRadio(text) {
+  card($("white-radio"), text);
+  radioUntil = time + 6;
+}
 function chapterPriority() {
   return !!duel || trackingTime > 0 || homeDwell > 0 || routeShown || outing.full ||
-    pastKelp() || time < Math.max(edgeUntil, noticeUntil, breathTipUntil, radioUntil);
+    (compare?.observing ? pastKelp() : cliffGuidance()) ||
+    time < Math.max(edgeUntil, noticeUntil, breathTipUntil, radioUntil);
 }
 function cues() {
   chart?.update(player,boatRoute,!duel && (stage === "deck" || stage === "diving"),time,whereIs);
@@ -1308,10 +1330,15 @@ function cues() {
     homeDistance = dist(player, home),
     step = duelStudy && divingLesson(),
     note = step ? lessons[step] : guidance(homeDistance);
-  const chapterMemo = compare?.observing && diving && !chapterPriority();
-  const chapterNotice = chapterMemo && !step && (!outing.count || homeDistance >= 8);
+  const chapterField = compare?.memo >= 0;
+  const chapterMemo = (compare?.observing || chapterField || compare?.awaitingBoat) && diving && !chapterPriority();
+  const chapterStatus = chapterChase?.status || (chapterMemo ? compare.status() : "");
+  const chapterNotice = chapterMemo && !!chapterStatus && !step && (!outing.count || homeDistance >= 8);
   // Meeting a fish must not shuffle the panel: keep the memo, leave out the full count.
-  const chapterSea = !!compare?.observing && diving && !duel && !routeShown && !outing.full && !pastKelp();
+  const chapterSea = (chapterField || !!compare?.observing && !pastKelp()) && diving && !duel && !routeShown && !outing.full;
+  const fieldLine = compare?.display(chapterSea && chapterField, diving);
+  const memo = fieldLine || story.white;
+  if (compare && $("white-memo").lastChild?.textContent !== memo) card($("white-memo"), memo, compare.memo !== 2);
   $("hud").classList.toggle("chapter-observing", chapterSea);
   if (duelStudy) {
     const slots = noticeSlots({
@@ -1336,7 +1363,7 @@ function cues() {
     }
     $("home-text").setAttribute("aria-pressed", String(routeShown));
   }
-  const visibleNote = chapterNotice ? compare.status() : note;
+  const visibleNote = chapterNotice ? chapterStatus : note;
   if ($("note").textContent !== visibleNote) {
     const label = $("note");
     label.textContent = visibleNote;
@@ -1444,7 +1471,7 @@ function cues() {
       label = f.label;
     const visible =
       (!duelStudy || stage === "diving") && !f.caught && !f.den?.hidden &&
-      (!locked || p.z > FOREST_EDGE) && sameWater(p) &&
+      !chapterChase?.controls(f) && (!locked || p.z > FOREST_EDGE) && sameWater(p) &&
       (!opponent || f === opponent) &&
       (!duelStudy || named.get(f.s) === f) &&
       dist(player, p) < (duelStudy ? 5 : 6.2) &&
@@ -1574,11 +1601,13 @@ function update(dt) {
       chaseTrial.step(player, dt);
       return;
     }
-    const nearest = opponent || tracked || nearestFish(RANGE + 0.5, p => sameWater(p) ? dist(player, p) : Infinity);
+    const nearest = opponent || (chapterChase?.active ? null : tracked ||
+      nearestFish(RANGE + 0.5, p => sameWater(p) ? dist(player, p) : Infinity));
     const autoOffset = nearest
       ? -routeDepth(player.z,player.x) - (opponent?.stingray ? opponent.duelY + .6 : nearest.node.position.y)
       : 0;
-    player.offset += (autoOffset - player.offset) * blend(4, dt);
+    const targetOffset = chapterChase?.active ? -1.68 : autoOffset;
+    player.offset += (targetOffset - player.offset) * blend(4, dt);
     if (opponent) {
       player.aimBase = undefined;
       // Keep facing the centre of the duel.
@@ -1699,6 +1728,9 @@ function update(dt) {
     landing = Math.min(BOAT.board, landing + dt);
     player = boardPlace(dock, landing, time);
   }
+  chapterChase?.step(player, dt, stage === "diving" && compare?.memo === 3 && !duel,
+    routeShown || homeDwell > 0 || time < Math.max(edgeUntil, noticeUntil, radioUntil));
+  if (chapterChase?.active) shot = null;
   updateAnimals(dt);
   if (duel) updateDuel(dt);
   else {
@@ -1771,7 +1803,7 @@ function frame(stamp) {
   const meter = $("track-meter");
   if (duelStudy) {
     const target = opponent || tracked;
-    const desired = target ? DUEL_HALF_ANGLES[target.s] : DUEL_SEARCH_ANGLE;
+    const desired = target ? DUEL_HALF_ANGLES[target.s] : compare?.fanAngle(player) ?? DUEL_SEARCH_ANGLE;
     shownAngle += (desired - shownAngle) * blend(9, dt);
     if (Math.abs(desired - shownAngle) < 0.0005) shownAngle = desired;
     world.setRangeMode(mode, DUEL_REACH, shownAngle, compare?.shining);
@@ -1785,14 +1817,17 @@ function frame(stamp) {
       (100 * trackingTime) / (isHoldDuel(tracked) ? DUEL.hookSeconds : TRACK_SECONDS) + "%",
     );
   }
-  draw(dt);
+  chapterChase?.frame(player, stage === "diving" && !chapterPriority());
   compare?.frame({
     world, player, dt, angle: shownAngle,
     diving: stage === "diving" && sameWater(player),
     interrupted: chapterPriority(),
     stop: clearInput,
     sound: () => audio.cue("secured"),
+    chasing: chapterChase?.active,
+    radio: chapterRadio,
   });
+  draw(dt);
   if (stage === "boarding" && landing >= BOAT.board) finish();
 }
 function pause() {
@@ -2040,11 +2075,13 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid34");
+    const { createWorld } = await import("./reef-world.mjs?v=kid35");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy, bareRocks), artReady, compare?.art]);
     if (stage === "lost") return;
+    if (chapterMode) chapterChase = createChapterChase({ element: $, world, enableTap, audio,
+      radio: chapterRadio, capture: photo => compare.captureGrouper(photo, clearInput, () => audio.cue("secured")) });
     if (chaseTest) {
-      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid34");
+      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid35");
       chaseTrial = createChaseTrial({ element: $, world, audio, enableTap, clearInput, draw,
         switchStage(next, pose) {
           stage = next;
@@ -2100,12 +2137,13 @@ async function prepareWorld() {
       showIntro(false);
       $("hud").hidden = $("pause").hidden = false;
       showSurfaceChoice();
-    } else if (!cover.hidden) {
+    } else if (startMemo) start(mode);
+    else if (!cover.hidden) {
       measureIntro();
       $("entry-status").hidden = true;
       $("embark").disabled = false;
     } else if (duelStudy && needsGift(record)) beginGift("ready");
-    else if (compare?.needsRequest) readyOnDeck();
+    else if (compare?.needsRequest || compare?.needsEnding) readyOnDeck();
     else measureIntro();
     if (port && !port.visible) $("start").focus({preventScroll:true});
     last = performance.now();
