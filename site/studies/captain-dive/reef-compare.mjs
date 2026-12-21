@@ -1,8 +1,8 @@
-import { portraits } from "./reef-lines.mjs?v=kid33";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid33";
-import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid33";
+import { portraits } from "./reef-lines.mjs?v=kid34";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid34";
+import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid34";
 
-import { journeyKey } from "./reef-settings.mjs?v=kid33";
+import { journeyKey } from "./reef-settings.mjs?v=kid34";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export const chapterNotebookKey = chapterKey + "-notebook";
@@ -52,7 +52,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid33` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid34` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -190,7 +190,7 @@ export function createCompare(hud, talk, enableTap, trial) {
   };
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid33";
+  css.href = "reef-compare.css?v=kid34";
   document.head.append(css);
   const art = Promise.all(places.map(spot => {
     const image = new Image();

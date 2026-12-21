@@ -1,7 +1,7 @@
-import { initialRecord } from "./reef-motion.mjs?v=kid33";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid33";
-import { countText, STINGRAY_ID } from "./reef-species.mjs?v=kid33";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid33";
+import { initialRecord } from "./reef-motion.mjs?v=kid34";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid34";
+import { countText, STINGRAY_ID } from "./reef-species.mjs?v=kid34";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid34";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -85,6 +85,76 @@ function onActivate(el, action) {
     usedTouch = false;
   });
 }
+// The pressed look starts with the touch. The action still waits for release.
+let pressed = null;
+function release() {
+  pressed?.el.classList.remove("pressed");
+  pressed = null;
+}
+window.addEventListener("pointerdown", (e) => {
+  release();
+  const el = e.target.closest?.("button:not(:disabled), a");
+  if (!el || e.button) return;
+  el.classList.add("pressed");
+  pressed = { el, x: e.clientX, y: e.clientY };
+}, true);
+window.addEventListener("pointermove", (e) => {
+  if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) >= 10) release();
+}, true);
+for (const type of ["pointerup", "pointercancel", "blur", "pagehide"]) window.addEventListener(type, release, true);
+// A card grows out of the thing that was touched and shrinks back into it.
+// The page changes at once underneath, so nothing has to wait for the motion.
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Without animation support the card simply appears, as before.
+const animated = "animate" in $("detail");
+const OPEN = { duration: 220, easing: "cubic-bezier(.2,.9,.3,1)" };
+const CLOSE = { duration: 180, easing: "cubic-bezier(.4,0,.7,.4)", fill: "forwards" };
+let origin = null, leaving = null;
+const marks = new Map();
+function box(el) {
+  const r = el?.isConnected && el.getBoundingClientRect();
+  return r && r.width ? r : null;
+}
+function towards(spot, card) {
+  if (calm() || !spot) return { opacity: 0 };
+  const x = spot.x + spot.width / 2 - card.x - card.width / 2;
+  const y = spot.y + spot.height / 2 - card.y - card.height / 2;
+  return { opacity: 0, transform: `translate(${x}px,${y}px) scale(${Math.min(1, spot.width / card.width)})` };
+}
+function openFrom(spot) {
+  if (!animated) return;
+  const detail = $("detail");
+  detail.animate([towards(spot, detail.getBoundingClientRect()), { opacity: 1, offset: .45 }, { opacity: 1, transform: "none" }], OPEN);
+}
+function settle() {
+  if (!animated) return;
+  leaving?.remove();
+  leaving = null;
+  for (const motion of $("detail").getAnimations()) motion.cancel();
+}
+// A still copy leaves while the real list is already back and can be touched.
+function ghostOf(detail) {
+  if (!animated) return settle;
+  const { opacity, transform, fontSize, lineHeight, padding } = getComputedStyle(detail);
+  const scrolled = detail.scrollTop;
+  settle();
+  const card = detail.getBoundingClientRect();
+  const ghost = detail.cloneNode(true);
+  ghost.inert = true;
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.className = "leaving";
+  ghost.style.cssText = `left:${card.x}px;top:${card.y}px;width:${card.width}px;height:${card.height}px;` +
+    `font-size:${fontSize};line-height:${lineHeight};padding:${padding}`;
+  return (spot) => {
+    document.body.append(ghost);
+    ghost.scrollTop = scrolled;
+    leaving = ghost;
+    ghost.animate([{ opacity, transform }, { opacity, offset: .6 }, towards(spot, card)], CLOSE).onfinish = () => {
+      ghost.remove();
+      if (leaving === ghost) leaving = null;
+    };
+  };
+}
 function hunt(id) {
   const record = readRecord();
   record.target = id;
@@ -96,14 +166,22 @@ function hunt(id) {
   }
 }
 // The card keeps the real animal and the game's own rules on separate sides.
-function showSide(side) {
+function showSide(side, moving = false) {
+  if (moving && animated && $("facts").dataset.side !== side) {
+    const shift = calm() ? "none" : `translateX(${side === "game" ? 14 : -14}px)`;
+    $("facts").querySelector("." + side).animate([{ opacity: 0, transform: shift }, { opacity: 1, transform: "none" }],
+      { duration: 160, easing: "ease-out" });
+  }
   $("facts").dataset.side = side;
   $("side-real").setAttribute("aria-pressed", String(side === "real"));
   $("side-game").setAttribute("aria-pressed", String(side === "game"));
 }
-onActivate($("side-real"), () => showSide("real"));
-onActivate($("side-game"), () => showSide("game"));
-function select(id, slot = 0) {
+onActivate($("side-real"), () => showSide("real", true));
+onActivate($("side-game"), () => showSide("game", true));
+function select(id, slot = 0, from = null) {
+  const opening = $("detail").hidden;
+  const spot = box(from ?? marks.get(id));
+  settle();
   const card = cards[id];
   const group = tanks.find(t => t.ids.includes(id));
   const closed = locked(group);
@@ -112,6 +190,7 @@ function select(id, slot = 0) {
     showTank();
   }
   selected = id;
+  origin = from;
   $("detail").dataset.stingray = String(id === STINGRAY_ID && !!card.count);
   if (current) tank?.focus(card.count ? id : null, slot);
   $("places").hidden = true;
@@ -138,18 +217,22 @@ function select(id, slot = 0) {
   $("find").hidden = closed || !!card.count;
   $("view-tip").hidden = !card.count || !tank || graphicsFailed;
   $("close").focus({ preventScroll: true });
+  if (opening) openFrom(spot);
 }
 function closeCard(switching = false) {
   if (selected === null) return;
   const id = selected;
   selected = null;
+  const leave = switching ? settle : ghostOf($("detail"));
   if (current && !switching) tank?.focus(null);
   updateGlass();
-  $("view-tip").hidden = $("detail").hidden = true;
+  // Small screens hide the tank bar while the facts are open.
+  $("view-tip").hidden = $("detail").hidden = $("facts").hidden = true;
   $("entries").hidden = false;
+  leave(box(origin) ?? box(marks.get(id)) ?? box(buttons[id]));
   if (!switching) buttons[id].focus({ preventScroll: true });
 }
-onActivate($("close"), closeCard);
+onActivate($("close"), () => closeCard());
 onActivate($("find"), () => hunt(selected));
 window.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
@@ -162,7 +245,7 @@ for (const card of cards) {
   const slot = element("div", "slot");
   const button = element("button");
   button.type = "button";
-  onActivate(button, () => select(card.id));
+  onActivate(button, () => select(card.id, 0, button));
   buttons.push(button);
   const portrait = element("span", "portrait");
   button.append(portrait);
@@ -274,6 +357,7 @@ function showTank() {
   $("glass").dataset.scene = current.scene;
   $("glass").setAttribute("aria-label", current.name + " 수조");
   const compact = count > 1;
+  marks.clear();
   const markers = current.places.map(({ id, x, y }) => {
     const card = cards[id];
     const mark = element("button", card.count ? "fish-name" : "vacancy", card.count ? card.name : "?");
@@ -283,6 +367,7 @@ function showTank() {
       (card.fresh ? " · 새로 왔어요" : ""));
     mark.setAttribute("style", `left:${x * 100}%;top:${y * 100}%`);
     onActivate(mark, () => select(id));
+    marks.set(id, mark);
     return mark;
   });
   $("places").replaceChildren(...markers);
@@ -305,7 +390,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid33");
+    const { createTank } = await import("./tank-scene.mjs?v=kid34");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
