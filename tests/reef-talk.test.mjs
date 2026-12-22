@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid35";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid35";
-import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid35";
-import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid35";
+import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid36";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid36";
+import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid36";
+import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid36";
 
 test("대사.md의 두 표에서 대사 열을 순서대로 줄바꿈 하나로 이은 UTF-8 원문과 일치한다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");

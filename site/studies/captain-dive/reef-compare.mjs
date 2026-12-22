@@ -1,9 +1,9 @@
-import { portraits } from "./reef-lines.mjs?v=kid35";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid35";
-import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid35";
+import { portraits } from "./reef-lines.mjs?v=kid36";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid36";
+import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid36";
 
-import { crevices, denSite, fieldMemos, fieldScenery, meadow, newFieldState, SCHOOL_ANGLE, stepField } from "./reef-field-memos.mjs?v=kid35";
-import { journeyKey } from "./reef-settings.mjs?v=kid35";
+import { crevices, denSite, fieldMemos, fieldScenery, meadow, newFieldState, SCHOOL_ANGLE, stepField } from "./reef-field-memos.mjs?v=kid36";
+import { journeyKey } from "./reef-settings.mjs?v=kid36";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export const chapterNotebookKey = chapterKey + "-notebook";
@@ -72,7 +72,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid35` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid36` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -123,6 +123,10 @@ export const memoTrial = query => comparisonMode(query) === "trial" && /^[1-4]$/
   Number(query.get("memo")) : 0;
 export const nextMemo = value => value.reported ? fieldMemos.findIndex(memo => !value.seen[memo.id]) : -1;
 export const photoCount = value => Number(finished(value.seen)) + fieldMemos.filter(memo => value.seen[memo.id]).length;
+// The chase photo stays in the notebook; the aquarium counts it from there,
+// so a chase finished before this rule counts too and none counts twice.
+export const notebookPhotos = (value, id) => fieldMemos.filter(memo => memo.species === id && value.seen[memo.id]).length;
+export const albumLine = "자바리 사진을 수족관에도 더했어요.";
 export function recordMemo(value, id, photo) {
   if (fieldMemos[nextMemo(value)]?.id !== id) return false;
   value.seen[id] = hasPhoto(photo) ? photo : true;
@@ -222,7 +226,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid35";
+  css.href = "reef-compare.css?v=kid36";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap) {
@@ -296,7 +300,7 @@ export function notebookDialog(state, enableTap) {
     prompt.hidden = !spot.answer;
     response.textContent = "";
     function complete() {
-      const { line, message } = write();
+      const { line, message, album } = write();
       prompt.hidden = true;
       writing.replaceChildren();
       if (line) {
@@ -305,10 +309,11 @@ export function notebookDialog(state, enableTap) {
         writing.append(strong);
       }
       writing.append(message);
+      if (album) writing.append(document.createElement("br"), album);
       writing.hidden = false;
       writing.onclick = close;
       dialog.setAttribute("aria-labelledby", writing.id);
-      timer = setTimeout(close, 3000);
+      timer = setTimeout(close, album ? 4500 : 3000);
     }
     if (!spot.answer) complete();
     for (const button of prompt.querySelectorAll("button")) {
@@ -367,7 +372,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0) {
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid35");
+  picturesToLoad.push(morgan.right.radio + "?v=kid36");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -411,6 +416,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0) {
       if (fieldPhoto || finished(state.seen)) return {
         line: spot.id === "coral" ? "메모에 없는 산호를 찾았어요." : fieldPhoto ? spot.line : words.both,
         message: "노트에 사진을 붙였어요. " + photoCount(state) + "/5",
+        ...(!trial && spot.species !== undefined && { album: albumLine }),
       };
       return { line: spot.line, message: `${words.wrote} ${recorded(state.seen)}` };
     });

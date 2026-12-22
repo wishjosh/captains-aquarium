@@ -1,8 +1,8 @@
-import { notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid35";
-import { initialRecord } from "./reef-motion.mjs?v=kid35";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid35";
-import { countText, STINGRAY_ID } from "./reef-species.mjs?v=kid35";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid35";
+import { notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid36";
+import { initialRecord } from "./reef-motion.mjs?v=kid36";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid36";
+import { countText, STINGRAY_ID } from "./reef-species.mjs?v=kid36";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid36";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -26,7 +26,8 @@ function readRecord() {
 }
 const book = readRecord();
 const arrivals = new URLSearchParams(location.search).get("new");
-const cards = tankCollection(book, arrivals);
+const chapter = habitsTrial ? undefined : storedProgress(() => localStorage).read();
+const cards = tankCollection(book, arrivals, chapter);
 const locked = group => group.ids.some(id => !forestSpecies.includes(id)) && !seaOpen(book);
 const arrival = openingTank(cards, arrivals);
 let current = arrival && !locked(arrival) ? arrival : null;
@@ -391,7 +392,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid35");
+    const { createTank } = await import("./tank-scene.mjs?v=kid36");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
@@ -415,8 +416,7 @@ async function openTank() {
   }
 }
 window.addEventListener("pagehide", () => lifetime.abort(), { once: true });
-if (!habitsTrial) {
-  const chapter = storedProgress(() => localStorage).read();
+if (chapter) {
   if (chapter.ending === 4) {
     const button = element("button", "dive", "달라진 바다");
     button.id = "tank-chapter-note";

@@ -1,24 +1,24 @@
-import { bareRocks, chapterKey, chapterRecord, collectedAll, comparisonMode, createCompare, memoTrial } from "./reef-compare.mjs?v=kid35";
-import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid35";
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid35";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid35";
-import { trialStarts } from "./reef-field-memos.mjs?v=kid35";
-import { createChapterChase } from "./reef-chase.mjs?v=kid35";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid35";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid35";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid35";
-import { holdBubbleScale } from "./reef-size.mjs?v=kid35";
-import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid35";
-import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid35";
-import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid35";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid35";
-import { createChart } from "./reef-chart.mjs?v=kid35";
-import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid35";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid35";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid35";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid35";
+import { bareRocks, chapterKey, chapterRecord, collectedAll, comparisonMode, createCompare, memoTrial } from "./reef-compare.mjs?v=kid36";
+import { journeyKey as key, bindSettings, clearJourney } from "./reef-settings.mjs?v=kid36";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid36";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid36";
+import { trialStarts } from "./reef-field-memos.mjs?v=kid36";
+import { createChapterChase } from "./reef-chase.mjs?v=kid36";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid36";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid36";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid36";
+import { holdBubbleScale } from "./reef-size.mjs?v=kid36";
+import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid36";
+import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid36";
+import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid36";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid36";
+import { createChart } from "./reef-chart.mjs?v=kid36";
+import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid36";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid36";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid36";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid36";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid35";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid36";
 import {
   HOME,
   BOAT,
@@ -82,12 +82,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid35";
+} from "./reef-motion.mjs?v=kid36";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, tripSize, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid35";
+} from "./reef-story.mjs?v=kid36";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -359,7 +359,7 @@ function resultOnDeck(newSpecies) {
 const artReady = duelStudy && !chaseTest ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid35";
+    image.src = src + "?v=kid36";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -383,8 +383,8 @@ function closeCover() {
 if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid35";
-  $("entry-title").src = "entry-title.webp?v=kid35";
+  $("entry-sea").src = "entry-sea.webp?v=kid36";
+  $("entry-title").src = "entry-title.webp?v=kid36";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -2075,13 +2075,13 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid35");
+    const { createWorld } = await import("./reef-world.mjs?v=kid36");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy, bareRocks), artReady, compare?.art]);
     if (stage === "lost") return;
     if (chapterMode) chapterChase = createChapterChase({ element: $, world, enableTap, audio,
       radio: chapterRadio, capture: photo => compare.captureGrouper(photo, clearInput, () => audio.cue("secured")) });
     if (chaseTest) {
-      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid35");
+      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid36");
       chaseTrial = createChaseTrial({ element: $, world, audio, enableTap, clearInput, draw,
         switchStage(next, pose) {
           stage = next;

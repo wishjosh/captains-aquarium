@@ -174,3 +174,19 @@ test("specified draft copy and speaker expressions stay in order", () => {
   ]);
   assert.deepEqual(exhibition, ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."]);
 });
+
+test("the grouper chase photo also counts on the aquarium card, once, for finished notebooks too", async () => {
+  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs");
+  const counts = Array(13).fill(1), photos = Array(13).fill(0);
+  photos[8] = 2;
+  const seen = { white: true, forest: true, abalone: true, young: true, coral: true };
+  const notebook = { asked: true, reported: true, seen };
+  assert.equal(tankCollection({ counts, photos }, "", notebook)[8].photos, 2);
+  assert.equal(recordMemo(notebook, "grouper", null), true);
+  const cards = tankCollection({ counts, photos }, "", notebook);
+  assert.equal(cards[8].photos, 3);
+  assert.equal(cards[8].count, 1);
+  assert.ok(cards.every(card => card.id === 8 || card.photos === 0));
+  assert.equal(tankCollection({ counts }, "", notebook)[8].photos, 1);
+  assert.equal(tankCollection({ counts, photos })[8].photos, 2);
+});
