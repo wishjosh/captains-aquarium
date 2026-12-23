@@ -1,18 +1,30 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid36";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid37";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid36";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid37";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid36";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid37";
 
-import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid36";
-import { gurnardResidents } from "./reef-gurnard.mjs?v=kid36";
-import { stingrayResidents } from "./reef-stingray.mjs?v=kid36";
-import { catsharkResidents } from "./reef-catshark.mjs?v=kid36";
+import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid37";
+import { gurnardResidents } from "./reef-gurnard.mjs?v=kid37";
+import { stingrayResidents } from "./reef-stingray.mjs?v=kid37";
+import { catsharkResidents } from "./reef-catshark.mjs?v=kid37";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
 export const BACKSTEP = Object.freeze({ angle: 60, margin: 6, seconds: 0.30, share: 0.38 });
+export const STEERING = Object.freeze({
+  slowDegrees: 36, // 서서 조준할 때 최저 각속도(도/초)
+  fastDegrees: 138, // 헤엄 직전의 최고 조준 속도
+  aimRise: 13, // 서서 돌기 가속률(초당)
+  maxDegrees: 292, // 수영 중 회전 상한(도/초)
+  fine: 3.55, // 작은 각도에서 엄지 떨림을 따라가는 정도
+  fineEnd: .16, // 미세 조향만 쓰는 각도(라디안)
+  transition: .48, // 큰 회전으로 부드럽게 바뀌는 각도 폭
+  rearLock: 2.94, // 정반대 부근에서 이미 돌던 방향을 유지하는 경계
+  broad: 4.45, // 큰 방향 전환의 반응률
+  rise: 16, // 회전 시작과 끝의 각속도 완화율
+});
 export const SHY = Object.freeze({
   near: 3, far: 3.45, leash: 2.5, share: 0.54, returnSpeed: 0.85, padding: 0.18,
 });
@@ -273,20 +285,22 @@ export function onDeck(home, time, seconds = 0) {
     pose: 0, air, roll: boat.roll,
   };
 }
-export function jumpPlace(seconds, time) {
+export function jumpPlace(seconds, time, home = HOME) {
   const t = clamp(seconds - BOAT.prepare, 0, BOAT.launch);
-  const deck = onDeck(HOME, time, BOAT.inflate);
+  const deck = onDeck(home, time, BOAT.inflate);
+  const launchZ = home === HOME ? BOAT.landingZ : home.z - 2.55;
   const dive = smooth((t - 0.12) / 0.48);
   const glide = smooth((t - 1.22) / (BOAT.launch - 1.22));
   const sink = clamp((t - 0.75) / (BOAT.launch - 0.75), 0, 1);
   const travel = Math.min(t, 0.75) + (BOAT.launch - 0.75) * (1 - (1 - sink) ** 4) / 4;
   // Cover the extra width before splashdown; leave the initial patrol approach intact.
-  const speed = stick ? (deck.z - BOAT.landingZ) / (0.75 + (BOAT.launch - 0.75) / 4) : 4.1;
+  const speed = stick ? (deck.z - launchZ) / (0.75 + (BOAT.launch - 0.75) / 4) : 4.1;
   const z = deck.z - speed * travel;
   const y = t < 0.75 ? (1 - t / 0.75) * (deck.y + 5.1 * BOAT.scale * t)
     : -routeDepth(z, deck.x) * (1 - (1 - sink) ** 2);
+  const clearance = home === HOME ? y : Math.max(y, bottom(deck.x, z) + CAPTAIN.floor);
   return {
-    ...deck, y, z, heading: deck.heading * (1 - smooth(t / 0.27)), jump: t,
+    ...deck, y: clearance, z, berth: home, heading: deck.heading * (1 - smooth(t / 0.27)), jump: t,
     prep: Math.min(seconds, BOAT.prepare),
     pose: smooth(t / 0.32), roll: deck.roll * (1 - dive),
     pitch: 2.32 * dive, pitchWeight: 1 - glide,
@@ -294,8 +308,11 @@ export function jumpPlace(seconds, time) {
     spray: t - BOAT.splash,
   };
 }
-const entry = jumpPlace(BOAT.prepare + BOAT.splash, 0);
-export const splashPoint = { x: entry.x, z: entry.z - 0.7 * scale };
+export function splashAt(home = HOME) {
+  const entry = jumpPlace(BOAT.prepare + BOAT.splash, 0, home);
+  return { x: entry.x, z: entry.z - 0.7 * scale };
+}
+export const splashPoint = splashAt();
 export function swimFromBoat(p, ax, az, dt, heading, north = LIMIT_Z) {
   swim(p, ax, az, dt, heading, rocks, north, BOAT.southLimit);
   if (p.z > HOME.z) {
@@ -596,7 +613,7 @@ export function boatCamera(p, halfHeight, model = CAPTAIN) {
     if (p.jump < BOAT.cut) {
       const slide = smooth(p.jump / BOAT.cut);
       if (stick) {
-        const boat = boatPlace(HOME, 0);
+        const boat = boatPlace(p.berth ?? HOME, 0);
         return {
           eye: [boat.x + 15.9, 4.6, boat.z - 8.0],
           look: [boat.x, 1.7 - 0.65 * slide, boat.z - 0.8 - 0.55 * slide], fov: 46,
@@ -634,6 +651,27 @@ export function boatCamera(p, halfHeight, model = CAPTAIN) {
 }
 export const TRACK_RADIUS = 1.5;
 export const TRACK_SECONDS = 1.2;
+export const FOLLOW_TRACK = Object.freeze({
+  seconds: 2.5, lost: 6.2, grace: 0.24, decay: 0.58,
+  // The kick closes part of this target gap. At full power the median is 3.6.
+  gap: 3.86, reach: 4.8, near: 5.05, wait: 5.38, margin: 5,
+});
+export const FOLLOW_SWIM = Object.freeze({
+  // Initial bend in radians, side and seconds between alternating bends.
+  0: { bend: .105, side: 1 },
+  2: { bend: .16, side: -1 },
+  4: { bend: .31, side: 1, reverse: 1.9 },
+  5: { bend: .31, side: -1, reverse: 2.1 },
+  6: { bend: .08, side: 1 },
+  7: { bend: .267, side: -1 },
+});
+export function followTrackStep(fill, off, inside, dt, driving = true) {
+  if (inside && driving) return { fill: Math.min(FOLLOW_TRACK.seconds, fill + dt), off: 0 };
+  const nextOff = off + dt;
+  const decay = Math.max(0, nextOff - FOLLOW_TRACK.grace) - Math.max(0, off - FOLLOW_TRACK.grace);
+  return { fill: Math.max(0, fill - FOLLOW_TRACK.decay * decay), off: nextOff };
+}
+
 export const DUEL = Object.freeze({
   hookSeconds: 0.4,
   calmSeconds: [0.8, 2.4],
@@ -974,10 +1012,18 @@ export function shyFish(entry, patrol, captain, dt, heading) {
   const p = patrol.place ?? home;
   const dx = captain ? p.x - captain.x : 0, dz = captain ? p.z - captain.z : 0;
   const distance = captain ? Math.hypot(dx, dz) : Infinity;
+  const profile = FOLLOW_SWIM[entry.s];
+  if (profile && (patrol.place || distance < FOLLOW_TRACK.near))
+    return escapeFish(entry, patrol, home, p, captain, dx, dz, distance, dt, heading, profile);
   const fleeing = distance < (patrol.fleeing ? SHY.far : SHY.near);
   if (!fleeing && !patrol.place) {
     const time = patrol.time + dt;
-    return { time, position: fishPlace(entry, time), fleeing };
+    const position = fishPlace(entry, time);
+    if (patrol.joining && heading != null) {
+      const gap = deltaAngle(heading, Math.atan2(position.x-home.x,position.z-home.z));
+      if (Math.abs(gap)>.75) return {time:patrol.time,position:home,turnInPlace:heading+Math.sign(gap)*6*dt,joining:true};
+    }
+    return { time, position, fleeing };
   }
   // Wait at a safe distance instead of repeatedly approaching a stationary swimmer.
   if (!fleeing && captain && Math.hypot(home.x - captain.x, home.z - captain.z) < SHY.far)
@@ -1058,8 +1104,190 @@ export function shyFish(entry, patrol, captain, dt, heading) {
   return { time: patrol.time, position: p, place: p, fleeing: false, dodgeSide: -side };
 }
 
-function fleeAlongRock(entry, patrol, home, p, dx, dz, distance, dt, heading) {
-  const length = SPEED.water * SPEED.factor * SHY.share * dt;
+// Excursions can cross a habitat border, never the sea edge or a rock.
+const escapeWaters = new Map(Object.keys(FOLLOW_SWIM).map(Number).map(s => {
+  const h = homeOf(s), extra = FOLLOW_TRACK.margin;
+  return [s, {
+    x: [Math.max(-HALF_WIDTH,h.x[0]-extra), Math.min(HALF_WIDTH,h.x[1]+extra)],
+    z: [Math.max(LIMIT_Z,h.z[0]-extra), h.z[1]+extra],
+  }];
+}));
+export function escapeClear(from, to, id) {
+  return contains(escapeWaters.get(id),to.x,to.z) && fishClear(from,to);
+}
+
+// Local tangent planes give the nose room to turn before it reaches a bank.
+function escapeCourse(e, p, face, wish, away, distance, body, old, side) {
+  const h = escapeWaters.get(e.s);
+  const walls = [];
+  function add(x, z, gap) {
+    if (gap < 2.9) walls.push({x,z,gap});
+  }
+  add(1,0,h.x[1]-p.x);
+  add(-1,0,p.x-h.x[0]);
+  add(0,1,Math.min(h.z[1],shoreLimit(p.x))-p.z);
+  add(0,-1,p.z-h.z[0]);
+  for (const [x,z,w,r] of bodyObstacles) {
+    if (Math.abs(x-p.x)>w+4 || Math.abs(z-p.z)>r+4) continue;
+    const a = (x-p.x)/w, b = (z-p.z)/r;
+    const length = Math.hypot(a/w,b/r);
+    if (length) add(a/w/length,b/r/length,(a*a+b*b-Math.hypot(a,b))/length-body.radius);
+  }
+  if (!walls.length) return wish;
+  let best = Infinity, course = wish;
+  // Score both exits, keeping the previous choice through a tight turn.
+  for (let i = -16; i < 16; i++) {
+    const angle = wish + i * Math.PI / 16;
+    const x = Math.sin(angle), z = Math.cos(angle);
+    let cost = 1-Math.cos(angle-wish) + .46*(1-Math.cos(angle-old)) +
+      .13*(1-Math.cos(angle-face)) - .035*side*Math.sin(angle-wish);
+    for (const bank of walls) {
+      const inward = x*bank.x+z*bank.z;
+      const overlap = inward - (bank.gap-.46)/2.25;
+      if (overlap>0) cost += 16*overlap*overlap;
+      if (bank.gap < .38) cost += 60*Math.max(0,inward+.16)**2;
+    }
+    cost += 3*Math.max(0,-Math.cos(angle-away))**2*smooth((3.1-distance)/1.7);
+    if (cost<best) { best=cost; course=angle; }
+  }
+  return course;
+}
+
+// Find a clear pocket just beyond the fan. Swim slowly there until approached.
+function waitingPocket(e, captain, p, away, body, side) {
+  const h = escapeWaters.get(e.s);
+  for (let i=0; i<=24; i++) {
+    const angle = away + side*(i%2 ? 1 : -1)*Math.ceil(i/2)*Math.PI/12;
+    const x = captain.x+FOLLOW_TRACK.wait*Math.sin(angle), z = captain.z+FOLLOW_TRACK.wait*Math.cos(angle);
+    if (x<h.x[0]+.42 || x>h.x[1]-.42 || z<h.z[0]+.42 || z>Math.min(shoreLimit(x),h.z[1])-.42) continue;
+    const y = Math.max(p.y,bottom(x,z)+body.radius+.52);
+    const q = {x,y,z};
+    if (!rockBlocksTrack(p,q,body.width,1) && !rockBlocksTrack(q,q,body.radius+.48,1)) return q;
+  }
+  return null;
+}
+
+function escapeFish(e, patrol, home, p, captain, dx, dz, distance, dt, heading, profile) {
+  const body = reefSizes[e.s];
+  const ahead = fishPlace(e, patrol.time+.03);
+  const face = heading ?? patrol.lastBearing ?? Math.atan2(ahead.x-home.x,ahead.z-home.z);
+  const trail = patrol.trail ?? [home];
+  const returning = !captain || distance > (patrol.fleeing ? FOLLOW_TRACK.lost : FOLLOW_TRACK.near);
+  let cycle = patrol.cycle ?? 0, course, speed;
+  let approach = patrol.approach;
+  let pocket = null, rest = 0;
+  if (returning) {
+    // Walk the clear waypoints back. Cut corners only across clear water.
+    while (trail.length>1 && escapeClear(p,trail.at(-2),e.s) &&
+        !rockBlocksTrack(p,trail.at(-2),body.radius,1)) trail.pop();
+    const goal = trail.at(-1);
+    const gap = Math.hypot(goal.x-p.x,goal.z-p.z,goal.y-p.y);
+    if (Math.hypot(goal.x-p.x,goal.z-p.z) < 2.5 && gap > 2.65*dt && goal===trail[0]) {
+      const aim = Math.atan2(goal.x-p.x,goal.z-p.z);
+      const diff = deltaAngle(face,aim);
+      const next = face + clamp(diff,-.75,.75)*blend(8,dt);
+      const t = Math.min(1,2.65*dt/gap)*(Math.abs(diff)>.75 ? .015 : 1);
+      const q = {x:mix(p.x,goal.x,t),y:mix(p.y,goal.y,t),z:mix(p.z,goal.z,t)};
+      q.y = Math.max(q.y,fishBodyFloor(q,next,body));
+      if (Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<=2.65*dt+1e-6 && fishBodyClear(q,next,body) && escapeClear(p,q,e.s))
+        return {time:patrol.time,position:q,place:q,trail,turnInPlace:next,lastBearing:next,fleeing:false};
+    }
+    if (Math.hypot(goal.x-p.x,goal.z-p.z) < .32 && trail.length>1) trail.pop();
+    if (gap <= 2.65*dt && goal===trail[0] && fishBodyClear(home,face,body)) {
+      const aim = Math.atan2(ahead.x-home.x,ahead.z-home.z);
+      const next = face + clamp(deltaAngle(face,aim),-6*dt,6*dt);
+      return {time:patrol.time,position:home,fleeing:false,turnInPlace:next,joining:true};
+    }
+    course = Math.atan2(goal.x-p.x,goal.z-p.z);
+    speed = Math.min(2.65,gap/dt);
+  } else {
+    const away = Math.atan2(dx,dz);
+    const previous = patrol.captain;
+    const vx = previous ? (captain.x-previous.x)/dt : captain.vx || 0;
+    const vz = previous ? (captain.z-previous.z)/dt : captain.vz || 0;
+    const closing = clamp((vx*dx+vz*dz)/(distance || 1),0,7);
+    const moving = captain.driving ?? Math.hypot(vx,vz)>.12;
+    cycle += moving ? dt : 0;
+    const lap = profile.reverse ? cycle/profile.reverse : 0;
+    const side = profile.side * (Math.floor(lap)%2 ? -1 : 1);
+    const signal = smooth((lap%1-.78)/.22);
+    const angle = captain.heading == null ? away : Math.PI-captain.heading;
+    const lead = clamp(deltaAngle(away,angle),-.65,.65);
+    const coast = profile.reverse ? 1 : 1-.87*smooth((cycle%4.7-1.4)/.45)*smooth((4.7-cycle%4.7)/.5);
+    const bend = profile.bend*coast*(1-.72*signal)*smooth((distance-1.65)/1.2);
+    const wish = moving ? away + lead*.98 + side*bend :
+      away + side*(Math.PI/2 + Math.atan((distance-FOLLOW_TRACK.wait)*3));
+    course = escapeCourse(e,p,face,wish,away,distance,body,patrol.course ?? wish,side);
+    // Average the closing speed across kicks. The fish regulates its own
+    // travel, letting the swimmer close on a kick and fall back on a glide.
+    const radial = Math.cos(course-away);
+    approach = mix(approach ?? Math.min(3.5,closing), closing, blend(1.65,dt));
+    if (moving) {
+      const error = FOLLOW_TRACK.gap-distance;
+      const desired = (approach + 1.48*error)/Math.max(.83,radial);
+      const surge = smooth((2.85-distance)/.95);
+      speed = clamp(desired*(1-.15*signal), .48, 4.13+surge*.35);
+      if (radial<.25 && distance<2.7) speed = Math.max(speed,3.95);
+    } else {
+      speed = clamp(.48+(FOLLOW_TRACK.wait-distance)*1.65,.46,3.35)*(1-.32*signal);
+      if (distance < 2.65 && radial < .45) speed = Math.max(speed,2);
+      rest = (patrol.rest || 0) + dt;
+      if (rest>.85) {
+        pocket = (patrol.stuck ? null : patrol.pocket) ?? waitingPocket(e,captain,p,away,body,side);
+        if (pocket) {
+          const x = pocket.x-p.x, z = pocket.z-p.z, gap = Math.hypot(x,z);
+          const aim = Math.atan2(x,z);
+          const glide = side*(Math.PI/2-Math.atan((gap-.31)*8));
+          const lane = aim + glide*(1-smooth((gap-.42)/.6));
+          course = away+clamp(deltaAngle(away,lane),-1.48,1.48);
+          if (distance>1.64) course = lane;
+          speed = clamp(gap*1.45,.35,2.3);
+        }
+      }
+    }
+    if (Math.hypot(p.x-trail.at(-1).x,p.z-trail.at(-1).z)>.7) {
+      while (trail.length>1 && !rockBlocksTrack(p,trail.at(-2),body.radius,1)) trail.pop();
+      trail.push(p);
+    }
+  }
+  // Turn on the spot if the body cannot clear the lip at its present heading.
+  if (patrol.stuck > .05) course = face + (patrol.turn > 0 ? 1 : -1) * 1.4;
+  const gap = deltaAngle(face,course);
+  const steer = Math.abs(gap)>2.8 && patrol.turn ? Math.sign(patrol.turn)*Math.PI : gap;
+  const turn = clamp(steer, -.75, .75);
+  const bearing = face+turn, facing = face+turn*blend(8,dt);
+  const sx = Math.sin(bearing), sz = Math.cos(bearing);
+  const target = returning ? trail.at(-1) : home;
+  const floor = fishBodyFloor({x:p.x+sx*.52,z:p.z+sz*.52},facing,body);
+  const level = !returning && !rest ? Math.max(home.y,-routeDepth(p.z,p.x)+.22) : home.y;
+  const targetY = returning ? Math.max(target.y, p.y, floor+.05) :
+    Math.max(level, floor+.22, fishBodyFloor(p,facing,body)+.12);
+  const desired = speed*(1-.82*smooth((Math.abs(gap)-.9)/1.25));
+  const prior = patrol.cruise ?? Math.min(1.35,desired);
+  const cruise = returning || rest ? desired : prior + clamp((desired-prior)*blend(6.4,dt), -11*dt, 10*dt);
+  const step = cruise*dt;
+  const state = {time:patrol.time, fleeing:!returning, course, cycle, approach, cruise, rest, pocket, turn, trail, lastBearing:facing,
+    captain:captain && {x:captain.x,z:captain.z}};
+  for (const fraction of [1,.4,.12]) {
+    const length = step*fraction;
+    const height = (targetY-p.y)*(returning || rest ? 1 : blend(4.4,dt));
+    // A deeper fish can rise as it turns, before it reaches cruising speed.
+    const rise = !returning && !rest ? Math.max(.7*length, 1.8*dt*fraction) : .7*length;
+    const dy = clamp(height,-.7*length,rise);
+    const travel = Math.sqrt(length*length-Math.min(dy*dy,.49*length*length));
+    const q = {x:p.x+sx*travel,y:p.y+dy,z:p.z+sz*travel};
+    if (escapeClear(p,q,e.s) && fishBodyClear(q,facing,body)) return {...state,position:q,place:q};
+  }
+  state.stuck = (patrol.stuck || 0) + dt;
+  const lift = {...p,y:Math.min(-.52,p.y+dt*2.2)};
+  if (lift.y>p.y && fishBodyClear(lift,face,body)) p = lift;
+  const next = fishBodyClear(p,facing,body) ? facing : face;
+  return {...state,position:p,place:p,lastBearing:next,turnInPlace:next};
+}
+
+function fleeAlongRock(entry, patrol, home, p, dx, dz, distance, dt, heading,
+  speed = SPEED.water * SPEED.factor * SHY.share) {
+  const length = speed * dt;
   const direction = distance ? Math.atan2(dx, dz) : heading ?? 0;
   const radius = Math.max(SHY.leash, entry.radiusX, entry.radiusZ * (1 + Math.abs(entry.skew ?? 0)));
   const side = patrol.dodgeSide ?? 1;
@@ -1170,7 +1398,7 @@ export function clearResident(place, heading, id, terrain = reef, obstacles) {
 }
 
 // Fit each school once against one cycle of its leader's patrol. The
-// school stays with that route while the adult makes a startled excursion.
+// anchor carries this formation with the adult on a long escape.
 export function schoolFormation(entry) {
   const slots = [];
   const period = entry.lap ? 2*((Math.PI-LAP.burstArc)/LAP.slow + LAP.burst)
@@ -1218,12 +1446,12 @@ export function stepSchoolAnchor(anchor, leader, home, leaderHeading, dt) {
     anchor.lagging = true;
     let nx, ny, nz, nextSpread;
     if (away) {
-      const k = blend(2.8, dt);
+      const k = blend(8.4, dt);
       nx = anchor.x + (leader.x - anchor.x) * k;
       nz = anchor.z + (leader.z - anchor.z) * k;
       const rFloor = 0.65 + 0.9 * anchor.spread;
       const floorY = fishBodyFloor({ x: nx, y: leader.y, z: nz }, 0, { width: rFloor, below: 0.34, front: rFloor + 0.65, tail: rFloor + 0.65 });
-      const targetY = Math.max(leader.y, home.y, floorY);
+      const targetY = Math.max(leader.y, floorY);
       ny = anchor.y + (targetY - anchor.y) * k;
       const targetSpread = 1 - 0.60 * smooth(excursion / 0.85);
       nextSpread = anchor.spread + (targetSpread - anchor.spread) * blend(5.5, dt);
@@ -1235,7 +1463,7 @@ export function stepSchoolAnchor(anchor, leader, home, leaderHeading, dt) {
       nz = leader.z + (anchor.z - anchor.lz) * decay;
       nextSpread = 1 + (anchor.spread - 1) * decay;
     }
-    const maxStep = 2.6 * dt;
+    const maxStep = (away ? 6.5 : 2.6) * dt;
     const stepLen = Math.hypot(nx - anchor.x, ny - anchor.y, nz - anchor.z);
     if (stepLen > maxStep && stepLen > 1e-6) {
       const s = maxStep / stepLen;
@@ -1246,8 +1474,8 @@ export function stepSchoolAnchor(anchor, leader, home, leaderHeading, dt) {
     const mx = nx - anchor.x, mz = nz - anchor.z;
     const desired = Math.hypot(mx, mz) > 0.0008 ? Math.atan2(mx, mz) : leaderHeading;
     const nextHeading = anchor.heading + deltaAngle(anchor.heading, desired) * blend(5.5, dt);
-    // Check one center point with the tightened school envelope; if blocked, wait in place.
-    const r = 0.80 + 1.15 * nextSpread;
+    // Check one center point with the tightened school envelope; contract and rise at a rock lip.
+    const r = 0.28 + 1.67 * nextSpread;
     const env = { width: r, below: 0.32, front: r, tail: r };
     const nearHome = !away && Math.hypot(nx - home.x, nz - home.z) < 0.12;
     const clear = nearHome || fishBodyClear({ x: nx, y: ny, z: nz }, 0, env);
@@ -1257,26 +1485,20 @@ export function stepSchoolAnchor(anchor, leader, home, leaderHeading, dt) {
       anchor.z = nz;
       anchor.spread = nextSpread;
       anchor.heading = nextHeading;
-    } else if (!away) {
-      // Returning to patrol near a rock lip: lift gently over the lip while tightening smoothly.
-      const liftY = Math.min(-0.55, Math.max(ny, anchor.y + 1.4 * dt));
-      const tight = Math.min(anchor.spread, Math.max(0.42, anchor.spread - 1.5 * dt));
-      const rTight = 0.80 + 1.15 * tight;
-      const envTight = { width: rTight, below: 0.32, front: rTight, tail: rTight };
-      if (fishBodyClear({ x: nx, y: liftY, z: nz }, 0, envTight)) {
-        anchor.x = nx;
-        anchor.y = liftY;
-        anchor.z = nz;
-        anchor.spread = tight;
-        anchor.heading = nextHeading;
-      } else {
-        anchor.y = liftY;
-        anchor.spread = tight;
-        anchor.heading = nextHeading;
-      }
     } else {
-      anchor.spread = nextSpread;
-      anchor.heading += deltaAngle(anchor.heading, leaderHeading) * blend(4.0, dt);
+      // A steep bed can block a large shoal envelope even on an open route.
+      // Rise and contract until the group can follow, then fan out again.
+      const liftY = Math.min(-.52, Math.max(ny, anchor.y + 2.5 * dt));
+      const tight = Math.max(.19, anchor.spread - 1.6 * dt);
+      const rTight = .28 + 1.67 * tight;
+      const envTight = { width:rTight, below:.32, front:rTight, tail:rTight };
+      if (fishBodyClear({ x:nx, y:liftY, z:nz }, 0, envTight)) {
+        anchor.x = nx;
+        anchor.z = nz;
+      }
+      anchor.y = liftY;
+      anchor.spread = tight;
+      anchor.heading = nextHeading;
     }
     if (!away && Math.hypot(leader.x - anchor.x, leader.y - anchor.y, leader.z - anchor.z) <= 0.02 && anchor.spread > 0.98) {
       anchor.x = leader.x;
@@ -1393,11 +1615,16 @@ export function coast(p, vx, vz, cliffs = rocks, north = LIMIT_Z, south = BOAT.s
 }
 
 export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks,
-  north = cliffs === comparisonRocks ? -15.1 : LIMIT_Z, south = 15.8) {
+  north = cliffs === comparisonRocks ? -15.1 : LIMIT_Z, south = 15.8, terrain = ground(cliffs)) {
   const manual = faceHeading === undefined;
-  const { bottom, waterPose, routeDepth } = ground(cliffs);
+  const { bottom, waterPose, routeDepth } = terrain;
   const speed = SPEED.factor * mix(SPEED.shore, SPEED.water, waterPose(p.x, p.z));
   const push = backstep(p.heading, axisX, axisZ, p.rearTime || 0, dt);
+  const guided = manual && p.handSteering;
+  if (guided && p.pursuing) {
+    push.reverse = false;
+    if (push.elapsed) push.elapsed = BACKSTEP.seconds;
+  }
   // Automatic steering (duel or forest boundary) owns both motion and heading.
   const turningFromRear = kid && p.reverse && p.rearTime >= BACKSTEP.seconds - 1e-9;
   p.reverse = manual && push.reverse;
@@ -1414,6 +1641,20 @@ export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks,
       if (turningFromRear) p.stroke.turning = true;
     }
   } else if (kid) p.stroke = null;
+  const arc = guided && !p.reverse;
+  const thrust = Math.hypot(axisX, axisZ);
+  const goal = arc && thrust > .09 ? Math.atan2(axisX, -axisZ) : p.heading;
+  if (arc) {
+    let gap = deltaAngle(p.heading, goal);
+    if (Math.abs(gap) > STEERING.rearLock && Math.abs(p.yaw || 0) > .2) gap = Math.sign(p.yaw) * Math.PI;
+    const limit = STEERING.maxDegrees * Math.PI / 180;
+    const rate = mix(STEERING.fine, STEERING.broad, smooth((Math.abs(gap) - STEERING.fineEnd) / STEERING.transition));
+    const wish = clamp(gap * rate, -limit, limit);
+    p.yaw = mix(p.yaw || 0, wish, blend(STEERING.rise, dt));
+    p.heading += clamp(p.yaw * dt, -Math.abs(gap), Math.abs(gap));
+    axisX = Math.sin(p.heading) * thrust;
+    axisZ = -Math.cos(p.heading) * thrust;
+  } else p.yaw = 0;
   const norm = Math.max(1, Math.hypot(axisX, axisZ));
   const wx = (axisX / norm) * speed,
     wz = (axisZ / norm) * speed;
@@ -1423,7 +1664,13 @@ export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks,
   const dx = p.driveX ?? p.vx, dz = p.driveZ ?? p.vz;
   p.driveX = p.reverse ? wx * BACKSTEP.share : dx + (wx - dx) * k;
   p.driveZ = p.reverse ? wz * BACKSTEP.share : dz + (wz - dz) * k;
+  if (arc) {
+    const forward = mix(Math.hypot(dx, dz), Math.hypot(wx, wz), k);
+    p.driveX = Math.sin(p.heading) * forward;
+    p.driveZ = -Math.cos(p.heading) * forward;
+  }
   if (!gain) p.driveX = p.driveZ = 0;
+  if (arc) gain *= p.clearance ?? 1;
   p.vx = p.driveX * gain;
   p.vz = p.driveZ * gain;
   if (manual) Object.assign(p, coast(p, p.vx, p.vz, cliffs, north, south));
@@ -1459,10 +1706,10 @@ export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks,
       : Math.max(0, p.verticalTime - dt * 2);
   const travelled = Math.hypot(p.x - oldX, p.z - oldZ, sink) / dt;
   p.cruise += (Math.min(1, travelled / speed) - p.cruise) * blend(5, dt);
-  const heading = faceHeading ?? (Math.hypot(wx, wz) > 0.09 ? Math.atan2(wx, -wz) : p.heading);
+  const heading = arc ? goal : faceHeading ?? (Math.hypot(wx, wz) > 0.09 ? Math.atan2(wx, -wz) : p.heading);
   const angle = deltaAngle(p.heading, heading);
   p.turn = clamp(angle * 1.6, -1.3, 1.3);
-  p.heading += angle * blend(11, dt);
+  if (!arc) p.heading += angle * blend(11, dt);
   if (p.stroke?.turning && Math.abs(deltaAngle(p.heading, heading)) <= LIE_DOWN_ANGLE)
     p.stroke.turning = false;
 }

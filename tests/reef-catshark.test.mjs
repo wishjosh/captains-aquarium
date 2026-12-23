@@ -1,20 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CATSHARK_ID, GURNARD_ID, HABITATS, contains, homeOf, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid36";
-import { CATSHARK_LENGTH, reefSizes, bubbleFishScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid36";
+import { CATSHARK_ID, GURNARD_ID, HABITATS, contains, homeOf, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid37";
+import { CATSHARK_LENGTH, reefSizes, bubbleFishScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid37";
 import {
   initialRecord, duelEntries, fishPlace, shyFish, fishBodyClear, deltaAngle, blend,
   inTrackRange, rockBlocksTrack, swim, newSwimmer, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS,
   schoolFormation, schoolMember, stepSchoolAnchor, youngBodyClear, comparisonRocks,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid36";
-import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid36";
-import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid36";
-import { CATSHARK, catsharkClear, catsharkResidents, newCatshark, stepCatshark } from "../site/studies/captain-dive/reef-catshark.mjs?v=kid36";
-import { SHARK_ROCK, bottom, corals, offshore, offshoreRocks, rocks, routeDepth } from "../site/studies/captain-dive/reef-sea.mjs?v=kid36";
-import { createCatshark } from "../site/studies/faceted-habitat/catshark-model.mjs?v=kid36";
-import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid36";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid36";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid37";
+import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid37";
+import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid37";
+import { CATSHARK, catsharkClear, catsharkResidents, newCatshark, stepCatshark } from "../site/studies/captain-dive/reef-catshark.mjs?v=kid37";
+import { SHARK_ROCK, bottom, corals, offshore, offshoreRocks, rocks, routeDepth } from "../site/studies/captain-dive/reef-sea.mjs?v=kid37";
+import { createCatshark } from "../site/studies/faceted-habitat/catshark-model.mjs?v=kid37";
+import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid37";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid37";
 
 test("the 12th notebook slot accepts exact species ID 11 and preserves 10- and 11-species records", () => {
   assert.equal(CATSHARK_ID, 11);
@@ -276,7 +276,8 @@ test("fix #8: cornered opaleye and blue damselfish stop head-jittering and retur
       }
       prevSide = patrol.dodgeSide ?? prevSide;
       const move = Math.hypot(q.x - p.x, q.z - p.z);
-      if (move > 0.0003) {
+      if (patrol.turnInPlace != null) face = patrol.turnInPlace;
+      else if (move > 0.0003) {
         const bearing = Math.atan2(q.x - p.x, q.z - p.z);
         const dFace = deltaAngle(face, bearing) * blend(8, dt);
         const sgn = Math.abs(dFace) > 0.01 ? Math.sign(dFace) : 0;
@@ -292,10 +293,11 @@ test("fix #8: cornered opaleye and blue damselfish stop head-jittering and retur
 
     // Now stop chasing and verify return to patrol has zero rock/floor grazing frames.
     let returnClips = 0;
-    for (let i = 0; i < 240 && patrol.place; i++) {
+    for (let i = 0; i < 900 && patrol.place; i++) {
       patrol = shyFish(entry, patrol, null, dt, face);
       const q = patrol.position;
-      if (Math.hypot(q.x - p.x, q.z - p.z) > 0.0003) {
+      if (patrol.turnInPlace != null) face = patrol.turnInPlace;
+      else if (Math.hypot(q.x - p.x, q.z - p.z) > 0.0003) {
         face += deltaAngle(face, Math.atan2(q.x - p.x, q.z - p.z)) * blend(8, dt);
       }
       if (!fishBodyClear(q, face, reefSizes[entry.s])) returnClips++;
@@ -437,7 +439,7 @@ test("r2: yellowtail and all schooling patrols have zero lag at 60/30/20fps and 
   }
 });
 
-test("r2: all 6 shy species have smooth fixed-bearing leash glide and zero-clip return at 60/30/20fps", () => {
+test("r2: all 6 shy species have smooth fixed-bearing flight and zero-clip return at 60/30/20fps", () => {
   const deg = 180 / Math.PI;
   for (const fps of [60, 30, 20]) {
     const dt = 1 / fps;
@@ -453,7 +455,8 @@ test("r2: all 6 shy species have smooth fixed-bearing leash glide and zero-clip 
             const b = mode ? face : A;
             pat = shyFish(e, pat, { x: p.x - 1.4 * Math.sin(b), z: p.z - 1.4 * Math.cos(b) }, dt, face);
             const q = pat.position;
-            if (Math.hypot(q.x - p.x, q.z - p.z) > 3e-4) {
+            if (pat.turnInPlace != null) face = pat.turnInPlace;
+            else if (Math.hypot(q.x - p.x, q.z - p.z) > 3e-4) {
               const d = deltaAngle(face, Math.atan2(q.x - p.x, q.z - p.z)) * blend(8, dt);
               face += d;
               if (!mode && i >= 2 * fps) {
@@ -469,7 +472,8 @@ test("r2: all 6 shy species have smooth fixed-bearing leash glide and zero-clip 
           for (let i = 0; i < 12 * fps && pat.place; i++) {
             pat = shyFish(e, pat, null, dt, face);
             const q = pat.position;
-            if (Math.hypot(q.x - p.x, q.z - p.z) > 3e-4) {
+            if (pat.turnInPlace != null) face = pat.turnInPlace;
+            else if (Math.hypot(q.x - p.x, q.z - p.z) > 3e-4) {
               face += deltaAngle(face, Math.atan2(q.x - p.x, q.z - p.z)) * blend(8, dt);
             }
             assert.ok(fishBodyClear(q, face, reefSizes[s]), `${fps}fps s=${s} return clip`);

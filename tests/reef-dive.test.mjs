@@ -1,5 +1,5 @@
-import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid36";
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid36";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid37";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid37";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -14,7 +14,7 @@ import {
   coast,
   backstep,
   SHY,
-  fishClear,
+  fishClear, escapeClear,
   shyFish,
   DEPTH_SHIFT,
   reef,
@@ -49,7 +49,7 @@ import {
   DUEL_HALF_ANGLES,
   DUEL_SEARCH_ANGLE,
   DUEL_STANDOFF,
-  TRACK_SECONDS,
+  TRACK_SECONDS, FOLLOW_TRACK, FOLLOW_SWIM, followTrackStep,
   duelStation,
   rockBlocksTrack,
   newDuel,
@@ -692,12 +692,14 @@ test("the rock bream thrashes sooner than the puffer inflates, yet clean play al
   assert.ok(slowest < DUEL.limitSeconds - 2);
   assert.ok(shakeTotal < puffTotal * 0.8);
 });
-test("a swimmer who steers straight at a follow fish keeps it in the fan long enough", () => {
+test("a swimmer who corrects their aim can fill the follow fish meter", () => {
   for (const [index, entry] of duelEntries.entries()) {
     if (entry.s >= 10 || reefSpecies[entry.s].gesture !== "follow") continue;
     for (const start of [0, 2.5, 5, 7.5]) {
       const player = { ...newSwimmer(), x: entry.x, z: entry.z + entry.radiusZ + 3.2 };
-      let held = 0, caught = false, patrol = { time: start };
+      const follow = FOLLOW_SWIM[entry.s];
+      const threshold = follow ? FOLLOW_TRACK.seconds : TRACK_SECONDS;
+      let held = 0, off = 0, caught = false, patrol = { time: start };
       for (let t = start; t < start + 25 && !caught; t += 1 / 60) {
         patrol = shyFish(entry, patrol, player, 1 / 60);
         const fish = patrol.position;
@@ -706,9 +708,10 @@ test("a swimmer who steers straight at a follow fish keeps it in the fan long en
         const push = d > 1.6 ? 1 : 0.12;
         swim(player, (dx / d) * push, (dz / d) * push, 1 / 60);
         const inside = inTrackRange("duel", fish.x - player.x, fish.z - player.z, player.heading,
-          DUEL_REACH, DUEL_HALF_ANGLES[entry.s]) && !rockBlocksTrack(player, fish);
-        held = Math.max(0, held + (inside ? 1 : -1.8) / 60);
-        caught = held >= TRACK_SECONDS;
+          follow ? FOLLOW_TRACK.reach : DUEL_REACH, DUEL_HALF_ANGLES[entry.s]) && !rockBlocksTrack(player, fish);
+        if (follow) ({ fill: held, off } = followTrackStep(held, off, inside, 1 / 60));
+        else held = Math.max(0, held + (inside ? 1 : -1.8) / 60);
+        caught = held >= threshold;
       }
       assert.ok(caught, reefSpecies[entry.s].name + " #" + index + " from " + start);
     }
@@ -946,13 +949,15 @@ test("startled follow fish keep clear of basalt and can regain their patrol", ()
         patrol = shyFish(e, patrol, captain, dt);
         assert.ok(patrol.fleeing);
         assert.ok(fishClear(previous, patrol.position));
-        assert.ok(separation(previous, patrol.position) <= SPEED.water * SPEED.factor * 0.55 * dt + 1e-8);
-        assert.ok(separation(origin, patrol.position) <= SHY.leash + 1e-8);
+        const follows = FOLLOW_SWIM[e.s];
+        assert.ok(separation(previous, patrol.position) <= (follows ? 4.5 : SPEED.water * SPEED.factor * .55) * dt + 1e-8);
+        if (!follows) assert.ok(separation(origin, patrol.position) <= SHY.leash + 1e-8);
+        else assert.ok(escapeClear(previous, patrol.position, e.s));
         previous = patrol.position;
       }
-      for (let j = 0; j < 120 && patrol.place; j++) {
+      for (let j = 0; j < (FOLLOW_SWIM[e.s] ? 360 : 120) && patrol.place; j++) {
         patrol = shyFish(e, patrol, null, dt);
-        assert.ok(separation(previous, patrol.position) <= SHY.returnSpeed * dt + 1e-8);
+        assert.ok(separation(previous, patrol.position) <= (FOLLOW_SWIM[e.s] ? 2.65 : SHY.returnSpeed) * dt + 1e-8);
         previous = patrol.position;
       }
       assert.deepEqual(patrol.position, origin);

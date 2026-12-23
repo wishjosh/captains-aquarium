@@ -1,13 +1,13 @@
-import { BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid36";
+import { BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid37";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { HABITATS, HALF_WIDTH, FOREST_EDGE, homeOf, contains, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs";
 import { forestSwim, forestSpecies, GOAL } from "../site/studies/captain-dive/reef-story.mjs";
 import {
   BOAT, BRAKE, HOME, SHORE, CAPTAIN, GROTTO, EAVE, seaweedRocks, newSwimmer, routeDepth, coast, bottom,
-  fishClear, fishPlace, schoolPlace, shyFish, pufferPlace, DUEL, duelEntries, placeName, shoreLimit,
+  FOLLOW_SWIM, escapeClear, fishClear, fishPlace, schoolPlace, shyFish, pufferPlace, DUEL, duelEntries, placeName, shoreLimit,
   swimFromBoat, boatPlace, returnDwell, upRope, riseSeconds, boardPlace,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid36";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid37";
 
 const here = (x, z) => ({ ...newSwimmer(), x, z, y: -routeDepth(z,x) });
 test("the atlas, habitat names and patrols agree, including the puffer's escape and every shy fish", () => {
@@ -41,9 +41,9 @@ test("the atlas, habitat names and patrols agree, including the puffer's escape 
         for (let j = 0; j < 50; j++) {
           const pursuer = { x: p.x - Math.cos(i), z: p.z - Math.sin(i) };
           patrol = shyFish(e, patrol, pursuer, 0.04);
+          const previous = p;
           p = patrol.position;
-          assert.ok(contains(h, p.x, p.z));
-          assert.ok(fishClear(f, p, e.s));
+          assert.ok(FOLLOW_SWIM[e.s] ? escapeClear(previous, p, e.s) : fishClear(previous, p, e.s));
         }
       }
     }

@@ -216,3 +216,5 @@
   .compare-wall section:first-child { grid-column: span 2; }
 }
 #crevice-row:not([hidden]) { display: flex; align-items: center; width: max-content; }
+/* Four quiet choices on the deck sit two by two once the farther sea opens. */
+.duel-study #intro-actions:has(#far-voyage:not([hidden])) > #deck-chapter-note { grid-column: auto; }

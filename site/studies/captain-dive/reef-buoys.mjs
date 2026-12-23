@@ -45,9 +45,11 @@ export class BoatRoute {
     this.berth = berth;
     this.reset();
   }
-  reset(locked = false) {
+  reset(locked = false, home = this.homes[0]) {
     this.locked = locked;
-    this.target = this.homes[0];
+    this.target = !locked && this.homes.includes(home) ? home : this.homes[0];
+    this.origin = this.target;
+    this.path = [];
     const start = this.berth(this.target, 0);
     this.x = start.x;
     this.z = start.z;

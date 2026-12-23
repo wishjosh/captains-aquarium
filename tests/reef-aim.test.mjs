@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stickMode, swimGain, steerFine, nudge } from "../site/studies/captain-dive/reef-aim.mjs?v=kid36";
-import { STICK_RANGE } from "../site/studies/captain-dive/reef-controls.mjs?v=kid36";
-import { newSwimmer, swimFromBoat, deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs?v=kid36";
+import { stickMode, swimGain, steerFine, nudge } from "../site/studies/captain-dive/reef-aim.mjs?v=kid37";
+import { STICK_RANGE } from "../site/studies/captain-dive/reef-controls.mjs?v=kid37";
+import { newSwimmer, swimFromBoat, deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs?v=kid37";
 const rad = Math.PI / 180;
 const swimmer = () => ({ ...newSwimmer(), x:0, z:-4, y:-4, heading:0 });
 test("a thumb has a dead zone and a hysteresis band between aiming and swimming", () => {
@@ -22,11 +22,17 @@ test("a thumb has a dead zone and a hysteresis band between aiming and swimming"
   swimFromBoat(b,1,0,1/60);
   assert.ok(b.x>0 && b.x<.1);
 });
-test("turn speed spans 36 to 192 degrees per second across 15 pixels", () => {
-  for(const [pixels,degrees] of [[7,36],[14.5,114],[21.99,191.896]]){
+test("turn speed ramps up to 36 to 138 degrees per second across 15 pixels", () => {
+  for(const [pixels,degrees] of [[7,36],[14.5,87],[21.99,137.932]]){
     const p=swimmer();
     steerFine(p,pixels/STICK_RANGE,0,1/60);
-    assert.ok(Math.abs(p.heading*60/rad-degrees)<1e-6);
+    assert.ok(p.heading>0 && p.heading*60/rad<degrees*.3);
+    for(let i=0;i<80;i++) {
+      p.heading=0;
+      p.aimBase=0;
+      steerFine(p,pixels/STICK_RANGE,0,1/60);
+    }
+    assert.ok(Math.abs(p.heading*60/rad-degrees)<.001);
     assert.equal(p.fastTurn,degrees>75);
   }
 });

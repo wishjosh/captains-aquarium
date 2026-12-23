@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid36";
-import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid36";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid36";
-import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRefuge, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid36";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid36";
-import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid36";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid36";
-import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid36";
+import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid37";
+import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid37";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid37";
+import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRefuge, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid37";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid37";
+import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid37";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid37";
+import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid37";
 
-import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid36";
+import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid37";
 import { Vector3 } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("sea lengths apply the approved multipliers and keep the tank sizes independent", () => {

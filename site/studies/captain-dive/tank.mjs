@@ -1,24 +1,36 @@
-import { notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid36";
-import { initialRecord } from "./reef-motion.mjs?v=kid36";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid36";
-import { countText, STINGRAY_ID } from "./reef-species.mjs?v=kid36";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid36";
+import { readRestoreNote } from "./reef-restore.mjs?v=kid37";
+import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid37";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid37";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid37";
+import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid37";
+import { initialRecord } from "./reef-motion.mjs?v=kid37";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid37";
+import { countText, reefSpecies, STINGRAY_ID } from "./reef-species.mjs?v=kid37";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid37";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
 const lifetime = new AbortController();
-const habitsTrial = new URLSearchParams(location.search).get("habitsTrial") === "1";
-const recordStorage = () => habitsTrial ? sessionStorage : localStorage;
+const query = new URLSearchParams(location.search);
+const habitsTrial = query.get("habitsTrial") === "1";
+const diveQuery = new URLSearchParams(query);
+diveQuery.delete("new");
+const restorePlan = restoreMode(diveQuery);
+const restoreTrial = !!restorePlan?.trial;
+const recordStorage = () => habitsTrial || restoreTrial ? sessionStorage : localStorage;
+const recordKey = restoreTrial ? restoreKey + "-journey-" + (restorePlan.part || "start") : key;
 function diveAddress(target) {
+  if (restoreTrial) return "reef.html?" + diveQuery;
   const params = new URLSearchParams();
   if (habitsTrial) params.set("habitsTrial", "1");
   if (target != null) params.set("target", target);
   return params.size ? "reef.html?" + params : "reef.html";
 }
-if (habitsTrial) document.querySelector(".dive").href = diveAddress();
+if (habitsTrial || restoreTrial) document.querySelector(".dive").href = diveAddress();
 function readRecord() {
   try {
-    return initialRecord(JSON.parse(recordStorage().getItem(key)));
+    const raw = recordStorage().getItem(recordKey);
+    return initialRecord(raw ? JSON.parse(raw) : restoreTrial ? chapterRecord(reefSpecies.length) : null);
   } catch {
     $("storage-status").hidden = false;
     return initialRecord(null);
@@ -26,7 +38,10 @@ function readRecord() {
 }
 const book = readRecord();
 const arrivals = new URLSearchParams(location.search).get("new");
-const chapter = habitsTrial ? undefined : storedProgress(() => localStorage).read();
+const chapter = restoreTrial ? {
+  asked: true, reported: true, ending: 4,
+  seen: Object.fromEntries([...places, ...fieldMemos].map(({ id }) => [id, true])),
+} : habitsTrial ? undefined : storedProgress(() => localStorage).read();
 const cards = tankCollection(book, arrivals, chapter);
 const locked = group => group.ids.some(id => !forestSpecies.includes(id)) && !seaOpen(book);
 const arrival = openingTank(cards, arrivals);
@@ -392,7 +407,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid36");
+    const { createTank } = await import("./tank-scene.mjs?v=kid37");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
@@ -421,7 +436,12 @@ if (chapter) {
     const button = element("button", "dive", "달라진 바다");
     button.id = "tank-chapter-note";
     button.type = "button";
-    const note = notebookDialog(chapter, button => onActivate(button, () => note.close()));
+    const store = restorePlan && restoreStore(recordStorage, restorePlan);
+    const note = notebookDialog(chapter, button => onActivate(button, () => note.close()),
+      () => {
+        const page = store && readRestoreNote(store);
+        return page && { ...page, far: farNotePage(recordStorage, restoreTrial) };
+      });
     onActivate(button, note.showNote);
     document.querySelector("header").after(button);
   }
@@ -433,3 +453,4 @@ window.addEventListener("storage", (e) => {
   if (e.key === key || e.key === null) location.reload();
 });
 openTank();
+connectFarTank();

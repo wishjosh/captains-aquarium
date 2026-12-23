@@ -1,9 +1,10 @@
-import { portraits } from "./reef-lines.mjs?v=kid36";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid36";
-import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid36";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid37";
+import { portraits } from "./reef-lines.mjs?v=kid37";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid37";
+import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid37";
 
-import { crevices, denSite, fieldMemos, fieldScenery, meadow, newFieldState, SCHOOL_ANGLE, stepField } from "./reef-field-memos.mjs?v=kid36";
-import { journeyKey } from "./reef-settings.mjs?v=kid36";
+import { crevices, denSite, fieldMemos, fieldScenery, meadow, newFieldState, SCHOOL_ANGLE, stepField } from "./reef-field-memos.mjs?v=kid37";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid37";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export const chapterNotebookKey = chapterKey + "-notebook";
@@ -72,7 +73,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid36` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid37` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -132,11 +133,15 @@ export function recordMemo(value, id, photo) {
   value.seen[id] = hasPhoto(photo) ? photo : true;
   return true;
 }
-export const storedProgress = (storage = () => sessionStorage, key = chapterNotebookKey) => ({
+export function storedProgress(storage = () => sessionStorage, key = chapterNotebookKey) {
+  let generation;
+  return {
   read() {
     const seen = {};
     try {
-      const value = JSON.parse(storage().getItem(key));
+      const store = storage();
+      generation ??= journeyGeneration(store) ?? "";
+      const value = JSON.parse(store.getItem(key));
       const asked = value?.asked === true;
       for (const { id } of places) {
         const photo = value?.seen?.[id];
@@ -159,7 +164,9 @@ export const storedProgress = (storage = () => sessionStorage, key = chapterNote
   },
   save(value) {
     try {
-      const store = storage();
+      const store = storage(), live = journeyGeneration(store) ?? "";
+      generation ??= live;
+      if (generation !== live) return;
       try {
         store.setItem(key, JSON.stringify(value));
       } catch {
@@ -168,7 +175,8 @@ export const storedProgress = (storage = () => sessionStorage, key = chapterNote
       }
     } catch { /* Preserve this page's observations even if storage is unavailable. */ }
   },
-});
+  };
+}
 
 function picture(src, label) {
   const figure = document.createElement("figure");
@@ -226,10 +234,10 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid36";
+  css.href = "reef-compare.css?v=kid37";
   document.head.append(css);
 }
-export function notebookDialog(state, enableTap) {
+export function notebookDialog(state, enableTap, restoreNote = () => null) {
   loadStyles();
   const dialog = document.createElement("dialog");
   dialog.id = "compare-dialog";
@@ -243,10 +251,18 @@ export function notebookDialog(state, enableTap) {
   const ui = name => dialog.querySelector("#compare-" + name);
   const [views, prompt, response, writing, notebook] =
     ["views", "prompt", "response", "writing", "notebook"].map(ui);
-  let timer;
+  let timer, noteClosed;
+  function finishNote() {
+    const done = dialog.dataset.mode === "note" ? noteClosed : null;
+    noteClosed = null;
+    done?.();
+  }
+  dialog.addEventListener("close", () => { if (!dialog.open) finishNote(); });
   function close() {
     clearTimeout(timer);
-    if (dialog.open) dialog.close();
+    if (!dialog.open) return;
+    dialog.close();
+    finishNote();
   }
   function open(mode, label) {
     dialog.dataset.mode = mode;
@@ -254,7 +270,8 @@ export function notebookDialog(state, enableTap) {
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
-  function showNote() {
+  function showNote(afterClose) {
+    noteClosed = typeof afterClose === "function" ? afterClose : null;
     views.hidden = prompt.hidden = writing.hidden = true;
     notebook.hidden = false;
     const title = document.createElement("h2");
@@ -263,11 +280,8 @@ export function notebookDialog(state, enableTap) {
     const count = paragraph(photoLine(state));
     count.className = "compare-progress";
     notebook.replaceChildren(title, count, ...pages(state, false));
-    if (state.ending === 4) {
-      const next = paragraph("다음 이야기는 준비하고 있어요.");
-      next.className = "compare-next-memo";
-      notebook.append(next);
-    }
+    const restoration = restoreNote();
+    if (restoration) notebook.append(restoreNotePage(restoration), ...[restoration.far].filter(Boolean));
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "닫기";
@@ -275,6 +289,7 @@ export function notebookDialog(state, enableTap) {
     enableTap(button);
     notebook.append(button);
     open("note", title.id);
+    if (restoration && noteClosed) notebook.querySelector(".restore-note").scrollIntoView({ block: "start" });
     button.focus({ preventScroll: true });
   }
   function showExhibition(index, next, skip) {
@@ -337,16 +352,19 @@ export function notebookDialog(state, enableTap) {
   };
 }
 
-export function createCompare(hud, talk, enableTap, trial, startMemo = 0) {
+export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixture = false, restoreNote } = {}) {
   const progress = storedProgress(() => trial ? sessionStorage : localStorage,
     startMemo ? chapterNotebookKey + "-memo-" + startMemo : chapterNotebookKey);
-  const state = progress.read();
+  const state = fixture ? {
+    asked: true, reported: true, ending: 4,
+    seen: Object.fromEntries([...places, ...fieldMemos].map(({ id }) => [id, true])),
+  } : progress.read();
   if (startMemo) {
     state.asked = state.reported = true;
     state.seen = Object.fromEntries([...places, ...fieldMemos.slice(0, startMemo - 1)].map(({ id }) => [id, true]));
     progress.save(state);
   }
-  const note = notebookDialog(state, enableTap);
+  const note = notebookDialog(state, enableTap, restoreNote);
   const notices = hud.querySelector(".bottom-ui");
   const signals = document.createElement("div");
   signals.id = "compare-signal";
@@ -372,7 +390,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0) {
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid36");
+  picturesToLoad.push(morgan.right.radio + "?v=kid37");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -433,6 +451,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0) {
     },
     get shining() { return !!encounter?.lit; },
     get reported() { return state.reported; },
+    get ended() { return state.ending === 4; },
     get observing() { return state.asked && !state.reported; },
     get memo() { return activeMemo(); },
     get awaitingBoat() { return !startMemo && complete() && !state.ending; },
@@ -520,7 +539,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0) {
     end(done) {
       function morganTalk() {
         note.endExhibition();
-        talk(morgan, () => { seenEnding(4); done(); note.showNote(); });
+        talk(morgan, () => { seenEnding(4); note.showNote(done); });
       }
       function showWall(index) {
         const next = () => {

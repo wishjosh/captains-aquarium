@@ -1,6 +1,6 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { offshore } from "./reef-sea.mjs?v=kid36";
-import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashPoint, reef } from "./reef-motion.mjs?v=kid36";
+import { offshore } from "./reef-sea.mjs?v=kid37";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashAt, reef } from "./reef-motion.mjs?v=kid37";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
 function builder() {
@@ -370,6 +370,7 @@ export function makeBoat(scene, buoys) {
     const age = p.spray;
     spray.visible = pop || (age >= 0 && age < 1.18);
     if (!spray.visible) return;
+    const splashPoint = splashAt(p.berth);
     spray.material.opacity = pop ? 1 - p.pop : 0.92 * (1 - age / 1.18);
     for (let i = 0; i < spray.count; i++) {
       const a = i * 2.4;

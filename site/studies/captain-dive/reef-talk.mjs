@@ -27,8 +27,9 @@ export function talkBox(dialog) {
   const get = id => dialog.querySelector("#talk-" + id);
   const next = get("next"), skip = get("skip");
   let advance;
-  next.onclick = () => advance(false, performance.now());
-  skip.onclick = () => advance(true, performance.now());
+  next.onclick = () => advance?.(false, performance.now());
+  skip.onclick = () => advance?.(true, performance.now());
+  dialog.addEventListener("close", () => { if (!dialog.open) skip.click(); });
   dialog.oncancel = event => {
     event.preventDefault();
     skip.click();
@@ -44,14 +45,15 @@ export function talkBox(dialog) {
   return (scene, onFinish, onLine) => {
     advance = conversation(scene, ([side, expression, text, speaker], index) => {
       dialog.dataset.side = side;
-      get("left").src = scene.left[expression] + "?v=kid36";
-      get("right").src = scene.right.radio + "?v=kid36";
+      get("left").src = scene.left[expression] + "?v=kid37";
+      get("right").src = scene.right.radio + "?v=kid37";
       get("speaker").textContent = speaker ?? scene[side].name;
       get("line").textContent = text;
       const last = index === scene.lines.length - 1;
       next.textContent = last ? "마치기" : "다음";
       onLine?.(index);
     }, () => {
+      advance = null;
       dialog.close();
       dialog.classList.remove("reveal");
       onFinish();

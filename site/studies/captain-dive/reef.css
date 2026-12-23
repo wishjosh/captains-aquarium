@@ -660,6 +660,12 @@ header {
 }
 .duel-study #result-note:empty { display: none; }
 .duel-study #result { max-height: 58%; }
+.result-dives { display: flex; flex-wrap: wrap; gap: 4px; }
+.result-dives #again-home { width: 100%; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .duel-study #result:has(#again-home:not([hidden])) { max-height: 68%; }
+  .duel-study .result-dives:has(#again-home:not([hidden])) { flex-wrap: nowrap; }
+}
 @media (max-height: 760px) {
 }
 
@@ -998,6 +1004,13 @@ header {
   color:#fff6dc;
   text-align:center;
 }
+/* Leave room for the chase hint and fish above the helmet on short phones. */
+@media (orientation: portrait) and (max-height: 660px) {
+  .duel-study #hud.following-up #next-family.clue { display: none; }
+  .duel-study #hud.following-up:not(.on-deck):has(#next-family.clue:not([hidden])) .bottom-ui {
+    top: calc(var(--edge) + 84px);
+  }
+}
 @media(max-height:740px) {
   #hud .story { font-size:13px; padding:6px 10px; line-height:1.3; margin:0; }
   .duel-study #hud .bottom-ui { gap:4px; }
@@ -1097,3 +1110,6 @@ header {
   0% { opacity: 0.85; }
   100% { opacity: 0; }
 }
+/* During chapter 4 the next dive takes its own full row above the aquarium link. */
+.sheet-actions:has(#again) { flex-wrap: wrap; }
+.sheet-actions #again { flex: 1 0 100%; }

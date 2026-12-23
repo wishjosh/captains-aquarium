@@ -1,0 +1,190 @@
+import { blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid37";
+
+const assets = new WeakMap();
+// The trailing edge runs from tip to the aft attachment at negative X.
+export const finProfiles = [
+  [[.13,.249],[.015,.332],[-.124,.458],[-.252,.526],[-.411,.553],[-.351,.493],
+    [-.329,.425],[-.379,.322],[-.581,.184],[-.689,.126]],
+  [[.13,.249],[.006,.340],[-.149,.473],[-.295,.534],[-.439,.547],[-.371,.488],
+    [-.346,.440],[-.221,.411],[-.354,.378],[-.409,.307],[-.683,.129]],
+  [[.13,.249],[.014,.334],[-.138,.464],[-.284,.528],[-.426,.543],[-.369,.493],
+    [-.258,.475],[-.354,.442],[-.354,.416],[-.211,.390],[-.374,.355],[-.450,.275],[-.689,.125]],
+  [[.13,.249],[.001,.342],[-.117,.447],[-.224,.494],[-.363,.501],[-.409,.473],
+    [-.39,.434],[-.383,.379],[-.427,.297],[-.682,.129]],
+  [[.13,.249],[.01,.331],[-.148,.433],[-.182,.492],[-.115,.551],[-.230,.541],
+    [-.338,.469],[-.367,.370],[-.494,.254],[-.685,.127]],
+  [[.16,.245],[.02,.324],[-.204,.396],[-.402,.423],[-.561,.406],[-.551,.35],
+    [-.612,.267],[-.813,.114]],
+];
+const finTargets = [[-.255,.449],[-.256,.454],[-.233,.454],[-.275,.433],[-.237,.475],[-.384,.365]];
+const sides = 20;
+// x, centre height, vertical radius and width. The last five rings form the rostrum.
+const bodySections = [
+  [-1.232,-.034,.045,.067],[-1.103,-.037,.069,.082],[-.949,-.034,.092,.097],
+  [-.777,-.024,.122,.115],[-.563,-.012,.163,.140],[-.308,.003,.217,.180],
+  [-.045,.007,.265,.225],[.217,.016,.291,.254],[.437,.023,.286,.247],
+  [.622,.036,.255,.220],[.769,.055,.226,.196],[.878,.057,.201,.174],
+  [.957,.052,.172,.148],[1.022,.040,.140,.123],[1.066,.023,.112,.109],
+  [1.096,.005,.091,.099],[1.162,.006,.088,.092],[1.235,.007,.081,.081],
+  [1.281,.008,.067,.065],[1.31,.010,.038,.042],
+];
+
+function sideSurface(x, y) {
+  function radiusAt(section) {
+    const [, center, height, width] = section;
+    const angle = Math.acos(Math.max(-1,Math.min(1,(y-center)/height)));
+    const band = Math.max(0,Math.min(sides/2-2,Math.floor(angle*sides/(2*Math.PI)-.5)));
+    const a = (band+.5)*2*Math.PI/sides, b = (band+1.5)*2*Math.PI/sides;
+    const t = (Math.cos(angle)-Math.cos(a))/(Math.cos(b)-Math.cos(a));
+    return width*(Math.sin(a)+t*(Math.sin(b)-Math.sin(a)));
+  }
+  const i = bodySections.findIndex(section => section[0] >= x);
+  const a = bodySections[i-1], b = bodySections[i];
+  const t = (x-a[0])/(b[0]-a[0]);
+  return radiusAt(a)*(1-t)+radiusAt(b)*t;
+}
+
+function bendWeights(x) {
+  return [Math.max(0, -x / 1.31) ** 1.7, (x / 1.31) ** 2 - .16];
+}
+
+function flexible(geometry, T) {
+  const position = geometry.getAttribute("position");
+  const swim = new Float32Array(position.count * 3), leap = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    const [tail, arch] = bendWeights(position.getX(i));
+    swim[3*i+1] = tail;
+    leap[3*i+1] = -arch;
+  }
+  geometry.morphTargetsRelative = true;
+  geometry.morphAttributes.position = [
+    new T.BufferAttribute(swim, 3), new T.BufferAttribute(leap, 3),
+  ];
+  // Cover interpolated poses as well as the widest legal deformation.
+  geometry.boundingSphere.radius += .54;
+  return geometry;
+}
+
+function makeAssets(T) {
+  const dolphin = meshBuilder(T);
+  loft(dolphin, bodySections, sides, (side, ring) => {
+    const band = Math.min(side,sides-1-side);
+    if (ring >= 15) return band < 5 ? "#6e7c89" : "#a7b0b6";
+    if (band <= 2) return "#4a5865";
+    if (band === 3) return "#657481";
+    if (band <= 5) return "#85949e";
+    if (band === 6) return "#a1adb6";
+    if (band === 7) return "#d5d7d1";
+    return "#e1e5dd";
+  });
+
+  // Slightly swept pectorals and broad, deeply notched horizontal flukes.
+  for (const side of [-1,1]) {
+    const mirror = ([x,y,z]) => [x,y,z*side];
+    blade(dolphin, [[.371,-.09,.127],[.301,-.128,.241],[.169,-.204,.365],
+      [-.072,-.281,.443],[-.137,-.284,.429],[-.054,-.233,.317],[-.017,-.119,.151]].map(mirror),
+    mirror([.123,-.155,.24]), mirror([.117,-.185,.234]), "#566774", "#9eaab1");
+    blade(dolphin, [[-1.056,-.036,.021],[-1.088,-.030,.16],[-1.176,-.026,.294],
+      [-1.287,-.039,.408],[-1.309,-.047,.360],[-1.294,-.048,.216],[-1.242,-.051,.092],
+      [-1.178,-.046,0]].map(mirror), mirror([-1.166,-.011,.161]),
+    mirror([-1.168,-.058,.164]), "#506170", "#788a95");
+    const eyeX = .887, eyeY = .057, eyeZ = sideSurface(eyeX,eyeY);
+    dolphin.part(new T.IcosahedronGeometry(1,1).scale(.041,.032,.014)
+      .translate(eyeX,eyeY,eyeZ*side), "#6a7b87");
+    dolphin.part(new T.IcosahedronGeometry(1,1).scale(.032,.025,.016)
+      .translate(eyeX+.004,eyeY+.001,(eyeZ+.010)*side), "#26323c");
+    dolphin.part(new T.IcosahedronGeometry(1,0).scale(.007,.006,.004)
+      .translate(eyeX+.015,eyeY+.009,(eyeZ+.024)*side), "#e0e4e0");
+
+    const mouth = [[.899,-.006],[.957,-.031],[1.022,-.044],[1.066,-.046],[1.096,-.047],
+      [1.162,-.046],[1.235,-.043],[1.281,-.037],[1.305,-.024]];
+    const mouthPoint = ([x,y], lift) => mirror([x,y+lift,sideSurface(x,y+lift)+.0035]);
+    for (let i = 1; i < mouth.length; i++) {
+      dolphin.quad(mouthPoint(mouth[i-1],.006),mouthPoint(mouth[i],.006),
+        mouthPoint(mouth[i],-.006),mouthPoint(mouth[i-1],-.006),"#3d4b56");
+    }
+  }
+  const fins = finProfiles.map((profile,index) => {
+    const fin = meshBuilder(T);
+    const outline = profile.map(([x,y]) => [x,y,0]);
+    // Keep the indented outline and give each side one continuous bevel.
+    const shape = profile.map(([x,y]) => new T.Vector2(x,y));
+    const faces = T.ShapeUtils.triangulateShape(shape, []);
+    const center = shape.reduce((sum,p) => sum.add(p),new T.Vector2()).divideScalar(shape.length);
+    const within=(x,y)=>shape.reduce((inside,a,i)=>{
+      const b=shape[(i+1)%shape.length];
+      return (a.y>y)!==(b.y>y) && x < a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y) ? !inside : inside;
+    },false);
+    const clipScar=([x,y])=>{
+      // Bring scratch endpoints inside the bevel, including the short sixth fin.
+      for(let step=0;step<8 && !within(x,y);step++){
+        x=x*.83+center.x*.17;
+        y=y*.83+center.y*.17;
+      }
+      return [x,y];
+    };
+    for (const side of [-1,1]) {
+      const face = shape.map(point => {
+        const p = center.clone().lerp(point,.978);
+        return [p.x,p.y,side*Math.max(.008,.050-(p.y-.20)*.13)];
+      });
+      const color = side > 0 ? "#505e6d" : "#566675";
+      for (const indices of faces) fin.triangle(...indices.map(i=>face[i]),color);
+      // Faded scratches on each side leave the scalloped trailing edge readable.
+      for (let j=0; j<=index%3; j++) {
+        const x=-.28+.052*j-.019*(index%2), y=.278+.034*j+.009*(index%3);
+        const at=(a,b)=>[a,b,side*(Math.max(.008,.050-(b-.20)*.13)+.003)];
+        const end=index%2 ? .082 : .060;
+        const corners=[[x,y],[x+end,y+.064],[x+end+.018,y+.067],[x+.013,y-.004]].map(clipScar);
+        if(corners.every(([a,b])=>within(a,b)))fin.quad(...corners.map(([a,b])=>at(a,b)),
+          j===0 ? "#a6b3b6" : "#899a9f");
+      }
+      for (let i = 0; i < outline.length; i++) {
+        const j = (i+1)%outline.length;
+        fin.quad(outline[i],outline[j],face[j],face[i],color);
+      }
+    }
+    return flexible(fin.finish(), T);
+  });
+  return { body: flexible(dolphin.finish(), T), fins, tones: new Map() };
+}
+
+// fin = 0..5 (order in the brief), tone = brightness 0..1, scale = multiplier.
+export function createDolphin(T, { fin = 0, tone = .5, scale = 1 } = {}) {
+  if (!assets.has(T)) assets.set(T, makeAssets(T));
+  const a = assets.get(T);
+  const finIndex = Math.trunc(bounded(fin, 0, 0, finProfiles.length - 1));
+  const shade = Math.round(bounded(tone, .5, 0, 1) * 4);
+  if (!a.tones.has(shade)) {
+    const material = new T.MeshStandardMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide,roughness:.39,metalness:.06});
+    material.color.setRGB(.66 + shade*.085, .71 + shade*.0725, .76 + shade*.06);
+    a.tones.set(shade, material);
+  }
+  const root = new T.Group();
+  root.name = "남방큰돌고래";
+  root.scale.setScalar(bounded(scale, 1, .05, 10));
+  const body = new T.Mesh(a.body, a.tones.get(shade));
+  const dorsal = new T.Mesh(a.fins[finIndex], body.material);
+  dorsal.name = "Dorsal fin";
+  root.add(body, dorsal);
+  const base = [[.943,.089,0], [...finTargets[finIndex],0], [-1.204,-.026,0]];
+  const points = Object.fromEntries(["head","fin","tail"].map((name, i) =>
+    [name, marker(T, root, name, ...base[i])]));
+  const targets = Object.values(points).map((point, i) => [point, base[i][1], bendWeights(base[i][0])]);
+
+  function update(time, dt, { speed = 1, turn = 0, pitch = 0, leap = 0 } = {}) {
+    const t = bounded(time, 0, -1e6, 1e6);
+    const thrust = .55 + .45*bounded(speed, 1, 0, 1);
+    const bank = bounded(turn, 0, -1, 1);
+    const jump = bounded(leap, 0, 0, 1);
+    const stroke = Math.sin(t*5.8)*.172*thrust*(1-.45*jump);
+    const arch = jump*.364;
+    root.rotation.x = -.24 * bank;
+    root.rotation.z = bounded(pitch, 0, -1.25, 1.25) - .042*Math.sin(t*5.8);
+    body.morphTargetInfluences[0] = dorsal.morphTargetInfluences[0] = stroke;
+    body.morphTargetInfluences[1] = dorsal.morphTargetInfluences[1] = arch;
+    for (const [point, y, [tail, curve]] of targets) point.position.y = y + tail*stroke - curve*arch;
+  }
+  update(0,0);
+  return { root, update, points };
+}

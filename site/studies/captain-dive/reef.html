@@ -8,12 +8,12 @@
     />
     <meta name="theme-color" content="#0b3a66" />
     <title>캡틴 아쿠아리움</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid36" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid36" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid36" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid37" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid37" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid37" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="reef.css?v=kid36" />
-    <link rel="stylesheet" href="reef-talk.css?v=kid36" />
+    <link rel="stylesheet" href="reef.css?v=kid37" />
+    <link rel="stylesheet" href="reef-talk.css?v=kid37" />
     <link rel="stylesheet" href="voyage.css?v=deck1" />
     <script>
       const query = new URLSearchParams(location.search);
@@ -258,7 +258,10 @@
           ><a id="open-tank" href="journey.html?view=tank">작은 수조</a>
         </div>
         <button id="swap" class="compare-next"></button>
-        <button class="quiet" id="again">같은 방식 다시 하기</button>
+        <div class="result-dives">
+          <button class="quiet" id="again">같은 방식 다시 하기</button>
+          <button class="quiet" id="again-home" type="button" hidden>처음 부표에서 잠수</button>
+        </div>
         <div id="arrival-actions" class="sheet-actions" hidden>
           <button type="button" id="arrival-card" hidden>자리돔 카드 보기</button>
           <button type="button" id="arrival-deck">갑판으로</button>
@@ -303,6 +306,6 @@
       </section>
       <div id="crossing" aria-hidden="true" hidden></div>
     </main>
-    <script type="module" src="reef.mjs?v=kid36"></script>
+    <script type="module" src="reef.mjs?v=kid37"></script>
   </body>
 </html>

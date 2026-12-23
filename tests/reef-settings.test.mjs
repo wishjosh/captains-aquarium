@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid36";
-import { needsOpening } from "../site/studies/captain-dive/reef-talk.mjs?v=kid36";
-import { bindSettings, clearJourney, journeyKey as key } from "../site/studies/captain-dive/reef-settings.mjs?v=kid36";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid37";
+import { needsOpening } from "../site/studies/captain-dive/reef-talk.mjs?v=kid37";
+import { bindSettings, clearJourney, journeyKey as key, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid37";
 
 function storage() {
   const data = new Map([
@@ -17,6 +17,7 @@ function storage() {
     key: i => [...data.keys()][i],
     getItem: k => data.get(k) ?? null,
     removeItem: k => data.delete(k),
+    setItem: (k, v) => data.set(k, v),
   };
 }
 const record = store => initialRecord(JSON.parse(store.getItem(key)));
@@ -29,7 +30,8 @@ test("처음부터 다시 하면 두 저장소의 도감과 표시가 비고 첫
   for (const store of Object.values(host)) {
     assert.deepEqual(record(store), initialRecord(null));
     assert(needsOpening(record(store)));
-    assert.equal(store.length, 2);
+    assert.equal(store.length, 3);
+    assert.equal(store.getItem(journeyResetKey), "1");
     assert.equal(store.getItem("old-game"), "untouched");
     assert.equal(store.getItem("other-" + key), "not a prefix");
   }
@@ -38,7 +40,8 @@ test("처음부터 다시 하면 두 저장소의 도감과 표시가 비고 첫
 test("시험판에서 다시 하면 탭 기록만 지우고 실제 저장소는 열지도 않는다", () => {
   const sessionStorage = storage();
   clearJourney(true, { sessionStorage, get localStorage() { assert.fail("tried to read localStorage"); } });
-  assert.equal(sessionStorage.length, 2);
+  assert.equal(sessionStorage.length, 3);
+  assert.equal(sessionStorage.getItem(journeyResetKey), "1");
   assert(needsOpening(record(sessionStorage)));
 });
 

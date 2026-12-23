@@ -1,21 +1,22 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid36";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid36";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid36";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid36";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid36";
-import { newCatshark } from "./reef-catshark.mjs?v=kid36";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid36";
-import { makeBowl } from "./reef-bowl.mjs?v=kid36";
-import { BUOYS } from "./reef-buoys.mjs?v=kid36";
-import { KidCaptain } from "./kid-captain.mjs?v=kid36";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid36";
-import { Parrot } from "./kid-parrot.mjs?v=kid36";
-import { SwimCamera } from "./kid-camera.mjs?v=kid36";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid37";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid37";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid37";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid37";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid37";
+import { newCatshark } from "./reef-catshark.mjs?v=kid37";
+import { clearedUrchin } from "./reef-restore-state.mjs?v=kid37";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid37";
+import { makeBowl } from "./reef-bowl.mjs?v=kid37";
+import { BUOYS } from "./reef-buoys.mjs?v=kid37";
+import { KidCaptain } from "./kid-captain.mjs?v=kid37";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid37";
+import { Parrot } from "./kid-parrot.mjs?v=kid37";
+import { SwimCamera } from "./kid-camera.mjs?v=kid37";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid36";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid36";
+import { loadReefModels } from "./reef-fish.mjs?v=kid37";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid37";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -29,7 +30,7 @@ import {
   GROTTO, EAVE, seaweedRocks, jambs, offshoreRocks, shoreLimit, schoolFormation, schoolMember, stepSchoolAnchor,
   comparisonRocks,
   boatCamera,
-  splashPoint,
+  splashAt,
   entries,
   duelEntries,
   HOME,
@@ -39,7 +40,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid36";
+} from "./reef-motion.mjs?v=kid37";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -467,7 +468,12 @@ function makeUrchins(scene, bottom) {
   const items = [];
   for(const [x,d,r] of urchins)
     items.push([x,bottom(x,zAt(d))+.16+r*.55,zAt(d),r,r,r,d,"#493958"]);
-  batch(scene, spikes, mat("#ffffff"), items);
+  const removable = items.filter(([x,,z]) => clearedUrchin(x,z));
+  const permanent = items.filter(([x,,z]) => !clearedUrchin(x,z));
+  if (permanent.length) batch(scene, spikes, mat("#ffffff"), permanent);
+  const whiteRock = batch(scene, spikes, mat("#ffffff"), removable);
+  whiteRock.name = "white-rock-urchins";
+  return whiteRock;
 }
 export function makeBuoy(scene, home, bottom) {
   const buoy = new T.Group();
@@ -542,7 +548,7 @@ export function makeBuoy(scene, home, bottom) {
     float.rotation.z = Math.sin(t * 0.96) * 0.06;
     zone.scale.setScalar(1 + Math.sin(t * 2) * 0.035);
   }
-  return { home, float, update };
+  return { home, root: buoy, float, update };
 }
 function shadow(scene) {
   const m = mesh(
@@ -713,7 +719,7 @@ function shoreline(scene, bottom, duelStudy) {
   });
   return { water, foam, wakes, surfaceTime, coast, bowlSection };
 }
-function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE) {
+export function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF_ANGLE) {
   const fan = new T.Group();
   parent.add(fan);
   const arc = [];
@@ -798,7 +804,7 @@ function makeEdgeBubbles(scene, bead) {
     });
   };
 }
-function makeBreath(scene) {
+export function makeBreath(scene) {
   const kidHelmet = CAPTAIN.model === "kid";
   const hands = [v(), v()];
   const film = new T.ShaderMaterial({
@@ -926,7 +932,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid36" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid37" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -938,7 +944,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const { bottom, waterPose } = terrain;
   const seabed = shelf ? makeSeaFloor(shelf,bottom) : makeBeachFloor(scene,terrain);
   makeCliffs(scene, stones, cliffs, shelf, bottom);
-  if (shelf) makeUrchins(shelf, bottom);
+  const restoreUrchins = shelf && makeUrchins(shelf, bottom);
   const boundary = shelf && makeBanks(shelf, bottom, bareRocks);
   const shore = shoreline(scene, bottom, duelStudy);
   const radar = new T.Group();
@@ -1121,7 +1127,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   // outside its narrow sides. Test its box before submitting all its triangles.
   const clip = new T.Frustum(), projection = new T.Matrix4();
   const rayClip = new T.Sphere(v(), reefSizes[STINGRAY_ID].radius);
-  const strips = shelf?.children.filter(m => m !== boundary) ?? [];
+  const strips = shelf?.children.filter(m => m !== boundary && m !== restoreUrchins) ?? [];
   for (const m of strips) {
     if (m.isInstancedMesh) m.computeBoundingBox();
     else { m.geometry.computeBoundingBox(); m.boundingBox=m.geometry.boundingBox; }
@@ -1334,7 +1340,19 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     s.rotation.z = heading;
     s.scale.set(width, length, 1);
   }
-  function draw(p, t, dt, locked = false, size = 1, shake = 0, route, seal = p.air, pressure) {
+  const fadedMaterials = new WeakMap();
+  function faded(material) {
+    if (!fadedMaterials.has(material)) {
+      const dim = material.clone();
+      dim.transparent = true;
+      dim.depthWrite = false;
+      fadedMaterials.set(material, dim);
+    }
+    const dim = fadedMaterials.get(material);
+    dim.opacity = material.opacity * .16;
+    return dim;
+  }
+  function draw(p, t, dt, locked = false, size = 1, shake = 0, route, seal = p.air, pressure, revealBed = false) {
     if (kid) p = swimCamera.display(p);
     seabed.time.value = t;
     // Cut away the near bank only when looking down through it.
@@ -1379,11 +1397,12 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     shore.water.visible = p.rope !== undefined || submerge < 0.99;
     shore.foam.position.z = 0.18 * Math.sin(t * 1.4);
     shore.foam.visible = submerge < 0.94;
+    const splash = p.spray === undefined ? null : splashAt(p.berth);
     for (const [i, wake] of shore.wakes.entries()) {
-      if (p.spray !== undefined) {
+      if (splash) {
         const phase = (p.spray - i * 0.12) / 0.64;
         wake.visible = phase >= 0 && phase < 1;
-        wake.position.set(splashPoint.x, 0.052, splashPoint.z);
+        wake.position.set(splash.x, 0.052, splash.z);
         wake.scale.setScalar(0.3 + phase * 1.58);
         wake.material.opacity = 0.92 * (1 - phase);
         continue;
@@ -1504,27 +1523,41 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     drawSand(t);
     // The rim faces the camera even when the bubble is turned and stretched.
     if (bubble.visible) edge.quaternion.copy(bubble.quaternion).invert().multiply(eye.quaternion);
-    renderer.render(scene, eye);
+    const original = [];
+    if (revealBed) captain.root.traverse(node => {
+      if (!node.isMesh || !node.material) return;
+      original.push([node, node.material]);
+      node.material = Array.isArray(node.material) ? node.material.map(faded) : faded(node.material);
+    });
+    try { renderer.render(scene, eye); }
+    finally { for (const [node, material] of original) node.material = material; }
   }
   resize();
   const onRadarPlane = (p, y) => ({
     x: p.x,
     z: p.z + ((y - p.y) * offset.z) / offset.y,
   });
-  function compareFrame(spot, opening) {
-    const width = 480, height = 288, halfWidth = 3.5;
+  function compareFrame(spot, opening, { halfWidth = 3.5, restoration = false, extraHidden = [] } = {}) {
+    const width = 480, height = 288;
     const halfHeight = halfWidth * height / width;
     const lens = new T.OrthographicCamera(-halfWidth, halfWidth, halfHeight, -halfHeight, .1, 25);
-    if (opening == null) lens.position.set(spot.x, spot.y + 4.6, spot.z + 4.4);
+    if (restoration) {
+      const side = opening ?? 0;
+      lens.position.set(spot.x + 4.4 * Math.sin(side), spot.y + 6.8, spot.z + 4.4 * Math.cos(side));
+    } else if (opening == null) lens.position.set(spot.x, spot.y + 4.6, spot.z + 4.4);
     else lens.position.set(spot.x + 5.8 * Math.sin(opening), spot.y + .75, spot.z + 5.8 * Math.cos(opening));
-    lens.lookAt(spot.x, spot.y - .15, spot.z);
+    lens.lookAt(spot.x, spot.y + (restoration ? .48 : -.15), spot.z);
     lens.updateMatrixWorld();
     const target = new T.WebGLRenderTarget(width, height);
     target.texture.colorSpace = T.SRGBColorSpace;
     const view = new T.Frustum().setFromProjectionMatrix(
       new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse),
     );
-    const hidden = [captain.root, captainShadow, breath, radar, bubble, shore.water];
+    const hidden = [captain.root, captainShadow, breath, radar, bubble, shore.water, ...extraHidden];
+    if (restoration) {
+      hidden.push(...buoys.map(buoy => buoy.root));
+      if (parrot) hidden.push(parrot.root);
+    }
     const visibility = [...strips, ...hidden].map(node => [node, node.visible]);
     const pixels = new Uint8Array(width * height * 4);
     const previousTarget = renderer.getRenderTarget();
@@ -1573,6 +1606,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     resize,
     draw,
     compareFrame,
+    setRestoreUrchins(cleared) { if (restoreUrchins) restoreUrchins.visible = !cleared; },
     // Leave gameplay frozen while the bowl and its residents keep moving.
     drawResult(p, t, size, seal, dt, route) {
       resultAge += dt;

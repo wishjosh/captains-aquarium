@@ -1,15 +1,15 @@
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid36";
-import { deltaAngle } from "./reef-motion.mjs?v=kid36";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid37";
+import { deltaAngle, STEERING, smooth, blend } from "./reef-motion.mjs?v=kid37";
 
 const rad = Math.PI / 180;
 export const AIM = Object.freeze({
   deadPixels: 7, swim: 22 / STICK_RANGE, resumeTurn: 22 * .33 / .40 / STICK_RANGE,
-  slowDegrees: 36, fastDegrees: 192,
   assistDegrees: 5, assistRate: 18,
 });
 
-export function stickMode(length, swimming = false) {
+export function stickMode(length, swimming = false, pursuing = false) {
   if (length < AIM.deadPixels) return "idle";
+  if (swimming && pursuing) return "swim";
   return length < STICK_RANGE * (swimming ? AIM.resumeTurn : AIM.swim) ? "turn" : "swim";
 }
 
@@ -21,10 +21,21 @@ export function swimGain(length) {
 
 // Process only manual input. The ordinary swim step still handles buoyancy,
 // the forest boundary and the rear-flick clock, with zero drive while aiming.
-export function steerFine(p, x, z, dt) {
+export function steerFine(p, x, z, dt, pursuing = false) {
   const length = Math.hypot(x,z) * STICK_RANGE;
   p.fastTurn = false;
-  const mode = stickMode(length, p.driving);
+  p.handSteering = true;
+  if (p.pursuing && !pursuing && p.driving) p.easeOut = .22;
+  p.easeOut = pursuing ? 0 : Math.max(0,(p.easeOut || 0)-dt);
+  p.pursuing = !!pursuing;
+  // Brake only at close quarters. A turn ahead never reduces normal thrust.
+  const distance = pursuing && typeof pursuing === "object" ? Math.hypot(pursuing.x-p.x,pursuing.z-p.z) : Infinity;
+  const room = smooth((distance-1.72)/.85);
+  const easing = p.easeOut > 0 && length < STICK_RANGE*AIM.resumeTurn;
+  const limit = (easing ? smooth(p.easeOut/.22) : 1) * (.04+.96*room);
+  p.clearance = Math.min(.04+room, (p.clearance ?? 1) + (limit-(p.clearance ?? 1))*blend(9,dt));
+  const mode = stickMode(length, p.driving, pursuing || p.easeOut > 0);
+  p.aimRise = mode === "turn" ? 1 - (1 - (p.aimRise || 0)) * Math.exp(-STEERING.aimRise * dt) : 0;
   p.driving = mode === "swim";
   if (p.driving || p.turnLeft > 0) {
     p.aimBase = undefined;
@@ -35,7 +46,7 @@ export function steerFine(p, x, z, dt) {
     return false;
   }
   const u = (length - AIM.deadPixels) / (STICK_RANGE * AIM.swim - AIM.deadPixels);
-  const speed = (AIM.slowDegrees + u * (AIM.fastDegrees - AIM.slowDegrees)) * rad;
+  const speed = (STEERING.slowDegrees + u * (STEERING.fastDegrees - STEERING.slowDegrees)) * rad * p.aimRise;
   const target = Math.atan2(x,-z);
   const base = p.aimBase ?? p.heading;
   const angle = deltaAngle(base, target);
@@ -48,7 +59,7 @@ export function steerFine(p, x, z, dt) {
     const bias = deltaAngle(p.aimBase, p.heading);
     p.heading -= Math.sign(bias) * Math.min(Math.abs(bias), Math.abs(step) * .5);
   } else p.aimBase = base;
-  p.driveX = p.driveZ = p.vx = p.vz = 0;
+  p.driveX = p.driveZ = p.vx = p.vz = p.yaw = 0;
   p.stroke = null;
   return true;
 }

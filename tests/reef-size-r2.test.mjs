@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid36";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid37";
 import {
   duelEntries, fishPlace, deltaAngle, blend, fishBodyClear, grouperRefuge, grouperRetreat,
-  DUEL_PROFILES, newDuel, makeDuelPlan, advanceDuel, duelSignal, SHY, shyFish, schoolFormation, schoolMember,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid36";
-import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid36";
+  DUEL_PROFILES, newDuel, makeDuelPlan, advanceDuel, duelSignal, escapeClear, shyFish, schoolFormation, schoolMember,
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid37";
+import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid37";
 
 const dt=1/60, grouper=duelEntries.find(e=>e.s===8);
 const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
@@ -86,7 +86,7 @@ test("the schools keep every assigned fish on a safe visible route without per-f
   assert.equal(count,27);
 });
 
-test("startled stripeys, cardinals and opaleyes keep moving within the same leash",()=>{
+test("startled stripeys, cardinals and opaleyes keep moving inside the escape margin on long escapes",()=>{
   for(const e of duelEntries.filter(e=>[4,6,7].includes(e.s))){
     const home=fishPlace(e,0);
     let p=home, face=heading(p,fishPlace(e,dt)), patrol={time:0}, moved=0;
@@ -98,7 +98,7 @@ test("startled stripeys, cardinals and opaleyes keep moving within the same leas
         face+=deltaAngle(face,heading(p,q))*blend(8,dt);
         moved++;
       }
-      assert.ok(Math.hypot(q.x-home.x,q.z-home.z)<=SHY.leash+1e-8);
+      assert.ok(escapeClear(p,q,e.s));
       assert.ok(fishBodyClear(q,face,reefSizes[e.s]));
       p=q;
     }

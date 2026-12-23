@@ -1,5 +1,5 @@
-import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid36";
-import { DUEL_REACH, inTrackRange, rockBlocksTrack, schoolMember } from "./reef-motion.mjs?v=kid36";
+import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid37";
+import { DUEL_REACH, inTrackRange, rockBlocksTrack, schoolMember } from "./reef-motion.mjs?v=kid37";
 
 const spot = (x, offshore, height) => {
   const z = zAt(offshore);
@@ -22,12 +22,12 @@ export const trialStarts = [
 ];
 export const fieldMemos = [
   { id: "abalone", memo: "바위틈마다 전복과 소라가 붙어 있다.", line: "바위틈이 많이 비었다. 전복 하나가 바위 밑에 붙어 있었다.",
-    answer: "changed", sketch: "compare-abalone-past.png?v=kid36" },
+    answer: "changed", sketch: "compare-abalone-past.png?v=kid37" },
   { id: "young", memo: "감태 사이에 어린 물고기가 바글바글하다.", line: "남은 감태숲에 어린 물고기가 모여 있다.",
-    answer: "same", sketch: "compare-young-past.png?v=kid36" },
+    answer: "same", sketch: "compare-young-past.png?v=kid37" },
   { id: "coral", memo: "메모에 없는 것도 찾아봐요.", line: "할아버지 메모에 없는 산호다. 이름은 거품돌산호." },
   { id: "grouper", memo: "깊은 바위굴에 자바리가 숨어 산다.", line: "바위굴에 지금도 자바리가 산다.",
-    answer: "same", sketch: "compare-grouper-past.png?v=kid36", species: 8 },
+    answer: "same", sketch: "compare-grouper-past.png?v=kid37", species: 8 },
 ];
 
 export const fieldHints = [
