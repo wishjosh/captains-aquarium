@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CHASE, blockScene, chaseClear, newChase, refuges, stepChase } from "../site/studies/captain-dive/reef-chase.mjs";
-import { touch } from "../site/studies/captain-dive/kid-brace.mjs?v=kid39";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid39";
+import { touch } from "../site/studies/captain-dive/kid-brace.mjs?v=kid40";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid40";
 import { Group } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js";
 import { deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs";
 

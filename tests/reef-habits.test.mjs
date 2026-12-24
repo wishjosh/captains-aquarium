@@ -4,13 +4,13 @@ import {
   LAP, HIDE, SPEED, CAPTAIN, lapAt, duelEntries, fishPlace,
   DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS, inTrackRange,
   makeDuelPlan, newDuel, advanceDuel, rockBlocksTrack, initialRecord
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid39";
-import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid39";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid39";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid39";
-import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid39";
-import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid39";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid39";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid40";
+import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid40";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid40";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid40";
+import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid40";
+import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid40";
+import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid40";
 
 const entry = id => duelEntries.find(e => e.s === id);
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
@@ -89,7 +89,7 @@ test("only a missing species with a clue replaces its chart target with a memo, 
   assert.match(cards[9].tip,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid39";
+import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid40";
 
 test("the chart prompt reserves a slot and radios win over duel, memo and buoy copy", () => {
   const busy = { radio: true, urgent: true, memo: true, buoy: true, note: true };

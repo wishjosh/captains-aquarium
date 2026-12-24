@@ -1,4 +1,4 @@
-import { blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid39";
+import { bigEye, blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid40";
 
 const assets = new WeakMap();
 // The trailing edge runs from tip to the aft attachment at negative X.
@@ -24,8 +24,8 @@ const bodySections = [
   [-.777,-.024,.122,.115],[-.563,-.012,.163,.140],[-.308,.003,.217,.180],
   [-.045,.007,.265,.225],[.217,.016,.291,.254],[.437,.023,.286,.247],
   [.622,.036,.255,.220],[.769,.055,.226,.196],[.878,.057,.201,.174],
-  [.957,.052,.172,.148],[1.022,.040,.140,.123],[1.066,.023,.112,.109],
-  [1.096,.005,.091,.099],[1.162,.006,.088,.092],[1.235,.007,.081,.081],
+  [.957,.052,.172,.148],[1.022,.041,.143,.126],[1.066,.025,.117,.111],
+  [1.096,.012,.099,.102],[1.162,.007,.090,.093],[1.235,.007,.081,.081],
   [1.281,.008,.067,.065],[1.31,.010,.038,.042],
 ];
 
@@ -69,13 +69,11 @@ function makeAssets(T) {
   const dolphin = meshBuilder(T);
   loft(dolphin, bodySections, sides, (side, ring) => {
     const band = Math.min(side,sides-1-side);
-    if (ring >= 15) return band < 5 ? "#6e7c89" : "#a7b0b6";
-    if (band <= 2) return "#4a5865";
-    if (band === 3) return "#657481";
-    if (band <= 5) return "#85949e";
-    if (band === 6) return "#a1adb6";
-    if (band === 7) return "#d5d7d1";
-    return "#e1e5dd";
+    // Blue back, pale stripe, white belly. The stripe ends in front of the eye.
+    if (band <= 3) return "#3f6480";
+    if (ring >= 11) return band === 4 || ring === 18 ? "#3f6480" : "#fbf9ef";
+    if (band <= 5) return "#8fb2c4";
+    return "#fbf9ef";
   });
 
   // Slightly swept pectorals and broad, deeply notched horizontal flukes.
@@ -83,18 +81,13 @@ function makeAssets(T) {
     const mirror = ([x,y,z]) => [x,y,z*side];
     blade(dolphin, [[.371,-.09,.127],[.301,-.128,.241],[.169,-.204,.365],
       [-.072,-.281,.443],[-.137,-.284,.429],[-.054,-.233,.317],[-.017,-.119,.151]].map(mirror),
-    mirror([.123,-.155,.24]), mirror([.117,-.185,.234]), "#566774", "#9eaab1");
+    mirror([.123,-.155,.24]), mirror([.117,-.185,.234]), "#3f6480", "#8fb2c4", { at: [2,3,5], width: .013, color: "#7fa4b8" });
     blade(dolphin, [[-1.056,-.036,.021],[-1.088,-.030,.16],[-1.176,-.026,.294],
       [-1.287,-.039,.408],[-1.309,-.047,.360],[-1.294,-.048,.216],[-1.242,-.051,.092],
       [-1.178,-.046,0]].map(mirror), mirror([-1.166,-.011,.161]),
-    mirror([-1.168,-.058,.164]), "#506170", "#788a95");
-    const eyeX = .887, eyeY = .057, eyeZ = sideSurface(eyeX,eyeY);
-    dolphin.part(new T.IcosahedronGeometry(1,1).scale(.041,.032,.014)
-      .translate(eyeX,eyeY,eyeZ*side), "#6a7b87");
-    dolphin.part(new T.IcosahedronGeometry(1,1).scale(.032,.025,.016)
-      .translate(eyeX+.004,eyeY+.001,(eyeZ+.010)*side), "#26323c");
-    dolphin.part(new T.IcosahedronGeometry(1,0).scale(.007,.006,.004)
-      .translate(eyeX+.015,eyeY+.009,(eyeZ+.024)*side), "#e0e4e0");
+    mirror([-1.168,-.058,.164]), "#3f6480", "#8fb2c4", { at: [2,3,5], width: .012, color: "#7fa4b8" });
+    const eyeX = .80, eyeY = .088;
+    bigEye(dolphin, [eyeX,eyeY,sideSurface(eyeX,eyeY)-.004], side, .098, "#345570");
 
     const mouth = [[.899,-.006],[.957,-.031],[1.022,-.044],[1.066,-.046],[1.096,-.047],
       [1.162,-.046],[1.235,-.043],[1.281,-.037],[1.305,-.024]];
@@ -128,7 +121,7 @@ function makeAssets(T) {
         const p = center.clone().lerp(point,.978);
         return [p.x,p.y,side*Math.max(.008,.050-(p.y-.20)*.13)];
       });
-      const color = side > 0 ? "#505e6d" : "#566675";
+      const color = side > 0 ? "#3f6480" : "#456b87";
       for (const indices of faces) fin.triangle(...indices.map(i=>face[i]),color);
       // Faded scratches on each side leave the scalloped trailing edge readable.
       for (let j=0; j<=index%3; j++) {
@@ -156,8 +149,8 @@ export function createDolphin(T, { fin = 0, tone = .5, scale = 1 } = {}) {
   const finIndex = Math.trunc(bounded(fin, 0, 0, finProfiles.length - 1));
   const shade = Math.round(bounded(tone, .5, 0, 1) * 4);
   if (!a.tones.has(shade)) {
-    const material = new T.MeshStandardMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide,roughness:.39,metalness:.06});
-    material.color.setRGB(.66 + shade*.085, .71 + shade*.0725, .76 + shade*.06);
+    const material = new T.MeshStandardMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide,roughness:.68,metalness:0});
+    material.color.setRGB(.76 + shade*.065, .79 + shade*.0575, .82 + shade*.05);
     a.tones.set(shade, material);
   }
   const root = new T.Group();

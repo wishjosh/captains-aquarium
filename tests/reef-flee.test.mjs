@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 
 // Use the production kid stroke, including its kick and glide.
 globalThis.location = {search:"?who=kid"};
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid39");
-const {steerFine, swimGain} = await import("../site/studies/captain-dive/reef-aim.mjs?v=kid39");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid40");
+const {steerFine, swimGain} = await import("../site/studies/captain-dive/reef-aim.mjs?v=kid40");
 delete globalThis.location;
 const dt = 1/60;
 function thumb(c, x, z, runner) {

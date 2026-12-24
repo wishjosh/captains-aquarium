@@ -1,6 +1,6 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid39";
-import { bottom, brightRock, zAt, HALF_WIDTH, LIMIT_Z, rocks } from "./reef-sea.mjs?v=kid39";
-import { BOAT, CAPTAIN, inTrackRange, slideRocks } from "./reef-motion.mjs?v=kid39";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid40";
+import { bottom, brightRock, zAt, HALF_WIDTH, LIMIT_Z, rocks } from "./reef-sea.mjs?v=kid40";
+import { BOAT, CAPTAIN, inTrackRange, slideRocks } from "./reef-motion.mjs?v=kid40";
 
 export const restoreKey = journeyKey + "-chapter-4";
 export const phase = Object.freeze({

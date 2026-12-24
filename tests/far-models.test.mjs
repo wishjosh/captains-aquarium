@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid39";
-import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid39";
-import { createShip } from "../site/studies/captain-dive/far-ship.mjs?v=kid39";
+import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid40";
+import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid40";
+import { createShip } from "../site/studies/captain-dive/far-ship.mjs?v=kid40";
 
 function meshes(root) {
   const result = [];
@@ -129,4 +129,23 @@ test("ship fouling meshes toggle independently and the repaired version uses new
   assert.ok(colors(ship).some((v,i) => v !== colors(repaired)[i]));
   assert.ok(triangles(repaired.root) <= 9000);
   finiteModel(repaired.root);
+});
+
+test("the turtle and the dolphin share the fishes' big white eyes, clear of the head and level on both sides", () => {
+  for (const [model, bodyLength] of [[createTurtle(T),1.6],[createDolphin(T),2.6]]) {
+    model.root.updateMatrixWorld(true);
+    const white = new T.Color("#f6f3ea").toArray(), eyes = [new T.Box3(), new T.Box3()], v = new T.Vector3();
+    for (const mesh of meshes(model.root)) {
+      const { position, color } = mesh.geometry.attributes;
+      for (let i = 0; i < position.count; i++) {
+        if (white.some((n,k) => Math.abs(color.array[3*i+k]-n) > 1e-4)) continue;
+        mesh.localToWorld(v.fromBufferAttribute(position,i));
+        eyes[v.z < 0 ? 0 : 1].expandByPoint(v);
+      }
+    }
+    const [left, right] = eyes.map(box => box.getSize(new T.Vector3()));
+    for (const eye of [left, right]) assert.ok(eye.y/bodyLength > .05 && eye.y/bodyLength < .11, `${model.root.name}: ${eye.y/bodyLength}`);
+    assert.ok(Math.abs(left.y-right.y) < 1e-6);
+    assert.ok(Math.abs(eyes[0].min.z+eyes[1].max.z) < 1e-6);
+  }
 });

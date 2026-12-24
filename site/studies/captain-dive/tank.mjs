@@ -1,15 +1,15 @@
-import { readRestoreNote } from "./reef-restore.mjs?v=kid39";
-import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid39";
-import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid39";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid39";
-import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid39";
-import { initialRecord } from "./reef-motion.mjs?v=kid39";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid39";
-import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid39";
-import { berthFor, guideStore } from "./reef-guide.mjs?v=kid39";
-import { BUOYS } from "./reef-buoys.mjs?v=kid39";
-import { saveBerth } from "./reef-settings.mjs?v=kid39";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid39";
+import { readRestoreNote } from "./reef-restore.mjs?v=kid40";
+import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid40";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid40";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid40";
+import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid40";
+import { initialRecord } from "./reef-motion.mjs?v=kid40";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid40";
+import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid40";
+import { berthFor, guideStore } from "./reef-guide.mjs?v=kid40";
+import { BUOYS } from "./reef-buoys.mjs?v=kid40";
+import { saveBerth } from "./reef-settings.mjs?v=kid40";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid40";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -426,7 +426,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid39");
+    const { createTank } = await import("./tank-scene.mjs?v=kid40");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

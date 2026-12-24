@@ -7,11 +7,11 @@ import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFL
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
-const { KidBody, LIMITS, BODY, rootFan } = await import("../site/studies/captain-dive/kid-body.mjs?v=kid39");
-const { makeSector } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid39");
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid39");
-const aim = await import("../site/studies/captain-dive/reef-aim.mjs?v=kid39");
-const sea = await import("../site/studies/captain-dive/reef-sea.mjs?v=kid39");
+const { KidBody, LIMITS, BODY, rootFan } = await import("../site/studies/captain-dive/kid-body.mjs?v=kid40");
+const { makeSector } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid40");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid40");
+const aim = await import("../site/studies/captain-dive/reef-aim.mjs?v=kid40");
+const sea = await import("../site/studies/captain-dive/reef-sea.mjs?v=kid40");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 

@@ -1,8 +1,8 @@
-import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid39";
-import { deltaAngle, fishBodyClear, newPatrol, newSwimmer, onDeck, HOME, rockBlocksTrack } from "./reef-motion.mjs?v=kid39";
-import { reefSizes } from "./reef-size.mjs?v=kid39";
-import { edgeMark } from "./reef-compare.mjs?v=kid39";
-import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid39";
+import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid40";
+import { deltaAngle, fishBodyClear, newPatrol, newSwimmer, onDeck, HOME, rockBlocksTrack } from "./reef-motion.mjs?v=kid40";
+import { reefSizes } from "./reef-size.mjs?v=kid40";
+import { edgeMark } from "./reef-compare.mjs?v=kid40";
+import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid40";
 
 export const GROUPER = 8;
 export const CHASE = Object.freeze({
@@ -274,7 +274,7 @@ const style = `
 #chase-copy p { width: fit-content; margin: 0 0 4px; padding: 5px 8px; border-radius: 6px; color: #fff8e9; background: #102f49ed; font-size: clamp(12px, 3.7vw, 15px); line-height: 1.35; word-break: keep-all; }
 #chase-copy #chase-memo, #chase-copy #chase-radio { background: #fff3d8; color: #3b2c20; }
 #chase-copy #chase-radio:not([hidden]) { box-sizing: border-box; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 7px; }
-#chase-radio::before { content: ""; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #082c52 url("talk-grandpa.webp?v=kid39") center / cover; }
+#chase-radio::before { content: ""; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #082c52 url("talk-grandpa.webp?v=kid40") center / cover; }
 #chase-copy #chase-message.block { background: #ffe396; color: #302817; }
 #chase-count { display: flex; gap: 6px; margin: 7px 0; width: fit-content; }
 #chase-count i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #ffe3a6; background: #133952; }
@@ -288,7 +288,7 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
   const hud = element("hud"), camera = element("duel-hold");
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid39";
+  css.href = "reef-compare.css?v=kid40";
   document.head.append(css);
   const localStyle = document.createElement("style");
   localStyle.textContent = style;
