@@ -193,4 +193,7 @@ test("a tank hunt followed by a 2D target save keeps deep counts and all three s
   assert.equal(get("find").hidden, true);
   get("entries").children[7].children[0].emit("click");
   assert.equal(get("find").hidden, false);
+  // A collected animal can be met again.
+  get("entries").children[0].children[0].emit("click");
+  assert.equal(get("find").hidden, false);
 });

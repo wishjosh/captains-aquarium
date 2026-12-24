@@ -1,12 +1,12 @@
 import {
   advanceRestore, distance, farFromRestoration, FIND_SECONDS, outcrops, phase, PHOTO_SECONDS, PLANT_SECONDS,
   restoreAim, restoreApproach, restoreBerthPhase, restoreDetour, restoreOccluded, restoreSites, restoreStore, safeRestoreMove, tide,
-} from "./reef-restore-state.mjs?v=kid37";
-import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid37";
-import { restoreScenery } from "./reef-robot.mjs?v=kid37";
-import { showNursery } from "./reef-nursery.mjs?v=kid37";
+} from "./reef-restore-state.mjs?v=kid38";
+import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid38";
+import { restoreScenery } from "./reef-robot.mjs?v=kid38";
+import { showNursery } from "./reef-nursery.mjs?v=kid38";
 
-const asset = name => name + ".webp?v=kid37";
+const asset = name => name + ".webp?v=kid38";
 const total = list => list.filter(Boolean).length;
 const all = list => total(list) === restoreSites.length;
 const nearest = (p, allowed) => restoreSites.reduce((best, site, i) =>
@@ -66,7 +66,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-restore.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-restore.css?v=kid37";
+  css.href = "reef-restore.css?v=kid38";
   document.head.append(css);
 }
 function pictureScene(dialog, image, text, enableTap, next) {
@@ -136,7 +136,7 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
   let modalPhase, revealBed = false, photoUntil = -Infinity;
   let active = false, lit = false, travel = 0, targetAge = 0, lastTarget = -1, lastCount = -1;
   let pulse = 0, clock = 0, peek = 0, fishFill = 0, checkpoint = 0, newFlag;
-  let flow = calm, closeTarget = -1;
+  let flow = calm, closeTarget = -1, sinceDive = 0;
   const sproutAge = restoreSites.map(() => 2), pop = restoreSites.map(() => null);
   const save = () => store.save(state);
   cleanup.addEventListener("close", () => {
@@ -175,6 +175,23 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     if (speech) talk(speech, next);
     else if (name === "grow") showNursery(cleanup, state, save, next, enableTap);
     else pictureScene(cleanup, name === "interlude" ? null : name === "work" ? "haenyeo-work" : "harbor-repair", words[name], enableTap, next);
+  }
+  // The same talks as on the boat, heard where the work was finished. Each moves the story one step, once.
+  function hear(done) {
+    if (active) return false;
+    if (state.phase === phase.find && all(state.found)) move(phase.found);
+    if (state.phase === phase.revisit && state.photo) move(phase.report);
+    const from = state.phase;
+    const name = from === phase.found ? "found" : from === phase.report ? "report" : from === phase.promise ? "promise" : null;
+    if (!name) return false;
+    active = true;
+    talk(restoreTalk[name], () => {
+      if (!active || state.phase !== from) return;
+      active = false;
+      move(from + 1);
+      if (!hear(done)) done();
+    });
+    return true;
   }
   function kick(player, previous, dt, blocked) {
     const dx = player.x - previous.x, dz = player.z - previous.z;
@@ -255,8 +272,9 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     view.returnSchool.visible = state.phase >= phase.revisit;
     if (view.returnSchool.visible) view.school(state.photoSite, state.phase === phase.done, clock);
   }
-  function frame(player, dt, { diving, away, interrupted, reach, angle, companions }) {
+  function frame(player, dt, { diving, away, interrupted, reach, angle, companions, guided = false, tell = false }) {
     clock += dt;
+    sinceDive = diving ? sinceDive + dt : sinceDive;
     let cue = null, working = false, waiting = false, flashAge = Infinity, lamp = false, help = false, fill = 0, mark, litSite, detour = false;
     const aim = site => {
       if (interrupted || !restoreAim(player, site, world, reach, angle)) return false;
@@ -377,11 +395,16 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     status.hidden = !diving || interrupted || away || ![phase.find, phase.plant, phase.revisit].includes(state.phase);
     if (!status.hidden) {
       const count = total(state.found);
+      // The strip carries the task and its count. Here only how to do it, for a moment, and what just happened.
+      const how = !guided || tell || sinceDive < 8;
       const text = state.phase === phase.find
-        ? count === 5 ? words.found : words.find.replace("가 봐요.", "가\u00a0봐요.") + "\n심을 자리 " + count + "/5"
-        : state.phase === phase.plant ? all(state.planted) ? words.planted : state.planted.some(Boolean) ? "감태를 심었어요. " + total(state.planted) + "/5" : words.planting
-          : state.photo ? clock < photoUntil ? words.photographed : words.return : distance(player, restoreSites[state.photoSite]) < 6 ? words.fish : words.revisit;
+        ? count === 5 ? guided ? "" : words.found : how ? words.find.replace("가 봐요.", "가\u00a0봐요.") + (guided ? "" : "\n심을 자리 " + count + "/5") : ""
+        : state.phase === phase.plant ? all(state.planted) ? guided ? "" : words.planted
+          : state.planted.some(Boolean) && !guided ? "감태를 심었어요. " + total(state.planted) + "/5" : how ? words.planting : ""
+          : state.photo ? clock < photoUntil ? words.photographed : guided ? "" : words.return
+            : distance(player, restoreSites[state.photoSite]) < 6 ? words.fish : guided ? "" : words.revisit;
       if (status.textContent !== text) status.textContent = text;
+      if (!text) status.hidden = true;
     }
     progress.hidden = !mark || interrupted || away;
     if (!progress.hidden) {
@@ -400,7 +423,15 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
   }
   scenery({ x: 0, y: 0, z: 0 }, 0, false, false);
   return {
-    board, frame, kick, departFromHome,
+    board, frame, kick, departFromHome, hear,
+    get progress() { return state; },
+    // Where the chart and the strip point: a wide circle while searching, the next flag while planting.
+    target(player) {
+      if (state.phase === phase.find && !all(state.found)) return { kind: "ring", x: restoreApproach.x, z: restoreApproach.z, rx: 10, rz: 9 };
+      if (state.phase === phase.plant && !all(state.planted)) return { kind: "point", ...restoreSites[nearest(player, i => !state.planted[i])] };
+      if (state.phase === phase.revisit && !state.photo) return { kind: "point", ...restoreSites[state.photoSite] };
+      return null;
+    },
     get revealBed() { return revealBed; },
     get inProgress() { return state.phase < phase.done; },
     get active() { return active; },
@@ -422,6 +453,7 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
       lastTarget = -1;
       flow = calm;
       peek = 0;
+      sinceDive = 0;
     },
     close() { active = false; cleanup.close(); },
   };

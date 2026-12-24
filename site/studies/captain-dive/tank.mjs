@@ -1,12 +1,15 @@
-import { readRestoreNote } from "./reef-restore.mjs?v=kid37";
-import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid37";
-import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid37";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid37";
-import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid37";
-import { initialRecord } from "./reef-motion.mjs?v=kid37";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid37";
-import { countText, reefSpecies, STINGRAY_ID } from "./reef-species.mjs?v=kid37";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid37";
+import { readRestoreNote } from "./reef-restore.mjs?v=kid38";
+import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid38";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid38";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid38";
+import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid38";
+import { initialRecord } from "./reef-motion.mjs?v=kid38";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid38";
+import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid38";
+import { berthFor, guideStore } from "./reef-guide.mjs?v=kid38";
+import { BUOYS } from "./reef-buoys.mjs?v=kid38";
+import { saveBerth } from "./reef-settings.mjs?v=kid38";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid38";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -15,6 +18,11 @@ const query = new URLSearchParams(location.search);
 const habitsTrial = query.get("habitsTrial") === "1";
 const diveQuery = new URLSearchParams(query);
 diveQuery.delete("new");
+// Laid over a dive, the page shows the tanks and one card; the dive itself goes on underneath.
+const embedded = query.get("embed") === "1" && window.parent !== window;
+if (embedded) document.documentElement.classList.add("embedded");
+diveQuery.delete("embed");
+diveQuery.delete("card");
 const restorePlan = restoreMode(diveQuery);
 const restoreTrial = !!restorePlan?.trial;
 const recordStorage = () => habitsTrial || restoreTrial ? sessionStorage : localStorage;
@@ -173,10 +181,18 @@ function ghostOf(detail) {
   };
 }
 function hunt(id) {
+  if (embedded) {
+    parent.postMessage({ type: "captain-hunt", id }, location.origin);
+    return;
+  }
   const record = readRecord();
   record.target = id;
   try {
     recordStorage().setItem(key, JSON.stringify(record));
+    const task = guideStore(recordStorage);
+    task.save({ ...task.read(), pick: id });
+    // The boat waits at the buoy nearest to where this one lives.
+    if (!habitsTrial && !restoreTrial && seaOpen(record)) saveBerth(berthFor(id, BUOYS));
     location.assign(diveAddress());
   } catch {
     location.assign(diveAddress(id));
@@ -231,7 +247,8 @@ function select(id, slot = 0, from = null) {
     $("habitat").textContent = card.habitat;
     $("how").textContent = card.method + (card.tip ? "\n" + card.tip : "");
   }
-  $("find").hidden = closed || !!card.count;
+  // A collected animal can be met again, so its card leads back to the sea as well.
+  $("find").hidden = closed;
   $("view-tip").hidden = !card.count || !tank || graphicsFailed;
   $("close").focus({ preventScroll: true });
   if (opening) openFrom(spot);
@@ -404,10 +421,12 @@ function unavailable() {
     spot.className = "fish-label";
     spot.textContent = cards[id].name;
   }
+  // Over a dive there is nothing to fall back to: the sea takes its graphics back.
+  if (embedded) parent.postMessage({ type: "captain-tank-lost" }, location.origin);
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid37");
+    const { createTank } = await import("./tank-scene.mjs?v=kid38");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
@@ -454,3 +473,6 @@ window.addEventListener("storage", (e) => {
 });
 openTank();
 connectFarTank();
+// The notebook and the dive open the card of the animal that was touched there.
+const asked = speciesIdFrom(query.get("card"));
+if (asked !== null) select(asked);

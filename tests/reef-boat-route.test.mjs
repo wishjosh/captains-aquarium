@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
-import { HOME, DEEP_BUOY, BoatRoute, SAIL_SPEED, nearestBuoy } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid37";
+import { HOME, MIDDLE_BUOY, DEEP_BUOY, BUOYS, BoatRoute, SAIL, SAIL_SPEED, nearestBuoy, settleSway } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid38";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { boatPlace, reef, BOAT } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid37");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid37");
-const { T, makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid37");
-const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs?v=kid37");
+const { boatPlace, reef, BOAT } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid38");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid38");
+const { T, makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid38");
+const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs?v=kid38");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -22,7 +22,7 @@ test("the boat can reverse from its current position, pause, and reset", () => {
   assert.deepEqual([route.x, route.z], [x, z]);
   route.follow(HOME, .02);
   assert.ok(Math.hypot(route.x - x, route.z - z) <= SAIL_SPEED * .02 + 1e-9);
-  route.follow(HOME, 5);
+  for (let i = 0; route.moving && i < 12 * 60; i++) route.follow(HOME, 1 / 60);
   assert.equal(route.moving, false);
   const berth = boatPlace(HOME, 0);
   assert.deepEqual([route.x, route.z, route.yaw], [berth.x, berth.z, 0]);
@@ -33,21 +33,155 @@ test("the boat can reverse from its current position, pause, and reset", () => {
   assert.deepEqual([route.x, route.z], [berth.x, berth.z]);
 });
 
-test("a U-turn ends with the short rotation into the berth", () => {
+test("a U-turn keeps its way round a wide circle and runs straight into the berth", () => {
   const route = new BoatRoute(boatPlace);
   const dt = .02;
-  for (let i = 0; i < 72; i++) route.follow(DEEP_BUOY, dt);
-  let angle = 0;
-  for (let i = 0; route.moving && i < 120; i++) {
+  for (let i = 0; i < 150; i++) route.follow(DEEP_BUOY, dt);
+  const speed = route.speed;
+  assert.ok(speed > 12);
+  let turned = 0, last = 0, slowest = Infinity;
+  for (let i = 0; route.moving && i < 600; i++) {
     const before = route.yaw;
     route.follow(HOME, dt);
-    if (route.remaining < 5) {
-      const delta = route.yaw - before;
-      angle += Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta)));
-    }
+    const delta = Math.abs(Math.atan2(Math.sin(route.yaw - before), Math.cos(route.yaw - before)));
+    turned += delta;
+    if (i === 0) assert.ok(Math.abs(route.speed - speed) < .5);
+    if (route.remaining < 4) last += delta;
+    else slowest = Math.min(slowest, route.speed);
   }
   assert.equal(route.moving, false);
-  assert.ok(angle > 0 && angle < Math.PI);
+  // It never stops to turn, and the last lengths are straight.
+  assert.ok(slowest > 4, `slowest ${slowest}`);
+  assert.ok(turned > Math.PI * .9 && last < .12, `turned ${turned}, last ${last}`);
+});
+
+// Speed along the keel, sideways drift and turning, frame by frame.
+function log(route, goals, hz, seconds = 45) {
+  const dt = 1 / hz, rows = [];
+  let t = 0;
+  for (let i = 0; i < hz * seconds; i++) {
+    const { x, z, yaw } = route;
+    t += dt;
+    route.follow(goals(t), dt);
+    const mid = (route.yaw + yaw) / 2, vx = (route.x - x) / dt, vz = (route.z - z) / dt;
+    rows.push({ t, x: route.x, z: route.z, v: vx * Math.cos(mid) - vz * Math.sin(mid), side: vx * Math.sin(mid) + vz * Math.cos(mid),
+      w: Math.atan2(Math.sin(route.yaw - yaw), Math.cos(route.yaw - yaw)) / dt, drive: route.drive, eta: route.eta, moving: route.moving });
+    if (!route.moving && rows.length > 2 && !rows.at(-2).moving) break;
+  }
+  const worst = { kick: 0, swing: 0, side: 0, gap: Infinity, lamp: 0, top: 0, turn: 0 };
+  for (let i = 2; i < rows.length; i++) {
+    const a = rows[i - 2], b = rows[i - 1], c = rows[i];
+    // Change of acceleration and of the rate of turn from one frame to the next.
+    worst.kick = Math.max(worst.kick, Math.abs(c.v - 2 * b.v + a.v) / dt);
+    worst.swing = Math.max(worst.swing, Math.abs(c.w - b.w));
+    worst.side = Math.max(worst.side, Math.abs(c.side));
+    worst.lamp = Math.max(worst.lamp, Math.abs(c.drive - b.drive));
+    worst.top = Math.max(worst.top, c.v);
+    worst.turn = Math.max(worst.turn, Math.abs(c.w));
+  }
+  for (const row of rows) for (const b of BUOYS) worst.gap = Math.min(worst.gap, Math.hypot(row.x - b.x, row.z - b.z));
+  return { rows, worst, seconds: rows.filter(row => row.moving).length * dt };
+}
+
+test("the dinghy gathers way, rounds its turns and glides in, the same at 60 and 30 frames", () => {
+  for (const [from, to] of [[HOME, MIDDLE_BUOY], [MIDDLE_BUOY, HOME], [MIDDLE_BUOY, DEEP_BUOY], [DEEP_BUOY, MIDDLE_BUOY], [HOME, DEEP_BUOY], [DEEP_BUOY, HOME]]) {
+    const times = [];
+    for (const hz of [60, 30]) {
+      const route = new BoatRoute(boatPlace);
+      route.reset(false, from);
+      const { rows, worst, seconds } = log(route, () => to, hz);
+      times.push(seconds);
+      assert.equal(route.moving, false);
+      assert.deepEqual([route.x, route.z, route.yaw], [boatPlace(to, 0).x, boatPlace(to, 0).z, 0]);
+      // No frame where the push or the swing of the bow breaks off.
+      assert.ok(worst.kick < 1.2 * 60 / hz, `push changes by ${worst.kick} in a frame at ${hz}`);
+      assert.ok(worst.swing < .30 * 60 / hz, `swing changes by ${worst.swing} in a frame at ${hz}`);
+      assert.ok(worst.lamp < .05 * 60 / hz);
+      // It goes where the bow points, never faster than the cruise, and clear of the floats.
+      assert.ok(worst.side < .12 * 60 / hz, `sideways ${worst.side}`);
+      assert.ok(worst.top <= SAIL_SPEED && worst.turn < 2.75);
+      assert.ok(worst.gap > 2.8, `gap ${worst.gap}`);
+      // About two seconds to gather way and three to lose it.
+      const at = s => rows[Math.round(s * hz) - 1].v;
+      assert.ok(at(.5) < 5 && at(2) > 9 && at(seconds - 2.2) > at(seconds - 1.1) && at(seconds - 1.1) > at(seconds - .3));
+      assert.ok(at(seconds - .3) < 1.6 && at(seconds - 3) > 6);
+      // The remaining seconds count down to the stop.
+      for (const row of rows) if (row.moving) assert.ok(Math.abs(row.eta - (seconds - row.t)) < 1.5 / hz);
+    }
+    assert.ok(Math.abs(times[0] - times[1]) < 1 / 30 + 1e-9);
+    if (from === HOME && to === MIDDLE_BUOY) assert.ok(times[0] > 7 && times[0] < 8, `first to middle ${times[0]}`);
+    assert.ok(times[0] < 10.7);
+  }
+});
+
+test("a new goal on the way keeps the speed, swings wide and stays clear of the floats", () => {
+  const legs = [[HOME, MIDDLE_BUOY], [MIDDLE_BUOY, DEEP_BUOY], [HOME, DEEP_BUOY], [DEEP_BUOY, HOME], [MIDDLE_BUOY, HOME], [DEEP_BUOY, MIDDLE_BUOY]];
+  for (const hz of [60, 30]) for (const [from, to] of legs) for (let k = 1; k <= 13; k++) {
+    const turnAt = k * .81 - (hz === 30 ? .27 : 0);
+    const route = new BoatRoute(boatPlace);
+    route.reset(false, from);
+    const { rows, worst } = log(route, t => t < turnAt ? to : from, hz);
+    const note = `${BUOYS.indexOf(from)} to ${BUOYS.indexOf(to)}, back at ${turnAt.toFixed(2)}, ${hz} frames`;
+    assert.equal(route.moving, false, note);
+    assert.equal(route.target, rows.at(-1).t < turnAt ? to : from, note);
+    assert.ok(rows.at(-1).t < turnAt + 12.2, note);
+    assert.ok(worst.kick < 4 * 60 / hz, `push changes by ${worst.kick}: ${note}`);
+    assert.ok(worst.swing < .62 * 60 / hz, `swing changes by ${worst.swing}: ${note}`);
+    assert.ok(worst.lamp < .06 * 60 / hz, note);
+    // Half the beam and the float need 1.87 from the keel line.
+    assert.ok(worst.gap > 2.2, `gap ${worst.gap}: ${note}`);
+  }
+});
+
+test("a hull that has only just cast off backs into its berth", () => {
+  for (const hz of [60, 30]) {
+    const route = new BoatRoute(boatPlace), berth = boatPlace(HOME, 0);
+    const { rows, worst } = log(route, t => t < .3 ? MIDDLE_BUOY : HOME, hz);
+    assert.equal(route.moving, false);
+    assert.deepEqual([route.x, route.z, route.yaw], [berth.x, berth.z, 0]);
+    assert.ok(rows.at(-1).t < 3.2 && worst.kick < 4 * 60 / hz);
+    assert.ok(rows.every(row => Math.hypot(row.x - berth.x, row.z - berth.z) < 2.5));
+    // A second change of mind waits for the stop, then the hull sets out.
+    route.follow(MIDDLE_BUOY, .3);
+    route.follow(HOME, .1);
+    assert.ok(route.passage.astern);
+    route.follow(MIDDLE_BUOY, .1);
+    assert.equal(route.target, HOME);
+    for (let i = 0; i < 4 * hz && route.target === HOME; i++) route.follow(MIDDLE_BUOY, 1 / hz);
+    assert.equal(route.target, MIDDLE_BUOY);
+    assert.ok(Math.hypot(route.x - berth.x, route.z - berth.z) < .05);
+  }
+});
+
+test("after the stop the hull rocks for a moment and comes to rest", () => {
+  const route = new BoatRoute(boatPlace);
+  assert.deepEqual(settleSway(route.settle), { yaw: 0, pitch: 0 });
+  for (let i = 0; i < 9 * 60; i++) route.follow(MIDDLE_BUOY, 1 / 60);
+  assert.equal(route.moving, false);
+  assert.ok(route.settle > 0 && route.settle < 1.2);
+  let most = 0, before = settleSway(0);
+  assert.deepEqual(before, { yaw: 0, pitch: 0 });
+  for (let s = 1 / 60; s < SAIL.settle + .1; s += 1 / 60) {
+    const now = settleSway(s);
+    most = Math.max(most, Math.abs(now.yaw));
+    assert.ok(Math.abs(now.yaw - before.yaw) < .004 && Math.abs(now.pitch - before.pitch) < .004);
+    before = now;
+  }
+  assert.ok(most > .015 && most < .05);
+  assert.deepEqual(settleSway(SAIL.settle), { yaw: 0, pitch: 0 });
+  // A pause adds no time; a reload starts at rest in the berth.
+  const { settle } = route;
+  route.follow(MIDDLE_BUOY, 0);
+  assert.equal(route.settle, settle);
+  route.reset(false, MIDDLE_BUOY);
+  assert.deepEqual(settleSway(route.settle), { yaw: 0, pitch: 0 });
+  assert.deepEqual([route.x, route.z, route.speed, route.drive], [boatPlace(MIDDLE_BUOY, 0).x, boatPlace(MIDDLE_BUOY, 0).z, 0, 0]);
+  // A restored dive brings the boat over in one long step: it is in its berth, at rest and not rocking.
+  const restored = new BoatRoute(boatPlace);
+  restored.follow(DEEP_BUOY, 20);
+  assert.equal(restored.moving, false);
+  assert.deepEqual(settleSway(restored.settle), { yaw: 0, pitch: 0 });
+  assert.deepEqual([restored.x, restored.z, restored.yaw, restored.speed], [boatPlace(DEEP_BUOY, 0).x, boatPlace(DEEP_BUOY, 0).z, 0, 0]);
 });
 
 test("no oars or locks remain on the dinghy or its underwater outline", () => {
@@ -79,7 +213,7 @@ test("no oars or locks remain on the dinghy or its underwater outline", () => {
   }
 });
 
-test("the lamp, drive band, wake and one underwater glint switch with motion", () => {
+test("the lamp, drive band, wake and one underwater glint follow the throttle", () => {
   const scene = new T.Scene(), route = new BoatRoute(boatPlace);
   const draw = makeBoat(scene, [HOME, DEEP_BUOY].map(h => makeBuoy(scene,h,reef.bottom)));
   const boat = scene.getObjectByName("Dinghy"), light = boat.getObjectByName("Guide lights");
@@ -145,7 +279,8 @@ test("three buoys share one hull, a single mooring and one flying parrot", async
       p.y = -4;
       draw(p, t, null, route);
       assert.ok(shade.visible);
-      assert.equal(shade.getObjectByName("Motor glint").visible, route.moving);
+      assert.equal(shade.getObjectByName("Motor glint").visible, route.moving && route.drive > 0.02);
+      assert.ok(Math.abs(shade.material.opacity - (0.24 + 0.32 * (route.moving ? route.drive : 0))) < 1e-9);
       assert.deepEqual([shade.position.x, shade.position.z], [route.x, route.z]);
       bird.draw(p, t, route);
       phases.add(bird.state.phase);

@@ -1,14 +1,15 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid37";
-import { journeyKey, clearJourney, readBerth, saveBerth } from "../site/studies/captain-dive/reef-settings.mjs?v=kid37";
+import { BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid38";
+import { journeyKey, clearJourney, readBerth, saveBerth } from "../site/studies/captain-dive/reef-settings.mjs?v=kid38";
 import {
+  SPEED,
   BOAT, CAPTAIN, bottom, boatCamera, boatPlace, jumpPlace, onDeck, splashAt, rockBlocksTrack,
   returnDwell, DUEL, FOLLOW_SWIM, FOLLOW_TRACK, TRACK_SECONDS, followTrackStep,
   duelEntries, fishPlace, fishBodyClear, shyFish, deltaAngle, blend,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid37";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid37";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid38";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid38";
 
 test("all three berths align the launch, splash, route and deck camera", () => {
   const route = new BoatRoute(boatPlace);
@@ -118,6 +119,7 @@ test("follow swimmers turn smoothly without jumping, sliding backward or stallin
       const c = { x: p.x + 5 * Math.sin(angle), z: p.z + 5 * Math.cos(angle) };
       let resting = false, still = 0, flips = 0, last = 0;
       const label = e.s + " at " + e.x + ", " + mode;
+      const sprint = SPEED.water * SPEED.factor * FOLLOW_SWIM[e.s].dash * 1.01;
       for (let frame = 0; frame < 480; frame++) {
         const x = p.x - c.x, z = p.z - c.z, d = Math.hypot(x, z);
         if (mode === "rest" && d < 2.8) resting = true;
@@ -133,7 +135,8 @@ test("follow swimmers turn smoothly without jumping, sliding backward or stallin
         if (patrol.turnInPlace != null) face = patrol.turnInPlace;
         else if (travel > .0003) face += deltaAngle(face, bearing) * blend(8, dt);
         const rate = deltaAngle(before, face) / dt;
-        assert.ok(Math.hypot(travel, q.y - p.y) <= 4.5 * dt + 1e-8, label + " jumped");
+        // No faster than its own sprint.
+        assert.ok(Math.hypot(travel, q.y - p.y) <= sprint * dt + 1e-8, label + " jumped");
         assert.ok(Math.abs(rate) <= 6, label + " spun");
         assert.ok(travel < .1 * dt || Math.cos(face - bearing) >= 0, label + " slid backward");
         still = travel < .05 * dt ? still + 1 : 0;
@@ -144,7 +147,9 @@ test("follow swimmers turn smoothly without jumping, sliding backward or stallin
         }
         p = q;
       }
-      assert.ok(flips <= ([0, 6].includes(e.s) ? 4 : 8), label + " reversed turn " + flips + " times");
+      // A sprint turns to one side and comes back, a swerve once more: no jitter beyond that.
+      const sprints = patrol.dashes ?? 0, each = FOLLOW_SWIM[e.s].swerve ? 4 : 3;
+      assert.ok(flips <= 6 + each * sprints, label + " reversed turn " + flips + " times in " + sprints + " sprints");
     }
   }
 });

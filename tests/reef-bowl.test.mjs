@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid37";
-import { BOWL, bowlPlace, bowlRadius, bowlSlot, BOWL_SWELL } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid37";
-import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid37";
+import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid38";
+import { BOWL, bowlPlace, bowlRadius, bowlSlot, BOWL_SWELL } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid38";
+import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid38";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid37");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid37");
-const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid37");
+const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid38");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid38");
+const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid38");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -80,7 +80,7 @@ test("the tow trails a turn, clears the hull and docks without a jump", () => {
   for (const reverse of [0.25, 0.7, 1.5, 3, 4.6, 6, 10]) {
     const route = new BoatRoute(boatPlace);
     let before = bowlPlace(route,0,radius);
-    for (let i = 1; i <= (reverse + 11) * 60; i++) {
+    for (let i = 1; i <= (reverse + 12.5) * 60; i++) {
       const t = i / 60;
       route.follow(t <= reverse ? DEEP_BUOY : HOME, 1/60);
       const c = bowlPlace(route,t,radius), dx = c.x-route.x, dz = c.z-route.z;
@@ -89,7 +89,8 @@ test("the tow trails a turn, clears the hull and docks without a jump", () => {
       hull = Math.min(hull, Math.hypot(Math.max(0,-x-3.75), Math.max(0,Math.abs(z)-BOAT.beam/2))-radius);
       for (const b of BUOYS) buoy = Math.min(buoy, Math.hypot(c.x-b.x,c.z-b.z)-0.55-radius);
       step = Math.max(step, Math.hypot(c.x-before.x,c.z-before.z));
-      if (t===2 && reverse===6) assert.ok(-x > BOWL.aft + 0.35);
+      // At full speed on the straight reach the line is stretched.
+      if (t===5 && reverse===6) assert.ok(-x > BOWL.aft + 0.35);
       before = c;
     }
     assert.ok(!route.moving && route.target === HOME);

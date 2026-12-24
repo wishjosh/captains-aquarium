@@ -1,7 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid37";
+import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid38";
 
-import { bubbleFishScale } from "./reef-size.mjs?v=kid37";
+import { bubbleFishScale } from "./reef-size.mjs?v=kid38";
 
 // One floating tank. Use the actual fish on the surface and one instanced
 // silhouette per arrival in the submerged view.
@@ -73,13 +73,12 @@ export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()
       disk.position.copy(bowl.position);
       // The cast falls obliquely beside the stern, on the open seabed
       // in front of the beach at home and beyond the basalt at depth.
-      const docked = 1 - T.MathUtils.smoothstep(route.remaining, 0, 7) *
-        T.MathUtils.smoothstep(route.age, 0, 0.65);
+      const way = route.moving ? route.drive ?? 1 : 0, docked = 1 - way;
       disk.position.x += (route.z > 0 ? 1.92 : 1.37) * docked;
       disk.position.z -= (route.z > 0 ? 1.23 : 3.3) * docked;
       disk.position.y = shade.position.y + 0.02;
-      const fade = shade.material.opacity / (route.moving ? 0.56 : 0.24);
-      disk.material.opacity = (route.moving ? 0.45 : 0.34) * fade;
+      const fade = shade.material.opacity / (0.24 + 0.32 * way);
+      disk.material.opacity = (0.34 + 0.11 * way) * fade;
       outline.material.opacity = 0.68 * fade;
       fish.material.opacity = 0.94 * fade;
     }

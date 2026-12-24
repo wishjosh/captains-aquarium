@@ -1,5 +1,5 @@
-import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid37";
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid37";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid38";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid38";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -950,7 +950,7 @@ test("startled follow fish keep clear of basalt and can regain their patrol", ()
         assert.ok(patrol.fleeing);
         assert.ok(fishClear(previous, patrol.position));
         const follows = FOLLOW_SWIM[e.s];
-        assert.ok(separation(previous, patrol.position) <= (follows ? 4.5 : SPEED.water * SPEED.factor * .55) * dt + 1e-8);
+        assert.ok(separation(previous, patrol.position) <= SPEED.water * SPEED.factor * (follows ? follows.dash * 1.01 : .55) * dt + 1e-8);
         if (!follows) assert.ok(separation(origin, patrol.position) <= SHY.leash + 1e-8);
         else assert.ok(escapeClear(previous, patrol.position, e.s));
         previous = patrol.position;

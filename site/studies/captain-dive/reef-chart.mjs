@@ -1,8 +1,8 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid37";
-import { BUOYS } from "./reef-buoys.mjs?v=kid37";
-import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid37";
-import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid37";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid38";
+import { BUOYS } from "./reef-buoys.mjs?v=kid38";
+import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid38";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid38";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -91,7 +91,8 @@ function sea(locked) {
     <path d="M0 ${edge}h${width}" stroke="${locked?red:paper}" stroke-width="1.2" stroke-dasharray="3 3"/>
     <circle class="chart-port" r="8" stroke="#a63825" stroke-width="1.6" fill="#ffe685" visibility="hidden"/>
     ${join(BUOYS,b=>`<g transform="${translate(...chartPoint(b))}" opacity="${locked && b.z < FOREST_EDGE ? .35 : 1}">${float}</g>`)}
-    <g class="chart-ink"></g><g class="chart-blip"></g><g class="chart-boat">${hull}</g><g class="chart-me">${captain}</g></svg>`;
+    <g class="chart-ink"></g><g class="chart-aim"></g><g class="chart-blip"></g>
+    <g class="chart-boat"><circle class="boat-ring" r="8" stroke="#a63825" stroke-width="1.6" fill="#ffe685" visibility="hidden"/>${hull}</g><g class="chart-me">${captain}</g></svg>`;
 }
 // A clue takes the place of the blip and portrait until the first stamp.
 export function chartTarget({seen,next,full}) {
@@ -113,9 +114,10 @@ export function createChart(root) {
   const icon = content => `<svg width="21" height="19" viewBox="-7 -8 18 16" aria-hidden="true">${content}</svg>`;
   get("chart-key").innerHTML = `<span>${icon(captain)}나</span><span>${icon(float)}부표</span>
     <span>${icon(hull)}배</span><span>${icon('<circle cx="1" r="6.5" stroke="#a63825" stroke-opacity=".4" stroke-width="1.3" fill="none"/><circle cx="1" r="3.7" fill="#ffe14a" stroke="#a63825" stroke-width="1.3"/>')}다음 물고기</span>`;
-  let book, boat, me, ink, port, pictured, spot, pinged;
+  let book, boat, me, ink, port, pictured, spot, pinged, goal, boatRing, aimed, aimKey = "", goalText = null;
   function print(portrait) {
     const {seen,next,locked} = book;
+    aimKey = "?";
     ink.innerHTML = annotation(book);
     spot.innerHTML = "";
     pinged = -Infinity;
@@ -135,13 +137,13 @@ export function createChart(root) {
     }
     hint.classList.toggle("complete", !fish);
     hint.classList.toggle("clue", !book.full && !!clue);
-    get("chart-goal").textContent = fish ? "다음 물고기　" + text : !book.full && clue ? story.memo + "　" + clue : text;
+    get("chart-goal").textContent = goalText ?? (fish ? "다음 물고기　" + text : !book.full && clue ? story.memo + "　" + clue : text);
     get("chart-count").textContent = `앞바다 ${n}/${forestSpecies.length}종　전체 ${seen.size}/${species.length}종`;
     get("chart-stamps").innerHTML = join([...seen].sort((a,b)=>a-b),id=>
       `<li><b>${id+1}</b><span>${species[id].name}<small>${species[id].habitat}</small></span></li>`);
     get("chart-blank").hidden = seen.size !== 0;
     get("chart-limit").textContent = !locked ? "점선 너머 문섬까지 갈 수 있어요."
-      : n >= GOAL ? "부표에서 큰 어항으로 옮기고 배에 올라요."
+      : n >= GOAL ? (goalText === null ? "부표에서 큰 어항으로 옮기고 배에 올라요." : "")
       : "점선까지 갈 수 있어요. 앞바다 물고기를 모두 수집하고 부표로 가요.";
   }
   function start(record,player,locked,portrait) {
@@ -152,6 +154,9 @@ export function createChart(root) {
       me = small.querySelector(".chart-me");
       ink = small.querySelector(".chart-ink");
       spot = small.querySelector(".chart-blip");
+      goal = small.querySelector(".chart-aim");
+      boatRing = small.querySelector(".boat-ring");
+      aimKey = "";
       get("chart-zones").innerHTML = zones.map(([d,name],i)=>{
         const far = zones[i+1]?.[0] ?? length;
         const blank = locked && yAt(d) <= yAt(offshore(FOREST_EDGE));
@@ -170,16 +175,35 @@ export function createChart(root) {
   // Like a radar, each ping marks where the fish is at that moment and then fades.
   function ping(time,where) {
     if (time >= pinged && time - pinged < PING) return;
-    const id = chartTarget(book), fish = id == null ? null : where(id);
+    // A guided dive pings what the task names; a clue or a place has its own mark.
+    const id = aimed === undefined ? chartTarget(book) : aimed?.kind === "fish" ? aimed.id : null;
+    const fish = id == null ? null : where(id);
     pinged = time;
     spot.innerHTML = fish ? blip : "";
     if (fish) spot.setAttribute("transform", translate(...chartPoint(fish)));
   }
-  function update(player,route,show,time,where) {
+  // The same mark for every chapter: a point, a wide circle to search in, a buoy or the boat.
+  function mark(aim) {
+    const key = !aim ? "" : [aim.kind, aim.id, aim.x, aim.z, aim.rx, aim.rz].map(v => typeof v === "number" ? v.toFixed(1) : v ?? "").join("|") + (aim.urge ? "!" : "");
+    if (key === aimKey) return;
+    if (aimed?.kind !== aim?.kind || aimed?.id !== aim?.id) pinged = -Infinity;
+    aimKey = key;
+    aimed = aim;
+    const [x,y] = aim?.x == null ? [] : chartPoint(aim);
+    goal.innerHTML = aim?.kind === "ring"
+      ? `<ellipse class="aim-ring" cx="${x}" cy="${y}" rx="${aim.rx}" ry="${aim.rz}" fill="#ffe14a40" stroke="#a63825" stroke-width="1.5" stroke-dasharray="3.2 2.6"/>`
+      : aim?.kind === "point" ? `<g transform="${translate(x,y)}">${blip}</g>` : "";
+    port.setAttribute("visibility", book.full || aim?.kind === "buoy" ? "visible" : "hidden");
+    boatRing.setAttribute("visibility", aim?.kind === "boat" ? "visible" : "hidden");
+    small.firstElementChild.classList.toggle("urge", !!aim?.urge);
+    if (aim?.kind !== "fish") spot.innerHTML = "";
+  }
+  function update(player,route,show,time,where,aim) {
     if (button.hidden === show) button.hidden = hint.hidden = !show;
     if (!show) return;
+    if (aim !== undefined) mark(aim);
     ping(time,where);
-    if (book.full) port.setAttribute("transform", translate(...chartPoint(route.target)));
+    if (book.full || aimed?.kind === "buoy") port.setAttribute("transform", translate(...chartPoint(route.target)));
     const facing = translate(...chartPoint(player)) + ` rotate(${player.heading*180/Math.PI})`;
     if (me.getAttribute("transform") !== facing) me.setAttribute("transform",facing);
     const location = translate(...chartPoint(route));
@@ -191,7 +215,18 @@ export function createChart(root) {
     dialog.scrollTop = 0;
   }
   return { start, joined, update, open,
-    resume(portrait) { book.full = false; print(portrait); },
+    resume(portrait) { book.full = false; aimKey = "?"; print(portrait); },
+    // What the task strip says is also the chart's heading.
+    goal(text) {
+      if (text === goalText) return;
+      goalText = text;
+      if (book) get("chart-goal").textContent = text;
+    },
+    prefer(id, portrait) {
+      if (id != null && !book.seen.has(id) && (!book.locked || homeOf(id).z[1] > FOREST_EDGE)) book.next = id;
+      print(portrait);
+    },
+    get next() { return book?.next ?? null; },
     get count() { return shoreCount(book.seen); },
     get nextName() { return species[chartTarget(book)]?.name; }
   };

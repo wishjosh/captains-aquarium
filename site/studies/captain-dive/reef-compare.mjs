@@ -1,13 +1,12 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid37";
-import { portraits } from "./reef-lines.mjs?v=kid37";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid37";
-import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid37";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid38";
+import { portraits } from "./reef-lines.mjs?v=kid38";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid38";
+import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid38";
 
-import { crevices, denSite, fieldMemos, fieldScenery, meadow, newFieldState, SCHOOL_ANGLE, stepField } from "./reef-field-memos.mjs?v=kid37";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid37";
+import { crevices, denSite, fieldMemos, fieldScenery, meadow, newFieldState, SCHOOL_ANGLE, stepField } from "./reef-field-memos.mjs?v=kid38";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid38";
 
 export const chapterKey = journeyKey + "-chapter-3";
-export const chapterNotebookKey = chapterKey + "-notebook";
 export function comparisonMode(query) {
   if (query.has("study") || query.has("cliff") || query.has("chase") || query.get("edgeStart") === "1"
       || query.get("habitsTrial") === "1" || query.has("textTrial")) return null;
@@ -21,42 +20,8 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-const scene = lines => ({ left: portraits.kid, right: portraits.grandpa, lines });
-export const request = scene([
-  ["right", "smile", "꼬마 선장, 부탁이 하나 있단다."],
-  ["left", "smile", "네, 할아버지! 뭔데요?"],
-  ["right", "curious", "네가 본 하얀 바위가 자꾸 마음에 걸리는구나. 내 노트에는 그 아래가 온통 감태숲이라고 적혀 있거든."],
-  ["left", "curious", "감태숲이요? 제가 봤을 때는 바위가 하얬어요."],
-  ["right", "curious", "나는 이제 물에 들어갈 수 없으니, 네가 대신 봐 주면 좋겠구나. 내 메모가 지금 바다와 맞는지 말이다."],
-  ["left", "smile", "네! 그대로인지, 달라졌는지 보고 올게요."],
-]);
-export const debrief = scene([
-  ["right", "smile", "잘 다녀왔니? 바다는 어떻더냐?"],
-  ["left", "curious", "갯바위 바로 아래는 달라졌어요. 감태가 거의 없고 바위가 하얬어요."],
-  ["right", "curious", "그랬구나…. 내가 어릴 땐 거기가 가장 무성했는데."],
-  ["left", "smile", "그래도 조금 더 나가면 감태숲이 그대로 있어요!"],
-  ["right", "smile", "남아 있다니 다행이구나. 달라진 것도, 그대로인 것도 노트에 적어 두자."],
-  ["left", "curious", "그런데 왜 달라졌을까요?"],
-  ["right", "curious", "나도 그게 궁금하단다. 다른 메모도 하나씩 맞춰 보자꾸나."],
-]);
-export const finale = scene([
-  ["right", "smile", "메모를 다 맞춰 봤구나. 바다는 어떻더냐?"],
-  ["left", "curious", "바위틈에 전복과 소라가 거의 없었어요."],
-  ["left", "smile", "그래도 어린 물고기들이랑 자바리는 그대로 있었어요! 메모에 없는 산호도 찾았어요."],
-  ["right", "smile", "달라진 것도, 그대로인 것도 다 귀한 기록이구나. 이 노트를 수족관에 걸어 두면 어떻겠니?"],
-  ["left", "smile", "좋아요! 사람들도 이 바다를 보면 좋겠어요."],
-]);
-export const morgan = {
-  left: portraits.kid, right: { name: "모건", radio: "talk-morgan.webp" },
-  lines: [
-    ["right", "curious", "안녕하세요, 꼬마 선장님. 저는 바다기억 연구소에서 감태를 연구하는 모건이에요."],
-    ["left", "smile", "감태를 연구해요? 그럼 감태 박사님이네요!"],
-    ["right", "smile", "좋아요, 감태 박사님! 이 바위 아래가 예전에 어땠는지 아는 사람이 드물어요. 할아버지 메모가 그걸 알려 주네요.", "감태 박사님"],
-    ["left", "curious", "바위가 왜 하얗게 변했는지 아세요?"],
-    ["right", "smile", "아직 다는 몰라요. 그래서 함께 알아보고 싶어요. 우리 같이 되살려 봐요.", "감태 박사님"],
-    ["left", "smile", "네! 좋아요!"],
-  ],
-};
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid38";
+export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 export const words = {
   look: "메모에 적힌 자리를 찾아봐요.",
@@ -73,7 +38,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid37` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid38` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -234,7 +199,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid37";
+  css.href = "reef-compare.css?v=kid38";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -390,7 +355,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid37");
+  picturesToLoad.push(morgan.right.radio + "?v=kid38");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -431,8 +396,9 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       else state.seen[spot.id] = hasPhoto(photo) ? photo : true;
       progress.save(state);
       sound();
+      // The strip names what follows, so the second place reads like the first.
       if (fieldPhoto || finished(state.seen)) return {
-        line: spot.id === "coral" ? "메모에 없는 산호를 찾았어요." : fieldPhoto ? spot.line : words.both,
+        line: spot.id === "coral" ? "메모에 없는 산호를 찾았어요." : spot.line,
         message: "노트에 사진을 붙였어요. " + photoCount(state) + "/5",
         ...(!trial && spot.species !== undefined && { album: albumLine }),
       };
@@ -478,12 +444,13 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       [...holes.children].forEach((dot, i) => dot.classList.toggle("filled", i < visited));
       return visible ? fieldMemos[activeMemo()]?.memo : null;
     },
-    status() {
-      if (this.awaitingBoat) return words.both;
+    // `brief`: the task strip says where to go; this line only answers the light.
+    status(brief = false) {
+      if (this.awaitingBoat) return brief ? "" : words.both;
       if (activeMemo() === 2) return "";
-      if (activeMemo() >= 0) return encounter?.lit ? words.shine : words.look;
+      if (activeMemo() >= 0) return encounter?.lit ? words.shine : brief ? "" : words.look;
       if (encounter?.seconds) return words.shine;
-      return Object.keys(state.seen).length ? recorded(state.seen) : words.look;
+      return brief ? "" : Object.keys(state.seen).length ? recorded(state.seen) : words.look;
     },
     frame({ world, player, diving, dt, angle, interrupted, stop, sound, radio, chasing }) {
       signals.hidden = true;
@@ -527,14 +494,39 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
     captureGrouper(photo, stop, sound) {
       if (activeMemo() === 3) capture(fieldMemos[3], photo, stop, sound, true);
     },
-    back(done) {
+    // In the water only the greeting differs; the report itself advances once.
+    back(done, { first, afterNote } = {}) {
       if (!this.needsDebrief) return;
-      talk(debrief, () => {
+      const [side, face] = debrief.lines[0];
+      const scene = first ? { ...debrief, lines: [[side, face, first], ...debrief.lines.slice(1)] } : debrief;
+      talk(scene, () => {
+        if (state.reported) return afterNote?.();
         state.reported = true;
         progress.save(state);
         done();
-        note.showNote();
+        note.showNote(afterNote);
       });
+    },
+    get progress() { return state; },
+    // Take what another tab has saved since, so a talk heard there is not offered again here.
+    sync() {
+      if (fixture || startMemo) return;
+      const saved = progress.read();
+      state.asked ||= saved.asked;
+      for (const [id, photo] of Object.entries(saved.seen)) state.seen[id] ||= photo;
+      state.reported ||= saved.reported;
+      if ((saved.ending ?? 0) > (state.ending ?? 0)) state.ending = saved.ending;
+    },
+    get crevices() { return fieldIndex === 0 && field ? field.seen.size : 0; },
+    // The same pages for the one notebook, once the first report has opened them.
+    pages() {
+      if (!state.reported) return [];
+      const title = document.createElement("h2"), count = paragraph(photoLine(state));
+      title.textContent = "달라진 바다";
+      count.className = "compare-progress";
+      const restoration = restoreNote();
+      return [title, count, ...pages(state, false),
+        ...(restoration ? [restoreNotePage(restoration), ...[restoration.far].filter(Boolean)] : [])];
     },
     end(done) {
       function morganTalk() {

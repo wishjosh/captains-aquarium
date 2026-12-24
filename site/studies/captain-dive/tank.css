@@ -747,3 +747,7 @@ a, button, .slot {
   a, button, .slot { transition: none; }
   .pressed, .slot:has(.pressed) { scale: none; translate: none !important; }
 }
+/* Over a dive: the tanks and the card of the animal that was touched; the notebook list stays in the dive's own note. */
+.embedded .dive, .embedded .book-heading, .embedded #entries, .embedded #tank-chapter-note { display: none; }
+.embedded #catalog:not(:has(#detail:not([hidden]))) { display: none; }
+.embedded header { padding-right: 84px; }

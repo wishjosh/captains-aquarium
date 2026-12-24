@@ -1,16 +1,23 @@
-import { nextStage, farMode, farStore, chapter4Finished, stage, advanceFar, shipDone, turtleDone } from "./far-gate.mjs?v=kid37";
-import { dialogue } from "./far-dialogue.mjs?v=kid37";
-import { talkBox } from "./reef-talk.mjs?v=kid37";
-import { farWorld } from "./far-world.mjs?v=kid37";
-import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid37";
-import { newSwimmer, swim, deltaAngle, blend } from "./reef-motion.mjs?v=kid37";
-import { steerFine, swimGain } from "./reef-aim.mjs?v=kid37";
-import { shipHints, nextKnot, shipTask, stepShip, angleTo, withinFan } from "./far-ship-dive.mjs?v=kid37";
-import { TURTLE_RANGE, stepFilm, blocksAscent, turtlePartAngle, turtlePath, turtleAvoids, turtleClearance } from "./far-film.mjs?v=kid37";
-import { dolphinView, buoyFilm } from "./far-dolphin-view.mjs?v=kid37";
-import { vec } from "./far-sea.mjs?v=kid37";
+import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar, shipDone, turtleDone } from "./far-gate.mjs?v=kid38";
+import { dialogue } from "./far-dialogue.mjs?v=kid38";
+import { talkBox } from "./reef-talk.mjs?v=kid38";
+import { farWorld } from "./far-world.mjs?v=kid38";
+import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid38";
+import { newSwimmer, swim, deltaAngle, blend } from "./reef-motion.mjs?v=kid38";
+import { steerFine, swimGain } from "./reef-aim.mjs?v=kid38";
+import { shipHints, nextKnot, shipTask, stepShip, angleTo, withinFan } from "./far-ship-dive.mjs?v=kid38";
+import { TURTLE_RANGE, stepFilm, blocksAscent, turtlePartAngle, turtlePath, turtleAvoids, turtleClearance } from "./far-film.mjs?v=kid38";
+import { dolphinView, buoyFilm } from "./far-dolphin-view.mjs?v=kid38";
+import { vec } from "./far-sea.mjs?v=kid38";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
-import { digitalTank } from "./far-exhibit.mjs?v=kid37";
+import { digitalTank } from "./far-exhibit.mjs?v=kid38";
+import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid38";
+import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid38";
+import { pastEntry } from "./reef-past.mjs?v=kid38";
+import { farNotePage } from "./far-notebook.mjs?v=kid38";
+import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid38";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid38";
+import { journeyKey } from "./reef-settings.mjs?v=kid38";
 
 const $ = id => document.getElementById("far-" + id);
 const mode = farMode(new URLSearchParams(location.search));
@@ -59,11 +66,111 @@ async function open() {
     keys.clear();
   };
   const gameStage = () => [stage.ship,stage.turtle,stage.dolphin].includes(current);
-  const canPlay = () => gameStage() && !paused.open && !document.hidden && !document.getElementById("talk").open;
-  const line = value => {
-    if (text.textContent !== value) text.textContent = value;
-    text.hidden = !value;
+  // The strip, its card, the notebook and the aquarium stop the sea like the pause does.
+  const back = backCloses();
+  const afterOverlay = run => {
+    back.closed();
+    clock.previous = 0;
+    syncSound();
+    run?.();
   };
+  const strip = guideView({ host: $("guide"), onPress: openCard });
+  const guideBox = guideCard({ onClose: afterOverlay });
+  const noteBook = guideNote({ onClose: afterOverlay });
+  const over = pageOver({
+    onClose: afterOverlay,
+    onMessage(data, close) {
+      if (data?.type === "captain-hunt") {
+        // The fish lives in the near sea: keep the choice and go back to the small boat.
+        const id = speciesIdFrom(String(data.id)), leave = !mode.trial && !$("return").hidden;
+        close();
+        if (id === null || !leave) return;
+        const memo = guideStore(storage);
+        memo.save({ ...memo.read(), pick: id });
+        save();
+        location.href = deck;
+      } else if (data?.type === "captain-tank-lost") close();
+    },
+  });
+  const tools = document.createElement("div"), tankTool = toolButton("guide-tank","tank"), noteTool = toolButton("guide-note-open","note");
+  tools.className = "guide-tools";
+  tools.hidden = true;
+  tools.append(tankTool,noteTool);
+  ui.append(tools);
+  const halted = () => paused.open || guideBox.open || noteBook.open || over.open;
+  const canPlay = () => gameStage() && !halted() && !document.hidden && !document.getElementById("talk").open;
+  // How to do it shows when it changes and again after a quiet while. The card always has it.
+  const HINT = { show: 6, every: 20 }, hintAt = new Map();
+  let tip = "";
+  const line = value => {
+    let shown = value;
+    if (gameStage() && value && !value.endsWith("!")) {
+      tip = value;
+      const last = hintAt.get(value);
+      if (last === undefined || clock.time-last >= HINT.every) hintAt.set(value,clock.time);
+      if (clock.time-hintAt.get(value) >= HINT.show) shown = "";
+    } else tip = "";
+    if (shown && text.textContent !== shown) text.textContent = shown;
+    if (text.hidden === !shown) return;
+    text.hidden = !shown;
+    // One line at the bottom, as before: the page's own line takes the strip's place while it shows.
+    refreshGuide(true);
+  };
+  let guide = null, guideDue = 0;
+  function refreshGuide(force) {
+    // Real time: the sea's own clock stands still during a talk.
+    const stamp = performance.now();
+    if (!force && stamp < guideDue && guide) return;
+    guideDue = stamp+250;
+    guide = farGuide(state);
+    // Between two tasks the page tells its own story; the strip waits for the next task.
+    const playing = gameStage() && !guide.talk && !document.getElementById("talk").open, show = playing && text.hidden;
+    if (show) strip.render(guide,false);
+    strip.hidden = !show;
+    tools.hidden = !playing;
+    document.body.dataset.guide = String(show);
+  }
+  const stopFor = open => {
+    if (!gameStage() || halted() || document.hidden || document.getElementById("talk").open) return false;
+    stopInput();
+    save();
+    refreshGuide(true);
+    back.opened(open);
+    return true;
+  };
+  function openCard() {
+    if (!stopFor(() => guideBox.close())) return;
+    guideBox.show({ ...guide, tip }, [[guideWords.go, null, true]]);
+    syncSound();
+  }
+  const saved = key => {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  };
+  function openNote() {
+    if (!stopFor(() => noteBook.close())) return;
+    // The near sea's records are only read here, and only where they are the captain's own.
+    const record = saved(journeyKey) ?? {}, own = !mode.trial;
+    const counts = Array.isArray(record.counts) ? record.counts : [];
+    noteBook.show({
+      guide: { ...guide, tip },
+      cards: reefSpecies.map((s,id) => ({ id, name: s.name, got: counts[id] > 0 })),
+      total: reefSpecies.filter((_,id) => counts[id] > 0).length + "/" + reefSpecies.length,
+      pages: [farNotePage(storage,mode.trial)].filter(Boolean),
+      talks: pastTalks({ record: own ? record : {}, note: own ? saved(chapterNotebookKey) : null,
+        restore: own ? saved(chapter4Key) : null, far: state }).map(pastEntry),
+      onCard: id => openTank(id),
+      // Seeing a talk again changes no record: it only plays and returns to the notebook.
+      onTalk: ({ scene }) => talk(scene,openNote),
+    });
+    syncSound();
+  }
+  function openTank(id) {
+    if (!stopFor(() => over.close())) return;
+    over.show("tank.html?embed=1" + (id == null ? "" : "&card=" + id), guideWords.tank);
+    syncSound();
+  }
+  tankTool.onclick = () => openTank();
+  noteTool.onclick = openNote;
   const frameOn = value => { $("frame").hidden = !value; };
   const showHold = value => {
     hold.hidden = !value;
@@ -121,7 +228,7 @@ async function open() {
     cue.firstElementChild.style.transform="rotate("+heading+"rad)";
   }
   function cue(type) {
-    if (paused.open || document.hidden || audio.ctx?.state!=="running") return;
+    if (halted() || document.hidden || audio.ctx?.state!=="running") return;
     if (type==="lift") {
       audio.noise(.22,.12,1250);
       audio.tone(340,680,.15,.08);
@@ -134,7 +241,7 @@ async function open() {
     } else audio.cue(type);
   }
   function activateSound() {
-    if (paused.open || document.hidden) return;
+    if (halted() || document.hidden) return;
     const first=!audio.ctx;
     audio.unlock();
     if (first && current===stage.dolphin && !state.found) {
@@ -142,7 +249,7 @@ async function open() {
     }
   }
   function syncSound() {
-    if (paused.open || document.hidden) audio.ctx?.suspend().catch(()=>{});
+    if (halted() || document.hidden) audio.ctx?.suspend().catch(()=>{});
     else audio.ctx?.resume().catch(()=>{});
   }
   const whistle=()=>cue("whistle");
@@ -153,7 +260,7 @@ async function open() {
   }
   function displayArt(kind, file) {
     picture.dataset.art = kind;
-    art.src = file + "?v=kid37";
+    art.src = file + "?v=kid38";
     picture.hidden = false;
     $("jeju").hidden = kind !== "map";
     $("title").hidden = kind !== "cover";
@@ -191,6 +298,7 @@ async function open() {
     exhibit?.dispose();
     exhibit = null;
     $("gallery").replaceChildren();
+    hintAt.clear();
     line("");
 
     if (current === stage.harbor) {
@@ -265,6 +373,7 @@ async function open() {
     while (state.stage < to) if (!advanceFar(state,state.stage+1)) return;
     save();
     setStage();
+    refreshGuide(true);
   }
   function readAxis() {
     const keyX = Number(keys.has("ArrowRight"))-Number(keys.has("ArrowLeft"));
@@ -483,7 +592,7 @@ async function open() {
     turnInput={id:e.pointerId,left:e.clientX,top:e.clientY,x:0,z:0,bearing:player.heading};
     const center=stickCenter(e.clientX,e.clientY,canvas.clientWidth,canvas.clientHeight,{
       map:ui.querySelector(".far-header").getBoundingClientRect(),
-      notes:text.hidden ? null : text.getBoundingClientRect(),
+      notes:!text.hidden ? text.getBoundingClientRect() : strip.hidden ? null : strip.root.getBoundingClientRect(),
       wand:hold.hidden ? null : hold.getBoundingClientRect(),
     });
     stick.style.left=center.x+"px";
@@ -539,6 +648,8 @@ async function open() {
   paused.addEventListener("close",syncSound);
   document.addEventListener("visibilitychange",()=>{ stopInput(); save(); clock.previous=0; syncSound(); });
   addEventListener("resize",stopInput);
+  // A second picture can take the graphics away. Give them back by closing it.
+  canvas.addEventListener("webglcontextlost",event=>{ event.preventDefault(); over.close(); });
   addEventListener("pagehide",()=>{
     save();
     stopInput();
@@ -557,11 +668,12 @@ async function open() {
   $("loading").hidden=true;
   setStage();
   save();
+  refreshGuide(true);
   function frame(now) {
     requestAnimationFrame(frame);
     const elapsed = clock.previous ? (now-clock.previous)/1000 : 0;
     clock.previous=now;
-    if (document.hidden || paused.open) return;
+    if (document.hidden || halted()) return;
     const talking=document.getElementById("talk").open;
     const dt=talking ? 0 : Math.min(elapsed,.125);
     clock.time+=dt;
@@ -603,6 +715,7 @@ async function open() {
       }
     }
     if (done && !talking) next();
+    refreshGuide();
     if (clock.time-clock.saved>=1.5 && gameStage()) save();
   }
   requestAnimationFrame(frame);

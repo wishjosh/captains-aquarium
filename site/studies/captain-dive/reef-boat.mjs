@@ -1,6 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { offshore } from "./reef-sea.mjs?v=kid37";
-import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashAt, reef } from "./reef-motion.mjs?v=kid37";
+import { offshore } from "./reef-sea.mjs?v=kid38";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashAt, reef } from "./reef-motion.mjs?v=kid38";
+import { settleSway } from "./reef-buoys.mjs?v=kid38";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
 function builder() {
@@ -206,20 +207,22 @@ function fitBoat(boat) {
     boat.add(wake);
     return wake;
   });
-  return (sailing, age) => {
-    light.color.set(sailing ? "#d2fff0" : rim).multiplyScalar(sailing ? 1 : 0.58);
+  // The lamp, the screw and the wash follow the throttle, from 0 to 1.
+  const idle = new T.Color(rim).multiplyScalar(0.58), lit = new T.Color("#d2fff0");
+  return (way, spin) => {
+    light.color.copy(idle).lerp(lit, way);
     light.opacity = boat.material.opacity;
     light.depthWrite = boat.material.depthWrite;
-    prop.rotation.x = age * 20;
+    prop.rotation.x = spin;
     for (let i = 0; i < wakes.length; i++) {
       const wake = wakes[i];
-      wake.visible = sailing;
-      if (!sailing) continue;
-      const u = (age * 2.2 + i * 0.5) % 1;
+      wake.visible = way > 0.02;
+      if (!wake.visible) continue;
+      const u = (spin * 0.11 + i * 0.5) % 1;
       const tail = x - 0.13 - u * 1.4;
       wake.position.set(tail, (0.052 - boat.position.y) / BOAT.scale - tail * Math.sin(boat.rotation.z), PROP_Z);
       wake.scale.setScalar(0.12 + 0.43 * u);
-      wake.material.opacity = 0.58 * (1 - u) * light.opacity;
+      wake.material.opacity = 0.58 * (1 - u) * light.opacity * way;
     }
   };
 }
@@ -331,21 +334,24 @@ export function makeBoat(scene, buoys) {
       place.x = route.x;
       place.z = route.z;
     }
-    boat.rotation.y = sailing ? route.yaw : 0;
+    // Under way the look follows the speed; after the stop the hull rocks and settles.
+    const way = sailing ? route.drive ?? 1 : 0;
+    const sway = settleSway(sailing ? -1 : route?.settle ?? -1);
+    boat.rotation.y = sailing ? route.yaw : sway.yaw;
     const near = 1 - T.MathUtils.smoothstep(Math.abs(place.z - p.z), 11, 17);
     const behind = p.jump >= BOAT.cut;
     const solid = behind ? 0 : p.rope !== undefined ? 1 : 1 - T.MathUtils.smoothstep(-p.y, 0.14, 1.1);
     boat.position.set(place.x, place.y, place.z);
-    boat.rotation.z = place.roll;
+    boat.rotation.z = place.roll + sway.pitch;
     boat.visible = near > 0 && solid > 0;
     boat.material.opacity = near * solid;
     boat.material.depthWrite = solid > 0.6;
-    drive(sailing, route?.age ?? 0);
+    drive(way, route?.spin ?? 0);
     moor?.(sailing ? null : home);
     // The upper shelf disappears during a plunge. Limit the cast to the
     // layer just beneath the swimmer as the floor drops away.
     passing.visible = near > 0 && p.y < -1 && p.rope === undefined && p.jump === undefined;
-    pilot.visible = passing.visible && sailing;
+    pilot.visible = passing.visible && way > 0.02;
     if (passing.visible) {
       let y = Math.max(reef.bottom(place.x, place.z) + 0.40, p.y - 1.4);
       // The stern can still be over the lip after the centre has crossed.
@@ -360,8 +366,8 @@ export function makeBoat(scene, buoys) {
       }
       passing.position.set(place.x, y, place.z);
       passing.rotation.y = boat.rotation.y;
-      passing.material.opacity = (sailing ? 0.56 : 0.24) * near;
-      pilot.material.opacity = 0.82 * near;
+      passing.material.opacity = (0.24 + 0.32 * way) * near;
+      pilot.material.opacity = 0.82 * near * way;
     }
     shade.visible = !passing.visible && !sailing && near > 0 && p.rope === undefined;
     shade.position.set(place.x, -0.32 * BOAT.scale, place.z);

@@ -13,12 +13,10 @@ export function bowlRadius(count, age = Infinity) {
   return BOWL.radius * (before + (after - before) * ease(u / .68) + ripple);
 }
 export function bowlPlace(route, time, radius = BOWL.radius) {
-  const age = route.moving ? route.age : 0;
-  const tow = ease(age / 0.65) * ease((route.remaining ?? 0) / 7);
+  // The line stretches with the speed of the hull.
+  const tow = route.moving ? route.drive ?? 1 : 0;
   const length = BOWL.aft + BOWL.lag * tow + 0.035 * Math.cos(1.31 * time);
-  // Swing around the deep float on departure.
-  const swing = route.origin?.z < 0 ? ease(age / 0.14) * (1 - ease((age - 0.27) / 0.40)) : 0;
-  const side = BOWL.offset + 0.06 * Math.sin(1.63 * time) + 2.05 * swing;
+  const side = BOWL.offset + 0.06 * Math.sin(1.63 * time);
   // The new shore leaves room for the full swing behind the stern.
   const angle = route.towYaw ?? route.yaw ?? 0;
   let x = route.x - length * Math.cos(angle) + side * Math.sin(angle);

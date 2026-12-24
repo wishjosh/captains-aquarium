@@ -1,28 +1,32 @@
-import { farAddress } from "./far-gate.mjs?v=kid37";
-import { farNotePage } from "./far-notebook.mjs?v=kid37";
-import { createRestore } from "./reef-restore.mjs?v=kid37";
-import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid37";
-import { bareRocks, chapterKey, chapterRecord, collectedAll, comparisonMode, createCompare, memoTrial } from "./reef-compare.mjs?v=kid37";
-import { journeyKey as key, bindSettings, clearJourney, journeyGeneration, readBerth, saveBerth } from "./reef-settings.mjs?v=kid37";
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid37";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid37";
-import { trialStarts } from "./reef-field-memos.mjs?v=kid37";
-import { createChapterChase } from "./reef-chase.mjs?v=kid37";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid37";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid37";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid37";
-import { holdBubbleScale } from "./reef-size.mjs?v=kid37";
-import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid37";
-import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid37";
-import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid37";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid37";
-import { createChart } from "./reef-chart.mjs?v=kid37";
-import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid37";
-import { BoatRoute, BUOYS } from "./reef-buoys.mjs?v=kid37";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid37";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid37";
+import { farAddress, farStore } from "./far-gate.mjs?v=kid38";
+import { guideFor, guideStore, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid38";
+import { guideView, guideCard, guideNote, guideLabel, pageOver, toolButton, boatButton, backCloses, dress } from "./reef-guide-view.mjs?v=kid38";
+import { pastEntry } from "./reef-past.mjs?v=kid38";
+import { farNotePage } from "./far-notebook.mjs?v=kid38";
+import { createRestore } from "./reef-restore.mjs?v=kid38";
+import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid38";
+import { bareRocks, chapterKey, chapterRecord, collectedAll, comparisonMode, createCompare, memoTrial,
+  places as memoPlaces } from "./reef-compare.mjs?v=kid38";
+import { journeyKey as key, bindSettings, clearJourney, journeyGeneration, readBerth, saveBerth } from "./reef-settings.mjs?v=kid38";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid38";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid38";
+import { trialStarts, crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid38";
+import { createChapterChase } from "./reef-chase.mjs?v=kid38";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid38";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid38";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid38";
+import { holdBubbleScale } from "./reef-size.mjs?v=kid38";
+import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid38";
+import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid38";
+import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid38";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid38";
+import { createChart, habitatOval } from "./reef-chart.mjs?v=kid38";
+import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid38";
+import { BoatRoute, BUOYS } from "./reef-buoys.mjs?v=kid38";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid38";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid38";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid37";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid38";
 import {
   HOME,
   BOAT,
@@ -86,12 +90,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid37";
+} from "./reef-motion.mjs?v=kid38";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, tripSize, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid37";
+} from "./reef-story.mjs?v=kid38";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -122,6 +126,8 @@ const resumeBerth = duelStudy && !sessionOnly && !urlQuery.has("study");
 const savedBerth = record => BUOYS[readBerth(resumeBerth && seaOpen(record), BUOYS.length)];
 let edgeHit = null;
 const chart = duelStudy && !chaseTest ? createChart($("reef")) : null;
+// One strip says what to do now, in every chapter. The older studies keep their own notices.
+const guided = duelStudy && !chaseTest;
 const cliffs = duelStudy ? rocks : comparisonRocks;
 const terrain = duelStudy ? reef : beach;
 const { bottom, waterPose, routeDepth } = terrain;
@@ -206,7 +212,7 @@ let shownReach = DUEL_REACH;
 let stickTouch = null, shownAngle = DUEL_SEARCH_ANGLE;
 let station = null, chase = null;
 let growth = null, lesson = null, lessonUntil = 0;
-let locked = duelStudy && !seaOpen(record), giftNext = null, giftTime = 0;
+let locked = duelStudy && !seaOpen(record), giftNext = null, giftTime = 0, giftAfloat = false;
 // One tip per missed species per outing. Don't overwrite the first crossing's radio.
 const hinted = new Set();
 const pendingHints = new Set();
@@ -219,6 +225,7 @@ function takePhoto(f) {
   next.photos[f.s] = Math.min(999999, next.photos[f.s] + 1);
   saveRecord(next);
   f.fleeLeft = DUEL.fleeSeconds;
+  if (guided && guideSaved.pick === f.s) setPick(null);
   say(photoText(species[f.s]), 3.5);
   noticeUntil = tipUntil;
   flashPhoto();
@@ -238,7 +245,7 @@ const SEAL_SECONDS = 0.8, GIFT_SEAL_SECONDS = 1.4;
 let seal = 0;
 const boatRoute = duelStudy ? new BoatRoute(boatPlace) : null;
 boatRoute?.reset(locked, dock);
-let followTipUntil = 0;
+let followTipUntil = 0, cutTold = false, chaseUntil = 0, pointing = true;
 const guideBuoy = () => boatRoute?.target ?? HOME;
 const entryTip = duelStudy ? "빈 곳을 누르고 위로 밀어 바다로 뛰어들어요." : "바다 쪽으로 끌어 물에 들어가요.";
 const deckName = "할아버지의 작은 배";
@@ -262,7 +269,7 @@ const modeNames = {
 };
 function showIntro(visible) {
   $("intro").hidden = !visible;
-  if (duelStudy) $("heading").querySelector(".place").hidden = visible;
+  if (duelStudy) $("heading").querySelector(".place").hidden = guided ? false : visible;
 }
 let loadingWorld;
 function openModes() {
@@ -335,6 +342,375 @@ function enableTap(el) {
 const entry = chaseTest || startMemo || restoreTrial ? { cover: false, info: false } : chapter ? { cover: true, info: false } : entryPlan(location.href, document.referrer);
 const talk = talkBox($("talk"));
 let compare, chaseTrial, chapterChase, restore;
+// ---- What to do now: the strip, its card, the notebook and the aquarium over the sea ----
+const guideMemo = guided ? guideStore(recordStorage) : null;
+let guideSaved = guideMemo?.read() ?? { returns: 0, pick: null };
+// A tank that could not save still names the fish in the address.
+if (temporaryTarget !== null) guideSaved.pick = temporaryTarget;
+let guide = null, guideDue = 0, homing = false, heldFrom = null;
+let stuckKey = "", stuckSince = 0, told = false, tellUntil = 0;
+let farDone = false, seaLost = false, tankFailed = false, lostTimer = 0, photoTaken = false;
+// One photograph of each resident serves the strip, the card and the notebook.
+const portraitCache = new Map();
+function portraitOf(id, target) {
+  if (!world) return;
+  let photo = portraitCache.get(id);
+  if (!photo) {
+    photo = document.createElement("canvas");
+    photo.width = 96;
+    photo.height = 60;
+    world.portrait(id, photo);
+    portraitCache.set(id, photo);
+    photoTaken = true;
+  }
+  target.getContext("2d").drawImage(photo, 0, 0, target.width, target.height);
+}
+// A photograph borrows a corner of the sea's own picture. Paint the sea again where no frame follows.
+function redrawAfterPhoto() {
+  if (photoTaken && world && stage === "rest") draw(0);
+  photoTaken = false;
+}
+const back = guided ? backCloses() : null;
+const afterOverlay = run => {
+  back.closed();
+  if (run) run();
+  else releaseGame();
+};
+const strip = guided ? guideView({ host: $("heading").querySelector(".place"), enableTap, portrait: portraitOf,
+  onPress: pressGuide, onCancel: cancelGuide }) : null;
+const guideBox = guided ? guideCard({ enableTap, portrait: portraitOf, onClose: afterOverlay }) : null;
+const noteBook = guided ? guideNote({ enableTap, portrait: portraitOf, onClose: afterOverlay }) : null;
+const over = guided ? pageOver({
+  enableTap,
+  onClose() {
+    back.closed();
+    if (seaLost) {
+      // The sea lost its graphics to the second picture. With the frame gone they can come back.
+      lostTimer = setTimeout(() => {
+        if (!seaLost) return;
+        seaLost = false;
+        heldFrom = null;
+        failure(lostMessage);
+      }, 5000);
+      return;
+    }
+    releaseGame();
+    if (tankFailed) tankClosed();
+  },
+  onMessage(data, close) {
+    if (data?.type === "captain-hunt") {
+      const id = speciesIdFrom(String(data.id));
+      if (id !== null) setPick(id);
+      close();
+    } else if (data?.type === "captain-tank-lost") {
+      tankFailed = true;
+      close();
+    }
+  },
+}) : null;
+const lostMessage = "화면 연결이 끊겼어요. 다시 열면 노트 기록을 이어갈 수 있어요.";
+function tankClosed() {
+  tankFailed = false;
+  say("수조를 열 수 없어요.", 3);
+  noticeUntil = tipUntil;
+}
+const boatReturn = guided ? boatButton() : null;
+const tools = guided ? document.createElement("div") : null;
+const tankTool = guided ? toolButton("guide-tank", "tank") : null;
+const noteTool = guided ? toolButton("guide-note-open", "note") : null;
+const giftDue = () => guided && (!!record.awaitingBoard || needsGift(record));
+// The same scene with a greeting that fits a captain still in the water.
+const greeted = (scene, first) => ({ ...scene, lines: [[scene.lines[0][0], scene.lines[0][1], first], ...scene.lines.slice(1)] });
+function guideState() {
+  return {
+    record, chapters: !!compare, note: compare?.progress, crevices: compare?.crevices, restore: restore?.progress,
+    farDone, carried: outing.count, full: outing.full, has: outing.fish.map(f => f.s), nextId: chart.next,
+    pick: guideSaved.pick, returns: guideSaved.returns, homing,
+  };
+}
+const afloatStages = ["diving", "surfacing", "transfer", "choice", "redive", "ferrying"];
+const boatStages = ["ready", "deck", "jumping", "boarding", "result"];
+function refreshGuide(now = false) {
+  if (!guided || !world || stage === "lost") return;
+  const stamp = performance.now();
+  if (!now && stamp < guideDue) return;
+  guideDue = stamp + 200;
+  if (guideSaved.pick != null && outing.has(guideSaved.pick)) guideSaved = guideMemo.save({ ...guideSaved, pick: null });
+  guide = guideFor(guideState());
+  // Held under a card or the notebook, the captain is still where the dive stopped.
+  const afloat = afloatStages.includes(stage === "rest" ? pausedStage : stage);
+  strip.hidden = !cover.hidden || stage === "rest" || !(afloat || boatStages.includes(stage)) || !!duel || !!chapterChase?.active ||
+    !!restore?.active || !!compare?.active || (stage === "ready" && !$("intro-info").hidden);
+  strip.render(guide, stage === "diving");
+  const caption = afloat
+    ? "제주 · " + placeName(locked ? Math.max(FOREST_EDGE + .001, player.z) : player.z, !locked, player.x)
+    : "";
+  // On the boat the strip stands alone: the deck never named its place.
+  if ($("mode-caption").textContent !== caption) $("mode-caption").textContent = caption;
+  chart.goal(guideLabel(guide));
+  $("surface-choice").classList.toggle("stay", guide.boat !== "now");
+  const voyage = $("far-voyage");
+  if (voyage) {
+    const main = guide.id === "far" && !voyage.hidden;
+    voyage.classList.toggle("primary", main);
+    voyage.classList.toggle("quiet", !main);
+    $("start").classList.toggle("primary", !main);
+  }
+  redrawAfterPhoto();
+}
+function setPick(id) {
+  guideSaved = guideMemo.save({ ...guideSaved, pick: id });
+  homing = false;
+  refreshGuide(true);
+}
+function cancelGuide() {
+  if (homing) homing = false;
+  else guideSaved = guideMemo.save({ ...guideSaved, pick: null });
+  refreshGuide(true);
+}
+// Where the task points: the chart draws `chart`, the strip's arrow turns to x and z.
+const fieldAims = [
+  { kind: "ring", x: crevices.reduce((sum, p) => sum + p.x, 0) / crevices.length,
+    z: crevices.reduce((sum, p) => sum + p.z, 0) / crevices.length, rx: 8, rz: 6 },
+  { kind: "point", x: meadow.x, z: meadow.z },
+  { kind: "ring", x: coralSite.x - 3, z: coralSite.z + 1.5, rx: 10, rz: 7 },
+  { kind: "ring", x: denSite.x - 2, z: denSite.z + 2, rx: 9, rz: 7 },
+];
+const placeAims = memoPlaces.map(p => ({ kind: "ring", id: p.id, x: p.x, z: p.z, rx: Math.min(p.range, 7), rz: Math.min(p.range, 6) }));
+const buoyAim = { kind: "buoy" }, boatAim = { kind: "boat" };
+function taskAim() {
+  const t = guide?.target;
+  if (!t) return null;
+  if (t.kind === "buoy" || t.kind === "boat") {
+    const b = guideBuoy();
+    return { x: b.x, z: b.z, chart: t.kind === "buoy" ? buoyAim : boatAim };
+  }
+  if (t.kind === "fish") {
+    const p = whereIs(t.id) ?? habitatOval(t.id);
+    return { x: p.x, z: p.z, chart: t };
+  }
+  if (t.kind === "ring") {
+    const oval = habitatOval(t.id);
+    return { ...oval, chart: { kind: "ring", id: t.id, ...oval } };
+  }
+  let aim = null;
+  if (t.kind === "places") {
+    for (const p of placeAims) if (t.left.includes(p.id) && (!aim || dist(player, p) < dist(player, aim))) aim = p;
+  } else if (t.kind === "memo") aim = fieldAims[t.index];
+  else if (t.kind === "sites") aim = restore?.target(player);
+  return aim ? { ...aim, chart: aim } : null;
+}
+// After a minute without progress the arrow and the chart mark grow; after two, grandpa's own hint.
+function tellTask() {
+  const t = guide?.target;
+  if (t?.id != null && (t.kind === "fish" || t.kind === "ring") && typeof t.id === "number") {
+    const hint = species[t.id]?.hint;
+    if (!hint || hinted.has(t.id) || !outing.canJoin(t.id)) return;
+    hinted.add(t.id);
+    pendingHints.delete(t.id);
+    card($("white-radio"), hint);
+    radioUntil = time + MEMO_SECONDS;
+  } else if (t?.kind === "memo") chapterRadio(fieldHints[t.index]);
+  else if (t?.kind === "sites") tellUntil = time + 8;
+}
+function guideCues(diving) {
+  if (!guide) return undefined;
+  routeShown = guide.target?.kind === "buoy" && (diving || stage === "surfacing");
+  const key = guide.id + "|" + (guide.count?.[0] ?? "") + "|" + outing.count;
+  if (key !== stuckKey || !diving || time < stuckSince) {
+    stuckKey = key;
+    pointing = true;
+    stuckSince = time;
+    told = false;
+  }
+  const waited = time - stuckSince, aim = diving && !duel ? taskAim() : null;
+  const urge = !!aim && waited >= STUCK.point;
+  if (!told && waited >= STUCK.tell && !duel && time >= radioUntil) {
+    told = true;
+    tellTask();
+  }
+  const show = !duel && !chapterChase?.active && (stage === "deck" || diving);
+  if (tools.hidden === show) tools.hidden = !show;
+  const boatNow = show && diving && guide.boat === "now";
+  if (boatReturn.hidden === boatNow) boatReturn.hidden = !boatNow;
+  if (!aim) {
+    strip.point(null);
+    return null;
+  }
+  // Gone within 4, back beyond 6, and quiet while a fish is being followed.
+  const inside = aim.rx ? ((player.x - aim.x) / aim.rx) ** 2 + ((player.z - aim.z) / aim.rz) ** 2 < 1
+    : dist(player, aim) < (pointing ? 4 : 6);
+  pointing = !inside;
+  if (inside || (trackingTime > 0 && FOLLOW_SWIM[tracked?.s])) strip.point(null);
+  else {
+    const from = world.project(player), to = world.project({ x: aim.x, y: player.y, z: aim.z });
+    strip.point(Math.atan2(to.x - from.x, from.y - to.y), aim.rx ? null : dist(player, aim), urge);
+  }
+  return urge ? { ...aim.chart, urge } : aim.chart;
+}
+// Overlays stop the dive where it is. On the boat nothing needs stopping.
+function holdGame() {
+  if (duel || $("talk").open || !world) return null;
+  if (stage === "rest" && heldFrom) return heldFrom;
+  if (stage === "ready" || stage === "result") return heldFrom = stage;
+  const from = stage;
+  pause();
+  if (stage !== "rest") return null;
+  $("rest").hidden = true;
+  return heldFrom = from;
+}
+function releaseGame() {
+  const from = heldFrom;
+  heldFrom = null;
+  if (from && from !== "ready" && from !== "result" && stage === "rest") resume();
+}
+function pressGuide() {
+  if (!guide || !world) return;
+  if (guide.talk) hearGuide();
+  else openCard();
+}
+function openCard() {
+  const from = holdGame();
+  if (!from) return;
+  refreshGuide(true);
+  const water = from === "diving", actions = [];
+  if (water && guide.boat === "panel") actions.push([guideWords.boat, () => { releaseGame(); returnToBoat(); }, false, "boat"]);
+  if (water && wentOut && !["buoy", "boat"].includes(guide.target?.kind)) {
+    actions.push([guideWords.buoy, () => { homing = true; releaseGame(); refreshGuide(true); }, false, "buoy"]);
+  }
+  if (water || from === "deck") actions.push([guideWords.chart, () => { heldFrom = null; chart.open(); }]);
+  const voyage = $("far-voyage"), leaving = !water && !!voyage && !voyage.hidden && ["far", "free"].includes(guide.id);
+  if (leaving) actions.push([voyage.textContent, () => { location.href = voyage.href; }, guide.id === "far"]);
+  actions.push([guideWords.go, releaseGame, !leaving || guide.id !== "far"]);
+  back.opened(() => guideBox.close());
+  guideBox.show(guide, actions);
+  redrawAfterPhoto();
+}
+function pastList() {
+  const far = restorePlan && !restoreTrial && compare?.ended ? farStore(recordStorage, {}).read() : null;
+  return pastTalks({ record, note: compare?.progress, restore: restore?.progress, far }).map(pastEntry);
+}
+function openNote() {
+  const from = holdGame();
+  if (!from) return;
+  refreshGuide(true);
+  back.opened(() => noteBook.close());
+  noteBook.show({
+    guide, pages: compare?.pages() ?? [], talks: pastList(),
+    cards: species.map((s, id) => ({ id, name: s.name, got: record.counts[id] > 0 })),
+    total: record.counts.filter(Boolean).length + "/" + species.length,
+    onCard: id => openTank(id),
+    // Seeing a talk again changes no record: it only plays and returns to the notebook.
+    onTalk({ scene }) {
+      const deck = heldFrom === "ready";
+      if (deck) showIntro(false);
+      talk(scene, () => {
+        if (deck) showIntro(true);
+        openNote();
+      });
+    },
+  });
+  redrawAfterPhoto();
+}
+function tankAddress(id, embed) {
+  const params = new URLSearchParams();
+  if (habitsTrial) params.set("habitsTrial", "1");
+  if (restoreTrial) for (const [name, value] of urlQuery) params.set(name, value);
+  if (embed) params.set("embed", "1");
+  if (id != null) params.set("card", id);
+  return params.size ? "tank.html?" + params : "tank.html";
+}
+function openTank(id) {
+  const from = holdGame();
+  if (!from) return;
+  if (from === "ready" || from === "result") {
+    heldFrom = null;
+    location.href = tankAddress(id, false);
+    return;
+  }
+  back.opened(() => over.close());
+  over.show(tankAddress(id, true), guideWords.tank);
+}
+function hearGuide() {
+  if (!guided || !world || $("talk").open || duel || restore?.active || compare?.active) return;
+  // Another tab may already have heard it.
+  if (stage !== "rest") record = readRecord();
+  compare?.sync();
+  refreshGuide(true);
+  const kind = guide?.talk;
+  if (!kind) return;
+  const chapterFour = !["gift", "request", "debrief"].includes(kind);
+  if (stage === "ready" || stage === "result") {
+    if (kind === "gift") beginGift(stage);
+    else if (chapterFour) readyRestoration();
+    else if (stage === "ready") readyOnDeck();
+    else resultOnDeck([]);
+    return;
+  }
+  if (!["deck", "diving", "choice"].includes(stage)) return;
+  if (kind === "gift") {
+    beginGift(stage, stage !== "deck");
+    return;
+  }
+  if (chapterFour && !["found", "report", "promise"].includes(kind)) {
+    restore?.board();
+    return;
+  }
+  pause();
+  if (stage !== "rest") return;
+  $("rest").hidden = true;
+  const done = () => {
+    syncChapterButtons();
+    afterTalk();
+  };
+  if (kind === "request") compare.ask(done);
+  else if (kind === "debrief") compare.back(syncChapterButtons, { first: guideWords.afloat.debrief, afterNote: afterTalk });
+  else if (!restore.hear(done)) done();
+}
+function afterTalk() {
+  const from = pausedStage;
+  resume();
+  refreshGuide(true);
+  if (from === "choice" && stage === "choice") chooseSurface(false);
+}
+// The sea beyond the kelp opens where the captain is, with whatever the bubble holds.
+function openSea() {
+  locked = duelStudy && !seaOpen(record);
+  outing.capacity = tripSize(record);
+  if (boatRoute) boatRoute.locked = locked;
+  chart.start(record, player, locked, world.portrait);
+  for (const f of outing.fish) chart.joined(f.s, player, world.portrait, outing.full);
+  updateCount();
+}
+// A short cut home. The bubble's fish reach the bowl at once, so a reload on the way loses none of them.
+function returnToBoat() {
+  if (stage !== "diving" || duel || crossing) return;
+  if (outing.count) {
+    outing.unload(time);
+    for (let next; (next = outing.arrive(record, Infinity));) saveRecord(next);
+    updateCount();
+    loadChapter();
+  }
+  homing = false;
+  stage = "ferrying";
+  crossing = BOAT.crossing;
+  clearInput();
+  $("pause").hidden = true;
+}
+function boardFromSea() {
+  dock = guideBuoy();
+  boatRoute.reset(locked, dock);
+  routeShown = false;
+  homeDwell = 0;
+  shot = tracked = null;
+  trackingTime = 0;
+  world.bubble.visible = world.radar.visible = false;
+  landing = world.captain.kid ? RETURN.breath : 0;
+  player = waitingPlace();
+  stage = "boarding";
+  world.follow(player, 0, true);
+  audio.cue("dock");
+}
 function readyRestoration() {
   if (!world || !restorePlan || !compare?.ended) return;
   restore ??= createRestore({ mode: restorePlan, storage: recordStorage, talk, enableTap, hud: $("hud"),
@@ -365,28 +741,50 @@ function loadChapter() {
     $(anchor).after(button);
   };
   addButton("open-chapter-note", "open-book");
-  if (!chapter) addButton("deck-chapter-note", "review-intro");
   const voyage = document.createElement("a");
   voyage.id = "far-voyage";
   voyage.className = "quiet chapter-note-button";
   voyage.textContent = "더 먼 바다로 가기";
   voyage.hidden = true;
   enableTap(voyage);
-  $("tank-link").before(voyage);
+  ($("intro-actions").querySelector(".guide-deck") ?? $("tank-link")).before(voyage);
+  const after = voyage.cloneNode(true);
+  after.id = "result-voyage";
+  enableTap(after);
+  $("open-book").before(after);
   syncChapterButtons();
 }
 function syncChapterButtons() {
   if (!compare) return;
   $("open-chapter-note").hidden = !compare.reported;
-  if (!chapter) $("deck-chapter-note").hidden = !compare.reported;
   const voyage = restorePlan && farAddress(recordStorage, restoreTrial);
-  $("far-voyage").hidden = !voyage;
-  if (voyage) $("far-voyage").href = voyage;
+  for (const link of [$("far-voyage"), $("result-voyage")]) {
+    link.hidden = !voyage;
+    if (voyage) link.href = voyage;
+  }
+  farDone = !!voyage && voyage.includes("revisit");
+  refreshGuide(true);
+  if (stage === "result") resultActions();
 }
 function readyOnDeck() {
+  // Another tab may have heard a talk since this page read its records.
+  if (guided && stage === "ready") {
+    record = readRecord();
+    compare?.sync();
+  }
+  // A talk that was missed on the water is heard here, whatever page load brought the captain back.
+  if (giftDue()) {
+    beginGift("ready");
+    return;
+  }
   if (compare?.needsRequest) {
     showIntro(false);
     compare.ask(readyOnDeck);
+    return;
+  }
+  if (guided && compare?.needsDebrief) {
+    showIntro(false);
+    compare.back(syncChapterButtons, { afterNote: readyOnDeck });
     return;
   }
   showIntro(true);
@@ -397,7 +795,7 @@ function readyOnDeck() {
 }
 function resultOnDeck(newSpecies) {
   showResult(newSpecies);
-  if (compare?.needsRequest) compare.ask(() => $("open-book").focus({ preventScroll: true }));
+  if (compare?.needsRequest) compare.ask(() => resultActions().focus({ preventScroll: true }));
   else if (compare?.needsDebrief) compare.back(syncChapterButtons);
   else if (compare?.needsEnding) compare.end(() => { syncChapterButtons(); readyRestoration(); });
   else readyRestoration();
@@ -406,7 +804,7 @@ function resultOnDeck(newSpecies) {
 const artReady = duelStudy && !chaseTest ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid37";
+    image.src = src + "?v=kid38";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -430,8 +828,8 @@ function closeCover() {
 if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid37";
-  $("entry-title").src = "entry-title.webp?v=kid37";
+  $("entry-sea").src = "entry-sea.webp?v=kid38";
+  $("entry-title").src = "entry-title.webp?v=kid38";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -445,7 +843,8 @@ if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
     observer.disconnect();
     closeCover();
     if (stage !== "ready") return;
-    if (needsGift(record)) beginGift("ready");
+    if (guided) record = readRecord();
+    if (giftDue() || needsGift(record)) beginGift("ready");
     else if (duelStudy && needsOpening(record)) {
       showIntro(false);
       talk(opening, () => {
@@ -519,10 +918,18 @@ if (duelStudy) {
     button: review, info: $("intro-info"), title: $("title"), tank: $("tank-link"),
     onChange() {
       $("intro").setAttribute("aria-labelledby", $("intro-info").hidden ? "start" : "intro-place");
+      refreshGuide(true);
       measureIntro();
       if (world && stage === "ready") draw(0);
     },
   });
+  if (guided) {
+    const toggle = review.onclick;
+    if (toggle) review.onclick = () => {
+      $("settings").close();
+      toggle();
+    };
+  }
   if (!review.hidden) {
     enableTap(review);
     // Restoring this document from the tank can bypass entryPlan entirely.
@@ -533,6 +940,32 @@ if (duelStudy) {
   $("shoal-link").hidden = $("catch-link").hidden = true;
   $("open-book").textContent = "수조와 노트 보기";
   $("open-book").hidden = chapter;
+  if (guided) {
+    $("reef").classList.add("guided");
+    $("mode-caption").textContent = deckName;
+    const row = document.createElement("div"), deckNote = dress(document.createElement("button"), "note");
+    row.className = "guide-deck";
+    deckNote.type = "button";
+    deckNote.id = "deck-note";
+    deckNote.onclick = openNote;
+    enableTap(deckNote);
+    $("tank-link").classList.remove("quiet");
+    row.append(dress($("tank-link"), "tank"), deckNote);
+    $("intro-actions").querySelector(".mode-actions").after(row);
+    tools.className = "guide-tools";
+    tools.hidden = true;
+    tankTool.hidden = chapter;
+    tankTool.onclick = () => openTank();
+    noteTool.onclick = openNote;
+    tools.append(tankTool, noteTool);
+    $("hud").append(tools);
+    boatReturn.hidden = true;
+    boatReturn.onclick = returnToBoat;
+    $("hud").querySelector(".bottom-ui").append(boatReturn);
+    for (const item of [tankTool, noteTool, boatReturn]) enableTap(item);
+    new ResizeObserver(([box]) => $("hud").style.setProperty("--map-height", Math.round(box.contentRect.height) + "px"))
+      .observe($("open-map"));
+  } else $("with").hidden = false;
   loadChapter();
   if (restoreTrial) $("tank-link").href = "tank.html?" + urlQuery;
   if (habitsTrial) $("tank-link").href = "tank.html?habitsTrial=1";
@@ -574,7 +1007,8 @@ function draw(dt) {
   const size = giftNext ? giftScale(growth ?? 0) : !locked && record.giftSeen ? LARGE : 1;
   // Keep the input gate, the jump and the cut to the seat on their original clocks.
   if (CAPTAIN.model === "kid") {
-    if (stage === "gift") {
+    if (stage === "gift" && giftAfloat) seal = 1;
+    else if (stage === "gift") {
       // A fifth species can trigger the radio while the old film is still receding.
       const delay = giftNext === "result" ? SEAL_SECONDS - RETURN.seated : 0;
       seal = giftTime < delay ? (delay - giftTime) / SEAL_SECONDS
@@ -591,8 +1025,10 @@ function draw(dt) {
   const pose = compare?.shining ? { ...player, shining: true } : player;
   world.draw(pose, time, dt, locked, size, tremble(player.turnLeft), boatRoute, seal, pressure, restore?.revealBed);
 }
-function beginGift(next) {
+// `afloat`: heard beside the buoy or in mid-water, the captain stays where they are.
+function beginGift(next, afloat = false) {
   giftNext = next;
+  giftAfloat = afloat;
   giftTime = 0;
   stage = "gift";
   clearInput();
@@ -600,7 +1036,7 @@ function beginGift(next) {
   $("hud").hidden = true;
   $("pause").hidden = true;
   growth = null;
-  talk(giftCall, endGift, index => {
+  talk(afloat ? greeted(giftCall, guideWords.afloat.gift) : giftCall, endGift, index => {
     $("talk").classList.toggle("reveal", index === 5);
     if (index === 5) {
       // Even rapid taps should reveal a complete small bubble before it grows.
@@ -611,10 +1047,27 @@ function beginGift(next) {
 }
 function endGift() {
   if (stage !== "gift") return;
-  saveRecord({ ...readRecord(), giftSeen: true });
+  const heard = { ...readRecord(), giftSeen: true };
+  delete heard.awaitingBoard;
+  saveRecord(heard);
+  const afloat = giftAfloat;
   stage = giftNext;
   giftNext = null;
+  giftAfloat = false;
+  if (afloat) {
+    openSea();
+    $("hud").hidden = $("pause").hidden = false;
+    last = performance.now();
+    clearInput();
+    refreshGuide(true);
+    if (stage === "choice") chooseSurface(false);
+    else canvas.focus({ preventScroll: true });
+    return;
+  }
+  locked = duelStudy && !seaOpen(record);
   player = onDeck(dock, time, BOAT.inflate);
+  // The chart names the next fish beyond the kelp at once, on the deck as in the water.
+  if (guided) openSea();
   world.follow(player, 0, true);
   draw(0);
   $("pause").hidden = true;
@@ -630,14 +1083,15 @@ function endGift() {
 }
 function start(choice, fromHome = false) {
   if (!world || restore?.active) return;
-  fromHome = restore?.departFromHome() || fromHome;
+  // A fish chosen from its card already has the boat waiting at its own buoy.
+  fromHome = (guideSaved.pick == null && restore?.departFromHome()) || fromHome;
   port?.hide();
   mode = choice;
   shownReach = DUEL_REACH;
   shownAngle = DUEL_SEARCH_ANGLE;
   if (duelStudy) world.setRangeMode(mode, DUEL_REACH, shownAngle);
   else world.setRangeMode(mode);
-  $("mode-caption").textContent =
+  if (!guided) $("mode-caption").textContent =
     "캡틴 다이브 · " + (comparing ? modeNames[mode] : "제주");
   lastTrackPlace = null;
   tracked = null;
@@ -655,6 +1109,8 @@ function start(choice, fromHome = false) {
   chapterChase?.reset();
   stage = duelStudy ? "deck" : "diving";
   followTipUntil = 0;
+  cutTold = false;
+  chaseUntil = 0;
   pushed = false;
   // Continue the wave and idle clocks across the tap. Count the original
   // inflation interval from the tap itself, however long the menu was open.
@@ -665,9 +1121,12 @@ function start(choice, fromHome = false) {
   breathTipUntil = turnTipUntil = 0;
   $("breath-tip").hidden = true;
   homeDwell = landing = 0;
-  routeShown = false;
+  routeShown = homing = false;
+  heldFrom = null;
+  stuckKey = "";
   shot = null;
   record = readRecord();
+  if (guided) guideSaved = guideMemo.read();
   locked = duelStudy && !seaOpen(record);
   if (resumeBerth && (fromHome || locked)) saveBerth(0);
   launchDock = dock = fromHome ? HOME : savedBerth(record);
@@ -740,10 +1199,11 @@ function start(choice, fromHome = false) {
   draw(0);
   if ((edgeTrial && locked) || quick || startMemo) tipUntil = 0;
   else say(entryTip, 2);
+  refreshGuide(true);
   if (duelStudy) cues();
   audio.unlock();
   canvas.focus({ preventScroll: true });
-  if (duelStudy && needsGift(record)) beginGift("deck");
+  if (duelStudy && (needsGift(record) || giftDue())) beginGift("deck");
 }
 function nearestFish(distance, measure, canTrack = () => true) {
   let best = null;
@@ -802,13 +1262,17 @@ function miss(message) {
   audio.cue("miss");
 }
 function updateCount() {
-  $("count").textContent = duelStudy ? outing.count + "/" + outing.capacity + "마리" : new Set(outing.fish.map(f=>f.s)).size + "종";
+  // The strip counts the task; this only says how many swim alongside right now.
+  $("count").textContent = guided ? outing.count + "마리"
+    : duelStudy ? outing.count + "/" + outing.capacity + "마리" : new Set(outing.fish.map(f=>f.s)).size + "종";
+  if (guided) $("with").hidden = !outing.count;
 }
 function capture(f) {
   if (!outing.join(f,time,duelStudy)) return;
   if (duelStudy) f.node.rotation.order = "YXZ";
   lastJoined = time;
   chart?.joined(f.s,player,world.portrait,outing.full);
+  refreshGuide(true);
   if (!duelStudy && outing.count === 1) {
     routeShown = true;
     $("home-text").hidden = false;
@@ -1073,7 +1537,7 @@ function updateTracking(dt) {
     const lost = tracked && (following
       ? !sameWater(tracked.node.position) || dist(player, tracked.node.position) > FOLLOW_TRACK.lost
       : !Number.isFinite(search(tracked.node.position)));
-    const switchTo = following &&
+    const switchTo = following && (!trackingTime || trackingOff > FOLLOW_TRACK.swap) &&
       !Number.isFinite(range(tracked.node.position, DUEL_HALF_ANGLES[tracked.s], tracked))
       && nearestFish(Infinity,
         (p, f) => f === tracked ? Infinity : range(p, DUEL_HALF_ANGLES[f.s], f), canTrack);
@@ -1103,6 +1567,11 @@ function updateTracking(dt) {
   if (duelStudy && FOLLOW_SWIM[tracked.s]) {
     const swimming = player.driving ?? Math.hypot(player.vx,player.vz) > .12;
     ({ fill: trackingTime, off: trackingOff } = followTrackStep(trackingTime, trackingOff, inside, dt, swimming));
+    // Once a dive, after the first sprint got away, say what the lean is for.
+    if (!cutTold && tracked.patrol.dashes && tracked.patrol.beat === "tell" && swimming && time >= noticeUntil) {
+      cutTold = true;
+      say("물고기가 몸을 기울이는 쪽으로 질러가요!", 3);
+    }
   } else {
     trackingTime = clamp(trackingTime + (inside ? dt : -dt * 1.8), 0, threshold);
   }
@@ -1310,14 +1779,23 @@ function finish() {
   else resultOnDeck(newSpecies);
 }
 function resultActions() {
-  const continuing = !!restore?.inProgress;
-  const again = $("again"), book = $("open-book");
+  if (guided) refreshGuide(true);
+  const again = $("again"), book = $("open-book"), voyage = $("result-voyage");
+  // The bright button is the one the task strip speaks of.
+  const leaving = guided && !!voyage && !voyage.hidden && guide?.id === "far";
+  const continuing = !leaving && (!!restore?.inProgress || (guided && !!compare && !guide?.talk &&
+    species.every((_, id) => record.counts[id] > 0) && !["free", "far"].includes(guide?.id)));
   again.classList.toggle("primary", continuing);
   again.classList.toggle("quiet", !continuing);
-  book.classList.toggle("primary", !continuing);
+  book.classList.toggle("primary", !continuing && !leaving);
+  book.classList.toggle("quiet", leaving);
+  if (voyage) {
+    voyage.classList.toggle("primary", leaving);
+    voyage.classList.toggle("quiet", !leaving);
+  }
   if (continuing) book.before(again);
   else $("again-home").before(again);
-  return chapter || continuing ? again : book;
+  return leaving ? voyage : chapter || continuing ? again : book;
 }
 function showResult(newSpecies) {
   $("result").hidden = false;
@@ -1357,9 +1835,13 @@ function guidance(homeDistance) {
   if (homeDwell > 0.05)
     return duelStudy ? "고리 안에서 잠시 기다려요." : "부표에 도착했어요 · 올라가는 중";
   if (!duelStudy && player.z > 7 && !outing.count) return entryTip;
-  if (time < edgeUntil) return story.edge(chart.count, chart.nextName, outing.full);
+  if (time < edgeUntil) {
+    const edge = story.edge(chart.count, chart.nextName, outing.full);
+    // The strip already says where to go next; here only why the captain cannot pass.
+    return guided && (outing.full || chart.count >= GOAL) ? edge.split("\n").slice(0, 2).join("\n") : edge;
+  }
   if (time - lastJoined < 3.5 && time < tipUntil) return lastTip;
-  if (duelStudy && outing.full) return FULL;
+  if (duelStudy && !guided && outing.full) return FULL;
   if (boatRoute?.moving && time < followTipUntil) return "배가 가까운 부표로 와요.";
   if (time < turnTipUntil) return "살짝 밀면 돌고, 더 밀면 헤엄쳐요.";
   if (time < tipUntil) return lastTip;
@@ -1369,6 +1851,8 @@ function guidance(homeDistance) {
   if (outing.count && (!duelStudy || homeDistance < 8))
     return duelStudy ? "부표 고리 안에 머물면 큰 어항으로 옮겨요." : "주황 부표로 돌아가면 함께한 물고기가 노트에 남아요.";
   if (!sameWater(player)) return "";
+  // The steering tip is for the very first fish.
+  if (guided && (record.counts.some(Boolean) || outing.fish.length)) return "";
   return idleTip();
 }
 // The chart's radar looks for the nearest one still at large.
@@ -1387,8 +1871,9 @@ function chapterPriority() {
     time < Math.max(edgeUntil, noticeUntil, breathTipUntil, radioUntil);
 }
 function cues() {
-  chart?.update(player,boatRoute,!duel && (stage === "deck" || stage === "diving"),time,whereIs);
   const diving = stage === "diving";
+  chart?.update(player,boatRoute,!duel && (stage === "deck" || stage === "diving"),time,whereIs,
+    guided ? guideCues(diving) : undefined);
   if (pendingHints.size && time >= radioUntil && !duel && diving) {
     for (const id of pendingHints) {
       if (outing.has(id)) {
@@ -1409,7 +1894,7 @@ function cues() {
     note = step ? lessons[step] : guidance(homeDistance);
   const chapterField = compare?.memo >= 0;
   const chapterMemo = (compare?.observing || chapterField || compare?.awaitingBoat) && diving && !chapterPriority();
-  const chapterStatus = chapterChase?.status || (chapterMemo ? compare.status() : "");
+  const chapterStatus = chapterChase?.status || (chapterMemo ? compare.status(guided) : "");
   const chapterNotice = chapterMemo && !!chapterStatus && !step && (!outing.count || homeDistance >= 8);
   // Meeting a fish must not shuffle the panel: keep the memo, leave out the full count.
   const chapterSea = (chapterField || !!compare?.observing && !pastKelp()) && diving && !duel && !routeShown && !outing.full;
@@ -1419,13 +1904,13 @@ function cues() {
   $("hud").classList.toggle("chapter-observing", chapterSea);
   if (duelStudy) {
     const slots = noticeSlots({
-      chart: !$("next-family").hidden,
+      chart: !guided && !$("next-family").hidden,
       radio: diving && time < radioUntil,
       urgent: !!note && (!!duel || time < edgeUntil || time < noticeUntil),
       memo: diving && !duel && time < memoUntil,
       timed: !!step || (!!note && time < Math.max(tipUntil, turnTipUntil)),
       breath: diving && !duel && time >= turnTipUntil && time < breathTipUntil && underwater(player),
-      buoy: diving && wentOut && !duel,
+      buoy: !guided && diving && wentOut && !duel,
       note: !!note,
     });
     for (const id of ["white-radio", "white-memo", "breath-tip", "home-text", "note"]) {
@@ -1454,9 +1939,8 @@ function cues() {
     }
   }
   $("hud").classList.toggle("on-deck", duelStudy && stage !== "diving");
-  $("place").textContent = duelStudy && (stage === "deck" || stage === "boarding") ? berthName(dock)
+  if (!guided) $("place").textContent = duelStudy && (stage === "deck" || stage === "boarding") ? berthName(dock)
     : placeName(locked ? Math.max(FOREST_EDGE + .001,player.z) : player.z, duelStudy && !locked, duelStudy ? player.x : undefined);
-  $("depth").textContent = Math.max(0, -player.y).toFixed(1) + " m";
   $("home-text").textContent = routeShown
     ? "부표 " + homeDistance.toFixed(0) + " m" + (duelStudy ? " · 안내 끄기" : "")
     : duelStudy ? "가까운 부표 찾기" : "부표 찾기";
@@ -1622,7 +2106,6 @@ function showSurfaceChoice() {
     saveRecord(remember(record, "bowl"));
     firstTransfer = false;
   }
-  $("gift-call").hidden = !record.awaitingBoard;
   $("surface-choice").hidden = false;
 }
 function chooseSurface(board) {
@@ -1748,7 +2231,9 @@ function update(dt) {
       if (boatRoute.moving && !duel && !followTipUntil) followTipUntil = time + 4.2;
     }
     // With closely spaced future buoys, wait for the berth before gripping.
-    const ready = !boatRoute?.moving;
+    // Nor does the line catch a swimmer who is after a fish, unless the buoy is where they are bound.
+    if (tracked && trackingTime > 0 && !trackingOff) chaseUntil = time + 4;
+    const ready = !boatRoute?.moving && (time >= chaseUntil || routeShown);
     homeDwell = ready && !duel ? returnDwell(player, guideBuoy(), wentOut, homeDwell, dt) : 0;
     // The swimmer glides in with arms forward once it heads for the buoy.
     player.buoy = ready && wentOut && !duel ? [guideBuoy().x, guideBuoy().z] : null;
@@ -1784,8 +2269,9 @@ function update(dt) {
       if (landing >= duration) {
         stage = "transfer";
         landing = 0;
+        if (guided && outing.count) guideSaved = guideMemo.save({ ...guideSaved, returns: guideSaved.returns + 1 });
         outing.unload(time);
-        routeShown = false;
+        routeShown = homing = false;
         homeDwell = 0;
         player = waitingPlace();
       }
@@ -1808,6 +2294,8 @@ function update(dt) {
         if (!record.counts.some(Boolean) && !record.tutorial?.bowl) firstTransfer = true;
         saveRecord(next);
         updateCount();
+        // The thirteenth arrival opens grandpa's request beside the buoy.
+        if (guided) loadChapter();
       }
       if (!outing.count && landing >= RETURN.breath) {
         showSurfaceChoice();
@@ -1846,6 +2334,7 @@ function frame(stamp) {
   if (!world || document.hidden || port?.visible) return;
   const dt = Math.min(0.1, Math.max(0.001, (stamp - last) / 1000));
   last = stamp;
+  refreshGuide();
   if (stage === "rest" || stage === "lost" || restore?.active || compare?.active || chaseTrial?.noting) return;
   if (crossing > 0) {
     const half = BOAT.crossing / 2;
@@ -1853,6 +2342,10 @@ function frame(stamp) {
     if (stage === "result" && crossing <= half) {
       crossing = half;
       start(mode, true);
+    }
+    if (stage === "ferrying" && crossing <= half) {
+      crossing = half;
+      boardFromSea();
     }
     $("crossing").style.opacity = 1 - Math.abs(crossing / half - 1);
     $("crossing").hidden = !crossing;
@@ -1871,7 +2364,7 @@ function frame(stamp) {
     time += dt;
     giftTime += dt;
     if (growth != null) growth += dt;
-    player = onDeck(dock, time, giftTime);
+    if (!giftAfloat) player = onDeck(dock, time, giftTime);
     updateAnimals(dt);
     world.follow(player, dt);
     draw(dt);
@@ -1928,7 +2421,7 @@ function frame(stamp) {
   restore?.frame(player, dt, {
     diving: stage === "diving" && underwater(player), away: !!duel || !!chapterChase?.active,
     interrupted: routeShown || homeDwell > 0 || time < Math.max(edgeUntil, noticeUntil, radioUntil),
-    reach: shownReach, angle: shownAngle, companions: outing.fish,
+    reach: shownReach, angle: shownAngle, companions: outing.fish, guided, tell: time < tellUntil,
   });
   chapterChase?.frame(player, stage === "diving" && !chapterPriority());
   compare?.frame({
@@ -2170,6 +2663,11 @@ function failure(message) {
   restore?.close();
   compare?.close();
   if ($("settings").open) $("settings").close();
+  heldFrom = null;
+  guideBox?.close();
+  noteBook?.close();
+  over?.close();
+  if (strip) strip.hidden = true;
   $("open-settings").hidden = true;
   crossing = 0;
   $("crossing").hidden = true;
@@ -2190,17 +2688,33 @@ function failure(message) {
 }
 canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
-  failure("화면 연결이 끊겼어요. 다시 열면 노트 기록을 이어갈 수 있어요.");
+  if (seaLost) return;
+  if (over?.open && world && stage === "rest") {
+    // Two pictures were one too many for this device. Close the aquarium and wait for the sea.
+    seaLost = tankFailed = true;
+    over.close();
+    return;
+  }
+  failure(lostMessage);
+});
+canvas.addEventListener("webglcontextrestored", () => {
+  if (!seaLost) return;
+  seaLost = false;
+  clearTimeout(lostTimer);
+  world.resize();
+  draw(0);
+  releaseGame();
+  tankClosed();
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid37");
+    const { createWorld } = await import("./reef-world.mjs?v=kid38");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy, bareRocks), artReady, compare?.art]);
     if (stage === "lost") return;
     if (chapterMode && !restoreTrial) chapterChase = createChapterChase({ element: $, world, enableTap, audio,
       radio: chapterRadio, capture: photo => compare.captureGrouper(photo, clearInput, () => audio.cue("secured")) });
     if (chaseTest) {
-      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid37");
+      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid38");
       chaseTrial = createChaseTrial({ element: $, world, audio, enableTap, clearInput, draw,
         switchStage(next, pose) {
           stage = next;
@@ -2231,6 +2745,12 @@ async function prepareWorld() {
     }
     world.follow(player, 0, true);
     stage = "ready";
+    if (guided) {
+      // The deck names the same fish the dive will start with.
+      chart.start(record, player, locked, world.portrait);
+      syncChapterButtons();
+      refreshGuide(true);
+    }
     $("open-settings").hidden = !duelStudy || chapter;
     $("start").textContent = startLabel ?? modeNames[modes[0]];
     $("burst-start").disabled = !shoal;
@@ -2262,7 +2782,8 @@ async function prepareWorld() {
       $("entry-status").hidden = true;
       $("embark").disabled = false;
     } else if (duelStudy && needsGift(record)) beginGift("ready");
-    else if (compare?.needsRequest || compare?.needsEnding || (restorePlan && compare?.ended)) readyOnDeck();
+    else if (giftDue() || compare?.needsRequest || (guided && compare?.needsDebrief) || compare?.needsEnding ||
+      (restorePlan && compare?.ended)) readyOnDeck();
     else measureIntro();
     if (port && !port.visible) $("start").focus({preventScroll:true});
     last = performance.now();

@@ -1,14 +1,14 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid37";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid38";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid37";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid38";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid37";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid38";
 
-import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid37";
-import { gurnardResidents } from "./reef-gurnard.mjs?v=kid37";
-import { stingrayResidents } from "./reef-stingray.mjs?v=kid37";
-import { catsharkResidents } from "./reef-catshark.mjs?v=kid37";
+import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid38";
+import { gurnardResidents } from "./reef-gurnard.mjs?v=kid38";
+import { stingrayResidents } from "./reef-stingray.mjs?v=kid38";
+import { catsharkResidents } from "./reef-catshark.mjs?v=kid38";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -652,18 +652,29 @@ export function boatCamera(p, halfHeight, model = CAPTAIN) {
 export const TRACK_RADIUS = 1.5;
 export const TRACK_SECONDS = 1.2;
 export const FOLLOW_TRACK = Object.freeze({
-  seconds: 2.5, lost: 6.2, grace: 0.24, decay: 0.58,
-  // The kick closes part of this target gap. At full power the median is 3.6.
-  gap: 3.86, reach: 4.8, near: 5.05, wait: 5.38, margin: 5,
+  seconds: 2.5, lost: 6.2, grace: 0.24, decay: 0.08,
+  // A fish that sprinted out of the fan stays the one pursued: another fish
+  // takes its place only after swap seconds outside, or once the gauge is empty.
+  swap: 8,
+  // A fish that has run far slows at wait, near the edge of the view. Beside
+  // a swimmer who has stopped it lingers inside the reach, and backs off only
+  // when it is nearer than that.
+  gap: 3.86, reach: 4.8, near: 5.05, wait: 5.7, linger: 4.25, margin: 5, aside: 1.35, berth: 8,
 });
+// Each kind swims at its own pace, as shares of the captain's full speed:
+// a jog the captain gains on, a lean and a hard tail beat (tell seconds), a
+// sprint ahead and aslant (dash for at most burst seconds, veer radians to one
+// side of straight away from the swimmer), then a tired spell that recovers to
+// the jog. It bolts when the swimmer comes within spook of it, after calm
+// seconds held in the fan, and not before rest seconds have passed since the
+// last sprint. A swerve turns the later part of the sprint to the other side.
 export const FOLLOW_SWIM = Object.freeze({
-  // Initial bend in radians, side and seconds between alternating bends.
-  0: { bend: .105, side: 1 },
-  2: { bend: .16, side: -1 },
-  4: { bend: .31, side: 1, reverse: 1.9 },
-  5: { bend: .31, side: -1, reverse: 2.1 },
-  6: { bend: .08, side: 1 },
-  7: { bend: .267, side: -1 },
+  0: { side: 1, jog: .75, tired: .5, recover: 1, dash: 1.5, burst: 1.1, tell: .45, veer: .8, spook: 4.6, calm: 0, rest: .2 },
+  2: { side: -1, jog: .85, tired: .55, recover: .9, dash: 1.9, burst: 1.1, tell: .36, veer: .8, swerve: .75, spook: 4.1, calm: 0, rest: .2 },
+  4: { side: 1, jog: .85, tired: .55, recover: .9, dash: 1.7, burst: 1.1, tell: .36, veer: .87, spook: 4.6, calm: 0, rest: .2 },
+  5: { side: -1, jog: .8, tired: .5, recover: 1, dash: 1.6, burst: 1.1, tell: .36, veer: .85, spook: 4.8, calm: 0, rest: .2 },
+  6: { side: 1, jog: .78, tired: .52, recover: .9, dash: 1.5, burst: 1.1, tell: .42, veer: .85, spook: 4.6, calm: 0, rest: .2 },
+  7: { side: -1, jog: .8, tired: .5, recover: 1, dash: 1.6, burst: 1.1, tell: .42, veer: .75, spook: 4.4, calm: 0, rest: .2 },
 });
 export function followTrackStep(fill, off, inside, dt, driving = true) {
   if (inside && driving) return { fill: Math.min(FOLLOW_TRACK.seconds, fill + dt), off: 0 };
@@ -1104,16 +1115,26 @@ export function shyFish(entry, patrol, captain, dt, heading) {
   return { time: patrol.time, position: p, place: p, fleeing: false, dodgeSide: -side };
 }
 
-// Excursions can cross a habitat border, never the sea edge or a rock.
-const escapeWaters = new Map(Object.keys(FOLLOW_SWIM).map(Number).map(s => {
-  const h = homeOf(s), extra = FOLLOW_TRACK.margin;
-  return [s, {
-    x: [Math.max(-HALF_WIDTH,h.x[0]-extra), Math.min(HALF_WIDTH,h.x[1]+extra)],
-    z: [Math.max(LIMIT_Z,h.z[0]-extra), h.z[1]+extra],
-  }];
-}));
+// A pursued fish may run anywhere between the shore and the kelp, from one sea
+// edge to the other, round the rocks. A habitat border is not something the
+// swimmer can see, so the fish does not turn there; into the kelp it goes no
+// farther than the margin.
+const escapeWaters = new Map(Object.keys(FOLLOW_SWIM).map(Number).map(s => [s, {
+  x: [-HALF_WIDTH, HALF_WIDTH],
+  z: [Math.max(LIMIT_Z,Math.min(homeOf(s).z[0],zAt(35))-FOLLOW_TRACK.margin), zAt(0)],
+}]));
 export function escapeClear(from, to, id) {
   return contains(escapeWaters.get(id),to.x,to.z) && fishClear(from,to);
+}
+
+// How far the fish can swim on a course before the shore or the end of its water.
+function escapeRoom(e, p, angle) {
+  const h = escapeWaters.get(e.s), x = Math.sin(angle), z = Math.cos(angle);
+  const south = Math.min(h.z[1],shoreLimit(p.x));
+  let room = Infinity;
+  if (Math.abs(x) > 1e-6) room = Math.min(room,((x > 0 ? h.x[1] : h.x[0])-p.x)/x);
+  if (Math.abs(z) > 1e-6) room = Math.min(room,((z > 0 ? south : h.z[0])-p.z)/z);
+  return Math.max(0,room);
 }
 
 // Local tangent planes give the nose room to turn before it reaches a bank.
@@ -1158,7 +1179,7 @@ function waitingPocket(e, captain, p, away, body, side) {
   const h = escapeWaters.get(e.s);
   for (let i=0; i<=24; i++) {
     const angle = away + side*(i%2 ? 1 : -1)*Math.ceil(i/2)*Math.PI/12;
-    const x = captain.x+FOLLOW_TRACK.wait*Math.sin(angle), z = captain.z+FOLLOW_TRACK.wait*Math.cos(angle);
+    const x = captain.x+FOLLOW_TRACK.linger*Math.sin(angle), z = captain.z+FOLLOW_TRACK.linger*Math.cos(angle);
     if (x<h.x[0]+.42 || x>h.x[1]-.42 || z<h.z[0]+.42 || z>Math.min(shoreLimit(x),h.z[1])-.42) continue;
     const y = Math.max(p.y,bottom(x,z)+body.radius+.52);
     const q = {x,y,z};
@@ -1173,8 +1194,12 @@ function escapeFish(e, patrol, home, p, captain, dx, dz, distance, dt, heading, 
   const face = heading ?? patrol.lastBearing ?? Math.atan2(ahead.x-home.x,ahead.z-home.z);
   const trail = patrol.trail ?? [home];
   const returning = !captain || distance > (patrol.fleeing ? FOLLOW_TRACK.lost : FOLLOW_TRACK.near);
-  let cycle = patrol.cycle ?? 0, course, speed;
-  let approach = patrol.approach;
+  let course, speed;
+  // The pace: which part of its own rhythm the fish is in, and for how long.
+  let beat = patrol.beat ?? "jog", since = (patrol.since ?? 99) + dt, dashes = patrol.dashes ?? 0;
+  let dashSide = patrol.dashSide ?? profile.side, dashCourse = patrol.dashCourse, pressed = patrol.pressed ?? 0, drift = patrol.drift;
+  let axis = returning ? undefined : patrol.axis, axisTurn = returning ? 0 : patrol.axisTurn || 0;
+  let lean = 0, kick = 0;
   let pocket = null, rest = 0;
   if (returning) {
     // Walk the clear waypoints back. Cut corners only across clear water.
@@ -1190,15 +1215,16 @@ function escapeFish(e, patrol, home, p, captain, dx, dz, distance, dt, heading, 
       const q = {x:mix(p.x,goal.x,t),y:mix(p.y,goal.y,t),z:mix(p.z,goal.z,t)};
       q.y = Math.max(q.y,fishBodyFloor(q,next,body));
       if (Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<=2.65*dt+1e-6 && fishBodyClear(q,next,body) && escapeClear(p,q,e.s))
-        return {time:patrol.time,position:q,place:q,trail,turnInPlace:next,lastBearing:next,fleeing:false};
+        return {time:patrol.time,position:q,place:q,trail,turnInPlace:next,lastBearing:next,fleeing:false,lean:0};
     }
     if (Math.hypot(goal.x-p.x,goal.z-p.z) < .32 && trail.length>1) trail.pop();
     if (gap <= 2.65*dt && goal===trail[0] && fishBodyClear(home,face,body)) {
       const aim = Math.atan2(ahead.x-home.x,ahead.z-home.z);
       const next = face + clamp(deltaAngle(face,aim),-6*dt,6*dt);
-      return {time:patrol.time,position:home,fleeing:false,turnInPlace:next,joining:true};
+      return {time:patrol.time,position:home,fleeing:false,turnInPlace:next,joining:true,lean:0};
     }
     course = Math.atan2(goal.x-p.x,goal.z-p.z);
+    beat = "jog";
     speed = Math.min(2.65,gap/dt);
   } else {
     const away = Math.atan2(dx,dz);
@@ -1207,32 +1233,105 @@ function escapeFish(e, patrol, home, p, captain, dx, dz, distance, dt, heading, 
     const vz = previous ? (captain.z-previous.z)/dt : captain.vz || 0;
     const closing = clamp((vx*dx+vz*dz)/(distance || 1),0,7);
     const moving = captain.driving ?? Math.hypot(vx,vz)>.12;
-    cycle += moving ? dt : 0;
-    const lap = profile.reverse ? cycle/profile.reverse : 0;
-    const side = profile.side * (Math.floor(lap)%2 ? -1 : 1);
-    const signal = smooth((lap%1-.78)/.22);
-    const angle = captain.heading == null ? away : Math.PI-captain.heading;
-    const lead = clamp(deltaAngle(away,angle),-.65,.65);
-    const coast = profile.reverse ? 1 : 1-.87*smooth((cycle%4.7-1.4)/.45)*smooth((4.7-cycle%4.7)/.5);
-    const bend = profile.bend*coast*(1-.72*signal)*smooth((distance-1.65)/1.2);
-    const wish = moving ? away + lead*.98 + side*bend :
-      away + side*(Math.PI/2 + Math.atan((distance-FOLLOW_TRACK.wait)*3));
-    course = escapeCourse(e,p,face,wish,away,distance,body,patrol.course ?? wish,side);
-    // Average the closing speed across kicks. The fish regulates its own
-    // travel, letting the swimmer close on a kick and fall back on a glide.
-    const radial = Math.cos(course-away);
-    approach = mix(approach ?? Math.min(3.5,closing), closing, blend(1.65,dt));
-    if (moving) {
-      const error = FOLLOW_TRACK.gap-distance;
-      const desired = (approach + 1.48*error)/Math.max(.83,radial);
-      const surge = smooth((2.85-distance)/.95);
-      speed = clamp(desired*(1-.15*signal), .48, 4.13+surge*.35);
-      if (radial<.25 && distance<2.7) speed = Math.max(speed,3.95);
+    const full = SPEED.water*SPEED.factor;
+    // It lets the swimmer come up, then bolts. Calm seconds count only while
+    // it is held in the fan, so a slow hand gets them too.
+    // The phone screen is narrower from side to side than it is deep, so a
+    // fish off to the east or west counts as farther when it must stay in view.
+    const far = Math.max(distance, FOLLOW_TRACK.aside*Math.abs(dx));
+    // The line of flight is where the swimmer comes from. It follows the
+    // swimmer slowly, so the whole path runs on ahead and not round the swimmer.
+    axis ??= away;
+    const room = escapeRoom(e,p,axis);
+    if (room < FOLLOW_TRACK.berth) {
+      // Well before the shore or the end of its water the line bends to the
+      // roomier side, the way the fish is already going if both are alike,
+      // and the fish runs on along the edge instead of into it.
+      const going = beat === "jog" ? Math.sin(deltaAngle(axis,face)) : dashSide;
+      axisTurn ||= escapeRoom(e,p,axis+1.1) + 3*going >= escapeRoom(e,p,axis-1.1) ? 1 : -1;
+      axis += axisTurn*2*(1-room/FOLLOW_TRACK.berth)*dt;
     } else {
-      speed = clamp(.48+(FOLLOW_TRACK.wait-distance)*1.65,.46,3.35)*(1-.32*signal);
+      axisTurn = 0;
+      axis += deltaAngle(axis,away)*blend(.35,dt);
+    }
+    // The line never points back past the swimmer: there it turns the other way round.
+    const astray = deltaAngle(away,axis);
+    if (Math.abs(astray) > 1.2) {
+      axis = away + Math.sign(astray)*1.2;
+      if (axisTurn === Math.sign(astray)) axisTurn = -axisTurn;
+    }
+    const held = moving && distance < FOLLOW_TRACK.reach && (captain.heading == null ||
+      inTrackRange("duel",dx,dz,captain.heading,FOLLOW_TRACK.reach,DUEL_HALF_ANGLES[e.s]));
+    if (beat === "jog" && held) pressed += dt;
+    if (beat === "jog" && moving && pressed >= profile.calm && since >= (profile.rest ?? 0) && distance < profile.spook) {
+      beat = "tell";
+      since = pressed = 0;
+      // Back across the line of flight, so that the path zigzags on ahead.
+      // Right on the line it mostly takes the other side than last time.
+      const chance = Math.sin((dashes+1)*12.9898 + e.phase*78.233)*43758.5453;
+      const off = deltaAngle(axis,away);
+      dashSide = axisTurn || (Math.abs(off) > .1 ? -Math.sign(off) : dashSide*(chance - Math.floor(chance) < .72 ? -1 : 1));
+      // It leans the way it can really go: towards open water, not a rock or the edge.
+      const blocked = side => {
+        const wish = away + side*profile.veer;
+        return Math.abs(deltaAngle(wish, escapeCourse(e,p,face,wish,away,distance,body,wish,side))) +
+          Math.max(0, 1-escapeRoom(e,p,wish)/FOLLOW_TRACK.berth);
+      };
+      if (blocked(dashSide) > .35 && blocked(-dashSide) < blocked(dashSide)) dashSide = -dashSide;
+      if (axisTurn) axisTurn = dashSide;
+    } else if (beat === "tell" && since >= profile.tell) {
+      beat = "dash";
+      since = 0;
+      dashCourse = away + dashSide*profile.veer;
+    } else if (beat === "dash" && (since >= profile.burst || far > FOLLOW_TRACK.wait-.15)) {
+      beat = "jog";
+      since = 0;
+      dashes++;
+      drift = patrol.course;
+    }
+    // It flees straight away from the swimmer, leaning a little to its line of flight.
+    let wish = away + clamp(deltaAngle(away,axis),-1.1,1.1);
+    // With the swimmer close, no sprint or coasting carries the fish past them.
+    const open = mix(1.2,Math.PI,smooth((distance-2)/1.5));
+    if (beat === "tell") {
+      // The body leans and the nose starts round to the side it will take.
+      const ready = smooth(since/(.7*profile.tell));
+      wish += dashSide*.28*ready;
+      lean = dashSide*ready;
+      kick = smooth(since/.12);
+      speed = full*profile.jog;
+    } else if (beat === "dash") {
+      const swerved = profile.swerve && since > profile.swerve*profile.burst;
+      wish = swerved ? dashCourse - 2*dashSide*profile.veer : dashCourse;
+      lean = swerved ? 0 : dashSide*(1-smooth(since/.3));
+      kick = 1;
+      wish = away + clamp(deltaAngle(away,wish),-open,open);
+      // Stay in view: the sprint eases off before the fish is out of sight.
+      speed = full*profile.dash*(1-.45*smooth((far-FOLLOW_TRACK.wait+.7)/.9));
+    } else if (moving) {
+      // Spent after a sprint, it coasts on the way it was going and comes
+      // round to the line of flight as it gets its breath back.
+      if (drift != null && since < profile.recover) wish += deltaAngle(wish,drift)*(1-smooth(since/profile.recover));
+      wish = away + clamp(deltaAngle(away,wish),-open,open);
+      // Then back to a jog the captain can gain on.
+      speed = full*mix(profile.tired, profile.jog, smooth(since/profile.recover));
+      // Linger near the edge of the view instead of leaving it.
+      speed *= 1-.8*smooth((far-FOLLOW_TRACK.wait+.45)/.6);
+      // Never be run over: at close quarters match the swimmer.
+      if (distance < 2.5) speed = Math.max(speed, Math.min(closing, 1.08*full)*smooth((2.5-distance)/.5));
+    } else {
+      wish = away + profile.side*(Math.PI/2 + Math.atan((distance-FOLLOW_TRACK.linger)*3));
+    }
+    course = escapeCourse(e,p,face,wish,away,distance,body,patrol.course ?? wish,beat === "jog" ? profile.side : dashSide);
+    const radial = Math.cos(course-away);
+    if (beat === "jog" && moving) {
+      if (radial<.25 && distance<2.7) speed = Math.max(speed,3.95);
+    } else if (beat === "jog") {
+      speed = clamp(.4+(FOLLOW_TRACK.linger-distance)*1.5,.34,3.35);
       if (distance < 2.65 && radial < .45) speed = Math.max(speed,2);
       rest = (patrol.rest || 0) + dt;
       if (rest>.85) {
+        const side = profile.side;
         pocket = (patrol.stuck ? null : patrol.pocket) ?? waitingPocket(e,captain,p,away,body,side);
         if (pocket) {
           const x = pocket.x-p.x, z = pocket.z-p.z, gap = Math.hypot(x,z);
@@ -1264,10 +1363,17 @@ function escapeFish(e, patrol, home, p, captain, dx, dz, distance, dt, heading, 
     Math.max(level, floor+.22, fishBodyFloor(p,facing,body)+.12);
   const desired = speed*(1-.82*smooth((Math.abs(gap)-.9)/1.25));
   const prior = patrol.cruise ?? Math.min(1.35,desired);
-  const cruise = returning || rest ? desired : prior + clamp((desired-prior)*blend(6.4,dt), -11*dt, 10*dt);
+  // Speed changes are gradual, also when the swimmer stops and the fish idles.
+  // It darts off quickly, brakes into a swerve, and loses its way slowly.
+  const cruise = returning ? desired : beat === "dash" ? prior + clamp(desired-prior, -16*dt, 18*dt) :
+    prior + clamp((desired-prior)*blend(rest ? 9 : 6.4,dt), -9*dt, 10*dt);
   const step = cruise*dt;
-  const state = {time:patrol.time, fleeing:!returning, course, cycle, approach, cruise, rest, pocket, turn, trail, lastBearing:facing,
-    captain:captain && {x:captain.x,z:captain.z}};
+  // The lean and the harder tail beat come on and go off gradually.
+  lean = (patrol.lean ?? 0) + (.62*lean-(patrol.lean ?? 0))*blend(11,dt);
+  kick = (patrol.kick ?? 0) + (kick-(patrol.kick ?? 0))*blend(kick ? 14 : 3.5,dt);
+  if (Math.abs(lean) < 1e-4) lean = 0;
+  const state = {time:patrol.time, fleeing:!returning, course, beat, since, pressed, dashes, dashSide, dashCourse, drift, axis, axisTurn, lean, kick,
+    cruise, rest, pocket, turn, trail, lastBearing:facing, captain:captain && {x:captain.x,z:captain.z}};
   for (const fraction of [1,.4,.12]) {
     const length = step*fraction;
     const height = (targetY-p.y)*(returning || rest ? 1 : blend(4.4,dt));
