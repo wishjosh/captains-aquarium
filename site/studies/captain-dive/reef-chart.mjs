@@ -1,8 +1,8 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid41";
-import { BUOYS } from "./reef-buoys.mjs?v=kid41";
-import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid41";
-import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid41";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid42";
+import { BUOYS } from "./reef-buoys.mjs?v=kid42";
+import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid42";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid42";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -182,7 +182,8 @@ export function createChart(root) {
     spot.innerHTML = fish ? blip : "";
     if (fish) spot.setAttribute("transform", translate(...chartPoint(fish)));
   }
-  // The same mark for every chapter: a point, a wide circle to search in, a buoy or the boat.
+  // The same mark for every chapter: a blinking point, a buoy or the boat.
+  // An area has no point until the player has been looking for a while.
   function mark(aim) {
     const key = !aim ? "" : [aim.kind, aim.id, aim.x, aim.z, aim.rx, aim.rz].map(v => typeof v === "number" ? v.toFixed(1) : v ?? "").join("|") + (aim.urge ? "!" : "");
     if (key === aimKey) return;
@@ -190,9 +191,7 @@ export function createChart(root) {
     aimKey = key;
     aimed = aim;
     const [x,y] = aim?.x == null ? [] : chartPoint(aim);
-    goal.innerHTML = aim?.kind === "ring"
-      ? `<ellipse class="aim-ring" cx="${x}" cy="${y}" rx="${aim.rx}" ry="${aim.rz}" fill="#ffe14a40" stroke="#a63825" stroke-width="1.5" stroke-dasharray="3.2 2.6"/>`
-      : aim?.kind === "point" ? `<g transform="${translate(x,y)}">${blip}</g>` : "";
+    goal.innerHTML = aim?.kind === "point" || (aim?.kind === "area" && aim.urge) ? `<g transform="${translate(x,y)}">${blip}</g>` : "";
     port.setAttribute("visibility", book.full || aim?.kind === "buoy" ? "visible" : "hidden");
     boatRing.setAttribute("visibility", aim?.kind === "boat" ? "visible" : "hidden");
     small.firstElementChild.classList.toggle("urge", !!aim?.urge);

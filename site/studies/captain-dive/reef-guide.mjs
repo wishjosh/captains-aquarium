@@ -1,16 +1,17 @@
 // One rule for "what to do now", from the first deck to the last revisit.
 // Every screen shows the value this module returns and writes no sentence of its own.
-import { reefSpecies as species, homeOf, FOREST_EDGE } from "./reef-species.mjs?v=kid41";
-import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid41";
-import { phase } from "./reef-restore-state.mjs?v=kid41";
-import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid41";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid41";
+import { reefSpecies as species, homeOf, FOREST_EDGE } from "./reef-species.mjs?v=kid42";
+import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid42";
+import { phase } from "./reef-restore-state.mjs?v=kid42";
+import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid42";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid42";
 
 export const guideKey = journeyKey + "-guide";
 // Buoy returns that come before the shortcut back to the boat is offered.
 export const RETURNS = 3;
 export const STUCK = { point: 60, tell: 120 };
 // The same ids as reef-compare.mjs and reef-field-memos.mjs; a test keeps them in step.
+export const CREVICES = 3;
 export const placeIds = ["white", "forest"];
 export const memoIds = ["abalone", "young", "coral", "grouper"];
 
@@ -20,11 +21,11 @@ export const words = {
   find: name => name + " 찾기",
   listen: who => names[who] + " 이야기 듣기",
   all: "다 모았어요!", buoy: "부표로 가요", full: "가득 찼어요! 부표로",
-  places: "메모 자리 찾기", crevices: "바위틈 살피기", young: "어린 물고기 찾기", coral: "새로운 것 찾기",
+  places: "같은 곳 찾기", crevices: "바위틈 살피기", young: "어린 물고기 찾기", coral: "새로운 것 찾기",
   grouper: "자바리 사진 찍기", seen: "다 봤어요! 배로",
   sites: "심을 자리 찾기", nursery: "감태 기르러 배로", grow: "어린 감태 기르기", plant: "감태 심기",
   planted: "다 심었어요! 배로", revisit: "심은 감태 보러 가기", far: "더 먼 바다로 가요",
-  ship: "배 밑 손보기", turtle: "거북 영상 담기", dolphin: "돌고래 찾기", fins: "등지느러미 담기", leap: "뛰어오를 때 찍기",
+  ship: "배 밑 손보기", turtle: ["거북 머리 찍기", "거북 앞발 찍기", "거북 등딱지 찍기"], dolphin: "돌고래 찾기", fins: "등지느러미 담기", leap: "뛰어오를 때 찍기",
   home: "제주 바다로 돌아가요", free: "자유롭게 둘러보기",
   why: "왜", left: "남은 것", next: "끝나면", chart: "해도 보기", go: "계속하기", tank: "수조", note: "노트",
   boat: "배로 돌아가기", todo: "할 일", animals: "바다 생물", past: "지난 이야기", replay: "다시 보기",
@@ -42,7 +43,8 @@ const reasons = {
   plant: ["찾아 둔 자리에 어린 감태를 심어요.", "다 심고 시간이 흐르면 다시 보러 와요."],
   revisit: ["심은 감태가 잘 자랐는지 봐요.", "사진을 찍으면 감태 박사님께 알려요."],
   ship: ["큰 배가 다시 나가도록 배 밑을 손봐요.", "다 고치면 먼 바다로 나가요."],
-  far: ["큰 배를 타고 더 먼 바다로 나가요.", "큰 생물들을 영상에 담아 와요."],
+  far: ["큰 배를 타고 더 먼 바다로 나가요.", "큰 생물들을 사진과 영상에 담아 와요."],
+  photo: ["큰 생물은 데려오지 않고 사진에 담아요.", "세 장을 찍으면 돌고래를 찾으러 가요."],
   film: ["큰 생물은 데려오지 않고 영상에 담아요.", "다 담으면 할아버지께 보여 드려요."],
   after: ["제주 바다 이야기를 마쳤어요.", "거북과 돌고래를 다시 만날 수 있어요."],
 };
@@ -97,7 +99,7 @@ const item = (id, line, more = {}) => ({
 });
 const reason = ([why, next]) => ({ why, next });
 const hear = (talk, speaker, more) => item("talk-" + talk, words.listen(speaker), { icon: "talk", talk, speaker, ...more });
-const fishTarget = id => ({ kind: species[id].clue ? "ring" : "fish", id });
+const fishTarget = id => ({ kind: species[id].clue ? "area" : "fish", id });
 
 function chapters(s) {
   const note = s.note;
@@ -115,7 +117,7 @@ function chapters(s) {
   if (memo >= 0) {
     const line = [words.crevices, words.young, words.coral, words.grouper][memo];
     return item("memo-" + memoIds[memo], line, {
-      count: memo === 0 ? [Math.min(5, s.crevices || 0), 5] : [photos, 5],
+      count: memo === 0 ? [Math.min(CREVICES, s.crevices || 0), CREVICES] : [photos, 5],
       target: { kind: "memo", index: memo }, why: memoReasons[memo], next: reasons.memo[1],
     });
   }
@@ -205,7 +207,9 @@ export function farGuide(state) {
   if (at === farStage.ship || at === farStage.repair) return hear("repair", "harbor");
   if (at === farStage.departure) return item("far", words.far, { icon: "boat" });
   if (at === farStage.turtleTalk) return hear("turtle", "morgan");
-  if (at === farStage.turtle && !turtleDone(state.turtle)) return item("turtle", words.turtle, { count: parts(state.turtle), ...film });
+  // The strip names the part the next photograph is of.
+  if (at === farStage.turtle && !turtleDone(state.turtle)) return item("turtle", words.turtle[state.turtle.findIndex(v => v !== 1)],
+    { count: parts(state.turtle), ...reason(reasons.photo) });
   if (at === farStage.turtle || at === farStage.dolphinTalk) return hear("dolphinGrandpa", "grandpa");
   if (at === farStage.dolphin) {
     const fins = finCount(state.fins);

@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CHASE, blockScene, chaseClear, newChase, refuges, stepChase } from "../site/studies/captain-dive/reef-chase.mjs";
-import { touch } from "../site/studies/captain-dive/kid-brace.mjs?v=kid41";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid41";
+import { touch } from "../site/studies/captain-dive/kid-brace.mjs?v=kid42";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid42";
 import { Group } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js";
 import { deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs";
 
@@ -64,6 +64,11 @@ test("a miss holds its round, three separate runs and two real escapes precede t
   const third = state.pos;
   assert.equal(state.third, true);
   wait(state, "pose", far);
+  assert.deepEqual(state.pos, third);
+  // Tired out, it waits for the picture while the captain is by it, and only then leaves.
+  const beside = { ...state.pos, x: state.pos.x + 3 };
+  for (let i = 0; i < 1500; i++) stepChase(state, beside, tick);
+  assert.equal(state.phase, "pose");
   assert.deepEqual(state.pos, third);
   wait(state, "rest", far);
   assert.equal(state.round, 2);

@@ -1,23 +1,23 @@
-import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar, shipDone, turtleDone } from "./far-gate.mjs?v=kid41";
-import { dialogue } from "./far-dialogue.mjs?v=kid41";
-import { talkBox } from "./reef-talk.mjs?v=kid41";
-import { farWorld } from "./far-world.mjs?v=kid41";
-import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid41";
-import { newSwimmer, swim, deltaAngle, blend } from "./reef-motion.mjs?v=kid41";
-import { steerFine, swimGain } from "./reef-aim.mjs?v=kid41";
-import { shipHints, nextKnot, shipTask, stepShip, angleTo, withinFan } from "./far-ship-dive.mjs?v=kid41";
-import { TURTLE_RANGE, stepFilm, blocksAscent, turtlePartAngle, turtlePath, turtleAvoids, turtleClearance } from "./far-film.mjs?v=kid41";
-import { dolphinView, buoyFilm } from "./far-dolphin-view.mjs?v=kid41";
-import { vec } from "./far-sea.mjs?v=kid41";
+import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar, shipDone } from "./far-gate.mjs?v=kid42";
+import { dialogue } from "./far-dialogue.mjs?v=kid42";
+import { talkBox } from "./reef-talk.mjs?v=kid42";
+import { farWorld } from "./far-world.mjs?v=kid42";
+import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid42";
+import { newSwimmer, swim, deltaAngle } from "./reef-motion.mjs?v=kid42";
+import { steerFine, swimGain } from "./reef-aim.mjs?v=kid42";
+import { shipHints, nextKnot, shipTask, stepShip, angleTo } from "./far-ship-dive.mjs?v=kid42";
+import { turtleView } from "./far-turtle-view.mjs?v=kid42";
+import { dolphinView, buoyFilm } from "./far-dolphin-view.mjs?v=kid42";
+import { vec } from "./far-sea.mjs?v=kid42";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
-import { digitalTank } from "./far-exhibit.mjs?v=kid41";
-import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid41";
-import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid41";
-import { pastEntry } from "./reef-past.mjs?v=kid41";
-import { farNotePage } from "./far-notebook.mjs?v=kid41";
-import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid41";
-import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid41";
-import { journeyKey } from "./reef-settings.mjs?v=kid41";
+import { digitalTank } from "./far-exhibit.mjs?v=kid42";
+import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid42";
+import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid42";
+import { pastEntry } from "./reef-past.mjs?v=kid42";
+import { farNotePage } from "./far-notebook.mjs?v=kid42";
+import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid42";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid42";
+import { journeyKey } from "./reef-settings.mjs?v=kid42";
 
 const $ = id => document.getElementById("far-" + id);
 const mode = farMode(new URLSearchParams(location.search));
@@ -45,12 +45,11 @@ async function open() {
   const art = $("art").querySelector("img");
   const deck = "reef.html";
   for (const exit of [$("return"), $("back"), paused.querySelector("a")]) exit.href = deck;
-  let current, ocean, dolphin, exhibit, partAge = 0, timer, active, lastRobot, releasedAt, blockedTime;
+  let current, ocean, dolphin, turtle, exhibit, timer, active, lastRobot, releasedAt;
   const audio=new CaptureAudio();
   let turnInput, pressId, savedPhoto, queuedPhoto, takePhoto, displayBadges, talkDone = false;
-  let roamAge, shyX, shyZ, shyUntil=0, shipFinish, repairFace;
+  let shipFinish, repairFace;
   const keys = new Set();
-  const point = vec();
   const resetPointer = () => {
     if (turnInput && canvas.hasPointerCapture(turnInput.id)) canvas.releasePointerCapture(turnInput.id);
     turnInput = null;
@@ -102,9 +101,10 @@ async function open() {
   // How to do it shows when it changes and again after a quiet while. The card always has it.
   const HINT = { show: 6, every: 20 }, hintAt = new Map();
   let tip = "";
-  const line = value => {
+  // `always`: the reason a button is missing stays up for as long as it is true.
+  const line = (value, always = false) => {
     let shown = value;
-    if (gameStage() && value && !value.endsWith("!")) {
+    if (gameStage() && value && !always && !value.endsWith("!")) {
       tip = value;
       const last = hintAt.get(value);
       if (last === undefined || clock.time-last >= HINT.every) hintAt.set(value,clock.time);
@@ -260,7 +260,7 @@ async function open() {
   }
   function displayArt(kind, file) {
     picture.dataset.art = kind;
-    art.src = file + "?v=kid41";
+    art.src = file + "?v=kid42";
     picture.hidden = false;
     $("jeju").hidden = kind !== "map";
     $("title").hidden = kind !== "cover";
@@ -273,7 +273,11 @@ async function open() {
     paused.querySelector("a").hidden=current>=stage.grandpa;
     $("resume").textContent=[stage.ship,stage.turtle].includes(current) ? "계속 잠수" : "계속하기";
     $("radio").hidden=true;
-    partAge = 0;
+    if (current !== stage.turtle && current !== stage.dolphinTalk) {
+      turtle?.dispose();
+      turtle = null;
+      delete document.body.dataset.swim;
+    }
     timer = null;
     active = null;
     lastRobot = null;
@@ -324,15 +328,17 @@ async function open() {
     } else if (current === stage.turtle || current === stage.dolphinTalk) {
       ocean = world.show("turtle");
       canvas.hidden = false;
-      if (current === stage.turtle) {
-        Object.assign(player,newSwimmer(),{x: -1.28,y:-3.79,z:5.30,heading:1.68,driveX:0,driveZ:0,aimBase:undefined});
-        roamAge = 0;
-        shyX = shyZ = shyUntil = blockedTime = 0;
-      } else {
-        if (!Number.isFinite(roamAge)) roamAge = shyX = shyZ = 0;
-        if (player.y > -1) Object.assign(player,{x:-.8,y:-3.79,z:4.5,heading:0});
-        talk(dialogue.dolphinGrandpa, () => talk(dialogue.dolphinMorgan,next));
-      }
+      document.body.dataset.swim = "turtle";
+      // Come close, press, look: the camera of chapter three, on a turtle that swims on.
+      turtle ??= turtleView({
+        sea: ocean, hud: ui, state, player, fresh: current === stage.turtle || !(player.y < -1),
+        axis: readAxis, line, badges, stop: stopInput, save,
+        point: (turn, distance) => strip.point(turn, distance),
+        flash: () => cue("secured"),
+        keep(photo) { if (!savedPhoto) savedPhoto = !!store.photo("turtle",photo); },
+        top: () => (text.hidden ? strip.root : text).getBoundingClientRect().bottom,
+      });
+      if (current === stage.dolphinTalk) talk(dialogue.dolphinGrandpa, () => talk(dialogue.dolphinMorgan,next));
     } else if (current === stage.dolphin) {
       ocean = world.show("dolphin");
       canvas.hidden = false;
@@ -508,76 +514,6 @@ async function open() {
     } else line(shipHints[target?.kind ?? task.nearest?.kind] ?? "배 밑을 살펴봐요.");
     return false;
   }
-  function turtleFrame(dt, playable) {
-    if (playable && dt > 0 && !turtleDone(state.turtle)) stepSwim(dt,false);
-    const animal = ocean.turtle;
-    const route = turtlePath(roamAge);
-    const blocked = route.rising && blocksAscent(player,animal.root.position,route.heading);
-    blockedTime = blocked ? blockedTime+dt : 0;
-    const place={x:route.x+shyX,y:route.y-Math.min(.61,blockedTime*.30),z:route.z+shyZ};
-    if (dt>0 && turtleAvoids(player,place,route.heading)) shyUntil=clock.time+.72;
-    const avoiding=clock.time<shyUntil;
-    if (avoiding) {
-      place.x+=Math.cos(route.heading)*dt*1.1;
-      place.z+=Math.sin(route.heading)*dt*1.1;
-    } else {
-      place.x=route.x+shyX*(1-blend(.52,dt));
-      place.z=route.z+shyZ*(1-blend(.52,dt));
-    }
-    const safe=turtleClearance(player,place,route.heading);
-    shyX=safe.x-route.x;
-    shyZ=safe.z-route.z;
-    const distance=Math.hypot(player.x-safe.x,player.y-safe.y,player.z-safe.z);
-    if (!blocked) roamAge += dt;
-    animal.root.position.set(safe.x,safe.y,safe.z);
-    animal.root.rotation.y=-route.heading;
-    animal.update(clock.time,dt,{speed:avoiding ? 1 : .66, turn: blocked ? .86 : .15});
-    ocean.ring.position.copy(animal.root.position);
-    ocean.ring.position.y -= .66;
-    ocean.outerRing.position.copy(ocean.ring.position);
-    ocean.ring.material.opacity = .23 - .14*(distance<TURTLE_RANGE[0]);
-    ocean.sectorParent.position.set(player.x,player.y,player.z);
-    ocean.sectorParent.rotation.y=-player.heading;
-    world.setupCamera({p:player,time:clock.time,dt});
-    const v=player.x-animal.root.position.x, w=player.z-animal.root.position.z;
-    const d=Math.max(.01,Math.hypot(v,w));
-    const along=(v*Math.cos(route.heading)+w*Math.sin(route.heading))/d;
-    const side=Math.abs(w*Math.cos(route.heading)-v*Math.sin(route.heading))/d;
-    let visibleFace=false;
-    for (const [i,node] of Object.values(animal.points).entries()) {
-      const q=node.getWorldPosition(point);
-      if (i===1 && w*Math.cos(route.heading)-v*Math.sin(route.heading)<0) {
-        const center=animal.root.position;
-        q.x=2*center.x-q.x;
-        q.z=2*center.z-q.z;
-      }
-      const mark=world.project(q);
-      const visible=turtlePartAngle(i,along,side,player.y-animal.root.position.y);
-      const aimed=!mark.behind && Math.abs(mark.x)<.82 && Math.abs(mark.y)<.80 && withinFan(player,q,.44);
-      const bright=visible && !blocked && !avoiding && distance>=TURTLE_RANGE[0] && distance<=TURTLE_RANGE[1];
-      if (bright && state.turtle[i]<1) visibleFace=true;
-      if (playable && stepFilm(state.turtle,i,{distance,aimed,blocked:blocked||avoiding,visible},dt)) {cue("secured");save();}
-      marker("turtle"+i,mark,{ value:state.turtle[i], size: [22,27,30][i],
-        opacity: bright ? 1 : .24,kind:state.turtle[i]===1 ? "recorded":"ring"});
-    }
-    badges(["head","flipper","shell"],state.turtle);
-    if(playable && !turtleDone(state.turtle)){
-      const close=distance<TURTLE_RANGE[0]+.17 || avoiding;
-      const bearing=angleTo(player,animal.root.position)+(close ? Math.PI : 0);
-      const delta=deltaAngle(player.heading,bearing);
-      bearingCue(delta,close ? "near" : distance>13.1 ? "move" : visibleFace || Math.abs(delta)>.24 ? "aim" : "wait");
-    } else $("bearing").hidden=true;
-    if (turtleDone(state.turtle)) {
-      line("바다거북을 영상에 담았어요!");
-      partAge += dt;
-      if (partAge>.26 && !savedPhoto) { queuedPhoto = true; takePhoto = "turtle"; }
-      return playable && partAge>1.9;
-    }
-    line(distance > 9 ? "바다거북을 찾아봐요." : "거북이 올 자리에서 기다려 봐요.");
-    if (distance > 7.7) marker("turtle-direction",world.project(animal.root.position),{kind:"edge",edge:true,opacity:.65});
-    return false;
-  }
-
   function pointStick(e) {
     if (e.pointerId !== turnInput?.id) return;
     const a=stickAxes(e.clientX-turnInput.left,e.clientY-turnInput.top);
@@ -593,7 +529,7 @@ async function open() {
     const center=stickCenter(e.clientX,e.clientY,canvas.clientWidth,canvas.clientHeight,{
       map:ui.querySelector(".far-header").getBoundingClientRect(),
       notes:!text.hidden ? text.getBoundingClientRect() : strip.hidden ? null : strip.root.getBoundingClientRect(),
-      wand:hold.hidden ? null : hold.getBoundingClientRect(),
+      wand:(hold.hidden ? turtle?.shutter : hold)?.getBoundingClientRect() ?? null,
     });
     stick.style.left=center.x+"px";
     stick.style.top=center.y+"px";
@@ -630,6 +566,7 @@ async function open() {
     if (!canPlay()) return;
     if (e.key.startsWith("Arrow")) { e.preventDefault(); keys.add(e.key); }
     if (e.code==="Space" && !hold.hidden && !e.repeat) { e.preventDefault(); dolphin.press(); hold.dataset.down="true"; }
+    if (e.code==="Space" && turtle?.press()) e.preventDefault();
   });
   document.addEventListener("keyup",e=>{
     keys.delete(e.key);
@@ -693,7 +630,7 @@ async function open() {
         $("radio").hidden=false;
         done=clock.age>=4;
       }
-    } else if (current===stage.turtle || current===stage.dolphinTalk) done=turtleFrame(dt,current===stage.turtle && !talking);
+    } else if (current===stage.turtle || current===stage.dolphinTalk) done=turtle.frame(dt,current===stage.turtle && !talking,clock.time);
     else if (current===stage.dolphin && !talking) done=dolphin.tick(dt,readAxis()[0],clock.time);
     else if (current===stage.buoy || current===stage.grandpa) {
       buoyFilm(world,ocean,current===stage.grandpa ? 3.1 : clock.age,dt);

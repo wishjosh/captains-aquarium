@@ -1,4 +1,4 @@
-import { T } from "./reef-world.mjs?v=kid41";
+import { T } from "./reef-world.mjs?v=kid42";
 
 export const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const flat = (color, more) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .87, ...more });

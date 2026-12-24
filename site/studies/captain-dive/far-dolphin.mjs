@@ -1,4 +1,4 @@
-import { bigEye, blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid41";
+import { bigEye, blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid42";
 
 const assets = new WeakMap();
 // The trailing edge runs from tip to the aft attachment at negative X.
@@ -77,6 +77,12 @@ function makeAssets(T) {
   });
 
   // Slightly swept pectorals and broad, deeply notched horizontal flukes.
+  // Flat flukes vanish edge-on from the side, so they are larger than life and
+  // tip up behind the tail stock: a tail shows from every view.
+  const raised = ([x,y,z]) => {
+    const back = (x+1.056)*1.35, lift = (y+.036)*1.5, tilt = .5;
+    return [-1.056+back*Math.cos(tilt)+lift*Math.sin(tilt), -.036-back*Math.sin(tilt)+lift*Math.cos(tilt)+z*.52, z*1.15];
+  };
   for (const side of [-1,1]) {
     const mirror = ([x,y,z]) => [x,y,z*side];
     blade(dolphin, [[.371,-.09,.127],[.301,-.128,.241],[.169,-.204,.365],
@@ -84,8 +90,8 @@ function makeAssets(T) {
     mirror([.123,-.155,.24]), mirror([.117,-.185,.234]), "#3f6480", "#8fb2c4", { at: [2,3,5], width: .013, color: "#7fa4b8" });
     blade(dolphin, [[-1.056,-.036,.021],[-1.088,-.030,.16],[-1.176,-.026,.294],
       [-1.287,-.039,.408],[-1.309,-.047,.360],[-1.294,-.048,.216],[-1.242,-.051,.092],
-      [-1.178,-.046,0]].map(mirror), mirror([-1.166,-.011,.161]),
-    mirror([-1.168,-.058,.164]), "#3f6480", "#8fb2c4", { at: [2,3,5], width: .012, color: "#7fa4b8" });
+      [-1.178,-.046,0]].map(raised).map(mirror), mirror(raised([-1.166,-.011,.161])),
+    mirror(raised([-1.168,-.058,.164])), "#3f6480", "#8fb2c4", { at: [2,3,5], width: .012, color: "#7fa4b8" });
     const eyeX = .80, eyeY = .088;
     bigEye(dolphin, [eyeX,eyeY,sideSurface(eyeX,eyeY)-.004], side, .098, "#345570");
 

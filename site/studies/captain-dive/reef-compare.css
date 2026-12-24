@@ -46,11 +46,6 @@
   clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
   transform: rotate(var(--turn));
 }
-#compare-signal.lighting:not(.away)::after {
-  inset: -5px;
-  background: conic-gradient(#fff1bc calc(1turn * var(--light)), transparent 0);
-  mask: radial-gradient(ellipse, transparent 62%, #000 65%);
-}
 #compare-dialog {
   position: fixed;
   inset: 0;
@@ -218,3 +213,52 @@
 #crevice-row:not([hidden]) { display: flex; align-items: center; width: max-content; }
 /* Four quiet choices on the deck sit two by two once the farther sea opens. */
 .duel-study #intro-actions:has(#far-voyage:not([hidden])) > #deck-chapter-note { grid-column: auto; }
+
+/* Come close, press, look: the camera of chapter three. */
+#photo-button {
+  position: absolute;
+  left: 50%;
+  bottom: max(34px, calc(env(safe-area-inset-bottom) + 14px));
+  z-index: 3;
+  width: 116px;
+  padding: 0;
+  border: 0;
+  color: #fff9d9;
+  background: transparent;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  filter: drop-shadow(0 2px 4px #0b3a66a6);
+  animation: photo-ready .28s cubic-bezier(.2, 1.6, .4, 1);
+}
+#photo-button svg { display: block; width: 92px; height: 92px; margin: 0 auto; }
+#photo-button b { display: block; margin-top: 2px; padding: 3px 0; border-radius: 12px; background: #0b3a66; font-size: 16px; line-height: 1.3; }
+#photo-button:active svg { transform: scale(.92); }
+@keyframes photo-ready { from { transform: translateX(-50%) scale(.7); opacity: 0; } }
+#photo-subject.near { z-index: 1; color: #0b3a66; background: #ffe49c; font-weight: 800; }
+#photo-sketch { width: 132px; margin: 0; padding: 5px 5px 3px; border-radius: 5px; background: #fff0c8; box-shadow: 0 3px 9px #103e5133; }
+#photo-sketch img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 3px; }
+#photo-sketch figcaption { font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; color: #815123; }
+#photo-print {
+  position: absolute;
+  left: 50%;
+  bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px));
+  z-index: 3;
+  width: 190px;
+  margin: 0;
+  padding: 7px 7px 5px;
+  border-radius: 4px;
+  background: #fffaf0;
+  box-shadow: 0 6px 18px #0d264a73;
+  transform: translateX(-50%) rotate(-2deg);
+  pointer-events: none;
+  animation: photo-print .3s ease-out;
+}
+#photo-print img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; }
+#photo-print figcaption { font-size: 16px; font-weight: 800; line-height: 1.6; text-align: center; color: #503722; }
+@keyframes photo-print { from { transform: translateX(-50%) translateY(20px) rotate(3deg); opacity: 0; } }
+:is(#photo-button, #photo-subject, #photo-sketch, #photo-print, #photo-print img)[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { #photo-button, #photo-print { animation: none; } }

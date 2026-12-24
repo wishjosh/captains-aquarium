@@ -1,13 +1,13 @@
-import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid41";
-import { deltaAngle, fishBodyClear, newPatrol, newSwimmer, onDeck, HOME, rockBlocksTrack } from "./reef-motion.mjs?v=kid41";
-import { reefSizes } from "./reef-size.mjs?v=kid41";
-import { edgeMark } from "./reef-compare.mjs?v=kid41";
-import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid41";
+import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid42";
+import { deltaAngle, fishBodyClear, newPatrol, newSwimmer, onDeck, HOME, rockBlocksTrack } from "./reef-motion.mjs?v=kid42";
+import { reefSizes } from "./reef-size.mjs?v=kid42";
+import { edgeMark } from "./reef-compare.mjs?v=kid42";
+import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid42";
 
 export const GROUPER = 8;
 export const CHASE = Object.freeze({
   approach: 3.85, turn: .24, tells: [1.27, 1.22, 1.18], dashSpeed: 5.35, escapeSpeed: 7.6,
-  lane: .93, lead: .78, reach: 2.6, gate: 3.1, stop: .53, hide: .19, pose: 3.2, flash: .48,
+  lane: .93, lead: .78, reach: 2.6, gate: 3.1, stop: .53, hide: .19, pose: 3.2, stay: 7, flash: .48,
 });
 const words = {
   memo: "깊은 바위굴에 자바리가 숨어 산다.",
@@ -251,7 +251,8 @@ export function stepChase(state, player, dt) {
       if (!state.third) state.route = state.escape;
       state.time = 0;
     }
-  } else if (phase === "pose" && time >= CHASE.pose) {
+  } else if (phase === "pose" && time >= CHASE.pose && distance(pos, player) > CHASE.stay) {
+    // Worn out, it rests as long as the captain stays by it.
     state.third = false;
     state.phase = "escape";
     state.heading = route.heading;
@@ -274,7 +275,7 @@ const style = `
 #chase-copy p { width: fit-content; margin: 0 0 4px; padding: 5px 8px; border-radius: 6px; color: #fff8e9; background: #102f49ed; font-size: clamp(12px, 3.7vw, 15px); line-height: 1.35; word-break: keep-all; }
 #chase-copy #chase-memo, #chase-copy #chase-radio { background: #fff3d8; color: #3b2c20; }
 #chase-copy #chase-radio:not([hidden]) { box-sizing: border-box; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 7px; }
-#chase-radio::before { content: ""; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #082c52 url("talk-grandpa.webp?v=kid41") center / cover; }
+#chase-radio::before { content: ""; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #082c52 url("talk-grandpa.webp?v=kid42") center / cover; }
 #chase-copy #chase-message.block { background: #ffe396; color: #302817; }
 #chase-count { display: flex; gap: 6px; margin: 7px 0; width: fit-content; }
 #chase-count i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #ffe3a6; background: #133952; }
@@ -288,7 +289,7 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
   const hud = element("hud"), camera = element("duel-hold");
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid41";
+  css.href = "reef-compare.css?v=kid42";
   document.head.append(css);
   const localStyle = document.createElement("style");
   localStyle.textContent = style;
@@ -486,9 +487,10 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
   };
 }
 
-// The chapter uses the same fish, run rules, cues and camera action as the trial.
-export function createChapterChase({ element, world, enableTap, audio, radio, capture, bump }) {
-  const hud = element("hud"), camera = element("duel-hold");
+// The chapter uses the same fish, run rules and cues as the trial. Its camera is the
+// chapter's own button: reef-compare.mjs takes the picture while the fish is `posing`.
+export function createChapterChase({ element, world, audio, radio, capture, bump }) {
+  const hud = element("hud");
   const fish = world.animals.find(f => f.s === GROUPER);
   const notices = hud.querySelector(".bottom-ui");
   const [edge, head, dot] = ["field-chase-edge", "chase-head", "chase-fish"].map(id => {
@@ -504,35 +506,12 @@ export function createChapterChase({ element, world, enableTap, audio, radio, ca
   count.innerHTML = "<i></i><i></i><i></i>";
   count.hidden = true;
   notices.append(count);
-  let state, ready = false, ownsWand = false, photo, materials;
+  let state, photo, materials;
   const scene = blockScene(fish, bump);
   const place = (node, x, y) => {
     node.style.left = x + "px";
     node.style.top = y + "px";
   };
-  function wand(on) {
-    if (on === ownsWand) return;
-    ownsWand = on;
-    camera.disabled = !on;
-    camera.setAttribute("aria-label", on ? words.pose : "물방울 장치 꾹 누르기");
-    element("wand-icon").setAttribute("href", on ? "#icon-cam" : "#icon-a");
-  }
-  function shutter() {
-    if (!ready || !ownsWand || state?.phase !== "pose") return;
-    for (const { material } of materials) material.polygonOffset = false;
-    try { photo = world.compareFrame(state.pos); } catch { photo = null; }
-    state.phase = "flash";
-    state.time = 0;
-    wand(false);
-    const flash = element("photo-flash");
-    flash.classList.remove("on");
-    void flash.offsetWidth;
-    flash.classList.add("on");
-    audio.cue("shot");
-  }
-  camera.addEventListener("click", shutter);
-  // The existing wand tap handler suppresses the compatibility click on touch.
-  enableTap(camera);
   function reset() {
     if (state) {
       for (const { material, units, offset } of materials) {
@@ -544,14 +523,19 @@ export function createChapterChase({ element, world, enableTap, audio, radio, ca
       scene.reset();
     }
     state = photo = null;
-    ready = false;
-    wand(false);
     count.hidden = edge.hidden = head.hidden = dot.hidden = true;
   }
   return {
     reset,
     get active() { return !!state; },
     get status() { return state ? words[state.phase] : ""; },
+    get posing() { return state?.phase === "pose" ? state.pos : null; },
+    taken(picture) {
+      for (const { material } of materials) material.polygonOffset = false;
+      photo = picture;
+      state.phase = "flash";
+      state.time = 0;
+    },
     controls(f) { return !!state && f === fish; },
     step(player, dt, eligible, interrupted) {
       if (!eligible) {
@@ -584,8 +568,7 @@ export function createChapterChase({ element, world, enableTap, audio, radio, ca
     },
     frame(player, visible) {
       count.hidden = edge.hidden = head.hidden = dot.hidden = true;
-      ready = false;
-      if (!state || !visible || ["flash", "note"].includes(state.phase)) { wand(false); return; }
+      if (!state || !visible || ["flash", "note"].includes(state.phase)) return;
       const { phase, heading, pos } = state;
       const successes = state.round + Number(!!state.third);
       count.hidden = false;
@@ -597,8 +580,6 @@ export function createChapterChase({ element, world, enableTap, audio, radio, ca
       const top = p.x > box.right + 23 ? 26 : Math.min(height - 110, box.bottom + 19);
       const slope = ["miss", "rest", "escape"].includes(phase) && Math.abs(player.y - pos.y) >= 1.75;
       const inside = p.x >= 12 && p.x <= width - 12 && p.y >= top && p.y < height - 12 && Math.abs(p.depth) <= 1;
-      ready = phase === "pose" && inside;
-      wand(ready);
       if (!inside || slope) {
         const target = slope ? world.project({ ...pos, y: player.y }) : p;
         const angle = Math.atan2(target.y - origin.y, target.x - origin.x);
@@ -610,7 +591,7 @@ export function createChapterChase({ element, world, enableTap, audio, radio, ca
         edge.hidden = false;
       } else if (phase !== "tell") {
         place(dot, p.x, p.y - 15);
-        dot.hidden = false;
+        dot.hidden = phase === "pose";
       } else if (state.round === 0 || state.misses >= 2) {
         const point = world.project({ x: pos.x + Math.sin(heading), y: pos.y, z: pos.z + Math.cos(heading) });
         head.style.setProperty("--turn", Math.atan2(point.y - p.y, point.x - p.x) + "rad");

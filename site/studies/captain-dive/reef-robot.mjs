@@ -1,4 +1,4 @@
-import { bottom } from "./reef-sea.mjs?v=kid41";
+import { bottom } from "./reef-sea.mjs?v=kid42";
 import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 
 const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {
@@ -12,7 +12,7 @@ const glass = T => new T.MeshPhysicalMaterial({
   color: "#a0e5fa", transparent: true, opacity: .29, depthWrite: false, roughness: .21, metalness: .18,
 });
 
-function restorationKelp(T) {
+export function restorationKelp(T) {
   const geometry = eckloniaGeometry(1);
   const pos = geometry.getAttribute("position"), color = geometry.getAttribute("color");
   const root = new T.Color("#597332"), ribbon = new T.Color("#8c9e44"), tip = new T.Color("#c7ca74");

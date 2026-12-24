@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chapter4Finished, chapter4Key, chapter5Key, farAddress, farStore, nextStage, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid41";
-import { entryPlan } from "../site/studies/captain-dive/reef-entry.mjs?v=kid41";
+import { chapter4Finished, chapter4Key, chapter5Key, farAddress, farStore, nextStage, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid42";
+import { entryPlan } from "../site/studies/captain-dive/reef-entry.mjs?v=kid42";
 
 const memory = entries => {
   const map = new Map(Object.entries(entries).map(([k, v]) => [k, JSON.stringify(v)]));

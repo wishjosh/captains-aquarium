@@ -1,14 +1,14 @@
-import { blade, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid41";
+import { blade, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid42";
 
 const assets = new WeakMap();
 const PROPELLER = [-6.90,-1.84,0];
 // station = deck x, half-beam, sheer, inward rake at the deepest plank
-const stations = [
+export const stations = [
   [-8.22,1.47,.43,1.12],[-7.67,1.79,.3,1.00],[-6.04,2.13,.12,.44],
   [-3.64,2.26,.02,.10],[-.78,2.30,0,0],[2.08,2.21,.03,-.14],
   [4.39,1.83,.13,-.45],[6.21,1.15,.34,-.77],[7.65,.49,.67,-1.15],[8.47,.015,.93,-1.24],
 ];
-const cross = [[0,-1.59],[.26,-1.50],[.49,-1.34],[.681,-1.095],[.82,-.78],
+export const cross = [[0,-1.59],[.26,-1.50],[.49,-1.34],[.681,-1.095],[.82,-.78],
   [.933,-.37],[.972,-.02],[.986,.17],[.996,.49],[1,.76],[1,.89]];
 
 function sample(station, band, side) {

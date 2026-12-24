@@ -1,15 +1,20 @@
-import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid41";
-import { DUEL_REACH, inTrackRange, rockBlocksTrack, schoolMember } from "./reef-motion.mjs?v=kid41";
+import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid42";
+import { schoolMember } from "./reef-motion.mjs?v=kid42";
 
 const spot = (x, offshore, height) => {
   const z = zAt(offshore);
   return { x, z, y: bottom(x, z) + height };
 };
-export const crevices = [
-  [-4, 20.7, .2], [-.8, 23.3, -.95], [4.6, 21.5, .85],
-  [7, 27.4, 2.05], [-4.6, 28.6, -.3],
-].map(([x, depth, opening], i) => ({ ...spot(x, depth, .58), opening, abalone: i === 3 }));
-export const SCHOOL_ANGLE = Math.PI * 28 / 180;
+// Any side will do to photograph one; `opening` only tells the camera where to look in.
+export const crevices = [[-4, 20.7, .2], [4.6, 21.5, .85], [-4.6, 28.6, -.3]]
+  .map(([x, depth, opening]) => ({ ...spot(x, depth, .58), opening }));
+// The one abalone waits in whichever crevice is looked into last.
+export const abaloneIn = seen => {
+  const left = crevices.filter(p => !seen.has(p));
+  return left.length === 1 ? left[0] : null;
+};
+// A captain swimming up scatters the young fish; one who stops sees them gather again.
+export const SCHOOL = Object.freeze({ near: 4.4, speed: 1, room: 1.9, scattered: 3.35, gathered: 1.35 });
 export const meadow = spot(-7, 46, 2.85);
 export const coralSite = spot(8.3, 87.4, .53);
 export const denSite = {
@@ -22,84 +27,52 @@ export const trialStarts = [
 ];
 export const fieldMemos = [
   { id: "abalone", memo: "바위틈마다 전복과 소라가 붙어 있다.", line: "바위틈이 많이 비었다. 전복 하나가 바위 밑에 붙어 있었다.",
-    answer: "changed", sketch: "compare-abalone-past.png?v=kid41" },
+    answer: "changed", sketch: "compare-abalone-past.png?v=kid42" },
   { id: "young", memo: "감태 사이에 어린 물고기가 바글바글하다.", line: "남은 감태숲에 어린 물고기가 모여 있다.",
-    answer: "same", sketch: "compare-young-past.png?v=kid41" },
+    answer: "same", sketch: "compare-young-past.png?v=kid42" },
   { id: "coral", memo: "메모에 없는 것도 찾아봐요.", line: "할아버지 메모에 없는 산호다. 이름은 거품돌산호." },
   { id: "grouper", memo: "깊은 바위굴에 자바리가 숨어 산다.", line: "바위굴에 지금도 자바리가 산다.",
-    answer: "same", sketch: "compare-grouper-past.png?v=kid41", species: 8 },
+    answer: "same", sketch: "compare-grouper-past.png?v=kid42", species: 8 },
 ];
 
 export const fieldHints = [
-  "틈은 한쪽만 열려 있단다. 돌아가서 열린 쪽을 비춰 보렴.",
-  "너무 다가가면 놀란단다. 조금 떨어져서 함께 헤엄쳐 보렴.",
+  "빛나는 바위틈 가까이 가서 사진을 찍어 보렴. 안이 보일 게다.",
+  "흩어지면 가만히 기다려 보렴. 금방 다시 모인단다.",
   "섬 바위턱 둘레를 잘 살펴보렴.",
   "바위턱 아래, 낮고 둥근 덩이를 찾아보렴.",
 ];
 const range = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const direction = angle => ({ x: Math.sin(angle), z: Math.cos(angle) });
-function beam(p, swimmer, angle, onScreen, reach = DUEL_REACH) {
-  const mark = onScreen(p);
-  return inTrackRange("duel", mark.x - swimmer.x, mark.z - swimmer.z, swimmer.heading, reach, angle) &&
-    !rockBlocksTrack(swimmer, p);
-}
-const slots = Array.from({ length: 7 }, (_, i) => ({
-  x: i ? Math.cos(i * Math.PI / 3) * .48 : 0,
-  z: i ? Math.sin(i * Math.PI / 3) * .35 : 0,
+// One in the middle, six round it and nine outside.
+const ring = i => i < 1 ? [0, 0] : i < 7 ? [.48, i * Math.PI / 3] : [.94, i * Math.PI * 2 / 9 + .2];
+const slots = Array.from({ length: 16 }, (_, i) => ring(i)).map(([r, a], i) => ({
+  x: Math.cos(a) * r,
+  z: Math.sin(a) * r * .73,
   y: (i % 3 - 1) * .17, phase: i * 2.34,
 }));
 export function newFieldState() {
-  return { seen: new Set(), held: 0, misses: 0, elapsed: 0, wait: 0, spread: 1, hints: 0 };
+  return { seen: new Set(), elapsed: 0, spread: 1, hints: 0, school: { ...meadow }, shy: { x: 0, z: 0 } };
 }
-function hint(state, index) {
-  return { radio: fieldHints[index] };
+// The school wanders over its meadow. `gathered`: close enough together for one picture.
+export function stepSchool(state, swimmer, dt, onScreen = p => p) {
+  const t = state.elapsed += dt, { school, shy } = state;
+  const mark = onScreen(school), dx = mark.x - swimmer.x, dz = mark.z - swimmer.z, away = Math.hypot(dx, dz);
+  const alarmed = away < SCHOOL.near && Math.hypot(swimmer.vx || 0, swimmer.vz || 0) > SCHOOL.speed;
+  state.spread += ((alarmed ? SCHOOL.scattered : 1) - state.spread) * (1 - Math.exp(-dt * (alarmed ? 4 : 1.8)));
+  // It gives the captain room, so that the two are never drawn on top of each other.
+  const push = Math.max(0, SCHOOL.room - away);
+  for (const [axis, d] of [["x", away > .01 ? dx / away : 0], ["z", away > .01 ? dz / away : -1]])
+    shy[axis] += (d * push * 3 - (away > SCHOOL.room + .4 ? shy[axis] * .4 : 0)) * dt;
+  // Never driven far from its kelp, however long it is pushed.
+  const far = Math.hypot(shy.x, shy.z);
+  if (far > 3) { shy.x *= 3 / far; shy.z *= 3 / far; }
+  school.x = meadow.x + 1.06 * Math.sin(t * .38) + shy.x;
+  school.z = meadow.z + .65 * Math.sin(t * .29) + shy.z;
+  return { members: slots.map(slot => schoolMember(school, slot, t, state.spread)), gathered: state.spread < SCHOOL.gathered };
 }
-export function stepField(index, state, swimmer, dt, angle, onScreen = p => p) {
-  if (index === 0) {
-    const current = state.target;
-    const target = current && !state.seen.has(current) && range(current, swimmer) < 12 ? current :
-      crevices.filter(p => !state.seen.has(p)).sort((a,b) => range(a, swimmer) - range(b, swimmer))[0];
-    if (!target) return {};
-    if (target !== state.target) Object.assign(state, { target, held: 0, wait: 0 });
-    const opening = direction(target.opening);
-    const side = (swimmer.x - target.x) * opening.x + (swimmer.z - target.z) * opening.z;
-    const aim = beam(target, swimmer, angle, onScreen);
-    const lit = aim && side > .45;
-    state.held = lit ? state.held + dt : 0;
-    if (!aim || lit) state.wait = 0;
-    else if (state.wait < 2.2) {
-      state.wait += dt;
-      if (state.wait >= 2.2) {
-        state.misses++;
-        if (state.misses === 3) return { mark: target, ...hint(state, 0) };
-      }
-    }
-    if (state.held >= 1.0) {
-      state.seen.add(target);
-      if (state.seen.size === crevices.length) return { capture: crevices.find(p => p.abalone), lit };
-      return { lit, observed: target };
-    }
-    return { mark: range(target, swimmer) < 15 ? target : null, lit, fill: state.held };
-  }
+// The coral has no mark of its own: only grandpa's words, a minute apart, help to find it.
+export function coralHint(state, dt) {
   state.elapsed += dt;
-  if (index === 1) {
-    const t = state.elapsed;
-    const center = { ...meadow, x: meadow.x + 1.06 * Math.sin(t * .38), z: meadow.z + .65 * Math.sin(t * .29) };
-    const close = range(swimmer, center) < 1.4;
-    state.spread += ((close ? 3.35 : 1) - state.spread) * Math.min(1, dt * 3);
-    const members = slots.map(slot => schoolMember(center, slot, t, state.spread));
-    const lit = !close && state.spread < 1.8 && members.every(p => beam(p, swimmer, angle, onScreen));
-    const lost = state.held > .2 && !lit;
-    state.held = lit ? state.held + dt : 0;
-    return { members, center, lit, mark: range(center, swimmer) < 18 ? center : null, fill: state.held / 5,
-      ...(state.held >= 5 ? { capture: center } : {}),
-      ...(lost && ++state.misses === 3 ? hint(state, 1) : {}) };
-  }
-  const lit = beam(coralSite, swimmer, angle, onScreen) || (range(swimmer, coralSite) < 1.65 && !rockBlocksTrack(swimmer, coralSite));
-  state.held = lit ? state.held + dt : 0;
-  if (state.held >= 1.2) return { capture: coralSite, lit };
-  const radio = state.hints < 2 && state.elapsed >= (state.hints + 1) * 60 ? hint(state, 2 + state.hints++) : {};
-  return { lit, ...radio };
+  return state.hints < 2 && state.elapsed >= (state.hints + 1) * 60 ? fieldHints[2 + state.hints++] : null;
 }
 
 export function fieldScenery({ scene, T }) {
@@ -116,7 +89,7 @@ export function fieldScenery({ scene, T }) {
     return node;
   }
   const stoneGeo = new T.DodecahedronGeometry(1, 0), round = new T.SphereGeometry(1, 10, 7);
-  for (const p of crevices) {
+  const abalones = crevices.map(p => {
     const root = new T.Group();
     root.position.set(p.x, p.y - .58, p.z);
     root.rotation.y = p.opening;
@@ -126,13 +99,15 @@ export function fieldScenery({ scene, T }) {
     }
     shape(root, stoneGeo, shadow, 0, .47, -.56, .77, .62, .36);
     shape(root, stoneGeo, stone, 0, .99, -.04, 1.19, .39, .87).rotation.z = -.11;
-    if (p.abalone) {
-      shape(root, round, rim, .07, .70, .42, .48, .13, .34).rotation.z = -.15;
-      shape(root, round, shell, .07, .64, .44, .42, .17, .3).rotation.z = -.15;
-      for (let i = 0; i < 5; i++) shape(root, round, pores, -.24 + .13 * i, .61, .64 + .025 * Math.sin(i), .04, .044, .041);
-    }
-  }
-  // An empty shell lies on the sand outside the five crevices.
+    const abalone = new T.Group();
+    abalone.visible = false;
+    root.add(abalone);
+    shape(abalone, round, rim, .07, .70, .42, .48, .13, .34).rotation.z = -.15;
+    shape(abalone, round, shell, .07, .64, .44, .42, .17, .3).rotation.z = -.15;
+    for (let i = 0; i < 5; i++) shape(abalone, round, pores, -.24 + .13 * i, .61, .64 + .025 * Math.sin(i), .04, .044, .041);
+    return abalone;
+  });
+  // An empty shell lies on the sand outside the crevices.
   const emptyShell = new T.Group();
   const shellX = 1.1, shellZ = zAt(21.25);
   emptyShell.position.set(shellX, bottom(shellX, shellZ) + .2, shellZ);
@@ -177,6 +152,7 @@ export function fieldScenery({ scene, T }) {
   for (const root of roots) { root.visible = false; scene.add(root); }
   return {
     show(index) { roots.forEach((root, i) => { root.visible = i === index; }); },
+    abalone(spot) { abalones.forEach((node, i) => { node.visible = crevices[i] === spot; }); },
     school(members, center, previous) {
       const heading = previous ? Math.atan2(center.z - previous.z, center.x - previous.x) : 0;
       young.forEach((member, i) => {

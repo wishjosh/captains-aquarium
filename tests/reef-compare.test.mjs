@@ -2,37 +2,39 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  chapterKey, chapterNotebookKey, chapterRecord, collectedAll, comparisonMode, correct, debrief, edgeMark, finished, places, recorded,
-  request, SHINE_TIME, shineStep, storedProgress, words,
+  chapterKey, chapterNotebookKey, chapterRecord, collectedAll, comparisonMode, correct, debrief, edgeMark, faceSubject, finished, LEAVE, NEAR,
+  nearStep, openPlaces, places, recorded, request, storedProgress, words,
 } from "../site/studies/captain-dive/reef-compare.mjs";
 import { story } from "../site/studies/captain-dive/reef-story.mjs";
 import { bottom } from "../site/studies/captain-dive/reef-sea.mjs";
-import { DUEL_SEARCH_ANGLE, initialRecord } from "../site/studies/captain-dive/reef-motion.mjs";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs";
 import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs";
 
 const swimmer = (spot, dx, dz, heading = Math.atan2(-dx, dz)) => {
   const x = spot.x + dx, z = spot.z + dz;
   return { x, z, heading, y: bottom(x,z) + 1.83 };
 };
-const step = (state, seen, p, dt, busy = false) =>
-  shineStep(state, seen, p, dt, DUEL_SEARCH_ANGLE, busy);
+const step = (state, seen, p) => nearStep(state, openPlaces(seen, p), p);
 
-test("두 자리에서 네 방향과 바짝 붙은 거리의 비추기, 시야 이탈과 따라붙기 중 초기화", () => {
-  for (const spot of places) {
-    for (const [dx,dz] of [[0,3], [0,-3], [3,0], [-3,0], [.1,.1]]) {
-      const p = swimmer(spot,dx,dz);
-      const lit = step(null, {}, p, 1.18);
-      assert.equal(lit.spot, spot);
-      assert.ok(lit.seconds < SHINE_TIME);
-      assert.equal(step(lit, {}, p, .03).seconds, SHINE_TIME);
-      assert.equal(step(lit, {}, p, .03, true).seconds, 0);
-      const passed = step(lit, {}, swimmer(spot,0,5), .5);
-      assert.ok(!passed.lit && passed.seconds > 1 && passed.seconds < lit.seconds);
-      assert.equal(step(lit, {}, swimmer(spot,0,5), 5).seconds, 0);
-      assert.equal(step(lit, {}, swimmer(spot,0,spot.range + 1), .03).spot, undefined);
-      const facingAway = { ...p, heading: p.heading + Math.PI };
-      assert.equal(step(lit, {}, facingAway, .03).lit, dx === .1);
-    }
+test("두 자리 모두 어느 쪽에서 다가가 어디를 보고 있어도 사진 단추가 나오고, 조금 벗어나도 깜빡이지 않는다", () => {
+  for (const spot of places) for (let i = 0; i < 16; i++) for (const turn of [0, 1.6, 3.1]) {
+    const at = d => swimmer(spot, Math.sin(i * Math.PI / 8) * d, Math.cos(i * Math.PI / 8) * d, turn);
+    const near = step(null, {}, at(NEAR - .1));
+    assert.equal(near.spot, spot);
+    assert.equal(near.near, true);
+    assert.equal(step(null, {}, at(NEAR + .1)).near, false);
+    assert.equal(step(near, {}, at(LEAVE - .1)).near, true);
+    assert.equal(step(near, {}, at(LEAVE + .1)).near, false);
+  }
+});
+
+test("사진을 찍을 때 선장은 가까운 쪽으로 돌아 대상을 본다", () => {
+  for (const spot of places) for (let h = -7; h <= 7; h += .5) {
+    const p = swimmer(spot, 2, -1, h), to = Math.atan2(spot.x - p.x, p.z - spot.z);
+    const faced = faceSubject(h, p, spot, 1);
+    assert.ok(Math.abs(Math.sin((faced - to) / 2)) < 1e-9);
+    assert.ok(Math.abs(faced - h) <= Math.PI + 1e-9);
+    assert.equal(faceSubject(h, p, spot, 0), h);
   }
 });
 
@@ -51,10 +53,10 @@ test("어느 자리부터든 오답을 다시 고를 수 있고, 한 자리 기�
     useStore().save(state);
     const resumed = useStore().read();
     assert.equal(finished(resumed.seen), false);
-    const done = step(null, resumed.seen, swimmer(first,0,1), SHINE_TIME);
+    const done = step(null, resumed.seen, swimmer(first,0,1));
     assert.equal(done.spot, second);
-    assert.equal(done.seconds, 0);
-    assert.equal(step(null, resumed.seen, swimmer(second,0,1), SHINE_TIME).spot, second);
+    assert.equal(done.near, false);
+    assert.equal(step(null, resumed.seen, swimmer(second,0,1)).near, true);
     resumed.seen[second.id] = "다음 사진";
     assert.ok(finished(resumed.seen));
     assert.equal(storage.get(journeyKey), "기존 기록");
@@ -65,24 +67,22 @@ test("어느 자리부터든 오답을 다시 고를 수 있고, 한 자리 기�
   }
 });
 
-test("비추기는 바닥 자리가 아니라 화면에 보이는 표시를 기준으로 한다", () => {
+test("가까움은 바닥 자리가 아니라 화면에 보이는 자리를 기준으로 한다", () => {
   const onScreen = p => ({ ...p, z: p.z + 1.03 });
-  for (const spot of places)
-    for (const heading of [0, 1.6, 3.1, 4.7]) {
-      const p = { ...swimmer(spot, 0, 1.03), heading };
-      assert.equal(shineStep(null, {}, p, SHINE_TIME, DUEL_SEARCH_ANGLE, false, onScreen).seconds, SHINE_TIME);
-      const beyond = { ...swimmer(spot, 0, 1.03 + 4.2), heading: 0 };
-      assert.equal(shineStep(null, {}, beyond, SHINE_TIME, DUEL_SEARCH_ANGLE, false, onScreen).seconds, 0);
-    }
+  for (const spot of places) {
+    assert.equal(nearStep(null, [spot], swimmer(spot, 0, 1.03 + NEAR - .1), onScreen).near, true);
+    assert.equal(nearStep(null, [spot], swimmer(spot, 0, 1.03 - NEAR - .1), onScreen).near, false);
+  }
+  assert.equal(nearStep(null, [], swimmer(places[0], 0, 0)), null);
 });
 
 test("하얀 바위에서 곧장 먼 바다로 나가면 감태숲 표시가 화면 가장자리에 남는다", () => {
   const [white, forest] = places;
   const p = { ...swimmer(white, 0, forest.z - white.z), z: forest.z };
-  assert.equal(step(null, { white: "사진" }, p, .03).spot, forest);
+  assert.equal(step(null, { white: "사진" }, p).spot, forest);
   // Either kelp bed leads on to the last place.
-  for (const x of [8, 14]) assert.equal(step(null, { white: "사진" }, { ...p, x }, .03).spot, forest);
-  assert.equal(step(null, {}, { ...p, x: 8 }, .03).spot, forest);
+  for (const x of [8, 14]) assert.equal(step(null, { white: "사진" }, { ...p, x }).spot, forest);
+  assert.equal(step(null, {}, { ...p, x: 8 }).spot, forest);
   assert.equal(recorded({ white: "사진" }), words.farther);
   assert.equal(recorded({ forest: "사진" }), words.nearer);
   assert.equal(recorded({ white: "사진", forest: "사진" }), words.both);

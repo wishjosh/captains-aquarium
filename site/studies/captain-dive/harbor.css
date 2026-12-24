@@ -1,0 +1,81 @@
+/* The harbour trial borrows the sea's pad, strip, name tag and round button as they are.
+   Only what the yard adds is drawn here. */
+#harbor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #2b9fc9;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#harbor-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#7fd6ff, #2bc4e8);
+  color: #0b3a66;
+  font-weight: 800;
+}
+/* One line at a time, where the far sea keeps its own. */
+#harbor-line {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(450px, calc(100% - 32px));
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #d3f1ff8f;
+  border-radius: 16px;
+  background: #0b3a66ed;
+  color: #fff9df;
+  font-size: clamp(.86rem, 3.8vw, 1rem);
+  font-weight: 750;
+  text-align: center;
+  word-break: keep-all;
+}
+/* The mark at the edge is only ever the arrow; no ring is drawn round a place. */
+.harbor #compare-signal { z-index: 2; }
+.harbor #photo-button svg g { pointer-events: none; }
+/* The note the work leaves behind. */
+#harbor-done {
+  position: absolute;
+  left: 50%;
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 12px));
+  transform: translateX(-50%);
+  width: min(340px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 12px 14px 14px;
+  border: 1px solid #ecc27a;
+  border-left: 5px solid #bb4e2f;
+  border-radius: 14px;
+  background: #fff3d8;
+  color: #3b2c20;
+  box-shadow: 0 6px 0 #0b3a6640;
+  pointer-events: auto;
+  word-break: keep-all;
+  animation: harbor-note .4s ease-out both;
+}
+#harbor-done h2 { margin: 0 0 6px; color: #0b3a66; font-size: 18px; }
+#harbor-done ul { margin: 0 0 10px; padding: 0; list-style: none; }
+#harbor-done li { position: relative; padding: 3px 0 3px 24px; font-size: 15px; font-weight: 700; line-height: 1.35; }
+#harbor-done li::before { content: "✓"; position: absolute; left: 2px; color: #2e9c6a; font-weight: 800; }
+#harbor-done button {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #ffd23f;
+  color: #0b3a66;
+  box-shadow: inset 0 0 0 1.5px #fff6d7, 0 3px 0 #0b3a6640;
+  font-size: 16px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+@keyframes harbor-note { from { opacity: 0; transform: translateX(-50%) translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { #harbor-done { animation: none; } }

@@ -1,13 +1,13 @@
 // The strip, its opened card, the two round-trip buttons and the notebook.
 // All of them draw what reef-guide.mjs decided; none of them decides anything.
-import { faces, words } from "./reef-guide.mjs?v=kid41";
+import { faces, words } from "./reef-guide.mjs?v=kid42";
 
 const svg = {
   tank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15v9.5a2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5Z" fill="#2bc4e8" stroke="#fff9d9" stroke-width="1.7"/><path d="M3 7.6h18" stroke="#fff9d9" stroke-width="2" stroke-linecap="round"/><path d="M8.6 14c1.9-2.3 4.4-2.3 6.3 0-1.9 2.3-4.4 2.3-6.3 0Zm6.3 0 2.1-1.7v3.4Z" fill="#ffd23f"/></svg>',
   note: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2" fill="#fff0c8" stroke="#fff9d9" stroke-width="1.5"/><path d="M8.6 3.5v17" stroke="#bb4e2f" stroke-width="1.7"/><path d="M11 9h5.2M11 12.4h5.2M11 15.8h3.2" stroke="#0b3a66" stroke-width="1.5" stroke-linecap="round"/></svg>',
   boat: '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 11h20l-3 6H5Z" fill="#8d4827" stroke="#0b3a66" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10V2l6 6h-6" fill="#fffaf0" stroke="#0b3a66" stroke-width="1.5" stroke-linejoin="round"/></svg>',
   buoy: '<svg viewBox="-9 -11 18 20" aria-hidden="true"><path d="M0 0l-2-9 6 1.5-4.6 2.4" stroke="#743d20" stroke-width="1.1" fill="#fc8232"/><circle cy="2" r="5" fill="#f5822e" stroke="#0b3a66" stroke-width="1.3"/></svg>',
-  spot: '<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="7" fill="none" stroke="#bb4e2f" stroke-width="2" stroke-dasharray="3 2.4"/><circle r="2.6" fill="#bb4e2f"/></svg>',
+  spot: '<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="7" fill="none" stroke="#bb4e2f" stroke-width="2"/><circle r="3.2" fill="#bb4e2f"/></svg>',
   free: '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M-7 2q3.5-4 7 0t7 0M-7-3q3.5-4 7 0t7 0" fill="none" stroke="#0b3a66" stroke-width="2" stroke-linecap="round"/></svg>',
   arrow: '<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9" fill="#0b3a66"/><path d="M0-6 4.4 4 0 2-4.4 4Z" fill="#ffd23f"/></svg>',
 };
@@ -34,7 +34,7 @@ function picture(guide, portrait) {
     frame.classList.add("face");
     const img = new Image();
     img.alt = "";
-    img.src = faces[guide.speaker] + "?v=kid41";
+    img.src = faces[guide.speaker] + "?v=kid42";
     frame.append(img);
   } else if (guide.icon === "fish" && portrait) {
     const canvas = make("canvas");

@@ -1,10 +1,9 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid41";
-import { portraits } from "./reef-lines.mjs?v=kid41";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid41";
-import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid41";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid42";
+import { portraits } from "./reef-lines.mjs?v=kid42";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid42";
 
-import { crevices, denSite, fieldMemos, fieldScenery, meadow, newFieldState, SCHOOL_ANGLE, stepField } from "./reef-field-memos.mjs?v=kid41";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid41";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid42";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid42";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -20,12 +19,21 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid41";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid42";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
+// The camera's own lines, added after the first trial of this chapter.
+export const cameraWords = {
+  shoot: "사진 찍기",
+  here: "옛 그림의 그 자리예요. 사진을 찍어요!",
+  hole: "바위틈이에요. 사진을 찍어 안을 봐요.",
+  empty: "비어 있어요.",
+  school: "어린 물고기 떼예요. 사진을 찍어요!",
+  scattered: "놀라서 흩어졌어요. 가만히 있으면 다시 모여요.",
+  coral: "메모에 없는 산호예요. 사진을 찍어요!",
+};
 export const words = {
   look: "메모에 적힌 자리를 찾아봐요.",
-  shine: "할아버지 그림과 맞춰 봐요.",
   ask: "메모 그대로인가요?",
   same: "그대로예요",
   changed: "달라졌어요",
@@ -38,7 +46,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid41` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid42` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -53,24 +61,26 @@ export const bareRocks = [
   [4.4, 24.9, 1.1, .44, .8, "#fff6e6"], [2.9, 23.9, .9, .36, .65, "#fff2d9"],
   [1, 23.9, .75, .32, .6, "#fff6e6"],
 ];
-export const SHINE_TIME = 1.2, CLOSE_RANGE = 1.4, LIGHT_FADE = .3, LAST_RANGE = 24;
+// Within NEAR the button comes up, and it stays until LEAVE. TAG: the name and glow show.
+export const NEAR = 4, LEAVE = 4.8, TAG = 9, LAST_RANGE = 24, SHOT_TIME = .45;
 const distance = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
 
-// `onScreen` moves a place to where its mark appears at the swimmer's height,
-// the way fish are matched, so the fan lights what it visibly covers.
-// Touching the mark with the air bubble counts from any side.
-// Swimming past lets the light fade slowly: circling back picks up where it was.
-export function shineStep(previous, seen, swimmer, dt, angle, interrupted, onScreen = p => p) {
-  // With one place noted, the arrow to the last one carries across the kelp beds.
-  const spot = places.find(p => !seen[p.id] &&
-    distance(swimmer, p) <= (Object.keys(seen).length ? LAST_RANGE : p.range));
-  if (!spot || interrupted) return { spot, seconds: 0 };
-  const mark = onScreen(spot);
-  const lit = (distance(swimmer, mark) <= CLOSE_RANGE ||
-    inTrackRange("duel", mark.x - swimmer.x, mark.z - swimmer.z, swimmer.heading, DUEL_REACH, angle)) &&
-    !rockBlocksTrack(swimmer, spot);
-  const held = spot === previous?.spot ? previous.seconds : 0;
-  return { spot, lit, seconds: lit ? Math.min(SHINE_TIME, held + dt) : Math.max(0, held - dt * LIGHT_FADE) };
+// `onScreen` moves a place to where it appears at the swimmer's height, the way
+// fish are matched. The way the captain faces never matters.
+export function nearStep(previous, spots, swimmer, onScreen = p => p, near = NEAR, leave = LEAVE) {
+  const away = p => distance(swimmer, onScreen(p));
+  if (previous?.near && spots.includes(previous.spot) && away(previous.spot) <= leave)
+    return { spot: previous.spot, near: true, away: away(previous.spot) };
+  const spot = spots.reduce((best, p) => !best || away(p) < away(best) ? p : best, null);
+  return spot ? { spot, near: away(spot) <= near, away: away(spot) } : null;
+}
+// With one place noted, the arrow to the last one carries across the kelp beds.
+export const openPlaces = (seen, swimmer) => places.filter(p => !seen[p.id] &&
+  distance(swimmer, p) <= (Object.keys(seen).length ? LAST_RANGE : p.range));
+// Turns the captain to the subject along the shorter way round.
+export function faceSubject(heading, swimmer, spot, amount) {
+  const turn = Math.atan2(spot.x - swimmer.x, swimmer.z - spot.z) - heading;
+  return heading + Math.atan2(Math.sin(turn), Math.cos(turn)) * amount;
 }
 
 export const correct = (spot, answer) => spot.answer === answer;
@@ -199,7 +209,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid41";
+  css.href = "reef-compare.css?v=kid42";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -333,6 +343,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   const notices = hud.querySelector(".bottom-ui");
   const signals = document.createElement("div");
   signals.id = "compare-signal";
+  signals.className = "away";
   signals.hidden = true;
   signals.setAttribute("aria-hidden", "true");
   hud.append(signals);
@@ -346,6 +357,30 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   holes.setAttribute("role", "img");
   holes.hidden = true;
   for (const _ of crevices) holes.append(document.createElement("i"));
+  const el = (tag, id, text = "") => {
+    const node = document.createElement(tag);
+    node.id = id;
+    node.hidden = true;
+    node.textContent = text;
+    return node;
+  };
+  // The one action of this chapter: come close, press, and the picture is taken.
+  const shutter = el("button", "photo-button");
+  shutter.type = "button";
+  shutter.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="#0b3a66" stroke="#fff5cf" stroke-width="4"/>
+    <use href="#icon-cam" transform="scale(1.25)"/></svg><b>${cameraWords.shoot}</b>`;
+  const subject = el("div", "photo-subject");
+  subject.className = "tag";
+  // Grandpa's drawing of the nearest place stays in the corner while looking for it.
+  const sketch = el("figure", "photo-sketch"), drawing = new Image(), caption = document.createElement("figcaption");
+  drawing.alt = "";
+  caption.textContent = "할아버지의 옛 그림";
+  sketch.append(drawing, caption);
+  const print = el("figure", "photo-print"), printed = new Image(), says = document.createElement("figcaption");
+  print.setAttribute("role", "status");
+  printed.alt = "";
+  print.append(printed, says);
+  hud.append(shutter, subject, print);
   // The crevice dots sit in their own row under the memo, apart from the photo count.
   const checksRow = document.createElement("div");
   checksRow.id = "crevice-row";
@@ -353,39 +388,105 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   checksRow.hidden = true;
   checksRow.append(holes);
   counter.append(photoTotal);
-  notices.querySelector("#white-memo").after(checksRow, counter);
+  notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid41");
+  picturesToLoad.push(morgan.right.radio + "?v=kid42");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
     return image.decode().catch(() => {});
   }));
   if (trial) document.documentElement.classList.add("compare-trial");
-  let encounter, field, fieldIndex = -1, scenery, previousCenter;
+  let encounter, field, fieldIndex = -1, scenery, previousCenter, shot = null, asked = false, printLeft = 0, glow;
+  shutter.addEventListener("pointerdown", e => {
+    if (e.button) return;
+    e.preventDefault();
+    asked = true;
+  });
+  shutter.addEventListener("click", () => { asked = true; });
+  shutter.addEventListener("contextmenu", e => e.preventDefault());
+  // A soft light on the subject itself, drawn over it so that it shows from any side.
+  function makeGlow({ scene, T }) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const ink = canvas.getContext("2d"), fade = ink.createRadialGradient(32, 32, 2, 32, 32, 32);
+    fade.addColorStop(0, "#ffe9a8");
+    fade.addColorStop(.45, "#ffd97a88");
+    fade.addColorStop(1, "#ffd97a00");
+    ink.fillStyle = fade;
+    ink.fillRect(0, 0, 64, 64);
+    const sprite = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(canvas), transparent: true,
+      blending: T.AdditiveBlending, depthTest: false, depthWrite: false, opacity: 0 }));
+    sprite.visible = false;
+    scene.add(sprite);
+    return sprite;
+  }
+  function rest() {
+    asked = false;
+    shot = null;
+    shutter.hidden = subject.hidden = true;
+    if (glow) glow.visible = false;
+  }
+  // Everything the chapter shows around one subject. Returns it once the shutter falls.
+  // `tag`: how far off its name shows. `edge`: an arrow points to it from further away.
+  // `ready`: while false, a press is remembered and the captain waits with the camera.
+  function approach(world, player, dt, spots, name, size, light, stop, onScreen,
+    { tag = TAG, edge = true, ready = true, near: reach, leave } = {}) {
+    encounter = nearStep(encounter, spots, player, onScreen, reach, leave);
+    glow ??= makeGlow(world);
+    const { spot, near, away } = encounter ?? {};
+    const shown = !!spot && (away < tag || !!shot);
+    glow.visible = shown;
+    subject.hidden = !shown;
+    shutter.hidden = !near || !!shot || asked;
+    if (!spot) return void (shot = null);
+    if (!shown) { if (edge) showSignal(world, spot); }
+    else {
+      const point = world.project({ ...spot, y: spot.y + size * .3 });
+      subject.textContent = name;
+      subject.classList.toggle("near", near);
+      // Keep the name clear of the notes on the left and the chart and buttons on the right.
+      const frame = hud.getBoundingClientRect(), side = point.x > hud.clientWidth - 150 && document.querySelector("#guide-note-open");
+      const clear = Math.max(notices.getBoundingClientRect().bottom, side ? side.getBoundingClientRect().bottom : 0) - frame.top;
+      subject.style.transform = `translate(-50%, -100%) translate(${point.x}px, ${Math.max(point.y - 26, clear + 34)}px)`;
+      glow.position.set(spot.x, spot.y, spot.z);
+      glow.scale.setScalar(size);
+      glow.material.opacity = Math.max(0, Math.min(1, (tag - away) / 3 + (tag < TAG ? .4 : 0))) * (near ? .62 + .16 * Math.sin(performance.now() / 260) : .34) * light;
+    }
+    if (asked && near && !shot) {
+      stop();
+      if (ready) shot = { spot, left: SHOT_TIME };
+    }
+    if (ready || !near) asked = false;
+    if (!shot) return;
+    shot.left -= dt;
+    player.heading = faceSubject(player.heading, player, onScreen(shot.spot), 1 - Math.exp(-dt * 11));
+    if (shot.left > 0) return;
+    const taken = shot.spot;
+    rest();
+    return taken;
+  }
   const activeMemo = () => {
     const index = nextMemo(state);
     return startMemo && index !== startMemo - 1 ? -1 : index;
   };
   const complete = () => state.reported && nextMemo(state) === -1;
 
-  function showSignal(world, spot, fill) {
-    if (!spot) return;
+  // An arrow at the rim for a subject out of view. Nothing is drawn over one in view.
+  function showSignal(world, spot) {
     const point = world.project(spot);
     const width = hud.clientWidth, height = hud.clientHeight;
     const away = point.x < 0 || point.x > width || point.y < 0 || point.y > height;
-    const top = away ? notices.getBoundingClientRect().bottom - hud.getBoundingClientRect().top + 22 : undefined;
+    signals.hidden = !away || point.depth < -1 || point.depth > 1;
+    if (signals.hidden) return;
+    const top = notices.getBoundingClientRect().bottom - hud.getBoundingClientRect().top + 22;
     const mark = edgeMark(point, width, height, top);
     signals.style.left = mark.x + "px";
     signals.style.top = mark.y + "px";
     signals.style.setProperty("--turn", (mark.turn ?? 0) + "rad");
-    signals.classList.toggle("away", mark.away);
-    signals.style.setProperty("--light", fill ?? 0);
-    signals.classList.toggle("lighting", fill > 0);
-    signals.hidden = point.depth < -1 || point.depth > 1;
   }
-  function photograph(world, p) {
-    try { return world.compareFrame(p, p.opening); }
+  function photograph(world, p, halfWidth) {
+    try { return world.compareFrame(p, p.opening, { ...(halfWidth && { halfWidth }), extraHidden: glow ? [glow] : [] }); }
     catch { return null; }
   }
   function capture(spot, photo, stop, sound, fieldPhoto = false) {
@@ -412,10 +513,15 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   return {
     art,
     get active() { return note.active; },
-    fanAngle(player) {
-      return activeMemo() === 1 && distance(player, meadow) < 9 ? SCHOOL_ANGLE : null;
+    get shining() { return !!shot; },
+    // No fish is followed while the camera has a subject.
+    get busy() { return !!shot || asked || !!encounter?.near; },
+    get shutter() { return shutter.hidden ? null : shutter; },
+    press() { if (!shutter.hidden) asked = true; return !shutter.hidden; },
+    // Where the chart and the arrow point for the crevices: the nearest one not yet looked into.
+    crevice(player) {
+      return nearStep(null, crevices.filter(p => !field?.seen.has(p)), player)?.spot ?? null;
     },
-    get shining() { return !!encounter?.lit; },
     get reported() { return state.reported; },
     get ended() { return state.ending === 4; },
     get observing() { return state.asked && !state.reported; },
@@ -439,57 +545,91 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       const visited = fieldIndex === 0 ? field.seen.size : 0;
       holes.hidden = activeMemo() !== 0;
       checksRow.hidden = counter.hidden || holes.hidden;
-      const checks = visited + "/5";
+      const checks = visited + "/" + crevices.length;
       if (holes.getAttribute("aria-label") !== checks) holes.setAttribute("aria-label", checks);
       [...holes.children].forEach((dot, i) => dot.classList.toggle("filled", i < visited));
+      const place = this.observing && dive && !note.active && !shot
+        ? encounter?.spot?.sketch ? encounter.spot : places.find(p => !state.seen[p.id]) : null;
+      sketch.hidden = !place;
+      if (place && drawing.getAttribute("src") !== place.sketch) drawing.src = place.sketch;
       return visible ? fieldMemos[activeMemo()]?.memo : null;
     },
     // `brief`: the task strip says where to go; this line only answers the light.
     status(brief = false) {
       if (this.awaitingBoat) return brief ? "" : words.both;
-      if (activeMemo() === 2) return "";
-      if (activeMemo() >= 0) return encounter?.lit ? words.shine : brief ? "" : words.look;
-      if (encounter?.seconds) return words.shine;
+      if (activeMemo() === 1 && encounter?.near) return field.gathered && !asked ? cameraWords.school : cameraWords.scattered;
+      if (activeMemo() === 2) return encounter?.near ? cameraWords.coral : "";
+      if (activeMemo() === 0) return encounter?.near ? cameraWords.hole : "";
+      if (activeMemo() >= 0) return brief ? "" : words.look;
+      if (encounter?.near) return cameraWords.here;
       return brief ? "" : Object.keys(state.seen).length ? recorded(state.seen) : words.look;
     },
-    frame({ world, player, diving, dt, angle, interrupted, stop, sound, radio, chasing }) {
+    // `interrupted` waits for passing notices; `occupied` only for a duel or a return.
+    frame({ world, player, diving, dt, interrupted, occupied, stop, sound, radio, chase, flash }) {
       signals.hidden = true;
+      if (printLeft > 0 && (printLeft -= dt) <= 0) print.hidden = true;
       const index = activeMemo();
       if (index !== fieldIndex) {
         fieldIndex = index;
         field = newFieldState();
         previousCenter = null;
+        encounter = null;
+        rest();
       }
       if (index >= 0 && index < 3 && !scenery) scenery = fieldScenery(world);
       scenery?.show(index);
       const onScreen = p => world.onRadarPlane(p, player.y);
-      if (index >= 0) {
+      if (index === 0) {
+        scenery.abalone(abaloneIn(field.seen));
+        if (!diving || occupied || note.active) { encounter = null; return rest(); }
+        const hole = approach(world, player, dt, crevices.filter(p => !field.seen.has(p)), "바위틈", 3.4, 1, stop, onScreen);
+        if (!hole) return;
+        flash();
+        const photo = photograph(world, hole, 1.75);
+        field.seen.add(hole);
         encounter = null;
-        if (!diving || interrupted || note.active) return;
-        if (index === 3) {
-          if (!chasing && distance(player, denSite) < 22) showSignal(world, denSite);
-          return;
-        }
-        encounter = stepField(index, field, player, dt, angle, onScreen);
-        if (encounter.members) {
-          scenery.school(encounter.members, encounter.center, previousCenter);
-          previousCenter = encounter.center;
-        }
-        showSignal(world, encounter.mark, encounter.fill);
-        if (encounter.observed?.abalone) field.photo = photograph(world, encounter.observed);
-        if (encounter.radio) radio(encounter.radio);
-        if (encounter.capture) {
-          const p = encounter.capture;
-          capture(fieldMemos[index], field.photo ?? photograph(world, p), stop, sound, true);
-        }
+        if (field.seen.size === crevices.length) return capture(fieldMemos[0], photo, stop, sound, true);
+        if (photo) printed.src = photo;
+        printed.hidden = !photo;
+        says.textContent = cameraWords.empty;
+        print.hidden = false;
+        printLeft = 2.2;
         return;
       }
-      encounter = this.observing && diving && !interrupted ? shineStep(encounter, state.seen, player, dt, angle, false, onScreen) : null;
-      const spot = encounter?.spot;
-      if (!spot) return;
-      showSignal(world, spot, encounter.seconds / SHINE_TIME);
-      if (encounter.seconds < SHINE_TIME) return;
-      capture(spot, photograph(world, spot), stop, sound);
+      if (index > 0) {
+        if (index === 1) {
+          const { members, gathered } = stepSchool(field, player, dt, onScreen);
+          scenery.school(members, field.school, previousCenter);
+          previousCenter = { ...field.school };
+          field.gathered = gathered;
+        }
+        if (!diving || occupied || note.active) { encounter = null; return rest(); }
+        if (index === 3) {
+          // Three blocks tire it. Then it holds still for the same camera, from any side.
+          if (chase?.posing) {
+            if (!approach(world, player, dt, [chase.posing], "자바리", 4.6, .5, stop, onScreen, { near: 7, leave: 8 })) return;
+            flash();
+            chase.taken(photograph(world, chase.posing));
+          } else if (!chase?.active && distance(player, denSite) < 22) showSignal(world, denSite);
+          encounter = null;
+          return rest();
+        }
+        const place = index === 1
+          ? approach(world, player, dt, [field.school], "어린 물고기 떼", 5, .5, stop, onScreen, { ready: field.gathered })
+          : approach(world, player, dt, [coralSite], "이건 뭘까?", 4, .8, stop, onScreen, { tag: 5.2, edge: false });
+        const hint = index === 2 && !interrupted ? coralHint(field, dt) : null;
+        if (hint) radio(hint);
+        if (!place) return;
+        flash();
+        encounter = null;
+        return capture(fieldMemos[index], photograph(world, place, index === 1 ? 2.4 : 2.7), stop, sound, true);
+      }
+      if (!this.observing || !diving || occupied || note.active) { encounter = null; return rest(); }
+      const place = approach(world, player, dt, openPlaces(state.seen, player), "옛 그림의 자리", 5.6, .42, stop, onScreen);
+      if (!place) return;
+      flash();
+      encounter = null;
+      capture(place, photograph(world, place), stop, sound);
     },
     captureGrouper(photo, stop, sound) {
       if (activeMemo() === 3) capture(fieldMemos[3], photo, stop, sound, true);

@@ -80,7 +80,7 @@
 /* At the buoy the yellow button is the one the task asks for. */
 #surface-choice.stay #again-dive { background: var(--sun); border-color: #fff6d7; color: var(--navy); }
 #surface-choice.stay #board-boat { background: #18538a; border-color: #b9e8de; color: #fff6d7; }
-svg.urge :is(.aim-ring, .blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .guide-boat svg { width: 22px; height: 18px; }
 .duel-study #hud .gauges span[hidden] { display: none; }
 .guided.duel-study #hud:not(.on-deck) .gauges { top: calc(var(--edge) + 60px); }
@@ -179,3 +179,6 @@ svg.urge :is(.aim-ring, .blip-wave, .chart-port, .boat-ring) { animation: guide-
   .far .guide-tools { flex-direction: row; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 52px); }
 }
 @media (prefers-reduced-motion: reduce) { .guide.urge .guide-dir svg { animation: none; } }
+.guided #urchin-call { position: relative; margin-top: 8px; }
+.guided #urchin-call i { position: absolute; top: -7px; right: 10px; padding: 0 8px; border-radius: 9px; color: #fff9d9; background: #d8573f; font-size: 13px; font-style: normal; font-weight: 800; line-height: 20px; }
+.guided #urchin-call i[hidden] { display: none; }

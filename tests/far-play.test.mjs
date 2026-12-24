@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { stage, farMode, farStore, normalizeFar, advanceFar, chapter4Finished, chapter4Key, finCount } from "../site/studies/captain-dive/far-gate.mjs";
 import { nextKnot, stepShip, shipTask } from "../site/studies/captain-dive/far-ship-dive.mjs";
-import { JUMP, catchesJump, jumpAt, stepFin, stepFilm, blocksAscent, turtlePartAngle, filmHeading, filmPan, turtleAvoids, turtleClearance, TURTLE_RANGE } from "../site/studies/captain-dive/far-film.mjs";
+import { JUMP, catchesJump, jumpAt, stepFin, blocksAscent, filmHeading, filmPan, turtleAvoids, turtleClearance, TURTLE_RANGE } from "../site/studies/captain-dive/far-film.mjs";
 import { dialogue } from "../site/studies/captain-dive/far-dialogue.mjs";
 
 function memory() {
@@ -103,19 +103,9 @@ test("each barnacle sweep has three areas and anchor work starts on the wrapped 
   assert.equal(stepShip(work,clear,2.4,0),true);
 });
 
-test("turtle film requires view, aim and the distance band, freezes during obstruction", () => {
-  const bars=[0,0,0], near={visible:true,aimed:true,distance:4,blocked:false};
-  assert.equal(turtlePartAngle(1,0,.2,0),false);
-  assert.equal(turtlePartAngle(2,-.64,.5,0),true);
+test("a swimmer ahead of the rising turtle blocks its way up; one to the side does not", () => {
   assert.equal(blocksAscent({x:1,y:-3,z:0},{x:0,y:-4,z:0},0),true);
   assert.equal(blocksAscent({x:1,y:-3,z:2},{x:0,y:-4,z:0},0),false);
-  stepFilm(bars,0,near,.80);
-  const partial=bars[0];
-  for (const invalid of [{distance:2},{distance:8},{blocked:true},{aimed:false},{visible:false}]) {
-    stepFilm(bars,0,{...near,...invalid},2);
-    assert.equal(bars[0],partial);
-  }
-  assert.equal(stepFilm(bars,0,near,.95),true);
 });
 
 test("each dorsal fin counts once and a jump allows an inclusive window at the apex", () => {
@@ -199,4 +189,8 @@ test("a following swimmer drives the turtle away and the clearance projects outs
   assert.equal(turtleAvoids({...player,vx:0},candidate,0),false);
   const clear=turtleClearance(player,candidate,0);
   assert.ok(Math.hypot(clear.x,clear.y-player.y,clear.z)>=TURTLE_RANGE[0]);
+  // The looked-down sea passes its own, smaller distances.
+  assert.equal(turtleAvoids(player,{x:3,y:-4,z:0},0,2.1,2.1),false);
+  const close=turtleClearance(player,candidate,0,1.75);
+  assert.ok(Math.abs(Math.hypot(close.x,close.y-player.y,close.z)-1.75)<1e-9);
 });

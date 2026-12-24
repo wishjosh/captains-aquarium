@@ -1,18 +1,18 @@
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
-import { T, makeBreath, makeSector } from "./reef-world.mjs?v=kid41";
-import { CAPTAIN, newSwimmer } from "./reef-motion.mjs?v=kid41";
-import { KidCaptain } from "./kid-captain.mjs?v=kid41";
-import { createShip } from "./far-ship.mjs?v=kid41";
-import { createTurtle } from "./far-turtle.mjs?v=kid41";
-import { createDolphin } from "./far-dolphin.mjs?v=kid41";
-import { makeRobot } from "./reef-robot.mjs?v=kid41";
-import { coast, flat, foam, light, mesh, seaBed, surface, vec } from "./far-sea.mjs?v=kid41";
+import { T, makeBreath } from "./reef-world.mjs?v=kid42";
+import { CAPTAIN, newSwimmer } from "./reef-motion.mjs?v=kid42";
+import { KidCaptain } from "./kid-captain.mjs?v=kid42";
+import { createShip } from "./far-ship.mjs?v=kid42";
+import { turtleSea } from "./far-turtle-sea.mjs?v=kid42";
+import { createDolphin } from "./far-dolphin.mjs?v=kid42";
+import { makeRobot } from "./reef-robot.mjs?v=kid42";
+import { coast, flat, foam, light, mesh, seaBed, surface, vec } from "./far-sea.mjs?v=kid42";
 
-import { afternoonSky, shipLight, waterColumn } from "./far-light.mjs?v=kid41";
+import { afternoonSky, shipLight, waterColumn } from "./far-light.mjs?v=kid42";
 
-import { jumpSpray } from "./far-splash.mjs?v=kid41";
+import { jumpSpray } from "./far-splash.mjs?v=kid42";
 
-const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid41";
+const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid42";
 const disposeMaterial = material => material.dispose();
 
 export async function farWorld(canvas) {
@@ -38,6 +38,7 @@ export async function farWorld(canvas) {
     screen.aspect = deckLens.aspect = width / height;
     deckLens.updateProjectionMatrix();
     screen.updateProjectionMatrix();
+    current?.fit?.(width, height);
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -65,8 +66,10 @@ export async function farWorld(canvas) {
   function show(kind) {
     if (current?.kind === kind) return current;
     closeScene();
+    // The turtle's sea is looked down on like chapters one to four and brings its own view.
+    if (kind === "turtle") return current = turtleSea({ renderer, canvas, captain, keep });
     const scene = new T.Scene();
-    const swim = kind === "ship" || kind === "turtle";
+    const swim = kind === "ship";
     const dive = swim || kind === "buoy";
     light(scene);
     if (swim) {
@@ -108,28 +111,6 @@ export async function farWorld(canvas) {
       current.cargo = mesh(current.robot.body, new T.IcosahedronGeometry(.125,1), flat("#777940"), 0, -.32, 0);
       current.cargo.scale.set(1.35,.63,1.3);
     }
-    if (kind === "turtle") {
-      current.turtle = keep(createTurtle(T));
-      current.turtle.root.scale.setScalar(1.64);
-      const shell=current.turtle.root.children[0].material.clone();
-      shell.color.setRGB(1.25,1.20,1.06);
-      current.turtle.root.traverse(node=>{if(node.isMesh)node.material=shell;});
-      scene.add(current.turtle.root);
-      current.ring = mesh(scene, new T.RingGeometry(2.88,2.92,72), new T.MeshBasicMaterial({
-        color: "#bbf5f4", transparent: true, opacity: .30, side: T.DoubleSide, depthWrite: false,
-      }));
-      current.ring.rotation.x = -Math.PI/2;
-      current.outerRing = mesh(scene, new T.RingGeometry(7.06,7.1,72), current.ring.material.clone());
-      current.outerRing.rotation.x = -Math.PI/2;
-      current.outerRing.material.opacity = .13;
-    }
-    if (kind === "turtle") {
-      const parent = new T.Group();
-      scene.add(parent);
-      current.sector = makeSector(parent, kind === "ship" ? 4.2 : 7.1, kind === "ship" ? .37 : .44);
-      current.sector.fan.position.y = -.74;
-      current.sectorParent = parent;
-    }
     if (kind === "dolphin" || kind === "buoy") {
       current.dolphins = Array.from({length: 6}, (_, i) => {
         const animal = keep(createDolphin(T,{fin:i, tone: .24 + i*.085, scale: i === 4 ? .83 : .94 + i*.023}));
@@ -168,6 +149,7 @@ export async function farWorld(canvas) {
 
   function setupCamera({ p, yaw = 0, time, dt, tele = 0, lens = 29, subject, track = 0, warm = 0, sun = -.10, tilt = .18 }) {
     const { kind, swim } = current;
+    if (current.follow) return current.follow(p, time, dt);
     let swimmerSize = .60;
     if (swim) {
       const sx = Math.sin(p.heading), sz = -Math.cos(p.heading);
@@ -264,7 +246,7 @@ export async function farWorld(canvas) {
     filmScale(lens) { return {focal:height/(2*Math.tan(lens*Math.PI/360)), width}; },
     draw(time) {
       current.clock.value = time;
-      renderer.render(current.scene,screen);
+      renderer.render(current.scene,current.eye ?? screen);
       if (current.showDeck) {
         renderer.autoClear=false;
         renderer.clearDepth();

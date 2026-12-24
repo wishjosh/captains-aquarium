@@ -1,0 +1,53 @@
+body.urchin { overflow: hidden; }
+.urchin [hidden] { display: none !important; }
+#urchin-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff9d9; background: #0b3a66; font-size: 18px; font-weight: 700; }
+#urchin-hud { position: absolute; inset: 0; pointer-events: none; }
+#urchin-hud #pause { position: absolute; top: max(13px, env(safe-area-inset-top)); right: 14px; }
+#urchin-time, #urchin-basket {
+  position: absolute; top: max(13px, env(safe-area-inset-top)); height: 48px; border-radius: 15px;
+  color: #fff9d9; background: rgb(var(--ink) / 93%); border: 1px solid #a7d1c186; font-variant-numeric: tabular-nums;
+}
+#urchin-time { left: 14px; width: 104px; overflow: hidden; }
+#urchin-time i { position: absolute; inset: 0; background: #2f8f93; transform-origin: left; transform: scaleX(var(--left, 1)); }
+#urchin-time b { position: relative; display: block; text-align: center; font-size: 26px; line-height: 46px; }
+#urchin-time.last i { background: #d8573f; }
+#urchin-time.last b { animation: urchin-beat 1s infinite; }
+#urchin-basket { left: 128px; padding: 0 14px 0 8px; display: flex; align-items: center; gap: 6px; }
+#urchin-basket svg { width: 36px; height: 36px; }
+#urchin-basket b { font-size: 28px; line-height: 46px; min-width: 1.2em; text-align: center; }
+#urchin-basket.pop b { animation: urchin-pop .24s; }
+@keyframes urchin-pop { 40% { transform: scale(1.35); color: #ffd23f; } }
+@keyframes urchin-beat { 12% { transform: scale(1.18); } 30% { transform: none; } }
+#urchin-line {
+  position: absolute; top: calc(max(13px, env(safe-area-inset-top)) + 62px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px);
+  margin: 0; padding: 9px 16px; border-radius: 14px; color: #0b3a66; background: #ffe49c; font-size: 17px; font-weight: 800; text-align: center; word-break: keep-all;
+}
+/* The button never leaves its place in a race; it only wakes and sleeps. */
+.urchin #photo-button { animation: none; transition: opacity .12s; }
+.urchin #photo-button.asleep { opacity: .46; }
+.urchin #photo-button.sorry svg { animation: urchin-no .3s; }
+@keyframes urchin-no { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+#urchin-veil { position: absolute; inset: 0; display: grid; place-items: center; background: #0b3a66; color: #fff9d9; font-size: 21px; font-weight: 800; animation: urchin-veil 2.2s both; }
+@keyframes urchin-veil { 0%, 100% { opacity: 0; } 25%, 70% { opacity: 1; } }
+#urchin-card, #urchin-rest { width: min(352px, calc(100% - 28px)); padding: 20px 16px 14px; border: 0; border-radius: 22px; color: #0b3a66; background: #fff8e4; text-align: center; box-shadow: 0 12px 40px #04203a80; }
+#urchin-card::backdrop, #urchin-rest::backdrop { background: #0b3a6666; }
+#urchin-card h1 { margin: 0 0 12px; font-size: 21px; letter-spacing: -.03em; }
+#urchin-card ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+#urchin-card li { padding: 5px 4px 9px; border-radius: 14px; background: #e4e9e6; }
+#urchin-card li.take { background: #ffe49c; }
+#urchin-card canvas { display: block; width: 100%; aspect-ratio: 84 / 66; }
+#urchin-card li b, #urchin-card li span { display: block; font-size: 16px; line-height: 1.35; }
+#urchin-card li span { font-size: 15px; font-weight: 700; color: #54708a; }
+#urchin-card li.take span { color: #a5451f; }
+#urchin-card p { margin: 13px 0; font-size: 17px; font-weight: 600; word-break: keep-all; }
+.urchin :is(#urchin-card, #urchin-rest, #urchin-result) :is(.primary, .quiet) {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 50px; margin: 8px 0 0; border: 0; border-radius: 15px; font: inherit; font-size: 18px; font-weight: 800; text-decoration: none;
+}
+.urchin :is(#urchin-card, #urchin-rest, #urchin-result) .primary { color: #0b3a66; background: #ffd23f; }
+.urchin :is(#urchin-card, #urchin-rest, #urchin-result) .quiet { color: #0b3a66; background: #dfe9ea; }
+#urchin-result { position: absolute; z-index: 4; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: min(362px, calc(100% - 24px)); padding: 16px 16px 14px; border-radius: 22px; color: #0b3a66; background: #fff8e4f5; text-align: center; box-shadow: 0 10px 34px #04203a73; }
+#urchin-result h2 { margin: 0; font-size: min(25px, 6.6vw); white-space: nowrap; letter-spacing: -.03em; }
+#urchin-result p { margin: 5px 0 0; font-size: 17px; font-weight: 700; word-break: keep-all; }
+#urchin-best.record { color: #b4431c; }
+#urchin-grown { padding-bottom: 4px; color: #3d6b2c; }
+@media (prefers-reduced-motion: reduce) { #urchin-time.last b, #urchin-basket.pop b { animation: none; } }

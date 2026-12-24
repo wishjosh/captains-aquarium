@@ -1,50 +1,35 @@
-import { STEERING } from "./reef-motion.mjs?v=kid41";
-import { AIM } from "./reef-aim.mjs?v=kid41";
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid41";
-import { finCount } from "./far-gate.mjs?v=kid41";
+import { STEERING } from "./reef-motion.mjs?v=kid42";
+import { AIM } from "./reef-aim.mjs?v=kid42";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid42";
+import { finCount } from "./far-gate.mjs?v=kid42";
 
 const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
 const rad = Math.PI / 180;
+// How near the turtle lets a swimmer come before it glides aside.
 export const TURTLE_RANGE = [2.9, 7.1];
 export const FRAME = { x: .71, y: .33 };
 export const inFrame = (x, y) => Math.abs(x) <= FRAME.x && Math.abs(y) <= FRAME.y;
 export const JUMP = { length: 2.12, cue: 2.4, wait: 2.0, window: .175 };
-export function turtlePartAngle(index, along, side, height) {
-  return [(along >= -.16 && side >= .40) || along >= .47, side >= .59 && along >= -.55 && along < .32, height > .39 || along < -.55][index];
-}
-export function stepFilm(film, index, { distance, aimed, blocked, visible }, dt) {
-  if (blocked || !aimed || !visible || distance < TURTLE_RANGE[0] || distance > TURTLE_RANGE[1]) return false;
-  if (film[index] === 1) return false;
-  film[index] = Math.min(1, film[index] + dt / 1.65);
-  return film[index] === 1;
-}
 export function blocksAscent(player, turtle, heading) {
   const dx = player.x - turtle.x, dz = player.z - turtle.z;
   const forward = dx * Math.cos(heading) + dz * Math.sin(heading);
   const side = dz * Math.cos(heading) - dx * Math.sin(heading);
   return forward > -.3 && forward < 3.2 && Math.abs(side) < 1.35 && player.y > turtle.y - .75;
 }
-export function turtleAvoids(player,place,heading) {
+// `near` and `far` are the two distances inside which an approach counts as crowding.
+export function turtleAvoids(player,place,heading,near=4.6,far=6.5) {
   const x=place.x-player.x, z=place.z-player.z;
   const distance=Math.hypot(x,z);
-  return distance<6.5 && (distance<4.6 || x*Math.cos(heading)+z*Math.sin(heading)>.12) &&
+  return distance<far && (distance<near || x*Math.cos(heading)+z*Math.sin(heading)>.12) &&
     (player.vx*x+player.vz*z)>.48;
 }
-export function turtleClearance(player,place,heading) {
+export function turtleClearance(player,place,heading,close=TURTLE_RANGE[0]+.018) {
   const y=place.y-player.y;
-  const reach=Math.sqrt(Math.max(0,(TURTLE_RANGE[0]+.018)**2-y*y));
+  const reach=Math.sqrt(Math.max(0,close**2-y*y));
   const x=place.x-player.x,z=place.z-player.z,distance=Math.hypot(x,z);
   if (distance>=reach) return place;
   const angle=distance>.001 ? Math.atan2(z,x) : heading;
   return {...place,x:player.x+reach*Math.cos(angle),z:player.z+reach*Math.sin(angle)};
-}
-export function turtlePath(age) {
-  const a = age * .155;
-  const x = 5.15 * Math.sin(a), z = -3 + 3.45 * Math.cos(a);
-  const heading = Math.atan2(-3.45 * Math.sin(a), 5.15 * Math.cos(a));
-  const lap = a % (Math.PI * 2);
-  const breath = lap > 3.6 && lap < 5.15 ? Math.sin((lap - 3.6) / 1.55 * Math.PI) ** 1.7 : 0;
-  return { x, z, y: -4.02 + 3.99 * breath, heading, rising: lap > 3.6 && lap < 4.37 };
 }
 export function filmHeading(heading, yaw, dt, limit = .96, gain = 1) {
   const dead = AIM.deadPixels / STICK_RANGE;

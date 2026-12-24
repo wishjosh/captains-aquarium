@@ -1,4 +1,4 @@
-import { bigEye, blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid41";
+import { bigEye, blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid42";
 
 const assets = new WeakMap();
 const SHELL = [

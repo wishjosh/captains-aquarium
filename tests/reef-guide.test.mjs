@@ -95,20 +95,20 @@ test("A: 1장은 일곱 종 가운데 다음 물고기를 n/7로 이르고, 가�
   assert.equal(guideFor(base({ counts: counts(forestSpecies), awaitingBoard: true })).talk, "gift");
 });
 
-test("B: 2장은 n/13이고 메모가 있는 종은 넓은 동그라미, 열세 종 뒤에는 부탁을 듣는다", () => {
+test("B: 2장은 n/13이고 메모가 있는 종은 해도에 점이 없고, 열세 종 뒤에는 부탁을 듣는다", () => {
   const open = rec(forestSpecies, { giftSeen: true });
   for (let n = 0; n <= beyond.length - 1; n++) {
     const got = [...forestSpecies, ...beyond.slice(0, n)], guide = sound(guideFor(base(rec(got, { giftSeen: true }))));
     assert.deepEqual(guide.count, [7 + n, 13]);
     assert.ok(beyond.includes(guide.fish));
-    assert.equal(guide.target.kind, species[guide.fish].clue ? "ring" : "fish");
+    assert.equal(guide.target.kind, species[guide.fish].clue ? "area" : "fish");
     assert.equal(guide.memo, species[guide.fish].clue ?? null);
   }
   const clued = species.findIndex(s => s.clue);
   assert.ok(clued >= 0);
   // Fish that need no memo come first.
   assert.equal(species[guideFor(base(open)).fish].clue, undefined);
-  assert.equal(guideFor(base(open, { nextId: clued })).target.kind, "ring");
+  assert.equal(guideFor(base(open, { nextId: clued })).target.kind, "area");
 
   const last = sound(guideFor(base(rec(everyone.slice(0, 12), { giftSeen: true }), { has: [12], carried: 1 })));
   assert.equal(last.line, "부표로 가요");
@@ -126,7 +126,7 @@ test("B: 2장은 n/13이고 메모가 있는 종은 넓은 동그라미, 열세 
 
 test("C: 3장은 두 자리, 첫 보고, 메모 넷, 다 본 뒤 배로", () => {
   const at = (seen, more, extra) => sound(guideFor(base(all(), { note: note(seen, more), ...extra })));
-  assert.deepEqual([at([]).line, at([]).count], ["메모 자리 찾기", [0, 2]]);
+  assert.deepEqual([at([]).line, at([]).count], ["같은 곳 찾기", [0, 2]]);
   assert.deepEqual(at([]).target, { kind: "places", left: ["white", "forest"] });
   assert.deepEqual(at(["white"]).count, [1, 2]);
   assert.deepEqual(at(["forest"]).target.left, ["white"]);
@@ -137,15 +137,15 @@ test("C: 3장은 두 자리, 첫 보고, 메모 넷, 다 본 뒤 배로", () => 
   const reported = { reported: true };
   const lines = ["바위틈 살피기", "어린 물고기 찾기", "새로운 것 찾기", "자바리 사진 찍기"];
   memoIds.forEach((id, i) => {
-    const guide = at([...placeIds, ...memoIds.slice(0, i)], reported, { crevices: 3 });
+    const guide = at([...placeIds, ...memoIds.slice(0, i)], reported, { crevices: 2 });
     assert.equal(guide.line, lines[i]);
-    assert.deepEqual(guide.count, i === 0 ? [3, 5] : [i + 1, 5]);
+    assert.deepEqual(guide.count, i === 0 ? [2, 3] : [i + 1, 5]);
     assert.deepEqual(guide.target, { kind: "memo", index: i });
     assert.equal(guide.why, memoReasons[i]);
     assert.equal(guide.boat, null);
   });
-  // A crevice count past five never shows as 6/5.
-  assert.deepEqual(at(placeIds, reported, { crevices: 9 }).count, [5, 5]);
+  // A crevice count past three never shows as 4/3.
+  assert.deepEqual(at(placeIds, reported, { crevices: 9 }).count, [3, 3]);
   for (const ending of [0, 1, 2, 3]) {
     const seen = at([...placeIds, ...memoIds], { reported: true, ending });
     assert.equal(seen.line, "다 봤어요! 배로");
@@ -207,7 +207,12 @@ test("E·F: 5장의 단계마다 한 줄이 있고, 다 끝난 뒤 제주 바다
   assert.equal(lines[stage.repair].talk, "repair");
   assert.equal(lines[stage.departure].line, "더 먼 바다로 가요");
   assert.equal(lines[stage.turtleTalk].talk, "turtle");
-  assert.deepEqual([far(stage.turtle, { turtle: [1, 0, .5] }).line, far(stage.turtle, { turtle: [1, 0, .5] }).count], ["거북 영상 담기", [1, 3]]);
+  assert.deepEqual([far(stage.turtle, { turtle: [1, 0, .5] }).line, far(stage.turtle, { turtle: [1, 0, .5] }).count], ["거북 앞발 찍기", [1, 3]]);
+  // A box the old filming left half full is not a photograph: its part is still the next one.
+  assert.equal(far(stage.turtle, { turtle: [.4, 0, 0] }).line, "거북 머리 찍기");
+  assert.equal(far(stage.turtle, { turtle: [1, 1, .9] }).line, "거북 등딱지 찍기");
+  assert.match(far(stage.turtle, { turtle: [0, 0, 0] }).why, /사진/u);
+  assert.match(far(stage.dolphin, { found: true }).why, /영상/u);
   assert.equal(lines[stage.dolphinTalk].talk, "dolphinGrandpa");
   const sea = { found: false, fins: [0, 0, 0, 0, 0, 0], leap: false };
   assert.equal(far(stage.dolphin, sea).line, "돌고래 찾기");
@@ -389,13 +394,13 @@ test("화면의 글: 수심과 부르는 단추가 없고, 설명 다시 보기�
   assert.match(html, /<span id="with" hidden>함께 <b id="count">0마리<\/b><\/span>/u);
   const settings = html.slice(html.indexOf('id="settings-menu"'));
   assert.match(settings.slice(0, settings.indexOf("</dialog>")), /id="review-intro"/u);
-  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid41/u);
+  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid42/u);
   // Creatures are collected, never caught, and never called family or friends.
   const text = JSON.stringify(words) + source("reef-guide-view.mjs") + source("reef-guide.mjs");
   assert.doesNotMatch(text, /잡기|잡아|식구|친구/u);
   // New modules load under the same tag as the rest.
   for (const name of ["reef-guide.mjs", "reef-guide-view.mjs", "reef-past.mjs", "reef-compare-lines.mjs"]) {
-    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid41$/u, name + " " + address);
+    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid42$/u, name + " " + address);
     assert.doesNotMatch(source(name), /\r/u, name);
   }
   assert.doesNotMatch(source("reef-guide.css"), /\r/u);

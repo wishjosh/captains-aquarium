@@ -1,11 +1,11 @@
-import { notebookPhotos } from "./reef-compare.mjs?v=kid41";
-import { initialRecord } from "./reef-motion.mjs?v=kid41";
+import { notebookPhotos } from "./reef-compare.mjs?v=kid42";
+import { initialRecord } from "./reef-motion.mjs?v=kid42";
 import {
   HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid41";
+} from "./reef-species.mjs?v=kid42";
 
 export function tankCollection(raw, arrivals = "", notebook = { seen: {} }) {
   const { counts, photos = [] } = initialRecord(raw);

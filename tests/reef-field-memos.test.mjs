@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chapterNotebookKey, comparisonMode, exhibition, finale, memoTrial, morgan, nextMemo, photoCount, recordMemo, storedProgress } from "../site/studies/captain-dive/reef-compare.mjs";
-import { coralSite, crevices, denSite, fieldHints, fieldMemos, meadow, newFieldState, SCHOOL_ANGLE, stepField, trialStarts } from "../site/studies/captain-dive/reef-field-memos.mjs";
+import { LEAVE, NEAR, nearStep } from "../site/studies/captain-dive/reef-compare.mjs";
+import { abaloneIn, coralSite, crevices, denSite, fieldHints, fieldMemos, meadow, coralHint, newFieldState, SCHOOL, stepSchool, trialStarts } from "../site/studies/captain-dive/reef-field-memos.mjs";
 import { rockBlocksTrack, slideRocks } from "../site/studies/captain-dive/reef-motion.mjs";
 import { bottom, HALF_WIDTH, LIMIT_Z } from "../site/studies/captain-dive/reef-sea.mjs";
 import { clearJourney } from "../site/studies/captain-dive/reef-settings.mjs";
@@ -99,61 +100,74 @@ test("field sites, trial starts and open approaches fit inside the swimmable sea
   }
 });
 
-test("a crevice needs its open side, and third closed-side attempt prompts once", () => {
-  const p = crevices[0], state = newFieldState();
-  const aim = sign => ({
-    x: p.x + sign * Math.sin(p.opening) * 2, y: p.y + 2, z: p.z + sign * Math.cos(p.opening) * 2,
-    heading: sign === 1 ? p.opening : p.opening + Math.PI,
-  });
-  // The swimmer heading uses negative z as forward at zero.
-  const closed = aim(-1);
-  closed.heading = Math.atan2(p.x-closed.x,closed.z-p.z);
-  let hints = [];
-  for (let attempt=0;attempt<5;attempt++) {
-    for (let i=0;i<25;i++) {
-      const step = stepField(0,state,closed,.1,1.1);
-      if (step.radio) hints.push(step.radio);
+test("each crevice can be photographed from any open water around it, and never two at once", () => {
+  for (const p of crevices) {
+    let sides = 0;
+    for (let i = 0; i < 16; i++) {
+      const swimmer = { x: p.x + Math.sin(i * Math.PI / 8) * 2.6, y: p.y + 1.5, z: p.z + Math.cos(i * Math.PI / 8) * 2.6, heading: i };
+      const slid = { ...swimmer };
+      slideRocks(slid, .31);
+      const step = nearStep(null, crevices, slid);
+      if (step.near && step.spot === p) sides++;
     }
-    stepField(0,state,{...closed,heading:closed.heading+Math.PI},.1,1.1);
+    assert.equal(sides, 16);
+    for (const q of crevices) if (q !== p) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > LEAVE + NEAR - 1);
   }
-  assert.deepEqual(hints,[fieldHints[0]]);
-  assert.equal(state.seen.size,0);
-  const open = aim(1);
-  open.heading = Math.atan2(p.x-open.x,open.z-p.z);
-  for (let i=0;i<12;i++) stepField(0,state,open,.1,1.1);
-  assert.equal(state.seen.size,1);
 });
 
-test("the school needs five continuous seconds and three lost holds trigger one hint", () => {
-  const state=newFieldState();
-  const dt=.1;
-  const follow = (distance, step=dt) => {
-    const time=state.elapsed+step;
-    const x=meadow.x+1.06*Math.sin(time*.38);
-    const z=meadow.z+.65*Math.sin(time*.29)+distance;
-    return stepField(1,state,{x,z,y:meadow.y,heading:0},step,SCHOOL_ANGLE);
-  };
-  const notices=[];
-  for (let i=0;i<5;i++) {
-    for (let hold=0;hold<8;hold++) assert.equal(follow(2.7).lit,true);
-    const lost=follow(9);
-    if (lost.radio) notices.push(lost.radio);
-    assert.equal(lost.fill,0);
+test("the abalone is in the last crevice, whatever the order", () => {
+  for (const first of crevices) for (const second of crevices) if (second !== first) {
+    const seen = new Set();
+    assert.equal(abaloneIn(seen), null);
+    seen.add(first);
+    assert.equal(abaloneIn(seen), null);
+    seen.add(second);
+    assert.equal(abaloneIn(seen), crevices.find(p => p !== first && p !== second));
   }
-  assert.deepEqual(notices,[fieldHints[1]]);
-  for (let i=0;i<8;i++) assert.equal(follow(.4).lit,false);
-  assert.ok(state.spread>2);
-  for (let i=0;i<49;i++) assert.equal(follow(2.7).capture,undefined);
-  let photo;
-  for (let i=0;i<12&&!photo;i++) photo=follow(2.7).capture;
-  assert.ok(photo);
+});
+
+test("the school scatters before a captain swimming up and gathers for one who stops, from any side", () => {
+  for (const dt of [1 / 60, 1 / 30]) for (let i = 0; i < 8; i++) for (const stop of [0, 1.2, 3.8]) {
+    const state = newFieldState(), a = i * Math.PI / 4;
+    const at = (d, v) => ({ x: meadow.x + Math.sin(a) * d, z: meadow.z + Math.cos(a) * d, vx: -Math.sin(a) * v, vz: -Math.cos(a) * v });
+    let step;
+    for (let d = 9; d > stop; d -= 3 * dt) {
+      step = stepSchool(state, at(d, 3), dt);
+      if (d > SCHOOL.near + 2) assert.equal(step.gathered, true);
+    }
+    if (stop < 3) assert.equal(step.gathered, false);
+    let wait = 0;
+    while (!stepSchool(state, at(stop, 0), dt).gathered) assert.ok((wait += dt) < 2, "gathers soon");
+    for (let t = 0; t < 4; t += dt) step = stepSchool(state, at(stop, 0), dt);
+    assert.equal(step.gathered, true);
+    assert.equal(step.members.length, 16);
+    const p = at(stop, 0), away = Math.hypot(state.school.x - p.x, state.school.z - p.z);
+    assert.ok(away > 1 && away < NEAR + 1.5, "beside the captain, in reach: " + away);
+  }
+});
+
+test("a captain who keeps pushing never drives the school far, and it comes home", () => {
+  const state = newFieldState();
+  for (let i = 0; i < 1200; i++) stepSchool(state, { x: state.school.x, z: state.school.z + .2, vx: 0, vz: -3 }, 1 / 60);
+  assert.ok(Math.hypot(state.school.x - meadow.x, state.school.z - meadow.z) < 4.4);
+  for (let i = 0; i < 1200; i++) stepSchool(state, { x: 30, z: 0 }, 1 / 60);
+  assert.ok(Math.hypot(state.school.x - meadow.x, state.school.z - meadow.z) < 1.4);
 });
 
 test("the coral has staged hints and never has a location marker", () => {
-  const state = newFieldState(), swimmer = { x:0, z:0, y:-2, heading:0 };
-  const results = [59.9,.2,60,120].map(dt => stepField(2,state,swimmer,dt,1));
-  assert.deepEqual(results.map(r=>r.radio),[undefined,fieldHints[2],fieldHints[3],undefined]);
-  assert.ok(results.every(r=>!r.mark));
+  const state = newFieldState();
+  assert.deepEqual([59.9,.2,60,120].map(dt => coralHint(state,dt)),[null,fieldHints[2],fieldHints[3],null]);
+});
+
+test("the coral can be photographed from any open water around it", () => {
+  let sides = 0;
+  for (let i = 0; i < 16; i++) {
+    const swimmer = { x: coralSite.x + Math.sin(i * Math.PI / 8) * 3, y: coralSite.y + 1.5, z: coralSite.z + Math.cos(i * Math.PI / 8) * 3 };
+    const slid = { ...swimmer };
+    slideRocks(slid, .31);
+    if (nearStep(null, [coralSite], slid).near) sides++;
+  }
+  assert.ok(sides >= 12, "open sides: " + sides);
 });
 
 test("specified draft copy and speaker expressions stay in order", () => {

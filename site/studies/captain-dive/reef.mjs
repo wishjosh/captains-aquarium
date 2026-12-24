@@ -1,34 +1,36 @@
-import { farAddress, farStore } from "./far-gate.mjs?v=kid41";
-import { guideFor, guideStore, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid41";
-import { guideView, guideCard, guideNote, guideLabel, pageOver, toolButton, boatButton, backCloses, dress } from "./reef-guide-view.mjs?v=kid41";
-import { pastEntry } from "./reef-past.mjs?v=kid41";
-import { farNotePage } from "./far-notebook.mjs?v=kid41";
-import { createRestore } from "./reef-restore.mjs?v=kid41";
-import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid41";
+import { farAddress, farStore } from "./far-gate.mjs?v=kid42";
+import { urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid42";
+import { kelpGarden } from "./urchin-view.mjs?v=kid42";
+import { guideFor, guideStore, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid42";
+import { guideView, guideCard, guideNote, guideLabel, pageOver, toolButton, boatButton, backCloses, dress } from "./reef-guide-view.mjs?v=kid42";
+import { pastEntry } from "./reef-past.mjs?v=kid42";
+import { farNotePage } from "./far-notebook.mjs?v=kid42";
+import { createRestore } from "./reef-restore.mjs?v=kid42";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid42";
 import { bareRocks, chapterKey, chapterRecord, collectedAll, comparisonMode, createCompare, memoTrial,
-  places as memoPlaces } from "./reef-compare.mjs?v=kid41";
-import { journeyKey as key, bindSettings, clearJourney, journeyGeneration, readBerth, saveBerth } from "./reef-settings.mjs?v=kid41";
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid41";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid41";
-import { trialStarts, crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid41";
-import { createChapterChase, refuges } from "./reef-chase.mjs?v=kid41";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid41";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid41";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid41";
-import { holdBubbleScale, reefSizes } from "./reef-size.mjs?v=kid41";
-import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid41";
-import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid41";
-import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid41";
-import { GROUPER_ID, berthGrouper, denPull, denView, newGrouper, pullRoom, releaseGrouper, stepGrouper } from "./reef-grouper.mjs?v=kid41";
-import { BRACE, brace, createSplash, grip, layBlow, stepBrace } from "./kid-brace.mjs?v=kid41";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid41";
-import { createChart, habitatOval } from "./reef-chart.mjs?v=kid41";
-import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid41";
-import { BoatRoute, BUOYS } from "./reef-buoys.mjs?v=kid41";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid41";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid41";
+  places as memoPlaces } from "./reef-compare.mjs?v=kid42";
+import { journeyKey as key, bindSettings, clearJourney, journeyGeneration, readBerth, saveBerth } from "./reef-settings.mjs?v=kid42";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid42";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid42";
+import { trialStarts, crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid42";
+import { createChapterChase, refuges } from "./reef-chase.mjs?v=kid42";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid42";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid42";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid42";
+import { holdBubbleScale, reefSizes } from "./reef-size.mjs?v=kid42";
+import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid42";
+import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid42";
+import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid42";
+import { GROUPER_ID, berthGrouper, denPull, denView, newGrouper, pullRoom, releaseGrouper, stepGrouper } from "./reef-grouper.mjs?v=kid42";
+import { BRACE, brace, createSplash, grip, layBlow, stepBrace } from "./kid-brace.mjs?v=kid42";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid42";
+import { createChart, habitatOval } from "./reef-chart.mjs?v=kid42";
+import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid42";
+import { BoatRoute, BUOYS } from "./reef-buoys.mjs?v=kid42";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid42";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid42";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid41";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid42";
 import {
   HOME,
   BOAT,
@@ -92,12 +94,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid41";
+} from "./reef-motion.mjs?v=kid42";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, tripSize, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid41";
+} from "./reef-story.mjs?v=kid42";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -383,7 +385,7 @@ function enableTap(el) {
 }
 const entry = chaseTest || startMemo || restoreTrial ? { cover: false, info: false } : chapter ? { cover: true, info: false } : entryPlan(location.href, document.referrer);
 const talk = talkBox($("talk"));
-let compare, chaseTrial, chapterChase, restore;
+let compare, chaseTrial, chapterChase, restore, garden;
 // ---- What to do now: the strip, its card, the notebook and the aquarium over the sea ----
 const guideMemo = guided ? guideStore(recordStorage) : null;
 let guideSaved = guideMemo?.read() ?? { returns: 0, pick: null };
@@ -512,13 +514,12 @@ function cancelGuide() {
 }
 // Where the task points: the chart draws `chart`, the strip's arrow turns to x and z.
 const fieldAims = [
-  { kind: "ring", x: crevices.reduce((sum, p) => sum + p.x, 0) / crevices.length,
-    z: crevices.reduce((sum, p) => sum + p.z, 0) / crevices.length, rx: 8, rz: 6 },
+  { kind: "point", ...crevices[0] },
   { kind: "point", x: meadow.x, z: meadow.z },
-  { kind: "ring", x: coralSite.x - 3, z: coralSite.z + 1.5, rx: 10, rz: 7 },
-  { kind: "ring", x: denSite.x - 2, z: denSite.z + 2, rx: 9, rz: 7 },
+  { kind: "area", x: coralSite.x - 3, z: coralSite.z + 1.5, rx: 10, rz: 7 },
+  { kind: "point", x: denSite.x - 2, z: denSite.z + 2, rx: 9, rz: 7 },
 ];
-const placeAims = memoPlaces.map(p => ({ kind: "ring", id: p.id, x: p.x, z: p.z, rx: Math.min(p.range, 7), rz: Math.min(p.range, 6) }));
+const placeAims = memoPlaces.map(p => ({ kind: "point", id: p.id, x: p.x, z: p.z }));
 const buoyAim = { kind: "buoy" }, boatAim = { kind: "boat" };
 function taskAim() {
   const t = guide?.target;
@@ -531,21 +532,24 @@ function taskAim() {
     const p = whereIs(t.id) ?? habitatOval(t.id);
     return { x: p.x, z: p.z, chart: t };
   }
-  if (t.kind === "ring") {
+  if (t.kind === "area") {
     const oval = habitatOval(t.id);
-    return { ...oval, chart: { kind: "ring", id: t.id, ...oval } };
+    return { ...oval, chart: null };
   }
   let aim = null;
   if (t.kind === "places") {
     for (const p of placeAims) if (t.left.includes(p.id) && (!aim || dist(player, p) < dist(player, aim))) aim = p;
-  } else if (t.kind === "memo") aim = fieldAims[t.index];
+  } else if (t.kind === "memo") {
+    const hole = t.index === 0 && compare?.crevice(player);
+    aim = hole ? { kind: "point", x: hole.x, z: hole.z } : fieldAims[t.index];
+  }
   else if (t.kind === "sites") aim = restore?.target(player);
   return aim ? { ...aim, chart: aim } : null;
 }
 // After a minute without progress the arrow and the chart mark grow; after two, grandpa's own hint.
 function tellTask() {
   const t = guide?.target;
-  if (t?.id != null && (t.kind === "fish" || t.kind === "ring") && typeof t.id === "number") {
+  if (t?.id != null && (t.kind === "fish" || t.kind === "area") && typeof t.id === "number") {
     const hint = species[t.id]?.hint;
     if (!hint || hinted.has(t.id) || !outing.canJoin(t.id)) return;
     hinted.add(t.id);
@@ -588,7 +592,7 @@ function guideCues(diving) {
     const from = world.project(player), to = world.project({ x: aim.x, y: player.y, z: aim.z });
     strip.point(Math.atan2(to.x - from.x, from.y - to.y), aim.rx ? null : dist(player, aim), urge);
   }
-  return urge ? { ...aim.chart, urge } : aim.chart;
+  return urge && aim.chart ? { ...aim.chart, urge } : aim.chart;
 }
 // Overlays stop the dive where it is. On the boat nothing needs stopping.
 function holdGame() {
@@ -757,11 +761,19 @@ function readyRestoration() {
   if (!world || !restorePlan || !compare?.ended) return;
   restore ??= createRestore({ mode: restorePlan, storage: recordStorage, talk, enableTap, hud: $("hud"),
     audio, world, showNote: compare.showNote, flash: flashPhoto });
+  showGarden();
   if (stage === "result") resultActions();
   if (restore.waitsOnDeck) {
     clearInput();
     restore.board();
   }
+}
+// Kelp stands where the captain gathered urchins with the haenyeo.
+function showGarden() {
+  const { total } = urchinStore(recordStorage).read();
+  if (!total) return;
+  garden ??= kelpGarden(world);
+  garden.set(total);
 }
 function loadChapter() {
   if (!chapterMode || compare || (!chapter && !collectedAll(record, species))) return;
@@ -794,6 +806,16 @@ function loadChapter() {
   after.id = "result-voyage";
   enableTap(after);
   $("open-book").before(after);
+  // The haenyeo's call: a short game beside the story, open from the planting onward.
+  const gather = document.createElement("a");
+  gather.id = "urchin-call";
+  gather.className = "quiet chapter-note-button";
+  gather.href = restoreTrial ? "urchin.html?try=1" : "urchin.html";
+  gather.hidden = true;
+  gather.append("성게 거두기", document.createElement("i"));
+  gather.lastChild.textContent = "새로";
+  enableTap(gather);
+  voyage.before(gather);
   syncChapterButtons();
 }
 function syncChapterButtons() {
@@ -805,6 +827,9 @@ function syncChapterButtons() {
     if (voyage) link.href = voyage;
   }
   farDone = !!voyage && voyage.includes("revisit");
+  const gather = $("urchin-call");
+  gather.hidden = !restorePlan || !compare.ended || !urchinOpen(restore?.progress ?? restoreStore(recordStorage, restorePlan).read());
+  gather.lastChild.hidden = urchinStore(recordStorage).read().rounds > 0;
   refreshGuide(true);
   if (stage === "result") resultActions();
 }
@@ -846,7 +871,7 @@ function resultOnDeck(newSpecies) {
 const artReady = duelStudy && !chaseTest ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid41";
+    image.src = src + "?v=kid42";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -870,8 +895,8 @@ function closeCover() {
 if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid41";
-  $("entry-title").src = "entry-title.webp?v=kid41";
+  $("entry-sea").src = "entry-sea.webp?v=kid42";
+  $("entry-title").src = "entry-title.webp?v=kid42";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -1533,7 +1558,7 @@ function updateTracking(dt) {
     stage === "diving";
   // Nothing can be collected on the way down or up the cliff.
   world.radar.visible = active && sameWater(player);
-  if (!active || chapterChase?.active || (duelStudy && outing.full)) {
+  if (!active || chapterChase?.active || compare?.busy || (duelStudy && outing.full)) {
     if (tracked?.e.lap) tracked.patrol.attempt = false;
     tracked = null;
     trackingTime = trackingOff = 0;
@@ -2466,7 +2491,7 @@ function frame(stamp) {
   const meter = $("track-meter");
   if (duelStudy) {
     const target = opponent || tracked;
-    const desired = target ? DUEL_HALF_ANGLES[target.s] : compare?.fanAngle(player) ?? DUEL_SEARCH_ANGLE;
+    const desired = target ? DUEL_HALF_ANGLES[target.s] : DUEL_SEARCH_ANGLE;
     shownAngle += (desired - shownAngle) * blend(9, dt);
     if (Math.abs(desired - shownAngle) < 0.0005) shownAngle = desired;
     const runner = target || player.runner;
@@ -2491,13 +2516,16 @@ function frame(stamp) {
     reach: shownReach, angle: shownAngle, companions: outing.fish, guided, tell: time < tellUntil,
   });
   chapterChase?.frame(player, stage === "diving" && !chapterPriority());
+  garden?.sway(time);
   compare?.frame({
-    world, player, dt, angle: shownAngle,
+    world, player, dt,
     diving: stage === "diving" && sameWater(player),
     interrupted: chapterPriority(),
+    occupied: !!duel || homeDwell > 0,
+    flash: () => { audio.cue("secured"); flashPhoto(); },
     stop: clearInput,
     sound: () => audio.cue("secured"),
-    chasing: chapterChase?.active,
+    chase: chapterChase,
     radio: chapterRadio,
   });
   draw(dt);
@@ -2593,7 +2621,7 @@ function placeStick() {
   const center = stickCenter(stickTouch.x, stickTouch.y, canvas.clientWidth, canvas.clientHeight, {
     map: !$("open-map").hidden && $("open-map").getBoundingClientRect(),
     notes: $("hud").querySelector(".bottom-ui").getBoundingClientRect(),
-    wand: wand && holdButton.getBoundingClientRect(),
+    wand: compare?.shutter?.getBoundingClientRect() ?? (wand && holdButton.getBoundingClientRect()),
     bait: wand && !$("duel-bait").hidden && $("duel-bait").getBoundingClientRect(),
   });
   ui(stick, center.x, center.y);
@@ -2621,7 +2649,8 @@ if (duelStudy) {
   layout.observe($("hud").querySelector(".bottom-ui"));
   canvas.addEventListener("pointerdown", e => {
     if (!steering() || stickTouch || e.button !== 0) return;
-    const wand = !holdButton.disabled && !$("duel-controls").hidden && holdButton.getBoundingClientRect();
+    const wand = compare?.shutter?.getBoundingClientRect() ??
+      (!holdButton.disabled && !$("duel-controls").hidden && holdButton.getBoundingClientRect());
     if (nearWand(e.clientX, e.clientY, wand)) return;
     e.preventDefault();
     stickTouch = { id: e.pointerId, x: e.clientX, y: e.clientY, waitForLift: false };
@@ -2665,6 +2694,7 @@ baitButton.addEventListener("pointerup", e => {
 window.addEventListener("keydown", (e) => {
   if (e.code === "Escape") pause();
   if (!steering()) return;
+  if (e.code === "Space" && !duel && !e.repeat && compare?.press()) e.preventDefault();
   if (duel && (e.code === "Space" || e.code === "KeyB")) {
     e.preventDefault();
     if (e.repeat) return;
@@ -2775,14 +2805,14 @@ canvas.addEventListener("webglcontextrestored", () => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid41");
+    const { createWorld } = await import("./reef-world.mjs?v=kid42");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy, bareRocks), artReady, compare?.art]);
     if (stage === "lost") return;
     splash = createSplash(world);
-    if (chapterMode && !restoreTrial) chapterChase = createChapterChase({ element: $, world, enableTap, audio, bump,
+    if (chapterMode && !restoreTrial) chapterChase = createChapterChase({ element: $, world, audio, bump,
       radio: chapterRadio, capture: photo => compare.captureGrouper(photo, clearInput, () => audio.cue("secured")) });
     if (chaseTest) {
-      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid41");
+      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid42");
       chaseTrial = createChaseTrial({ element: $, world, audio, enableTap, clearInput, draw, bump,
         switchStage(next, pose) {
           stage = next;

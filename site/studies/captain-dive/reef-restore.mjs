@@ -1,12 +1,12 @@
 import {
   advanceRestore, distance, farFromRestoration, FIND_SECONDS, outcrops, phase, PHOTO_SECONDS, PLANT_SECONDS,
   restoreAim, restoreApproach, restoreBerthPhase, restoreDetour, restoreOccluded, restoreSites, restoreStore, safeRestoreMove, tide,
-} from "./reef-restore-state.mjs?v=kid41";
-import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid41";
-import { restoreScenery } from "./reef-robot.mjs?v=kid41";
-import { showNursery } from "./reef-nursery.mjs?v=kid41";
+} from "./reef-restore-state.mjs?v=kid42";
+import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid42";
+import { restoreScenery } from "./reef-robot.mjs?v=kid42";
+import { showNursery } from "./reef-nursery.mjs?v=kid42";
 
-const asset = name => name + ".webp?v=kid41";
+const asset = name => name + ".webp?v=kid42";
 const total = list => list.filter(Boolean).length;
 const all = list => total(list) === restoreSites.length;
 const nearest = (p, allowed) => restoreSites.reduce((best, site, i) =>
@@ -66,7 +66,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-restore.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-restore.css?v=kid41";
+  css.href = "reef-restore.css?v=kid42";
   document.head.append(css);
 }
 function pictureScene(dialog, image, text, enableTap, next) {
@@ -427,7 +427,7 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     get progress() { return state; },
     // Where the chart and the strip point: a wide circle while searching, the next flag while planting.
     target(player) {
-      if (state.phase === phase.find && !all(state.found)) return { kind: "ring", x: restoreApproach.x, z: restoreApproach.z, rx: 10, rz: 9 };
+      if (state.phase === phase.find && !all(state.found)) return { kind: "point", x: restoreApproach.x, z: restoreApproach.z, rx: 10, rz: 9 };
       if (state.phase === phase.plant && !all(state.planted)) return { kind: "point", ...restoreSites[nearest(player, i => !state.planted[i])] };
       if (state.phase === phase.revisit && !state.photo) return { kind: "point", ...restoreSites[state.photoSite] };
       return null;

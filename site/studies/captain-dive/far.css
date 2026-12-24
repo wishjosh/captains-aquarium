@@ -117,3 +117,14 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 
 
 .far-badge.anchor > i { width: 26px; height: 24px; line-height: 22px; text-align:center; font-size: 18px; }
+
+
+/* The turtle's sea keeps chapter three's camera at the bottom, so its one line moves up under the badges. */
+.far[data-swim] .guide, .far[data-swim] #far-line {
+  top: calc(max(12px, env(safe-area-inset-top)) + 103px); bottom: auto;
+  left: max(12px, env(safe-area-inset-left)); transform: none; max-width: calc(100% - 92px);
+}
+.far[data-swim] #far-line { text-align: left; }
+@media (orientation: landscape) {
+  .far[data-swim] .guide, .far[data-swim] #far-line { top: calc(max(12px, env(safe-area-inset-top)) + 52px); }
+}
