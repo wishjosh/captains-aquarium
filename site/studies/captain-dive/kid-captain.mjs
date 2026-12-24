@@ -1,6 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid38";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid39";
 import { LONG, GLIDE } from "./kid-stroke.mjs";
+import { KidBody } from "./kid-body.mjs?v=kid39";
+import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid39";
 
 const { smoothstep, lerp } = T.MathUtils;
 const vec = () => new T.Vector3();
@@ -61,6 +63,7 @@ export class KidCaptain {
     this.pose = Object.values(this.bones).map(bone => ({
       bone, position: vec(), quaternion: new T.Quaternion(),
     }));
+    this.body = new KidBody(this);
   }
 
   // Pose transitions start at the last displayed sample, including interrupted turns.
@@ -112,6 +115,9 @@ export class KidCaptain {
   }
 
   draw(p, t, dt, water, plunge) {
+    // Take the layers off in the reverse of the order they went on.
+    dropBrace(this);
+    this.body.restore();
     const jumping = p.jump !== undefined;
     const onBoat = p.deck && !jumping && water < 0.5;
     const standing = jumping && p.prep < BOAT.stand;
@@ -291,5 +297,7 @@ export class KidCaptain {
       this.root.position.z -= Math.max(0, center.z - (p.railZ - 0.88)) * (1 - p.stand);
       this.root.updateMatrixWorld(true);
     }
+    this.body.draw(p, t, dt, water, plunge);
+    poseBrace(this, p);
   }
 }

@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
-import { HOME, MIDDLE_BUOY, DEEP_BUOY, BUOYS, BoatRoute, SAIL, SAIL_SPEED, nearestBuoy, settleSway } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid38";
+import { HOME, MIDDLE_BUOY, DEEP_BUOY, BUOYS, BoatRoute, SAIL, SAIL_SPEED, nearestBuoy, settleSway } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid39";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { boatPlace, reef, BOAT } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid38");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid38");
-const { T, makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid38");
-const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs?v=kid38");
+const { boatPlace, reef, BOAT } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid39");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid39");
+const { T, makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid39");
+const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs?v=kid39");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 

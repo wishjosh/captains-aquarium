@@ -1,5 +1,5 @@
-import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid38";
-import { restoreWords as words } from "./reef-restore-lines.mjs?v=kid38";
+import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid39";
+import { restoreWords as words } from "./reef-restore-lines.mjs?v=kid39";
 
 export function growFrame(grow, flow, time, held, dt) {
   const stage = Math.min(2, Math.floor(grow / 12));

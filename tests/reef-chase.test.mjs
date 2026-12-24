@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CHASE, chaseClear, newChase, refuges, stepChase } from "../site/studies/captain-dive/reef-chase.mjs";
+import { CHASE, blockScene, chaseClear, newChase, refuges, stepChase } from "../site/studies/captain-dive/reef-chase.mjs";
+import { touch } from "../site/studies/captain-dive/kid-brace.mjs?v=kid39";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid39";
+import { Group } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js";
 import { deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs";
 
 const tick = .02;
@@ -172,4 +175,48 @@ test("a stationary approach cannot block and a second miss restores a full longe
     assert.equal(state.round, 1);
     assert.equal(state.radio, i === 2);
   }
+});
+
+test("a block is drawn as a bump: one blow, the fish held off the swimmer, and back on its rules as it leaves", () => {
+  const body = reefSizes[8];
+  let blocks = 0;
+  for (const ahead of [3.95, 4.4, 5, 5.6]) for (const side of [0, .5, -.92]) {
+    const state = newChase(() => .2);
+    wait(state, "tell", { ...state.pos, z: state.pos.z + 3.7 });
+    const { from, to, length, heading } = state.route, x = Math.sin(heading), z = Math.cos(heading);
+    // The swimmer faces the fish coming, as one who has cut ahead does.
+    const player = { x: from.x + x * ahead + z * side, y: from.y + (to.y - from.y) * ahead / length, z: from.z + z * ahead - x * side,
+      heading: -heading };
+    wait(state, "dash", player);
+    const fish = { node: new Group(), baseScale: { x: 1, y: 1, z: 1 }, heading: 0 }, blows = [];
+    const scene = blockScene(fish, hit => blows.push(hit));
+    let event = null;
+    for (let i = 0; i < 60 && event !== "block"; i++) event = stepChase(state, player, tick);
+    if (event !== "block") continue;
+    blocks++;
+    scene.begin(state, player);
+    const drawn = () => {
+      const pin = (1 - fish.node.scale.z) * body.front, h = fish.heading;
+      return { x: fish.node.position.x - Math.sin(h) * pin, z: fish.node.position.z - Math.cos(h) * pin };
+    };
+    let last = drawn(), left = 0;
+    for (let i = 0; i < 120; i++) {
+      if (i) stepChase(state, player, tick);
+      scene.paint(state, player, tick);
+      const now = drawn(), label = `${ahead}/${side} ${state.phase} ${i}`;
+      if (state.phase === "block") {
+        assert.ok(touch(now, fish.heading, body, player).share <= .05, "overlap " + label);
+        // It does not run on past the swimmer it met.
+        assert.ok((now.x - player.x) * x + (now.z - player.z) * z < .3, "past " + label);
+      }
+      if (state.phase === "escape") left += tick;
+      if (left > .3) assert.ok(distance(fish.node.position, state.pos) < 1e-6, "off its rules " + label);
+      if (i) assert.ok(distance(now, last) < .9, "leap " + label);
+      last = now;
+    }
+    assert.equal(blows.length, 1, "one blow " + ahead + "/" + side);
+    assert.equal(blows[0].kind, "front");
+    assert.ok(Math.abs(Math.hypot(blows[0].nx, blows[0].nz) - 1) < 1e-6);
+  }
+  assert.ok(blocks >= 9, "blocks tried: " + blocks);
 });

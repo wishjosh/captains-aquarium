@@ -1,5 +1,5 @@
-import { CATSHARK_ID, contains, homeOf } from "./reef-species.mjs?v=kid38";
-import { LIMIT_Z, SHARK_ROCK, bottom, corals, offshore, rocks } from "./reef-sea.mjs?v=kid38";
+import { CATSHARK_ID, contains, homeOf } from "./reef-species.mjs?v=kid39";
+import { LIMIT_Z, SHARK_ROCK, bottom, corals, offshore, rocks } from "./reef-sea.mjs?v=kid39";
 
 export const CATSHARK = Object.freeze({
   near: 5.4,

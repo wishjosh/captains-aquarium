@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid38";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid39";
 import {
-  duelEntries, fishPlace, deltaAngle, blend, fishBodyClear, grouperRefuge, grouperRetreat,
+  duelEntries, fishPlace, deltaAngle, blend, fishBodyClear, grouperRetreat,
   DUEL_PROFILES, newDuel, makeDuelPlan, advanceDuel, duelSignal, escapeClear, shyFish, schoolFormation, schoolMember,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid38";
-import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid38";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid39";
+import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid39";
+import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid39";
 
 const dt=1/60, grouper=duelEntries.find(e=>e.s===8);
 const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
@@ -28,8 +29,8 @@ test("the grouper's entire sixty-second patrol clears the habitat without frame 
 
 test("a full grouper duel holds its size all the way through warning, retreat, return and capture",()=>{
   for(let t=0;t<48;t+=.37){
-    const start=fishPlace(grouper,t), refuge=grouperRefuge(start);
-    const face=heading(start,fishPlace(grouper,t+dt));
+    const start=fishPlace(grouper,t);
+    const face=heading(start,fishPlace(grouper,t+dt)), refuge=denPull({...start,heading:face});
     let duel=newDuel(makeDuelPlan(()=>.43,null,DUEL_PROFILES.burrow));
     let signal=0,last=1,peak=0,returned=false,pose;
     while(!duel.outcome){

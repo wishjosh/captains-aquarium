@@ -1,10 +1,10 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid38";
-import { portraits } from "./reef-lines.mjs?v=kid38";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid38";
-import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid38";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid39";
+import { portraits } from "./reef-lines.mjs?v=kid39";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid39";
+import { DUEL_REACH, inTrackRange, rockBlocksTrack } from "./reef-motion.mjs?v=kid39";
 
-import { crevices, denSite, fieldMemos, fieldScenery, meadow, newFieldState, SCHOOL_ANGLE, stepField } from "./reef-field-memos.mjs?v=kid38";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid38";
+import { crevices, denSite, fieldMemos, fieldScenery, meadow, newFieldState, SCHOOL_ANGLE, stepField } from "./reef-field-memos.mjs?v=kid39";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid39";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -20,7 +20,7 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid38";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid39";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 export const words = {
@@ -38,7 +38,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid38` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid39` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -199,7 +199,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid38";
+  css.href = "reef-compare.css?v=kid39";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -355,7 +355,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid38");
+  picturesToLoad.push(morgan.right.radio + "?v=kid39");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;

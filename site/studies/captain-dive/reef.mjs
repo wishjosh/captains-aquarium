@@ -1,32 +1,34 @@
-import { farAddress, farStore } from "./far-gate.mjs?v=kid38";
-import { guideFor, guideStore, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid38";
-import { guideView, guideCard, guideNote, guideLabel, pageOver, toolButton, boatButton, backCloses, dress } from "./reef-guide-view.mjs?v=kid38";
-import { pastEntry } from "./reef-past.mjs?v=kid38";
-import { farNotePage } from "./far-notebook.mjs?v=kid38";
-import { createRestore } from "./reef-restore.mjs?v=kid38";
-import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid38";
+import { farAddress, farStore } from "./far-gate.mjs?v=kid39";
+import { guideFor, guideStore, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid39";
+import { guideView, guideCard, guideNote, guideLabel, pageOver, toolButton, boatButton, backCloses, dress } from "./reef-guide-view.mjs?v=kid39";
+import { pastEntry } from "./reef-past.mjs?v=kid39";
+import { farNotePage } from "./far-notebook.mjs?v=kid39";
+import { createRestore } from "./reef-restore.mjs?v=kid39";
+import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid39";
 import { bareRocks, chapterKey, chapterRecord, collectedAll, comparisonMode, createCompare, memoTrial,
-  places as memoPlaces } from "./reef-compare.mjs?v=kid38";
-import { journeyKey as key, bindSettings, clearJourney, journeyGeneration, readBerth, saveBerth } from "./reef-settings.mjs?v=kid38";
-import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid38";
-import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid38";
-import { trialStarts, crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid38";
-import { createChapterChase } from "./reef-chase.mjs?v=kid38";
-import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid38";
-import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid38";
-import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid38";
-import { holdBubbleScale } from "./reef-size.mjs?v=kid38";
-import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid38";
-import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid38";
-import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid38";
-import { sameLayer, zAt } from "./reef-sea.mjs?v=kid38";
-import { createChart, habitatOval } from "./reef-chart.mjs?v=kid38";
-import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid38";
-import { BoatRoute, BUOYS } from "./reef-buoys.mjs?v=kid38";
-import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid38";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid38";
+  places as memoPlaces } from "./reef-compare.mjs?v=kid39";
+import { journeyKey as key, bindSettings, clearJourney, journeyGeneration, readBerth, saveBerth } from "./reef-settings.mjs?v=kid39";
+import { opening, giftCall, portraits } from "./reef-lines.mjs?v=kid39";
+import { talkBox, needsOpening, lessons, remember } from "./reef-talk.mjs?v=kid39";
+import { trialStarts, crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid39";
+import { createChapterChase, refuges } from "./reef-chase.mjs?v=kid39";
+import { entryPlan, entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid39";
+import { edgeContact, edgeFrame } from "./reef-edge.mjs?v=kid39";
+import { noticeSlots, dartObservation, trimDart } from "./reef-habit-cues.mjs?v=kid39";
+import { holdBubbleScale, reefSizes } from "./reef-size.mjs?v=kid39";
+import { newGurnard, stepGurnard, gurnardCanTrack } from "./reef-gurnard.mjs?v=kid39";
+import { newStingray, stepStingray, stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid39";
+import { newCatshark, stepCatshark } from "./reef-catshark.mjs?v=kid39";
+import { GROUPER_ID, berthGrouper, denPull, denView, newGrouper, pullRoom, releaseGrouper, stepGrouper } from "./reef-grouper.mjs?v=kid39";
+import { BRACE, brace, createSplash, grip, layBlow, stepBrace } from "./kid-brace.mjs?v=kid39";
+import { sameLayer, zAt } from "./reef-sea.mjs?v=kid39";
+import { createChart, habitatOval } from "./reef-chart.mjs?v=kid39";
+import { FULL, Outing, followGroup } from "./reef-companions.mjs?v=kid39";
+import { BoatRoute, BUOYS } from "./reef-buoys.mjs?v=kid39";
+import { AIM, stickMode, steerFine, swimGain, nudge } from "./reef-aim.mjs?v=kid39";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid39";
 import { clamp } from "./rules.mjs?v=1";
-import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid38";
+import { reefSpecies as species, speciesIdFrom, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid39";
 import {
   HOME,
   BOAT,
@@ -71,7 +73,7 @@ import {
   advanceDuel,
   baitDuel,
   pufferPlace,
-  duelRefuge, grouperRefuge, grouperRetreat,
+  duelRefuge, grouperRetreat,
   duelChase,
   chaseShare,
   steersAway,
@@ -79,7 +81,7 @@ import {
   clearingOffset,
   inTrackRange,
   isSector,
-  newPatrol, LAP, HIDE, lapAt, denStep,
+  newPatrol, LAP, lapAt,
   beginDart,
   advancePatrol,
   swim,
@@ -90,12 +92,12 @@ import {
   closestHit,
   initialRecord,
   registerReturn,
-} from "./reef-motion.mjs?v=kid38";
+} from "./reef-motion.mjs?v=kid39";
 import { createVoyage } from "./voyage.mjs?v=deck1";
 import {
   FOREST_EDGE, story, GOAL, forestCount, forestSpecies, seaOpen, tripSize, needsGift, showMemo, showRadio,
   GIFT_HOLD, MEMO_SECONDS, EDGE_SECONDS, edgeWarning, LARGE, giftScale, forestSwim, tremble,
-} from "./reef-story.mjs?v=kid38";
+} from "./reef-story.mjs?v=kid39";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs";
 
@@ -125,6 +127,8 @@ const firstRecord = () => chapter || restoreTrial ? chapterRecord(species.length
 const resumeBerth = duelStudy && !sessionOnly && !urlQuery.has("study");
 const savedBerth = record => BUOYS[readBerth(resumeBerth && seaOpen(record), BUOYS.length)];
 let edgeHit = null;
+// A blow between the grouper and the captain: the sea holds still for a moment.
+let hitStop = 0, hitWait = 0, splash = null;
 const chart = duelStudy && !chaseTest ? createChart($("reef")) : null;
 // One strip says what to do now, in every chapter. The older studies keep their own notices.
 const guided = duelStudy && !chaseTest;
@@ -239,6 +243,44 @@ function flashPhoto() {
 }
 function missed(f) {
   if (species[f.s].hint && !hinted.has(f.s)) pendingHints.add(f.s);
+}
+// The grouper has run into the captain, at its den or in the chase: the
+// captain is thrown back, and the sea answers with sound, sand and bubbles.
+function bump(hit, heading, depth) {
+  brace(player, hit, heading);
+  const full = hit.kind === "front", force = .6 + .4 * hit.power;
+  audio.cue("impact");
+  try { navigator.vibrate?.(full ? [26, 38, 16] : 14); } catch { /* optional haptics */ }
+  // The helmet's own bubbles slosh, as they do at the edge of the sea, without the warning light.
+  edgeHit = { start: time, alert: false, dent: (full ? .3 : .15) * force, count: full ? 6 : 3, light: 0 };
+  splash?.burst({ x: hit.x, y: depth, z: hit.z }, bottom(hit.x, hit.z), hit.nx, hit.nz, hit.power, full);
+  if (full) {
+    hitStop = BRACE.stop;
+    hitWait = BRACE.wait;
+  }
+}
+// The grouper in front of its den: the rules are in reef-grouper.mjs.
+function stepDen(f, dt) {
+  const g = f.grouper;
+  if (f.chased) {
+    // Back from the chase: home from wherever that left it.
+    f.chased = false;
+    releaseGrouper(g, f.node.position, f.heading, null, true);
+  }
+  const chaseStart = refuges[0];
+  f.fleeLeft = Math.max(0, f.fleeLeft - dt);
+  const here = stage === "diving" && !locked && !opponent && sameWater(g) ? player : null;
+  // The chase of the third chapter begins at the den: until then it waits there.
+  const berth = chapterChase && compare?.memo === 3 ? chaseStart : null;
+  if (berth) berthGrouper(g, berth, dt, dist(player, berth) < 19);
+  const event = berth ? null : stepGrouper(g, f.e, here, dt, !!here && canMeet(f.s));
+  f.den = denView(g);
+  f.heading = g.heading;
+  // The tail beats with what it is doing.
+  f.patrol.kick = (g.beat - 1) / 1.5;
+  layBlow(f.node, f.baseScale, g, g.heading, g, reefSizes[GROUPER_ID]);
+  if (event === "missed") missed(f);
+  else if (event?.hit) bump(event.hit, g.heading, g.y);
 }
 let radioUntil = 0, memoUntil = 0, edgeUntil = 0, giftWorn = 0;
 const SEAL_SECONDS = 0.8, GIFT_SEAL_SECONDS = 1.4;
@@ -804,7 +846,7 @@ function resultOnDeck(newSpecies) {
 const artReady = duelStudy && !chaseTest ? Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid38";
+    image.src = src + "?v=kid39";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   }))) : null;
 const giftTrial = textTrial === "gift" && record.awaitingBoard;
@@ -828,8 +870,8 @@ function closeCover() {
 if (entry.cover && !giftTrial && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid38";
-  $("entry-title").src = "entry-title.webp?v=kid38";
+  $("entry-sea").src = "entry-sea.webp?v=kid39";
+  $("entry-title").src = "entry-title.webp?v=kid39";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -1023,7 +1065,13 @@ function draw(dt) {
   }
   const pressure = stage === "diving" && !duel && !chaseTest ? edgeFrame(edgeHit, time) : null;
   const pose = compare?.shining ? { ...player, shining: true } : player;
+  player.lean = world.captain.body?.offset; // kept up to date by the draw below
   world.draw(pose, time, dt, locked, size, tremble(player.turnLeft), boatRoute, seal, pressure, restore?.revealBed);
+  if (splash) {
+    const dizzy = world.animals.find(f => f.grouper && !f.caught && f.grouper.daze > .05);
+    const g = dizzy?.grouper, reach = reefSizes[GROUPER_ID].front * .7;
+    splash.draw(dt, g && { x: g.x + Math.sin(g.heading) * reach, y: g.y, z: g.z + Math.cos(g.heading) * reach, amount: g.daze }, time);
+  }
 }
 // `afloat`: heard beside the buoy or in mid-water, the captain stays where they are.
 function beginGift(next, afloat = false) {
@@ -1136,6 +1184,7 @@ function start(choice, fromHome = false) {
   pendingHints.clear();
   radioUntil = memoUntil = edgeUntil = 0;
   edgeHit = null;
+  hitStop = hitWait = 0;
   clearInput();
   outing = new Outing(tripSize(record));
   $("surface-choice").hidden = true;
@@ -1171,7 +1220,9 @@ function start(choice, fromHome = false) {
     const p = f.gurnard?.position ?? f.catshark?.position ?? f.stingray?.position ?? fishPlace(f.e, 0, terrain);
     f.node.position.set(p.x, p.y, p.z);
     f.patrol = newPatrol();
-    f.den = null;
+    f.grouper = f.s === GROUPER_ID && isHoldDuel(f) ? newGrouper(f.e) : null;
+    f.den = f.grouper ? denView(f.grouper) : null;
+    f.chased = false;
     f.retreatY = 0;
     f.fleeLeft = 0;
     f.dodge = { x: 0, z: 0 };
@@ -1183,6 +1234,10 @@ function start(choice, fromHome = false) {
       -Math.sin(f.e.phase) * f.e.radiusZ,
     );
     if (f.gurnard) f.heading = p.heading;
+    if (f.grouper) {
+      f.heading = f.grouper.heading;
+      f.node.position.copy(f.grouper);
+    }
     if (f.catshark) {
       f.heading = p.heading;
       f.node.userData.setTurn(f.catshark.turn);
@@ -1352,7 +1407,7 @@ function beginDuel(fish) {
   fish.duelY = fish.node.position.y;
   fish.duelZ = fish.node.position.z;
   const burrow = species[fish.s].tell === "burrow";
-  fish.refuge = burrow ? grouperRefuge(fish.node.position) : duelRefuge(fish.node.position);
+  fish.refuge = burrow ? denPull(fish.grouper) : duelRefuge(fish.node.position);
   fish.shownSignal = 0;
   station = (fish.stingray && stingrayStation(fish.node.position, player)) || duelStation(fish.node.position, player);
   chase = species[fish.s].tell === "burrow"
@@ -1383,11 +1438,10 @@ function endDuel(outcome) {
   if (species[fish.s].tell !== "burrow") fish.node.rotation.y = fish.heading;
   fish.node.rotation.z = 0;
   fish.struggling = false;
-  if (species[fish.s].tell === "burrow") {
-    // Swim back from the rock to the patrol instead of jumping there.
+  if (fish.grouper) {
+    // It shakes free where the bubble left it, and makes for its den again.
     fish.heading = fish.node.rotation.y;
-    fish.dodge = { x: fish.node.position.x - fish.duelX, z: fish.node.position.z - fish.duelZ };
-    fish.retreatY = retreatY;
+    releaseGrouper(fish.grouper, fish.node.position, fish.heading, player, outcome === "caught");
   } else fish.node.position.x = fish.duelX;
   if (fish.stingray) {
     fish.stingray.releaseLift = Math.max(0, retreatY / .92);
@@ -1439,7 +1493,9 @@ function updateDuel(dt) {
   if (tell === "burrow") {
     opponent.shownSignal += (signal - opponent.shownSignal) * blend(9, dt);
     const { refuge, duelX, duelY, duelZ } = opponent;
-    const pose = grouperRetreat({x:duelX,y:duelY,z:duelZ}, opponent.heading, refuge,
+    // Never out of the bubble's reach, even with the captain held up by a rock.
+    const room = pullRoom({ x: duelX, y: duelY, z: duelZ }, refuge, player);
+    const pose = grouperRetreat({x:duelX,y:duelY,z:duelZ}, opponent.heading, room < refuge.travel ? { ...refuge, travel: room } : refuge,
       opponent.shownSignal, duel.elapsed, duel.fill);
     opponent.node.position.copy(pose);
     opponent.node.rotation.y = pose.heading;
@@ -1620,7 +1676,11 @@ function updateAnimals(dt) {
   if (stage === "diving" || stage === "surfacing" || stage === "transfer")
     followGroup(outing,player,time,dt,terrain,cliffs,opponent || tracked,boatRoute);
   for (const f of world.animals) {
-    if (f.caught || chapterChase?.controls(f)) continue;
+    if (f.caught) continue;
+    if (chapterChase?.controls(f)) {
+      f.chased = true;
+      continue;
+    }
     if (f.stingray) {
       if (f === opponent) continue;
       f.fleeLeft = Math.max(0, f.fleeLeft - dt);
@@ -1653,25 +1713,16 @@ function updateAnimals(dt) {
       f.node.rotation.y = f.heading = f.catshark.position.heading;
       continue;
     }
+    if (f.grouper) {
+      if (f !== opponent) stepDen(f, dt);
+      continue;
+    }
     let next;
     if (isHoldDuel(f)) {
       if (f === opponent) continue;
       f.fleeLeft = Math.max(0, f.fleeLeft - dt);
       f.patrol.time += dt;
       next = moveAside(f, pufferPlace(f.e, f.patrol.time, f.fleeLeft), dt);
-      if (species[f.s].tell === "burrow" && f.retreatY) {
-        f.retreatY *= 1 - blend(4, dt);
-        if (f.retreatY < .001) f.retreatY = 0;
-        next.y += f.retreatY;
-      }
-      if (species[f.s].tell === "burrow" && !f.fleeLeft) {
-        const active = !locked && !opponent && stage === "diving" && canMeet(f.s) &&
-          sameWater(next) && dist(player, next) <= HIDE.approach && !rockBlocksTrack(player, next);
-        const before = f.den;
-        f.den = denStep(before?.elapsed ?? 0, next, active ? player : null, dt);
-        if (before?.turning && f.den.elapsed >= HIDE.turn) missed(f);
-        next = f.den.position;
-      }
     } else if (duelStudy && f.e.lap) {
       f.patrol.time += dt;
       const patrol = f.patrol;
@@ -1712,9 +1763,7 @@ function updateAnimals(dt) {
     const p = f.node.position, previousHeading = f.heading,
       dx = next.x - p.x,
       dz = next.z - p.z;
-    if (f.den?.turning)
-      f.heading += deltaAngle(f.heading, Math.atan2(HIDE.x - p.x, HIDE.z - p.z)) * blend(7, dt);
-    else if (f.patrol?.turnInPlace != null) f.heading = f.patrol.turnInPlace;
+    if (f.patrol?.turnInPlace != null) f.heading = f.patrol.turnInPlace;
     else if (Math.hypot(dx, dz) > 0.0003)
       f.heading += deltaAngle(f.heading, Math.atan2(dx, dz)) * blend(f.patrol?.darting ? 17 : 8, dt);
     const displaced = f.s !== 8 && Math.abs(f.dodge.x) + Math.abs(f.dodge.z) > .001;
@@ -2034,9 +2083,11 @@ function cues() {
       q = world.project(p),
       label = f.label;
     const labelReach = f === tracked && FOLLOW_SWIM[f.s] ? FOLLOW_TRACK.lost :
-      FOLLOW_SWIM[f.s] && f.patrol?.rest ? FOLLOW_TRACK.wait + .5 : 5;
+      FOLLOW_SWIM[f.s] && f.patrol?.rest ? FOLLOW_TRACK.wait + .5 :
+      // A swimmer on guard at the den has to read what the grouper is about to do.
+      f.grouper && f.den?.elapsed ? 8 : 5;
     const visible =
-      (!duelStudy || stage === "diving") && !f.caught && !f.den?.hidden &&
+      (!duelStudy || stage === "diving") && !f.caught && !f.den?.hidden && !f.den?.waiting &&
       !chapterChase?.controls(f) && (!locked || p.z > FOREST_EDGE) && sameWater(p) &&
       (!opponent || f === opponent) &&
       (!duelStudy || named.get(f.s) === f) &&
@@ -2050,7 +2101,8 @@ function cues() {
     if (duelStudy) {
       const action = outing.has(f.s) ? "이미 함께 있어요" : outing.full ? "물방울 가득" : isHoldDuel(f) ? "꾹 누르기" : "따라붙기";
       const cue = f.patrol.winding ? "곧 빨라져요" : f.patrol.darting ? "쏜살같이!" :
-        f.den?.turning ? "굴로 숨어요" : f.den?.emerging ? "다시 나와요" : f.den?.elapsed ? "굴로 숨는 중" :
+        f.den?.turning ? "굴로 숨어요" : f.den?.blocked ? "막았어요!" : f.den?.emerging ? "다시 나와요" :
+        f.den?.elapsed ? "굴로 숨는 중" :
         f === opponent && species[f.s].tell === "shake" && duel.phase !== "calm"
           ? (duel.phase === "warning" ? "곧 흔들어요" : "흔드는 중") : "";
       label.classList.toggle("warning", !!cue);
@@ -2064,11 +2116,13 @@ function cues() {
     }
     label.classList.toggle("target", !duelStudy && record.target === f.s);
     const labelX = duelStudy ? clamp(q.x, f.labelInset, width - f.labelInset) : q.x;
-    let labelY = q.y - (f === opponent ? 42 : f.den?.turning ? 94 : f.e.lap || f.den ? 36 : focus && f === runner ? 29 : 18);
+    let labelY = q.y - (f === opponent ? 42 : f.e.lap || f.den ? 36 : focus && f === runner ? 29 : 18);
     // Leave both the den mouth and the moving boat's marker legible.
     if ((f.e.lap || f.den) && boatTag && !m.hidden &&
         Math.abs(labelX - boatTag.x) < f.labelInset + 80 && Math.abs(labelY - boatTag.y) < 36)
       labelY = boatTag.y - 36;
+    // With the captain between the grouper and its den the name goes under the fish.
+    if (f.grouper && f !== opponent && player.z < p.z && dist(player, p) < 3.6) labelY = q.y + 39;
     if (chartBox) {
       const low = clearBelow(labelX, f.labelInset) + 21;
       if (labelY < low) labelY = q.y + 39;
@@ -2120,6 +2174,7 @@ $("again-dive").onclick = () => chooseSurface(false);
 $("board-boat").onclick = () => chooseSurface(true);
 for (const id of ["again-dive","board-boat"]) enableTap($(id));
 function update(dt) {
+  if (stage !== "diving" && player.brace) player.brace = null;
   if (stage === "chase-deck") {
     player = onDeck(HOME, time);
     return;
@@ -2177,8 +2232,13 @@ function update(dt) {
       }
     }
     if (stickTouch && !opponent) stick.classList.toggle("swimming", !!player.driving);
+    // Thrown back by the grouper, the stick has its say again within a third of a second.
+    const hold = grip(player);
+    ax *= hold;
+    az *= hold;
     if (chaseTrial) {
       if (chaseTrial.swimming) swimFromBoat(player, ax, az, dt);
+      stepBrace(player, dt);
       chaseTrial.step(player, dt);
       return;
     }
@@ -2211,8 +2271,10 @@ function update(dt) {
         edgeUntil = time + EDGE_SECONDS;
         edgeHit = edgeContact(time, edgeHit, query.get("edge"), audio, navigator);
       }
-    } else if (duelStudy) swimFromBoat(player, ax, az, dt);
-    else swim(player, ax, az, dt, undefined, cliffs);
+    } else if (duelStudy) {
+      swimFromBoat(player, ax, az, dt);
+      stepBrace(player, dt);
+    } else swim(player, ax, az, dt, undefined, cliffs);
     if (restoreBefore) restore.kick(player, restoreBefore, dt, !!duel || routeShown || homeDwell > 0);
     if (duelStudy && !duel && showMemo(record, player.z, player.x)) {
       saveRecord({ ...readRecord(), rockMemoSeen: true });
@@ -2371,11 +2433,16 @@ function frame(stamp) {
     return;
   }
   if (stage !== "ready") {
+    // On a blow the sea all but stops for a few hundredths of a second.
+    // The blow lands first, so that what holds is the squashed fish and the thrown captain.
+    const slow = hitWait <= 0 && hitStop > 0 ? .1 : 1;
+    if (hitWait > 0) hitWait -= dt;
+    else hitStop = Math.max(0, hitStop - dt);
     // Small steps keep a fast bubble and the rock outlines consistent on slower displays.
-    const steps = Math.ceil(dt / 0.025);
+    const steps = Math.ceil(dt * slow / 0.025);
     for (let i = 0; i < steps && stage !== "result"; i++) {
-      time += dt / steps;
-      update(dt / steps);
+      time += dt * slow / steps;
+      update(dt * slow / steps);
     }
     if (stage === "result") return;
     // Hold the view still through a duel: if it moved along with the captain,
@@ -2708,14 +2775,15 @@ canvas.addEventListener("webglcontextrestored", () => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid38");
+    const { createWorld } = await import("./reef-world.mjs?v=kid39");
     [world] = await Promise.all([createWorld(canvas, shoal, duelStudy, bareRocks), artReady, compare?.art]);
     if (stage === "lost") return;
-    if (chapterMode && !restoreTrial) chapterChase = createChapterChase({ element: $, world, enableTap, audio,
+    splash = createSplash(world);
+    if (chapterMode && !restoreTrial) chapterChase = createChapterChase({ element: $, world, enableTap, audio, bump,
       radio: chapterRadio, capture: photo => compare.captureGrouper(photo, clearInput, () => audio.cue("secured")) });
     if (chaseTest) {
-      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid38");
-      chaseTrial = createChaseTrial({ element: $, world, audio, enableTap, clearInput, draw,
+      const { createChaseTrial } = await import("./reef-chase.mjs?v=kid39");
+      chaseTrial = createChaseTrial({ element: $, world, audio, enableTap, clearInput, draw, bump,
         switchStage(next, pose) {
           stage = next;
           player = pose;

@@ -1,15 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  LAP, HIDE, SPEED, CAPTAIN, lapAt, denStep, blocksDen, duelEntries, fishPlace,
+  LAP, HIDE, SPEED, CAPTAIN, lapAt, duelEntries, fishPlace,
   DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS, inTrackRange,
   makeDuelPlan, newDuel, advanceDuel, rockBlocksTrack, initialRecord
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid38";
-import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid38";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid38";
-import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid38";
-import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid38";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid38";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid39";
+import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid39";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid39";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid39";
+import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid39";
+import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid39";
+import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid39";
 
 const entry = id => duelEntries.find(e => e.s === id);
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
@@ -42,41 +43,14 @@ test("yellowtail returns through a stationary sector and telegraphs both fast st
   assert.ok(distance(fishPlace(e,0),fishPlace(e,half*2)) < 1e-8);
 });
 
-test("the captain can reach the den side throughout the grouper's patrol", () => {
+test("the grouper keeps its round two to three body lengths out, with the den side open to the captain", () => {
   assert.deepEqual([HIDE.x,HIDE.z],[DEN[0],DEN[1]+DEN[3]]);
-  const p = { x:12, z:-101.2, y:-reef.routeDepth(-101.2,12) };
-  for(let i=0;i<=200;i++) {
-    const fish = fishPlace(entry(8),i/10);
-    assert.ok(blocksDen(p,fish));
-    assert.ok(!blocksDen({x:fish.x,z:fish.z+2},fish));
-    assert.ok(!blocksDen({x:fish.x-2,z:fish.z-.5},fish));
+  const p = { x:12, z:-101.2, y:-reef.routeDepth(-101.2,12) }, length = reefSizes[8].length;
+  for(let i=0;i<=600;i++) {
+    const fish = fishPlace(entry(8),i/10), out = distance(fish,HIDE);
+    assert.ok(out >= 2*length && out <= 3*length, "round at " + out.toFixed(2));
     assert.ok(!rockBlocksTrack(p,fish,CAPTAIN.padding,1));
-    assert.ok(denStep(0,fish,p,.025).ready);
   }
-});
-
-test("the open side causes a turn, escape, wait and return, with an intercept before the dash", () => {
-  const fish = fishPlace(entry(8),0);
-  const front = {x:12,z:-101}, open = {x:12,z:-97};
-  assert.equal(denStep(0,fish,{x:12,z:-92},.1).elapsed,0);
-  assert.equal(denStep(0,fish,null,.1).elapsed,0);
-  const turn = denStep(0,fish,open,.5);
-  assert.ok(turn.turning && !turn.ready && !turn.hidden);
-  assert.ok(denStep(turn.elapsed,fish,front,.025).ready);
-  let step = turn, hidden = 0;
-  for (let i=0;i<200;i++) {
-    step = denStep(step.elapsed,fish,step.elapsed < HIDE.turn ? open : front,.025);
-    if (!step.elapsed) break;
-    assert.ok(!step.ready);
-    if (step.hidden) {
-      assert.ok(step.position.z < HIDE.z);
-      hidden += .025;
-    }
-  }
-  assert.ok(Math.abs(hidden-HIDE.wait)<.026);
-  assert.deepEqual(step.position,fish);
-  assert.equal(step.elapsed,0);
-  assert.ok(denStep(0,fish,front,.025).ready);
 });
 
 test("rock bream always warns three times for timely releases, and holding through the second fails", () => {
@@ -115,7 +89,7 @@ test("only a missing species with a clue replaces its chart target with a memo, 
   assert.match(cards[9].tip,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid38";
+import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid39";
 
 test("the chart prompt reserves a slot and radios win over duel, memo and buoy copy", () => {
   const busy = { radio: true, urgent: true, memo: true, buoy: true, note: true };

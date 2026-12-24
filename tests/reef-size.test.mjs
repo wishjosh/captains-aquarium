@@ -1,15 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid38";
-import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid38";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid38";
-import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRefuge, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid38";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid38";
-import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid38";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid38";
-import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid38";
+import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid39";
+import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid39";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid39";
+import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid39";
+import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid39";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid39";
+import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid39";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid39";
+import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid39";
 
-import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid38";
+import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid39";
 import { Vector3 } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("sea lengths apply the approved multipliers and keep the tank sizes independent", () => {
@@ -58,7 +59,7 @@ test("the enlarged bodies have clearance on the routes, with room to retreat at 
     assert.ok(clearResident(p,heading,e.s), `patrol ${e.s} at ${t.toFixed(2)}`);
     assert.ok(fishBodyClear(p,heading,reefSizes[e.s]));
     if(e.s!==8) continue;
-    const f=grouperRetreat(p,heading,grouperRefuge(p),1,t,.25);
+    const f=grouperRetreat(p,heading,denPull({...p,heading}),1,t,.25);
     assert.ok(fishBodyClear(f,f.heading,reefSizes[8]), `retreat at ${t.toFixed(2)}`);
   }
   const fish=createGurnard({length:reefSizes[10].length});

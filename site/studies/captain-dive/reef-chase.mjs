@@ -1,7 +1,8 @@
-import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid38";
-import { deltaAngle, fishBodyClear, newPatrol, newSwimmer, onDeck, HOME, rockBlocksTrack } from "./reef-motion.mjs?v=kid38";
-import { reefSizes } from "./reef-size.mjs?v=kid38";
-import { edgeMark } from "./reef-compare.mjs?v=kid38";
+import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid39";
+import { deltaAngle, fishBodyClear, newPatrol, newSwimmer, onDeck, HOME, rockBlocksTrack } from "./reef-motion.mjs?v=kid39";
+import { reefSizes } from "./reef-size.mjs?v=kid39";
+import { edgeMark } from "./reef-compare.mjs?v=kid39";
+import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid39";
 
 export const GROUPER = 8;
 export const CHASE = Object.freeze({
@@ -49,6 +50,74 @@ export function chaseClear(a, b) {
         !fishBodyClear(p, 0, hull) || p.y < bottom(p.x, p.z) + .85) return false;
   }
   return !rockBlocksTrack(a, b, .48, 1);
+}
+
+// A block is a bump. The fish runs on into the swimmer, is stopped there and
+// held off them until it leaves: only what is drawn changes, and the swimmer
+// is kept out of its body while it stands. The rules above know nothing of it.
+export function blockScene(fish, bump) {
+  const body = reefSizes[GROUPER], still = { squash: 0, bow: 0, roll: 0 };
+  const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+  let run = null;
+  return {
+    begin(state, player) {
+      const heading = state.route.heading, x = Math.sin(heading), z = Math.cos(heading);
+      const gap = reach => touch({ x: state.pos.x + x * reach, z: state.pos.z + z * reach }, heading, body, player).gap;
+      // Where its nose meets them: on ahead, or back from where the rules stopped it.
+      // Passing just wide of them, it is stopped where it comes nearest.
+      let reach = 0;
+      if (gap(0) > 0) {
+        let least = gap(0);
+        for (let ahead = .04; ahead <= CHASE.reach; ahead += .04) {
+          const room = gap(ahead);
+          if (room <= 0) break;
+          if (room >= least && ahead > reach + .3) break;
+          if (room < least) {
+            least = room;
+            reach = ahead;
+          }
+        }
+      } else while (reach > -2 && gap(reach) <= 0) reach -= .04;
+      const turn = deltaAngle(heading, state.third ? state.heading : state.escape.heading);
+      run = { heading, x, z, reach, rest: Math.min(0, reach), lunge: reach > 0 ? Math.max(.03, Math.min(.14, reach / CHASE.dashSpeed)) : 0,
+        side: turn < 0 ? -1 : 1, age: 0, hit: null, struck: 0, leave: 0 };
+    },
+    paint(state, player, dt) {
+      let pos = state.pos, pose = still;
+      if (run && !["block", "pose", "escape"].includes(state.phase)) run = null;
+      if (run) {
+        run.age += dt;
+        if (state.phase === "escape") run.leave += dt;
+        if (!run.hit && run.age >= run.lunge) {
+          const at = { x: state.pos.x + run.x * run.reach, z: state.pos.z + run.z * run.reach };
+          const meet = touch(at, run.heading, body, player);
+          run.hit = { kind: "front", power: .8, off: 0, side: run.side, nx: meet.nx, nz: meet.nz,
+            x: at.x + run.x * (body.front - .1), z: at.z + run.z * (body.front - .1) };
+          run.struck = run.age;
+          bump(run.hit, run.heading, state.pos.y);
+        }
+        const since = run.age - run.struck;
+        // Out to the blow, back to where it may stand, and off with the rules when it goes.
+        const out = (run.hit ? run.rest + (run.reach - run.rest) * (1 - ease(since / .3)) : run.reach * run.age / run.lunge) *
+          (1 - ease(run.leave / .25));
+        pos = { x: state.pos.x + run.x * out, y: state.pos.y, z: state.pos.z + run.z * out };
+        if (run.hit) pose = fishBlow(run.hit, since, state.phase === "pose" ? 1.3 : .5);
+        if (state.phase !== "escape") {
+          // A swimmer with rock at their back gives no more: then the fish does.
+          const left = part(pos, state.heading, body, player);
+          pos.x += left.x;
+          pos.z += left.z;
+        }
+        if (run.leave >= .25 && since > 1.8) run = null;
+      }
+      layBlow(fish.node, fish.baseScale, pos, state.heading, pose, body);
+      fish.heading = state.heading;
+    },
+    reset() {
+      run = null;
+      layBlow(fish.node, fish.baseScale, fish.node.position, fish.heading, still, body);
+    },
+  };
 }
 
 export function newChase(random = Math.random) {
@@ -205,7 +274,7 @@ const style = `
 #chase-copy p { width: fit-content; margin: 0 0 4px; padding: 5px 8px; border-radius: 6px; color: #fff8e9; background: #102f49ed; font-size: clamp(12px, 3.7vw, 15px); line-height: 1.35; word-break: keep-all; }
 #chase-copy #chase-memo, #chase-copy #chase-radio { background: #fff3d8; color: #3b2c20; }
 #chase-copy #chase-radio:not([hidden]) { box-sizing: border-box; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 7px; }
-#chase-radio::before { content: ""; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #082c52 url("talk-grandpa.webp?v=kid38") center / cover; }
+#chase-radio::before { content: ""; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #082c52 url("talk-grandpa.webp?v=kid39") center / cover; }
 #chase-copy #chase-message.block { background: #ffe396; color: #302817; }
 #chase-count { display: flex; gap: 6px; margin: 7px 0; width: fit-content; }
 #chase-count i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #ffe3a6; background: #133952; }
@@ -215,11 +284,11 @@ const style = `
 #chase-deck { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); min-height: 48px; z-index: 2; pointer-events: auto; }
 `;
 
-export function createChaseTrial({ element, world, audio, enableTap, switchStage, clearInput, draw }) {
+export function createChaseTrial({ element, world, audio, enableTap, switchStage, clearInput, draw, bump }) {
   const hud = element("hud"), camera = element("duel-hold");
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid38";
+  css.href = "reef-compare.css?v=kid39";
   document.head.append(css);
   const localStyle = document.createElement("style");
   localStyle.textContent = style;
@@ -266,6 +335,7 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
     f.node.visible = f.shadow.visible = f === fish;
   }
   let state, photo, swimmer, atSea = true;
+  const scene = blockScene(fish, bump);
   // Keep the whole signal readable even when the swimmer crosses its projection.
   // Bias only the grouper's depth during the tell and pose. Leave the camera, collision
   // positions and the photograph untouched.
@@ -277,10 +347,9 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
       signalMaterials.push(material);
     }
   });
-  const paintFish = () => {
+  const paintFish = (dt = 0) => {
     for (const material of signalMaterials) material.polygonOffset = state.phase === "tell" || state.phase === "pose";
-    fish.node.position.copy(state.pos);
-    fish.node.rotation.y = fish.heading = state.heading;
+    scene.paint(state, swimmer, dt);
     fish.struggling = ["tell", "dash", "escape"].includes(state.phase);
   };
   const enter = (phase, player) => {
@@ -292,6 +361,7 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
   const storageKey = "captain-dive-grouper-chase-v1-photo";
   function start() {
     state = newChase();
+    scene.reset();
     photo = null;
     try { sessionStorage.removeItem(storageKey); } catch {}
     if (dialog.open) dialog.close();
@@ -402,10 +472,10 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
       if (state.phase === "note") return;
       swimmer = player;
       const event = stepChase(state, player, dt);
-      paintFish();
+      if (event === "block") scene.begin(state, player);
+      paintFish(dt);
       world.stirSand(fish.node.position, state.phase === "block" ? 1 - .76 * state.time / CHASE.stop :
         state.phase === "tell" ? .52 * Math.max(0, 1 - state.time) : 0);
-      if (event === "block") audio.cue("impact");
       if (event === "radio") audio.cue("secured");
       if (event === "note") {
         element("chase-photo").src = photo;
@@ -417,7 +487,7 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
 }
 
 // The chapter uses the same fish, run rules, cues and camera action as the trial.
-export function createChapterChase({ element, world, enableTap, audio, radio, capture }) {
+export function createChapterChase({ element, world, enableTap, audio, radio, capture, bump }) {
   const hud = element("hud"), camera = element("duel-hold");
   const fish = world.animals.find(f => f.s === GROUPER);
   const notices = hud.querySelector(".bottom-ui");
@@ -435,6 +505,7 @@ export function createChapterChase({ element, world, enableTap, audio, radio, ca
   count.hidden = true;
   notices.append(count);
   let state, ready = false, ownsWand = false, photo, materials;
+  const scene = blockScene(fish, bump);
   const place = (node, x, y) => {
     node.style.left = x + "px";
     node.style.top = y + "px";
@@ -470,6 +541,7 @@ export function createChapterChase({ element, world, enableTap, audio, radio, ca
       }
       fish.struggling = false;
       world.stirSand(fish.node.position, 0);
+      scene.reset();
     }
     state = photo = null;
     ready = false;
@@ -502,12 +574,11 @@ export function createChapterChase({ element, world, enableTap, audio, radio, ca
       if (!state) return;
       const event = interrupted && state.phase !== "flash" ? null : stepChase(state, player, dt);
       for (const { material } of materials) material.polygonOffset = state.phase === "tell" || state.phase === "pose";
-      fish.node.position.copy(state.pos);
-      fish.node.rotation.y = fish.heading = state.heading;
+      if (event === "block") scene.begin(state, player);
+      scene.paint(state, player, dt);
       fish.struggling = ["tell", "dash", "escape"].includes(state.phase);
       world.stirSand(fish.node.position, state.phase === "block" ? 1 - .76 * state.time / CHASE.stop :
         state.phase === "tell" ? .52 * Math.max(0, 1 - state.time) : 0);
-      if (event === "block") audio.cue("impact");
       if (event === "radio") { audio.cue("secured"); radio(words.radio); }
       if (event === "note") capture(photo);
     },
