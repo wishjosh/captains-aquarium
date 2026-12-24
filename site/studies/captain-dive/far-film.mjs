@@ -1,7 +1,7 @@
-import { STEERING } from "./reef-motion.mjs?v=kid42";
-import { AIM } from "./reef-aim.mjs?v=kid42";
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid42";
-import { finCount } from "./far-gate.mjs?v=kid42";
+import { STEERING } from "./reef-motion.mjs?v=kid43";
+import { AIM } from "./reef-aim.mjs?v=kid43";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid43";
+import { finCount } from "./far-gate.mjs?v=kid43";
 
 const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
 const rad = Math.PI / 180;

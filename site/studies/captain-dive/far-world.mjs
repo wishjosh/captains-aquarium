@@ -1,18 +1,19 @@
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
-import { T, makeBreath } from "./reef-world.mjs?v=kid42";
-import { CAPTAIN, newSwimmer } from "./reef-motion.mjs?v=kid42";
-import { KidCaptain } from "./kid-captain.mjs?v=kid42";
-import { createShip } from "./far-ship.mjs?v=kid42";
-import { turtleSea } from "./far-turtle-sea.mjs?v=kid42";
-import { createDolphin } from "./far-dolphin.mjs?v=kid42";
-import { makeRobot } from "./reef-robot.mjs?v=kid42";
-import { coast, flat, foam, light, mesh, seaBed, surface, vec } from "./far-sea.mjs?v=kid42";
+import { T, makeBreath } from "./reef-world.mjs?v=kid43";
+import { newSwimmer } from "./reef-motion.mjs?v=kid43";
+import { KidCaptain } from "./kid-captain.mjs?v=kid43";
+import { createShip } from "./far-ship.mjs?v=kid43";
+import { turtleSea } from "./far-turtle-sea.mjs?v=kid43";
+import { hullSea } from "./far-hull-sea.mjs?v=kid43";
+import { createDolphin } from "./far-dolphin.mjs?v=kid43";
+import { makeRobot } from "./reef-robot.mjs?v=kid43";
+import { coast, foam, light, seaBed, surface, vec } from "./far-sea.mjs?v=kid43";
 
-import { afternoonSky, shipLight, waterColumn } from "./far-light.mjs?v=kid42";
+import { afternoonSky, waterColumn } from "./far-light.mjs?v=kid43";
 
-import { jumpSpray } from "./far-splash.mjs?v=kid42";
+import { jumpSpray } from "./far-splash.mjs?v=kid43";
 
-const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid42";
+const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid43";
 const disposeMaterial = material => material.dispose();
 
 export async function farWorld(canvas) {
@@ -23,12 +24,10 @@ export async function farWorld(canvas) {
   const screen = new T.PerspectiveCamera(47, 1, .12, 740);
   const deckLens=new T.PerspectiveCamera(29,1,.12,80);
   const warmHaze=new T.Color("#dbbda6"), coolHaze=new T.Color("#b2d9e7");
-  const aim = vec(), eye = vec(), follow = vec(), back = vec();
-  const cameraRay = new T.Raycaster();
+  const aim = vec();
   const actor = { ...newSwimmer(), x: 0, y: 0, z: 0, air: 1, pose: 1, roll: 0 };
   const shared = new Set();
   let current;
-  let scale = 1;
   let width = 1, height = 1;
 
   function resize() {
@@ -66,50 +65,30 @@ export async function farWorld(canvas) {
   function show(kind) {
     if (current?.kind === kind) return current;
     closeScene();
-    // The turtle's sea is looked down on like chapters one to four and brings its own view.
+    // The turtle's sea and the water under the boat each bring their own view, which never turns.
     if (kind === "turtle") return current = turtleSea({ renderer, canvas, captain, keep });
+    if (kind === "ship") return current = hullSea({ renderer, canvas, captain, keep });
     const scene = new T.Scene();
-    const swim = kind === "ship";
-    const dive = swim || kind === "buoy";
+    const dive = kind === "buoy";
     light(scene);
-    if (swim) {
-      const fill = new T.DirectionalLight(0xaee7e7,1.88);
-      fill.position.set(1,-7,5);
-      scene.add(fill);
-    }
-    const obstacles = dive ? seaBed(scene, kind === "ship") : null;
-    if (obstacles) obstacles.updateMatrixWorld(true);
+    if (dive) seaBed(scene, false);
     else coast(scene);
     const column = dive ? waterColumn(scene) : null;
     const clock = column?.time ?? surface(scene, false);
     const deck = kind === "dolphin" ? new T.Scene() : null;
     if (deck) light(deck);
     const sky=deck ? afternoonSky(scene) : null;
-    current = { kind, scene, clock, swim, obstacles, column, deck, sky };
-    if (kind !== "buoy" && kind !== "departure") {
-      (deck ?? scene).add(captain.root);
-      current.breath = makeBreath(deck ?? scene);
+    current = { kind, scene, clock, column, deck, sky };
+    if (kind === "dolphin") {
+      deck.add(captain.root);
+      current.breath = makeBreath(deck);
     }
-    if (kind === "ship" || kind === "departure" || kind === "dolphin") {
-      current.ship = keep(createShip(T, { repaired: kind !== "ship" }));
+    if (kind === "departure" || kind === "dolphin") {
+      current.ship = keep(createShip(T, { repaired: true }));
       const ship = current.ship.root;
       (deck ?? scene).add(ship);
       ship.rotation.y = Math.PI / 2;
       if (kind === "dolphin") ship.position.z = .4;
-    }
-    if (kind === "ship") {
-      current.beam = shipLight(scene);
-      current.robot = makeRobot(scene, T);
-      current.ship.root.updateMatrixWorld(true);
-      current.targets = Object.entries(current.ship.points).flatMap(([kind, spots]) =>
-        (Array.isArray(spots) ? spots : [spots]).map((spot, index) => ({ kind, index, point: spot.getWorldPosition(vec()) })));
-      for (const target of current.targets) {
-        if (target.kind === "net") {
-          target.loop = mesh(scene, new T.TorusGeometry(.14,.035,6,14), flat("#dbd39b"), ...target.point.toArray());
-        }
-      }
-      current.cargo = mesh(current.robot.body, new T.IcosahedronGeometry(.125,1), flat("#777940"), 0, -.32, 0);
-      current.cargo.scale.set(1.35,.63,1.3);
     }
     if (kind === "dolphin" || kind === "buoy") {
       current.dolphins = Array.from({length: 6}, (_, i) => {
@@ -148,27 +127,9 @@ export async function farWorld(canvas) {
   }
 
   function setupCamera({ p, yaw = 0, time, dt, tele = 0, lens = 29, subject, track = 0, warm = 0, sun = -.10, tilt = .18 }) {
-    const { kind, swim } = current;
+    const { kind } = current;
     if (current.follow) return current.follow(p, time, dt);
-    let swimmerSize = .60;
-    if (swim) {
-      const sx = Math.sin(p.heading), sz = -Math.cos(p.heading);
-      eye.set(p.x - sx*6.58 - sz*1.36, p.y + (kind === "ship" ? -.81 : 1.52), p.z - sz*6.58 + sx*1.36);
-      aim.set(p.x + sx*3.5, p.y + (kind === "ship" ? 1.78 : 1.10), p.z + sz*3.5);
-      follow.set(p.x, p.y+.14, p.z);
-      back.copy(eye).sub(follow);
-      const distance = back.length();
-      cameraRay.set(follow, back.normalize());
-      cameraRay.far = distance + .3;
-      const obstruction = cameraRay.intersectObject(current.obstacles,false)[0];
-      if (obstruction) {
-        eye.copy(follow).addScaledVector(back,Math.max(.74,obstruction.distance-.36));
-        // Keep the swimmer from filling the picture when the wall pushes the view in.
-        screen.fov = 54 + 17*(1-Math.min(1,obstruction.distance/distance));
-      } else screen.fov = 50;
-      swimmerSize *= Math.min(1,eye.distanceTo(follow)/6.7);
-      screen.position.copy(eye);
-    } else if (kind === "departure") {
+    if (kind === "departure") {
       screen.position.set(14, 9.6, 17 - time % 3);
       aim.copy(current.ship.root.position).add(vec(0,1.65,-.8));
       screen.fov = 51;
@@ -201,30 +162,16 @@ export async function farWorld(canvas) {
     screen.updateProjectionMatrix();
     screen.updateMatrixWorld();
     current.column?.center(screen);
-    if (swim || current.showDeck) {
-      if (swim) {
-        Object.assign(actor, p);
-        actor.air = 1;
-        actor.pose = 1;
-        actor.deck = false;
-        scale = CAPTAIN.scale*swimmerSize;
-        actor.y -= .57;
-        actor.x -= Math.cos(p.heading)*.47;
-        actor.z -= Math.sin(p.heading)*.47;
-      } else {
-        Object.assign(actor, {x: -.45, y: 2.52, z: -5.35, deck: true, air: 1, heading: yaw, pose: 0});
-        scale = .37;
-      }
-      captain.root.scale.setScalar(scale);
-      captain.draw(actor,time,dt,swim ? 1 : 0,0);
-      if (!swim) {
-        const stand = captain.clips.Sitting_Exit.getClip().duration;
-        captain.sample("Sitting_Exit", stand-.001, dt, .1, false);
-        captain.actor.position.y=0;
-        captain.root.position.set(-.26,1.67,-6.37);
-      }
+    if (current.showDeck) {
+      Object.assign(actor, {x: -.45, y: 2.52, z: -5.35, deck: true, air: 1, heading: yaw, pose: 0});
+      captain.root.scale.setScalar(.37);
+      captain.draw(actor,time,dt,0,0);
+      const stand = captain.clips.Sitting_Exit.getClip().duration;
+      captain.sample("Sitting_Exit", stand-.001, dt, .1, false);
+      captain.actor.position.y=0;
+      captain.root.position.set(-.26,1.67,-6.37);
       captain.root.updateMatrixWorld(true);
-      current.breath.update(captain,actor,swim ? screen : deckLens,time,swim ? swimmerSize : .38,0,1);
+      current.breath.update(captain,actor,deckLens,time,.38,0,1);
     }
   }
 

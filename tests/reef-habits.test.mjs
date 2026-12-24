@@ -1,46 +1,54 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  LAP, HIDE, SPEED, CAPTAIN, lapAt, duelEntries, fishPlace,
-  DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS, inTrackRange,
+  LAP, LAP_SECONDS, FOLLOW_TRACK, HIDE, SPEED, CAPTAIN, lapAt, duelEntries, fishPlace,
+  DUEL, DUEL_PROFILES, DUEL_HALF_ANGLES, inTrackRange,
   makeDuelPlan, newDuel, advanceDuel, rockBlocksTrack, initialRecord
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid42";
-import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid42";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid42";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid42";
-import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid42";
-import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid42";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid42";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid43";
+import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid43";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid43";
+import { homeOf, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid43";
+import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid43";
+import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid43";
+import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid43";
 
 const entry = id => duelEntries.find(e => e.s === id);
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
-test("yellowtail returns through a stationary sector and telegraphs both fast straights", () => {
-  const e = entry(9), half = (Math.PI - LAP.burstArc)/LAP.slow + LAP.burst;
-  const dt = 1/120;
-  let inside = 0, longest = 0, peak = 0, warns = 0, bursts = 0, windup = 0;
+test("the yellowtail laps at nearly the captain's speed, warns before both dashes and comes back", () => {
+  const e = entry(9), dt = 1/120, full = SPEED.water*SPEED.factor, home = homeOf(9);
+  let peak = 0, slowest = full, rest = e.phase, warns = 0, bursts = 0, windup = 0;
   let previous = lapAt(0,e.phase);
-  for (let i=1; i*dt <= half*2; i++) {
+  for (let i=1; i*dt <= LAP_SECONDS; i++) {
     const t = dt*i, now = lapAt(t,e.phase);
     const p = fishPlace(e,t), before = fishPlace(e,t-dt);
     const speed = distance(p,before)/dt;
     if (now.winding) windup += dt;
     if (!previous.winding && now.winding) warns++;
     if (!previous.darting && now.darting) {
-      assert.ok(Math.abs(windup-LAP.warn) < dt);
+      assert.ok(Math.abs(windup-LAP.warn) < dt*1.5);
       windup = 0;
       bursts++;
     }
     peak = Math.max(peak,speed);
-    assert.ok(speed < 15 && now.angle > previous.angle);
-    if (!now.darting && !previous.darting) assert.ok(speed < SPEED.water);
-    inside = inTrackRange("duel",p.x+1.5,p.z+50,-Math.PI/2,DUEL_REACH,DUEL_HALF_ANGLES[9]) ? inside+dt : 0;
-    longest = Math.max(longest,inside);
+    assert.ok(now.angle > previous.angle);
+    rest = now.darting ? 0 : rest + dt;
+    // Right after a dash it tires and can be caught up with; the rest of the way it keeps its pace.
+    if (rest > LAP.tired) assert.ok(speed > .83*full && speed < .89*full, "even pace " + speed);
+    else if (rest > dt) { assert.ok(speed > .36*full && speed < .89*full); slowest = Math.min(slowest,speed); }
+    assert.ok(p.z > home.z[0] && p.z < home.z[1] && p.x > home.x[0] && p.x < home.x[1]);
     previous = now;
   }
   assert.deepEqual([warns,bursts],[2,2]);
-  assert.ok(peak > SPEED.water*SPEED.factor*2);
-  assert.ok(longest >= TRACK_SECONDS);
-  assert.ok(distance(fishPlace(e,0),fishPlace(e,half*2)) < 1e-8);
+  assert.ok(slowest < full*.55);
+  assert.ok(peak > full*1.7 && peak < full*2.1);
+  assert.ok(distance(fishPlace(e,0),fishPlace(e,LAP_SECONDS)) < 1e-6);
+});
+
+test("a yellowtail missed on its way comes past a captain who stays put, near enough to be held a while", () => {
+  const e = entry(9), place = fishPlace(e,3), dt = 1/60;
+  let seen = 0;
+  for (let t=4; t<4+LAP_SECONDS; t+=dt) if (distance(fishPlace(e,t),place) < FOLLOW_TRACK.reach) seen += dt;
+  assert.ok(seen > 2, "within reach for " + seen);
 });
 
 test("the grouper keeps its round two to three body lengths out, with the den side open to the captain", () => {
@@ -89,7 +97,7 @@ test("only a missing species with a clue replaces its chart target with a memo, 
   assert.match(cards[9].tip,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid42";
+import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid43";
 
 test("the chart prompt reserves a slot and radios win over duel, memo and buoy copy", () => {
   const busy = { radio: true, urgent: true, memo: true, buoy: true, note: true };

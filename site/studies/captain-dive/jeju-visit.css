@@ -1,0 +1,150 @@
+/* The Jeju map's parts on the game's own pages. */
+#jeju-open {
+  position: absolute;
+  top: 58px;
+  right: -4px;
+  width: 56px;
+  padding: 3px 0 4px;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  border: 1px solid #d9b877;
+  border-radius: 12px;
+  background: #fff5cf;
+  color: #0b3a66;
+  box-shadow: 0 3px 8px #0b3a6633;
+  font: 800 12px/1.1 inherit;
+  font-family: inherit;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#jeju-open[hidden], #reef[inert] #jeju-open { display: none; }
+#jeju-open svg { width: 44px; height: 30px; }
+#jeju-open:active { background: #ffe9a8; }
+.restore-nursery #jeju-nursery {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: auto;
+  min-height: 44px;
+  padding: 3px 12px 3px 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #d9b877;
+  background: #fff5cf;
+  font-size: 14px;
+}
+#jeju-nursery svg { width: 38px; height: 27px; }
+.restore-nursery #jeju-nursery:active { background: #ffe9a8; }
+/* The explanation covers the sky under the gear: the map waits until it is folded. */
+#intro:has(#intro-info:not([hidden])) #jeju-open { display: none; }
+
+#settings #jeju-check {
+  min-height: 34px;
+  margin-top: 18px;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  color: #a9c9e2;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#settings #jeju-check[hidden], #jeju-check-ask[hidden] { display: none; }
+#jeju-check-ask { display: grid; grid-template-rows: minmax(54px, auto) auto; gap: 16px; }
+#settings #jeju-check-no { color: var(--navy); background: var(--sun); border-color: var(--sun); }
+
+/* ---- A step opened from the map ---- */
+#jeju-visit {
+  position: fixed;
+  z-index: 60;
+  left: max(12px, env(safe-area-inset-left));
+  top: calc(max(14px, env(safe-area-inset-top)) + 50px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px 3px 3px;
+  border-radius: 999px;
+  background: #0b3a66e6;
+  border: 1px solid #9ee6ff;
+  color: #fff9d9;
+  font: 800 13px/1 system-ui, sans-serif;
+  box-shadow: 0 3px 8px #0b3a6633;
+  word-break: keep-all;
+  white-space: nowrap;
+  text-align: left;
+}
+#jeju-visit.check { background: #7a2e4ae6; border-color: #ffc6d6; }
+#jeju-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 68px;
+  min-height: 38px;
+  padding: 0 11px 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd23f;
+  color: #0b3a66;
+  font: 800 14px/1 system-ui, sans-serif;
+  touch-action: manipulation;
+}
+#jeju-back svg { width: 22px; height: 22px; }
+#jeju-back:active { filter: brightness(.88); }
+/* In the near sea the notes move down one row, so the way back never lies over grandpa's memo. */
+.jeju-visit .duel-study #hud:not(.on-deck) .bottom-ui { margin-top: 48px; }
+/* On the cover it stands over the button that sets out, clear of the title. */
+html.jeju-visit:has(#entrance:not([hidden])) #jeju-visit {
+  top: auto;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(max(5.8%, calc(env(safe-area-inset-bottom) + 10px)) + 62px);
+}
+/* The far sea already has its way back in the first row: only the word stands beside it. */
+html[data-jeju-page="far"] #jeju-back { display: none; }
+html[data-jeju-page="far"] #jeju-visit {
+  left: calc(max(12px, env(safe-area-inset-left)) + 137px);
+  top: calc(max(12px, env(safe-area-inset-top)) + 7px);
+  padding: 8px 11px;
+}
+html[data-jeju-page="urchin"] #jeju-visit { top: calc(max(14px, env(safe-area-inset-top)) + 54px); }
+/* Above the wide button that the tank gets after chapter 5. */
+html[data-jeju-page="tank"] #jeju-visit { top: auto; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px); }
+/* A visit is one step: the roads that lead on, and the reset, are put away. */
+.jeju-visit :is(#open-settings, #urchin-call, #far-voyage, #result-voyage, #far-back) { display: none !important; }
+#jeju-rest-map { display: block; color: #fff9d9; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+#jeju-done {
+  width: min(300px, calc(100% - 40px));
+  padding: 22px 18px 18px;
+  border: 2px solid #d9b877;
+  border-radius: 22px;
+  background: #fff8e1;
+  color: #0b3a66;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  box-shadow: 0 14px 40px #06203d66;
+  word-break: keep-all;
+}
+#jeju-done::backdrop { background: rgb(4 27 54 / 58%); }
+#jeju-done i { display: block; }
+#jeju-done svg { width: 72px; height: 72px; }
+#jeju-done h2 { margin: 6px 0 2px; font-size: 26px; }
+#jeju-done p { margin: 0 0 16px; font-size: 17px; font-weight: 700; color: #2c6c8c; }
+#jeju-done-map {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: #ffd23f;
+  color: #0b3a66;
+  font: 800 18px/1 system-ui, sans-serif;
+  touch-action: manipulation;
+}
+#jeju-done-map svg { width: 28px; height: 28px; }
+#jeju-done-map:active { filter: brightness(.88); }

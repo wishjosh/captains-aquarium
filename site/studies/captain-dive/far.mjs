@@ -1,23 +1,22 @@
-import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar, shipDone } from "./far-gate.mjs?v=kid42";
-import { dialogue } from "./far-dialogue.mjs?v=kid42";
-import { talkBox } from "./reef-talk.mjs?v=kid42";
-import { farWorld } from "./far-world.mjs?v=kid42";
-import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid42";
-import { newSwimmer, swim, deltaAngle } from "./reef-motion.mjs?v=kid42";
-import { steerFine, swimGain } from "./reef-aim.mjs?v=kid42";
-import { shipHints, nextKnot, shipTask, stepShip, angleTo } from "./far-ship-dive.mjs?v=kid42";
-import { turtleView } from "./far-turtle-view.mjs?v=kid42";
-import { dolphinView, buoyFilm } from "./far-dolphin-view.mjs?v=kid42";
-import { vec } from "./far-sea.mjs?v=kid42";
+import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid43";
+import { dialogue } from "./far-dialogue.mjs?v=kid43";
+import { talkBox } from "./reef-talk.mjs?v=kid43";
+import { farWorld } from "./far-world.mjs?v=kid43";
+import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid43";
+import { newSwimmer } from "./reef-motion.mjs?v=kid43";
+import { hullView } from "./far-hull-view.mjs?v=kid43";
+import { turtleView } from "./far-turtle-view.mjs?v=kid43";
+import { dolphinView, buoyFilm } from "./far-dolphin-view.mjs?v=kid43";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
-import { digitalTank } from "./far-exhibit.mjs?v=kid42";
-import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid42";
-import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid42";
-import { pastEntry } from "./reef-past.mjs?v=kid42";
-import { farNotePage } from "./far-notebook.mjs?v=kid42";
-import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid42";
-import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid42";
-import { journeyKey } from "./reef-settings.mjs?v=kid42";
+import { digitalTank } from "./far-exhibit.mjs?v=kid43";
+import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid43";
+import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid43";
+import { pastEntry } from "./reef-past.mjs?v=kid43";
+import { farNotePage } from "./far-notebook.mjs?v=kid43";
+import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid43";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid43";
+import { journeyKey } from "./reef-settings.mjs?v=kid43";
+import { visit, visitEnds } from "./jeju-visit.mjs?v=kid43";
 
 const $ = id => document.getElementById("far-" + id);
 const mode = farMode(new URLSearchParams(location.search));
@@ -38,17 +37,15 @@ async function open() {
   const paused = $("paused"), stick = document.getElementById("stick");
   const clock = { previous: 0, age: 0, time: 0, saved: 0 };
   const marks = new Map(), save = () => { store.save(state); clock.saved = clock.time; };
-  const terrain = { bottom: () => -6.4, waterPose: () => 1, routeDepth: () => 3.79 };
-  const clearCliffs = [];
   const world = await farWorld(canvas);
   const player = newSwimmer();
   const art = $("art").querySelector("img");
-  const deck = "reef.html";
+  const deck = visit?.map ?? "reef.html";
   for (const exit of [$("return"), $("back"), paused.querySelector("a")]) exit.href = deck;
-  let current, ocean, dolphin, turtle, exhibit, timer, active, lastRobot, releasedAt;
+  let current, ocean, dolphin, turtle, hull, exhibit, timer;
   const audio=new CaptureAudio();
   let turnInput, pressId, savedPhoto, queuedPhoto, takePhoto, displayBadges, talkDone = false;
-  let shipFinish, repairFace;
+  let repairFace;
   const keys = new Set();
   const resetPointer = () => {
     if (turnInput && canvas.hasPointerCapture(turnInput.id)) canvas.releasePointerCapture(turnInput.id);
@@ -116,6 +113,15 @@ async function open() {
     // One line at the bottom, as before: the page's own line takes the strip's place while it shows.
     refreshGuide(true);
   };
+  // Grandpa's line on the radio: his words as the boat sails, or others given for a moment.
+  const radioNode = $("radio"), sailing = [radioNode.firstChild.textContent, radioNode.lastChild.textContent];
+  function radio(words, speaker) {
+    if (radioNode.hidden === !words && (!words || radioNode.lastChild.textContent === words)) return;
+    radioNode.firstChild.textContent = words ? speaker : sailing[0];
+    radioNode.lastChild.textContent = words || sailing[1];
+    radioNode.hidden = !words;
+    refreshGuide(true);
+  }
   let guide = null, guideDue = 0;
   function refreshGuide(force) {
     // Real time: the sea's own clock stands still during a talk.
@@ -124,7 +130,7 @@ async function open() {
     guideDue = stamp+250;
     guide = farGuide(state);
     // Between two tasks the page tells its own story; the strip waits for the next task.
-    const playing = gameStage() && !guide.talk && !document.getElementById("talk").open, show = playing && text.hidden;
+    const playing = gameStage() && !guide.talk && !document.getElementById("talk").open, show = playing && text.hidden && !(hull && !$("radio").hidden);
     if (show) strip.render(guide,false);
     strip.hidden = !show;
     tools.hidden = !playing;
@@ -221,12 +227,6 @@ async function open() {
     item.style.setProperty("--fill",value*100+"%");
     if (size) item.style.setProperty("--size",size+"px");
   }
-  function bearingCue(heading, mode) {
-    const cue=$("bearing");
-    cue.hidden=false;
-    cue.dataset.mode=mode;
-    cue.firstElementChild.style.transform="rotate("+heading+"rad)";
-  }
   function cue(type) {
     if (halted() || document.hidden || audio.ctx?.state!=="running") return;
     if (type==="lift") {
@@ -260,7 +260,7 @@ async function open() {
   }
   function displayArt(kind, file) {
     picture.dataset.art = kind;
-    art.src = file + "?v=kid42";
+    art.src = file + "?v=kid43";
     picture.hidden = false;
     $("jeju").hidden = kind !== "map";
     $("title").hidden = kind !== "cover";
@@ -272,17 +272,17 @@ async function open() {
     $("return").hidden=current>=stage.grandpa;
     paused.querySelector("a").hidden=current>=stage.grandpa;
     $("resume").textContent=[stage.ship,stage.turtle].includes(current) ? "계속 잠수" : "계속하기";
-    $("radio").hidden=true;
+    radio(null);
     if (current !== stage.turtle && current !== stage.dolphinTalk) {
       turtle?.dispose();
       turtle = null;
-      delete document.body.dataset.swim;
     }
+    if (current !== stage.ship && current !== stage.repair) {
+      hull?.dispose();
+      hull = null;
+    }
+    if (!turtle && !hull) delete document.body.dataset.swim;
     timer = null;
-    active = null;
-    lastRobot = null;
-    releasedAt = null;
-    shipFinish = null;
     talkDone = false;
     savedPhoto = false;
     queuedPhoto = false;
@@ -296,7 +296,6 @@ async function open() {
     for (const item of marks.values()) item.hidden = true;
     $("frame").dataset.captured = "false";
     $("back").hidden = true;
-    $("bearing").hidden=true;
     picture.hidden = true;
     $("gallery").hidden = true;
     exhibit?.dispose();
@@ -311,16 +310,18 @@ async function open() {
     } else if (current === stage.ship || current === stage.repair) {
       ocean = world.show("ship");
       canvas.hidden = false;
-      if (current === stage.ship) {
-        Object.assign(player,newSwimmer(),{x: .35,y:-3.79,z:11.45,heading:0});
-        player.aimBase = undefined;
-        player.driveX = player.driveZ = 0;
-        repairFace = null;
-      } else {
-        if (repairFace) Object.assign(player,repairFace);
-        else Object.assign(player,newSwimmer(),{x: .35,y:-3.79,z:10.7,heading:0});
-        talk(dialogue.repair, next);
-      }
+      document.body.dataset.swim = "ship";
+      // Come close, press, and the captain mends it: the view follows and never turns.
+      if (current === stage.ship) repairFace = null;
+      else if (repairFace) Object.assign(player,repairFace);
+      hull ??= hullView({
+        sea: ocean, hud: ui, state, player, fresh: !repairFace,
+        axis: readAxis, line, badges, stop: stopInput, save, cue,
+        point: (turn, distance) => strip.point(turn, distance),
+        top: () => ($("radio").hidden ? text.hidden ? strip.root : text : $("radio")).getBoundingClientRect().bottom,
+        greet: radio,
+      });
+      if (current === stage.repair) talk(dialogue.repair, next);
     } else if (current === stage.departure || current === stage.turtleTalk) {
       ocean = world.show("departure");
       canvas.hidden = false;
@@ -375,6 +376,7 @@ async function open() {
     }
   }
   function next() {
+    if (visitEnds(current)) return;
     const to = nextStage(current,mode.revisit);
     while (state.stage < to) if (!advanceFar(state,state.stage+1)) return;
     save();
@@ -386,133 +388,11 @@ async function open() {
     const keyZ = Number(keys.has("ArrowDown"))-Number(keys.has("ArrowUp"));
     return turnInput ? [turnInput.x,turnInput.z] : [keyX,keyZ];
   }
-  function stepSwim(dt, ship) {
-    let [ax,az] = readAxis();
-    const heading = turnInput?.bearing ?? 0;
-    const x = ax*Math.cos(heading)-az*Math.sin(heading);
-    const z = ax*Math.sin(heading)+az*Math.cos(heading);
-    ax=x; az=z;
-    if (steerFine(player,ax,az,dt)) ax=az=0;
-    else if (player.driving) {
-      const m = Math.hypot(ax,az);
-      if (m > 0 && m < 1) { const gain = swimGain(m); ax *= gain; az *= gain; }
-    }
-    const last = {x:player.x,z:player.z};
-    swim(player,ax,az,dt,undefined,clearCliffs,ship ? -11.8 : -12.0,12.2,terrain);
-    if (ship && Math.hypot((player.x-1.03)/1.17,(player.z+7.49)/1.05) < 1) {
-      player.x=last.x;
-      player.z=last.z;
-    }
-  }
-  function sweepPoint(center, index) {
-    const bearing = angleTo(player, center);
-    const offset = (index - 1) * .48;
-    return center.clone().add(vec(Math.cos(bearing) * offset, -.08, Math.sin(bearing) * offset));
-  }
-  function shipCue(targets, work, activeTarget) {
-    const anchorRoom = item => player.x >= item.point.x+.84;
-    const pending=targets.filter(target=>!target.done && (target.kind!=="net" || target.index===nextKnot(work)));
-    const nearest = pending.reduce((best,item)=>{
-      const distance = Math.hypot(item.point.x-player.x,item.point.z-player.z);
-      const rank = distance + (item.visible ? 0 : .65) + (item.kind==="anchor" && !anchorRoom(item) ? .22 : 0);
-      return !best || rank<best.rank ? {item,rank} : best;
-    },null);
-    const target=activeTarget ?? nearest?.item;
-    if(!target){$("bearing").hidden=true;return;}
-    const {kind,index,point}=target;
-    const distance=Math.hypot(point.x-player.x,point.z-player.z);
-    let aim=distance<4.0 && target.visible;
-    let mark=point;
-    if(kind==="anchor" && (!anchorRoom(target) || !aim)){
-      aim=false;
-      mark=vec(point.x+2.35,point.y,point.z+1.38);
-    }
-    if(kind==="barnacles"){
-      if(!aim || Math.abs(player.x-point.x)<.30){
-        aim=false;
-        mark=vec(Math.sign(point.x)*2.46,point.y,point.z+1.55);
-      } else {
-        const indexToSweep=work.barnacles[index].findIndex(v=>v<1);
-        if(indexToSweep>=0)mark=sweepPoint(point,indexToSweep);
-      }
-    }
-    bearingCue(deltaAngle(player.heading,angleTo(player,mark)),aim?"aim":"move");
-  }
   function shipFrame(dt, playable) {
-    const work = state.ship;
-    if (playable && dt > 0 && shipFinish === null) stepSwim(dt,true);
-    world.setupCamera({p:player,time:clock.time,dt});
-    for (const target of ocean.targets) {
-      const {index,kind,point} = target;
-      target.done = kind === "net" ? work.knots[index] === 1 : kind === "anchor" ? work.anchor === 1 : work.barnacles[index].every(v => v === 1);
-      target.visible = kind !== "barnacles" || point.x*player.x >= -.31;
-      const reach = Math.hypot(player.x-point.x,player.z-point.z);
-      if (target.done || !target.visible || reach > 6.3) continue;
-      const pos = world.project(point);
-      if (kind === "net") {
-        const next = index === nextKnot(work);
-        marker(kind+index,pos,{kind:next ? "next":"wrong",value:work.knots[index],edge:next && reach<4.4,opacity:next ? 1 : .56});
-      } else if (kind === "barnacles") {
-        // Three points across the shell bed make a small lateral sweep visible.
-        for (let i=0; i<3; i++) {
-          const q = sweepPoint(point,i), clean=work.barnacles[index][i]===1;
-          marker(kind+index+"-"+i,world.project(q),{kind:"sweep",size:clean ? 11 : 25,value:work.barnacles[index][i],opacity:clean ? .21 : 1});
-        }
-      } else marker(kind,pos,{value:work.anchor,edge:reach<4.8, kind:player.x>=point.x+.82 ? "next" : "wrong"});
-    }
-    const task = shipTask(player,ocean.targets,work);
-    const target = task.active;
-    let sweep = -1;
-    if (target?.kind === "barnacles") {
-      const near = [0,1,2].map(i => ({
-        i, d: Math.abs(deltaAngle(player.heading,angleTo(player,sweepPoint(target.point,i)))),
-      })).sort((a,b)=>a.d-b.d)[0];
-      if (near.d < .16) sweep=near.i;
-    }
-    const working = !!target && !task.wrong && (target.kind !== "barnacles" || sweep >= 0 && work.barnacles[target.index][sweep]<1);
-    const netDone = work.knots.every(v=>v===1);
-    if (playable && working) {
-      const complete=stepShip(work,task,dt,sweep);
-      if (complete || target.kind==="barnacles" && work.barnacles[target.index][sweep]===1) {
-        cue(target.kind==="anchor" ? "dock" : "secured");
-        save();
-      }
-      if (!netDone && work.knots.every(v=>v===1)) releasedAt=clock.time;
-    }
-    active = working ? target : null;
-    if (target && working) lastRobot=target;
-    const robotSpot = active?.point ?? lastRobot?.point;
-    ocean.robot.pose(player,dt,clock.time,{aim:robotSpot, lightOn:working, working, waiting:!working && !!robotSpot});
-    ocean.cargo.visible = work.knots.every(v=>v===1);
-    const ship = ocean.ship;
-    ship.net.visible = !ocean.cargo.visible;
-    ship.net.scale.setScalar(task.wrong ? .989+.011*Math.sin(clock.time*11) : 1);
-    for (const [i,item] of ocean.targets.filter(q=>q.kind==="net").entries()) {
-      item.loop.visible = !item.done;
-      item.loop.position.copy(item.point);
-      if (i === nextKnot(work)) item.loop.position.y += Math.sin(clock.time*6)*.10;
-      item.loop.rotation.y = -player.heading;
-    }
-    ship.patches.forEach((patch,i)=>{ patch.visible=!work.barnacles[i].every(v=>v===1); });
-    ship.anchor.visible = work.anchor < 1;
-    if (releasedAt !== null) ship.propeller.rotation.x=Math.min(1,(clock.time-releasedAt)/1.15)*Math.PI*2;
-    ocean.beam(player, target?.point,working);
-    if (playable) shipCue(ocean.targets,work,working ? target : null);
-    badges(["net","barnacles","anchor"],[
-      work.knots.reduce((sum,v)=>sum+v,0)/3,
-      work.barnacles.flat().reduce((sum,v)=>sum+v,0)/15,
-      work.anchor,
-    ]);
-    if (shipDone(work)) {
-      line("배 밑이 깨끗해졌어요!");
-      shipFinish ??= clock.age;
-      if (playable && clock.age-shipFinish>2.05) {
-        repairFace={...player};
-        takePhoto="ship";
-        return true;
-      }
-    } else line(shipHints[target?.kind ?? task.nearest?.kind] ?? "배 밑을 살펴봐요.");
-    return false;
+    if (!hull.frame(dt,playable,clock.time)) return false;
+    repairFace={...player};
+    takePhoto="ship";
+    return true;
   }
   function pointStick(e) {
     if (e.pointerId !== turnInput?.id) return;
@@ -525,11 +405,11 @@ async function open() {
     if (!canPlay() || turnInput || e.button !== 0) return;
     e.preventDefault();
     activateSound();
-    turnInput={id:e.pointerId,left:e.clientX,top:e.clientY,x:0,z:0,bearing:player.heading};
+    turnInput={id:e.pointerId,left:e.clientX,top:e.clientY,x:0,z:0};
     const center=stickCenter(e.clientX,e.clientY,canvas.clientWidth,canvas.clientHeight,{
       map:ui.querySelector(".far-header").getBoundingClientRect(),
       notes:!text.hidden ? text.getBoundingClientRect() : strip.hidden ? null : strip.root.getBoundingClientRect(),
-      wand:(hold.hidden ? turtle?.shutter : hold)?.getBoundingClientRect() ?? null,
+      wand:(hold.hidden ? (turtle ?? hull)?.shutter : hold)?.getBoundingClientRect() ?? null,
     });
     stick.style.left=center.x+"px";
     stick.style.top=center.y+"px";
@@ -566,7 +446,7 @@ async function open() {
     if (!canPlay()) return;
     if (e.key.startsWith("Arrow")) { e.preventDefault(); keys.add(e.key); }
     if (e.code==="Space" && !hold.hidden && !e.repeat) { e.preventDefault(); dolphin.press(); hold.dataset.down="true"; }
-    if (e.code==="Space" && turtle?.press()) e.preventDefault();
+    if (e.code==="Space" && (turtle ?? hull)?.press()) e.preventDefault();
   });
   document.addEventListener("keyup",e=>{
     keys.delete(e.key);

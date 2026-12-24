@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { stage, farMode, farStore, normalizeFar, advanceFar, chapter4Finished, chapter4Key, finCount } from "../site/studies/captain-dive/far-gate.mjs";
-import { nextKnot, stepShip, shipTask } from "../site/studies/captain-dive/far-ship-dive.mjs";
 import { JUMP, catchesJump, jumpAt, stepFin, blocksAscent, filmHeading, filmPan, turtleAvoids, turtleClearance, TURTLE_RANGE } from "../site/studies/captain-dive/far-film.mjs";
 import { dialogue } from "../site/studies/captain-dive/far-dialogue.mjs";
 
@@ -77,32 +76,6 @@ test("invalid JSON and quota errors do not break stage trials and inconsistent s
   assert.equal(limited.photo("ship"),"data:image/jpeg;base64,a");
 });
 
-test("work can start at the outer net knot only, stays accumulated and starts the next knot", () => {
-  const work=normalizeFar(null).ship;
-  const knot=i=>({active:{kind:"net",index:i},wrong:false});
-  assert.equal(nextKnot(work),2);
-  assert.equal(stepShip(work,knot(0),2,0),false);
-  stepShip(work,knot(2),.25,0);
-  const old=work.knots[2];
-  stepShip(work,{active:null},3,0);
-  assert.equal(work.knots[2],old);
-  assert.equal(stepShip(work,knot(2),1.4,0),true);
-  assert.equal(nextKnot(work),1);
-  assert.equal(stepShip(work,knot(1),1.4,0),true);
-  assert.equal(stepShip(work,knot(0),1.4,0),true);
-});
-
-test("each barnacle sweep has three areas and anchor work starts on the wrapped side", () => {
-  const work=normalizeFar(null).ship;
-  const barnacles={active:{kind:"barnacles",index:0}};
-  for (const i of [1,0,2]) stepShip(work,barnacles,.60,i);
-  assert.deepEqual(work.barnacles[0],[1,1,1]);
-  const targets=[{kind:"anchor",index:0,point:{x:0,z:0}}];
-  assert.equal(shipTask({x:-1,z:1,heading:Math.PI/4},targets,work).active,null);
-  const clear=shipTask({x:1,z:1,heading:-Math.PI/4},targets,work);
-  assert.equal(stepShip(work,clear,2.4,0),true);
-});
-
 test("a swimmer ahead of the rising turtle blocks its way up; one to the side does not", () => {
   assert.equal(blocksAscent({x:1,y:-3,z:0},{x:0,y:-4,z:0},0),true);
   assert.equal(blocksAscent({x:1,y:-3,z:2},{x:0,y:-4,z:0},0),false);
@@ -163,14 +136,6 @@ test("concurrent far visits preserve completion, progress and the first photo un
   assert.equal(revisit.read().stage,stage.turtle);
   revisit.save(old);
   assert.equal(revisit.read().turtle[0],.48);
-});
-
-test("the pending knot outranks another one inside the same light",()=>{
-  const player={x:0,z:0,heading:0};
-  const targets=[{kind:"net",index:1,point:{x:0,z:-2}},{kind:"net",index:2,point:{x:.4,z:-2}}];
-  const work=normalizeFar(null).ship;
-  assert.equal(shipTask(player,targets,work).active.index,2);
-  assert.equal(shipTask(player,[targets[0]],work).wrong,true);
 });
 
 test("telephoto pan limits near-frame speeds and keeps released aim fixed",()=>{

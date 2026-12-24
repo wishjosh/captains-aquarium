@@ -1,4 +1,4 @@
-import { blade, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid42";
+import { blade, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid43";
 
 const assets = new WeakMap();
 const PROPELLER = [-6.90,-1.84,0];

@@ -1,12 +1,12 @@
 // The open sea of the turtle, looked down on from a fixed side like chapters one to four:
 // the same slant, height and width, and a view that follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid42";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid42";
-import { SwimCamera } from "./kid-camera.mjs?v=kid42";
-import { createTurtle } from "./far-turtle.mjs?v=kid42";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid42";
-import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid42";
-import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid42";
+import { T, makeBreath } from "./reef-world.mjs?v=kid43";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid43";
+import { SwimCamera } from "./kid-camera.mjs?v=kid43";
+import { createTurtle } from "./far-turtle.mjs?v=kid43";
+import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid43";
+import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid43";
+import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid43";
 
 export const TURTLE_SIZE = 1.9;
 const OFFSET = [0, 13.6, 13.6 * SLANT], PHOTO = [480, 288];
@@ -85,7 +85,7 @@ function shade(scene, opacity) {
   return disc;
 }
 // The soft light of chapter three's camera, drawn over its subject so that it shows from any side.
-function softLight(scene) {
+export function softLight(scene) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 64;
   const ink = canvas.getContext("2d"), fade = ink.createRadialGradient(32, 32, 2, 32, 32, 32);

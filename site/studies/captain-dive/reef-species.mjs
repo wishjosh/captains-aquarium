@@ -1,4 +1,4 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid42";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid43";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const GURNARD_ID = 10;
@@ -143,7 +143,7 @@ export const reefSpecies = [
     why: "겨울이 제철인 제주 방어를 알리고 싶어요.",
     hint: "방어는 크게 돌아 다시 온단다. 길목에서 기다려 보렴.",
     gesture: "follow",
-    halfAngle: 14,
+    halfAngle: 18,
     shoal: 1,
     livesIn: "가까운 바다와 먼바다를 오가요.",
     trait: "따뜻한 바닷물을 따라 무리 지어 다녀요. 작은 물고기를 먹어요.",

@@ -53,9 +53,6 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 }
 .far-marker[data-kind="edge"] { border-style: dashed; animation: far-edge 1.2s ease-in-out infinite; }
 .far-marker[data-kind="foam"] { width: 46px; height: 26px; border-color: #eaffff; animation: far-edge .85s ease-in-out infinite; }
-.far-marker[data-kind="wrong"] { border-color: #d1d7d5; }
-.far-marker[data-kind="next"] { border-width: 3px; animation: far-edge .95s ease-in-out infinite; }
-.far-marker[data-kind="sweep"] { --size: 11px; border-width: 1px; }
 .far-marker[data-kind="recorded"] { border-color: #ffd23f; opacity: .7; }
 @keyframes far-edge { 50% { transform: translate(-50%,-50%) scale(1.23); } }
 #far-hold { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); right: max(19px,env(safe-area-inset-right)); width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff2bd; box-shadow: 0 3px 12px #0728497a; background: #0b3a66; display: grid; place-items: center; }
@@ -99,13 +96,6 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 }
 
 
-#far-bearing { position: absolute; top: 123px; left: 50%; width: 38px; height: 38px; transform: translateX(-50%); border-radius: 50%; color: #fff5c4; background: #0b3a6666; border: 1px solid #e9feff73; }
-#far-bearing i { position: absolute; inset: 6px; background: currentColor; clip-path: polygon(50% 0%, 82% 56%, 57% 46%, 57% 87%,43% 87%,43% 46%,18% 56%); }
-#far-bearing[data-mode="aim"] { color: #ffe162; border-color: #ffef9db5; }
-#far-bearing[data-mode="wait"] { color: #e3fffa; opacity: .68; }
-#far-bearing[data-mode="near"] { color: #fff3d1; border-style: dashed; }
-@media (orientation: landscape) { #far-bearing { top: 65px; } }
-
 
 #far-frame[data-lens="photo"] { left: 6%; width: 88%; top: 32%; height: 36%; }
 
@@ -120,11 +110,12 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 
 
 /* The turtle's sea keeps chapter three's camera at the bottom, so its one line moves up under the badges. */
-.far[data-swim] .guide, .far[data-swim] #far-line {
+.far[data-swim] .guide, .far[data-swim] #far-line, .far[data-swim] #far-radio {
   top: calc(max(12px, env(safe-area-inset-top)) + 103px); bottom: auto;
   left: max(12px, env(safe-area-inset-left)); transform: none; max-width: calc(100% - 92px);
 }
 .far[data-swim] #far-line { text-align: left; }
+.far[data-swim] #far-radio { white-space: pre-line; padding: 8px 14px 9px 12px; }
 @media (orientation: landscape) {
-  .far[data-swim] .guide, .far[data-swim] #far-line { top: calc(max(12px, env(safe-area-inset-top)) + 52px); }
+  .far[data-swim] .guide, .far[data-swim] #far-line, .far[data-swim] #far-radio { top: calc(max(12px, env(safe-area-inset-top)) + 52px); }
 }

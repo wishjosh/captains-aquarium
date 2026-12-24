@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid42";
-import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid42";
-import { growFrame } from "../site/studies/captain-dive/reef-nursery.mjs?v=kid42";
-import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid42";
+import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid43";
+import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid43";
+import { growFrame } from "../site/studies/captain-dive/reef-nursery.mjs?v=kid43";
+import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid43";
 import {
   advanceRestore, clearedUrchin, farFromRestoration, GROW_SECONDS, normalizeRestore, outcrops, phase, restoreDetour,
   restoreKey, restoreMode, restoreOccluded, restoreSites, restoreStore, safeRestoreMove, tide,
-} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid42";
+} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid43";
 
 class Storage {
   data = new Map();

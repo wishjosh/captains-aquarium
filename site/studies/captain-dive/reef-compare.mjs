@@ -1,9 +1,10 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid42";
-import { portraits } from "./reef-lines.mjs?v=kid42";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid42";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid43";
+import { portraits } from "./reef-lines.mjs?v=kid43";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid43";
 
-import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid42";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid42";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid43";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid43";
+import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid43";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -19,7 +20,7 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid42";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid43";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
@@ -46,7 +47,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid42` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid43` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -209,7 +210,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid42";
+  css.href = "reef-compare.css?v=kid43";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -390,7 +391,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid42");
+  picturesToLoad.push(morgan.right.radio + "?v=kid43");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -500,12 +501,14 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       // The strip names what follows, so the second place reads like the first.
       if (fieldPhoto || finished(state.seen)) return {
         line: spot.id === "coral" ? "메모에 없는 산호를 찾았어요." : spot.line,
-        message: "노트에 사진을 붙였어요. " + photoCount(state) + "/5",
+        message: again ? visitWords.photo : "노트에 사진을 붙였어요. " + photoCount(state) + "/5",
         ...(!trial && spot.species !== undefined && { album: albumLine }),
       };
-      return { line: spot.line, message: `${words.wrote} ${recorded(state.seen)}` };
+      return { line: spot.line, message: `${again ? visitWords.seen : words.wrote} ${recorded(state.seen)}` };
     });
   }
+  // Done again from the map, nothing is kept: the camera says so instead of naming the notebook.
+  const again = !!visitNow();
   const seenEnding = step => {
     state.ending = step;
     progress.save(state);

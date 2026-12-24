@@ -1,7 +1,7 @@
-import { filmHeading, filmPan, inFrame, JUMP, jumpAt, catchesJump, stepFin } from "./far-film.mjs?v=kid42";
-import { finCount } from "./far-gate.mjs?v=kid42";
-import { finProfiles } from "./far-dolphin.mjs?v=kid42";
-import { vec } from "./far-sea.mjs?v=kid42";
+import { filmHeading, filmPan, inFrame, JUMP, jumpAt, catchesJump, stepFin } from "./far-film.mjs?v=kid43";
+import { finCount } from "./far-gate.mjs?v=kid43";
+import { finProfiles } from "./far-dolphin.mjs?v=kid43";
+import { vec } from "./far-sea.mjs?v=kid43";
 
 const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
 const smooth=t=>{t=limit(t,0,1);return t*t*(3-2*t);};

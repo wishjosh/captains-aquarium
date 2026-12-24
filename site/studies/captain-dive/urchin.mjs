@@ -1,24 +1,25 @@
-import { createWorld } from "./reef-world.mjs?v=kid42";
-import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid42";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid42";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid42";
-import { zAt } from "./reef-sea.mjs?v=kid42";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid42";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid42";
-import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid42";
-import { restoreScenery } from "./reef-robot.mjs?v=kid42";
-import { portraits } from "./reef-lines.mjs?v=kid42";
-import { talkBox } from "./reef-talk.mjs?v=kid42";
+import { createWorld } from "./reef-world.mjs?v=kid43";
+import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid43";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid43";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid43";
+import { zAt } from "./reef-sea.mjs?v=kid43";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid43";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid43";
+import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid43";
+import { restoreScenery } from "./reef-robot.mjs?v=kid43";
+import { portraits } from "./reef-lines.mjs?v=kid43";
+import { talkBox } from "./reef-talk.mjs?v=kid43";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { FIELD, growth, LAST_CALL, lines, newPartner, newRound, patches, pick, reachFor, ROUND, stepPartner, stepRound,
-  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid42";
-import { haenyeo, kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid42";
+  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid43";
+import { haenyeo, kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid43";
+import { visit } from "./jeju-visit.mjs?v=kid43";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
 const storage = () => trial ? sessionStorage : localStorage;
 const restored = trial ? null : restoreStore(storage).read();
-const boatAddress = "reef.html";
+const boatAddress = visit?.map ?? "reef.html";
 if (!trial && !urchinOpen(restored)) location.replace(boatAddress);
 else open().catch(error => {
   console.error(error);

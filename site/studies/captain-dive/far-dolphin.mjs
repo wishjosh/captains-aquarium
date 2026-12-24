@@ -1,4 +1,4 @@
-import { bigEye, blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid42";
+import { bigEye, blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid43";
 
 const assets = new WeakMap();
 // The trailing edge runs from tip to the aft attachment at negative X.

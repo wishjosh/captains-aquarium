@@ -1,14 +1,14 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid42";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid43";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid42";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid43";
 import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs";
 import { clamp } from "./rules.mjs?v=1";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid42";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid43";
 
-import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid42";
-import { gurnardResidents } from "./reef-gurnard.mjs?v=kid42";
-import { stingrayResidents } from "./reef-stingray.mjs?v=kid42";
-import { catsharkResidents } from "./reef-catshark.mjs?v=kid42";
+import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid43";
+import { gurnardResidents } from "./reef-gurnard.mjs?v=kid43";
+import { stingrayResidents } from "./reef-stingray.mjs?v=kid43";
+import { catsharkResidents } from "./reef-catshark.mjs?v=kid43";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -112,19 +112,46 @@ const stripey = { s: 4, radiusX: 0.75, radiusZ: 0.5, pace: 0.6, phase: 0.4 };
 const damsel = { s: 5, radiusX: 0.46, radiusZ: 0.48, pace: 0.86, phase: 0 };
 const cardinal = { s: 6, radiusX: 0.48, radiusZ: 0.34, pace: 0.42, phase: 0.2 };
 const opaleye = { s: 7, radiusX: 0.51, radiusZ: 0.43, pace: 1.0, phase: 0.9 };
-// Chapter 2. The long straights alternate with two slow bends per lap.
-export const LAP = Object.freeze({ slow: .35, burstArc: .78, burst: .74, warn: .85, lostAfter: .12 });
+// Chapter 2. The yellowtail laps the open water at nearly the captain's full speed
+// and dashes along both long sides, so it is met by waiting ahead, not by chasing.
+// cruise: units a second. dash: units covered in burst seconds. warn: seconds of notice.
+// A dash tires it: over the next tired seconds it slows by up to the share slack.
+// seconds: how long it is held in the fan, over as many passes as it takes.
+export const LAP = Object.freeze({ radiusX: 9, radiusZ: 5, cruise: .86 * SPEED.factor * SPEED.water, dash: 6.4, burst: 1.15, tired: 3.6, slack: .55, warn: .85, lostAfter: .12, seconds: 2 });
+// Distance swum round the loop at each of its angles, from the middle of one long side.
+const lapArc = (() => {
+  const steps = 360, table = [0];
+  for (let i = 1; i <= steps; i++) {
+    const a = (i - .5) * Math.PI / steps;
+    table.push(table[i - 1] + Math.hypot(LAP.radiusX * Math.cos(a), LAP.radiusZ * Math.sin(a)) * Math.PI / steps);
+  }
+  return table;
+})();
+const halfLap = lapArc.at(-1);
+export const LAP_SECONDS = 2 * (LAP.burst + (halfLap - LAP.dash) / LAP.cruise + LAP.slack * LAP.tired / 2);
+// Seconds of cruising lost to tiredness so far.
+function lapLag(seconds) {
+  const t = Math.max(0, Math.min(LAP.tired, seconds));
+  return LAP.slack * (t / 2 - LAP.tired * Math.sin(2 * Math.PI * t / LAP.tired) / (4 * Math.PI));
+}
+function lapAngle(swum) {
+  const n = Math.floor(swum / halfLap), rest = swum - n * halfLap;
+  let low = 0, high = lapArc.length - 1;
+  while (high - low > 1) {
+    const mid = (low + high) >> 1;
+    if (lapArc[mid] <= rest) low = mid; else high = mid;
+  }
+  return (n + (low + (rest - lapArc[low]) / (lapArc[high] - lapArc[low])) / (lapArc.length - 1)) * Math.PI;
+}
 // The mouth of the grouper's den. How it runs for it is in reef-grouper.mjs.
 export const HIDE = Object.freeze({ x: DEN[0], z: DEN[1] + DEN[3] });
+// `phase`: where on the loop it is at the start, in seconds after a dash.
 export function lapAt(seconds, phase) {
-  const half = (Math.PI - LAP.burstArc) / LAP.slow + LAP.burst;
-  // Phase zero on this clock is the end of a dash.
-  const t = seconds + (phase - LAP.burstArc / 2) / LAP.slow;
-  const n = Math.floor(t / half), local = t - n * half;
-  const left = half - LAP.burst - local;
-  const angle = n * Math.PI + LAP.burstArc / 2 + LAP.slow * local +
-    (LAP.burstArc - LAP.slow * LAP.burst) * smooth(-left / LAP.burst);
-  return { angle, darting: left <= 0, winding: left > 0 && left <= LAP.warn };
+  const half = LAP_SECONDS / 2, t = seconds + phase;
+  const n = Math.floor(t / half), local = t - n * half, left = half - LAP.burst - local;
+  const swum = n * halfLap + LAP.dash / 2 + LAP.cruise * (local - lapLag(local)) +
+    (LAP.dash - LAP.cruise * LAP.burst) * smooth(-left / LAP.burst);
+  return { angle: lapAngle(swum), darting: left <= 0, winding: left > 0 && left <= LAP.warn };
 }
 
 // Reuse the swimmers, school formations and patrol clocks on the new transect.
@@ -149,7 +176,7 @@ export const duelEntries = [
   { ...opaleye, x: -14, z: zAt(11), offset: 0.5, phase: 3.6, school: [[-0.8, 0.4]] },
   // The grouper's round, just short of three body lengths out from the den mouth, at the far end of its yard.
   { s: 8, x: 11.5, z: zAt(117.7), offset: -.52, radiusX: 1, radiusZ: 0.35, pace: 0.3, phase: 0.6 },
-  { s: 9, x: 1, z: zAt(71), offset: -0.45, radiusX: 6, radiusZ: 3.5, lap: true, pace: LAP.slow / SPEED.factor, phase: 2.2,
+  { s: 9, x: 9, z: zAt(70), offset: -0.45, radiusX: LAP.radiusX, radiusZ: LAP.radiusZ, lap: true, phase: 1.6,
     school: [[-1.2,-.62],[1.35,.6],[.35,-1.3]] },
   ...gurnardResidents,
   ...catsharkResidents,
@@ -649,8 +676,8 @@ export const FOLLOW_SWIM = Object.freeze({
   6: { side: 1, jog: .78, tired: .52, recover: .9, dash: 1.5, burst: 1.1, tell: .42, veer: .85, spook: 4.6, calm: 0, rest: .2 },
   7: { side: -1, jog: .8, tired: .5, recover: 1, dash: 1.6, burst: 1.1, tell: .42, veer: .75, spook: 4.4, calm: 0, rest: .2 },
 });
-export function followTrackStep(fill, off, inside, dt, driving = true) {
-  if (inside && driving) return { fill: Math.min(FOLLOW_TRACK.seconds, fill + dt), off: 0 };
+export function followTrackStep(fill, off, inside, dt, driving = true, full = FOLLOW_TRACK.seconds) {
+  if (inside && driving) return { fill: Math.min(full, fill + dt), off: 0 };
   const nextOff = off + dt;
   const decay = Math.max(0, nextOff - FOLLOW_TRACK.grace) - Math.max(0, off - FOLLOW_TRACK.grace);
   return { fill: Math.max(0, fill - FOLLOW_TRACK.decay * decay), off: nextOff };
@@ -1473,7 +1500,7 @@ export function clearResident(place, heading, id, terrain = reef, obstacles) {
 // anchor carries this formation with the adult on a long escape.
 export function schoolFormation(entry) {
   const slots = [];
-  const period = entry.lap ? 2*((Math.PI-LAP.burstArc)/LAP.slow + LAP.burst)
+  const period = entry.lap ? LAP_SECONDS
     : 2*Math.PI/(entry.pace*SPEED.factor);
   const samples = Array.from({length:36}, (_,i)=>fishPlace(entry,period*i/36));
   const envelope = {width:.49,below:.35,front:.49,tail:.49};

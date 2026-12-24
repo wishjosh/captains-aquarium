@@ -1,7 +1,7 @@
 // Where the grouper and the captain touch, and how each gives way. The den and
 // the chapter 3 chase share these rules. The poses are layers over the swim
 // clips and the fish's own swimming: nothing here changes the swimmer's rules.
-import { CAPTAIN, rocks, slideRocks, smooth } from "./reef-motion.mjs?v=kid42";
+import { CAPTAIN, rocks, slideRocks, smooth } from "./reef-motion.mjs?v=kid43";
 
 export const BRACE = Object.freeze({
   // The captain seen from above: helmet and shoulders, and how far a stroke

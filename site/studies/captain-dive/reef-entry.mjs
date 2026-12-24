@@ -4,7 +4,7 @@ export function entryPlan(url, referrer) {
   const { searchParams: query } = new URL(url);
   const comparison = query.has("who") || query.has("study");
   const from = referrer && new URL(referrer);
-  const back = from && ["tank.html", "far.html"].some(page => {
+  const back = from && ["tank.html", "far.html", "jeju.html"].some(page => {
     const { origin, pathname } = new URL(page, url);
     return from.origin === origin && from.pathname === pathname;
   });

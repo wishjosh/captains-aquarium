@@ -11,6 +11,7 @@ test("첫 방문과 재방문 모두 갑판의 안내는 접힌 채로 시작한
 
 test("수조에서 갑판으로 돌아올 때와 비교판은 입구를 건너뛴다", () => {
   assert.deepEqual(entryPlan(reef, new URL("tank.html?id=1", reef), [1]), {cover:false,info:false});
+  assert.deepEqual(entryPlan(reef, new URL("jeju.html?at=c3-young", reef), [1]), {cover:false,info:false});
   for (const q of ["?who=captain","?study=duel","?study=shoal","?target=2"])
     assert.equal(entryPlan(reef+q, "", [0]).cover, false);
 });

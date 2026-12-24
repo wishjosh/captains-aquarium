@@ -1,9 +1,9 @@
 // The captain on dry land: standing, walking and jogging from the rig's own clips,
 // with the arms placed by hand where they hold a plank or haul a net.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { KidCaptain } from "./kid-captain.mjs?v=kid42";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid42";
-import { GAIT, clipPhase } from "./harbor-rules.mjs?v=kid42";
+import { KidCaptain } from "./kid-captain.mjs?v=kid43";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid43";
+import { GAIT, clipPhase } from "./harbor-rules.mjs?v=kid43";
 
 const clips = { idle: "Idle_Loop", walk: "Walk_Loop", jog: "Jog_Fwd_Loop", pick: "PickUp_Table", reach: "Interact" };
 const vec = () => new T.Vector3(), quat = () => new T.Quaternion();

@@ -1,9 +1,9 @@
 // The harbour trial: the big boat stands on blocks and the captain walks round it.
 // Everything here is a rule that can be checked without a screen.
-import { stations, cross } from "./far-ship.mjs?v=kid42";
-import { stickAxes } from "./reef-controls.mjs?v=kid42";
-import { stickMode, swimGain } from "./reef-aim.mjs?v=kid42";
-import { nearStep } from "./reef-compare.mjs?v=kid42";
+import { stations, cross } from "./far-ship.mjs?v=kid43";
+import { stickAxes } from "./reef-controls.mjs?v=kid43";
+import { stickMode, swimGain } from "./reef-aim.mjs?v=kid43";
+import { nearStep } from "./reef-compare.mjs?v=kid43";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mix = (a, b, t) => a + (b - a) * t;

@@ -1,5 +1,5 @@
-import { T } from "./reef-world.mjs?v=kid42";
-import { mesh, vec } from "./far-sea.mjs?v=kid42";
+import { T } from "./reef-world.mjs?v=kid43";
+import { mesh, vec } from "./far-sea.mjs?v=kid43";
 
 export function waterColumn(scene, exhibit = false) {
   const uniforms = { time: {value:0}, light: {value:exhibit ? .72 : .42} };
@@ -32,58 +32,6 @@ export function waterColumn(scene, exhibit = false) {
   shell.renderOrder=-5;
   return { time:uniforms.time, center: camera => shell.position.copy(camera.position) };
 }
-
-export function shipLight(scene) {
-  const material = new T.ShaderMaterial({
-    transparent:true,depthWrite:false,side:T.DoubleSide,
-    blending:T.AdditiveBlending,
-    uniforms:{ clarity:{value:.26} },
-    vertexShader:`
-      varying vec2 tex;
-      varying vec3 normalView, eye;
-      void main(){
-        tex=uv;
-        vec4 p=modelViewMatrix*vec4(position,1.);
-        normalView=normalize(normalMatrix*normal);
-        eye=normalize(-p.xyz);
-        gl_Position=projectionMatrix*p;
-      }`,
-    fragmentShader:`
-      varying vec2 tex;
-      varying vec3 normalView, eye;
-      uniform float clarity;
-      void main(){
-        float across=.27+.73*pow(abs(dot(normalize(normalView),normalize(eye))),.62);
-        float taper=smoothstep(0.,.16,tex.y)*(1.-smoothstep(.65,1.,tex.y)*.75);
-        gl_FragColor=vec4(.78,.94,.83,across*taper*clarity);
-      }`,
-  });
-  const beam=mesh(scene,new T.CylinderGeometry(.035,.69,1,24,1,true),material);
-  beam.renderOrder=1;
-  const spot=new T.SpotLight(0xffe5ab,28,6.1,.33,.67,1.8);
-  scene.add(spot,spot.target);
-  const point=new T.PointLight(0xffe9b3,2.5,1.55,1.6);
-  scene.add(point);
-  const start=vec(), end=vec(), axis=vec(), up=vec(0,1,0);
-  return (player,target,working)=>{
-    start.set(player.x,player.y-.15,player.z);
-    if (target) end.copy(target);
-    else end.set(player.x+Math.sin(player.heading)*3.7,player.y+1.57,player.z-Math.cos(player.heading)*3.7);
-    axis.subVectors(start,end);
-    beam.position.copy(start).lerp(end,.5);
-    beam.quaternion.setFromUnitVectors(up,axis.clone().normalize());
-    beam.scale.set(1,Math.max(.15,axis.length()),1);
-    material.uniforms.clarity.value=working ? .35 : .19;
-    spot.position.copy(start);
-    spot.target.position.copy(end);
-    spot.intensity=working ? 44 : 19;
-    point.position.copy(end);
-    point.position.y -= .2;
-    point.intensity=working ? 6.9 : 1.9;
-  };
-}
-
-
 
 export function afternoonSky(scene) {
   const uniforms={ warmth:{value:0}, sun:{value:vec(0,.03,-1).normalize()} };
