@@ -1,4 +1,4 @@
-import { deltaAngle } from "./reef-motion.mjs?v=kid40";
+import { deltaAngle } from "./reef-motion.mjs?v=kid41";
 
 export const shipHints = {
   net: "흔들리는 매듭부터 비춰 봐요.",

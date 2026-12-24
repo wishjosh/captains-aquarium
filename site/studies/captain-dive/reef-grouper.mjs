@@ -1,10 +1,10 @@
 // The grouper lives out in front of its den. It bolts for the den when the
 // captain comes near, and only a body in its way stops it: blocked two or
 // three times it is spent, and the press-and-hold opens.
-import { DEN, corals, rocks, routeDepth, zAt, HALF_WIDTH } from "./reef-sea.mjs?v=kid40";
-import { HIDE, blend, deltaAngle, fishBodyClear, fishBodyFloor, fishPlace, rockBlocksTrack, smooth } from "./reef-motion.mjs?v=kid40";
-import { reefSizes } from "./reef-size.mjs?v=kid40";
-import { BRACE, fishBlow, part, strike, touch } from "./kid-brace.mjs?v=kid40";
+import { DEN, corals, rocks, routeDepth, zAt, HALF_WIDTH } from "./reef-sea.mjs?v=kid41";
+import { HIDE, blend, deltaAngle, fishBodyClear, fishBodyFloor, fishPlace, rockBlocksTrack, smooth } from "./reef-motion.mjs?v=kid41";
+import { reefSizes } from "./reef-size.mjs?v=kid41";
+import { BRACE, fishBlow, part, strike, touch } from "./kid-brace.mjs?v=kid41";
 
 export const GROUPER_ID = 8;
 export const DEN_RUN = Object.freeze({

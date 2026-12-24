@@ -1,12 +1,12 @@
 import {
   advanceRestore, distance, farFromRestoration, FIND_SECONDS, outcrops, phase, PHOTO_SECONDS, PLANT_SECONDS,
   restoreAim, restoreApproach, restoreBerthPhase, restoreDetour, restoreOccluded, restoreSites, restoreStore, safeRestoreMove, tide,
-} from "./reef-restore-state.mjs?v=kid40";
-import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid40";
-import { restoreScenery } from "./reef-robot.mjs?v=kid40";
-import { showNursery } from "./reef-nursery.mjs?v=kid40";
+} from "./reef-restore-state.mjs?v=kid41";
+import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid41";
+import { restoreScenery } from "./reef-robot.mjs?v=kid41";
+import { showNursery } from "./reef-nursery.mjs?v=kid41";
 
-const asset = name => name + ".webp?v=kid40";
+const asset = name => name + ".webp?v=kid41";
 const total = list => list.filter(Boolean).length;
 const all = list => total(list) === restoreSites.length;
 const nearest = (p, allowed) => restoreSites.reduce((best, site, i) =>
@@ -66,7 +66,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-restore.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-restore.css?v=kid40";
+  css.href = "reef-restore.css?v=kid41";
   document.head.append(css);
 }
 function pictureScene(dialog, image, text, enableTap, next) {

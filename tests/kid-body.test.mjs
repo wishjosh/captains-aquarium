@@ -7,11 +7,11 @@ import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFL
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
-const { KidBody, LIMITS, BODY, rootFan } = await import("../site/studies/captain-dive/kid-body.mjs?v=kid40");
-const { makeSector } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid40");
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid40");
-const aim = await import("../site/studies/captain-dive/reef-aim.mjs?v=kid40");
-const sea = await import("../site/studies/captain-dive/reef-sea.mjs?v=kid40");
+const { KidBody, LIMITS, BODY, rootFan } = await import("../site/studies/captain-dive/kid-body.mjs?v=kid41");
+const { makeSector } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid41");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid41");
+const aim = await import("../site/studies/captain-dive/reef-aim.mjs?v=kid41");
+const sea = await import("../site/studies/captain-dive/reef-sea.mjs?v=kid41");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -418,7 +418,7 @@ const beside = (angle, far = 3) => Object.assign(fish(0, 0, 0), { place: (f, p) 
 
 test("a look at a fish shows in the back and shoulders, not only under the hat", async () => {
   for (const side of [1, -1]) {
-    const { kid, bare, p } = await watch([beside(side * 60 * Math.PI / 180)]);
+    const { kid, bare, p } = await watch([beside(side * 60 * Math.PI / 180)], { stick: REST });
     const gaze = kid.body.debug.gaze * 180 / Math.PI;
     assert.ok(Math.abs(gaze - side * 60) < 3, "looks at the fish: " + gaze);
     const turned = shoulders(kid, p) - shoulders(bare, p), head = facing(kid, p) - facing(bare, p);
@@ -431,10 +431,38 @@ test("a look at a fish shows in the back and shoulders, not only under the hat",
   }
 });
 
+test("on the way somewhere the chest keeps to the course and only the head looks aside", async () => {
+  for (const side of [1, -1]) {
+    const { kid, bare, p } = await watch([beside(side * 60 * Math.PI / 180)]);
+    const turned = shoulders(kid, p) - shoulders(bare, p), head = facing(kid, p) - facing(bare, p);
+    assert.ok(side * turned > 4 && side * turned < 14, "shoulders: " + turned);
+    assert.ok(side * head > 24 && side * head < 40, "face: " + head);
+  }
+  // A fish falling behind is let go, and so is one past the edge of the screen.
+  assert.equal((await watch([beside(100 * Math.PI / 180)])).kid.body.target, null);
+  const hidden = beside(40 * Math.PI / 180);
+  const { kid } = await watch([hidden], { each: k => { k.body.inView = () => false; } });
+  assert.equal(kid.body.target, null);
+  assert.ok(Math.abs(kid.body.debug.gaze) < 0.05);
+});
+
+test("a switch of the rules never turns the body in one frame", async () => {
+  const { Carry } = await import("../site/studies/captain-dive/kid-captain.mjs?v=kid41");
+  for (const hz of [60, 30]) {
+    const carry = new Carry(0.4); let last = carry.step(0, 1 / hz, false), most = 0;
+    for (let i = 0; i < hz; i++) { const x = carry.step(0.8, 1 / hz, i === 0); most = Math.max(most, Math.abs(x - last) * hz); last = x; }
+    assert.ok(most < 3.2, "rad/s: " + most);
+    assert.equal(last, 0.8);
+  }
+  // Without a switch nothing is smoothed.
+  const plain = new Carry(0.4); plain.step(0, 1 / 60, false);
+  assert.equal(plain.step(0.5, 1 / 60, false), 0.5);
+});
+
 test("the head comes back unhurried when the fish is gone, and never past the way ahead", async () => {
   const f = beside(-60 * Math.PI / 180);
   const seen = [];
-  await watch([f], { seconds: 4.5, each: (kid, p, t) => { if (t > 2) f.caught = true; seen.push([t, kid.body.debug.gaze, kid.body.c.gaze.goal]); } });
+  await watch([f], { seconds: 4.5, stick: REST, each: (kid, p, t) => { if (t > 2) f.caught = true; seen.push([t, kid.body.debug.gaze, kid.body.c.gaze.goal]); } });
   const at = time => seen.find(([t]) => t >= time);
   assert.ok(at(2)[1] < -1, "looking left when the fish goes");
   let fastest = 0, over = 0;

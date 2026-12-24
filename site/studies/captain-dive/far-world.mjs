@@ -1,18 +1,18 @@
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
-import { T, makeBreath, makeSector } from "./reef-world.mjs?v=kid40";
-import { CAPTAIN, newSwimmer } from "./reef-motion.mjs?v=kid40";
-import { KidCaptain } from "./kid-captain.mjs?v=kid40";
-import { createShip } from "./far-ship.mjs?v=kid40";
-import { createTurtle } from "./far-turtle.mjs?v=kid40";
-import { createDolphin } from "./far-dolphin.mjs?v=kid40";
-import { makeRobot } from "./reef-robot.mjs?v=kid40";
-import { coast, flat, foam, light, mesh, seaBed, surface, vec } from "./far-sea.mjs?v=kid40";
+import { T, makeBreath, makeSector } from "./reef-world.mjs?v=kid41";
+import { CAPTAIN, newSwimmer } from "./reef-motion.mjs?v=kid41";
+import { KidCaptain } from "./kid-captain.mjs?v=kid41";
+import { createShip } from "./far-ship.mjs?v=kid41";
+import { createTurtle } from "./far-turtle.mjs?v=kid41";
+import { createDolphin } from "./far-dolphin.mjs?v=kid41";
+import { makeRobot } from "./reef-robot.mjs?v=kid41";
+import { coast, flat, foam, light, mesh, seaBed, surface, vec } from "./far-sea.mjs?v=kid41";
 
-import { afternoonSky, shipLight, waterColumn } from "./far-light.mjs?v=kid40";
+import { afternoonSky, shipLight, waterColumn } from "./far-light.mjs?v=kid41";
 
-import { jumpSpray } from "./far-splash.mjs?v=kid40";
+import { jumpSpray } from "./far-splash.mjs?v=kid41";
 
-const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid40";
+const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid41";
 const disposeMaterial = material => material.dispose();
 
 export async function farWorld(canvas) {

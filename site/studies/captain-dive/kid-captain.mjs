@@ -1,8 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid40";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid41";
 import { LONG, GLIDE } from "./kid-stroke.mjs";
-import { KidBody } from "./kid-body.mjs?v=kid40";
-import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid40";
+import { KidBody } from "./kid-body.mjs?v=kid41";
+import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid41";
 
 const { smoothstep, lerp } = T.MathUtils;
 const vec = () => new T.Vector3();
@@ -14,6 +14,21 @@ const REACH = 0.25, GLIDE_IN = REACH + 0.30, OPEN = GLIDE_IN + 0.70, FLOAT = OPE
 // A forward stroke already carries the torso about 7 degrees above horizontal.
 // Lift the head relative to that stroke rather than rotating the entire rig twice.
 export const climb = { body: 53 * Math.PI / 180, gaze: 31 * Math.PI / 180 };
+
+// A value that jumps when the rules switch from one frame to the next. The jump is
+// carried over and let go smoothly; at any other time the value passes unchanged.
+export class Carry {
+  constructor(seconds, wrap = x => x) { this.seconds = seconds; this.wrap = wrap; this.clear(); }
+  clear() { this.shown = null; this.from = 0; this.age = 0; }
+  step(raw, dt, switched) {
+    if (switched && this.shown !== null) {
+      this.from = this.wrap(this.shown - raw); this.age = 0;
+    }
+    this.age += dt;
+    return this.shown = raw + this.from * (1 - smoothstep(this.age, 0, this.seconds));
+  }
+}
+const halfTurn = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class KidCaptain {
   constructor(asset, scene) {
@@ -64,6 +79,8 @@ export class KidCaptain {
       bone, position: vec(), quaternion: new T.Quaternion(),
     }));
     this.body = new KidBody(this);
+    this.pitch = new Carry(0.42); this.headUp = new Carry(0.42);
+    this.grip = { yaw: new Carry(0.4, halfTurn), x: new Carry(0.4), z: new Carry(0.4) };
   }
 
   // Pose transitions start at the last displayed sample, including interrupted turns.
@@ -115,6 +132,7 @@ export class KidCaptain {
   }
 
   draw(p, t, dt, water, plunge) {
+    const frame = dt; // the clip below may use only a part of it
     // Take the layers off in the reverse of the order they went on.
     dropBrace(this);
     this.body.restore();
@@ -236,13 +254,20 @@ export class KidCaptain {
     this.root.rotation.y = Math.PI - p.heading;
     // upRope already aligns both hands and carries the swimmer off the line.
     const grip = !onLine && reaching ? 1 - smoothstep(distance, 1.16, 1.85) : 0;
-    if (grip && distance) {
-      const r = RETURN.grip;
-      this.root.position.x += grip * dx * (1 - r / distance);
-      this.root.position.z += grip * dz * (1 - r / distance);
-      const delta = Math.atan2(dx, -dz) - p.heading;
-      this.root.rotation.y -= grip * Math.atan2(Math.sin(delta), Math.cos(delta));
-    }
+    const pull = grip && distance ? grip * (1 - RETURN.grip / distance) : 0;
+    let gripX = pull * dx, gripZ = pull * dz;
+    let gripYaw = grip && distance ? -grip * halfTurn(Math.atan2(dx, -dz) - p.heading) : 0;
+    // Only a free swimmer lets go of the line or takes it again in the middle of a turn.
+    const open = frame && !onLine && !p.deck && !jumping && !surface && !p.returnStage && p.dip == null;
+    const letGo = !!reaching !== this.reached;
+    this.reached = !!reaching;
+    if (open) {
+      gripX = this.grip.x.step(gripX, frame, letGo); gripZ = this.grip.z.step(gripZ, frame, letGo);
+      gripYaw = this.grip.yaw.step(gripYaw, frame, letGo);
+    } else for (const carry of Object.values(this.grip)) carry.clear();
+    this.root.position.x += gripX;
+    this.root.position.z += gripZ;
+    this.root.rotation.y += gripYaw;
     if (jumping) {
       const step = smoothstep(p.prep, 0, 0.23) * (1 - smoothstep(p.jump, 0, 0.62));
       this.root.position.z -= 0.34 * step;
@@ -268,9 +293,15 @@ export class KidCaptain {
     // Unwind the extra rotation as the idle clip stands the body up.
     const weight = stroke ? 1 - smoothstep(s.glide ?? 0, 0, GLIDE) : 0;
     const slope = weight * plunge * north * smoothstep(p.cruise ?? 0, 0.1, 0.6);
-    if (slope < 0) {
+    // On a steep face the first kick would tip the whole body in one frame.
+    let headUp = Math.min(0, climb.gaze * slope), steep = slope * (north > 0 ? 1.08 : climb.body);
+    const kicked = Math.abs(weight - (this.weight ?? weight)) > 0.25;
+    this.weight = weight;
+    if (open) { headUp = this.headUp.step(headUp, frame, kicked); steep = this.pitch.step(steep, frame, kicked); }
+    else { this.headUp.clear(); this.pitch.clear(); }
+    if (headUp < 0) {
       this.headSample.copy(this.bones.Head.quaternion);
-      this.bones.Head.rotateX(climb.gaze * slope);
+      this.bones.Head.rotateX(headUp);
       this.lookingUp = true;
     }
     // Keep the entry angle through the splash, then steepen the glide
@@ -278,7 +309,7 @@ export class KidCaptain {
     const pitch = p.dip != null ? 2.76*smoothstep(p.dip,0,.48)*(1-smoothstep(p.dip,.89,1.59)) :
       surface ? -0.46 * smoothstep(p.strokeTime, 0, 0.28) * (1 - p.stand) :
       jumping ? (p.pitch + 0.44 * smoothstep(p.jump, 0.66, OPEN)) * diveWeight :
-      slope * (north > 0 ? 1.08 : climb.body);
+      steep;
     this.tilt.rotation.set(pitch, 0, -(p.roll ?? 0));
     if (rail) {
       // Attach to a point below the rolling gunwale by the first contact frame.

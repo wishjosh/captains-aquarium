@@ -1,4 +1,4 @@
-import { bottom } from "./reef-sea.mjs?v=kid40";
+import { bottom } from "./reef-sea.mjs?v=kid41";
 import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 
 const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {

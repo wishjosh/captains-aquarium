@@ -1,8 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CAPTAIN, rocks, bottom, deltaAngle } from "./reef-motion.mjs?v=kid40";
-import { forests, corals, sargassum, zAt, offshore, GROTTO, EAVE, DEN, jambs } from "./reef-sea.mjs?v=kid40";
-import { sandPatch } from "./reef-gurnard.mjs?v=kid40";
-import { stingraySand } from "./reef-stingray.mjs?v=kid40";
+import { CAPTAIN, rocks, bottom, deltaAngle } from "./reef-motion.mjs?v=kid41";
+import { forests, corals, sargassum, zAt, offshore, GROTTO, EAVE, DEN, jambs } from "./reef-sea.mjs?v=kid41";
+import { sandPatch } from "./reef-gurnard.mjs?v=kid41";
+import { stingraySand } from "./reef-stingray.mjs?v=kid41";
 
 // A layer over the sampled clip. It moves only what is drawn: the simulated
 // place, depth, heading and stroke clock are read and never written.
@@ -16,13 +16,17 @@ export const LIMITS = Object.freeze({
   bank: [2.6, 9], gaze: [3.4, 10], nod: [2.2, 9], legs: [2.2, 5], pitch: [1.5, 6],
   lie: [9, 12], lift: [1.2, 5], front: [2.4, 8], side: [3, 9],
   shiftX: [3.2, 12], shiftZ: [3.2, 12], amp: [1.2, 6], sway: [1.5, 5], free: [3.5, 8], stop: [2.6, 7],
-  handL: [4.5, 12], handR: [4.5, 12], room: [2.5, 8],
+  handL: [4.5, 12], handR: [4.5, 12], room: [2.5, 8], going: [2.5, 7],
 });
 export const BODY = Object.freeze({
   bank: 0.17, bankMax: 34 * rad, // roll into a turn, per rad/s of yaw
   gazeMax: 62 * rad, gazeDrop: 112 * rad, gazeNear: 6.5, gazeKeep: 7.6, dwell: 0.8,
   // The hat hides the face from above, so the back and shoulders carry most of a look.
   share: Object.freeze({ waist: 0.18, back: 0.2, chest: 0.22, neck: 0.15, head: 0.25 }),
+  // On the way somewhere the chest keeps to the course and the head does the looking:
+  // a body turned to a far fish seems to swim lying on its side.
+  goingMax: 50 * rad, trunkMax: 20 * rad, headGoing: 0.12,
+  goingCone: 75 * rad, goingDrop: 90 * rad, goingNear: 5, // and fish falling behind are let go
   gazeBack: 1.5, gazeLinger: 1.2, // rad/s back to the way ahead, for this long after a fish is lost
   // Beside a rock the shoulders stay square, or a stroking arm would sweep into it:
   // the back joins a look only with this much water between the swimmer and the rock.
@@ -126,6 +130,7 @@ export class KidBody {
   constructor(rig) {
     this.rig = rig;
     this.animals = null; // set by the reef: its fish. While null the layer does nothing
+    this.inView = null; // set by the reef: whether a place is on the screen, with a margin in pixels
     this.size = 1; // helmet scale drawn this frame
     this.saved = [];
     this.count = 0;
@@ -238,23 +243,28 @@ export class KidBody {
     return out;
   }
 
-  gaze(p, dt, lead) {
+  gaze(p, dt, lead, going) {
     const animals = this.animals;
     let best = null, bestScore = Infinity;
-    const valid = (f, reach, cone) => {
+    const near = T.MathUtils.lerp(BODY.gazeNear, BODY.goingNear, going), keep = near + BODY.gazeKeep - BODY.gazeNear;
+    const cone = T.MathUtils.lerp(95 * rad, BODY.goingCone, going), drop = T.MathUtils.lerp(BODY.gazeDrop, BODY.goingDrop, going);
+    // No one can tell what a look past the edge of the screen is for.
+    const seen = (f, margin) => !this.inView || this.inView(f.node.position, margin);
+    const valid = (f, reach, cone, margin) => {
       if (!f || f.caught || !f.node?.visible) return Infinity;
       const dx = f.node.position.x - p.x, dz = f.node.position.z - p.z, d = Math.hypot(dx, dz);
       if (d > reach || d < 0.2) return Infinity;
-      return Math.abs(deltaAngle(p.heading, Math.atan2(dx, -dz))) > cone ? Infinity : d;
+      if (Math.abs(deltaAngle(p.heading, Math.atan2(dx, -dz))) > cone) return Infinity;
+      return margin === undefined || seen(f, margin) ? d : Infinity;
     };
     if (valid(p.runner, 12, BODY.gazeDrop) < Infinity) best = p.runner;
     else if (animals) {
       for (const f of animals) {
-        const score = valid(f, BODY.gazeNear, 95 * rad);
+        const score = valid(f, near, cone, 14);
         if (score < bestScore) { bestScore = score; best = f; }
       }
       // Keep watching the same fish unless another is clearly nearer.
-      const kept = valid(this.target, BODY.gazeKeep, BODY.gazeDrop);
+      const kept = valid(this.target, keep, drop, -6);
       if (kept < Infinity && (best === this.target || !best || bestScore > 0.72 * kept)) best = this.target;
     }
     this.held += dt;
@@ -263,7 +273,7 @@ export class KidBody {
       // A new fish has to stay the best choice for a moment before the head goes.
       if (best !== this.candidate) { this.candidate = best; this.wait = 0; }
       this.wait += dt;
-      const lost = !this.target || valid(this.target, BODY.gazeKeep, BODY.gazeDrop) === Infinity;
+      const lost = !this.target || valid(this.target, keep, drop, -6) === Infinity;
       if (best && best === p.runner || (lost ? this.wait > 0.15 : this.wait > 0.3 && this.held > BODY.dwell)) {
         this.target = best; this.held = 0; this.candidate = null;
       }
@@ -427,8 +437,9 @@ export class KidBody {
     }
     this.strokeTime = s ? s.time : undefined;
     const effort = s ? Math.hypot(s.x, s.z) * (0.6 + 0.4 * (p.clearance ?? 1)) : 1;
-    const amp = c.amp.step(s ? (0.74 + 0.26 * smoothstep(effort, 0.35, 0.95)) * this.variation - 1 : 0, dt) * W;
-    if (Math.abs(amp) > 0.004 && rig.lastName?.startsWith("Swim_Fwd")) {
+    // Between kicks the wider pose comes back by itself: no switch at the change of clip.
+    const amp = c.amp.step(kicking && !s.turning && !p.reverse ? (0.74 + 0.26 * smoothstep(effort, 0.35, 0.95)) * this.variation - 1 : 0, dt) * W;
+    if (Math.abs(amp) > 1e-4) {
       this.rest ??= this.capture();
       for (let i = 0; i < LIMBS.length; i++) {
         const bone = bones[LIMBS[i]];
@@ -448,17 +459,19 @@ export class KidBody {
     // 4. Eyes first: fish being followed, then a near fish, then the way ahead.
     const goal = s && !s.released ? deltaAngle(p.heading, Math.atan2(s.x, -s.z)) : 0;
     const lead = clamp(0.8 * goal + 0.1 * yawRate, -0.6, 0.6);
-    const look = this.gaze(p, dt, lead);
+    const going = c.going.step(smoothstep(speed, 0.5, 1.6), dt);
+    const look = this.gaze(p, dt, lead, going);
     const away = -side * 0.2;
     // Towards a fish at once; back to the way ahead unhurried, eyes lingering where it went.
     this.lost = look.z ? 0 : this.lost + dt;
-    const most = BODY.gazeMax * (p.brace ? BODY.braced : 1);
+    const most = T.MathUtils.lerp(BODY.gazeMax, BODY.goingMax, going) * (p.brace ? BODY.braced : 1);
     const gaze = c.gaze.step(clamp(look.x, -most, most), dt,
       this.lost > 0 && this.lost < BODY.gazeLinger ? BODY.gazeBack : LIMITS.gaze[0]) * W;
     const room = c.room.step(rock ? smoothstep(rock.d, BODY.roomNear, BODY.roomFar) : 1, dt);
     const nod = c.nod.step(look.z ? clamp(look.y, -BODY.nodMax, BODY.nodMax) : 0, dt) * W;
     // World yaw is the negative of heading.
-    const { waist, back, chest, neck, head } = BODY.share;
+    const { waist, back, chest, neck } = BODY.share, head = BODY.share.head + BODY.headGoing * going;
+    const trunk = T.MathUtils.lerp(gaze, BODY.trunkMax * Math.tanh(gaze / BODY.trunkMax), going);
     // The clip keeps the face level and the arms where they work whether the
     // body lies or stands, so neither takes the lean the body has borrowed.
     // Rearing up at a rock, half of that brings the head upright over the neck.
@@ -470,9 +483,9 @@ export class KidBody {
       this.turnAbout(bones.upperarm_l, across, -headUp);
       this.turnAbout(bones.upperarm_r, across, -headUp);
     }
-    this.turnAbout(bones.spine_01, UP, -gaze * waist * room);
-    this.turnAbout(bones.spine_02, UP, -(gaze * back * room + away * W));
-    this.turnAbout(bones.spine_03, UP, -gaze * chest * room);
+    this.turnAbout(bones.spine_01, UP, -trunk * waist * room);
+    this.turnAbout(bones.spine_02, UP, -(trunk * back * room + away * W));
+    this.turnAbout(bones.spine_03, UP, -trunk * chest * room);
     this.turnAbout(bones.neck_01, UP, -gaze * neck);
     this.turnAbout(bones.Head, UP, -gaze * head);
     if (Math.abs(nod) > 1e-4) {
