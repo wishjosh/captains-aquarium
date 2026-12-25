@@ -474,6 +474,20 @@ header {
   border: 2px solid var(--navy);
   border-radius: 50%;
 }
+/* Beside a lionfish: the knob's middle inside this disc is a slow push. */
+.duel-study #stick.sneak::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(2 * var(--calm, 37px));
+  height: calc(2 * var(--calm, 37px));
+  transform: translate(-50%, -50%);
+  border: 2px solid #fffbe4;
+  border-radius: 50%;
+  background: #fff7cd73;
+  box-shadow: 0 0 8px #fff7cdb3;
+}
 .duel-study #stick.swimming i::after {
   inset: 15px;
   border-radius: 2px;

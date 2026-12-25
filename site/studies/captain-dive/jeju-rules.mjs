@@ -1,10 +1,10 @@
 // The Jeju map: five chapters and their steps, and which of them the captain has done.
 // Everything here only reads. Nothing in this file writes to a store.
-import { journeyKey } from "./reef-settings.mjs?v=kid44";
-import { reefSpecies } from "./reef-species.mjs?v=kid44";
-import { seaOpen } from "./reef-story.mjs?v=kid44";
-import { phase, normalizeRestore } from "./reef-restore-state.mjs?v=kid44";
-import { stage as farStage, normalizeFar } from "./far-gate.mjs?v=kid44";
+import { journeyKey } from "./reef-settings.mjs?v=kid45";
+import { reefSpecies, storyCollected } from "./reef-species.mjs?v=kid45";
+import { seaOpen } from "./reef-story.mjs?v=kid45";
+import { phase, normalizeRestore } from "./reef-restore-state.mjs?v=kid45";
+import { stage as farStage, normalizeFar } from "./far-gate.mjs?v=kid45";
 
 export const keys = Object.freeze({
   journey: journeyKey, guide: journeyKey + "-guide", turnTip: journeyKey + "-turn-tip",
@@ -85,7 +85,7 @@ export function readRecords(get) {
 // One rule for "has this step been done", for the captain's own record and for a visit's record alike.
 const done = {
   "c1-shore": r => seaOpen(r.record) && r.record.giftSeen,
-  "c2-beyond": r => r.record.counts.every(Boolean),
+  "c2-beyond": r => storyCollected(r.record.counts),
   "c3-kelp": r => r.note.reported,
   ...Object.fromEntries(memoIds.map((id, i) => [steps[3 + i].id, r => r.note.reported && !!r.note.seen[id]])),
   "c4-find": r => r.restore?.phase >= phase.grow,

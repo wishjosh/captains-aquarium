@@ -2,15 +2,17 @@
 // looking up at it, held the other way up: the boat's bottom lies below like the sea floor of
 // chapters one to four, and the captain swims over it with his back to the view. The view looks
 // one way from start to end and only moves along with the captain; the thumb steers by the screen.
-// Come close to a job, press its one button, and the captain does the rest.
+// Come close to a job, press its one button, and the captain takes hold of it: then the finger works.
 // Only rules live here: no page, no drawing.
-import { blend, swim } from "./reef-motion.mjs?v=kid44";
-import { steerFine, swimGain } from "./reef-aim.mjs?v=kid44";
+import { blend, swim } from "./reef-motion.mjs?v=kid45";
+import { steerFine, swimGain } from "./reef-aim.mjs?v=kid45";
 
 export const hullWords = Object.freeze({
   // Grandpa on the radio as the captain goes in, so that nobody takes the boat for capsized.
   speaker: "할아버지", start: "배 밑으로 들어가 보렴.\n저게 배 밑바닥이란다.",
   done: "배 밑이 깨끗해졌어요!",
+  // With the four jobs done, where to go next; and the small button that lets go of a job.
+  next: "추진기를 돌려 봐요.", leave: "그만",
 });
 
 // The view has the slant, height and width of the look down of chapters one to four. `yaw` is a
@@ -36,16 +38,20 @@ export function shadeFor(gap) {
   return SHADE.dark * (1 - u * u * (3 - 2 * u));
 }
 
-// The three kinds of work of the record, as places to swim to: one press each. `rows` are the
-// barnacle rows of the record that a place stands for; `seconds` is how long the captain works.
+// The three kinds of work of the record, as places to swim to. One press takes the captain to
+// the work; from there the finger does it (far-hull-work.mjs). `rows` are the barnacle rows of
+// the record that a place stands for; `how` is the one line that says what the finger does.
 export const JOBS = Object.freeze([
-  { id: "net", kind: "net", name: "폐그물", press: "풀기", said: "그물을 풀었어요!", seconds: 1.7 },
-  { id: "shellsAft", kind: "barnacles", rows: [0, 1, 2], name: "따개비", press: "떼기", said: "따개비를 뗐어요!", seconds: 1.5 },
-  { id: "shellsFore", kind: "barnacles", rows: [3, 4], name: "따개비", press: "떼기", said: "따개비를 뗐어요!", seconds: 1.5 },
-  { id: "anchor", kind: "anchor", name: "걸린 닻", press: "빼기", said: "닻을 빼냈어요!", seconds: 1.6 },
+  { id: "net", kind: "net", work: "tug", name: "폐그물", press: "풀기", how: "당겼다 놓았다 해요.", said: "그물을 풀었어요!" },
+  { id: "shellsAft", kind: "barnacles", work: "scrub", rows: [0, 1, 2], name: "따개비", press: "떼기", how: "문질러서 떼요.", said: "따개비를 뗐어요!" },
+  { id: "shellsFore", kind: "barnacles", work: "scrub", rows: [3, 4], name: "따개비", press: "떼기", how: "문질러서 떼요.", said: "따개비를 뗐어요!" },
+  { id: "anchor", kind: "anchor", work: "haul", name: "걸린 닻", press: "빼기", how: "배가 들릴 때 당겨요.", said: "닻을 빼냈어요!" },
 ]);
-// A job counts once every box of it in the record is 1. A box left part filled by the old
-// way of working (a knot at .4, two knots of three) is work not yet done, and one press ends it.
+// With all of it done the propeller is free to be turned. The record has no box for it: whoever
+// comes back before the boat has sailed turns it once more.
+export const LAST = Object.freeze({ id: "spin", kind: "propeller", work: "spin", name: "추진기", press: "돌리기", how: "빙글빙글 돌려요.", said: "추진기가 힘차게 돌아요!" });
+// A job counts once every box of it in the record is 1. A box left part filled (a knot half
+// loose, a shell half rubbed off) is work not yet done, and the hand takes it up from there.
 export function jobDone(work, job) {
   if (job.kind === "net") return work.knots.every(v => v === 1);
   if (job.kind === "anchor") return work.anchor === 1;
@@ -59,9 +65,9 @@ export function finishJob(work, job) {
   return true;
 }
 export const openJobs = work => JOBS.filter(job => !jobDone(work, job));
-// The three badges: net, barnacles, anchor.
-export const shipFill = work => [Number(jobDone(work, JOBS[0])),
-  work.barnacles.filter(row => row.every(v => v === 1)).length / work.barnacles.length, Number(work.anchor === 1)];
+// The three badges: net, barnacles, anchor. Each fills as its work goes.
+const mean = list => list.reduce((sum, v) => sum + v, 0) / list.length;
+export const shipFill = work => [mean(work.knots), mean(work.barnacles.flat()), work.anchor];
 
 // Pressed, the captain goes to the work by himself, from any side, and slower as he arrives. He
 // goes little faster than he swims, so that the view is not rushed along after him; pressed from

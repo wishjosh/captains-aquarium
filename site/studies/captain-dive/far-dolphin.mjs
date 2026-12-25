@@ -1,4 +1,5 @@
-import { bigEye, blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid44";
+import { blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid45";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid45";
 
 const assets = new WeakMap();
 // The trailing edge runs from tip to the aft attachment at negative X.
@@ -89,8 +90,6 @@ function makeAssets(T) {
     blade(dolphin, [[-.995,.03],[-1.06,.17],[-1.155,.31],[-1.285,.45],[-1.318,.425],[-1.298,.29],
       [-1.255,.15],[-1.22,.05],[-1.205,0]].map(p => mirror(fluke(p))), mirror(fluke([-1.172,.2],.024)),
     mirror(fluke([-1.172,.2],-.024)), "#3f6480", "#8fb2c4", { at: [2,3,5], width: .012, color: "#7fa4b8" });
-    const eyeX = .80, eyeY = .088;
-    bigEye(dolphin, [eyeX,eyeY,sideSurface(eyeX,eyeY)-.004], side, .098, "#345570");
 
     const mouth = [[.899,-.006],[.957,-.031],[1.022,-.044],[1.066,-.046],[1.096,-.047],
       [1.162,-.046],[1.235,-.043],[1.281,-.037],[1.305,-.024]];
@@ -142,7 +141,11 @@ function makeAssets(T) {
     }
     return flexible(fin.finish(), T);
   });
-  return { body: flexible(dolphin.finish(), T), fins, tones: new Map() };
+  // The breams' round eyes (sea-eye.mjs). They bend with the body like the rest of the head.
+  const eyeX = .80, eyeY = .088;
+  const eyes = seaEyeGeometry(T, [-1, 1].map(side => ({ at: [eyeX,eyeY,(sideSurface(eyeX,eyeY)-.002)*side],
+    out: [.03,.06,side], front: [1,0,0], radius: [.08,.102,.07], rim: "#345570" })));
+  return { body: flexible(dolphin.finish(), T), eyes: flexible(eyes, T), eyeMaterial: seaEyeMaterial(T), fins, tones: new Map() };
 }
 
 // fin = 0..5 (order in the brief), tone = brightness 0..1, scale = multiplier.
@@ -162,7 +165,9 @@ export function createDolphin(T, { fin = 0, tone = .5, scale = 1 } = {}) {
   const body = new T.Mesh(a.body, a.tones.get(shade));
   const dorsal = new T.Mesh(a.fins[finIndex], body.material);
   dorsal.name = "Dorsal fin";
-  root.add(body, dorsal);
+  const eyes = new T.Mesh(a.eyes, a.eyeMaterial);
+  eyes.name = "eyes";
+  root.add(body, dorsal, eyes);
   const base = [[.943,.089,0], [...finTargets[finIndex],0], [-1.204,-.008,0]];
   const points = Object.fromEntries(["head","fin","tail"].map((name, i) =>
     [name, marker(T, root, name, ...base[i])]));
@@ -178,8 +183,8 @@ export function createDolphin(T, { fin = 0, tone = .5, scale = 1 } = {}) {
     const arch = jump*.364;
     root.rotation.x = -.24 * bank + bounded(roll, 0, -1, 1);
     root.rotation.z = bounded(pitch, 0, -1.25, 1.25) - .042*Math.sin(t*5.8);
-    body.morphTargetInfluences[0] = dorsal.morphTargetInfluences[0] = stroke;
-    body.morphTargetInfluences[1] = dorsal.morphTargetInfluences[1] = arch;
+    body.morphTargetInfluences[0] = dorsal.morphTargetInfluences[0] = eyes.morphTargetInfluences[0] = stroke;
+    body.morphTargetInfluences[1] = dorsal.morphTargetInfluences[1] = eyes.morphTargetInfluences[1] = arch;
     for (const [point, y, [tail, curve]] of targets) point.position.y = y + tail*stroke - curve*arch;
   }
   update(0,0);

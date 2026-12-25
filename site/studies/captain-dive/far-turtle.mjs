@@ -1,4 +1,5 @@
-import { bigEye, blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid44";
+import { blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid45";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid45";
 
 const assets = new WeakMap();
 const SHELL = [
@@ -76,7 +77,6 @@ function makeAssets(T) {
   (band, ring) => band >= 4 && band <= 7 ? "#eee2b0" :
     ["#879352","#909c58"][(band + ring) % 2]);
   for (const side of [-1, 1]) {
-    bigEye(head, [.195,.05,.098], side, .06, "#6f7b43");
     head.quad([.245,-.031,.109*side],[.325,-.034,.057*side],[.324,-.042,.054*side],
       [.247,-.038,.106*side], "#4c5034");
   }
@@ -89,7 +89,10 @@ function makeAssets(T) {
     [-.159,-.05,.166],[-.126,-.03,.092],[-.066,0,.012]],
     [-.042,.022,.109], [-.066,-.045,.107], "#879352", "#ddd29c", { at: [1,3,4], width: .010, color: "#b3bd78" });
 
-  return { material: modelMaterial(T), shell: shellGeometry(T), head: head.finish(),
+  // The breams' round eyes (sea-eye.mjs), one on each side of the head.
+  const eyes = seaEyeGeometry(T, [-1, 1].map(side => ({ at: [.195,.05,.101*side], out: [.04,.04,side],
+    front: [1,0,0], radius: [.05,.064,.046], rim: "#6f7b43" })));
+  return { material: modelMaterial(T), eyes, eyeMaterial: seaEyeMaterial(T), shell: shellGeometry(T), head: head.finish(),
     front: front.finish(), rear: rear.finish() };
 }
 
@@ -108,6 +111,9 @@ export function createTurtle(T) {
   bodyPart(a.shell, 0,0,0);
   const head = bodyPart(a.head, .455,-.017,0);
   head.scale.setScalar(1.3);
+  const eyes = new T.Mesh(a.eyes, a.eyeMaterial);
+  eyes.name = "eyes";
+  head.add(eyes);
   const front = [-1,1].map(side => bodyPart(a.front,.236,-.04,side*.239));
   const rear = [-1,1].map(side => bodyPart(a.rear,-.448,-.061,side*.202));
   for (const mesh of [front[0], rear[0]]) mesh.scale.z = -1;

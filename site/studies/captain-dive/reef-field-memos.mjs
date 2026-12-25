@@ -1,5 +1,6 @@
-import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid44";
-import { schoolMember } from "./reef-motion.mjs?v=kid44";
+import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid45";
+import { schoolMember } from "./reef-motion.mjs?v=kid45";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid45";
 
 const spot = (x, offshore, height) => {
   const z = zAt(offshore);
@@ -27,12 +28,12 @@ export const trialStarts = [
 ];
 export const fieldMemos = [
   { id: "abalone", memo: "바위틈마다 전복과 소라가 붙어 있다.", line: "바위틈이 많이 비었다. 전복 하나가 바위 밑에 붙어 있었다.",
-    answer: "changed", sketch: "compare-abalone-past.png?v=kid44" },
+    answer: "changed", sketch: "compare-abalone-past.png?v=kid45" },
   { id: "young", memo: "감태 사이에 어린 물고기가 바글바글하다.", line: "남은 감태숲에 어린 물고기가 모여 있다.",
-    answer: "same", sketch: "compare-young-past.png?v=kid44" },
+    answer: "same", sketch: "compare-young-past.png?v=kid45" },
   { id: "coral", memo: "메모에 없는 것도 찾아봐요.", line: "할아버지 메모에 없는 산호다. 이름은 거품돌산호." },
   { id: "grouper", memo: "깊은 바위굴에 자바리가 숨어 산다.", line: "바위굴에 지금도 자바리가 산다.",
-    answer: "same", sketch: "compare-grouper-past.png?v=kid44", species: 8 },
+    answer: "same", sketch: "compare-grouper-past.png?v=kid45", species: 8 },
 ];
 
 export const fieldHints = [
@@ -75,25 +76,62 @@ export function coralHint(state, dt) {
   return state.hints < 2 && state.elapsed >= (state.hints + 1) * 60 ? fieldHints[2 + state.hints++] : null;
 }
 
-// The white eyes of the young fish, both sides in one mesh, coloured by vertex. Each eye is a short
-// six-sided post that leans up and out of the head, so the white and the dark pupil on its end
-// both show from above. `reach`: from the middle of the head to the white's outer face.
-export function youngEyes(T, radius, reach, tilt = .56, pupil = .62) {
-  const points = [], colors = [];
-  for (const side of [-1, 1]) for (const [r, from, to, color] of
-    [[radius, reach * .45, reach, [1, 1, 1]], [radius * pupil, reach * .9, reach + radius * .16, [.035, .05, .075]]]) {
-    const post = new T.CylinderGeometry(r, r, to - from, 6).translate(0, (from + to) / 2, 0)
-      .rotateZ(-side * (Math.PI / 2 - tilt)).toNonIndexed();
-    points.push(...post.attributes.position.array);
-    for (let i = 0; i < post.attributes.position.count; i++) colors.push(...color);
-    post.dispose();
+// The young fish of the shoals come in three pieces that face +Z: a body and a tail to scale to size,
+// and the eyes. Flat faces like the grown fish, about a hundred triangles for the body and tail.
+// The body fills -1..1 along Z and across; its back and belly fins rise a little past 1 in height.
+export function youngBody(T) {
+  // z, centre height, half-height, half-width, from the snout to the root of the tail
+  const rings = [[1, -.08, .10, .13], [.8, -.04, .50, .60], [.46, 0, .86, .95], [.04, .03, .96, 1],
+    [-.4, .03, .76, .76], [-.78, .01, .38, .36], [-1, 0, .18, .13]];
+  const sides = 6, points = [];
+  const at = ([z, y, h, w], j) => { const a = Math.PI / 2 + j * 2 * Math.PI / sides; return [w * Math.cos(a), y + h * Math.sin(a), z]; };
+  // Each face is wound to look away from `from`.
+  const face = (a, b, c, from) => {
+    const u = [0, 1, 2].map(i => b[i] - a[i]), v = [0, 1, 2].map(i => c[i] - a[i]);
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const out = [0, 1, 2].reduce((sum, i) => sum + n[i] * (a[i] + b[i] + c[i] - 3 * from[i]), 0);
+    points.push(...a, ...(out < 0 ? c : b), ...(out < 0 ? b : c));
+  };
+  for (let i = 1; i < rings.length; i++) for (let j = 0; j < sides; j++) {
+    const k = (j + 1) % sides, [a, b, c, d] = [at(rings[i - 1], j), at(rings[i - 1], k), at(rings[i], k), at(rings[i], j)];
+    const axis = [0, (rings[i - 1][1] + rings[i][1]) / 2, (rings[i - 1][2] + rings[i][2]) / 2];
+    face(a, b, c, axis); face(a, c, d, axis);
   }
-  const eyes = new T.BufferGeometry();
-  eyes.setAttribute("position", new T.Float32BufferAttribute(points, 3));
-  eyes.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  eyes.computeVertexNormals();
-  return eyes;
+  for (const ring of [rings[0], rings.at(-1)]) for (let j = 1; j < sides - 1; j++)
+    face(at(ring, 0), at(ring, j), at(ring, j + 1), [0, 0, 0]);
+  // One fin along the back and one under the tail, each a sheet seen from both sides.
+  for (const fin of [[[0, .9, .5], [0, 1.4, .1], [0, 1.22, -.42], [0, .6, -.66]], [[0, -.8, -.12], [0, -1.22, -.5], [0, -.5, -.72]]])
+    for (let j = 1; j < fin.length - 1; j++) for (const x of [-1, 1]) face(fin[0], fin[j], fin[j + 1], [x, fin[0][1], fin[0][2]]);
+  const body = new T.BufferGeometry();
+  body.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+  body.computeVertexNormals();
+  return body;
 }
+
+// A forked tail: thick at the root (z = .5), where it meets the body, thin at the two tips.
+export function youngTail(T) {
+  const points = [], tips = [[0, 1.2, -.7], [0, 0, -.12], [0, -1.2, -.7]];
+  for (const x of [-1, 1]) {
+    const top = [x, .26, .5], low = [x, -.26, .5];
+    const sheet = x > 0 ? [top, tips[0], tips[1], top, tips[1], low, low, tips[1], tips[2]]
+      : [top, tips[1], tips[0], top, low, tips[1], low, tips[2], tips[1]];
+    points.push(...sheet.flat());
+  }
+  points.push(1, .26, .5, -1, .26, .5, ...tips[0], -1, -.26, .5, 1, -.26, .5, ...tips[2]);
+  const tail = new T.BufferGeometry();
+  tail.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+  tail.computeVertexNormals();
+  return tail;
+}
+
+// The young have the grown fishes' eyes (sea-eye.mjs) with fewer faces: 224 triangles a fish for
+// both, rims included. `at`: the right eye's place from the middle of the body; `radius`: [long,
+// tall, out]. The rim takes `rim`, or the colour of each instance where the eyes are instanced.
+export function youngEyes(T, at, radius, rim = "#ffffff") {
+  return seaEyeGeometry(T, [-1, 1].map(side => ({ at: [side * at[0], at[1], at[2]], out: [side, .06, .06], radius, cap: 1.9, rim, rimWidth: 1.2, rimSink: .45 })),
+    { segments: 16, rings: 3, rimSteps: 1 });
+}
+export const youngEyeMaterial = T => seaEyeMaterial(T);
 
 export function fieldScenery({ scene, T }) {
   const roots = Array.from({ length: 3 }, () => new T.Group());
@@ -159,14 +197,15 @@ export function fieldScenery({ scene, T }) {
       shape(colony, round, tip, x + .13 * Math.cos(angle), y + .21, z + .13 * Math.sin(angle), .053, .065, .053);
     }
   }
-  const eyeWhite = material("#ffffff"), eyes = youngEyes(T, .055, .092).rotateY(Math.PI / 2);
-  eyeWhite.vertexColors = true;
+  // The same young fish as the shoals of the sea, turned to face +X.
+  const turned = g => g.rotateY(Math.PI / 2);
+  const youngParts = [turned(youngBody(T)), turned(youngTail(T)), turned(youngEyes(T, [.074, .012, .135], [.05, .062, .044], "#cdb574"))];
+  const eyeWhite = youngEyeMaterial(T);
   const young = slots.map(() => {
     const member = new T.Group();
-    shape(member, round, fish, 0, 0, 0, .25, .115, .096);
-    const fin = shape(member, new T.ConeGeometry(.12, .21, 3), tail, -.25, 0, 0, 1, 1, .45);
-    fin.rotation.z = -Math.PI / 2;
-    shape(member, eyes, eyeWhite, .13, 0, 0, 1, 1, 1);
+    shape(member, youngParts[0], fish, 0, 0, 0, .25, .115, .096);
+    shape(member, youngParts[1], tail, -.295, 0, 0, .12, .1, .03);
+    shape(member, youngParts[2], eyeWhite, 0, 0, 0, 1, 1, 1);
     roots[1].add(member);
     return member;
   });

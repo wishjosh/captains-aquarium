@@ -455,11 +455,11 @@ test("나중 날의 숲을 주소로 바로 볼 수 있다", () => {
 test("새 쪽들은 같은 꼬리표로 불러오고 배 위와 다른 바다에 이어져 있다", () => {
   for (const name of ["forest.mjs", "forest-view.mjs", "forest-note.mjs", "forest-rules.mjs"]) {
     const text = source(name);
-    for (const [, from] of text.matchAll(/from "(\.\/[^"]+)"/gu)) assert(from.endsWith("?v=kid44"), name + ": " + from);
+    for (const [, from] of text.matchAll(/from "(\.\/[^"]+)"/gu)) assert(from.endsWith("?v=kid45"), name + ": " + from);
     assert(!text.includes("\r"), name + ": 줄 끝");
   }
   const page = source("forest.html");
-  assert(page.includes('src="forest.mjs?v=kid44"') && page.includes("forest.css?v=kid44"));
+  assert(page.includes('src="forest.mjs?v=kid45"') && page.includes("forest.css?v=kid45"));
   assert(page.includes("data-boat"));
   assert(!/https?:\/\//u.test(page.replace(/xmlns="[^"]+"/gu, "")), "밖으로 나가는 주소가 있다");
   const reef = source("reef.mjs");

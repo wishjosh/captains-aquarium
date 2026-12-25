@@ -20,10 +20,11 @@ import { journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs"
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url);
 const source = name => readFileSync(new URL(name, dir), "utf8");
-const beyond = species.map((_, id) => id).filter(id => !forestSpecies.includes(id));
+// The story's own species: the first thirteen. The lionfish (13) arrived after it.
+const beyond = species.map((_, id) => id).filter(id => id < 13 && !forestSpecies.includes(id));
 const counts = ids => species.map((_, id) => Number(ids.includes(id)));
 const rec = (ids, more = {}) => initialRecord({ counts: counts(ids), ...more });
-const everyone = species.map((_, id) => id);
+const everyone = species.map((_, id) => id).filter(id => id < 13);
 const all = (more = {}) => rec(everyone, { giftSeen: true, ...more });
 const note = (seen = [], more = {}) => ({
   asked: true, reported: false, ending: 0, seen: Object.fromEntries(seen.map(id => [id, true])), ...more,
@@ -119,9 +120,9 @@ test("B: 2장은 n/13이고 메모가 있는 종은 해도에 점이 없고, 열
   // Thirteen collected in an old record that never heard the gift: the gift comes first, then the request.
   assert.equal(guideFor(base(rec(everyone), { note: note([], { asked: false }) })).talk, "gift");
   // No chapter 3 on this address: the sea is simply free.
-  const free = sound(guideFor(base(all(), { chapters: false })));
+  const free = sound(guideFor(base(rec([...everyone, 13], { giftSeen: true }), { chapters: false })));
   assert.equal(free.line, "자유롭게 둘러보기");
-  assert.deepEqual(free.count, [13, 13]);
+  assert.deepEqual(free.count, [14, 14]);
 });
 
 test("C: 3장은 두 자리, 첫 보고, 메모 넷, 다 본 뒤 배로", () => {
@@ -192,7 +193,7 @@ test("D: 4장의 모든 단계에 할 일이 있고, 배가 필요한 곳에서�
   for (let p = 0; p <= phase.done; p++) at(r4(p));
   assert.ok(sound(guideFor(base(all(), { note: ended, restore: r4(99) }))));
   // Chapter 4 not on this address, or its record missing.
-  assert.equal(sound(guideFor(base(all(), { note: ended, restore: null }))).line, "자유롭게 둘러보기");
+  assert.equal(sound(guideFor(base(rec([...everyone, 13], { giftSeen: true }), { note: ended, restore: null }))).line, "자유롭게 둘러보기");
 });
 
 test("E·F: 5장의 단계마다 한 줄이 있고, 다 끝난 뒤 제주 바다는 자유롭다", () => {
@@ -229,9 +230,14 @@ test("E·F: 5장의 단계마다 한 줄이 있고, 다 끝난 뒤 제주 바다
   assert.ok(farGuide(null).line);
 
   const after = sound(guideFor(base(all(), { note: ended, restore: r4(phase.done), farDone: true })));
-  assert.equal(after.line, "자유롭게 둘러보기");
-  assert.deepEqual(after.count, [13, 13]);
+  // The story is over: the fish that arrived after it is offered, and with it home the sea is free.
+  assert.equal(after.line, "쏠배감펭 찾기");
+  assert.deepEqual(after.count, [13, 14]);
   assert.equal(after.boat, "panel");
+  const whole = sound(guideFor(base(rec([...everyone, 13], { giftSeen: true }), { note: ended, restore: r4(phase.done), farDone: true })));
+  assert.equal(whole.line, "자유롭게 둘러보기");
+  assert.deepEqual(whole.count, [14, 14]);
+  assert.equal(whole.boat, "panel");
   // Before the voyage the same record still points at the boat.
   assert.equal(guideFor(base(all(), { note: ended, restore: r4(phase.done), farDone: false })).line, "더 먼 바다로 가요");
   // Its card is never empty: it says why to go and what follows.
@@ -256,7 +262,7 @@ test("G: 고른 물고기는 ×가 달린 띠가 되고, 기다리는 대화와 
   assert.equal(guideFor(base(all(), { note: note(placeIds), pick: 3 })).talk, "debrief");
   assert.equal(guideFor(base(rec(forestSpecies), { pick: 0 })).talk, "gift");
   assert.equal(guideFor(base(rec([0]), { pick: 1, full: true, carried: 6 })).id, "full");
-  for (const bad of [-1, 13, 2.5, "3", NaN]) assert.equal(guideFor(base(rec([0]), { pick: bad })).cancel, false);
+  for (const bad of [-1, 14, 2.5, "3", NaN]) assert.equal(guideFor(base(rec([0]), { pick: bad })).cancel, false);
   // 'To the buoy' from the card can be put away again.
   const homing = sound(guideFor(base(rec([0]), { homing: true, carried: 1 })));
   assert.deepEqual([homing.line, homing.cancel, homing.target.kind], ["부표로 가요", true, "buoy"]);
@@ -352,7 +358,7 @@ test("자리와 메모의 이름이 3장과 어긋나지 않는다", () => {
 test("띠의 기억은 따로 저장하고, 깨진 값과 지운 기록과 막힌 저장소를 견딘다", () => {
   assert.deepEqual(normalizeGuide(null), { returns: 0, pick: null });
   assert.deepEqual(normalizeGuide({ returns: 99, pick: 12 }), { returns: RETURNS, pick: 12 });
-  for (const bad of [{ returns: -1, pick: 13 }, { returns: "2", pick: "1" }, { returns: 1.5, pick: -1 }, [], "x", 4]) {
+  for (const bad of [{ returns: -1, pick: 14 }, { returns: "2", pick: "1" }, { returns: 1.5, pick: -1 }, [], "x", 4]) {
     assert.deepEqual(normalizeGuide(bad), { returns: 0, pick: null });
   }
   const data = new Map();
@@ -394,13 +400,13 @@ test("화면의 글: 수심과 부르는 단추가 없고, 설명 다시 보기�
   assert.match(html, /<span id="with" hidden>함께 <b id="count">0마리<\/b><\/span>/u);
   const settings = html.slice(html.indexOf('id="settings-menu"'));
   assert.match(settings.slice(0, settings.indexOf("</dialog>")), /id="review-intro"/u);
-  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid44/u);
+  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid45/u);
   // Creatures are collected, never caught, and never called family or friends.
   const text = JSON.stringify(words) + source("reef-guide-view.mjs") + source("reef-guide.mjs");
   assert.doesNotMatch(text, /잡기|잡아|식구|친구/u);
   // New modules load under the same tag as the rest.
   for (const name of ["reef-guide.mjs", "reef-guide-view.mjs", "reef-past.mjs", "reef-compare-lines.mjs"]) {
-    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid44$/u, name + " " + address);
+    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid45$/u, name + " " + address);
     assert.doesNotMatch(source(name), /\r/u, name);
   }
   assert.doesNotMatch(source("reef-guide.css"), /\r/u);

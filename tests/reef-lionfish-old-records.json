@@ -1,0 +1,4335 @@
+{
+ "fresh": {
+  "states": "nlllllllllllllll",
+  "now": "c1-shore",
+  "finished": false,
+  "started": false,
+  "address": "reef.html",
+  "deck": false,
+  "first13": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "collectedAll": false,
+  "seaOpen": false,
+  "shoreDone": false,
+  "forest": 0,
+  "gift": false,
+  "guide": [
+   "find-0",
+   "자리돔 찾기",
+   [
+    0,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔",
+    "가시복",
+    "용치놀래기",
+    "범돔",
+    "파랑돔",
+    "줄도화돔",
+    "벵에돔"
+   ]
+  ],
+  "noChapters": [
+   "find-0",
+   "자리돔 찾기",
+   [
+    0,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔",
+    "가시복",
+    "용치놀래기",
+    "범돔",
+    "파랑돔",
+    "줄도화돔",
+    "벵에돔"
+   ]
+  ],
+  "carried": [
+   "find-0",
+   "자리돔 찾기",
+   [
+    0,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔",
+    "가시복",
+    "용치놀래기",
+    "범돔",
+    "파랑돔",
+    "줄도화돔",
+    "벵에돔"
+   ]
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   null,
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   null,
+   "buoy",
+   null
+  ],
+  "picked": [
+   "find-0",
+   "자리돔 찾기",
+   [
+    0,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔",
+    "가시복",
+    "용치놀래기",
+    "범돔",
+    "파랑돔",
+    "줄도화돔",
+    "벵에돔"
+   ]
+  ],
+  "talks": []
+ },
+ "one": {
+  "states": "nlllllllllllllll",
+  "now": "c1-shore",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "collectedAll": false,
+  "seaOpen": false,
+  "shoreDone": false,
+  "forest": 1,
+  "gift": false,
+  "guide": [
+   "find-1",
+   "가시복 찾기",
+   [
+    1,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔+",
+    "가시복",
+    "용치놀래기",
+    "범돔",
+    "파랑돔",
+    "줄도화돔",
+    "벵에돔"
+   ]
+  ],
+  "noChapters": [
+   "find-1",
+   "가시복 찾기",
+   [
+    1,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔+",
+    "가시복",
+    "용치놀래기",
+    "범돔",
+    "파랑돔",
+    "줄도화돔",
+    "벵에돔"
+   ]
+  ],
+  "carried": [
+   "find-1",
+   "가시복 찾기",
+   [
+    1,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔+",
+    "가시복",
+    "용치놀래기",
+    "범돔",
+    "파랑돔",
+    "줄도화돔",
+    "벵에돔"
+   ]
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   null,
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   null,
+   "buoy",
+   null
+  ],
+  "picked": [
+   "find-1",
+   "가시복 찾기",
+   [
+    1,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔+",
+    "가시복",
+    "용치놀래기",
+    "범돔",
+    "파랑돔",
+    "줄도화돔",
+    "벵에돔"
+   ]
+  ],
+  "talks": [
+   "opening"
+  ]
+ },
+ "six": {
+  "states": "nlllllllllllllll",
+  "now": "c1-shore",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   0,
+   3,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "collectedAll": false,
+  "seaOpen": false,
+  "shoreDone": false,
+  "forest": 6,
+  "gift": false,
+  "guide": [
+   "find-7",
+   "벵에돔 찾기",
+   [
+    6,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔+",
+    "가시복+",
+    "용치놀래기+",
+    "범돔+",
+    "파랑돔+",
+    "줄도화돔+",
+    "벵에돔"
+   ]
+  ],
+  "noChapters": [
+   "find-7",
+   "벵에돔 찾기",
+   [
+    6,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔+",
+    "가시복+",
+    "용치놀래기+",
+    "범돔+",
+    "파랑돔+",
+    "줄도화돔+",
+    "벵에돔"
+   ]
+  ],
+  "carried": [
+   "find-7",
+   "벵에돔 찾기",
+   [
+    6,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔+",
+    "가시복+",
+    "용치놀래기+",
+    "범돔+",
+    "파랑돔+",
+    "줄도화돔+",
+    "벵에돔"
+   ]
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   null,
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   null,
+   "buoy",
+   null
+  ],
+  "picked": [
+   "find-7",
+   "벵에돔 찾기",
+   [
+    6,
+    7
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "자리돔+",
+    "가시복+",
+    "용치놀래기+",
+    "범돔+",
+    "파랑돔+",
+    "줄도화돔+",
+    "벵에돔"
+   ]
+  ],
+  "talks": [
+   "opening"
+  ]
+ },
+ "seven": {
+  "states": "dnllllllllllllll",
+  "now": "c2-beyond",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   0,
+   3,
+   3,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "collectedAll": false,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "find-3",
+   "돌돔 찾기",
+   [
+    7,
+    13
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "돌돔",
+    "자바리",
+    "방어",
+    "성대",
+    "두툽상어",
+    "노랑가오리"
+   ]
+  ],
+  "noChapters": [
+   "find-3",
+   "돌돔 찾기",
+   [
+    7,
+    13
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "돌돔",
+    "자바리",
+    "방어",
+    "성대",
+    "두툽상어",
+    "노랑가오리"
+   ]
+  ],
+  "carried": [
+   "find-3",
+   "돌돔 찾기",
+   [
+    8,
+    13
+   ],
+   null,
+   "panel",
+   "fish",
+   [
+    "돌돔",
+    "자바리",
+    "방어+",
+    "성대",
+    "두툽상어",
+    "노랑가오리"
+   ]
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift"
+  ]
+ },
+ "mid2": {
+  "states": "dnllllllllllllll",
+  "now": "c2-beyond",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   0,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   0,
+   0,
+   0
+  ],
+  "collectedAll": false,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "find-3",
+   "돌돔 찾기",
+   [
+    9,
+    13
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "돌돔",
+    "자바리+",
+    "방어+",
+    "성대",
+    "두툽상어",
+    "노랑가오리"
+   ]
+  ],
+  "noChapters": [
+   "find-3",
+   "돌돔 찾기",
+   [
+    9,
+    13
+   ],
+   null,
+   null,
+   "fish",
+   [
+    "돌돔",
+    "자바리+",
+    "방어+",
+    "성대",
+    "두툽상어",
+    "노랑가오리"
+   ]
+  ],
+  "carried": [
+   "find-3",
+   "돌돔 찾기",
+   [
+    9,
+    13
+   ],
+   null,
+   "panel",
+   "fish",
+   [
+    "돌돔",
+    "자바리+",
+    "방어+",
+    "성대",
+    "두툽상어",
+    "노랑가오리"
+   ]
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift"
+  ]
+ },
+ "twelve": {
+  "states": "dnllllllllllllll",
+  "now": "c2-beyond",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   0
+  ],
+  "collectedAll": false,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "find-12",
+   "노랑가오리 찾기",
+   [
+    12,
+    13
+   ],
+   null,
+   null,
+   "area",
+   [
+    "돌돔+",
+    "자바리+",
+    "방어+",
+    "성대+",
+    "두툽상어+",
+    "노랑가오리"
+   ]
+  ],
+  "noChapters": [
+   "find-12",
+   "노랑가오리 찾기",
+   [
+    12,
+    13
+   ],
+   null,
+   null,
+   "area",
+   [
+    "돌돔+",
+    "자바리+",
+    "방어+",
+    "성대+",
+    "두툽상어+",
+    "노랑가오리"
+   ]
+  ],
+  "carried": [
+   "find-12",
+   "노랑가오리 찾기",
+   [
+    12,
+    13
+   ],
+   null,
+   "panel",
+   "area",
+   [
+    "돌돔+",
+    "자바리+",
+    "방어+",
+    "성대+",
+    "두툽상어+",
+    "노랑가오리"
+   ]
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift"
+  ]
+ },
+ "thirteen": {
+  "states": "ddnlllllllllllll",
+  "now": "c3-kelp",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "talk-request",
+   "할아버지 이야기 듣기",
+   null,
+   "request",
+   null,
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "talk-request",
+   "할아버지 이야기 듣기",
+   null,
+   "request",
+   null,
+   null,
+   null
+  ],
+  "full": [
+   "talk-request",
+   "할아버지 이야기 듣기",
+   null,
+   "request",
+   null,
+   null,
+   null
+  ],
+  "homing": [
+   "talk-request",
+   "할아버지 이야기 듣기",
+   null,
+   "request",
+   null,
+   null,
+   null
+  ],
+  "picked": [
+   "talk-request",
+   "할아버지 이야기 듣기",
+   null,
+   "request",
+   null,
+   null,
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift"
+  ]
+ },
+ "asked3": {
+  "states": "ddnlllllllllllll",
+  "now": "c3-kelp",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "places",
+   "같은 곳 찾기",
+   [
+    0,
+    2
+   ],
+   null,
+   null,
+   "places",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "places",
+   "같은 곳 찾기",
+   [
+    0,
+    2
+   ],
+   null,
+   "panel",
+   "places",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request"
+  ]
+ },
+ "places3": {
+  "states": "ddnlllllllllllll",
+  "now": "c3-kelp",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "talk-debrief",
+   "할아버지 이야기 듣기",
+   null,
+   "debrief",
+   null,
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "talk-debrief",
+   "할아버지 이야기 듣기",
+   null,
+   "debrief",
+   null,
+   null,
+   null
+  ],
+  "full": [
+   "talk-debrief",
+   "할아버지 이야기 듣기",
+   null,
+   "debrief",
+   null,
+   null,
+   null
+  ],
+  "homing": [
+   "talk-debrief",
+   "할아버지 이야기 듣기",
+   null,
+   "debrief",
+   null,
+   null,
+   null
+  ],
+  "picked": [
+   "talk-debrief",
+   "할아버지 이야기 듣기",
+   null,
+   "debrief",
+   null,
+   null,
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request"
+  ]
+ },
+ "mid3": {
+  "states": "ddddnlllllllllll",
+  "now": "c3-young",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "memo-young",
+   "어린 물고기 찾기",
+   [
+    2,
+    5
+   ],
+   null,
+   null,
+   "memo",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "memo-young",
+   "어린 물고기 찾기",
+   [
+    2,
+    5
+   ],
+   null,
+   "panel",
+   "memo",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief"
+  ]
+ },
+ "seen3": {
+  "states": "dddddddnllllllll",
+  "now": "c4-find",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "seen",
+   "다 봤어요! 배로",
+   [
+    5,
+    5
+   ],
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "seen",
+   "다 봤어요! 배로",
+   [
+    5,
+    5
+   ],
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief"
+  ]
+ },
+ "end3": {
+  "states": "dddddddnllllllll",
+  "now": "c4-find",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan"
+  ]
+ },
+ "c4-morgan": {
+  "states": "dddddddnllllllll",
+  "now": "c4-find",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "talk-morgan",
+   "감태 박사님 이야기 듣기",
+   null,
+   "morgan",
+   null,
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "talk-morgan",
+   "감태 박사님 이야기 듣기",
+   null,
+   "morgan",
+   null,
+   null,
+   null
+  ],
+  "full": [
+   "talk-morgan",
+   "감태 박사님 이야기 듣기",
+   null,
+   "morgan",
+   null,
+   null,
+   null
+  ],
+  "homing": [
+   "talk-morgan",
+   "감태 박사님 이야기 듣기",
+   null,
+   "morgan",
+   null,
+   null,
+   null
+  ],
+  "picked": [
+   "talk-morgan",
+   "감태 박사님 이야기 듣기",
+   null,
+   "morgan",
+   null,
+   null,
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan"
+  ]
+ },
+ "c4-haenyeo": {
+  "states": "dddddddnllllllll",
+  "now": "c4-find",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "talk-haenyeo",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "haenyeo",
+   null,
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "talk-haenyeo",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "haenyeo",
+   null,
+   null,
+   null
+  ],
+  "full": [
+   "talk-haenyeo",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "haenyeo",
+   null,
+   null,
+   null
+  ],
+  "homing": [
+   "talk-haenyeo",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "haenyeo",
+   null,
+   null,
+   null
+  ],
+  "picked": [
+   "talk-haenyeo",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "haenyeo",
+   null,
+   null,
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan"
+  ]
+ },
+ "c4-find": {
+  "states": "dddddddnllllllll",
+  "now": "c4-find",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "sites",
+   "심을 자리 찾기",
+   [
+    0,
+    5
+   ],
+   null,
+   null,
+   "sites",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "sites",
+   "심을 자리 찾기",
+   [
+    0,
+    5
+   ],
+   null,
+   "panel",
+   "sites",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo"
+  ]
+ },
+ "c4-found": {
+  "states": "dddddddnllllllll",
+  "now": "c4-find",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "talk-found",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "found",
+   null,
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "talk-found",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "found",
+   null,
+   null,
+   null
+  ],
+  "full": [
+   "talk-found",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "found",
+   null,
+   null,
+   null
+  ],
+  "homing": [
+   "talk-found",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "found",
+   null,
+   null,
+   null
+  ],
+  "picked": [
+   "talk-found",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "found",
+   null,
+   null,
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo"
+  ]
+ },
+ "c4-work": {
+  "states": "dddddddnllllllll",
+  "now": "c4-find",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "nursery",
+   "감태 기르러 배로",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "nursery",
+   "감태 기르러 배로",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found"
+  ]
+ },
+ "c4-grandpa": {
+  "states": "dddddddnllllllll",
+  "now": "c4-find",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "nursery",
+   "감태 기르러 배로",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "nursery",
+   "감태 기르러 배로",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found"
+  ]
+ },
+ "c4-grow": {
+  "states": "ddddddddnlllllll",
+  "now": "c4-grow",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "grow",
+   "어린 감태 기르기",
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "grow",
+   "어린 감태 기르기",
+   null,
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa"
+  ]
+ },
+ "c4-plant": {
+  "states": "dddddddddnlollll",
+  "now": "c4-plant",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "plant",
+   "감태 심기",
+   [
+    0,
+    5
+   ],
+   null,
+   null,
+   "sites",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "plant",
+   "감태 심기",
+   [
+    0,
+    5
+   ],
+   null,
+   "panel",
+   "sites",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa"
+  ]
+ },
+ "c4-interlude": {
+  "states": "dddddddddnlollll",
+  "now": "c4-plant",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "planted",
+   "다 심었어요! 배로",
+   [
+    5,
+    5
+   ],
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "planted",
+   "다 심었어요! 배로",
+   [
+    5,
+    5
+   ],
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa"
+  ]
+ },
+ "c4-revisit": {
+  "states": "ddddddddddnollll",
+  "now": "c4-return",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "revisit",
+   "심은 감태 보러 가기",
+   null,
+   null,
+   null,
+   "sites",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "revisit",
+   "심은 감태 보러 가기",
+   null,
+   null,
+   "panel",
+   "sites",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa"
+  ]
+ },
+ "c4-report": {
+  "states": "ddddddddddnollll",
+  "now": "c4-return",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "talk-report",
+   "감태 박사님 이야기 듣기",
+   null,
+   "report",
+   null,
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "talk-report",
+   "감태 박사님 이야기 듣기",
+   null,
+   "report",
+   null,
+   null,
+   null
+  ],
+  "full": [
+   "talk-report",
+   "감태 박사님 이야기 듣기",
+   null,
+   "report",
+   null,
+   null,
+   null
+  ],
+  "homing": [
+   "talk-report",
+   "감태 박사님 이야기 듣기",
+   null,
+   "report",
+   null,
+   null,
+   null
+  ],
+  "picked": [
+   "talk-report",
+   "감태 박사님 이야기 듣기",
+   null,
+   "report",
+   null,
+   null,
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa"
+  ]
+ },
+ "c4-promise": {
+  "states": "dddddddddddolnll",
+  "now": "c5-ship",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "talk-promise",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "promise",
+   null,
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "talk-promise",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "promise",
+   null,
+   null,
+   null
+  ],
+  "full": [
+   "talk-promise",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "promise",
+   null,
+   null,
+   null
+  ],
+  "homing": [
+   "talk-promise",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "promise",
+   null,
+   null,
+   null
+  ],
+  "picked": [
+   "talk-promise",
+   "해녀 삼촌 이야기 듣기",
+   null,
+   "promise",
+   null,
+   null,
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report"
+  ]
+ },
+ "c4-news": {
+  "states": "dddddddddddolnll",
+  "now": "c5-ship",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise"
+  ]
+ },
+ "c4-harbor": {
+  "states": "dddddddddddolnll",
+  "now": "c5-ship",
+  "finished": false,
+  "started": true,
+  "address": "reef.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise"
+  ]
+ },
+ "c4-done": {
+  "states": "dddddddddddoonll",
+  "now": "c5-ship",
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise"
+  ]
+ },
+ "c5-harbor": {
+  "states": "dddddddddddoonll",
+  "now": "c5-ship",
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise"
+  ]
+ },
+ "c5-ship": {
+  "states": "dddddddddddoonll",
+  "now": "c5-ship",
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew"
+  ]
+ },
+ "c5-repair": {
+  "states": "dddddddddddoonll",
+  "now": "c5-ship",
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew"
+  ]
+ },
+ "c5-departure": {
+  "states": "dddddddddddoodnl",
+  "now": "c5-turtle",
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair"
+  ]
+ },
+ "c5-turtleTalk": {
+  "states": "dddddddddddoodnl",
+  "now": "c5-turtle",
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair"
+  ]
+ },
+ "c5-turtle": {
+  "states": "dddddddddddoodnl",
+  "now": "c5-turtle",
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle"
+  ]
+ },
+ "c5-dolphinTalk": {
+  "states": "dddddddddddooddn",
+  "now": "c5-dolphin",
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle"
+  ]
+ },
+ "c5-dolphin": {
+  "states": "dddddddddddooddn",
+  "now": "c5-dolphin",
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle",
+   "dolphinGrandpa",
+   "dolphinMorgan"
+  ]
+ },
+ "c5-buoy": {
+  "states": "dddddddddddooddd",
+  "now": null,
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle",
+   "dolphinGrandpa",
+   "dolphinMorgan"
+  ]
+ },
+ "c5-grandpa": {
+  "states": "dddddddddddooddd",
+  "now": null,
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle",
+   "dolphinGrandpa",
+   "dolphinMorgan"
+  ]
+ },
+ "c5-exhibit": {
+  "states": "dddddddddddooddd",
+  "now": null,
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle",
+   "dolphinGrandpa",
+   "dolphinMorgan",
+   "farGrandpa"
+  ]
+ },
+ "c5-coverTalk": {
+  "states": "dddddddddddooddd",
+  "now": null,
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle",
+   "dolphinGrandpa",
+   "dolphinMorgan",
+   "farGrandpa"
+  ]
+ },
+ "c5-cover": {
+  "states": "dddddddddddooddd",
+  "now": null,
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle",
+   "dolphinGrandpa",
+   "dolphinMorgan",
+   "farGrandpa",
+   "cover"
+  ]
+ },
+ "c5-map": {
+  "states": "dddddddddddooddd",
+  "now": null,
+  "finished": false,
+  "started": true,
+  "address": "far.html",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "far",
+   "더 먼 바다로 가요",
+   null,
+   null,
+   "now",
+   "boat",
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle",
+   "dolphinGrandpa",
+   "dolphinMorgan",
+   "farGrandpa",
+   "cover"
+  ]
+ },
+ "c5-done": {
+  "states": "dddddddddddooddd",
+  "now": null,
+  "finished": true,
+  "started": true,
+  "address": "far.html?revisit=1",
+  "deck": true,
+  "first13": [
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "collectedAll": true,
+  "seaOpen": true,
+  "shoreDone": true,
+  "forest": 7,
+  "gift": false,
+  "guide": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "noChapters": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "carried": [
+   "free",
+   "자유롭게 둘러보기",
+   [
+    13,
+    13
+   ],
+   null,
+   "panel",
+   null,
+   null
+  ],
+  "full": [
+   "full",
+   "가득 찼어요! 부표로",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "homing": [
+   "homing",
+   "부표로 가요",
+   null,
+   null,
+   "now",
+   "buoy",
+   null
+  ],
+  "picked": [
+   "pick-9",
+   "방어 찾기",
+   null,
+   null,
+   null,
+   "fish",
+   null
+  ],
+  "talks": [
+   "opening",
+   "gift",
+   "request",
+   "debrief",
+   "finale",
+   "morgan",
+   "restoreMorgan",
+   "haenyeo",
+   "found",
+   "restoreGrandpa",
+   "report",
+   "promise",
+   "harborGrandpa",
+   "harborCrew",
+   "repair",
+   "turtle",
+   "dolphinGrandpa",
+   "dolphinMorgan",
+   "farGrandpa",
+   "cover"
+  ]
+ }
+}

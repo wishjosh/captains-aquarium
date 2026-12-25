@@ -2,9 +2,9 @@
 // where the dolphins pass in the sea beside it, and what one press of the camera does once it
 // is raised at the rail.
 // Everything here is a rule that can be checked without a screen.
-import { stations } from "./far-ship.mjs?v=kid44";
-import { WALK, clearPolygon, walk } from "./harbor-rules.mjs?v=kid44";
-import { viewTall } from "./far-hull-swim.mjs?v=kid44";
+import { stations } from "./far-ship.mjs?v=kid45";
+import { WALK, clearPolygon, walk } from "./harbor-rules.mjs?v=kid45";
+import { viewTall } from "./far-hull-swim.mjs?v=kid45";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
@@ -142,10 +142,28 @@ export function railSpot(place, p, spot = {}) {
   spot.z = a.z + uz * t;
   return spot;
 }
-// Near is measured to the rail, not to the dolphin: the button comes up within NEAR of that
-// stretch of rail and stays until LEAVE; the name shows from TAG. The deck is narrower than the
+// Near is measured to the rail, not to the dolphin: the captain is at that rail within NEAR of that
+// stretch of it and until LEAVE; the name shows from TAG. The deck is narrower than the
 // sea of chapter three, so these two are the deck's own: the middle of the deck is not near.
 export const NEAR = 2.3, LEAVE = 3.1;
+
+// ---- Raising the camera ----
+// There is no button on the deck. At that rail, with the dolphin in that water, the thumb off the
+// stick and the feet at rest for `still`, the captain turns to the water by himself and brings the
+// camera up for `lift`; then the screen changes. Walking by, along the rail or across the deck,
+// changes nothing. A child often keeps pushing toward the dolphin with the rail in the way: held
+// there for `blocked`, going nowhere, counts as stopped too. A captain who has not taken a step
+// since the camera was last down (he may already be standing at the next rail) waits `rested`
+// instead, so that the screen does not change the moment a talk ends.
+// `rest`: the feet are at rest below this pace. `held`: pushed against the rail he may still creep
+// along it, below this pace; the walk along a rail is several times faster.
+export const RAISE = Object.freeze({ still: .4, blocked: 1, rested: 2, lift: .55, rest: .2, held: .9 });
+// `wait`: how long he has stood so. `near`: at that rail. `present`: the dolphin is in that water.
+// `pushed`: the thumb pushes the stick. `speed`: how fast the feet go.
+export const raiseStep = (wait, { near, present, pushed, speed }, dt) =>
+  near && present && speed <= (pushed ? RAISE.held : RAISE.rest) ? wait + dt : 0;
+export const raiseDue = (wait, { pushed = false, walked = true } = {}) =>
+  wait >= (pushed ? Math.max(RAISE.blocked, walked ? 0 : RAISE.rested) : walked ? RAISE.still : RAISE.rested);
 
 // Which dolphin comes next: one not yet photographed, in turn. Once, when two are taken, one of
 // those two comes back first, so that its fin can be known again.
@@ -181,7 +199,7 @@ export function passAt(place, age) {
 export const passOver = (age, near) => age - PASS.lead > (near ? PASS.late : PASS.stay);
 
 // ---- Through the camera ----
-// At the rail one press raises the camera, and the far sea fills the screen. That look is set
+// At the rail the captain raises the camera, and the far sea fills the screen. That look is set
 // once and then stays as it is: which way, how long a lens, how high.
 export const LOOK = Object.freeze({
   fin: Object.freeze({ lens: 5.4, tilt: .6 }), leap: Object.freeze({ lens: 6.5, tilt: 1.7, bearing: .16 }),
@@ -230,7 +248,7 @@ export const pixelsPer = (width, height) => height / viewTall(width, height);
 
 export const deckWords = Object.freeze({
   name: "남방큰돌고래",
-  raise: "사진기 들기",
+  stop: "뱃전에서 멈추면 사진기를 들어요.",
   find: "휘파람이 들리는 쪽 뱃전으로 가요.",
   fins: "서로 다른 돌고래 셋을 찍어요.",
   lens: "등지느러미가 올라오면 사진을 찍어요!",

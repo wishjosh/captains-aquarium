@@ -1,20 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid44";
-import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid44";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid44";
-import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid44";
-import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid44";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid44";
-import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid44";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid44";
-import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid44";
+import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid45";
+import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid45";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid45";
+import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid45";
+import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid45";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid45";
+import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid45";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid45";
+import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid45";
 
-import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid44";
+import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid45";
 import { Vector3 } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("sea lengths apply the approved multipliers and keep the tank sizes independent", () => {
-  assert.deepEqual(reefSizes.map(s=>+s.length.toFixed(2)),[1.12,.98,1.66,1.38,1.03,.93,.99,1.35,2.06,2.21,1.56,1.75,3.12]);
+  assert.deepEqual(reefSizes.map(s=>+s.length.toFixed(2)),[1.12,.98,1.66,1.38,1.03,.93,.99,1.35,2.06,2.21,1.56,1.75,3.12,1.34]);
   assert.deepEqual(reefSizes.slice(0,10).map(s=>s.scale),[1.15,.94,1.15,1.08,1.15,1.15,1.15,1.15,1.15,1.15]);
   assert.equal(schoolSize,1.15);
 });
@@ -100,12 +100,13 @@ test("the enlarged bodies have clearance on the routes, with room to retreat at 
   fish.userData.dispose();
 });
 
-test("the real ocean card lists a size for all thirteen species", () => {
+test("the real ocean card lists a size for all fourteen species", () => {
   assert.deepEqual(reefSpecies.map(s=>s.size),[
     "크면 17cm까지 자라요.","보통 15cm쯤이고, 크면 50cm까지 자라요.","크면 34cm까지 자라요.",
     "크면 80cm까지 자라요.","크면 16cm쯤까지 자라요.","크면 9cm까지 자라요.",
     "보통 8cm쯤이고, 크면 12cm까지 자라요.","크면 50cm까지 자라요.","보통 60cm쯤이고, 크면 136cm까지 자라요.",
     "크면 150cm까지 자라요.","크면 40cm까지 자라요.","보통 50cm쯤이고, 크면 78cm까지 자라요.", "크면 꼬리 끝까지 200cm쯤 돼요.",
+    "보통 25cm쯤이고, 크면 35cm까지 자라요.",
   ]);
 });
 

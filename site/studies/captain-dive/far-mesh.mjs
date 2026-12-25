@@ -93,33 +93,6 @@ export function blade(builder, outline, front, back, upper, lower = upper, ribs)
     }
   }
 }
-
-// The look every resident shares: a socket, a bulging white, a tall pupil and one glint.
-export function bigEye(builder, [x, y, z], side, radius, socket) {
-  const around = 16;
-  const ring = (cx, cy, rx, ry, depth) => Array.from({ length: around }, (_, i) => {
-    const a = i * 2 * Math.PI / around;
-    return [x + cx + rx * Math.cos(a), y + cy + ry * Math.sin(a), (z + depth) * side];
-  });
-  const band = (from, to, color) => from.forEach((p, i) => {
-    const k = (i + 1) % around;
-    builder.quad(p, from[k], to[k], to[i], color);
-  });
-  const cap = (from, cx, cy, depth, color) => from.forEach((p, i) =>
-    builder.triangle(p, from[(i + 1) % around], [x + cx, y + cy, (z + depth) * side], color));
-  const r = radius, rim = ring(0, 0, r, r, r * .12);
-  band(ring(0, 0, r * 1.3, r * 1.3, -r * .55), ring(0, 0, r * 1.2, r * 1.2, r * .05), socket);
-  band(ring(0, 0, r * 1.2, r * 1.2, r * .05), rim, socket);
-  const slope = ring(0, 0, r * .86, r * .86, r * .42);
-  band(rim, slope, "#e9e6db");
-  cap(slope, 0, 0, r * .66, "#f6f3ea");
-  const px = r * .12, pupil = ring(px, 0, r * .52, r * .64, r * .56);
-  band(ring(px, 0, r * .56, r * .69, r * .38), pupil, "#10151a");
-  cap(pupil, px, 0, r * .74, "#10151a");
-  const gx = r * .30, gy = r * .30;
-  cap(ring(gx, gy, r * .13, r * .15, r * .74), gx, gy, r * .77, "#ffffff");
-}
-
 export function marker(T, parent, name, x, y, z) {
   const point = new T.Object3D();
   point.name = name;

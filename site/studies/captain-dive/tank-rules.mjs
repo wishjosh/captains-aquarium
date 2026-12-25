@@ -1,11 +1,11 @@
-import { notebookPhotos } from "./reef-compare.mjs?v=kid44";
-import { initialRecord } from "./reef-motion.mjs?v=kid44";
+import { notebookPhotos } from "./reef-compare.mjs?v=kid45";
+import { initialRecord } from "./reef-motion.mjs?v=kid45";
 import {
   HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid44";
+} from "./reef-species.mjs?v=kid45";
 
 export function tankCollection(raw, arrivals = "", notebook = { seen: {} }) {
   const { counts, photos = [] } = initialRecord(raw);
@@ -46,6 +46,8 @@ export const tanks = [
   { sea: "제주", name: "숲 너머", scene: "deep", homes: [
     { name: "섬 바위턱", spots: [[.247, .487, .091]] },
     { name: "넓은 바다", spots: [[.54, .189, .27]] },
+    // The lionfish hovers by itself, low on the left.
+    { name: "산호 벽", spots: [[.47, .74, .04]] },
     { name: "깊은 바위의 그늘진 틈", spots: [[.724, .713, .115]] },
   ] },
   { sea: "제주", name: "모래 바닥", scene: "seabed", homes: [
@@ -101,7 +103,7 @@ export function tankLengths(shown, longestSea) {
 // even a group of three doesn't mask its neighbours or the label beneath it.
 export function homePose(place, slot, members, time) {
   const { id, x, y, range } = place;
-  const speed = id === 5 ? 1.12 : id === 2 ? .88 : id === 4 ? .58 : id === 9 ? .68 : id === 0 ? .76 : id === 8 ? .26 : id === 11 ? .34 : .38;
+  const speed = id === 5 ? 1.12 : id === 2 ? .88 : id === 4 ? .58 : id === 9 ? .68 : id === 0 ? .76 : id === 8 ? .26 : id === 11 ? .34 : id === 13 ? .2 : .38;
   const a = speed * time + (id === 1 || id === 5 || id === 8 || id === 0 ? Math.PI : 0) - slot * .37;
   const spread = slot - (members - 1) / 2;
   return {

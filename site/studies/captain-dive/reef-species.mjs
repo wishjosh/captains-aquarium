@@ -1,9 +1,10 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid44";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid45";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const GURNARD_ID = 10;
 export const CATSHARK_ID = 11;
 export const STINGRAY_ID = 12;
+export const LIONFISH_ID = 13;
 export const HABITATS = [
   habitat("해조류 난 갯바위",[-33,-9],0,16,7),
   habitat("큰 돌 밑 그늘",[9,33],0,16,4),
@@ -15,7 +16,7 @@ export const HABITATS = [
   habitat("남은 감태숲",[-33,33],35,52),
   habitat("섬 바위턱",[-14,14],79,85,3),
   habitat("넓은 바다",[-33,33],52,79,9),
-  habitat("산호 벽",[-30,-16],85,112),
+  habitat("산호 벽",[-30,-16],85,112,LIONFISH_ID),
   habitat("깊은 바위의 그늘진 틈",[6,20],116,128,8),
   habitat("깊은 모래 바닥",[-13,3],117,125,GURNARD_ID),
   habitat("깊은 바위 둘레",[-2,8],104,113,CATSHARK_ID),
@@ -28,7 +29,8 @@ export const contains = (h, x, z) =>
 // The dive, its rules and the tank share this list. A species' position is the
 // number saved in the record, so new species go at the end.
 // gesture: "follow" keeps the fish inside the forward sector; "hold" opens a
-// press-and-release duel whose warning shows as `tell`. `shoal` is how many of
+// press-and-release duel whose warning shows as `tell`; "sneak" is a slow
+// approach with no sector and no button (reef-lionfish.mjs). `shoal` is how many of
 // one species the tank shows at once (three unless stated). `memo` is what
 // grandpa had written in the note before the captain filled in the picture.
 // `why` is the captain's own line on why this species was brought along.
@@ -191,6 +193,19 @@ export const reefSpecies = [
     hint: "노랑가오리는 떠오를 때 힘이 세단다. 다시 엎드리면 그때 꾹 눌러 보렴.",
     clue: "해도 왼쪽 위, 산호 벽 아래 모래밭을 보렴.",
   },
+  {
+    name: "쏠배감펭",
+    gesture: "sneak",
+    shoal: 1,
+    halfAngle: 16,
+    memo: "산호 벽 아래 바위 곁에 떠 있다. 놀라면 긴 지느러미를 세운다.",
+    why: "부채처럼 펼치는 지느러미를 보여 주고 싶어요.",
+    size: "보통 25cm쯤이고, 크면 35cm까지 자라요.",
+    livesIn: "바위와 해조류가 있는 바다 바닥.",
+    trait: "연한 붉은 몸에 어두운 띠가 있어요. 등과 배의 가시에 독이 있으니 만지지 않고 떨어져서 봐요.",
+    tip: "천천히 다가가서 곁에 가만히 머물러요.",
+    hint: "쏠배감펭은 놀라면 지느러미를 펼친단다. 살금살금 다가가 보렴.",
+  },
 ].map((species, id) => ({ ...species, habitat: homeOf(id).name }));
 // How each hold species warns, in the guide and during the duel.
 export const tells = {
@@ -236,6 +251,14 @@ export const photoOnly = (record, id) =>
 export const countText = ({ count, photos = 0 }) =>
   count + "번 수집" + (photos ? " · 사진 " + photos + "장" : "");
 export const SPECIES_COUNT = reefSpecies.length;
+// The story opened on the first thirteen species. Species that arrive later are
+// never asked for: a captain who had them all keeps every chapter that was open.
+export const STORY_SPECIES = 13;
+export const storyIds = Object.freeze([...Array(STORY_SPECIES).keys()]);
+export const storyCollected = counts =>
+  Array.isArray(counts) && storyIds.every(id => counts[id] > 0);
+// Species beyond the story: brought home whenever the captain likes.
+export const laterIds = Object.freeze([...reefSpecies.keys()].filter(id => id >= STORY_SPECIES));
 export const isSpeciesId = (value) =>
   Number.isInteger(value) && value >= 0 && value < SPECIES_COUNT;
 // Accepts only the exact text of a known ID, as it appears in an address.
@@ -248,4 +271,5 @@ export const asObject = (name) => name + (hasFinalConsonant(name) ? "을" : "를
 export const methodText = (species) =>
   species.gesture === "hold"
     ? "꾹 누르기 · " + tells[species.tell].method
+    : species.gesture === "sneak" ? "살금살금 · 천천히 다가가 곁에 머물기"
     : "따라붙기 · 앞쪽 부채꼴 안에 두기";

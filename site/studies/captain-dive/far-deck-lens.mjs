@@ -1,12 +1,12 @@
 // Through the camera, from the rail: the far sea as the long lens shows it, with the horizon,
 // the land far off, the late light, one dolphin's back and fin going by, and the leap.
 // The camera is set once for each look. After that it neither turns nor moves nor zooms.
-import { T } from "./reef-world.mjs?v=kid44";
-import { createDolphin } from "./far-dolphin.mjs?v=kid44";
-import { coast, foam as makeFoam, light, surface, vec } from "./far-sea.mjs?v=kid44";
-import { afternoonSky } from "./far-light.mjs?v=kid44";
-import { jumpSpray } from "./far-splash.mjs?v=kid44";
-import { LEAP, LOOK, leapPose } from "./far-deck-rules.mjs?v=kid44";
+import { T } from "./reef-world.mjs?v=kid45";
+import { createDolphin } from "./far-dolphin.mjs?v=kid45";
+import { coast, foam as makeFoam, light, surface, vec } from "./far-sea.mjs?v=kid45";
+import { afternoonSky } from "./far-light.mjs?v=kid45";
+import { jumpSpray } from "./far-splash.mjs?v=kid45";
+import { LEAP, LOOK, leapPose } from "./far-deck-rules.mjs?v=kid45";
 
 const RANGE = 64, EYE = [0, 3.13, -2.72], DEPTH = -.66;
 const FIN_PHOTO = [420, 252], LEAP_WIDE = 420;

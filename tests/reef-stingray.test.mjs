@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { createStingray } from "../site/studies/faceted-habitat/stingray-model.mjs?v=kid44";
+import { createStingray } from "../site/studies/faceted-habitat/stingray-model.mjs?v=kid45";
 import { stingrayResidents, newStingray, stepStingray, stingrayClear, stingrayCanTrack, stingrayDuelPose, stingrayStation }
-  from "../site/studies/captain-dive/reef-stingray.mjs?v=kid44";
-import { reefSpecies, STINGRAY_ID, homeOf, contains, photoOnly, photoText } from "../site/studies/captain-dive/reef-species.mjs?v=kid44";
-import { bottom, rocks, corals, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid44";
-import { bubbleFishScale, STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid44";
-import { Outing, companionSize } from "../site/studies/captain-dive/reef-companions.mjs?v=kid44";
-import { tripSize } from "../site/studies/captain-dive/reef-story.mjs?v=kid44";
+  from "../site/studies/captain-dive/reef-stingray.mjs?v=kid45";
+import { reefSpecies, STINGRAY_ID, homeOf, contains, photoOnly, photoText } from "../site/studies/captain-dive/reef-species.mjs?v=kid45";
+import { bottom, rocks, corals, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid45";
+import { bubbleFishScale, STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid45";
+import { Outing, companionSize } from "../site/studies/captain-dive/reef-companions.mjs?v=kid45";
+import { tripSize } from "../site/studies/captain-dive/reef-story.mjs?v=kid45";
 import { initialRecord, DUEL_PROFILES, newDuel, advanceDuel, makeDuelPlan, registerReturn }
-  from "../site/studies/captain-dive/reef-motion.mjs?v=kid44";
+  from "../site/studies/captain-dive/reef-motion.mjs?v=kid45";
 
 const [entry] = stingrayResidents;
 const clearance = .0658;
@@ -176,12 +176,12 @@ test("rise signals lift first, release wins, holding at peak bursts", () => {
   assert.equal(advanceDuel(newDuel(plan), true, 7).outcome, "burst");
 });
 
-test("only the thirteenth slot is new, the next meeting is photography, and offshore holds six", () => {
+test("the thirteenth slot was new, the next meeting is photography, and offshore holds seven", () => {
   const counts = Array(12).fill(3), photos = Array(12).fill(2);
   const existing = initialRecord({ counts, photos, giftSeen: true });
-  assert.deepEqual(existing.counts, [...counts, 0]);
-  assert.deepEqual(existing.photos, [...photos, 0]);
-  assert.equal(tripSize(existing), 6);
+  assert.deepEqual(existing.counts, [...counts, 0, 0]);
+  assert.deepEqual(existing.photos, [...photos, 0, 0]);
+  assert.equal(tripSize(existing), 7);
   assert.equal(photoOnly(existing, STINGRAY_ID), false);
   const first = registerReturn(existing, [STINGRAY_ID]);
   assert.equal(first.counts[STINGRAY_ID], 1);

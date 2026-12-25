@@ -65,7 +65,13 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 }
 
 
-#far-radio { position:absolute; bottom:max(18px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:min(450px,calc(100% - 32px)); margin:0; }
+#far-radio { position:absolute; bottom:max(18px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:min(450px,calc(100% - 32px)); margin:0;
+  box-sizing:border-box; padding:9px 18px 11px 12px; line-height:1.45; word-break:keep-all; }
+/* On a screen lying on its side the boat sails in the middle: grandpa's line keeps to the corner. */
+@media (orientation: landscape) {
+  #far-radio { left:max(14px,env(safe-area-inset-left)); transform:none; max-width:min(340px,44%); }
+}
+#far-sail-shade { position:absolute; inset:0; background:#062a44; opacity:0; pointer-events:none; }
 
 
 .far-header #pause { margin-left:auto; }
@@ -97,7 +103,11 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 #deck-three figcaption { font-size: 16px; font-weight: 800; line-height: 1.6; text-align: center; color: #503722; }
 #deck-three[hidden] { display: none; }
 #deck-shade { position: absolute; inset: 0; background: #06202f; opacity: 0; pointer-events: none; }
-#deck-finder { --mark: #fffbe0e0; position: absolute; inset: max(22%, 190px) 5% 20%; pointer-events: none; filter: drop-shadow(0 1px 2px #0b3a5c99);
+/* The camera's frame: over the whole far sea through the lens, and round the dolphin for the
+   moment the captain brings the camera up at the rail. */
+#deck-finder { inset: max(22%, 190px) 5% 20%; }
+#deck-aim { left: 0; top: 0; width: 148px; height: 112px; }
+#deck-finder, #deck-aim { --mark: #fffbe0e0; position: absolute; pointer-events: none; filter: drop-shadow(0 1px 2px #0b3a5c99);
   background: linear-gradient(var(--mark),var(--mark)) left top/30px 3px, linear-gradient(var(--mark),var(--mark)) left top/3px 30px,
     linear-gradient(var(--mark),var(--mark)) right top/30px 3px, linear-gradient(var(--mark),var(--mark)) right top/3px 30px,
     linear-gradient(var(--mark),var(--mark)) left bottom/30px 3px, linear-gradient(var(--mark),var(--mark)) left bottom/3px 30px,
@@ -105,3 +115,22 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
   background-repeat: no-repeat; }
 #photo-print.large figcaption:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { #deck-three { animation: none; } }
+
+/* Under the boat, with a job in hand: a finger that shows the movement, the way to pull, and the small button that lets go. */
+#hull-finger, #hull-way { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; will-change: transform; }
+#hull-finger { width: 46px; height: 50px; margin: -9px 0 0 -13px; }
+#hull-finger svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px #0b3a6699); }
+#hull-way { height: 30px; margin-top: -15px; transform-origin: 0 50%; opacity: .9; }
+#hull-way i, #hull-way b { position: absolute; left: 0; top: 10px; height: 10px; border-radius: 5px; }
+#hull-way i { right: 14px; background: #fff5cf70; box-shadow: 0 0 0 2px #0b3a6680; }
+#hull-way i::after { content: ""; position: absolute; left: 100%; top: -8px; border: solid transparent; border-width: 13px 0 13px 17px; border-left-color: #fff5cf; filter: drop-shadow(0 0 1px #0b3a66); }
+#hull-way b { width: calc((100% - 14px) * var(--pull, 0)); background: #ffd23f; }
+#hull-way.taut b { background: #ff9d3f; }
+#hull-way.wait { opacity: .38; }
+#hull-way:not(.wait) i::after { border-left-color: #ffd23f; }
+#hull-leave {
+  position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(34px, calc(env(safe-area-inset-bottom) + 14px)); z-index: 3;
+  min-width: 68px; min-height: 48px; padding: 0 14px; border: 1px solid #e1fbff90; border-radius: 15px; color: #fff9df; background: #0b3a66ed;
+  font: 800 1rem system-ui; box-sizing: border-box;
+}
+:is(#hull-finger, #hull-way, #hull-leave)[hidden] { display: none; }

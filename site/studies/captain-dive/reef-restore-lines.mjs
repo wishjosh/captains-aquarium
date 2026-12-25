@@ -1,4 +1,4 @@
-import { portraits } from "./reef-lines.mjs?v=kid44";
+import { portraits } from "./reef-lines.mjs?v=kid45";
 const morgan = { name: "감태 박사님", radio: "talk-morgan.webp" };
 const haenyeo = { name: "해녀 삼촌", radio: "talk-haenyeo.webp" };
 const scene = (right, lines) => ({ left: portraits.kid, right, lines });
@@ -50,7 +50,13 @@ export const restoreWords = {
   letters: ["감태야, 바다에서도 잘 자라!", "나중에 꼭 숲이 되면 좋겠어요.", "꼬마 선장님, 부이, 힘내세요!"],
   grown: "여러 달이 지나 어린 감태가 바다로 갈 만큼 자랐어요.",
   fish: "작은 물고기가 찾아왔어요!",
+  stay: "곁에서 멈추면 사진기를 들어요.",
+  apart: "물고기가 모이면 사진을 찍어요.",
+  together: "모였어요. 지금 찍어요!",
+  early: "흩어져 있어요. 모이면 눌러요.",
   planting: "깃발로 가서 감태를 심어요.",
+  press: "물살이 오면 꾹 눌러요.",
+  helping: "부이가 같이 눌러 줘요.",
   photographed: "작은 물고기를 사진에 담았어요!",
   planted: "다 심었어요! 배로 돌아가요.",
   interlude: "시간이 흘렀어요. 감태가 잘 있는지 보러 가요.",

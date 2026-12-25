@@ -4,7 +4,7 @@ import { drawn, newWalker, walkIntent } from "../site/studies/captain-dive/harbo
 import { normalizeFar, stage, finCount } from "../site/studies/captain-dive/far-gate.mjs";
 import { AWAY, BODY, CABIN, LEAP, LEAVE, LOOK, NEAR, PACE, PASS, SHIP, START, SWIM, VIEW, beamAt, deckEdge, deckWalk, deckWords,
   keepOnDeck, leanFor, leapAt, leapPlace, leapPose, nextVisitor, passAt, passOver, pixelsPer, placeFor, places, pressFin, pressLeap,
-  railAt, railSpot, recordFin, swimAt, things, wayTo } from "../site/studies/captain-dive/far-deck-rules.mjs";
+  railAt, railSpot, raiseDue, raiseStep, RAISE, recordFin, swimAt, things, wayTo } from "../site/studies/captain-dive/far-deck-rules.mjs";
 
 const inside = (p, poly, slack = 1e-6) => poly.every(([ax, az], i) => {
   const [bx, bz] = poly[(i + 1) % poly.length];
@@ -196,13 +196,46 @@ test("walking is the same at 60 and 30 frames a second", () => {
   assert.ok(Math.hypot(drawn(a).x - drawn(b).x, drawn(a).z - drawn(b).z) < .05);
 });
 
-test("the deck's words are short, say 찍다 and not 잡다, and one button raises and one takes", () => {
+test("stopped at the dolphin's rail the camera comes up by itself; walking by, or no dolphin, changes nothing", () => {
+  const stand = (state, seconds, hz = 60, walked = true) => {
+    let wait = 0, t = 0;
+    for (; t < seconds; t += 1 / hz) {
+      wait = raiseStep(wait, state, 1 / hz);
+      if (raiseDue(wait, { pushed: state.pushed, walked })) return +t.toFixed(2);
+    }
+    return null;
+  };
+  const at = { near: true, present: true, pushed: false, speed: 0 };
+  // Thumb off and feet at rest: about four tenths of a second, the same at 60 and 30 frames.
+  assert.ok(Math.abs(stand(at, 3) - RAISE.still) < .04 && Math.abs(stand(at, 3, 30) - RAISE.still) < .07);
+  // Held against the rail with the thumb still pushing, creeping at most: about a second.
+  assert.ok(Math.abs(stand({ ...at, pushed: true, speed: .6 }, 3) - RAISE.blocked) < .04);
+  // Walking along the rail, pushed or coasting to a stop, never.
+  assert.equal(stand({ ...at, pushed: true, speed: PACE * .6 }, 20), null);
+  assert.equal(stand({ ...at, pushed: true, speed: 1.2 }, 20), null);
+  assert.equal(stand({ ...at, speed: .5 }, 20), null);
+  // Not at that rail, or no dolphin in that water: never, however long he stands.
+  assert.equal(stand({ ...at, near: false }, 20), null);
+  assert.equal(stand({ ...at, present: false }, 20), null);
+  assert.equal(stand({ ...at, present: false, pushed: true }, 20), null);
+  // A step, a glance away, and the count begins again.
+  let wait = raiseStep(0, at, .3);
+  wait = raiseStep(wait, { ...at, speed: 2 }, 1 / 60);
+  assert.equal(wait, 0);
+  // Not having walked since the camera was last down he waits longer, so a talk's end does not change the screen.
+  assert.ok(Math.abs(stand(at, 5, 60, false) - RAISE.rested) < .04);
+  assert.ok(Math.abs(stand({ ...at, pushed: true }, 5, 60, false) - RAISE.rested) < .04);
+  assert.ok(RAISE.still >= .3 && RAISE.still <= .5 && RAISE.lift <= .7 && RAISE.held < PACE / 3);
+});
+
+test("the deck's words are short, say 찍다 and not 잡다, and the deck has no word for a button", () => {
   const all = Object.values(deckWords).flat();
   for (const line of all) {
     assert.ok(line.length <= 24, line);
     assert.doesNotMatch(line, /잡|친구|식구/u);
   }
-  assert.equal(deckWords.raise, "사진기 들기");
+  assert.equal(deckWords.raise, undefined, "no button raises the camera");
+  assert.equal(deckWords.stop, "뱃전에서 멈추면 사진기를 들어요.");
   assert.equal(deckWords.taken.length, 3);
   assert.equal(SHIP.deck, .84 * SHIP.scale);
 });

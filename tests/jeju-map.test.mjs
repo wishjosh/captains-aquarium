@@ -298,7 +298,7 @@ test("게임 화면에 지도 모듈이 기대는 자리가 그대로 있다", (
   const reef = source("reef.html"), urchin = source("urchin.html"), farPage = source("far.html");
   for (const id of ["intro", "intro-info", "settings", "settings-menu", "rest", "choose-mode", "transfer-text", "result", "talk", "entrance"])
     assert(reef.includes(`id="${id}"`), id);
-  assert(reef.includes('src="jeju-visit.mjs?v=kid44"') && source("tank.html").includes('src="jeju-visit.mjs?v=kid44"'));
+  assert(reef.includes('src="jeju-visit.mjs?v=kid45"') && source("tank.html").includes('src="jeju-visit.mjs?v=kid45"'));
   assert(reef.indexOf("jeju-visit.mjs") < reef.indexOf('src="reef.mjs'));
   assert(source("reef.mjs").includes('"큰 어항으로 옮겼어요. " + (storageOK ? "노트에 적었어요."'));
   assert(source("jeju-visit.mjs").includes('" 노트에 적었어요."'));

@@ -61,8 +61,8 @@ test("어느 자리부터든 오답을 다시 고를 수 있고, 한 자리 기�
     assert.ok(finished(resumed.seen));
     assert.equal(storage.get(journeyKey), "기존 기록");
     assert.notEqual(chapterKey, journeyKey);
-    const record = initialRecord(chapterRecord(13));
-    assert.deepEqual(record.counts, Array(13).fill(1));
+    const record = initialRecord(chapterRecord(14));
+    assert.deepEqual(record.counts, Array(14).fill(1));
     assert.equal(record.giftSeen && record.rockMemoSeen && record.kelpRadioSeen, true);
   }
 });

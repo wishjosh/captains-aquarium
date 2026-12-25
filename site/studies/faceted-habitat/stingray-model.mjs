@@ -1,5 +1,6 @@
 
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
+import { seaEyeGeometry, seaEyeMaterial } from './sea-eye.mjs?v=kid45';
 
 const CYCLE = 1.5;
 const LENGTH = 1 / 1.11;
@@ -155,14 +156,12 @@ function ellipsoid(b, center, axis, radii, colorAt, rings = 5, sides = 10, cap =
 
 function makeDetails(surface) {
   const b = makeBuilder();
-  const eye = new T.Color('#fff6dc');
   const socket = new T.Color('#77685b');
   const ink = new T.Color('#232024');
-  const glint = new T.Color('#ffffff');
   const fold = new T.Color('#9c8351');
   const slit = new T.Color('#796653');
   const bump = new T.Color('#8c7963');
-  const eyeRanges = [];
+  const eyes = [];
   function mark(points, w, dorsal, color) {
     let prior;
     for (let i = 0; i < points.length; i++) {
@@ -191,13 +190,11 @@ function makeDetails(surface) {
   for (const side of [-1, 1]) {
     const x = side * .100, z = NOSE - .25 * LENGTH;
     const y = surface(x, z, true);
-    const front = [side * .43, .40, .81];
-    const start = b.xyz.length / 3;
-    ellipsoid(b, [x, y + .007, z - .003], front, [.057, .048, .035], () => socket, 4);
-    ellipsoid(b, [x, y + .026, z + .009], front, [.048, .045, .036], (i, j) => (
-      i <= 1 ? (i === 1 && j === 2 ? glint : ink) : i <= 3 ? eye : socket
-    ), 5, 12);
-    eyeRanges.push([start, b.xyz.length / 3]);
+    // A low mound lifts each eye clear of the flat disc; the eye itself is the breams' (sea-eye.mjs).
+    // The mound shares the eye's axis and stays under its rim, so the rim rings the whole white.
+    const at = [x + side * .004, y + .030, z + .004], out = [side * .72, .58, .38];
+    ellipsoid(b, at.map((n, i) => n - out[i] * .0386), out, [.049, .060, .030], () => socket, 4);
+    eyes.push({ at, out, radius: [.040, .050, .038], rim: '#77685b', rimSink: .7 });
     const sx = x + side * .011, sz = z - .081;
     ellipsoid(b, [sx, surface(sx, sz, true), sz], [side * .12, .91, .38], [.032, .024, .013], (i) => (
       i < 2 ? ink : fold
@@ -219,7 +216,7 @@ function makeDetails(surface) {
       () => bump, 3, 5);
   }
   const geometry = b.geometry();
-  geometry.userData.eyeRanges = eyeRanges;
+  geometry.userData.eyes = eyes;
   return geometry;
 }
 
@@ -296,12 +293,14 @@ export function createStingray({ width = 1.4 } = {}) {
   root.add(pose);
 
   const material = new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .87 });
-  const { geometry, surface } = makeDisc();
+  // The eyes sit on top of the disc, so the pupils look up enough to show from above.
+  const eyeMaterial = seaEyeMaterial(T, { gaze: [.8, 1.5, 1.2] });
+  const { geometry, surface } = makeDisc(), details = makeDetails(surface);
   const pieces = [
     ['disc', geometry], ['tail-and-spine', makeTail()],
-    ['eyes-and-markings', makeDetails(surface)],
-  ].map(([name, geo]) => {
-    const mesh = new T.Mesh(geo, material);
+    ['markings', details], ['eyes', seaEyeGeometry(T, details.userData.eyes), eyeMaterial],
+  ].map(([name, geo, own = material]) => {
+    const mesh = new T.Mesh(geo, own);
     mesh.name = name;
     mesh.frustumCulled = false;
     pose.add(mesh);
@@ -417,6 +416,7 @@ export function createStingray({ width = 1.4 } = {}) {
       root.removeFromParent();
       for (const { geo } of pieces) geo.dispose();
       material.dispose();
+      eyeMaterial.dispose();
       pose.clear();
       root.clear();
       pieces.length = 0;

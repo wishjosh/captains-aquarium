@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import * as R from "../site/studies/captain-dive/harbor-rules.mjs?v=kid44";
-import { NEAR, LEAVE, nearStep } from "../site/studies/captain-dive/reef-compare.mjs?v=kid44";
-import { AIM } from "../site/studies/captain-dive/reef-aim.mjs?v=kid44";
-import { STICK_RANGE } from "../site/studies/captain-dive/reef-controls.mjs?v=kid44";
-import { shipDone, normalizeFar } from "../site/studies/captain-dive/far-gate.mjs?v=kid44";
+import * as R from "../site/studies/captain-dive/harbor-rules.mjs?v=kid45";
+import { NEAR, LEAVE, nearStep } from "../site/studies/captain-dive/reef-compare.mjs?v=kid45";
+import { AIM } from "../site/studies/captain-dive/reef-aim.mjs?v=kid45";
+import { STICK_RANGE } from "../site/studies/captain-dive/reef-controls.mjs?v=kid45";
+import { shipDone, normalizeFar } from "../site/studies/captain-dive/far-gate.mjs?v=kid45";
 
 const near = (a, b, by, note) => assert.ok(Math.abs(a - b) <= by, `${note ?? ""} ${a} is not within ${by} of ${b}`);
 const push = (x, z, speed = 1) => { const d = Math.hypot(x, z); return { mode: "walk", x: x / d, z: z / d, speed }; };
@@ -332,10 +332,10 @@ test("the trial page keeps nothing and stays apart from chapter five", async () 
   for (const source of [main, scene, captain, rules]) {
     assert.ok(!/localStorage|sessionStorage|indexedDB/u.test(source), "nothing is saved");
     assert.ok(!/from "\.\/far(?:-world|-turtle|-film)?\.mjs/u.test(source), "chapter five's own pages are not drawn in");
-    for (const [, from] of source.matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(from, /\?v=kid44$/u, from);
+    for (const [, from] of source.matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(from, /\?v=kid45$/u, from);
   }
   assert.ok(!/dash/iu.test(main + scene), "no dashed rings");
-  for (const [, link] of page.matchAll(/(?:href|src)="([^"]+)"/gu)) assert.match(link, /\?v=kid44$/u, link);
+  for (const [, link] of page.matchAll(/(?:href|src)="([^"]+)"/gu)) assert.match(link, /\?v=kid45$/u, link);
   assert.match(main, /reef-guide-view\.mjs/u);
   assert.match(rules, /nearStep/u);
   assert.match(main, /faceSubject/u);

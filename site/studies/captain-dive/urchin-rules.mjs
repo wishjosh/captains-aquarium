@@ -1,9 +1,9 @@
 // Gathering urchins with the haenyeo: sixty seconds, no way to fail, only a best day.
 // Pure rules. The page draws them and the reef reads the same record for its kelp.
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid44";
-import { bottom, rocks, zAt } from "./reef-sea.mjs?v=kid44";
-import { outcrops, phase, restoreSites } from "./reef-restore-state.mjs?v=kid44";
-import { bareRocks } from "./reef-compare.mjs?v=kid44";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid45";
+import { bottom, rocks, zAt } from "./reef-sea.mjs?v=kid45";
+import { outcrops, phase, restoreSites } from "./reef-restore-state.mjs?v=kid45";
+import { bareRocks } from "./reef-compare.mjs?v=kid45";
 
 export const ROUND = 60, LAST_CALL = 10;
 export const FIELD = { x: 8.6, near: zAt(16.6), far: zAt(34.6) };

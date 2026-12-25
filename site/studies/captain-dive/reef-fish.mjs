@@ -2,17 +2,20 @@ import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=20
 import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs";
 import { createGardenResident } from "../faceted-habitat/garden-resident.mjs";
 import { loadFish } from "../faceted-habitat/runtime/fish.js";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid44";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid45";
 
-import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid44";
-import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid44";
-import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid44";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid44";
+import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid45";
+import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid45";
+import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid45";
+import { createLionfish } from "../faceted-habitat/lionfish-model.mjs?v=kid45";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid45";
 
-import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid44";
+import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid45";
 
 const TANK_GURNARD_LENGTH = 1.25;
 const TANK_CATSHARK_LENGTH = 1.75;
+const TANK_LIONFISH_LENGTH = 1.2;
+const own = [GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID];
 
 // Species shaped by the coastal factory on the shared snapper rig, by species ID.
 const coastal = {
@@ -28,15 +31,18 @@ const coastal = {
 
 // The reef and the tank instantiate the same residents, including rig and display materials.
 export async function loadReefModels(ids, { sea = false } = {}) {
-  const [puffer, snapper] = await Promise.all([
+  const [puffer, snapper, lionfish] = await Promise.all([
     ids.includes(1) ? loadFish({ kind: "puffer" }) : null,
-    ids.some((id) => id !== 1 && id !== GURNARD_ID && id !== CATSHARK_ID && id !== STINGRAY_ID)
+    ids.some((id) => id !== 1 && !own.includes(id))
       ? new GLTFLoader().loadAsync(
           new URL(
             "../faceted-habitat/assets/RedSnapper-source.glb",
             import.meta.url,
           ).href,
         )
+      : null,
+    ids.includes(LIONFISH_ID)
+      ? new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/Lionfish-source.glb", import.meta.url).href)
       : null,
   ]);
   return function makeFish(id) {
@@ -50,6 +56,7 @@ export async function loadReefModels(ids, { sea = false } = {}) {
       deepContrast: sea,
     });
     if (id === STINGRAY_ID) return createStingray({ width: STINGRAY_WIDTH });
+    if (id === LIONFISH_ID) return createLionfish(lionfish, { length: sea ? reefSizes[id].length : TANK_LIONFISH_LENGTH });
     let node;
     if (id === 0) node = createSnapperClay(snapper, { length: 0.96, appearance: "fins" });
     else if (id === 1) {

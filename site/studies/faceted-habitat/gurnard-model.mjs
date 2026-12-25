@@ -1,4 +1,5 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
+import { seaEyeGeometry, seaEyeMaterial } from './sea-eye.mjs?v=kid45';
 
 const TAU = Math.PI * 2;
 const CYCLE = 1.24;
@@ -69,54 +70,16 @@ function makeBody(palette) {
   return geometry(p, indices, c);
 }
 
-function makeEyes() {
+// The breams' round eyes (sea-eye.mjs), high on the cheek and square on it, so the whole white shows.
+const EYES = [-1,1].map(side => ({
+  at: [side*.083, .067, -.398], out: [side*.86,.34,-.37], front: [0,0,-1],
+  radius: [.045,.058,.042], rim: '#b54d3b', rimWidth: 1.18, rimSink: .35,
+}));
+
+function makeMouth() {
   const positions = [], colors = [], indices = [];
-  const eyeRanges = [];
-  const [rim, white, iris, pupil, glint] = tones(['#8a625d', '#fcf1d7', '#c39c76', '#161d27', '#ffffff']);
-  const eyeScale = 1.28;
   for (const side of [-1,1]) {
-    const origin = new T.Vector3(side * .079, .065, -.396);
-    const normal = new T.Vector3(side * .86, .34, -.37).normalize();
-    const across = new T.Vector3().crossVectors(new T.Vector3(0,1,0), normal).normalize();
-    const up = new T.Vector3().crossVectors(normal, across);
-    const ringStart = positions.length / 3;
-    const rings = [
-      [.048, -.005, rim], [.043, .008, rim], [.040, .011, white],
-      [.031, .017, white], [.029, .019, iris], [.026, .021, pupil],
-      [.001, .024, pupil],
-    ];
-    const steps = 12;
-    for (const [r, depth, color] of rings) {
-      for (let j = 0; j < steps; j++) {
-        const angle = TAU * j / steps;
-        const v = origin.clone().addScaledVector(normal, depth * eyeScale)
-          .addScaledVector(across, r * Math.cos(angle) * eyeScale)
-          .addScaledVector(up, r * Math.sin(angle) * eyeScale);
-        positions.push(...v);
-        colors.push(...color);
-      }
-    }
-    for (let i = 0; i < rings.length - 1; i++) {
-      for (let j = 0; j < steps; j++) {
-        const a = ringStart + i * steps + j;
-        const b = ringStart + i * steps + (j + 1) % steps;
-        indices.push(a, b, a+steps, b, b+steps, a+steps);
-      }
-    }
-    const spot = origin.clone().addScaledVector(normal, .026 * eyeScale)
-      .addScaledVector(up, .012 * eyeScale).addScaledVector(across, -.008 * eyeScale);
-    const centre = positions.length / 3;
-    positions.push(...spot);
-    colors.push(...glint);
-    for (let j = 0; j < 6; j++) {
-      const a = j * TAU / 6;
-      positions.push(...spot.clone().addScaledVector(across, .0062 * eyeScale * Math.cos(a))
-        .addScaledVector(up, .0062 * eyeScale * Math.sin(a)));
-      colors.push(...glint);
-      indices.push(centre, centre+1+j, centre+1+(j+1)%6);
-    }
     const lip = positions.length/3;
-    eyeRanges.push([ringStart,lip]);
     const seam = [
       [.043,-.047,-.501],[.059,-.052,-.477],[.071,-.056,-.449],[.081,-.053,-.425],
     ];
@@ -131,9 +94,7 @@ function makeEyes() {
       }
     });
   }
-  const g = geometry(positions, indices, colors);
-  g.userData.eyeRanges = eyeRanges;
-  return g;
+  return geometry(positions, indices, colors);
 }
 
 // Two-row membranes with alternating tints on the rays.
@@ -375,7 +336,9 @@ export function createGurnard({ length = 1.36, bodyColor = 'redder' } = {}) {
     return item;
   }
   const body = mesh('body', makeBody(palette), bodyMaterial);
-  mesh('eyes', makeEyes());
+  mesh('mouth', makeMouth());
+  const eyeMaterial = seaEyeMaterial(T, { gaze: [1,.3,1.4] });
+  mesh('eyes', seaEyeGeometry(T, EYES), eyeMaterial);
   const fixed = mesh('dorsal-anal-pelvic', joinMembranes(makeFixedFins(palette)));
   const dorsalCount = fixed.geometry.userData.sections.filter(name => name.startsWith('dorsal')).length;
   const [base, rim] = tones(palette.tail);
@@ -438,6 +401,7 @@ export function createGurnard({ length = 1.36, bodyColor = 'redder' } = {}) {
       root.removeFromParent();
       for (const item of meshes) item.geometry.dispose();
       material.dispose();
+      eyeMaterial.dispose();
       bodyMaterial.dispose();
       finMaterial.dispose();
       map.dispose();

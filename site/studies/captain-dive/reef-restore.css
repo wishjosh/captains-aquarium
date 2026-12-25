@@ -217,3 +217,66 @@
   -webkit-user-select: none;
 }
 .restore-nursery button:active { background: #fff5c4; }
+/* Held down at the bed: the same place and size as the camera's button, with a ring that fills. */
+#restore-press {
+  --part: 0;
+  position: absolute;
+  left: 50%;
+  bottom: max(34px, calc(env(safe-area-inset-bottom) + 14px));
+  z-index: 3;
+  width: 116px;
+  padding: 0;
+  border: 0;
+  color: #fff9d9;
+  background: transparent;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 2px 4px #0b3a66a6);
+  animation: restore-press-ready .28s cubic-bezier(.2, 1.6, .4, 1);
+}
+#restore-press[hidden] { display: none; }
+#restore-press::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 104px;
+  height: 104px;
+  margin-left: -52px;
+  border-radius: 50%;
+  background: conic-gradient(#8ee06f calc(var(--part) * 1turn), #fff5cf66 0);
+  z-index: -1;
+}
+#restore-press svg { display: block; width: 92px; height: 92px; margin: 0 auto; transition: transform .08s; }
+#restore-press b { display: block; margin-top: 4px; padding: 3px 0; border-radius: 12px; background: #0b3a66; font-size: 16px; line-height: 1.3; }
+#restore-press.held > svg { transform: scale(.9); }
+@keyframes restore-press-ready { from { transform: translateX(-50%) scale(.7); opacity: 0; } }
+/* A finger shows how, until the thumb has done it. */
+.restore-finger { display: none; position: absolute; left: 58%; top: 34px; width: 46px; pointer-events: none; }
+.restore-finger svg { width: 46px; height: 58px; margin: 0; }
+#restore-press.hint .restore-finger { display: block; animation: restore-finger 1.9s ease-in-out infinite; }
+@keyframes restore-finger {
+  0%, 12% { transform: translate(10px, 26px); opacity: 0; }
+  26% { transform: translate(10px, 26px); opacity: 1; }
+  40%, 82% { transform: translate(0, 4px); opacity: 1; }
+  100% { transform: translate(10px, 26px); opacity: 0; }
+}
+/* The camera's frame over the small fish: the corner marks of the deck of chapter five. */
+.restore-finder { --mark: #fffbe0e0; position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; filter: drop-shadow(0 1px 2px #0b3a5c99);
+  background: linear-gradient(var(--mark),var(--mark)) left top/30px 3px, linear-gradient(var(--mark),var(--mark)) left top/3px 30px,
+    linear-gradient(var(--mark),var(--mark)) right top/30px 3px, linear-gradient(var(--mark),var(--mark)) right top/3px 30px,
+    linear-gradient(var(--mark),var(--mark)) left bottom/30px 3px, linear-gradient(var(--mark),var(--mark)) left bottom/3px 30px,
+    linear-gradient(var(--mark),var(--mark)) right bottom/30px 3px, linear-gradient(var(--mark),var(--mark)) right bottom/3px 30px;
+  background-repeat: no-repeat; }
+.restore-finder.ready { --mark: #ffd23f; }
+.restore-finder[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { #restore-press, #restore-press.hint .restore-finger { animation: none; } }
+/* A wave is on the bed: the ring round the held button beats. */
+#restore-press.wave::before { animation: restore-wave .45s ease-in-out infinite alternate; }
+@keyframes restore-wave { to { box-shadow: 0 0 0 7px #eafcffb0; } }
+@media (prefers-reduced-motion: reduce) { #restore-press.wave::before { animation: none; box-shadow: 0 0 0 5px #eafcffb0; } }

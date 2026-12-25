@@ -1,8 +1,8 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid44";
-import { BUOYS } from "./reef-buoys.mjs?v=kid44";
-import { HABITATS, homeOf, reefSpecies as species } from "./reef-species.mjs?v=kid44";
-import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid44";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid45";
+import { BUOYS } from "./reef-buoys.mjs?v=kid45";
+import { HABITATS, homeOf, reefSpecies as species, storyIds } from "./reef-species.mjs?v=kid45";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid45";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -18,6 +18,8 @@ export function habitatOval(id) {
 export function nextFamily(player, seen, locked, current = null, beyondFirst = false) {
   const available = id => !seen.has(id) && (!locked || homeOf(id).z[1] > FOREST_EDGE);
   if (current != null && available(current)) return current;
+  // A species that arrived after the story waits until the story's own are home.
+  const storyLeft = storyIds.some(available);
   const gap = (v,[a,b]) => Math.max(a-v, v-b, 0);
   let best = null, distance = Infinity, centre = Infinity, hidden = true;
   for (const h of HABITATS) {
@@ -25,7 +27,7 @@ export function nextFamily(player, seen, locked, current = null, beyondFirst = f
     const d = Math.hypot(gap(player.x,h.x), gap(player.z,h.z));
     const c = Math.hypot(player.x-middle(h.x), player.z-middle(h.z));
     for (const id of h.ids) {
-      if (!available(id)) continue;
+      if (!available(id) || (storyLeft && !storyIds.includes(id))) continue;
       const clue = !!species[id].clue;
       if (clue !== hidden ? clue : d > distance || (d === distance && c >= centre)) continue;
       best = id;

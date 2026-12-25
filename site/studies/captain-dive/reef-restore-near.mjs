@@ -2,8 +2,6 @@
 // from far off. The name, the glow and the button are chapter three's.
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-// What follows the captain's turn to a bed. With the turn it lasts as long as planting in the forest.
-export const PLANT_ACT = 1.25;
 // A bed's light is full beyond FAR and thins to FAINT at DIM, on the way in. With the button up it goes out.
 export const FAR = 6.5, DIM = 3.5, FAINT = .3;
 export const lightAt = (gap, buttonUp) => buttonUp ? 0 : Math.max(FAINT, Math.min(1, FAINT + (1 - FAINT) * (gap - DIM) / (FAR - DIM)));
@@ -79,13 +77,14 @@ export function bedLights({ scene, T }, sites) {
     root,
     // `lift` raises the light to what swims over the bed. The light is for finding the bed from far off:
     // with the button up at bed `met` it is gone, and the bed and what is done there show as they are.
-    show(on, dt, time, swimmer, met = -1, lift = 0) {
+    // `others`: how much of their light the beds other than `met` keep.
+    show(on, dt, time, swimmer, met = -1, lift = 0, others = 1) {
       for (const [i, light] of lights.entries()) {
         const { at, column, base, sparks } = light;
         at.visible = on(i);
         if (!at.visible) { light.strength = undefined; continue; }
         at.position.y = sites[i].y + lift;
-        const beat = .5 + .5 * Math.sin(time * 3.1 + i * 1.7), goal = lightAt(distance(swimmer, sites[i]), met === i);
+        const beat = .5 + .5 * Math.sin(time * 3.1 + i * 1.7), goal = lightAt(distance(swimmer, sites[i]), met === i) * (met === i ? 1 : others);
         const strength = light.strength = light.strength === undefined ? goal : light.strength + (goal - light.strength) * (1 - Math.exp(-dt * 7));
         column.scale.set(1.25 + .2 * beat, 5.4 + .5 * beat, 1);
         column.material.opacity = (.8 + .2 * beat) * strength;

@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { HALF_WIDTH, LIMIT_Z, FOREST_EDGE, RADIO_Z, zones, zAt, offshore, bedDepth, routeDepth,
-  urchins, brightRock, plungeAt, rocks, bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid44";
-import { BUOYS, HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid44";
-import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid44";
-import { showRadio, showMemo, story, forestSwim } from "../site/studies/captain-dive/reef-story.mjs?v=kid44";
+  urchins, brightRock, plungeAt, rocks, bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid45";
+import { BUOYS, HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid45";
+import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid45";
+import { showRadio, showMemo, story, forestSwim } from "../site/studies/captain-dive/reef-story.mjs?v=kid45";
 const previous=globalThis.location;
 globalThis.location={search:"?who=kid"};
 const m=await import("../site/studies/captain-dive/reef-motion.mjs?sea-test");
@@ -47,7 +47,7 @@ test("the map and the local seabed agree on both sides of the island",()=>{
 test("swimming patrols stay in their depth bands and the grouper waits at the deep mouth",()=>{
   const bands=[[16,35,2,6],[16,35,3,7],[16,35,5,7],[79,85,7,10],[0,16,2,5],
     [16,35,1,6],[16,35,3,7],[0,16,1,5],[112,135,22,24],[52,85,6,10]];
-  assert.equal(new Set(m.duelEntries.map(e=>e.s)).size,13);
+  assert.equal(new Set(m.duelEntries.map(e=>e.s)).size,14);
   for(const e of m.duelEntries.filter(e=>e.s<10)) for(let i=0;i<360;i++){
     const f=m.fishPlace(e,i*.1),[a,b,min,max]=bands[e.s];
     assert.ok(offshore(f.z)>=a&&offshore(f.z)<b&&-f.y>=min&&-f.y<=max, String(e.s));

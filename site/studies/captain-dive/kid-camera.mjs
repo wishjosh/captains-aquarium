@@ -1,5 +1,5 @@
 import { GLIDE, strokeLead } from "./kid-stroke.mjs";
-import { SPEED } from "./reef-motion.mjs?v=kid44";
+import { SPEED } from "./reef-motion.mjs?v=kid45";
 
 // 1 keeps the full stroke visible, 0 displays uniform travel. Neither affects play.
 export const BODY_SURGE = 1;

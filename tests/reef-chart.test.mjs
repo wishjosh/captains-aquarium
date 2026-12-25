@@ -68,6 +68,9 @@ test("the two clue species wait until every radar contact is home, wherever the 
     }
     assert.deepEqual(order.slice(0,4).sort((a,b)=>a-b),radar);
     assert.deepEqual(order.slice(4).sort((a,b)=>a-b),[8,12]);
+    // The lionfish arrived after the story: it is offered once the story's own species are home.
+    assert.equal(nextFamily(at,seen,false),13);
+    seen.add(13);
     assert.equal(nextFamily(at,seen,false),null);
   }
   assert.equal(nextFamily({x:0,z:5},new Set(forestSpecies),false,8),8);

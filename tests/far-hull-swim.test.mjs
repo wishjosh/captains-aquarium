@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { NEAR, nearStep } from "../site/studies/captain-dive/reef-compare.mjs?v=kid44";
-import { newSwimmer, SPEED } from "../site/studies/captain-dive/reef-motion.mjs?v=kid44";
-import { SwimCamera } from "../site/studies/captain-dive/kid-camera.mjs?v=kid44";
-import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid44";
-import { VIEW, SEA, SHIP, JOBS, REACH, captainStart, jobDone, finishJob, openJobs, shipFill, reachStep, viewOf, viewTall, screenPoint,
-  levelImage, standFor, steer, pushFor, swimStep, followStep, SHADE, shadeFor, hullWords } from "../site/studies/captain-dive/far-hull-swim.mjs?v=kid44";
+import { NEAR, nearStep } from "../site/studies/captain-dive/reef-compare.mjs?v=kid45";
+import { newSwimmer, SPEED } from "../site/studies/captain-dive/reef-motion.mjs?v=kid45";
+import { SwimCamera } from "../site/studies/captain-dive/kid-camera.mjs?v=kid45";
+import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid45";
+import { VIEW, SEA, SHIP, JOBS, LAST, REACH, captainStart, jobDone, finishJob, openJobs, shipFill, reachStep, viewOf, viewTall, screenPoint,
+  levelImage, standFor, steer, pushFor, swimStep, followStep, SHADE, shadeFor, hullWords } from "../site/studies/captain-dive/far-hull-swim.mjs?v=kid45";
 
 const W = 390, H = 844, REST = .56 * Math.abs(Math.sin(VIEW.pitch)) * H / viewTall(W, H);
 const captain = (more = {}) => ({ ...newSwimmer(), ...captainStart, z: 0, driveX: 0, driveZ: 0, ...more });
@@ -178,14 +178,18 @@ test("단추 한 번에 선장이 스스로 다가가고, 어느 쪽에서 눌�
   assert.ok(most <= REACH.speed + 1e-9 && time < REACH.limit, `${time.toFixed(2)}초, ${most.toFixed(2)}`);
 });
 
-test("일은 한 번씩이고 저장 꼴은 그대로다: 그물 셋, 따개비 다섯 줄, 닻", () => {
+test("일은 네 곳이고 저장 꼴은 그대로다: 그물 셋, 따개비 다섯 줄, 닻. 추진기는 기록에 칸이 없다", () => {
   const work = normalizeFar(null).ship;
   assert.deepEqual(work, { knots: [0, 0, 0], barnacles: Array.from({ length: 5 }, () => [0, 0, 0]), anchor: 0 });
   assert.deepEqual(JOBS.map(job => job.kind), ["net", "barnacles", "barnacles", "anchor"]);
+  // Each kind of work asks for a different movement of the hand.
+  assert.deepEqual(JOBS.map(job => job.work), ["tug", "scrub", "scrub", "haul"]);
+  assert.equal(LAST.work, "spin");
+  assert.equal(new Set([...JOBS, LAST].map(job => job.work)).size, 4);
   assert.deepEqual(JOBS.flatMap(job => job.rows ?? []).sort(), [0, 1, 2, 3, 4], "따개비 줄은 빠짐없이 한 번씩");
   assert.deepEqual(shipFill(work), [0, 0, 0]);
   assert.equal(openJobs(work).length, 4);
-  // Any order; each press ends one job and never has to be repeated.
+  // Any order; a job once done never has to be repeated.
   const fills = [];
   for (const id of ["anchor", "shellsFore", "net", "shellsAft"]) {
     const job = JOBS.find(j => j.id === id);
@@ -199,24 +203,34 @@ test("일은 한 번씩이고 저장 꼴은 그대로다: 그물 셋, 따개비 
   assert.equal(shipDone(work), true);
   assert.equal(openJobs(work).length, 0);
   assert.deepEqual(work, { knots: [1, 1, 1], barnacles: Array.from({ length: 5 }, () => [1, 1, 1]), anchor: 1 });
-  // The words differ from job to job and stay short.
-  assert.deepEqual(JOBS.map(job => job.press), ["풀기", "떼기", "떼기", "빼기"]);
-  for (const job of JOBS) assert.ok(job.name.length <= 4 && job.press.length <= 2 && job.seconds >= 1 && job.seconds <= 2);
+  // The words differ from job to job and stay short: a name, a press, one line of how, one line when done.
+  assert.deepEqual([...JOBS, LAST].map(job => job.press), ["풀기", "떼기", "떼기", "빼기", "돌리기"]);
+  for (const job of [...JOBS, LAST]) {
+    assert.ok(job.name.length <= 4 && job.press.length <= 3 && job.how.length <= 12 && job.said.length <= 13, job.id);
+    assert.ok(/요\.$/.test(job.how) && /요!$/.test(job.said), job.id);
+  }
   assert.equal(new Set(JOBS.map(job => job.said)).size, 3);
+  assert.ok(/요\.$/.test(hullWords.next) && hullWords.next.length <= 12 && hullWords.leave.length <= 2);
+  // The propeller keeps no box: the record's shape is what it was.
+  assert.deepEqual(Object.keys(work), ["knots", "barnacles", "anchor"]);
+  assert.equal(JSON.stringify(Object.keys(normalizeFar(null))), JSON.stringify(["stage", "ship", "turtle", "fins", "found", "leap", "finale", "finRadio"]));
 });
 
-test("하다 만 옛 기록도 막히지 않는다: 덜 채운 칸은 아직 안 한 일이고 한 번이면 끝난다", () => {
+test("하다 만 옛 기록도 막히지 않는다: 덜 채운 칸은 아직 안 한 일이고 배지는 한 만큼 찬다", () => {
   const old = normalizeFar({ stage: stage.ship, ship: { knots: [0, .4, 1], barnacles: [[1, 1, 1], [1, .4, 0], [0, 0, 0], [1, 1, 1], [1, 1, .6]], anchor: .4 } }, stage.ship).ship;
   assert.deepEqual(old.knots, [0, .4, 1]);
   assert.equal(old.anchor, .4);
   assert.deepEqual(openJobs(old).map(job => job.id), ["net", "shellsAft", "shellsFore", "anchor"]);
-  assert.deepEqual(shipFill(old), [0, .4, 0]);
+  const fill = shipFill(old);
+  assert.ok(Math.abs(fill[0] - 1.4 / 3) < 1e-9 && Math.abs(fill[1] - 10 / 15) < 1e-9 && fill[2] === .4);
   for (const job of JOBS) assert.equal(finishJob(old, job), true);
   assert.equal(shipDone(old), true);
   // A record with only the anchor left asks for the anchor alone.
   const nearly = normalizeFar({ stage: stage.ship, ship: { knots: [1, 1, 1], barnacles: Array.from({ length: 5 }, () => [1, 1, 1]), anchor: 0 } }, stage.ship).ship;
   assert.deepEqual(openJobs(nearly).map(job => job.id), ["anchor"]);
   assert.deepEqual(shipFill(nearly), [1, 1, 0]);
+  // With every box full the stage is still the boat's until the propeller has been turned.
+  assert.equal(normalizeFar({ stage: stage.ship, ship: { knots: [1, 1, 1], barnacles: Array.from({ length: 5 }, () => [1, 1, 1]), anchor: 1 } }, stage.ship).stage, stage.ship);
 });
 
 test("그림자는 배 밑 위에서 앞 장들과 같은 세기이고, 배 밖으로 나가면 옅어지다 사라진다", () => {

@@ -176,11 +176,11 @@ test("a tank hunt followed by a 2D target save keeps deep counts and all three s
   get("entries").children[8].children[0].emit("click");
   assert.equal(get("find").hidden, false);
   get("find").emit("click");
-  assert.deepEqual(JSON.parse(stored), { ...old, counts: [...old.counts, 0, 0, 0], target: 8 });
+  assert.deepEqual(JSON.parse(stored), { ...old, counts: [...old.counts, 0, 0, 0, 0], target: 8 });
   await import("../site/studies/captain-dive/journey.mjs?test=story");
   get("cards").children[1].onclick();
   get("choose").onclick();
-  assert.deepEqual(JSON.parse(stored), { ...old, counts: [...old.counts, 0, 0, 0], target: 1 });
+  assert.deepEqual(JSON.parse(stored), { ...old, counts: [...old.counts, 0, 0, 0, 0], target: 1 });
   ids.clear();
   stored = JSON.stringify({ counts: [1, 1, 1, 0, 2] });
   await import("../site/studies/captain-dive/tank.mjs?test=locked");

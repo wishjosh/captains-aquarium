@@ -1,9 +1,9 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid44";
-import { homePose, shoalScale, tankLengths } from "./tank-rules.mjs?v=kid44";
-import { reefSizes } from "./reef-size.mjs?v=kid44";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid44";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid44";
+import { loadReefModels } from "./reef-fish.mjs?v=kid45";
+import { homePose, shoalScale, tankLengths } from "./tank-rules.mjs?v=kid45";
+import { reefSizes } from "./reef-size.mjs?v=kid45";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid45";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid45";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));
@@ -98,6 +98,9 @@ export async function createTank(
       const node = makeFish(card.id);
       const ray = card.id === STINGRAY_ID;
       if (ray) node.userData.setPose(.35, .52, 0, 1);
+      const lion = card.id === LIONFISH_ID;
+      // Measured and photographed with the fans open: they are what this fish came to show.
+      if (lion) node.userData.setPose(.4, 1, 0, 0);
       // Long fish widen the portrait and the close view so the tail stays in frame.
       const box = drawnBounds(node),
         size = box.getSize(point),
@@ -113,8 +116,9 @@ export async function createTank(
         photoCamera.updateProjectionMatrix();
         node.rotation.set(0, -1.18, card.id === GURNARD_ID ? -.26 : card.id === CATSHARK_ID ? -.14 : 0);
         node.position.copy(shift).negate();
-        if (ray) {
-          node.rotation.set(.63, -.57, .27);
+        if (ray || lion) {
+          if (ray) node.rotation.set(.63, -.57, .27);
+          else node.rotation.set(.2, -.74, 0);
           node.position.set(0, 0, 0);
           node.position.sub(drawnBounds(node).getCenter(point));
         }
@@ -236,6 +240,9 @@ export async function createTank(
       if (!local && r.id === GURNARD_ID) r.node.userData.setTime(t, 1);
       else if (r.id === CATSHARK_ID) {
         r.node.userData.update?.(dt, local ? .22 * Math.sin(.34 * t) : 0);
+      } else if (r.id === LIONFISH_ID) {
+        // Alone in the tank it opens and folds its fans slowly, and stays open in the close view.
+        r.node.userData.setPose(t, local ? .5 + .5 * T.MathUtils.smoothstep(Math.sin(t * .42), -.5, .6) : .95, 0, .2);
       } else if (r.id !== GURNARD_ID && r.id !== STINGRAY_ID) r.node.userData.update?.(dt);
       const badge = badges.get(r.id);
       if (r.slot === (focused === null ? 0 : focusedSlot) && badge && !badge.hidden) {

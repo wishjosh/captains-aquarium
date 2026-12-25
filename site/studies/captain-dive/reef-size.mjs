@@ -1,4 +1,4 @@
-import { STINGRAY_ID } from "./reef-species.mjs?v=kid44";
+import { STINGRAY_ID } from "./reef-species.mjs?v=kid45";
 
 export const CATSHARK_LENGTH = 1.75;
 export const STINGRAY_WIDTH = 1.4;
@@ -21,6 +21,8 @@ const bodies = [
   [1.25, 1.36 * 1.15 / 1.25, .67, .54, .20, .63, .63],
   [1, CATSHARK_LENGTH, .525, .205, .10, .505, .505],
   [3.12, 1, 2.57, .70, .067, .64, 2.53],
+  // Lionfish, 65 cm: fins folded as it rides in a bubble; the open fans reach .84.
+  [1.343, 1, .70, .55, .35, .67, .67],
 ];
 
 export const schoolSize = 1.15;

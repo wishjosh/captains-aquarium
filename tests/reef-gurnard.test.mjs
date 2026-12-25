@@ -1,19 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid44";
-import { GURNARD_ID, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid44";
-import { initialRecord, inTrackRange, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS } from "../site/studies/captain-dive/reef-motion.mjs?v=kid44";
-import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid44";
-import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid44";
-import { GURNARD, gurnardCanTrack, gurnardClear, gurnardResidents, gurnardSpread, newGurnard, stepGurnard } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid44";
-import { bottom, corals, offshore, rocks, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid44";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid44";
-import { Outing } from "../site/studies/captain-dive/reef-companions.mjs?v=kid44";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid45";
+import { GURNARD_ID, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid45";
+import { initialRecord, inTrackRange, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS } from "../site/studies/captain-dive/reef-motion.mjs?v=kid45";
+import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid45";
+import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid45";
+import { GURNARD, gurnardCanTrack, gurnardClear, gurnardResidents, gurnardSpread, newGurnard, stepGurnard } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid45";
+import { bottom, corals, offshore, rocks, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid45";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid45";
+import { Outing } from "../site/studies/captain-dive/reef-companions.mjs?v=kid45";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("the 11th notebook slot accepts exactly species ID 10 from a return address", () => {
   assert.equal(speciesIdFrom("10"), GURNARD_ID);
-  for (const invalid of ["01", " 1", "1.0", "010", "10 ", "10\n", "1e1", "13", "+10", 10])
+  for (const invalid of ["01", " 1", "1.0", "010", "10 ", "10\n", "1e1", "14", "+10", 10])
     assert.equal(speciesIdFrom(invalid), null);
   const cards = tankCollection({ counts: [...Array(10).fill(1), 1] }, "10,0");
   assert.ok(cards[GURNARD_ID].fresh);
@@ -27,7 +27,7 @@ test("an old ten-species record keeps its photos, counts, tank totals, and story
     rockMemoSeen: true, kelpRadioSeen: true, tutorial: { opening: true, near: true, joined: true, bowl: true },
   };
   const read = initialRecord(old);
-  assert.deepEqual(read,{ ...old, counts:[...old.counts,0,0,0], photos:[...old.photos,0,0,0] });
+  assert.deepEqual(read,{ ...old, counts:[...old.counts,0,0,0,0], photos:[...old.photos,0,0,0,0] });
   const cards = tankCollection(read);
   assert.deepEqual(tanks.map(tank=>tankSummary(tank,cards).count),[2,3,2,3,0]);
   assert.equal(cards[8].photos,4);

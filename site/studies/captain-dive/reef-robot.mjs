@@ -1,4 +1,4 @@
-import { bottom } from "./reef-sea.mjs?v=kid44";
+import { bottom } from "./reef-sea.mjs?v=kid45";
 import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 
 const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {
@@ -98,7 +98,7 @@ export function makeRobot(root, T) {
         z += Math.cos(yaw) * .95;
       }
       if (into) {
-        x = aim.x + (aim.x > 0 ? .66 : -.66);
+        x = aim.x + (aim.side ?? (aim.x > 0 ? 1 : -1)) * .66;
         z = aim.z - .21;
         y = aim.y + .64;
       }
@@ -188,7 +188,8 @@ export function restoreScenery({ scene, T }, sites, outcrops) {
   return {
     root, robot, cargo, mobile, returnSchool, bedUrchins,
     sway(time) { kelpShapes.clock.value = time; },
-    school(site, complete, time) {
+    // `spread`: how wide the fish swim, 1 as they are. `size`: how large each is drawn.
+    school(site, complete, time, spread = 1, size = 1) {
       const beds = complete ? [0, 1, 2] : [site];
       const count = complete ? 5 : 12;
       schoolBody.count = schoolTail.count = beds.length * count;
@@ -197,14 +198,14 @@ export function restoreScenery({ scene, T }, sites, outcrops) {
         for (let i = 0; i < count; i++) {
           const id = group * count + i;
           const angle = i * (Math.PI * 2 / count) + time * (.9 + i%3 * .05);
-          const orbit = 1.05 + .56 * Math.sin(angle * 2 + i * 1.6);
+          const orbit = (1.05 + .56 * Math.sin(angle * 2 + i * 1.6)) * spread;
           const y = .76 + (i % 4) * .19 + .22 * Math.sin(angle + i);
           fishPose.position.set(spot.x + Math.cos(angle)*orbit, spot.y + y, spot.z + Math.sin(angle)*orbit*.85);
           fishPose.rotation.set(0, -angle - Math.PI / 2, .09*Math.sin(time*8+i));
-          fishPose.scale.set(1,1,1);
+          fishPose.scale.set(size,size,size);
           fishPose.updateMatrix();
           schoolTail.setMatrixAt(id, fishPose.matrix);
-          fishPose.scale.set(.22,.113,.103);
+          fishPose.scale.set(.22*size,.113*size,.103*size);
           fishPose.updateMatrix();
           schoolBody.setMatrixAt(id, fishPose.matrix);
         }

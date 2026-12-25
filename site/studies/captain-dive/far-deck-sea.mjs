@@ -2,15 +2,16 @@
 // to four: the captain walks the deck, the dolphins pass in the water beside it, and the view
 // follows the captain without ever turning. At the rail the camera is raised, and the far sea
 // of `far-deck-lens.mjs` takes the screen until the photograph is taken.
-import { T } from "./reef-world.mjs?v=kid44";
-import { createShip, cross, stations } from "./far-ship.mjs?v=kid44";
-import { createDolphin } from "./far-dolphin.mjs?v=kid44";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid44";
-import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid44";
-import { softLight } from "./far-turtle-sea.mjs?v=kid44";
-import { viewTall } from "./far-hull-swim.mjs?v=kid44";
-import { lensSea } from "./far-deck-lens.mjs?v=kid44";
-import { SHIP, VIEW, leanFor } from "./far-deck-rules.mjs?v=kid44";
+import { T } from "./reef-world.mjs?v=kid45";
+import { createShip, cross, stations } from "./far-ship.mjs?v=kid45";
+import { createDolphin } from "./far-dolphin.mjs?v=kid45";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid45";
+import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid45";
+import { softLight } from "./far-turtle-sea.mjs?v=kid45";
+import { viewTall } from "./far-hull-swim.mjs?v=kid45";
+import { lensSea } from "./far-deck-lens.mjs?v=kid45";
+import { SHIP, VIEW, leanFor } from "./far-deck-rules.mjs?v=kid45";
+import { cameraModel } from "./reef-restore-work.mjs?v=kid45";
 
 // The dolphins are as long beside the boat as they are in life.
 export const DOLPHIN = 1.6;
@@ -135,6 +136,11 @@ export function deckSea({ renderer, canvas, captain, keep }) {
   captain.action = null;
   // Out of the water the captain wears no bubble, as on the small boat.
   const land = new LandCaptain(null, crew, captain);
+  // The camera he brings up at the rail, between his two hands.
+  const held = cameraModel(T);
+  held.visible = false;
+  held.scale.setScalar(1.5);
+  crew.add(held);
   const blob = mesh(scene, new T.CircleGeometry(.62, 20), new T.MeshBasicMaterial({
     color: "#3a2416", transparent: true, opacity: .3, depthWrite: false }), 0, SHIP.deck + .03, 0);
   blob.rotation.x = -Math.PI / 2;
@@ -189,6 +195,12 @@ export function deckSea({ renderer, canvas, captain, keep }) {
     land.root.updateMatrixWorld(true);
     blob.position.x = pose.x;
     blob.position.z = pose.z;
+    held.visible = (pose.hold ?? 0) > .25;
+    if (held.visible) {
+      held.position.copy(land.hands[0]).add(land.hands[1]).multiplyScalar(.5);
+      held.position.y += .08;
+      held.rotation.y = -pose.heading;
+    }
   }
   function project(pos) {
     projected.set(pos.x, pos.y ?? 0, pos.z).project(eye);

@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid44";
-import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid44";
-import { growFrame } from "../site/studies/captain-dive/reef-nursery.mjs?v=kid44";
-import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid44";
+import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid45";
+import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid45";
+import { growFrame } from "../site/studies/captain-dive/reef-nursery.mjs?v=kid45";
+import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid45";
 import {
   advanceRestore, clearedUrchin, farFromRestoration, GROW_SECONDS, normalizeRestore, outcrops, phase,
   restoreKey, restoreMode, restoreSites, restoreStore, safeRestoreMove,
-} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid44";
-import { DIM, FAINT, FAR, lightAt, PLANT_ACT, steadySite, SWITCH } from "../site/studies/captain-dive/reef-restore-near.mjs?v=kid44";
-import { nearJobs } from "../site/studies/captain-dive/reef-restore-jobs.mjs?v=kid44";
-import { LEAVE, NEAR, nearStep, SHOT_TIME } from "../site/studies/captain-dive/reef-compare.mjs?v=kid44";
-import { jobNames, SECONDS } from "../site/studies/captain-dive/forest-rules.mjs?v=kid44";
-import { restoreWords } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid44";
+} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid45";
+import { DIM, FAINT, FAR, lightAt, steadySite, SWITCH } from "../site/studies/captain-dive/reef-restore-near.mjs?v=kid45";
+import { nearJobs } from "../site/studies/captain-dive/reef-restore-jobs.mjs?v=kid45";
+import { LEAVE, NEAR, nearStep, SHOT_TIME } from "../site/studies/captain-dive/reef-compare.mjs?v=kid45";
+import { jobNames, SECONDS } from "../site/studies/captain-dive/forest-rules.mjs?v=kid45";
+import { restoreWords } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid45";
 
 class Storage {
   data = new Map();
@@ -138,7 +138,10 @@ test("one press does each job: the forest's planting, its name and its time", ()
   assert.ok(jobs.plant.button.includes("<b>" + jobNames.p.press + "</b>"));
   assert.equal(jobs.photo.button, undefined, "the photo keeps chapter three's camera");
   assert.equal(jobs.photo.name, "작은 물고기");
-  assert.ok(Math.abs(SHOT_TIME + PLANT_ACT - SECONDS.p) < 1e-9);
+  // The press only takes the captain to the bed; the planting itself is done by holding the next
+  // button (see reef-restore-hands.test.mjs), so it no longer takes the forest's one-press time.
+  assert.ok(jobs.press.button.includes("<b>꾹 누르기</b>"));
+  assert.ok(SHOT_TIME > 0 && SECONDS.p > 0);
   // The light is full from far off, thins on the way in and is out while the button is up.
   assert.equal(lightAt(FAR + 3, false), 1);
   assert.equal(lightAt(DIM - 1, false), FAINT);

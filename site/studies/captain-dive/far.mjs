@@ -1,24 +1,26 @@
-import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid44";
-import { dialogue } from "./far-dialogue.mjs?v=kid44";
-import { talkBox } from "./reef-talk.mjs?v=kid44";
-import { farWorld } from "./far-world.mjs?v=kid44";
-import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid44";
-import { newSwimmer } from "./reef-motion.mjs?v=kid44";
-import { hullView } from "./far-hull-view.mjs?v=kid44";
-import { turtleView } from "./far-turtle-view.mjs?v=kid44";
-import { buoyFilm } from "./far-dolphin-view.mjs?v=kid44";
-import { deckView } from "./far-deck-view.mjs?v=kid44";
+import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid45";
+import { dialogue } from "./far-dialogue.mjs?v=kid45";
+import { talkBox } from "./reef-talk.mjs?v=kid45";
+import { farWorld } from "./far-world.mjs?v=kid45";
+import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid45";
+import { newSwimmer } from "./reef-motion.mjs?v=kid45";
+import { hullView } from "./far-hull-view.mjs?v=kid45";
+import { SOUNDS as hullSounds } from "./far-hull-work.mjs?v=kid45";
+import { turtleView } from "./far-turtle-view.mjs?v=kid45";
+import { buoyFilm } from "./far-dolphin-view.mjs?v=kid45";
+import { deckView } from "./far-deck-view.mjs?v=kid45";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
-import { digitalTank } from "./far-exhibit.mjs?v=kid44";
-import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid44";
-import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid44";
-import { pastEntry } from "./reef-past.mjs?v=kid44";
-import { farNotePage } from "./far-notebook.mjs?v=kid44";
-import { forestNotePage } from "./forest-note.mjs?v=kid44";
-import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid44";
-import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid44";
-import { journeyKey } from "./reef-settings.mjs?v=kid44";
-import { visit, visitEnds } from "./jeju-visit.mjs?v=kid44";
+import { digitalTank } from "./far-exhibit.mjs?v=kid45";
+import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid45";
+import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid45";
+import { pastEntry } from "./reef-past.mjs?v=kid45";
+import { farNotePage } from "./far-notebook.mjs?v=kid45";
+import { forestNotePage } from "./forest-note.mjs?v=kid45";
+import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid45";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid45";
+import { journeyKey } from "./reef-settings.mjs?v=kid45";
+import { visit, visitEnds } from "./jeju-visit.mjs?v=kid45";
+import { SAIL, nextShot, sailOver } from "./far-sail-rules.mjs?v=kid45";
 
 const $ = id => document.getElementById("far-" + id);
 const mode = farMode(new URLSearchParams(location.search));
@@ -48,10 +50,15 @@ async function open() {
   const audio=new CaptureAudio();
   let turnInput, savedPhoto, takePhoto, displayBadges, talkDone = false;
   let repairFace;
+  // Between two views of the boat setting out the picture dips to dark.
+  const sailShade = document.createElement("div");
+  sailShade.id = "far-sail-shade";
+  canvas.after(sailShade);
   const keys = new Set();
   const resetPointer = () => {
     if (turnInput && canvas.hasPointerCapture(turnInput.id)) canvas.releasePointerCapture(turnInput.id);
     turnInput = null;
+    hull?.letGo();
     stick.hidden = true;
     player.rearTime = 0;
     player.driving = false;
@@ -210,6 +217,8 @@ async function open() {
     } else if (type==="whistle") {
       audio.tone(1410,2380,.26,.115);
       audio.tone(2380,1610,.27,.099,.24);
+    } else if (hullSounds[type]) {
+      for (const [voice, ...values] of hullSounds[type]) audio[voice](...values);
     } else audio.cue(type);
   }
   function activateSound() {
@@ -232,7 +241,7 @@ async function open() {
   }
   function displayArt(kind, file) {
     picture.dataset.art = kind;
-    art.src = file + "?v=kid44";
+    art.src = file + "?v=kid45";
     picture.hidden = false;
     $("jeju").hidden = kind !== "map";
     $("title").hidden = kind !== "cover";
@@ -265,6 +274,9 @@ async function open() {
     document.body.dataset.ending = "false";
     // Shown again before a scene is made below: a hidden canvas has no size to fit the view to.
     canvas.hidden = true;
+    sailShade.style.opacity = "0";
+    // The boat's setting out is made ready while the talk before it is read, so it opens without a pause.
+    if (current === stage.repair) setTimeout(() => { if (current === stage.repair) world.prepare("departure"); }, 250);
     displayBadges = null;
     $("progress").replaceChildren();
     $("back").hidden = true;
@@ -283,12 +295,13 @@ async function open() {
       canvas.hidden = false;
       ocean = world.show("ship");
       document.body.dataset.swim = "ship";
-      // Come close, press, and the captain mends it: the view follows and never turns.
+      // Come close, press, and the captain takes hold: the finger does the work, and the view never turns.
       if (current === stage.ship) repairFace = null;
       else if (repairFace) Object.assign(player,repairFace);
       hull ??= hullView({
-        sea: ocean, hud: ui, state, player, fresh: !repairFace,
+        sea: ocean, hud: ui, canvas, state, player, fresh: !repairFace,
         axis: readAxis, line, badges, stop: stopInput, save, cue,
+        hum: level => audio.update(halted() || document.hidden ? 0 : level, false),
         point: (turn, distance) => strip.point(turn, distance),
         top: () => ($("radio").hidden ? text.hidden ? strip.root : text : $("radio")).getBoundingClientRect().bottom,
         greet: radio,
@@ -377,6 +390,8 @@ async function open() {
     if (!canPlay() || turnInput || e.button !== 0 || dolphin?.looking) return;
     e.preventDefault();
     activateSound();
+    // With a job in hand under the boat the touch is the hand's, and the stick rests.
+    if (hull?.grasp(e)) return;
     turnInput={id:e.pointerId,left:e.clientX,top:e.clientY,x:0,z:0};
     const center=stickCenter(e.clientX,e.clientY,canvas.clientWidth,canvas.clientHeight,{
       map:ui.querySelector(".far-header").getBoundingClientRect(),
@@ -390,11 +405,19 @@ async function open() {
     pointStick(e);
   });
   canvas.addEventListener("pointermove",pointStick);
+  // The boat setting out is only watched: a tap goes on to the next view.
+  const onward = () => {
+    if (current!==stage.departure || halted() || document.hidden || clock.age<.4) return false;
+    clock.age=nextShot(clock.age);
+    return true;
+  };
+  canvas.addEventListener("pointerdown",e=>{ if (e.button===0) onward(); });
   for (const event of ["pointerup","lostpointercapture","pointercancel"]) canvas.addEventListener(event,e=>{
     if (e.pointerId===turnInput?.id) resetPointer();
   });
   document.addEventListener("pointerdown",activateSound,{once:true,capture:true});
   document.addEventListener("keydown",e=>{
+    if ((e.code==="Space" || e.key==="Enter") && onward()) return e.preventDefault();
     if (!canPlay()) return;
     if (e.key.startsWith("Arrow")) { e.preventDefault(); keys.add(e.key); }
     if (e.code==="Space" && (turtle ?? hull ?? dolphin)?.press()) e.preventDefault();
@@ -446,13 +469,12 @@ async function open() {
       talk(dialogue.harborCrew,next);
     } else if (current===stage.ship || current===stage.repair) done=shipFrame(dt,current===stage.ship && !talking);
     else if (current===stage.departure || current===stage.turtleTalk) {
-      ocean.ship.root.position.z=-12-Math.min(4,clock.age)*2.5;
-      ocean.ship.root.position.x= -.55*clock.age;
-      ocean.ship.root.position.y=.075*Math.sin(clock.time*2.1);
-      world.setupCamera({time:clock.time,dt});
-      if (current===stage.departure) {
+      // The talk comes over the last view, which stays as the film left it.
+      const sailing=current===stage.departure;
+      sailShade.style.opacity=String(ocean.frame(sailing ? clock.age : SAIL.seconds));
+      if (sailing) {
         $("radio").hidden=false;
-        done=clock.age>=4;
+        done=sailOver(clock.age);
       }
     } else if (current===stage.turtle || current===stage.dolphinTalk) done=turtle.frame(dt,current===stage.turtle && !talking,clock.time);
     else if (current===stage.dolphin) done=dolphin.frame(dt,!talking,clock.time);

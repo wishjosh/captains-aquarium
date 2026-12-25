@@ -54,7 +54,7 @@ test('stingray two eyes protrude above the dorsal disc, with pelvic fins and no 
     assert.equal(data.eyes, 2);
     assert.equal(data.spiracles, 2);
     assert.equal(data.gillSlitsPerSide, 5);
-    const { geometry } = ray.getObjectByName('eyes-and-markings');
+    const { geometry } = ray.getObjectByName('eyes');
     const pos = geometry.attributes.position;
     const disc = discOf(ray).attributes.position;
     for (const [start, end] of geometry.userData.eyeRanges) {
@@ -69,7 +69,7 @@ test('stingray two eyes protrude above the dorsal disc, with pelvic fins and no 
       }
       assert.ok(Number.isFinite(localDiscTop) && eye.max.y > localDiscTop);
     }
-    assert.deepEqual(meshes(ray).map(mesh => mesh.name), ['disc', 'tail-and-spine', 'eyes-and-markings']);
+    assert.deepEqual(meshes(ray).map(mesh => mesh.name), ['disc', 'tail-and-spine', 'markings', 'eyes']);
   });
 });
 
@@ -198,7 +198,8 @@ test('stingray draw-call and triangle budgets, resource cleanup and repeated dis
     assert.equal(triangles, info.triangles);
     const calls = list.reduce((sum, mesh) => sum + (Array.isArray(mesh.material) ? mesh.geometry.groups.length : 1), 0);
     assert.equal(calls, info.calls);
-    assert.ok(triangles <= 2000 && calls <= 7);
+    // The two round eyes (sea-eye.mjs) are 240 triangles each, as on the breams.
+    assert.ok(triangles <= 2300 && calls <= 7);
     const resources = [...list.map(mesh => mesh.geometry), ...new Set(list.map(mesh => mesh.material))];
     let disposed = 0;
     resources.forEach(resource => resource.addEventListener('dispose', () => disposed++));

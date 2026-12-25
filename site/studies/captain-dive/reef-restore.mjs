@@ -1,16 +1,20 @@
 import {
   advanceRestore, distance, farFromRestoration, outcrops, phase, PLANT_SECONDS,
   restoreApproach, restoreBerthPhase, restoreSites, restoreStore, safeRestoreMove,
-} from "./reef-restore-state.mjs?v=kid44";
-import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid44";
-import { restoreScenery } from "./reef-robot.mjs?v=kid44";
-import { showNursery } from "./reef-nursery.mjs?v=kid44";
-import { bedLights, PLANT_ACT, steadySite } from "./reef-restore-near.mjs?v=kid44";
-import { faceSubject } from "./reef-compare.mjs?v=kid44";
+} from "./reef-restore-state.mjs?v=kid45";
+import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid45";
+import { restoreScenery } from "./reef-robot.mjs?v=kid45";
+import { showNursery } from "./reef-nursery.mjs?v=kid45";
+import { bedLights, steadySite } from "./reef-restore-near.mjs?v=kid45";
+import { faceSubject, nearStep } from "./reef-compare.mjs?v=kid45";
+import {
+  ARC, BODY, DWELL, HELD, SHOT, stayStep, EDGE, ROOT, SHOAL, WAYS, dwellStep, glideStep, partOf, pressShoal, reachPose, rootStep,
+  seedlingLean, shoalAt, shoalSpread, shotStand, standFor, standOff, waveAt, wayRound, workOf,
+} from "./reef-restore-hands.mjs?v=kid45";
+import { handWork } from "./reef-restore-work.mjs?v=kid45";
+import { HOME } from "./reef-buoys.mjs?v=kid45";
 
-// How far the gliding captain tips to bring his hands down to a bed, in radians.
-const BEND = .9;
-const asset = name => name + ".webp?v=kid44";
+const asset = name => name + ".webp?v=kid45";
 const total = list => list.filter(Boolean).length;
 const all = list => total(list) === restoreSites.length;
 const nearest = (p, allowed) => restoreSites.reduce((best, site, i) =>
@@ -69,7 +73,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-restore.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-restore.css?v=kid44";
+  css.href = "reef-restore.css?v=kid45";
   document.head.append(css);
 }
 function pictureScene(dialog, image, text, enableTap, next) {
@@ -117,6 +121,18 @@ function pictureScene(dialog, image, text, enableTap, next) {
   button.focus({ preventScroll: true });
 }
 
+// The flag is held HOLD above its foot and comes in RAISE above the rock. It goes into the rock in
+// STAB, and the captain stays by it until SET. Buoy hands the young kelp over in HAND; planted, it
+// opens for BLOOM before the captain lets go. SEED: the young kelp on the rock, as a share of a planted one.
+const HOLD = .5, RAISE = .46, STAB = .16, SET = .55, HAND = .6, BLOOM = 1.15, SEED = .68;
+// How long the captain looks at what he took.
+const TAKEN = 1.3;
+// The small fish are drawn this much larger than they were, so that a child sees them gather.
+const FISH = 1.5;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
+const STILL = Object.freeze({ push: 0, coming: 0, side: 1, count: 0, u: 0 });
+
 export function createRestore({ mode, storage, talk, enableTap, hud, audio, world, showNote, flash, camera, stop, jobs }) {
   loadStyles();
   for (const name of ["haenyeo-work", "harbor-repair", "talk-haenyeo"]) {
@@ -127,6 +143,7 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
   const lights = bedLights(world, restoreSites);
   // The small fish circle a little over their bed.
   const schools = restoreSites.map(site => ({ ...site, y: site.y + .98 }));
+  const hand = handWork(world, hud, view.root.map(item => item.flag.parent), jobs.press.button);
   const cleanup = document.createElement("dialog");
   document.body.append(cleanup);
   const status = document.createElement("div");
@@ -136,12 +153,23 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
   hud.querySelector(".bottom-ui").prepend(status);
   let modalPhase, revealBed = false, photoUntil = -Infinity;
   let active = false, travel = 0, pulse = 0, clock = 0, newFlag, sinceDive = 0;
-  // `pointed`: the bed the arrow keeps to. `act`: the bed Buoy is planting and for how long.
-  // `lean`: how far the captain has bent down to the bed, 0 to 1.
-  // `offered`: the bed whose button is up, or -1.
-  let pointed = -1, act = null, lean = 0, offered = -1;
-  const sproutAge = restoreSites.map(() => 2), pop = restoreSites.map(() => null);
+  // `pointed`: the bed the arrow keeps to. `offered`: the bed whose button is up or is being worked on, or -1.
+  let pointed = -1, offered = -1;
+  // `task`: what the captain's own hands are doing, from the press until it is done or he swims off.
+  //   flag: go, stab. plant: go, hand, press, bloom. photo: aim, taken.
+  // `lean`: how far he has gone down to the bed, 0 to 1. `ramp`: how far the reaching pose has come in.
+  // `goal`: where his palms are to be. `fix`: what is added so that they are drawn exactly there.
+  // `way`: how he is down at the bed (see WAYS). `arms`: how far his arms have left the glide for the rock.
+  // `glad`: how far he has straightened up from a planted kelp. `squeeze`: how far he bears down on the rock.
+  let task = null, lean = 0, ramp = 0, goal = null, dwell = 0, saidUntil = -Infinity, spread = 1, way = WAYS.dive, arms = 0, nod = 0;
+  let glad = 0, squeeze = 0;
+  // `swum`: the thumb has moved him on this dive. Until then the camera waits a little longer.
+  let swum = false, stay = null;
+  const { T } = world, palms = [new T.Vector3(), new T.Vector3()], fix = new T.Vector3();
+  const reachTo = [new T.Vector3(), new T.Vector3()], elbow = [new T.Vector3(), new T.Vector3()], across = new T.Vector3(), want = new T.Vector3();
+  const sproutAge = restoreSites.map(() => 2), pop = restoreSites.map(() => null), tilt = restoreSites.map(() => 0);
   const save = () => store.save(state);
+  const part = i => partOf(state.work[i], PLANT_SECONDS);
   cleanup.addEventListener("close", () => {
     if (active && modalPhase === state.phase && !cleanup.open) cleanup.showModal();
   });
@@ -206,10 +234,163 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
   }
   // Which beds are still to do in this part of the story, or null when it has none.
   const openBeds = () => state.phase === phase.find && !all(state.found) ? i => !state.found[i]
-    : state.phase === phase.plant && !all(state.planted) ? i => !state.planted[i] && act?.index !== i : null;
+    : state.phase === phase.plant && !all(state.planted) ? i => !state.planted[i] : null;
   function point(player) {
     const open = openBeds();
     return pointed = open ? steadySite(pointed, restoreSites, open, player) : -1;
+  }
+  // Where the captain's palms were drawn last, midway between the two. Null for a model without them.
+  function palmsNow() {
+    const marks = world.captain.equipment?.palms;
+    if (!marks) return null;
+    marks.forEach((mark, i) => mark.getWorldPosition(palms[i]));
+    return palms[0].add(palms[1]).multiplyScalar(.5);
+  }
+  // Called by the world once the model is tipped: the arms reach for the rock, the head nods.
+  function poseArms(captain) {
+    const body = captain.body;
+    if (arms > .01) for (const [k, side] of ["l", "r"].entries()) body.reach(side, reachTo[k], elbow[k], arms);
+    if (Math.abs(nod) > .01) body.turnAbout(captain.bones.Head, across, nod);
+    captain.root.updateMatrixWorld(true);
+  }
+  const rockAt = (spot, y) => {
+    const p = { x: spot.x, z: spot.z, y };
+    safeRestoreMove(p, 0, 0);
+    return Math.hypot(p.x - spot.x, p.z - spot.z) > .02;
+  };
+  // The button is pressed: from here the captain goes to the bed and works at it by himself.
+  // The flag goes in from whichever side he came, head down. To plant he comes round to the north
+  // side and leans in, so that the bed and the young kelp lie clear of his helmet.
+  function begin(kind, index, player) {
+    const bed = restoreSites[index], off = kind === "flag" ? 0 : EDGE;
+    way = kind === "flag" ? WAYS.dive : WAYS.kneel;
+    const stand = standFor(bed, player, spot => rockAt(spot, player.y), standOff(way) + off, kind === "flag" ? Math.PI - ARC.south : ARC.north);
+    task = { kind, index, stage: "go", age: 0, stand, pace: { v: Math.min(3.4, Math.hypot(player.vx, player.vz)), age: 0 },
+      path: kind === "flag" ? [stand] : wayRound(player, stand, bed), left: Infinity,
+      at: { x: bed.x + Math.sin(stand.bearing) * off, z: bed.z - Math.cos(stand.bearing) * off },
+      waited: 0, held: 0, saved: part(index), was: false, surge: 0 };
+  }
+  function leave() {
+    if (task?.kind === "plant" && task.stage === "press") save();
+    task = null;
+  }
+  const still = player => Object.assign(player, { vx: 0, vz: 0, turn: 0, cruise: 0, driveX: 0, driveZ: 0, yaw: 0 });
+  // One frame of the captain's work at a bed.
+  function labour(player, dt) {
+    const i = task.index, bed = restoreSites[i];
+    task.age += dt;
+    // He looks where he is going, and turns to the bed as he comes to it.
+    const ahead = task.stage === "go" && task.left > 1.1 ? task.path[0] : bed;
+    player.heading = faceSubject(player.heading, player, ahead, 1 - Math.exp(-dt * 11));
+    let down = 1;
+    if (task.stage === "go") {
+      task.left = glideStep(player, task.path, dt, task.pace, (p, dx, dz) => safeRestoreMove(p, dx, dz));
+      down = clamp(1 - (task.left - .15) / 1.5, 0, 1);
+      if (!task.left && lean > .92) {
+        task.stage = task.kind === "flag" ? "stab" : part(i) > 0 ? "press" : "hand";
+        task.age = 0;
+      }
+    } else still(player);
+    lean += (down - lean) * (1 - Math.exp(-dt * 10));
+    if (task.kind === "flag") {
+      const fall = task.stage === "stab" ? Math.min(1, task.age / STAB) : 0;
+      goal = { x: bed.x, y: bed.y - .21 + HOLD + RAISE * (1 - fall * fall), z: bed.z };
+      if (task.stage === "stab" && fall === 1 && !state.found[i]) {
+        // The flag is in the rock.
+        state.found[i] = true;
+        newFlag = { index: i, age: 0 };
+        if (total(state.found) === 1) {
+          state.beforeSite = i;
+          save();
+          snapshot("before", bed);
+        } else save();
+        audio.cue("secured");
+      }
+      if (task.stage === "stab" && task.age >= SET) task = null;
+      return;
+    }
+    const held = task.stage === "press" && hand.press.held;
+    goal = { x: task.at.x, y: bed.y + .1, z: task.at.z };
+    if (task.stage === "hand" && task.age >= HAND) {
+      // The young kelp is out of its bubble and on the rock.
+      state.work[i] = Math.max(state.work[i], workOf(.02, PLANT_SECONDS));
+      pop[i] = { age: 0 };
+      audio.tone(620, 880, .09, .06);
+      save();
+      task.stage = "press";
+      task.age = 0;
+    } else if (task.stage === "press") {
+      const done = total(state.planted), taps = hand.press.taps(), wave = waveAt(task.age, done), before = part(i);
+      if (taps) audio.tone(520, 610, .05, .05);
+      task.waited = held || taps ? 0 : task.waited + dt;
+      if (held) task.held += dt;
+      const now = rootStep(before, held, wave, dt, done, task.waited);
+      // A wave held through is heard and seen: the roots shoot out.
+      const shooting = (now - before) / Math.max(dt, 1e-3) > ROOT.creep * 1.5;
+      task.surge += ((shooting ? 1 : 0) - task.surge) * (1 - Math.exp(-dt * 12));
+      if (shooting && (task.sung ?? -1) !== wave.count) { task.sung = wave.count; audio.tone(440, 880, .5, .05); }
+      state.work[i] = Math.max(state.work[i], workOf(now, PLANT_SECONDS));
+      // Kept as it goes, and whenever the thumb comes up.
+      if (now - task.saved >= .08 || (task.was && !held)) { task.saved = now; save(); }
+      task.was = held;
+      if (now >= 1) {
+        state.planted[i] = true;
+        state.work[i] = PLANT_SECONDS;
+        sproutAge[i] = 0;
+        // Use an exposed bed so the school is visible from the swim camera.
+        if (all(state.planted)) state.photoSite = nearest(player, i => i < 3);
+        audio.cue("impact");
+        audio.cue("secured");
+        hand.cheer(bed);
+        save();
+        task.stage = "bloom";
+        task.age = 0;
+      }
+    } else if (task.stage === "bloom" && task.age >= BLOOM) task = null;
+  }
+  // The camera is up: the fish drift apart and together, and one press takes them.
+  function aim(player, dt) {
+    const school = schools[task.index];
+    task.age += dt;
+    player.heading = faceSubject(player.heading, player, school, 1 - Math.exp(-dt * 9));
+    goal = null;
+    lean += (0 - lean) * (1 - Math.exp(-dt * 10));
+    if (task.stage === "go") {
+      // He swims to where he does not lie between the eye and the fish; their name and light stay up.
+      camera.borrow(world, player, dt, [school], jobs.photo.name, jobs.photo.size, jobs.photo.light, stop, { edge: false, near: 0, leave: 0 });
+      if (glideStep(player, task.path, dt, task.pace, (p, dx, dz) => safeRestoreMove(p, dx, dz))) return;
+      task.stage = "aim";
+      task.age = 0;
+    }
+    still(player);
+    if (task.stage === "taken") {
+      if (task.age >= TAKEN) task = null;
+      return;
+    }
+    task.close = shoalAt(task.age, task.misses);
+    // After a press the button is put away for a moment, and it comes up again.
+    if (task.skip > 0) return void task.skip--;
+    const met = camera.borrow(world, player, dt, [school], jobs.photo.name, jobs.photo.size, jobs.photo.light, stop,
+      { edge: false, near: 9, leave: 9 });
+    if (!met.turning && !met.taken) return;
+    task.skip = 2;
+    if (pressShoal(task.age, task.misses) === "early") {
+      task.misses++;
+      saidUntil = clock + SHOAL.said;
+      audio.tone(300, 260, .12, .05);
+      return;
+    }
+    const site = restoreSites[state.photoSite];
+    state.photo = true;
+    snapshot("fish", site);
+    const prior = store.read();
+    snapshot("after", restoreSites[prior.found.some(Boolean) ? prior.beforeSite : state.beforeSite]);
+    photoUntil = clock + 2;
+    flash?.();
+    audio.cue("secured");
+    save();
+    task.stage = "taken";
+    task.age = 0;
   }
   function scenery(player, dt, diving, away, cue, working, lamp, help, companions = [], flashAge = Infinity) {
     const carried = state.phase === phase.plant && !all(state.planted);
@@ -220,26 +401,55 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     world.setRestoreUrchins(cleared);
     view.bedUrchins.visible = !cleared;
     view.sway(clock);
-    // Buoy takes the young kelp of the bed it works on and sets it down as the flag goes in.
-    const carrying = carried && working ? restoreSites.indexOf(cue) : -1, u = act ? act.t / PLANT_ACT : 0;
+    // The flag is in the captain's hands until it is in the rock.
+    const gripped = task?.kind === "flag" && !state.found[task.index] ? palmsNow() : null;
+    // Buoy brings the young kelp of the bed the captain has gone to, and hands it down to the rock.
+    const handing = task?.kind === "plant" && part(task.index) === 0 ? task.index : -1;
+    const given = handing >= 0 && task.stage === "hand" ? smooth(task.age / HAND) : 0;
+    if (newFlag && (newFlag.age += dt) >= .3) newFlag = null;
+    let windy = -1;
     for (const [i, item] of view.root.entries()) {
-      item.flag.visible = state.found[i] && !state.planted[i] && !(newFlag?.index === i && newFlag.age < .4);
-      item.flag.position.y = act?.index === i ? -1.3 * Math.max(0, (u - .5) / .5) : 0;
-      // A new flag springs up, large enough to tell from the pale rocks around it.
-      const up = newFlag?.index === i ? Math.max(0, (newFlag.age - .4) / .25) : 1;
-      item.flag.scale.setScalar(1.7 * (.4 + .6 * up + .28 * Math.sin(Math.PI * up)));
-      item.mount.visible = state.planted[i];
-      item.tablet.visible = state.planted[i];
-      item.kelp.visible = state.planted[i] && !(pop[i] && pop[i].age < .22);
-      if (state.planted[i]) {
-        sproutAge[i] += dt;
-        const size = ((state.phase >= phase.revisit ? 1.00 : .57) + state.visits * .050) * Math.min(1, Math.max(.04,sproutAge[i] / 1.28));
-        item.kelp.scale.setScalar(size);
-        item.kelp.rotation.z = Math.sin(clock * 1.7 + i) * .065;
+      const seeded = !state.planted[i] && part(i) > 0, mine = task?.index === i && task.kind !== "photo";
+      item.flag.visible = (!!gripped && mine) || (state.found[i] && !state.planted[i] && !seeded);
+      if (gripped && mine) {
+        const at = item.flag.parent.position;
+        item.flag.position.set(gripped.x - at.x, gripped.y - HOLD - at.y, gripped.z - at.z);
+        // Its cloth flies on the far side of the pole from him, clear of his head.
+        item.flag.rotation.y = Math.atan2(-Math.cos(task.stand.bearing), -Math.sin(task.stand.bearing));
+        item.flag.scale.setScalar(1.7 * Math.min(1, .3 + task.age / .12));
+      } else {
+        // Set in the rock it springs, large enough to tell from the pale rocks around it. It goes
+        // down into the rock as the young kelp takes its place.
+        const up = newFlag?.index === i ? newFlag.age / .3 : 1;
+        item.flag.position.set(0, i === handing ? -1.3 * given : 0, 0);
+        item.flag.scale.setScalar(1.7 * (.78 + .22 * up + .2 * Math.sin(Math.PI * up)));
       }
+      item.mount.visible = state.planted[i] || seeded;
+      item.tablet.visible = state.planted[i];
+      item.kelp.visible = (state.planted[i] || seeded) && !(pop[i] && pop[i].age < .22);
+      if (state.planted[i]) {
+        // Planted, it opens out from the young kelp it was, swaying.
+        sproutAge[i] += dt;
+        const open = Math.min(1, sproutAge[i] / 1.1), sprung = open + .18 * Math.sin(Math.PI * open);
+        const size = ((state.phase >= phase.revisit ? 1.00 : .57) + state.visits * .050) * (SEED + (1 - SEED) * sprung);
+        item.kelp.scale.setScalar(size);
+        item.kelp.rotation.z = Math.sin(clock * 1.7 + i) * .065 + .3 * (1 - open) * Math.sin(sproutAge[i] * 11);
+      } else if (seeded) {
+        // Not yet rooted, it is laid over by each gust unless the captain's hands are on it.
+        const pressing = mine && task.stage === "press";
+        const held = pressing && (hand.press.held || task.waited >= ROOT.wait);
+        const wave = pressing ? waveAt(task.age, total(state.planted)) : STILL;
+        if (pressing) windy = i;
+        const want = wave.side * seedlingLean(wave, held, part(i));
+        tilt[i] += (want - tilt[i]) * (1 - Math.exp(-dt * (held ? 16 : 9)));
+        item.kelp.scale.setScalar(.57 * SEED);
+        // Held against a wave it quivers; let go, it flaps.
+        item.kelp.rotation.z = -tilt[i] + wave.push * (held ? .05 * Math.sin(clock * 40) : .13 * Math.sin(clock * 16)) + .04 * Math.sin(clock * 3 + i);
+      }
+      hand.roots(i, state.planted[i] ? 1 : seeded ? part(i) : 0, mine && task.stage === "press" ? task.surge : 0);
       const bubble = view.cargo[i], burst = pop[i];
       if (burst) burst.age += dt;
-      bubble.visible = diving && !away && ((carried && !state.planted[i]) || !!burst && burst.age < .30);
+      bubble.visible = diving && !away && ((carried && !state.planted[i] && !seeded) || !!burst && burst.age < .30);
       if (bubble.visible && burst) {
         const site = restoreSites[i];
         bubble.position.set(site.x, site.y + .34, site.z);
@@ -247,25 +457,38 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
       } else if (bubble.visible) {
         const row = total(state.planted.slice(0, i));
         const order = i - row;
-        if (i === carrying) {
-          const { x,y,z } = view.robot.body.position, down = act?.index === i ? Math.min(1, Math.max(0, (u - .25) / .5)) : 0;
-          bubble.position.set(x - (cue.x > 0 ? .18 : -.18), y-.39, z+.12);
-          if (down) bubble.position.lerp({ x: cue.x, y: cue.y + .34, z: cue.z }, down * down * (3 - 2 * down));
+        if (i === handing) {
+          const { x, y, z } = view.robot.body.position, site = restoreSites[i];
+          bubble.position.set(x - (site.x > x ? -.18 : .18), y - .39, z + .12);
+          if (given) bubble.position.lerp({ x: site.x, y: site.y + .34, z: site.z }, given);
+        } else if (task && task.kind !== "photo") {
+          // The others wait beside Buoy, out of the way of the bed.
+          const { x, y, z } = view.robot.body.position, out = x > restoreSites[task.index].x ? 1 : -1;
+          want.set(x + out * (.62 + .4 * (order % 2)), y - .12 + .1 * Math.sin(clock * 2 + i), z - .2 - .34 * Math.floor(order / 2));
+          bubble.position.lerp(want, 1 - Math.exp(-dt * 6));
         } else {
           const x = player.x-2.13-(order%2)*.53;
           const y = player.y+.36+.13*Math.sin(clock*2+i);
           const z = player.z+1.28+order*.42;
-          bubble.position.set(x,y,z);
+          want.set(x,y,z);
           for (const fish of companions) {
             const orb = fish.orb;
-            if (orb && bubble.position.distanceTo(orb) < .82) bubble.position.x -= .55;
+            if (orb && want.distanceTo(orb) < .82) want.x -= .55;
           }
+          // They come back to the captain's side as he swims off.
+          if (bubble.position.distanceTo(want) > 3.5 || !dt) bubble.position.copy(want);
+          else bubble.position.lerp(want, 1 - Math.exp(-dt * 14));
         }
         bubble.scale.setScalar(1);
       }
     }
+    hand.wave(windy >= 0 ? restoreSites[windy] : null, windy >= 0 ? waveAt(task.age, total(state.planted)) : STILL);
+    hand.step(dt);
     view.returnSchool.visible = state.phase >= phase.revisit;
-    if (view.returnSchool.visible) view.school(state.photoSite, state.phase === phase.done, clock);
+    // Through the camera the fish swim wider and closer by turns.
+    const wide = task?.kind === "photo" && task.close ? shoalSpread(task.close.close) : 1;
+    spread += (wide - spread) * (1 - Math.exp(-dt * 6));
+    if (view.returnSchool.visible) view.school(state.photoSite, state.phase === phase.done, clock, spread, FISH);
   }
   // `occupied`: on the way home or at the buoy, where nothing is offered. `interrupted`: a notice is up.
   function frame(player, dt, { diving, away, interrupted, occupied = false, companions, guided = false, tell = false }) {
@@ -275,14 +498,49 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     const here = diving && !away, open = openBeds();
     const finding = state.phase === phase.find && !!open, planting = state.phase === phase.plant && !!open;
     const shooting = state.phase === phase.revisit && !state.photo;
-    // Come close to a bed and its name and one button come up; the captain turns to it by himself.
+    // Swum off, or taken by something else, the captain lets go: what was done stays done.
+    if (task && (!here || occupied || player.driving)) leave();
+    // Come close to a bed and its name and one button come up.
     const job = finding ? jobs.find : planting ? jobs.plant : shooting ? jobs.photo : null;
     const spots = open ? restoreSites.filter((_, i) => open(i)) : shooting ? [schools[state.photoSite]] : [];
-    // Nothing else is offered while Buoy plants, so a second press cannot call him away half-way.
-    const met = here && !occupied && !act && spots.length
-      ? camera.borrow(world, player, dt, spots, job.name, job.size, job.light, stop, { edge: false, button: job.button }) : null;
+    // Nothing else is offered while the captain works. The small fish have their name and their
+    // light from far off; the camera comes up when he stops beside them.
+    const met = here && !occupied && !task && spots.length
+      ? camera.borrow(world, player, dt, spots, job.name, job.size, job.light, stop,
+        shooting ? { edge: false, near: 0, leave: 0 } : { edge: false, button: job.button }) : null;
+    const beside = shooting && here && !occupied && !task
+      && !!nearStep(null, spots, player, p => world.onRadarPlane(p, player.y))?.near;
+    swum ||= diving && !!player.driving;
+    const may = beside && (swum || sinceDive > 3);
+    dwell = dwellStep(dwell, may && !player.driving, dt);
+    stay = may ? stayStep(stay, player, dt) : null;
+    if (dwell >= DWELL || stay?.t >= HELD) {
+      stay = null;
+      dwell = 0;
+      stop();
+      const school = schools[state.photoSite], far = clamp(distance(player, school), SHOT.near, SHOT.far);
+      // Not under the float of the buoy line either, which is drawn over whatever swims below it.
+      const float = world.onRadarPlane({ x: HOME.x, y: .7, z: HOME.z }, player.y);
+      const hidden = spot => {
+        const gap = distance(spot, school) || 1, k = BODY.hands[0] - BODY.hips[0];
+        const hands = { x: spot.x + (school.x - spot.x) / gap * k, z: spot.z + (school.z - spot.z) / gap * k };
+        return distance(spot, float) < 1.3 || distance(hands, float) < 1.3;
+      };
+      // Nor where the camera's frame would lie under the chart or a button: the view follows him,
+      // so the fish come to stand as far from him on the screen as they are in the sea.
+      const fish = { x: school.x, y: school.y + .25, z: school.z }, seen = world.project(fish), me = world.project(player);
+      const half = SHOT.frame * Math.abs(world.project({ ...fish, x: fish.x + 1 }).x - seen.x) / 2;
+      const under = spot => {
+        const there = world.project({ x: spot.x, y: player.y, z: spot.z });
+        return hand.covers(seen.x - (there.x - me.x), seen.y - (there.y - me.y), half);
+      };
+      const stand = shotStand(school, player, spot => rockAt(spot, player.y) || hidden(spot) || under(spot), far);
+      task = { kind: "photo", index: state.photoSite, stage: "go", age: 0, misses: 0, skip: 0, close: null, stand,
+        path: wayRound(player, stand, school, 1.7),
+        pace: { v: 0, age: 0 } };
+    }
     point(player);
-    offered = met?.near ? shooting ? state.photoSite : restoreSites.indexOf(met.spot) : -1;
+    offered = task ? task.index : shooting ? beside ? state.photoSite : -1 : met?.near ? restoreSites.indexOf(met.spot) : -1;
     if (open && offered >= 0) pointed = offered;
     if (here && finding) {
       // Buoy still helps: its lamp and its beep quicken toward the bed the arrow points to.
@@ -310,61 +568,74 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
       flashAge = clock % .69;
       lamp = flashAge < .13;
     }
-    if (met?.taken && finding) {
-      const i = restoreSites.indexOf(met.taken);
-      state.found[i] = true;
-      newFlag = { index: i, age: 0 };
-      if (total(state.found) === 1) {
-        state.beforeSite = i;
-        save();
-        snapshot("before", met.taken);
-      } else save();
-      audio.cue("secured");
-    } else if (met?.taken && planting) {
-      act = { index: restoreSites.indexOf(met.taken), t: 0 };
-      audio.cue("secured");
-    } else if (met?.taken && shooting) {
-      const site = restoreSites[state.photoSite];
-      state.photo = true;
-      snapshot("fish", site);
-      const prior = store.read();
-      snapshot("after", restoreSites[prior.found.some(Boolean) ? prior.beforeSite : state.beforeSite]);
-      photoUntil = clock + 2;
-      flash?.();
-      audio.cue("secured");
-      save();
+    const pressed = (finding || planting) && (met?.turning ?? met?.taken);
+    if (pressed) begin(finding ? "flag" : "plant", restoreSites.indexOf(pressed), player);
+    if (task?.kind === "photo") aim(player, dt);
+    else if (task) labour(player, dt);
+    else {
+      lean += (0 - lean) * (1 - Math.exp(-dt * 10));
+      dwell = shooting ? dwell : 0;
     }
-    // Buoy goes in as the captain turns, sets the flag, or plants.
-    const bed = act ? restoreSites[act.index] : newFlag ? restoreSites[newFlag.index] : !shooting && met?.turning || null;
-    if (newFlag && (newFlag.age += dt) >= .65) newFlag = null;
-    if (bed && here) {
-      cue = bed;
+    // The pose comes in as the model takes up its glide, and goes as it takes up its swimming again.
+    ramp = clamp(ramp + dt / (task ? .18 : -.32), 0, 1);
+    // Planted, he lets go of the rock, straightens up with his arms high, and nods to the kelp.
+    const blooming = task?.stage === "bloom";
+    glad += ((blooming ? 1 : 0) - glad) * (1 - Math.exp(-dt * (blooming ? 7 : 12)));
+    nod = blooming ? .42 * Math.sin(Math.PI * clamp((task.age - .45) / .5, 0, 1)) : 0;
+    squeeze += ((task?.stage === "press" && hand.press.held ? 1 : 0) - squeeze) * (1 - Math.exp(-dt * 14));
+    const reaching = way.arms && !!task && !blooming ? smooth(lean * 1.6 - .6) : 0;
+    arms += (reaching - arms) * (1 - Math.exp(-dt * 12));
+    // The palms are brought the last little way to where they are to be: by the body when he dives
+    // to the rock, by the arms when he leans in.
+    const drawn = task && goal && lean > .5 && !blooming ? palmsNow() : null;
+    if (drawn) {
+      fix.x += (goal.x - drawn.x) * (1 - Math.exp(-dt * 20));
+      fix.y += (goal.y - drawn.y) * (1 - Math.exp(-dt * 20));
+      fix.z += (goal.z - drawn.z) * (1 - Math.exp(-dt * 20));
+      if (fix.length() > (way.arms ? .3 : .9)) fix.setLength(way.arms ? .3 : .9);
+    } else fix.multiplyScalar(Math.exp(-dt * 9));
+    if (goal && way.arms) {
+      across.set(Math.cos(player.heading), 0, Math.sin(player.heading));
+      for (const [k, side] of [-1, 1].entries()) {
+        reachTo[k].set(goal.x + fix.x, goal.y + fix.y, goal.z + fix.z).addScaledVector(across, side * .14);
+        elbow[k].copy(across).multiplyScalar(side * .8).setY(.45);
+      }
+    }
+    // Buoy goes in beside the bed the captain works at, clear of it and of the float of the buoy line.
+    if (task && task.kind !== "photo" && here) {
+      const bed = restoreSites[task.index];
+      const side = task.kind === "flag" ? Math.sin(task.stand.bearing) > 0 ? -1 : 1 : bed.x < -2 ? -1 : 1;
+      cue = task.kind === "flag" ? { x: bed.x + side * .75, y: bed.y, z: bed.z - .45, side } : { x: bed.x + side * .9, y: bed.y, z: bed.z - .75, side };
       working = lamp = true;
+    } else if (task && here) {
+      // With the camera up, Buoy waits behind the captain, out of the picture.
+      const school = schools[task.index], side = player.x < school.x ? -1 : 1;
+      cue = { x: player.x + side * .9, y: player.y - .6, z: player.z + 1.1, side };
+      working = true;
     }
-    if (act && (act.t += dt) >= PLANT_ACT) {
-      const i = act.index;
-      act = null;
-      state.planted[i] = true;
-      state.work[i] = PLANT_SECONDS;
-      sproutAge[i] = 0;
-      pop[i] = { age: 0 };
-      // Use an exposed bed so the school is visible from the swim camera.
-      if (all(state.planted)) state.photoSite = nearest(player, i => i < 3);
-      audio.cue("impact");
-      save();
-    }
-    // The captain keeps facing the bed and bends down to it, hands first, until he swims off.
-    const bent = !!bed && here && !player.driving && distance(player, bed) < 6;
-    if (bent) player.heading = faceSubject(player.heading, player, world.onRadarPlane(bed, player.y), 1 - Math.exp(-dt * 11));
-    lean += (Number(bent) - lean) * (1 - Math.exp(-dt * 9));
-    // The captain fades when he stands between the eye and the bed being worked on.
+    // The captain fades when he lies between the eye and the bed being worked on.
     revealBed = false;
-    if (bed && here && distance(player, bed) < 2.8) {
-      const low = world.project(bed), captain = world.project(player);
+    if (task && task.kind !== "photo" && here && distance(player, restoreSites[task.index]) < 2.8) {
+      const low = world.project(restoreSites[task.index]), captain = world.project(player);
       revealBed = Math.abs(low.x - captain.x) < 33 && Math.abs(low.y - captain.y) < 56;
     }
+    const pressing = task?.kind === "plant" && task.stage === "press";
+    if (pressing) hand.press.show(part(task.index), total(state.planted) < 2 && task.held < .45, waveAt(task.age, total(state.planted)).push > .05);
+    else hand.press.hide();
+    const aiming = task?.kind === "photo";
+    if (aiming) {
+      const school = schools[task.index], at = world.project({ x: school.x, y: school.y + .25, z: school.z });
+      const scale = Math.abs(world.project({ x: school.x + 1, y: school.y + .25, z: school.z }).x - at.x);
+      hand.finder(task.stage === "go" ? null : at, task.stage === "taken" || !!task.close?.together, Math.min(hud.clientWidth - 24, SHOT.frame * scale));
+      hand.camera(palmsNow(), player.heading);
+    } else {
+      hand.finder(null);
+      hand.camera(null);
+    }
     lights.root.visible = diving;
-    if (diving) lights.show(i => open ? open(i) : shooting && i === state.photoSite, dt, clock, player, offered, shooting ? .98 : 0);
+    // While he works at one bed the lights of the others are faint, so that the eye stays on his hands.
+    if (diving) lights.show(i => open ? open(i) : shooting && i === state.photoSite, dt, clock, player, offered, shooting ? .98 : 0,
+      task && task.kind !== "photo" ? .22 : 1);
     scenery(player, dt, diving, away, cue, working, lamp, help, companions, flashAge);
     status.hidden = !diving || interrupted || away || ![phase.find, phase.plant, phase.revisit].includes(state.phase);
     if (!status.hidden) {
@@ -374,8 +645,12 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
       const text = state.phase === phase.find
         ? count === 5 ? guided ? "" : words.found : how ? words.find + (guided ? "" : "\n심을 자리 " + count + "/5") : ""
         : state.phase === phase.plant ? all(state.planted) ? guided ? "" : words.planted
+          : pressing ? task.waited >= ROOT.wait ? words.helping : words.press
           : state.planted.some(Boolean) && !guided ? "감태를 심었어요. " + total(state.planted) + "/5" : how ? words.planting : ""
           : state.photo ? clock < photoUntil ? words.photographed : guided ? "" : words.return
+            // What the fish are doing now comes first: gathered, the line says so even just after a press too soon.
+            : aiming ? task.close?.together && task.stage !== "go" ? words.together : clock < saidUntil ? words.early : words.apart
+            : beside ? words.stay
             : distance(player, restoreSites[state.photoSite]) < 6 ? words.fish : guided ? "" : words.revisit;
       if (status.textContent !== text) status.textContent = text;
       if (!text) status.hidden = true;
@@ -399,10 +674,24 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
       return bed < 0 ? null : { kind: "point", ...restoreSites[bed], reach: offered === bed ? Infinity : 0 };
     },
     get revealBed() { return revealBed; },
-    // The captain as drawn while he reaches down to a bed, or null.
-    reach(player) { return lean > .02 ? { ...player, shining: true, bend: BEND * lean } : null; },
+    // The captain as drawn while his hands are at work, or null: his feet, how far he is tipped,
+    // and the glide the model lies in. As he lets go the pose goes out with the glide.
+    reach(player) {
+      const in_ = smooth(ramp);
+      if (in_ < .004) return null;
+      if (!world.captain.equipment?.palms) return task ? { ...player, shining: true, bend: .9 * lean } : null;
+      // Leaning in, the body is set by where the hands rest and the arms do the reaching.
+      const rest = !goal ? null : way.arms ? { x: task?.at.x ?? goal.x, y: goal.y, z: task?.at.z ?? goal.z } : goal;
+      const pose = reachPose(player, rest ?? player, rest ? lean : 0, in_, way), near = way.arms ? 0 : smooth((lean - .5) * 2) * in_;
+      const fx = Math.sin(player.heading), fz = -Math.cos(player.heading);
+      return { ...player, x: pose.x + fix.x * near + fx * .07 * squeeze, y: pose.y + fix.y * near - .06 * squeeze + .34 * glad,
+        z: pose.z + fix.z * near + fz * .07 * squeeze, bend: pose.bend + (.3 - pose.bend) * glad * in_,
+        ...(task && { shining: true }), ...((arms > .01 || Math.abs(nod) > .01) && { hands: poseArms }) };
+    },
     // True while this dive's work is done with the one button; the fan for fish stays out of the way.
     get byButton() { return !!openBeds() || (state.phase === phase.revisit && !state.photo); },
+    // True while the captain's hands are at work: no fish is followed.
+    get busy() { return !!task; },
     get inProgress() { return state.phase < phase.done; },
     get active() { return active; },
     get started() { return state.phase >= phase.find; },
@@ -421,6 +710,7 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
       if (state.phase === phase.done && state.visits < 5) { state.visits++; save(); }
       pointed = -1;
       sinceDive = 0;
+      swum = false;
     },
     close() { active = false; cleanup.close(); },
   };

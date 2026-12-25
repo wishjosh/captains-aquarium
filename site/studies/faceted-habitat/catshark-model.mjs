@@ -1,4 +1,5 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
+import { seaEyeGeometry, seaEyeMaterial } from './sea-eye.mjs?v=kid45';
 
 const TAU = Math.PI * 2;
 const CYCLE = 1.9;
@@ -152,80 +153,25 @@ function bodyAt(s) {
   return BODY[BODY.length - 1];
 }
 
-function makeEyesAndDetails() {
+// The breams' round eyes (sea-eye.mjs), square on the side of the head so the whole white shows,
+// and a little smaller than a fish's.
+const EYES = [-1, 1].map((side) => ({
+  at: [side * 0.0545, 0.0175, -0.4235],
+  out: [side * 0.89, 0.21, -0.41],
+  front: [0, 0, -1],
+  radius: [0.033, 0.043, 0.031],
+  rim: '#c9a777',
+  rimWidth: 1.18,
+  rimSink: 0.35,
+}));
+
+function makeDetails() {
   const positions = [];
   const colors = [];
   const indices = [];
-  const eyeRanges = [];
-  const [rim, white, iris, pupil, glint, mouthCol, gillCol] = tones([
-    '#7a5f46',
-    '#fcf4df',
-    '#c79c5e',
-    '#161d26',
-    '#ffffff',
-    '#5c4335',
-    '#4a3426',
-  ]);
-  const eyeScale = 1.38;
+  const [mouthCol, gillCol] = tones(['#5c4335', '#4a3426']);
 
   for (const side of [-1, 1]) {
-    // 1.2x larger friendly eyes seated cleanly outside the cheek and under the arched brow.
-    const origin = new T.Vector3(side * 0.051, 0.0165, -0.422);
-    const normal = new T.Vector3(side * 0.89, 0.21, -0.41).normalize();
-    const across = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), normal).normalize();
-    const up = new T.Vector3().crossVectors(normal, across);
-    const ringStart = positions.length / 3;
-    const rings = [
-      [0.031, -0.008, rim],
-      [0.0285, 0.0055, rim],
-      [0.0265, 0.0085, white],
-      [0.0195, 0.0125, white],
-      [0.018, 0.0145, iris],
-      [0.015, 0.0165, pupil],
-      [0.001, 0.0185, pupil],
-    ];
-    const steps = 12;
-    for (const [r, depth, color] of rings) {
-      for (let j = 0; j < steps; j++) {
-        const angle = (TAU * j) / steps;
-        const v = origin
-          .clone()
-          .addScaledVector(normal, depth * eyeScale)
-          .addScaledVector(across, r * Math.cos(angle) * eyeScale)
-          .addScaledVector(up, r * Math.sin(angle) * eyeScale);
-        positions.push(v.x, v.y, v.z);
-        colors.push(color.r, color.g, color.b);
-      }
-    }
-    for (let i = 0; i < rings.length - 1; i++) {
-      for (let j = 0; j < steps; j++) {
-        const a = ringStart + i * steps + j;
-        const b = ringStart + i * steps + ((j + 1) % steps);
-        indices.push(a, b, a + steps, b, b + steps, a + steps);
-      }
-    }
-    // Crisp friendly eye highlight glint.
-    const spot = origin
-      .clone()
-      .addScaledVector(normal, 0.0198 * eyeScale)
-      .addScaledVector(up, 0.0074 * eyeScale)
-      .addScaledVector(across, -side * 0.0046 * eyeScale);
-    const centre = positions.length / 3;
-    positions.push(spot.x, spot.y, spot.z);
-    colors.push(glint.r, glint.g, glint.b);
-    for (let j = 0; j < 6; j++) {
-      const a = (j * TAU) / 6;
-      const v = spot
-        .clone()
-        .addScaledVector(across, 0.0048 * eyeScale * Math.cos(a))
-        .addScaledVector(up, 0.0048 * eyeScale * Math.sin(a));
-      positions.push(v.x, v.y, v.z);
-      colors.push(glint.r, glint.g, glint.b);
-      indices.push(centre, centre + 1 + j, centre + 1 + ((j + 1) % 6));
-    }
-    const eyeEnd = positions.length / 3;
-    eyeRanges.push([ringStart, eyeEnd]);
-
     // Soft, gentle underside smile line (no exposed teeth).
     const mouthSeam = [
       [0.000, -0.0285, -0.460, 0.0018],
@@ -289,7 +235,6 @@ function makeEyesAndDetails() {
     }
   }
   const g = makeGeometry(positions, indices, colors);
-  g.userData.eyeRanges = eyeRanges;
   g.userData.gillSlitsPerSide = 5;
   return g;
 }
@@ -574,7 +519,9 @@ export function createCatshark({ length = 1.75, deepContrast = false } = {}) {
   }
 
   const body = addMesh('body', makeBody(deepContrast), bodyMaterial);
-  const eyes = addMesh('eyes', makeEyesAndDetails(), detailMaterial);
+  const details = addMesh('details', makeDetails(), detailMaterial);
+  const eyeMaterial = seaEyeMaterial(T);
+  const eyes = addMesh('eyes', seaEyeGeometry(T, EYES), eyeMaterial);
   const pectorals = addMesh('pectorals', makePectorals(), finMaterial);
   const pelvics = addMesh('pelvics', makePelvics(), finMaterial);
   const dorsalsAnal = addMesh('dorsals-anal', makeDorsalsAndAnal(), bodyMaterial);
@@ -625,6 +572,7 @@ export function createCatshark({ length = 1.75, deepContrast = false } = {}) {
 
   function applyPose(t, trn) {
     deformBySpine(body.geometry, restArrays.get(body), t, trn);
+    deformBySpine(details.geometry, restArrays.get(details), t, trn);
     deformBySpine(eyes.geometry, restArrays.get(eyes), t, trn);
     deformPectorals(t, trn);
     deformBySpine(pelvics.geometry, restArrays.get(pelvics), t, trn);
@@ -673,7 +621,7 @@ export function createCatshark({ length = 1.75, deepContrast = false } = {}) {
       disposed,
       triangles: disposed ? 0 : triangles,
       calls: disposed ? 0 : meshes.length,
-      gillSlitsPerSide: disposed ? 0 : eyes.geometry.userData.gillSlitsPerSide,
+      gillSlitsPerSide: disposed ? 0 : details.geometry.userData.gillSlitsPerSide,
       fins: disposed
         ? null
         : {
@@ -691,6 +639,7 @@ export function createCatshark({ length = 1.75, deepContrast = false } = {}) {
       root.removeFromParent();
       for (const item of meshes) item.geometry.dispose();
       detailMaterial.dispose();
+      eyeMaterial.dispose();
       finMaterial.dispose();
       bodyMaterial.dispose();
       meshes.length = 0;
