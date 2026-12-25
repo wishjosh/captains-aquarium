@@ -1,9 +1,9 @@
 // What the water under the boat puts on the page: the name, the one button and the arrow
 // at the edge, with the same shapes and places as the camera of chapter three.
-import { NEAR, LEAVE, TAG, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid43";
-import { newSwimmer } from "./reef-motion.mjs?v=kid43";
+import { NEAR, LEAVE, TAG, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid44";
+import { newSwimmer } from "./reef-motion.mjs?v=kid44";
 import { JOBS, REACH, captainStart, finishJob, jobDone, openJobs, pushFor, reachStep, shipFill, swimStep,
-  hullWords as words } from "./far-hull-swim.mjs?v=kid43";
+  hullWords as words } from "./far-hull-swim.mjs?v=kid44";
 
 export { NEAR, LEAVE };
 const SAID = 1.7, FAREWELL = 2.9, HELLO = 5;

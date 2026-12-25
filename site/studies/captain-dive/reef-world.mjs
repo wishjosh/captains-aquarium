@@ -1,24 +1,25 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid43";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid43";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid43";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid43";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid43";
-import { newCatshark } from "./reef-catshark.mjs?v=kid43";
-import { yardSand } from "./reef-grouper.mjs?v=kid43";
-import { clearedUrchin } from "./reef-restore-state.mjs?v=kid43";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid43";
-import { makeBowl } from "./reef-bowl.mjs?v=kid43";
-import { BUOYS } from "./reef-buoys.mjs?v=kid43";
-import { KidCaptain } from "./kid-captain.mjs?v=kid43";
-import { rootFan } from "./kid-body.mjs?v=kid43";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid43";
-import { Parrot } from "./kid-parrot.mjs?v=kid43";
-import { SwimCamera } from "./kid-camera.mjs?v=kid43";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid44";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid44";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid44";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid44";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid44";
+import { newCatshark } from "./reef-catshark.mjs?v=kid44";
+import { youngEyes } from "./reef-field-memos.mjs?v=kid44";
+import { yardSand } from "./reef-grouper.mjs?v=kid44";
+import { clearedUrchin } from "./reef-restore-state.mjs?v=kid44";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid44";
+import { makeBowl } from "./reef-bowl.mjs?v=kid44";
+import { BUOYS } from "./reef-buoys.mjs?v=kid44";
+import { KidCaptain } from "./kid-captain.mjs?v=kid44";
+import { rootFan } from "./kid-body.mjs?v=kid44";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid44";
+import { Parrot } from "./kid-parrot.mjs?v=kid44";
+import { SwimCamera } from "./kid-camera.mjs?v=kid44";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
 import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid43";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid43";
+import { loadReefModels } from "./reef-fish.mjs?v=kid44";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid44";
 import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 import {
   reef,
@@ -42,7 +43,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid43";
+} from "./reef-motion.mjs?v=kid44";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -405,7 +406,8 @@ function makeSchools(shelf, animals) {
     anchor: { x: 0, y: 0, z: 0, heading: 0, spread: 1, lagging: false, init: false },
     members:schoolFormation(f.e).map((slot,i)=>({
       slot, paint:colors[f.s].map(c=>new T.Color(c)),
-      size:schoolSize*(.61+i%3*.048)*(f.s===5 || f.s===6 ? .81 : 1),
+      // The young stay under three quarters of the adult's length, so the one to follow is clear.
+      size:Math.min(schoolSize*(.61+i%3*.048)*(f.s===5 || f.s===6 ? .81 : 1), .75*reefSizes[f.s].length/.99),
     })),
   }));
   const young = schools.flatMap(({f,members})=>members.map(()=>f));
@@ -413,8 +415,9 @@ function makeSchools(shelf, animals) {
     young.map(f => [0, 0, 0, 1, 1, 1, 0, colors[f.s][index]]));
   const body = parts(new T.IcosahedronGeometry(1, 0), 0);
   const tail = parts(new T.ConeGeometry(1, 1, 4).rotateX(Math.PI / 2), 1);
-  const eye = parts(new T.OctahedronGeometry(1), 1);
-  eye.material.color.set("#162539");
+  // White eyes like the adults': still one mesh for the whole shoal, about a hundred triangles a fish.
+  const eye = batch(shelf, youngEyes(T, .08, .14), mat("#ffffff"), young.map(() => [0, 0, 0, 1, 1, 1, 0, "#ffffff"]));
+  eye.material.vertexColors = true;
   const o = new T.Object3D();
   for (const m of [body, tail, eye]) m.frustumCulled = false;
   return (t, dt = 1 / 60) => {
@@ -437,16 +440,16 @@ function makeSchools(shelf, animals) {
           o.scale.set(size * w, size * h, size * length);
           o.updateMatrix();
           mesh.setMatrixAt(count, o.matrix);
-          mesh.setColorAt(count, paint[mesh === tail ? 1 : 0]);
+          if (mesh !== eye) mesh.setColorAt(count, paint[mesh === tail ? 1 : 0]);
         };
         part(body, 0.15, 0.23, 0.44);
         o.translateZ(-size * 0.44);
         o.translateX(0.063 * Math.sin(t * 9 + slot.phase));
         part(tail, 0.047, 0.17, 0.22);
         o.position.copy(q);
-        o.translateZ(size * 0.246);
-        o.position.y += size * 0.06;
-        part(eye, 0.118, 0.057, 0.057);
+        o.translateZ(size * 0.26);
+        o.position.y += size * 0.015;
+        part(eye, 1, 1, 1);
         count++;
       }
     }
@@ -936,7 +939,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid43" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid44" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1436,6 +1439,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       captain.body.inView = inView;
       captain.body.size = size;
       captain.draw(p, t, dt, swimPose, plunge);
+      // Bent down to a bed of chapter four: the gliding body tips forward, hands first.
+      if (p.bend) {
+        captain.tilt.rotation.x += p.bend;
+        captain.root.updateMatrixWorld(true);
+      }
       fanRoot.root(captain.body.offset.x, captain.body.offset.z, p.heading);
       parrot.draw(p, t, route);
     } else {

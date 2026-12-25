@@ -172,13 +172,11 @@ svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s eas
 
 /* Chapter 5: the strip stands where the single line stood. */
 .far .guide { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); margin: 0; transform: translateX(-50%); max-width: calc(100% - 32px); }
-.far[data-hold="true"] .guide { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 67px); }
 .far .guide-tools { top: calc(max(12px, env(safe-area-inset-top)) + 52px); right: max(12px, env(safe-area-inset-right)); flex-direction: column; }
 @media (orientation: landscape) {
-  .far[data-hold="true"] .guide { bottom: max(14px, env(safe-area-inset-bottom)); }
   .far .guide-tools { flex-direction: row; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 52px); }
 }
 @media (prefers-reduced-motion: reduce) { .guide.urge .guide-dir svg { animation: none; } }
-.guided #urchin-call { position: relative; margin-top: 8px; }
-.guided #urchin-call i { position: absolute; top: -7px; right: 10px; padding: 0 8px; border-radius: 9px; color: #fff9d9; background: #d8573f; font-size: 13px; font-style: normal; font-weight: 800; line-height: 20px; }
-.guided #urchin-call i[hidden] { display: none; }
+.guided :is(#urchin-call, #forest-call) { position: relative; margin-top: 8px; }
+.guided :is(#urchin-call, #forest-call) i { position: absolute; top: -7px; right: 10px; padding: 0 8px; border-radius: 9px; color: #fff9d9; background: #d8573f; font-size: 13px; font-style: normal; font-weight: 800; line-height: 20px; }
+.guided :is(#urchin-call, #forest-call) i[hidden] { display: none; }

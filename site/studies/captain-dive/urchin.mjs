@@ -1,19 +1,22 @@
-import { createWorld } from "./reef-world.mjs?v=kid43";
-import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid43";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid43";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid43";
-import { zAt } from "./reef-sea.mjs?v=kid43";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid43";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid43";
-import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid43";
-import { restoreScenery } from "./reef-robot.mjs?v=kid43";
-import { portraits } from "./reef-lines.mjs?v=kid43";
-import { talkBox } from "./reef-talk.mjs?v=kid43";
+import { createWorld } from "./reef-world.mjs?v=kid44";
+import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid44";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid44";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid44";
+import { zAt } from "./reef-sea.mjs?v=kid44";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid44";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid44";
+import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid44";
+import { restoreScenery } from "./reef-robot.mjs?v=kid44";
+import { portraits } from "./reef-lines.mjs?v=kid44";
+import { talkBox } from "./reef-talk.mjs?v=kid44";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 import { FIELD, growth, LAST_CALL, lines, newPartner, newRound, patches, pick, reachFor, ROUND, stepPartner, stepRound,
-  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid43";
-import { haenyeo, kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid43";
-import { visit } from "./jeju-visit.mjs?v=kid43";
+  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid44";
+import { kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid44";
+import { haenyeo } from "./haenyeo.mjs?v=kid44";
+import { forestStore } from "./forest-rules.mjs?v=kid44";
+import { kelpForest } from "./forest-view.mjs?v=kid44";
+import { visit } from "./jeju-visit.mjs?v=kid44";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
@@ -58,8 +61,11 @@ async function open() {
     item.mount.visible = item.tablet.visible = item.kelp.visible = planted;
     item.kelp.scale.setScalar(restored?.phase >= phase.revisit || trial ? 1 : .57);
   });
-  const garden = kelpGarden(world), field = urchinField(world), partner = haenyeo(world), basket = netBasket(world);
+  const garden = kelpGarden(world), field = urchinField(world), partner = await haenyeo(world), basket = netBasket(world);
   garden.set(record.total);
+  // The forest he has looked after stands on the same rock.
+  const forest = kelpForest(world);
+  forest.set(forestStore(storage).read());
 
   // The small fish of the shore go on with their day. The rest live elsewhere.
   for (const f of world.animals) {
@@ -232,6 +238,7 @@ async function open() {
     fish(dt);
     beds.sway(time);
     garden.sway(time);
+    forest.sway(time);
     const right = Math.cos(player.heading), ahead = Math.sin(player.heading);
     partner.draw(mate, depth(mate) - .1, dt, time, round.theirs);
     basket.set(player.x - right * .62 - ahead * .25, player.y - .3, player.z - ahead * .62 + right * .25, round.mine, time);

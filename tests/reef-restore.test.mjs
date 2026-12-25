@@ -1,13 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid43";
-import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid43";
-import { growFrame } from "../site/studies/captain-dive/reef-nursery.mjs?v=kid43";
-import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid43";
+import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid44";
+import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid44";
+import { growFrame } from "../site/studies/captain-dive/reef-nursery.mjs?v=kid44";
+import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid44";
 import {
-  advanceRestore, clearedUrchin, farFromRestoration, GROW_SECONDS, normalizeRestore, outcrops, phase, restoreDetour,
-  restoreKey, restoreMode, restoreOccluded, restoreSites, restoreStore, safeRestoreMove, tide,
-} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid43";
+  advanceRestore, clearedUrchin, farFromRestoration, GROW_SECONDS, normalizeRestore, outcrops, phase,
+  restoreKey, restoreMode, restoreSites, restoreStore, safeRestoreMove,
+} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid44";
+import { DIM, FAINT, FAR, lightAt, PLANT_ACT, steadySite, SWITCH } from "../site/studies/captain-dive/reef-restore-near.mjs?v=kid44";
+import { nearJobs } from "../site/studies/captain-dive/reef-restore-jobs.mjs?v=kid44";
+import { LEAVE, NEAR, nearStep, SHOT_TIME } from "../site/studies/captain-dive/reef-compare.mjs?v=kid44";
+import { jobNames, SECONDS } from "../site/studies/captain-dive/forest-rules.mjs?v=kid44";
+import { restoreWords } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid44";
 
 class Storage {
   data = new Map();
@@ -78,24 +83,70 @@ test("trial keys isolate parts, private/quota errors do not throw, reset clears 
   assert.doesNotThrow(() => unavailable.save(unavailable.read()));
   assert.equal(unavailable.photo("before", photo), null);
 });
-test("five bright beds can be illuminated from the sea, and only the last two block an inshore approach", () => {
-  const approach = (s, z) => ({ x: s.x, z, y: -reef.routeDepth(z, s.x) });
-  for (const [i,s] of restoreSites.entries()) {
+test("five bright beds stand apart, and each can be come close to from every side", () => {
+  for (const [i, s] of restoreSites.entries()) {
     assert.equal(brightRock(s.x,s.z), true);
-    assert.ok(restoreSites.every(other => other === s || Math.hypot(s.x - other.x, s.z - other.z) > 3.4));
-    assert.equal(restoreOccluded(approach(s, s.z - 2.3), s), false, "seaward " + i);
-    assert.equal(restoreOccluded(approach(s, s.z + 3.4), s), i >= 3, "inshore " + i);
+    // Standing at one bed never offers another: they are further apart than a button holds on.
+    assert.ok(restoreSites.every(other => other === s || Math.hypot(s.x - other.x, s.z - other.z) > LEAVE));
     assert.equal(clearedUrchin(s.x, s.z), true);
+    // Swum straight at from sixteen sides and pushed out of every rock on the way, the captain
+    // ends within reach of the button, the two beds behind the outcrops included.
+    for (let k = 0; k < 16; k++) {
+      const angle = k * Math.PI / 8, p = { x: s.x + Math.sin(angle) * 9, z: s.z + Math.cos(angle) * 9 };
+      let near = false;
+      for (let step = 0; step < 400 && !near; step++) {
+        const gap = Math.hypot(s.x - p.x, s.z - p.z);
+        p.y = -reef.routeDepth(p.z, p.x);
+        safeRestoreMove(p, (s.x - p.x) / gap * .06, (s.z - p.z) / gap * .06);
+        near = nearStep(null, [s], p).near;
+      }
+      assert.ok(near, "bed " + i + " from side " + k);
+    }
   }
 });
-test("tide warns for one second, increases after the first bed and turns at the fifth", () => {
-  assert.equal(tide(0, 2.8).speed, 0);
-  assert.equal(tide(1, 1.049).warn, false);
-  assert.equal(tide(1, 1.05).warn, true);
-  assert.equal(tide(1, 2.049).warn, true);
-  assert.equal(tide(1, 2.05).warn, false);
-  for (let i = 1; i < 4; i++) assert.ok(tide(i, 3).speed < tide(i + 1, 3).speed);
-  assert.ok(tide(4, 3).x * tide(4, 8).x < 0);
+test("the arrow keeps to one bed until it is done or another is clearly closer", () => {
+  const all = () => true, at = (x, z) => ({ x, z });
+  const [a, b] = restoreSites, middle = at((a.x + b.x) / 2, (a.z + b.z) / 2);
+  assert.equal(steadySite(-1, restoreSites, all, at(a.x, a.z + 3)), 0);
+  // Midway between two beds a small step either way does not turn the arrow round.
+  for (const previous of [0, 1]) for (const nudge of [-.6, 0, .6]) {
+    const p = at(middle.x + nudge * (b.x - a.x) / 7, middle.z + nudge * (b.z - a.z) / 7);
+    assert.equal(steadySite(previous, restoreSites, all, p), previous);
+  }
+  // Going on to the other bed, the arrow follows once it is clearly the closer one.
+  assert.equal(steadySite(0, restoreSites, all, at(b.x, b.z + SWITCH)), 1);
+  // A bed that is done gives the arrow up at once, and nothing is pointed to when all are done.
+  assert.equal(steadySite(0, restoreSites, i => i !== 0, at(a.x, a.z)), 2);
+  assert.equal(steadySite(0, restoreSites, () => false, at(0, 0)), -1);
+  // Followed from any bed, with that bed and those before it done, the arrow ends at the nearest left.
+  for (let start = 0; start < 5; start++) {
+    const done = new Set([start]), p = { ...restoreSites[start] };
+    let pointed = -1;
+    while (done.size < 5) {
+      pointed = steadySite(pointed, restoreSites, i => !done.has(i), p);
+      assert.ok(pointed >= 0 && !done.has(pointed));
+      Object.assign(p, restoreSites[pointed]);
+      done.add(pointed);
+    }
+  }
+});
+test("one press does each job: the forest's planting, its name and its time", () => {
+  const jobs = nearJobs();
+  assert.equal(jobs.find.name, jobNames.p.name);
+  assert.equal(jobs.plant.name, jobNames.p.name);
+  assert.ok(jobs.find.button.includes("<b>깃발 꽂기</b>"));
+  assert.ok(jobs.plant.button.includes("<b>" + jobNames.p.press + "</b>"));
+  assert.equal(jobs.photo.button, undefined, "the photo keeps chapter three's camera");
+  assert.equal(jobs.photo.name, "작은 물고기");
+  assert.ok(Math.abs(SHOT_TIME + PLANT_ACT - SECONDS.p) < 1e-9);
+  // The light is full from far off, thins on the way in and is out while the button is up.
+  assert.equal(lightAt(FAR + 3, false), 1);
+  assert.equal(lightAt(DIM - 1, false), FAINT);
+  assert.ok(lightAt(5, false) < lightAt(6, false) && FAINT > 0 && DIM < NEAR && FAR > NEAR);
+  for (const gap of [0, NEAR, FAR + 3]) assert.equal(lightAt(gap, true), 0);
+  for (const text of [restoreWords.find, restoreWords.planting]) assert.ok(!/비추|부채|깜빡/u.test(text), text);
+});
+test("the outcrops and the sea's edge stop the captain", () => {
   const [x,z,rx] = outcrops[0], p = { x: x - rx - .65, z, y: -reef.routeDepth(z,x) };
   for (let i=0; i<180; i++) safeRestoreMove(p, .05, 0);
   assert.ok(p.x < x - rx);
@@ -149,18 +200,11 @@ test("a reset during a storage write discards that stale write", () => {
   assert.equal(localStorage.getItem(restoreKey), null);
   assert.equal(localStorage.getItem(journeyResetKey), "1");
 });
-test("the white-rock guide disappears on approach and detours point around the rocky side", () => {
+test("the white-rock guide disappears on approach", () => {
   assert.equal(farFromRestoration({x:-21,z:-103}),true);
   assert.equal(farFromRestoration({x:-10,z:-54}),true);
   assert.equal(farFromRestoration({x:-2,z:6}),false);
   assert.equal(farFromRestoration({x:0,z:0}),false);
-  for (const i of [3,4]) {
-    const site = restoreSites[i], [x,z,rx] = outcrops[i-3], from = {x:site.x,z:z+3};
-    const cue = restoreDetour(from,site);
-    assert.ok(Math.abs(cue.x-x)>rx);
-    assert.equal(Math.sign(cue.x-x),Math.sign(site.x-x));
-    assert.equal(restoreDetour({...from,x:cue.x},site).z,z-1.1);
-  }
   assert.equal(clearedUrchin(0,-.5),true);
   assert.equal(clearedUrchin(-20,-90),false);
 });

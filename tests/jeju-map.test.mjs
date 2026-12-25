@@ -52,18 +52,18 @@ test("지도의 이름표가 게임의 열쇠와 같다", () => {
   assert(!visitKey.startsWith(J), "처음부터 다시 하기가 방문 표시를 지우지 않는다");
 });
 
-test("다섯 장과 열다섯 단계가 이야기 순서대로 놓인다", () => {
+test("다섯 장과 열여섯 단계가 이야기 순서대로 놓인다", () => {
   assert.deepEqual(chapters.map(c => c.name), ["할아버지의 바다", "감태숲 너머", "달라진 바다", "되살리는 바다", "더 먼 바다"]);
-  assert.deepEqual(chapters.map(c => c.steps.length), [1, 1, 5, 5, 3]);
-  assert.equal(new Set(steps.map(s => s.id)).size, 15);
+  assert.deepEqual(chapters.map(c => c.steps.length), [1, 1, 5, 6, 3]);
+  assert.equal(new Set(steps.map(s => s.id)).size, 16);
 });
 
 test("해낸 것, 지금 하는 것, 못 간 것을 기록에서 읽는다", () => {
-  assert.equal(states(saves.new), "nllllllllllllll");
-  assert.equal(states(saves.mid2), "dnlllllllllllll");
-  assert.equal(states(saves.mid3), "ddddnllllllllll");
-  assert.equal(states(saves.grow4), "ddddddddnllllll");
-  assert.equal(states(saves.done5), "dddddddddddoddd");
+  assert.equal(states(saves.new), "nlllllllllllllll");
+  assert.equal(states(saves.mid2), "dnllllllllllllll");
+  assert.equal(states(saves.mid3), "ddddnlllllllllll");
+  assert.equal(states(saves.grow4), "ddddddddnlllllll");
+  assert.equal(states(saves.done5), "dddddddddddooddd");
   assert.equal(progress(saves.mid3).now, "c3-young");
   assert.equal(progress(saves.done5).now, null);
   assert(progress(saves.done5).finished);
@@ -95,18 +95,18 @@ test("성게 거두기는 게임이 여는 때에 지도에서도 열린다", ()
 test("깨진 기록, 빈 기록, 옛 기록에서도 오류 없이 읽는다", () => {
   for (const bad of ["", "{", "null", "[]", "7", '"x"', '{"counts":"x","runs":-1}', '{"phase":"x"}', '{"stage":99,"ship":7}', '{"seen":5,"asked":true}']) {
     const save = Object.fromEntries(Object.values(keys).map(key => [key, bad]));
-    assert.equal(states(save), "nllllllllllllll", bad);
+    assert.equal(states(save), "nlllllllllllllll", bad);
   }
-  assert.equal(states({}), "nllllllllllllll");
+  assert.equal(states({}), "nlllllllllllllll");
   const refuses = jejuProgress(readRecords(() => { throw new Error("no storage"); }));
   assert.equal(refuses.now, "c1-shore");
   // 다섯 종에서 큰 물방울을 받은 옛 기록은 받은 바다를 그대로 갖는다.
   const old = { [J]: JSON.stringify({ counts: [1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0], giftSeen: true, runs: 3 }) };
-  assert.equal(states(old), "dnlllllllllllll");
+  assert.equal(states(old), "dnllllllllllllll");
   // 종 수가 적던 때의 기록
-  assert.equal(states({ [J]: JSON.stringify({ counts: [1, 1], runs: 1 }) }), "nllllllllllllll");
+  assert.equal(states({ [J]: JSON.stringify({ counts: [1, 1], runs: 1 }) }), "nlllllllllllllll");
   // 앞 장의 기록이 사라졌으면 뒤 장은 게임처럼 닫힌다.
-  assert.equal(states({ [keys.chapter5]: far(stage.done), [keys.chapter4]: restore(phase.done) }), "nllllllllllllll");
+  assert.equal(states({ [keys.chapter5]: far(stage.done), [keys.chapter4]: restore(phase.done) }), "nlllllllllllllll");
 });
 
 test("노트에 붙은 사진만 작은 사진으로 쓴다", () => {
@@ -298,7 +298,7 @@ test("게임 화면에 지도 모듈이 기대는 자리가 그대로 있다", (
   const reef = source("reef.html"), urchin = source("urchin.html"), farPage = source("far.html");
   for (const id of ["intro", "intro-info", "settings", "settings-menu", "rest", "choose-mode", "transfer-text", "result", "talk", "entrance"])
     assert(reef.includes(`id="${id}"`), id);
-  assert(reef.includes('src="jeju-visit.mjs?v=kid43"') && source("tank.html").includes('src="jeju-visit.mjs?v=kid43"'));
+  assert(reef.includes('src="jeju-visit.mjs?v=kid44"') && source("tank.html").includes('src="jeju-visit.mjs?v=kid44"'));
   assert(reef.indexOf("jeju-visit.mjs") < reef.indexOf('src="reef.mjs'));
   assert(source("reef.mjs").includes('"큰 어항으로 옮겼어요. " + (storageOK ? "노트에 적었어요."'));
   assert(source("jeju-visit.mjs").includes('" 노트에 적었어요."'));

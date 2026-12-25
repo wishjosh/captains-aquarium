@@ -108,11 +108,11 @@ html[data-jeju-page="far"] #jeju-visit {
   top: calc(max(12px, env(safe-area-inset-top)) + 7px);
   padding: 8px 11px;
 }
-html[data-jeju-page="urchin"] #jeju-visit { top: calc(max(14px, env(safe-area-inset-top)) + 54px); }
+html:is([data-jeju-page="urchin"], [data-jeju-page="forest"]) #jeju-visit { top: calc(max(14px, env(safe-area-inset-top)) + 54px); }
 /* Above the wide button that the tank gets after chapter 5. */
 html[data-jeju-page="tank"] #jeju-visit { top: auto; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px); }
 /* A visit is one step: the roads that lead on, and the reset, are put away. */
-.jeju-visit :is(#open-settings, #urchin-call, #far-voyage, #result-voyage, #far-back) { display: none !important; }
+.jeju-visit :is(#open-settings, #urchin-call, #forest-call, #far-voyage, #result-voyage, #far-back) { display: none !important; }
 #jeju-rest-map { display: block; color: #fff9d9; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 #jeju-done {

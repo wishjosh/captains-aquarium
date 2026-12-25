@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { stage, farMode, farStore, normalizeFar, advanceFar, chapter4Finished, chapter4Key, finCount } from "../site/studies/captain-dive/far-gate.mjs";
-import { JUMP, catchesJump, jumpAt, stepFin, blocksAscent, filmHeading, filmPan, turtleAvoids, turtleClearance, TURTLE_RANGE } from "../site/studies/captain-dive/far-film.mjs";
+import { blocksAscent, turtleAvoids, turtleClearance, TURTLE_RANGE } from "../site/studies/captain-dive/far-film.mjs";
+import { LEAP, SWIM, leapAt, pressFin, pressLeap, recordFin, swimAt } from "../site/studies/captain-dive/far-deck-rules.mjs";
 import { dialogue } from "../site/studies/captain-dive/far-dialogue.mjs";
 
 function memory() {
@@ -81,22 +82,21 @@ test("a swimmer ahead of the rising turtle blocks its way up; one to the side do
   assert.equal(blocksAscent({x:1,y:-3,z:2},{x:0,y:-4,z:0},0),false);
 });
 
-test("each dorsal fin counts once and a jump allows an inclusive window at the apex", () => {
+test("each dorsal fin counts once, and one press takes the fin while it is out and the leap while it is in the air", () => {
   const state=normalizeFar(null,stage.dolphin);
-  state.found=true;
-  const good={framed:true,surfaced:true};
-  assert.equal(stepFin(state,2,good,.86),"new");
-  assert.equal(stepFin(state,2,good,1),"repeat");
-  assert.equal(stepFin(state,3,{...good,surfaced:false},1),null);
+  assert.equal(recordFin(state,2),true);
+  assert.equal(recordFin(state,2),false);
   assert.equal(finCount(state.fins),1);
-  const middle=JUMP.cue+JUMP.length/2;
-  for (const d of [-JUMP.window,0,JUMP.window]) assert.equal(catchesJump(jumpAt(middle+d),.4,true,0),true);
-  assert.equal(catchesJump(jumpAt(middle+JUMP.window+.012),.4,true,0),false);
-  assert.equal(catchesJump(jumpAt(middle),.4,false,0),false);
-  assert.equal(catchesJump(jumpAt(middle),.25,true),true);
-  assert.equal(catchesJump(jumpAt(middle),.249,true),false);
-  assert.equal(catchesJump(jumpAt(middle),.05,true,0),false);
-  assert.ok(filmHeading(0,1,.1)>filmHeading(0,.2,.1));
+  assert.equal(state.found,true);
+  // The whole time the fin is out counts, with a little to spare on both sides; so does the whole leap.
+  for (const t of [-SWIM.early,0,SWIM.up/2,SWIM.up,SWIM.up+SWIM.late]) assert.equal(pressFin(t),"hit");
+  assert.equal(pressFin(-SWIM.early-.01),"early");
+  assert.equal(pressFin(SWIM.up+SWIM.late+.01),"late");
+  assert.equal(pressFin(swimAt(SWIM.stir+SWIM.up/2).time),"hit");
+  for (const t of [-LEAP.early,0,LEAP.length/2,LEAP.length,LEAP.length+LEAP.late]) assert.equal(pressLeap(t),"hit");
+  assert.equal(pressLeap(-LEAP.early-.01),"early");
+  assert.equal(pressLeap(LEAP.length+LEAP.late+.01),"late");
+  assert.equal(pressLeap(leapAt(LEAP.cue+LEAP.length/2).time),"hit");
 });
 
 test("dialogue retains the authorized speaker, look and research correction", () => {
@@ -136,16 +136,6 @@ test("concurrent far visits preserve completion, progress and the first photo un
   assert.equal(revisit.read().stage,stage.turtle);
   revisit.save(old);
   assert.equal(revisit.read().turtle[0],.48);
-});
-
-test("telephoto pan limits near-frame speeds and keeps released aim fixed",()=>{
-  const focal=7920, half=97.5, dt=.01, near=300/focal;
-  const speed=thumb=>filmPan(0,thumb,near,focal,half,dt)*focal/dt;
-  assert.ok(speed(10/48)<90);
-  assert.ok(Math.abs(speed(.5)-250)<1e-5);
-  assert.equal(filmPan(.4,0,.6,focal,half,1),.4);
-  const delta=filmPan(0,1,10/focal,focal,half,.1);
-  assert.ok(delta>=0&&delta<10/focal);
 });
 
 test("a following swimmer drives the turtle away and the clearance projects outside the close ring",()=>{

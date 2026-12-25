@@ -4,12 +4,13 @@ import assert from "node:assert/strict";
 // The production kid stroke, as the dive itself runs it.
 globalThis.location = { search: "?who=kid" };
 const site = "../site/studies/captain-dive/";
-const m = await import(site + "reef-motion.mjs?v=kid43");
-const { steerFine, swimGain } = await import(site + "reef-aim.mjs?v=kid43");
-const G = await import(site + "reef-grouper.mjs?v=kid43");
-const B = await import(site + "kid-brace.mjs?v=kid43");
-const { reefSizes } = await import(site + "reef-size.mjs?v=kid43");
-const sea = await import(site + "reef-sea.mjs?v=kid43");
+const m = await import(site + "reef-motion.mjs?v=kid44");
+const { steerFine, swimGain } = await import(site + "reef-aim.mjs?v=kid44");
+const G = await import(site + "reef-grouper.mjs?v=kid44");
+const B = await import(site + "kid-brace.mjs?v=kid44");
+const K = await import(site + "kid-guard.mjs?v=kid44");
+const { reefSizes } = await import(site + "reef-size.mjs?v=kid44");
+const sea = await import(site + "reef-sea.mjs?v=kid44");
 delete globalThis.location;
 
 const { DEN_RUN } = G, body = reefSizes[8], entry = m.duelEntries.find(e => e.s === 8);
@@ -22,6 +23,8 @@ const ahead = (g, reach, aside = 0) => {
 // In front of the den on that line, a short step out from the door.
 const inFront = (g, aside = 0) => ahead(g, far(g, g.door ?? gate) - .4, aside);
 const swimmer = (x, z) => ({ ...m.newSwimmer(), x, z, y: -m.routeDepth(z, x), air: 1 });
+// Braced against the fish, arms and legs wide: only so is it stopped (kid-guard.mjs).
+const braced = (p, g) => (K.beginGuard(p, g), p);
 function lcg(seed) {
   let s = seed >>> 0;
   return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -81,13 +84,13 @@ test("it notices, turns its head to the den and crouches, bolts, hides, and come
   assert.equal(g.energy, 1);
 });
 
-test("a captain in the way stops it: twice head-on and it is spent, and the hold opens", () => {
+test("a braced captain in the way stops it: twice head-on and it is spent, and the hold opens", () => {
   const g = G.newGrouper(entry);
   let p = swimmer(11.4, -93.3);
   watch(g, p, .1);
   assert.equal(g.mode, "tell");
   // Each time it sets off, the captain is there in front of the den, on the line it has just taken.
-  const stand = () => Object.assign(p, inFront(g));
+  const stand = () => braced(Object.assign(p, inFront(g)), g);
   const kinds = [], runs = [];
   let dazed = false, thrown = 0, tiredAt = null, time = 0, at = null, set = null, shoved = 0;
   for (let i = 0; i < 60 * 12 && !G.denView(g).ready; i++) {
@@ -139,23 +142,33 @@ test("a captain in the way stops it: twice head-on and it is spent, and the hold
   assert.deepEqual(events.slice(0, 2), ["wind", "dash"]);
 });
 
-test("a captain off its line is only brushed past: beside it, it gets through", () => {
-  const g = G.newGrouper(entry), p = swimmer(11.4, -93.3);
-  watch(g, p, DEN_RUN.tell + .05);
-  assert.equal(g.mode, "dash");
-  // Step in from the side as it passes.
-  const hx = Math.sin(g.heading), hz = Math.cos(g.heading);
-  const side = swimmer(g.x + hx * 1.9 + hz * 1.02, g.z + hz * 1.9 - hx * 1.02);
-  side.y = g.y;
-  let at = null, back = 0;
-  const events = watch(g, side, 3, 60, event => {
-    if (event?.type === "graze") at = far(g, mouth);
-    if (at != null && !["enter", "hidden"].includes(g.mode)) back = Math.max(back, far(g, mouth) - at);
-  });
-  assert.ok(events.includes("graze") && !events.includes("front"), events.join());
-  assert.ok(events.includes("missed"));
-  // A scrape does not throw it back as a full stop does: it keeps coming.
-  assert.ok(at != null && back < .1 * body.length, "" + back);
+test("an unbraced captain is only brushed past, beside its line or right on it: it gets through as fresh as it set off", () => {
+  for (const aside of [1.02, 0]) {
+    const g = G.newGrouper(entry), p = swimmer(11.4, -93.3);
+    watch(g, p, DEN_RUN.tell + .05);
+    assert.equal(g.mode, "dash");
+    // Step in from the side as it passes, or float right in its way.
+    const hx = Math.sin(g.heading), hz = Math.cos(g.heading);
+    const side = swimmer(g.x + hx * 1.9 + hz * aside, g.z + hz * 1.9 - hx * aside);
+    side.y = g.y;
+    let at = null, back = 0, shoved = 0;
+    const events = watch(g, side, 3, 60, event => {
+      if (event?.type === "brush") {
+        at ??= far(g, mouth);
+        B.brace(side, event.hit, g.heading);
+      }
+      const before = { x: side.x, z: side.z };
+      B.stepBrace(side, 1 / 60);
+      shoved += far(side, before);
+      if (at != null && !["enter", "hidden"].includes(g.mode)) back = Math.max(back, far(g, mouth) - at);
+    });
+    assert.ok(events.includes("brush") && !events.includes("front") && !events.includes("graze") && !events.includes("tired"), aside + ": " + events.join());
+    assert.ok(events.includes("missed"));
+    assert.equal(g.energy, 1);
+    // A brush does not throw it back as a full stop does: it keeps coming, and the captain is only nudged.
+    assert.ok(at != null && back < .1 * body.length, "" + back);
+    assert.ok(shoved > 0 && shoved < .6, "nudged " + shoved);
+  }
 });
 
 test("after a block it backs off to one side and runs straight for that side of the door: only who stands on that line stops it", () => {
@@ -166,17 +179,19 @@ test("after a block it backs off to one side and runs straight for that side of 
       const event = G.stepGrouper(g, entry, p, 1 / 60);
       if (event === "dash") {
         set = { x: g.x, z: g.z };
-        if (!kinds.length) Object.assign(p, inFront(g));
+        if (!kinds.length) braced(Object.assign(p, inFront(g)), g);
         else {
           // It has shown its side: the door it makes for is on the side it backed off to.
           shown = Math.sign(g.door.x - gate.x);
           assert.equal(shown, Math.sign(g.x - at.x) || shown);
-          if (!still) Object.assign(p, inFront(g, aside));
+          if (!still) braced(Object.assign(p, inFront(g, aside)), g);
         }
       }
       if (event?.hit) {
         if (kinds.length) run = far(g, set);
         kinds.push(event.type);
+        // The blow taken, the arms come down: the stance has to be taken again for the next run.
+        K.endGuard(p);
       }
       if (event?.type === "front" && kinds.length === 1) at = { x: g.x, z: g.z };
       assert.ok(G.atDoor(g) || ["hidden", "enter", "peek"].includes(g.mode) || G.grouperOpen(g, g.heading));
@@ -187,11 +202,11 @@ test("after a block it backs off to one side and runs straight for that side of 
   const met = meet(0);
   assert.deepEqual(met.kinds, ["front", "front"]);
   assert.ok(met.run >= 3, "it comes three lengths again: " + met.run);
-  // A short step to either side is still in its way; well aside it is past.
-  for (const aside of [-.45, .45]) assert.deepEqual(meet(aside).kinds, ["front", "front"], "" + aside);
+  // Anywhere the open arms reach is still in its way; beyond the hands it is past.
+  for (const aside of [-1, -.45, .45, 1]) assert.deepEqual(meet(aside).kinds, ["front", "front"], "" + aside);
   for (const aside of [-1.6, 1.6]) {
     const past = meet(aside);
-    assert.deepEqual(past.kinds, ["front"], aside + " " + past.kinds);
+    assert.deepEqual(past.kinds.filter(kind => kind === "front"), ["front"], aside + " " + past.kinds);
     assert.ok(["enter", "hidden"].includes(past.mode));
   }
   // Nor does one who stays where the first blow left them.
@@ -283,7 +298,7 @@ test("after a hold that came undone it shakes free where it is and makes for the
   const events = [];
   for (let i = 0; i < 300 && g.mode !== "tired"; i++) {
     const event = G.stepGrouper(g, entry, p, 1 / 60);
-    if (event === "dash") Object.assign(p, ahead(g, 1.9));
+    if (event === "dash") braced(Object.assign(p, ahead(g, 1.9)), g);
     if (event) events.push(event.type ?? event);
   }
   assert.deepEqual(events, ["dash", "front", "tired"]);
@@ -298,8 +313,8 @@ function play(kind, seed, hz, limit = 70) {
   const g = G.newGrouper(entry, random() * 18);
   const p = swimmer(9.5 + 4.5 * random(), -88 - 2 * random());
   const seen = [];
-  const out = { tired: null, attempts: 0, overlap: 0, rock: 0, fishRock: 0, stuck: 0, hits: 0 };
-  let time = 0, noticed = false, still = 0, last = { x: g.x, z: g.z };
+  const out = { tired: null, attempts: 0, overlap: 0, rock: 0, fishRock: 0, stuck: 0, hits: 0, brushes: 0 };
+  let time = 0, noticed = false, still = 0, last = { x: g.x, z: g.z }, press = false;
   while (time < limit && out.tired == null) {
     time += dt;
     seen.push({ t: time, mode: g.mode, x: g.x, z: g.z, side: g.side });
@@ -317,7 +332,10 @@ function play(kind, seed, hz, limit = 70) {
     else {
       const ux = s.x - mouth.x, uz = s.z - mouth.z, d = Math.hypot(ux, uz) || 1;
       const guard = Math.max(1.3, Math.min(1.8, d - 1.7)), lean = ["gather", "stun"].includes(s.mode) ? .6 * s.side : 0;
-      steerTo(mouth.x + ux / d * guard - lean * uz / d, mouth.z + uz / d * guard + lean * ux / d, .3);
+      const x = mouth.x + ux / d * guard - lean * uz / d, z = mouth.z + uz / d * guard + lean * ux / d, off = Math.hypot(x - p.x, z - p.z);
+      // In place the keeper presses once and holds: the stick is left alone until the place is well off, and while it comes.
+      if (off > (K.guarding(p) ? .6 : .3) && !(K.guarding(p) && s.mode === "dash")) steerTo(x, z, .3);
+      press = kind === "keeper" && off <= .45 && !K.guarding(p);
     }
     for (let k = 0; k < steps; k++) {
       let ax = sx / 48, az = sz / 48;
@@ -327,9 +345,16 @@ function play(kind, seed, hz, limit = 70) {
         ax *= gain;
         az *= gain;
       }
-      p.offset += ((far(p, g) < m.RANGE + .5 && g.mode !== "hidden" ? -m.routeDepth(p.z, p.x) - g.y : 0) - p.offset) * m.blend(4, h);
       const hold = B.grip(p);
-      m.swimFromBoat(p, ax * hold, az * hold, h);
+      ax *= hold;
+      az *= hold;
+      // As the dive does it: the button, the stance, and the feet set down while it is held.
+      if (press && G.minded(g) && G.denLane(g, entry, p) && !K.guarding(p)) K.beginGuard(p, g, ax, az);
+      const stance = K.stepGuard(p, G.minded(g) ? g : null, ax, az, h);
+      if (stance !== undefined) ax = az = 0;
+      const depth = far(p, g) < m.RANGE + .5 && g.mode !== "hidden" ? -m.routeDepth(p.z, p.x) - g.y : 0;
+      p.offset += ((stance !== undefined ? 2 : depth) - p.offset) * m.blend(stance !== undefined ? 10 : 4, h);
+      m.swimFromBoat(p, ax, az, h, stance);
       B.stepBrace(p, h);
       const event = G.stepGrouper(g, entry, sea.sameLayer(p, g) ? p : null, h, true);
       if (event === "notice") {
@@ -338,7 +363,8 @@ function play(kind, seed, hz, limit = 70) {
       }
       if (event?.hit) {
         B.brace(p, event.hit, g.heading);
-        out.hits++;
+        if (event.type === "brush") out.brushes++;
+        else out.hits++;
       }
       if (event === "tired") out.tired = out.attempts;
       if (!["hidden", "enter", "peek"].includes(g.mode) && !G.atDoor(g)) {
@@ -356,7 +382,7 @@ function play(kind, seed, hz, limit = 70) {
   return out;
 }
 
-test("guarding the den front tires it within two tries; chasing it never does; nothing overlaps or sticks", () => {
+test("bracing at the den front tires it within two tries; floating there or chasing it never does; nothing overlaps or sticks", () => {
   const sum = runs => runs.reduce((a, r) => ({ overlap: a.overlap + r.overlap, rock: a.rock + r.rock, fishRock: a.fishRock + r.fishRock, stuck: a.stuck + r.stuck }),
     { overlap: 0, rock: 0, fishRock: 0, stuck: 0 });
   const clean = { overlap: 0, rock: 0, fishRock: 0, stuck: 0 };
@@ -365,14 +391,18 @@ test("guarding the den front tires it within two tries; chasing it never does; n
     assert.ok(keepers.filter(r => r.tired != null && r.tired <= 2).length >= 12, hz + " Hz: " + keepers.map(r => r.tired).join());
     assert.deepEqual(sum(keepers), clean);
   }
+  // The same keeper who never presses is in its way again and again, and only ever brushed past.
+  const floaters = [1, 2, 3].map(seed => play("floater", seed, 60, 45));
+  assert.ok(floaters.every(r => r.tired == null && r.hits === 0) && floaters.some(r => r.brushes > 0), floaters.map(r => r.brushes).join());
+  assert.deepEqual(sum(floaters), clean);
   const chasers = [1, 2, 3].map(seed => play("chaser", seed, 60, 45));
-  assert.ok(chasers.every(r => r.tired == null) && chasers.some(r => r.hits > 0));
+  assert.ok(chasers.every(r => r.tired == null && r.hits === 0) && chasers.some(r => r.brushes > 0));
   assert.deepEqual(sum(chasers), clean);
 });
 
 test("before the chase of chapter 3 it waits at the chase's own start, and goes home from there after", async () => {
   globalThis.location = { search: "?who=kid" };
-  const { refuges } = await import(site + "reef-chase.mjs?v=kid43");
+  const { refuges } = await import(site + "reef-chase.mjs?v=kid44");
   delete globalThis.location;
   const place = refuges[0];
   // Unwatched it is simply there, facing out, and minds no one.

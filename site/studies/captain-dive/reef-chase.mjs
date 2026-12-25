@@ -1,13 +1,19 @@
-import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid43";
-import { deltaAngle, fishBodyClear, newPatrol, newSwimmer, onDeck, HOME, rockBlocksTrack } from "./reef-motion.mjs?v=kid43";
-import { reefSizes } from "./reef-size.mjs?v=kid43";
-import { edgeMark } from "./reef-compare.mjs?v=kid43";
-import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid43";
+import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid44";
+import { deltaAngle, fishBodyClear, newPatrol, newSwimmer, onDeck, HOME, rockBlocksTrack } from "./reef-motion.mjs?v=kid44";
+import { reefSizes } from "./reef-size.mjs?v=kid44";
+import { edgeMark } from "./reef-compare.mjs?v=kid44";
+import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid44";
 
 export const GROUPER = 8;
 export const CHASE = Object.freeze({
-  approach: 3.85, turn: .24, tells: [1.27, 1.22, 1.18], dashSpeed: 5.35, escapeSpeed: 7.6,
+  approach: 3.85, turn: .24, tells: [1.42, 1.37, 1.33], dashSpeed: 5.35, escapeSpeed: 7.6,
   lane: .93, lead: .78, reach: 2.6, gate: 3.1, stop: .53, hide: .19, pose: 3.2, stay: 7, flash: .48,
+  // Only a captain on guard stops it (kid-guard.mjs): anywhere along the way from
+  // `guardGate` on, and this far to either side, where its flank still meets an open arm.
+  // The tells are .15 s longer than they were: the time it takes to press.
+  // It is stopped when it has run up to them (`guardReach`), not from a way off.
+  guardLane: 1.5, guardGate: .6, guardReach: 1.6,
+  shows: .5, // seconds into the tell before the way lights up: the head turns first
 });
 const words = {
   memo: "깊은 바위굴에 자바리가 숨어 산다.",
@@ -17,7 +23,7 @@ const words = {
   block: "막았어요!",
   miss: "바위 그늘로 숨었어요. 다시 가 봐요.",
   pose: "지금이에요! 사진을 찍어요.",
-  radio: "자바리는 달아나기 전에 고개를 먼저 돌린단다. 그쪽으로 앞질러 가 보렴.",
+  radio: "자바리는 달아나기 전에 고개를 먼저 돌린단다. 그쪽 길에 먼저 가서 막아 보렴.",
   note: "바위굴에 지금도 자바리가 산다.",
   again: "다시 하기",
   boat: "배로 돌아가기",
@@ -172,9 +178,12 @@ function prepareRun(state, player, retry = false) {
 function escapeRoute(state, player) {
   const { route, pos } = state;
   // Check the actual point of interception, including the full turning circle.
-  return routesFrom(pos).filter(r => r.to !== route.to && distance(route.from, r.to) > 4 &&
-    unused(state, r.to) && angleBetween(route.heading, r.heading) > .75)
-    .map(r => ({ ...r, rating: Math.abs(r.length - 8.5) + 2 * Math.max(0, 5 - distance(r.to, player))
+  const ways = routesFrom(pos).filter(r => r.to !== route.to), far = ways.filter(r => distance(route.from, r.to) > 4);
+  // Stopped close to where it set off there may be no such way: then any other way, or back where it came from.
+  const open = [far.filter(r => unused(state, r.to) && angleBetween(route.heading, r.heading) > .75),
+    far.filter(r => unused(state, r.to)), far, ways].find(list => list.length);
+  if (!open) return { from: pos, to: route.from, length: distance(pos, route.from), heading: headingTo(pos, route.from) };
+  return open.map(r => ({ ...r, rating: Math.abs(r.length - 8.5) + 2 * Math.max(0, 5 - distance(r.to, player))
       + state.random() * 3 }))
     .sort((a,b) => a.rating - b.rating)[0];
 }
@@ -199,7 +208,7 @@ export function stepChase(state, player, dt) {
     state.heading = state.turnFrom + deltaAngle(state.turnFrom, route.heading) * t * t * (3 - 2 * t);
     const { along, side } = lanePosition(route, player);
     if (time >= duration) {
-      if (!state.retry && along > 0 && along < CHASE.gate && side <= CHASE.lane &&
+      if (!state.retry && !player.guard?.on && along > 0 && along < CHASE.gate && side <= CHASE.lane &&
           distance(player, state.recent) < .25) {
         prepareRun(state, player, true);
         return "turn";
@@ -212,9 +221,8 @@ export function stepChase(state, player, dt) {
     const travel = Math.min(route.length, time * (phase === "escape" ? CHASE.escapeSpeed : CHASE.dashSpeed));
     state.pos = travel < route.length ? interpolate(route.from, route.to, travel / route.length) : route.to;
     const { along, side } = lanePosition(route, player);
-    if (phase === "dash" && travel >= CHASE.gate && along >= travel + CHASE.lead &&
-        along <= Math.min(route.length, travel + CHASE.reach) &&
-        side <= CHASE.lane && distance(player, state.approach) >= .65 &&
+    if (phase === "dash" && player.guard?.on && travel >= CHASE.guardGate && along >= travel + CHASE.lead &&
+        along <= Math.min(route.length, travel + CHASE.guardReach) && side <= CHASE.guardLane &&
         Math.abs(player.y - interpolate(route.from, route.to, along / route.length).y) < 1.55) {
       state.phase = "block";
       state.time = 0;
@@ -264,6 +272,38 @@ export function stepChase(state, player, dt) {
   return null;
 }
 
+// The way of the run from where the fish is now, just under its belly, for
+// the light in the water. Nothing shows until the head has turned.
+export function chaseLane(state) {
+  const { phase, route, pos } = state;
+  if (phase !== "dash" && !(phase === "tell" && state.time >= CHASE.shows)) return null;
+  const under = reefSizes[GROUPER].below + .08, length = distance(pos, route.to), count = Math.max(2, Math.ceil(length / .5) + 1);
+  return Array.from({ length: count }, (_, i) => {
+    const p = interpolate(pos, route.to, i / (count - 1));
+    return { x: p.x, y: p.y - under, z: p.z };
+  });
+}
+// Not braced in its way, the swimmer is brushed past: eased out of its body, and told so once a run.
+function shoulder(state, player, dt, bump) {
+  if (state.phase !== "dash" || Math.abs(player.y - state.pos.y) > 1.55) return;
+  const body = reefSizes[GROUPER], meet = touch(state.pos, state.heading, body, player);
+  if (meet.gap >= 0) return;
+  if (state.brushed !== state.route) {
+    state.brushed = state.route;
+    const x = Math.sin(state.heading), z = Math.cos(state.heading), off = meet.nx * z - meet.nz * x;
+    bump({ kind: "brush", power: .7, off, side: off > 0 ? -1 : 1, nx: meet.nx, nz: meet.nz,
+      x: state.pos.x + x * body.front, z: state.pos.z + z * body.front }, state.heading, state.pos.y);
+  }
+  part(state.pos, state.heading, body, player, undefined, 8 * dt);
+}
+// What the button and the light are told on every step.
+function tell(guard, state) {
+  if (state.phase === "tell" || state.phase === "dash") {
+    const way = chaseLane(state);
+    guard?.watch(state.pos, way, way?.at(-1), state.route);
+  } else if (state.phase === "block") guard?.watch(state.pos, null, null, state.route, false);
+}
+
 const style = `
 .chase-trial #reef :is(.place, .gauges, #home-marker) { display: none; }
 .chase-trial #pause { position: absolute; right: max(18px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); }
@@ -275,7 +315,7 @@ const style = `
 #chase-copy p { width: fit-content; margin: 0 0 4px; padding: 5px 8px; border-radius: 6px; color: #fff8e9; background: #102f49ed; font-size: clamp(12px, 3.7vw, 15px); line-height: 1.35; word-break: keep-all; }
 #chase-copy #chase-memo, #chase-copy #chase-radio { background: #fff3d8; color: #3b2c20; }
 #chase-copy #chase-radio:not([hidden]) { box-sizing: border-box; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 7px; }
-#chase-radio::before { content: ""; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #082c52 url("talk-grandpa.webp?v=kid43") center / cover; }
+#chase-radio::before { content: ""; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #082c52 url("talk-grandpa.webp?v=kid44") center / cover; }
 #chase-copy #chase-message.block { background: #ffe396; color: #302817; }
 #chase-count { display: flex; gap: 6px; margin: 7px 0; width: fit-content; }
 #chase-count i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #ffe3a6; background: #133952; }
@@ -285,11 +325,11 @@ const style = `
 #chase-deck { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); min-height: 48px; z-index: 2; pointer-events: auto; }
 `;
 
-export function createChaseTrial({ element, world, audio, enableTap, switchStage, clearInput, draw, bump }) {
+export function createChaseTrial({ element, world, audio, enableTap, switchStage, clearInput, draw, bump, guard }) {
   const hud = element("hud"), camera = element("duel-hold");
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid43";
+  css.href = "reef-compare.css?v=kid44";
   document.head.append(css);
   const localStyle = document.createElement("style");
   localStyle.textContent = style;
@@ -474,6 +514,8 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
       swimmer = player;
       const event = stepChase(state, player, dt);
       if (event === "block") scene.begin(state, player);
+      else shoulder(state, player, dt, bump);
+      tell(guard, state);
       paintFish(dt);
       world.stirSand(fish.node.position, state.phase === "block" ? 1 - .76 * state.time / CHASE.stop :
         state.phase === "tell" ? .52 * Math.max(0, 1 - state.time) : 0);
@@ -489,7 +531,7 @@ export function createChaseTrial({ element, world, audio, enableTap, switchStage
 
 // The chapter uses the same fish, run rules and cues as the trial. Its camera is the
 // chapter's own button: reef-compare.mjs takes the picture while the fish is `posing`.
-export function createChapterChase({ element, world, audio, radio, capture, bump }) {
+export function createChapterChase({ element, world, audio, radio, capture, bump, guard }) {
   const hud = element("hud");
   const fish = world.animals.find(f => f.s === GROUPER);
   const notices = hud.querySelector(".bottom-ui");
@@ -559,6 +601,8 @@ export function createChapterChase({ element, world, audio, radio, capture, bump
       const event = interrupted && state.phase !== "flash" ? null : stepChase(state, player, dt);
       for (const { material } of materials) material.polygonOffset = state.phase === "tell" || state.phase === "pose";
       if (event === "block") scene.begin(state, player);
+      else if (!interrupted) shoulder(state, player, dt, bump);
+      if (!interrupted) tell(guard, state);
       scene.paint(state, player, dt);
       fish.struggling = ["tell", "dash", "escape"].includes(state.phase);
       world.stirSand(fish.node.position, state.phase === "block" ? 1 - .76 * state.time / CHASE.stop :

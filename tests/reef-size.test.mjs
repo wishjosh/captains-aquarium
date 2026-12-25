@@ -1,22 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid43";
-import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid43";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid43";
-import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid43";
-import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid43";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid43";
-import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid43";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid43";
-import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid43";
+import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid44";
+import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid44";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid44";
+import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid44";
+import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid44";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid44";
+import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid44";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid44";
+import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid44";
 
-import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid43";
+import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid44";
 import { Vector3 } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("sea lengths apply the approved multipliers and keep the tank sizes independent", () => {
-  assert.deepEqual(reefSizes.map(s=>+s.length.toFixed(2)),[1.12,.98,1.66,1.38,1.03,.74,.75,1.35,2.06,2.21,1.56,1.75,3.12]);
+  assert.deepEqual(reefSizes.map(s=>+s.length.toFixed(2)),[1.12,.98,1.66,1.38,1.03,.93,.99,1.35,2.06,2.21,1.56,1.75,3.12]);
   assert.deepEqual(reefSizes.slice(0,10).map(s=>s.scale),[1.15,.94,1.15,1.08,1.15,1.15,1.15,1.15,1.15,1.15]);
   assert.equal(schoolSize,1.15);
+});
+
+test("the slimmed damselfish and cardinalfish are longer for the same body, and still shorter than the stripey", () => {
+  // Slimmed on 2026-12-25: the length was reset so the body volume still matches the weight.
+  const [damsel, cardinal, stripey] = [5, 6, 4].map(id => reefSizes[id]);
+  assert.ok(damsel.length < cardinal.length && cardinal.length < stripey.length);
+  for (const body of [damsel, cardinal]) assert.ok(body.radius >= body.tail && body.tail > body.front && body.width < body.front);
 });
 
 test("all species fit through joining, following, flying and seating in the bowl", () => {

@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CHASE, blockScene, chaseClear, newChase, refuges, stepChase } from "../site/studies/captain-dive/reef-chase.mjs";
-import { touch } from "../site/studies/captain-dive/kid-brace.mjs?v=kid43";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid43";
+import { CHASE, blockScene, chaseClear, chaseLane, newChase, refuges, stepChase } from "../site/studies/captain-dive/reef-chase.mjs";
+import { touch } from "../site/studies/captain-dive/kid-brace.mjs?v=kid44";
+import { beginGuard } from "../site/studies/captain-dive/kid-guard.mjs?v=kid44";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid44";
 import { Group } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js";
 import { deltaAngle } from "../site/studies/captain-dive/reef-motion.mjs";
 
@@ -13,17 +14,21 @@ const wait = (state, phase, player, limit = 250) => {
   assert.equal(state.phase, phase);
 };
 
+// Braced against the fish, arms and legs wide: only so is it stopped (kid-guard.mjs).
+const braced = (player, fish) => (beginGuard(player, fish), player);
+
 function intercept(state) {
   const { from, to, length } = state.route;
   const t = 4.4 / length;
-  const player = {
+  const player = braced({
     x: from.x + (to.x - from.x) * t,
     y: from.y + (to.y - from.y) * t,
     z: from.z + (to.z - from.z) * t,
-  };
+  }, from);
   wait(state, "dash", player);
   wait(state, "block", player, 40);
-  assert.ok(distance(state.pos, from) >= 3);
+  // It has run up to the captain: stopped at arm's length, not from a way off.
+  assert.ok(distance(state.pos, from) >= 2.7 && distance(state.pos, player) <= CHASE.guardReach + 1e-9);
   return distance(state.pos, from);
 }
 
@@ -60,7 +65,7 @@ test("a miss holds its round, three separate runs and two real escapes precede t
     wait(state, "tell", state.pos);
   }
   assert.equal(stations.size, 3);
-  assert.ok(travel >= 15);
+  assert.ok(travel >= 14);
   const third = state.pos;
   assert.equal(state.third, true);
   wait(state, "pose", far);
@@ -121,8 +126,9 @@ test("rear pursuit, staying still and returning from every side can all recover"
       wait(state, "dash", side);
       while (state.phase === "dash") {
         const { x, y, z } = state.pos, heading = state.heading;
+        // Braced or not, from behind there is nothing to stop.
         assert.notEqual(stepChase(state, {
-          x: x - Math.sin(heading), y, z: z - Math.cos(heading),
+          x: x - Math.sin(heading), y, z: z - Math.cos(heading), guard: miss % 2 ? { on: true } : null,
         }, tick), "block");
       }
       assert.equal(state.round, 0);
@@ -163,6 +169,79 @@ test("camping near the launch triggers one full new signal and never a block", (
   }
 });
 
+test("a braced captain on the way it shows is not turned from: it comes as shown and is stopped, close in or far along", () => {
+  for (const pos of refuges) for (const d of [1.5, 2.1, 2.9, 4.4]) {
+    const state = newChase(() => .4);
+    state.pos = pos;
+    wait(state, "tell", pos);
+    const first = state.route;
+    if (d > first.length) continue;
+    const camper = braced({ ...pos, x: pos.x + d * Math.sin(first.heading), z: pos.z + d * Math.cos(first.heading) }, pos);
+    let event = null;
+    for (let i = 0; i < 400 && event !== "block"; i++) {
+      event = stepChase(state, camper, tick);
+      assert.notEqual(event, "turn");
+      assert.notEqual(event, "miss");
+    }
+    assert.equal(event, "block");
+    assert.equal(state.route, first);
+    assert.equal(state.round, 1);
+    // Stopped anywhere, it still finds a way to leave by.
+    assert.ok(state.escape && state.escape.to !== first.to && state.escape.length > 0);
+  }
+});
+
+test("floating on its way without the stance never stops it, wherever along the way; braced there, it does", () => {
+  for (const ahead of [2, 3.95, 4.4, 5.6]) for (const side of [0, .5, -.92, 1.4]) for (const on of [false, true]) {
+    const state = newChase(() => .2);
+    wait(state, "tell", { ...state.pos, z: state.pos.z + 3.7 });
+    const { from, to, length, heading } = state.route, x = Math.sin(heading), z = Math.cos(heading);
+    const player = { x: from.x + x * ahead + z * side, y: from.y + (to.y - from.y) * ahead / length, z: from.z + z * ahead - x * side };
+    // The stance is taken while it still looks that way.
+    if (on) braced(player, state.pos);
+    wait(state, "dash", player);
+    const events = [];
+    for (let i = 0; i < 200 && !events.length; i++) {
+      const event = stepChase(state, player, tick);
+      if (event) events.push(event);
+    }
+    assert.deepEqual(events, [on ? "block" : "miss"], ahead + "/" + side + " " + on);
+  }
+  // Beyond the open arms it is past, braced or not.
+  for (const side of [1.7, -2.2]) {
+    const state = newChase(() => .2);
+    wait(state, "tell", { ...state.pos, z: state.pos.z + 3.7 });
+    const { from, heading } = state.route, x = Math.sin(heading), z = Math.cos(heading);
+    const player = braced({ x: from.x + x * 4.4 + z * side, y: from.y, z: from.z + z * 4.4 - x * side }, from);
+    wait(state, "miss", player);
+  }
+});
+
+test("the way lights up only once the head has turned, runs from the fish to where it is going, and shortens as it comes", () => {
+  const state = newChase(() => .2);
+  assert.equal(chaseLane(state), null);
+  wait(state, "tell", { ...state.pos, z: state.pos.z + 3.7 });
+  assert.ok(CHASE.shows > CHASE.turn && CHASE.shows < Math.min(...CHASE.tells) - .5);
+  let shown = null, lengths = [];
+  while (["tell", "dash"].includes(state.phase)) {
+    const way = chaseLane(state), phase = state.phase, time = state.time;
+    if (phase === "tell") assert.equal(!!way, time >= CHASE.shows, "" + time);
+    if (way) {
+      shown ??= state.time;
+      const { to } = state.route, first = way[0], last = way.at(-1);
+      assert.ok(distance(first, state.pos) < 1e-9 && distance(last, to) < 1e-9);
+      // Just under its belly, so it lies where the eye sees the fish go.
+      assert.ok(first.y < state.pos.y - .4 && first.y > state.pos.y - .8);
+      for (let i = 1; i < way.length; i++) assert.ok(distance(way[i], way[i - 1]) <= .5 + 1e-9);
+      if (phase === "dash") lengths.push(distance(first, last));
+    }
+    stepChase(state, far, tick);
+  }
+  assert.ok(shown != null && lengths.length > 20);
+  for (let i = 1; i < lengths.length; i++) assert.ok(lengths[i] < lengths[i - 1]);
+  assert.equal(chaseLane(state), null);
+});
+
 test("a stationary approach cannot block and a second miss restores a full longer signal", () => {
   const state = newChase(() => .7);
   state.round = 1;
@@ -185,13 +264,14 @@ test("a stationary approach cannot block and a second miss restores a full longe
 test("a block is drawn as a bump: one blow, the fish held off the swimmer, and back on its rules as it leaves", () => {
   const body = reefSizes[8];
   let blocks = 0;
-  for (const ahead of [3.95, 4.4, 5, 5.6]) for (const side of [0, .5, -.92]) {
+  for (const ahead of [2, 3.95, 4.4, 5, 5.6]) for (const side of [0, .5, -.92, 1.4]) {
     const state = newChase(() => .2);
     wait(state, "tell", { ...state.pos, z: state.pos.z + 3.7 });
     const { from, to, length, heading } = state.route, x = Math.sin(heading), z = Math.cos(heading);
     // The swimmer faces the fish coming, as one who has cut ahead does.
     const player = { x: from.x + x * ahead + z * side, y: from.y + (to.y - from.y) * ahead / length, z: from.z + z * ahead - x * side,
       heading: -heading };
+    braced(player, state.pos);
     wait(state, "dash", player);
     const fish = { node: new Group(), baseScale: { x: 1, y: 1, z: 1 }, heading: 0 }, blows = [];
     const scene = blockScene(fish, hit => blows.push(hit));
@@ -223,5 +303,5 @@ test("a block is drawn as a bump: one blow, the fish held off the swimmer, and b
     assert.equal(blows[0].kind, "front");
     assert.ok(Math.abs(Math.hypot(blows[0].nx, blows[0].nz) - 1) < 1e-6);
   }
-  assert.ok(blocks >= 9, "blocks tried: " + blocks);
+  assert.equal(blocks, 20);
 });

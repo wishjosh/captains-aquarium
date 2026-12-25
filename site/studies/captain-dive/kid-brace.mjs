@@ -1,7 +1,7 @@
 // Where the grouper and the captain touch, and how each gives way. The den and
 // the chapter 3 chase share these rules. The poses are layers over the swim
 // clips and the fish's own swimming: nothing here changes the swimmer's rules.
-import { CAPTAIN, rocks, slideRocks, smooth } from "./reef-motion.mjs?v=kid43";
+import { CAPTAIN, rocks, slideRocks, smooth } from "./reef-motion.mjs?v=kid44";
 
 export const BRACE = Object.freeze({
   // The captain seen from above: helmet and shoulders, and how far a stroke
@@ -32,6 +32,11 @@ export function captainSpan(p) {
   const x = Math.sin(p.heading), z = -Math.cos(p.heading);
   // Against a rock the body is drawn off it by `lean`. The two meet where the eye sees the swimmer.
   const px = p.x + (p.lean?.x ?? 0), pz = p.z + (p.lean?.z ?? 0);
+  // On guard the arms are out across the way they face (kid-guard.mjs).
+  if (p.guard?.on) {
+    const g = p.guard, wx = Math.cos(g.facing) * g.reach, wz = Math.sin(g.facing) * g.reach;
+    return { ax: px - wx, az: pz - wz, bx: px + wx, bz: pz + wz, r: g.r };
+  }
   return { ax: px - x * BRACE.behind * lie, az: pz - z * BRACE.behind * lie,
     bx: px + x * BRACE.ahead * lie, bz: pz + z * BRACE.ahead * lie, r: BRACE.radius };
 }
@@ -66,7 +71,7 @@ export function touch(place, heading, body, p) {
     nz = -Math.sin(heading);
     distance = 0;
   }
-  return { gap: distance - reach, share: Math.max(0, 1 - distance / reach), nx, nz, nose: near.s };
+  return { gap: distance - reach, share: Math.max(0, 1 - distance / reach), nx, nz, nose: near.s, across: near.t };
 }
 
 // Keep the two apart. The swimmer gives way to the heavy fish, round a rock
@@ -89,9 +94,10 @@ export function part(place, heading, body, p, cliffs = rocks, most = Infinity) {
   return meet.gap < 0 ? { x: meet.nx * meet.gap, z: meet.nz * meet.gap } : { x: 0, z: 0 };
 }
 
-// A fish under way meets the swimmer. Head-on it is stopped and glances off
-// to one side; off its line it scrapes past. `prefer` settles a dead-centre
-// hit. Below the soft speed there is no blow at all.
+// A fish under way meets the swimmer. Only one on guard stops it: anywhere
+// along the open arms it is stopped and glances off to one side, and round a
+// hand it scrapes past. A swimmer who is merely in the way is brushed aside.
+// `prefer` settles a dead-centre hit. Below the soft speed there is no blow at all.
 export function strike(place, heading, speed, body, p, prefer = 1) {
   const meet = touch(place, heading, body, p);
   if (meet.gap > 0) return null;
@@ -103,10 +109,11 @@ export function strike(place, heading, speed, body, p, prefer = 1) {
   if (closing < BRACE.soft) return null;
   // How far the swimmer stands off the fish's line, from -1 to 1.
   const off = clamp(meet.nx * hz - meet.nz * hx, -1, 1);
-  const head = Math.abs(off) <= BRACE.headOn;
+  const guard = p.guard?.on ? p.guard : null;
+  const head = !!guard && ((meet.across > .001 && meet.across < .999) || Math.abs(off) <= guard.tip);
   const side = Math.abs(off) > .1 ? -Math.sign(off) : Math.sign(prefer) || 1;
   const power = clamp(closing / 3.9, .35, 1);
-  return { kind: head ? "front" : "graze", power, off, side, nx: meet.nx, nz: meet.nz,
+  return { kind: head ? "front" : guard ? "graze" : "brush", power, off, side, nx: meet.nx, nz: meet.nz,
     x: place.x + hx * (body.front - .1) + meet.nx * .1, z: place.z + hz * (body.front - .1) + meet.nz * .1 };
 }
 
@@ -116,8 +123,10 @@ export function brace(p, hit, heading) {
   const lx = Math.cos(heading), lz = -Math.sin(heading);
   const full = hit.kind === "front";
   const speed = mix(BRACE.shove[0], BRACE.shove[1], full ? hit.power : .3 * hit.power);
-  const aside = -hit.side * (full ? .42 : .2) * speed;
-  const vx = hit.nx * speed + lx * aside, vz = hit.nz * speed + lz * aside;
+  // Brushed past, the swimmer is turned out of the way more than carried along.
+  const brushed = hit.kind === "brush", on = brushed ? .3 : 1;
+  const aside = -hit.side * (full ? .42 : brushed ? 1 : .2) * speed;
+  const vx = hit.nx * speed * on + lx * aside, vz = hit.nz * speed * on + lz * aside;
   // In the swimmer's own frame: where the blow came from.
   const fx = Math.sin(p.heading), fz = -Math.cos(p.heading), length = Math.hypot(vx, vz) || 1;
   p.brace = { age: 0, kind: hit.kind, power: hit.power, vx, vz, ux: vx / length, uz: vz / length,
@@ -180,7 +189,7 @@ export function fishBlow(hit, age, daze = .6) {
 
 // Turn `node` by `angle` about an axis given in the frame of `root`.
 let spare = null;
-function turnIn(root, node, x, y, z, angle) {
+export function turnIn(root, node, x, y, z, angle) {
   const Q = node.quaternion.constructor;
   spare ??= { frame: new Q(), back: new Q(), turn: new Q() };
   const { frame, back, turn } = spare, half = angle / 2, k = Math.sin(half) / (Math.hypot(x, y, z) || 1);
@@ -256,7 +265,8 @@ export function poseBrace(rig, p) {
   const { a, c, spin, inverse } = tools;
   // The blow in the rig's own frame: x to its left, z ahead.
   const dx = b.aside, dz = -b.back, level = Math.hypot(dx, dz) || 1;
-  const sway = shape.thrown - .55 * shape.settle;
+  // On guard the blow is taken standing: the stance shows it (kid-guard.mjs).
+  const sway = (shape.thrown - .55 * shape.settle) * (1 - (p.guard?.w ?? 0));
   const laid = [];
   const keep = name => {
     const bone = rig.bones[name];
@@ -303,18 +313,20 @@ export function createSplash({ T, scene }) {
   let live = false;
   return {
     // `at` is where the two met, `floor` the sea bed under it, (nx, nz) the line of the blow.
-    burst(at, floor, nx, nz, power, full = true) {
+    // `feet`: { x, z, floor } of a swimmer who took it standing on the sand, which is raised there.
+    burst(at, floor, nx, nz, power, full = true, feet = null) {
       live = true;
       const count = full ? 9 : 4;
       // Sand only where the two met near enough to the bed to raise it.
-      const bed = at.y - floor < 1.2;
+      const bed = !!feet || at.y - floor < 1.2;
       bits.forEach((bit, i) => {
         const k = bit.sand ? i : i - 9;
         if (k >= count || (bit.sand && !bed)) return;
         const fan = (k % 2 ? 1 : -1) * (.5 + .26 * (k >> 1)), speed = (bit.sand ? 3 : 1.5 + .8 * (k % 3)) * (.55 + .45 * power) * (1 - .12 * (k >> 1));
         // Out to both sides of the line of the blow.
         const x = -nz * Math.sin(fan) + nx * Math.cos(fan) * .35, z = nx * Math.sin(fan) + nz * Math.cos(fan) * .35;
-        Object.assign(bit, { age: 0, life: bit.sand ? .6 + .05 * k : .6 + .06 * k, x: at.x, y: bit.sand ? floor + .12 : at.y + .1 * (k % 3), z: at.z,
+        const from = bit.sand && feet ? feet : at;
+        Object.assign(bit, { age: 0, life: bit.sand ? .6 + .05 * k : .6 + .06 * k, x: from.x, y: bit.sand ? (feet?.floor ?? floor) + .12 : at.y + .1 * (k % 3), z: from.z,
           vx: x * speed, vy: bit.sand ? .7 + .16 * k : 1.3 + .4 * (k % 3), vz: z * speed, size: bit.sand ? (.06 + .006 * k) * (.8 + .4 * power) : .04 * (.8 + .4 * power) + .005 * k });
       });
     },

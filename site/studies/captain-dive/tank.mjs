@@ -1,15 +1,16 @@
-import { readRestoreNote } from "./reef-restore.mjs?v=kid43";
-import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid43";
-import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid43";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid43";
-import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid43";
-import { initialRecord } from "./reef-motion.mjs?v=kid43";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid43";
-import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid43";
-import { berthFor, guideStore } from "./reef-guide.mjs?v=kid43";
-import { BUOYS } from "./reef-buoys.mjs?v=kid43";
-import { saveBerth } from "./reef-settings.mjs?v=kid43";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid43";
+import { readRestoreNote } from "./reef-restore.mjs?v=kid44";
+import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid44";
+import { forestNotePage } from "./forest-note.mjs?v=kid44";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid44";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid44";
+import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid44";
+import { initialRecord } from "./reef-motion.mjs?v=kid44";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid44";
+import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid44";
+import { berthFor, guideStore } from "./reef-guide.mjs?v=kid44";
+import { BUOYS } from "./reef-buoys.mjs?v=kid44";
+import { saveBerth } from "./reef-settings.mjs?v=kid44";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid44";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -426,7 +427,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid43");
+    const { createTank } = await import("./tank-scene.mjs?v=kid44");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
@@ -459,7 +460,8 @@ if (chapter) {
     const note = notebookDialog(chapter, button => onActivate(button, () => note.close()),
       () => {
         const page = store && readRestoreNote(store);
-        return page && { ...page, far: farNotePage(recordStorage, restoreTrial) };
+        return page && { ...page, far: farNotePage(recordStorage, restoreTrial),
+          forest: habitsTrial || restoreTrial ? null : forestNotePage(recordStorage) };
       });
     onActivate(button, note.showNote);
     document.querySelector("header").after(button);

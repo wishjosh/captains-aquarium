@@ -1,7 +1,7 @@
 html, body.far { width: 100%; height: 100%; min-height: 0; overflow: hidden; }
 body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; background: #7fd6ff; }
 .far [hidden] { display: none !important; }
-#far-stage, #far-water, #far-loading, #far-picture, #far-gallery, #far-hud, #far-targets { position: absolute; inset: 0; }
+#far-stage, #far-water, #far-loading, #far-picture, #far-gallery, #far-hud { position: absolute; inset: 0; }
 #far-water { width: 100%; height: 100%; touch-action: none; }
 #far-loading { display: grid; place-items: center; background: linear-gradient(#7fd6ff,#2bc4e8); font-weight: 800; }
 #far-hud { pointer-events: none; }
@@ -34,30 +34,8 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
   color: #fff9df; background: #0b3a66ed; border: 1px solid #d3f1ff8f; border-radius: 16px;
   font-size: clamp(.86rem,3.8vw,1rem); font-weight: 750; word-break: keep-all;
 }
-.far[data-hold="true"] #far-line { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 67px); }
 .far[data-ending="true"] #far-line { bottom: max(80px, calc(env(safe-area-inset-bottom) + 74px)); }
 #far-back { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); white-space: nowrap; }
-#far-frame {
-  position: absolute; left: 14.5%; top: 33.5%; width: 71%; height: 33%; border: 2px solid #eafaff92;
-  border-radius: 20px; box-shadow: inset 0 0 28px #edfaff23;
-}
-#far-frame i { position: absolute; width: 8px; height: 8px; border: 1px solid #fff9d9b0; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%); }
-#far-frame[data-captured="true"] { border-color: #ffd23f; box-shadow: 0 0 32px #ffedbb88; }
-.far-marker {
-  position: absolute; border: 2px solid #fff4b6; border-radius: 50%; width: var(--size,24px); height: var(--size,24px);
-  transform: translate(-50%,-50%); box-shadow: 0 0 0 1px #0b3a6680, 0 0 12px #fff1b366;
-}
-.far-marker::after {
-  content: ""; position: absolute; inset: 3px; border-radius: 50%;
-  background: conic-gradient(#ffd23f var(--fill,0%),transparent 0);
-}
-.far-marker[data-kind="edge"] { border-style: dashed; animation: far-edge 1.2s ease-in-out infinite; }
-.far-marker[data-kind="foam"] { width: 46px; height: 26px; border-color: #eaffff; animation: far-edge .85s ease-in-out infinite; }
-.far-marker[data-kind="recorded"] { border-color: #ffd23f; opacity: .7; }
-@keyframes far-edge { 50% { transform: translate(-50%,-50%) scale(1.23); } }
-#far-hold { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); right: max(19px,env(safe-area-inset-right)); width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff2bd; box-shadow: 0 3px 12px #0728497a; background: #0b3a66; display: grid; place-items: center; }
-#far-hold i { width: 25px; height: 25px; border: 2px solid #ffe9a8; background: #fcbd40; border-radius: 50%; }
-#far-hold[data-down="true"] i { background: #fff2a9; transform: scale(.73); }
 #far-picture { display: grid; place-items: center; background: radial-gradient(ellipse,#235478,#082743); }
 #far-art { position: relative; height: 100%; max-width: 100%; display: grid; place-items: center; }
 #far-art img { max-width: 100vw; max-height: 100dvh; display: block; }
@@ -81,23 +59,10 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
   #far-art { height: 100dvh; }
   #far-picture[data-art="cover"] img { max-height: 93dvh; }
   #far-title { font-size: 4.2vh; }
-  .far[data-hold="true"] #far-line { bottom: max(14px, env(safe-area-inset-bottom)); max-width: calc(100% - 178px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .far-marker, #far-jeju::before, #far-jeju::after { animation-duration: 2s; }
+  #far-jeju::before, #far-jeju::after { animation-duration: 2s; }
 }
-
-
-#far-frame[data-lens="fin"] { left: 25%; width: 50%; border-color: #ebfbffb0; }
-.far-marker[data-kind="dorsal"] { --size: 40px; border-color: #fff4bb; }
-.far-marker[data-kind="dorsal"]::after {
-  inset: -4px; background: conic-gradient(#ffdc70 var(--fill,0%),transparent 0);
-  mask: radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0 calc(100% - 1px),transparent 0);
-}
-
-
-
-#far-frame[data-lens="photo"] { left: 6%; width: 88%; top: 32%; height: 36%; }
 
 
 #far-radio { position:absolute; bottom:max(18px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:min(450px,calc(100% - 32px)); margin:0; }
@@ -119,3 +84,24 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 @media (orientation: landscape) {
   .far[data-swim] .guide, .far[data-swim] #far-line, .far[data-swim] #far-radio { top: calc(max(12px, env(safe-area-inset-top)) + 52px); }
 }
+
+/* The deck: the three fins side by side, and the large print of the leap. */
+#deck-three {
+  position: absolute; left: 50%; bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px)); z-index: 3;
+  width: min(348px, calc(100% - 20px)); margin: 0; padding: 7px 7px 5px; box-sizing: border-box; border-radius: 4px;
+  background: #fffaf0; box-shadow: 0 6px 18px #0d264a73; transform: translateX(-50%) rotate(-1deg);
+  pointer-events: none; animation: photo-print .3s ease-out;
+}
+#deck-three div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+#deck-three img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
+#deck-three figcaption { font-size: 16px; font-weight: 800; line-height: 1.6; text-align: center; color: #503722; }
+#deck-three[hidden] { display: none; }
+#deck-shade { position: absolute; inset: 0; background: #06202f; opacity: 0; pointer-events: none; }
+#deck-finder { --mark: #fffbe0e0; position: absolute; inset: max(22%, 190px) 5% 20%; pointer-events: none; filter: drop-shadow(0 1px 2px #0b3a5c99);
+  background: linear-gradient(var(--mark),var(--mark)) left top/30px 3px, linear-gradient(var(--mark),var(--mark)) left top/3px 30px,
+    linear-gradient(var(--mark),var(--mark)) right top/30px 3px, linear-gradient(var(--mark),var(--mark)) right top/3px 30px,
+    linear-gradient(var(--mark),var(--mark)) left bottom/30px 3px, linear-gradient(var(--mark),var(--mark)) left bottom/3px 30px,
+    linear-gradient(var(--mark),var(--mark)) right bottom/30px 3px, linear-gradient(var(--mark),var(--mark)) right bottom/3px 30px;
+  background-repeat: no-repeat; }
+#photo-print.large figcaption:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { #deck-three { animation: none; } }

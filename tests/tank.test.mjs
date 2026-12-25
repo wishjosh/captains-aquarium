@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { seaOpen, forestSpecies } from "../site/studies/captain-dive/reef-story.mjs";
 import { HABITATS, homeOf } from "../site/studies/captain-dive/reef-species.mjs";
-import { tankCollection, tanks, openingTank, tankCount, tankSummary, homePose } from "../site/studies/captain-dive/tank-rules.mjs";
+import { tankCollection, tanks, openingTank, tankCount, tankSummary, homePose, shoalScale, tankLengths } from "../site/studies/captain-dive/tank-rules.mjs";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs";
 
 test("tank caps each shoal at its species' size while the guide keeps the full count", () => {
   const raw = { counts: [6, 2, 1, 0, 5, 1, 7, 7, 7, 7], target: 2, runs: 4 };
@@ -140,5 +141,28 @@ test("all shoals stay near their spots and the yellowtail crosses the open water
       }
     }
     if (wide) assert.ok(right-left>.5);
+  }
+});
+
+test("fish keep the sea's order of length in every tank, however many of each swim there", () => {
+  const longest = reefSizes[9].length, sea = id => id === 12 ? 1.55 : reefSizes[id].length;
+  // One of each: all thirteen follow the sea, the amberjack is the longest and none is under half of it.
+  const alone = tankLengths(reefSizes.map((_, id) => ({ id, sea: sea(id), members: 1 })), longest);
+  const bySea = [...reefSizes.keys()].sort((a, b) => sea(b) - sea(a));
+  assert.equal(bySea[0], 9);
+  assert.equal(alone[9], 1);
+  for (let i = 1; i < bySea.length; i++) assert.ok(alone[bySea[i]] <= alone[bySea[i - 1]]);
+  assert.ok(Math.min(...Object.values(alone)) > .6);
+  // Any mix of shoal sizes in one tank: a fish shorter in the sea is never drawn longer.
+  for (const tank of tanks) {
+    const counts = tank.ids.map(() => 1);
+    for (let n = 0; n < 3 ** tank.ids.length; n++) {
+      tank.ids.forEach((_, i) => { counts[i] = 1 + Math.floor(n / 3 ** i) % 3; });
+      const drawn = tankLengths(tank.ids.map((id, i) => ({ id, sea: sea(id), members: counts[i] })), longest);
+      for (const a of tank.ids) for (const b of tank.ids) if (sea(a) > sea(b)) assert.ok(drawn[a] >= drawn[b], `${tank.name} ${a} ${b} ${counts}`);
+      // A shoal is never drawn larger than its members' own share, and a lone fish keeps its full length
+      // unless a longer neighbour swims as a shoal.
+      tank.ids.forEach((id, i) => assert.ok(drawn[id] <= Math.sqrt(sea(id) / longest) * shoalScale(counts[i]) + 1e-12));
+    }
   }
 });

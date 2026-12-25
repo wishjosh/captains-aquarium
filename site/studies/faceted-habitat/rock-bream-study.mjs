@@ -2,7 +2,7 @@ import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
 import {GLTFLoader} from './runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1';
 import {createSnapperClay} from './snapper-clay-model.mjs';
 import {createFish} from './runtime/fish.js';
-import {createRockBream} from './rock-bream-model.mjs?v=2026-11-10-bream-1';
+import {createRockBream} from './rock-bream-model.mjs?v=kid44';
 import {coastalFishGeometry} from './jeju-fauna-geometry.mjs?v=2026-11-10-life-2';
 const canvas=document.querySelector('#view'),stage=document.querySelector('.stage'),cards=[...document.querySelectorAll('.card')],status=document.querySelector('#status');
 const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.autoClear=false;

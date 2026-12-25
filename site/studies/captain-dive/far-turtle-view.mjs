@@ -1,14 +1,14 @@
 // What the turtle's sea puts on the page: the name, the one button, the print and the
 // arrow at the edge, with the same shapes and places as the camera of chapter three.
-import { NEAR, LEAVE, TAG, SHOT_TIME, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid43";
-import { newSwimmer } from "./reef-motion.mjs?v=kid43";
-import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid43";
+import { NEAR, LEAVE, TAG, SHOT_TIME, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid44";
+import { newSwimmer } from "./reef-motion.mjs?v=kid44";
+import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid44";
 import { newTurtle, nextPart, photosTaken, recordPhoto, shutter, sideOf, startFor, stepTurtle, swimStep,
-  turtleWords as words } from "./far-turtle-swim.mjs?v=kid43";
+  turtleWords as words } from "./far-turtle-swim.mjs?v=kid44";
 
 export { NEAR, LEAVE };
 const PRINT_TIME = 2.2, FAREWELL = 1.7;
-const camera = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="#0b3a66" stroke="#fff5cf" stroke-width="4"/>
+export const camera = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="#0b3a66" stroke="#fff5cf" stroke-width="4"/>
   <g transform="scale(1.25)" stroke="#092f40" stroke-width="1.6" stroke-linejoin="round">
     <rect x="-9" y="-19" width="18" height="10" rx="3" fill="#ffac72"/>
     <rect x="-22" y="-12" width="44" height="30" rx="7" fill="#fff1cf"/>

@@ -1,4 +1,4 @@
-import { bottom } from "./reef-sea.mjs?v=kid43";
+import { bottom } from "./reef-sea.mjs?v=kid44";
 import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
 
 const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {
@@ -35,7 +35,7 @@ export function restorationKelp(T) {
   };
   const form = new T.Object3D();
   return {
-    clock, geometry,
+    clock, geometry, material,
     shrub(parent, phase) {
       const group = new T.InstancedMesh(geometry, material, 6);
       for (let i = 0; i < 6; i++) {
@@ -130,8 +130,8 @@ export function makeRobot(root, T) {
 export function restoreScenery({ scene, T }, sites, outcrops) {
   const bedUrchins = new T.Group();
   bedUrchins.name = "restoration-bed-urchins";
-  const beds = new T.Group(), mobile = new T.Group(), returnSchool = new T.Group(), stream = new T.Group();
-  scene.add(beds, bedUrchins, mobile, returnSchool, stream);
+  const beds = new T.Group(), mobile = new T.Group(), returnSchool = new T.Group();
+  scene.add(beds, bedUrchins, mobile, returnSchool);
   const limestone = flat(T, "#f2e7d6"), dark = flat(T, "#acaa9e"), flagMaterial = flat(T, "#ffd23f");
   const stoneShape = new T.IcosahedronGeometry(1, 0);
   const kelpShapes = restorationKelp(T);
@@ -184,14 +184,9 @@ export function restoreScenery({ scene, T }, sites, outcrops) {
   const fishPose = new T.Object3D();
   schoolBody.frustumCulled = schoolTail.frustumCulled = false;
   returnSchool.add(schoolBody, schoolTail);
-  const streak = new T.BoxGeometry(.70,.014,.024);
-  const grit = new T.BoxGeometry(.050,.027,.046);
-  const rayMat = new T.MeshBasicMaterial({ color: "#c7f8ff", transparent: true, opacity: .52, depthWrite: false });
-  const gritMat = new T.MeshBasicMaterial({ color: "#f9e4c1" });
-  const particles = Array.from({ length: 34 }, (_, i) => add(stream,T,i < 10 ? streak : grit,i < 10 ? rayMat : gritMat));
-  mobile.visible = returnSchool.visible = stream.visible = false;
+  mobile.visible = returnSchool.visible = false;
   return {
-    root, robot, cargo, mobile, stream, returnSchool, bedUrchins,
+    root, robot, cargo, mobile, returnSchool, bedUrchins,
     sway(time) { kelpShapes.clock.value = time; },
     school(site, complete, time) {
       const beds = complete ? [0, 1, 2] : [site];
@@ -215,21 +210,6 @@ export function restoreScenery({ scene, T }, sites, outcrops) {
         }
       }
       schoolTail.instanceMatrix.needsUpdate = schoolBody.instanceMatrix.needsUpdate = true;
-    },
-    current(player, tide, time) {
-      const { x,z,speed } = tide;
-      stream.visible = tide.warn || speed > .04;
-      if (!stream.visible) return;
-      const a = Math.atan2(z,x);
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i], flow = ((i * 1.79 + time * (.58 + speed)) % 8) - 4;
-        const lateral = Math.sin(i * 21.3) * 2.45;
-        p.position.set(player.x + x*flow-z*lateral,player.y + (i < 10 ? .6 : -.6) + Math.sin(i * 7)*.55,
-          player.z+z*flow+x*lateral);
-        p.rotation.y = -a;
-        p.rotation.z = -.25;
-        p.scale.x = i < 10 ? 1 + speed*.32 : 1 + speed;
-      }
     },
   };
 }

@@ -1,11 +1,11 @@
-import { notebookPhotos } from "./reef-compare.mjs?v=kid43";
-import { initialRecord } from "./reef-motion.mjs?v=kid43";
+import { notebookPhotos } from "./reef-compare.mjs?v=kid44";
+import { initialRecord } from "./reef-motion.mjs?v=kid44";
 import {
   HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid43";
+} from "./reef-species.mjs?v=kid44";
 
 export function tankCollection(raw, arrivals = "", notebook = { seen: {} }) {
   const { counts, photos = [] } = initialRecord(raw);
@@ -80,6 +80,23 @@ export function tankCount(tank, cards) {
   return tank.ids.filter(id => cards[id].count > 0).length;
 }
 
+// A shoal's members are drawn smaller, so three fit at one marker. Two or three share one
+// scale: with every species collected, the shoals of all tanks keep the sea's order too.
+export const shoalScale = members => members === 1 ? 1 : .65;
+
+// How long each species in one tank is drawn, as a share of the longest fish of all.
+// `shown` lists { id, sea, members }, with `sea` the length in the dive. Lengths follow the
+// square root of the sea length: the order of the dive stays and the smallest fish stay easy
+// to see. A species shorter in the sea is never drawn longer than a longer one beside it,
+// even when the longer one swims as a shoal.
+export function tankLengths(shown, longestSea) {
+  const lengths = {};
+  let cap = Infinity;
+  for (const { id, sea, members } of [...shown].sort((a, b) => b.sea - a.sea))
+    cap = lengths[id] = Math.min(cap, Math.sqrt(sea / longestSea) * shoalScale(members));
+  return lengths;
+}
+
 // Keep the school near its marker. Spread extra fish along a diagonal so
 // even a group of three doesn't mask its neighbours or the label beneath it.
 export function homePose(place, slot, members, time) {
@@ -92,7 +109,7 @@ export function homePose(place, slot, members, time) {
     y: y - spread * .043 + .014 * Math.sin(a * 2),
     z: .38 + .18 * Math.cos(a) - .1 * slot,
     heading: Math.atan2(Math.cos(a), -.28 * Math.sin(a)),
-    size: (members === 1 ? 1 : members === 2 ? .79 : .68) *
+    size: shoalScale(members) *
       (id === 1 ? 1 + .25 * Math.max(0, Math.cos(a * 2 - .8)) ** 26 : 1),
   };
 }

@@ -1,5 +1,5 @@
-import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid43";
-import { schoolMember } from "./reef-motion.mjs?v=kid43";
+import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid44";
+import { schoolMember } from "./reef-motion.mjs?v=kid44";
 
 const spot = (x, offshore, height) => {
   const z = zAt(offshore);
@@ -27,12 +27,12 @@ export const trialStarts = [
 ];
 export const fieldMemos = [
   { id: "abalone", memo: "바위틈마다 전복과 소라가 붙어 있다.", line: "바위틈이 많이 비었다. 전복 하나가 바위 밑에 붙어 있었다.",
-    answer: "changed", sketch: "compare-abalone-past.png?v=kid43" },
+    answer: "changed", sketch: "compare-abalone-past.png?v=kid44" },
   { id: "young", memo: "감태 사이에 어린 물고기가 바글바글하다.", line: "남은 감태숲에 어린 물고기가 모여 있다.",
-    answer: "same", sketch: "compare-young-past.png?v=kid43" },
+    answer: "same", sketch: "compare-young-past.png?v=kid44" },
   { id: "coral", memo: "메모에 없는 것도 찾아봐요.", line: "할아버지 메모에 없는 산호다. 이름은 거품돌산호." },
   { id: "grouper", memo: "깊은 바위굴에 자바리가 숨어 산다.", line: "바위굴에 지금도 자바리가 산다.",
-    answer: "same", sketch: "compare-grouper-past.png?v=kid43", species: 8 },
+    answer: "same", sketch: "compare-grouper-past.png?v=kid44", species: 8 },
 ];
 
 export const fieldHints = [
@@ -73,6 +73,26 @@ export function stepSchool(state, swimmer, dt, onScreen = p => p) {
 export function coralHint(state, dt) {
   state.elapsed += dt;
   return state.hints < 2 && state.elapsed >= (state.hints + 1) * 60 ? fieldHints[2 + state.hints++] : null;
+}
+
+// The white eyes of the young fish, both sides in one mesh, coloured by vertex. Each eye is a short
+// six-sided post that leans up and out of the head, so the white and the dark pupil on its end
+// both show from above. `reach`: from the middle of the head to the white's outer face.
+export function youngEyes(T, radius, reach, tilt = .56, pupil = .62) {
+  const points = [], colors = [];
+  for (const side of [-1, 1]) for (const [r, from, to, color] of
+    [[radius, reach * .45, reach, [1, 1, 1]], [radius * pupil, reach * .9, reach + radius * .16, [.035, .05, .075]]]) {
+    const post = new T.CylinderGeometry(r, r, to - from, 6).translate(0, (from + to) / 2, 0)
+      .rotateZ(-side * (Math.PI / 2 - tilt)).toNonIndexed();
+    points.push(...post.attributes.position.array);
+    for (let i = 0; i < post.attributes.position.count; i++) colors.push(...color);
+    post.dispose();
+  }
+  const eyes = new T.BufferGeometry();
+  eyes.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+  eyes.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  eyes.computeVertexNormals();
+  return eyes;
 }
 
 export function fieldScenery({ scene, T }) {
@@ -139,13 +159,14 @@ export function fieldScenery({ scene, T }) {
       shape(colony, round, tip, x + .13 * Math.cos(angle), y + .21, z + .13 * Math.sin(angle), .053, .065, .053);
     }
   }
+  const eyeWhite = material("#ffffff"), eyes = youngEyes(T, .055, .092).rotateY(Math.PI / 2);
+  eyeWhite.vertexColors = true;
   const young = slots.map(() => {
     const member = new T.Group();
     shape(member, round, fish, 0, 0, 0, .25, .115, .096);
     const fin = shape(member, new T.ConeGeometry(.12, .21, 3), tail, -.25, 0, 0, 1, 1, .45);
     fin.rotation.z = -Math.PI / 2;
-    shape(member, round, pores, .13, .032, .07, .035, .034, .027);
-    shape(member, round, pores, .13, .032, -.07, .035, .034, .027);
+    shape(member, eyes, eyeWhite, .13, 0, 0, 1, 1, 1);
     roots[1].add(member);
     return member;
   });

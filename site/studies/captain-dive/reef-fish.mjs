@@ -2,14 +2,14 @@ import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=20
 import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs";
 import { createGardenResident } from "../faceted-habitat/garden-resident.mjs";
 import { loadFish } from "../faceted-habitat/runtime/fish.js";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid43";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid44";
 
-import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid43";
-import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid43";
-import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid43";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid43";
+import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid44";
+import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid44";
+import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid44";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid44";
 
-import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid43";
+import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid44";
 
 const TANK_GURNARD_LENGTH = 1.25;
 const TANK_CATSHARK_LENGTH = 1.75;
@@ -19,8 +19,8 @@ const coastal = {
   2: { kind: "wrasse", length: 1.17 },
   3: { kind: "rockbream", length: 1.3 },
   4: { kind: "stripey", length: 1.0 },
-  5: { kind: "blue", length: 0.7 },
-  6: { kind: "cardinal", length: 0.74 },
+  5: { kind: "blue", length: 0.81 },
+  6: { kind: "cardinal", length: 0.88 },
   7: { kind: "opaleye", length: 1.15 },
   8: { kind: "grouper", length: 1.4 },
   9: { kind: "amberjack", length: 1.45 },

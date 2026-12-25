@@ -1,4 +1,4 @@
-import { bigEye, blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid43";
+import { bigEye, blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid44";
 
 const assets = new WeakMap();
 // The trailing edge runs from tip to the aft attachment at negative X.
@@ -20,7 +20,7 @@ const finTargets = [[-.255,.449],[-.256,.454],[-.233,.454],[-.275,.433],[-.237,.
 const sides = 20;
 // x, centre height, vertical radius and width. The last five rings form the rostrum.
 const bodySections = [
-  [-1.232,-.034,.045,.067],[-1.103,-.037,.069,.082],[-.949,-.034,.092,.097],
+  [-1.232,-.004,.040,.060],[-1.103,-.024,.066,.080],[-.949,-.033,.092,.097],
   [-.777,-.024,.122,.115],[-.563,-.012,.163,.140],[-.308,.003,.217,.180],
   [-.045,.007,.265,.225],[.217,.016,.291,.254],[.437,.023,.286,.247],
   [.622,.036,.255,.220],[.769,.055,.226,.196],[.878,.057,.201,.174],
@@ -76,22 +76,19 @@ function makeAssets(T) {
     return "#fbf9ef";
   });
 
-  // Slightly swept pectorals and broad, deeply notched horizontal flukes.
-  // Flat flukes vanish edge-on from the side, so they are larger than life and
-  // tip up behind the tail stock: a tail shows from every view.
-  const raised = ([x,y,z]) => {
-    const back = (x+1.056)*1.35, lift = (y+.036)*1.5, tilt = .5;
-    return [-1.056+back*Math.cos(tilt)+lift*Math.sin(tilt), -.036-back*Math.sin(tilt)+lift*Math.cos(tilt)+z*.52, z*1.15];
-  };
+  // Slightly swept pectorals, and flukes that lie flat across the tail as a dolphin's do: two
+  // swept-back lobes with a notch between them, a little larger than life. The tail stock
+  // thins and turns up into them, they go on along that line, and each lobe rises a little
+  // toward its tip. From the side they are thin; a leaning body shows the near lobe and the far.
+  const fluke = ([x,z], lift = 0) => [x, -.02 + (-.995-x)*.17 + z*.16 + lift, z];
   for (const side of [-1,1]) {
     const mirror = ([x,y,z]) => [x,y,z*side];
     blade(dolphin, [[.371,-.09,.127],[.301,-.128,.241],[.169,-.204,.365],
       [-.072,-.281,.443],[-.137,-.284,.429],[-.054,-.233,.317],[-.017,-.119,.151]].map(mirror),
     mirror([.123,-.155,.24]), mirror([.117,-.185,.234]), "#3f6480", "#8fb2c4", { at: [2,3,5], width: .013, color: "#7fa4b8" });
-    blade(dolphin, [[-1.056,-.036,.021],[-1.088,-.030,.16],[-1.176,-.026,.294],
-      [-1.287,-.039,.408],[-1.309,-.047,.360],[-1.294,-.048,.216],[-1.242,-.051,.092],
-      [-1.178,-.046,0]].map(raised).map(mirror), mirror(raised([-1.166,-.011,.161])),
-    mirror(raised([-1.168,-.058,.164])), "#3f6480", "#8fb2c4", { at: [2,3,5], width: .012, color: "#7fa4b8" });
+    blade(dolphin, [[-.995,.03],[-1.06,.17],[-1.155,.31],[-1.285,.45],[-1.318,.425],[-1.298,.29],
+      [-1.255,.15],[-1.22,.05],[-1.205,0]].map(p => mirror(fluke(p))), mirror(fluke([-1.172,.2],.024)),
+    mirror(fluke([-1.172,.2],-.024)), "#3f6480", "#8fb2c4", { at: [2,3,5], width: .012, color: "#7fa4b8" });
     const eyeX = .80, eyeY = .088;
     bigEye(dolphin, [eyeX,eyeY,sideSurface(eyeX,eyeY)-.004], side, .098, "#345570");
 
@@ -166,19 +163,20 @@ export function createDolphin(T, { fin = 0, tone = .5, scale = 1 } = {}) {
   const dorsal = new T.Mesh(a.fins[finIndex], body.material);
   dorsal.name = "Dorsal fin";
   root.add(body, dorsal);
-  const base = [[.943,.089,0], [...finTargets[finIndex],0], [-1.204,-.026,0]];
+  const base = [[.943,.089,0], [...finTargets[finIndex],0], [-1.204,-.008,0]];
   const points = Object.fromEntries(["head","fin","tail"].map((name, i) =>
     [name, marker(T, root, name, ...base[i])]));
   const targets = Object.values(points).map((point, i) => [point, base[i][1], bendWeights(base[i][0])]);
 
-  function update(time, dt, { speed = 1, turn = 0, pitch = 0, leap = 0 } = {}) {
+  // `roll` leans the back toward the eye in a view from the side, so that both flukes show.
+  function update(time, dt, { speed = 1, turn = 0, pitch = 0, leap = 0, roll = 0 } = {}) {
     const t = bounded(time, 0, -1e6, 1e6);
     const thrust = .55 + .45*bounded(speed, 1, 0, 1);
     const bank = bounded(turn, 0, -1, 1);
     const jump = bounded(leap, 0, 0, 1);
     const stroke = Math.sin(t*5.8)*.172*thrust*(1-.45*jump);
     const arch = jump*.364;
-    root.rotation.x = -.24 * bank;
+    root.rotation.x = -.24 * bank + bounded(roll, 0, -1, 1);
     root.rotation.z = bounded(pitch, 0, -1.25, 1.25) - .042*Math.sin(t*5.8);
     body.morphTargetInfluences[0] = dorsal.morphTargetInfluences[0] = stroke;
     body.morphTargetInfluences[1] = dorsal.morphTargetInfluences[1] = arch;

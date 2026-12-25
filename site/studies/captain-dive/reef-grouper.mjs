@@ -1,10 +1,10 @@
 // The grouper lives out in front of its den. It bolts for the den when the
-// captain comes near, and only a body in its way stops it: blocked two or
-// three times it is spent, and the press-and-hold opens.
-import { DEN, corals, rocks, routeDepth, zAt, HALF_WIDTH } from "./reef-sea.mjs?v=kid43";
-import { HIDE, blend, deltaAngle, fishBodyClear, fishBodyFloor, fishPlace, rockBlocksTrack, smooth } from "./reef-motion.mjs?v=kid43";
-import { reefSizes } from "./reef-size.mjs?v=kid43";
-import { BRACE, fishBlow, part, strike, touch } from "./kid-brace.mjs?v=kid43";
+// captain comes near, and only a captain braced in its way stops it: blocked
+// two or three times it is spent, and the press-and-hold opens.
+import { DEN, corals, rocks, routeDepth, zAt, HALF_WIDTH } from "./reef-sea.mjs?v=kid44";
+import { HIDE, blend, deltaAngle, fishBodyClear, fishBodyFloor, fishPlace, rockBlocksTrack, smooth } from "./reef-motion.mjs?v=kid44";
+import { reefSizes } from "./reef-size.mjs?v=kid44";
+import { BRACE, fishBlow, part, strike, touch } from "./kid-brace.mjs?v=kid44";
 
 export const GROUPER_ID = 8;
 export const DEN_RUN = Object.freeze({
@@ -26,6 +26,7 @@ const body = reefSizes[GROUPER_ID];
 const mouth = { x: HIDE.x, z: HIDE.z };
 const inside = { x: HIDE.x, z: HIDE.z - .42 };
 const gate = { x: HIDE.x, z: HIDE.z + 1.3 };
+export const denDoor = Object.freeze({ x: HIDE.x, z: HIDE.z + .9 }); // where the light gathers
 // The roof of the den is not in the way of a fish going in under it.
 const obstacles = [...rocks.filter(rock => rock !== DEN), ...corals.map(([x, d, w, r]) => [x, zAt(d), w, r, 1.54])];
 const level = (x, z) => -routeDepth(z, x) + .52;
@@ -199,7 +200,8 @@ function remember(g, p) {
 
 function toDen(g, p, dt, speed) {
   const near = far(g, mouth) <= DEN_RUN.porch;
-  if (near && clearWay(g, inside, p)) {
+  // Only a braced swimmer keeps it out of its own door.
+  if (near && (clearWay(g, inside, p) || !p.guard?.on)) {
     enter(g, "enter", over(DEN_RUN.porch - far(g, mouth), g.speed, dt));
     return "enter";
   }
@@ -406,7 +408,15 @@ function step(g, entry, p, dt, wary) {
   if (p && solid) {
     g.slip = Math.max(0, (g.slip || 0) - dt);
     const hit = g.mode === "dash" && !g.slip ? strike(g, g.heading, g.speed, body, p, g.side) : null;
-    if (hit) {
+    if (hit?.kind === "brush") {
+      // Nobody braced in its way: it shoulders past and loses nothing.
+      g.side = hit.side;
+      g.speed *= .8;
+      g.ghost = { x: p.x, z: p.z, r: BRACE.radius + body.width + .15 };
+      g.slip = .7;
+      g.lane = null;
+      event = { type: "brush", hit };
+    } else if (hit) {
       const full = hit.kind === "front", cost = full ? DEN_RUN.front : DEN_RUN.graze;
       g.energy = Math.max(0, g.energy - cost[0] - cost[1] * hit.power);
       g.hit = hit;
@@ -428,6 +438,7 @@ function step(g, entry, p, dt, wary) {
         g.ghost = { x: p.x, z: p.z, r: BRACE.radius + body.width + .15 };
         // It shoulders past: no second blow from the same pass.
         g.slip = .7;
+        g.lane = null;
       }
       event = { type: hit.kind, hit };
     }
@@ -439,6 +450,8 @@ function step(g, entry, p, dt, wary) {
       g.z += left.z;
     }
   }
+  // Going in past a swimmer who is in the doorway, it eases them aside.
+  if (p && g.mode === "enter") part(g, g.heading, body, p, undefined, DEN_RUN.nudge * dt);
   // Every move above was into open water; only a fish put down by other hands needs looking at.
   if (solid && g.mode !== "peek" && (g.loose || g.drift)) {
     free(g);
@@ -456,6 +469,31 @@ function step(g, entry, p, dt, wary) {
   g.daze = blow.daze;
   if (g.hit && g.hitAge > 2) g.hit = null;
   return event;
+}
+
+// The way it is about to run, as it will with nobody braced in it: every
+// stretch of the run to come, from where it starts to inside the den, just
+// under its belly. The light in the water shows this, so it is the run
+// itself, taken ahead of time. Stopped by a swimmer, it already knows which
+// way it will go next: that shows from the moment of the blow.
+export const running = g => g.mode === "tell" || g.mode === "gather" || g.mode === "dash";
+export const minded = g => running(g) || g.mode === "stun";
+export function denLane(g, entry, p = null) {
+  if (!minded(g) || (g.mode === "stun" && g.energy <= DEN_RUN.spent)) return g.lane = null;
+  if (g.lane && g.laneOf === g.from) return g.lane;
+  const ahead = { ...g, from: { ...g.from }, ghost: g.ghost && { ...g.ghost }, door: g.door && { ...g.door }, hit: null, drift: null, lane: null };
+  const points = [], under = body.below + .08;
+  for (let i = 0; i < 400 && minded(ahead); i++) {
+    // Where the swimmer stands settles the side it takes; after that the way is its own.
+    step(ahead, entry, ahead.mode === "stun" && p ? { ...p } : null, .025, false);
+    if (ahead.mode === "dash" && (!points.length || far(points.at(-1), ahead) > .3)) points.push({ x: ahead.x, y: ahead.y - under, z: ahead.z });
+  }
+  if (ahead.mode === "enter") points.push({ x: ahead.x, y: ahead.y - under, z: ahead.z }, { x: inside.x, y: ahead.y - under, z: inside.z });
+  // A new run, or the same one seen again from further along?
+  const last = g.lane?.at(-3), now = points.at(-3);
+  if (!last || !now || far(last, now) > .3) g.laneRun = (g.laneRun ?? 0) + 1;
+  g.laneOf = g.from;
+  return g.lane = points;
 }
 
 // After a hold that did not finish: it shakes free where the bubble left it.

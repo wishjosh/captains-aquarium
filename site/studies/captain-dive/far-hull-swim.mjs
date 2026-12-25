@@ -4,8 +4,8 @@
 // one way from start to end and only moves along with the captain; the thumb steers by the screen.
 // Come close to a job, press its one button, and the captain does the rest.
 // Only rules live here: no page, no drawing.
-import { blend, swim } from "./reef-motion.mjs?v=kid43";
-import { steerFine, swimGain } from "./reef-aim.mjs?v=kid43";
+import { blend, swim } from "./reef-motion.mjs?v=kid44";
+import { steerFine, swimGain } from "./reef-aim.mjs?v=kid44";
 
 export const hullWords = Object.freeze({
   // Grandpa on the radio as the captain goes in, so that nobody takes the boat for capsized.

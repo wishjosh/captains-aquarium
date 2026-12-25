@@ -1,10 +1,10 @@
 // One rule for "what to do now", from the first deck to the last revisit.
 // Every screen shows the value this module returns and writes no sentence of its own.
-import { reefSpecies as species, homeOf, FOREST_EDGE } from "./reef-species.mjs?v=kid43";
-import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid43";
-import { phase } from "./reef-restore-state.mjs?v=kid43";
-import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid43";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid43";
+import { reefSpecies as species, homeOf, FOREST_EDGE } from "./reef-species.mjs?v=kid44";
+import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid44";
+import { phase } from "./reef-restore-state.mjs?v=kid44";
+import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid44";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid44";
 
 export const guideKey = journeyKey + "-guide";
 // Buoy returns that come before the shortcut back to the boat is offered.
@@ -25,7 +25,7 @@ export const words = {
   grouper: "자바리 사진 찍기", seen: "다 봤어요! 배로",
   sites: "심을 자리 찾기", nursery: "감태 기르러 배로", grow: "어린 감태 기르기", plant: "감태 심기",
   planted: "다 심었어요! 배로", revisit: "심은 감태 보러 가기", far: "더 먼 바다로 가요",
-  ship: "배 밑 손보기", turtle: ["거북 머리 찍기", "거북 앞발 찍기", "거북 등딱지 찍기"], dolphin: "돌고래 찾기", fins: "등지느러미 담기", leap: "뛰어오를 때 찍기",
+  ship: "배 밑 손보기", turtle: ["거북 머리 찍기", "거북 앞발 찍기", "거북 등딱지 찍기"], dolphin: "돌고래 찾기", fins: "등지느러미 찍기", leap: "뛰어오를 때 찍기",
   home: "제주 바다로 돌아가요", free: "자유롭게 둘러보기",
   why: "왜", left: "남은 것", next: "끝나면", chart: "해도 보기", go: "계속하기", tank: "수조", note: "노트",
   boat: "배로 돌아가기", todo: "할 일", animals: "바다 생물", past: "지난 이야기", replay: "다시 보기",
@@ -45,7 +45,7 @@ const reasons = {
   ship: ["큰 배가 다시 나가도록 배 밑을 손봐요.", "다 고치면 먼 바다로 나가요."],
   far: ["큰 배를 타고 더 먼 바다로 나가요.", "큰 생물들을 사진과 영상에 담아 와요."],
   photo: ["큰 생물은 데려오지 않고 사진에 담아요.", "세 장을 찍으면 돌고래를 찾으러 가요."],
-  film: ["큰 생물은 데려오지 않고 영상에 담아요.", "다 담으면 할아버지께 보여 드려요."],
+  film: ["큰 생물은 데려오지 않고 사진과 영상에 담아요.", "다 담으면 할아버지께 보여 드려요."],
   after: ["제주 바다 이야기를 마쳤어요.", "거북과 돌고래를 다시 만날 수 있어요."],
 };
 // Grandpa's own memo is the reason for each field note.

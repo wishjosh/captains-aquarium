@@ -1,8 +1,9 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid43";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid44";
 import { LONG, GLIDE } from "./kid-stroke.mjs";
-import { KidBody } from "./kid-body.mjs?v=kid43";
-import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid43";
+import { KidBody } from "./kid-body.mjs?v=kid44";
+import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid44";
+import { dropGuard, poseGuard } from "./kid-guard.mjs?v=kid44";
 
 const { smoothstep, lerp } = T.MathUtils;
 const vec = () => new T.Vector3();
@@ -134,6 +135,7 @@ export class KidCaptain {
   draw(p, t, dt, water, plunge) {
     const frame = dt; // the clip below may use only a part of it
     // Take the layers off in the reverse of the order they went on.
+    dropGuard(this);
     dropBrace(this);
     this.body.restore();
     const jumping = p.jump !== undefined;
@@ -330,5 +332,6 @@ export class KidCaptain {
     }
     this.body.draw(p, t, dt, water, plunge);
     poseBrace(this, p);
+    poseGuard(this, p);
   }
 }

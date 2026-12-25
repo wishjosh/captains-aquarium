@@ -1,22 +1,24 @@
-import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid43";
-import { dialogue } from "./far-dialogue.mjs?v=kid43";
-import { talkBox } from "./reef-talk.mjs?v=kid43";
-import { farWorld } from "./far-world.mjs?v=kid43";
-import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid43";
-import { newSwimmer } from "./reef-motion.mjs?v=kid43";
-import { hullView } from "./far-hull-view.mjs?v=kid43";
-import { turtleView } from "./far-turtle-view.mjs?v=kid43";
-import { dolphinView, buoyFilm } from "./far-dolphin-view.mjs?v=kid43";
+import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid44";
+import { dialogue } from "./far-dialogue.mjs?v=kid44";
+import { talkBox } from "./reef-talk.mjs?v=kid44";
+import { farWorld } from "./far-world.mjs?v=kid44";
+import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid44";
+import { newSwimmer } from "./reef-motion.mjs?v=kid44";
+import { hullView } from "./far-hull-view.mjs?v=kid44";
+import { turtleView } from "./far-turtle-view.mjs?v=kid44";
+import { buoyFilm } from "./far-dolphin-view.mjs?v=kid44";
+import { deckView } from "./far-deck-view.mjs?v=kid44";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
-import { digitalTank } from "./far-exhibit.mjs?v=kid43";
-import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid43";
-import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid43";
-import { pastEntry } from "./reef-past.mjs?v=kid43";
-import { farNotePage } from "./far-notebook.mjs?v=kid43";
-import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid43";
-import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid43";
-import { journeyKey } from "./reef-settings.mjs?v=kid43";
-import { visit, visitEnds } from "./jeju-visit.mjs?v=kid43";
+import { digitalTank } from "./far-exhibit.mjs?v=kid44";
+import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid44";
+import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid44";
+import { pastEntry } from "./reef-past.mjs?v=kid44";
+import { farNotePage } from "./far-notebook.mjs?v=kid44";
+import { forestNotePage } from "./forest-note.mjs?v=kid44";
+import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid44";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid44";
+import { journeyKey } from "./reef-settings.mjs?v=kid44";
+import { visit, visitEnds } from "./jeju-visit.mjs?v=kid44";
 
 const $ = id => document.getElementById("far-" + id);
 const mode = farMode(new URLSearchParams(location.search));
@@ -32,11 +34,11 @@ if (!mode || !mode.trial && !chapter4Finished(storage,false) || mode.revisit && 
 
 async function open() {
   const store = farStore(storage,mode), state = store.read();
-  const canvas = $("water"), ui = $("hud"), text = $("line"), hold = $("hold"), picture = $("picture");
+  const canvas = $("water"), ui = $("hud"), text = $("line"), picture = $("picture");
   const startTalk = talkBox(document.getElementById("talk"));
   const paused = $("paused"), stick = document.getElementById("stick");
   const clock = { previous: 0, age: 0, time: 0, saved: 0 };
-  const marks = new Map(), save = () => { store.save(state); clock.saved = clock.time; };
+  const save = () => { store.save(state); clock.saved = clock.time; };
   const world = await farWorld(canvas);
   const player = newSwimmer();
   const art = $("art").querySelector("img");
@@ -44,7 +46,7 @@ async function open() {
   for (const exit of [$("return"), $("back"), paused.querySelector("a")]) exit.href = deck;
   let current, ocean, dolphin, turtle, hull, exhibit, timer;
   const audio=new CaptureAudio();
-  let turnInput, pressId, savedPhoto, queuedPhoto, takePhoto, displayBadges, talkDone = false;
+  let turnInput, savedPhoto, takePhoto, displayBadges, talkDone = false;
   let repairFace;
   const keys = new Set();
   const resetPointer = () => {
@@ -56,9 +58,6 @@ async function open() {
   };
   const stopInput = () => {
     resetPointer();
-    pressId = undefined;
-    hold.dataset.down = "false";
-    dolphin?.cancel();
     keys.clear();
   };
   const gameStage = () => [stage.ship,stage.turtle,stage.dolphin].includes(current);
@@ -161,7 +160,7 @@ async function open() {
       guide: { ...guide, tip },
       cards: reefSpecies.map((s,id) => ({ id, name: s.name, got: counts[id] > 0 })),
       total: reefSpecies.filter((_,id) => counts[id] > 0).length + "/" + reefSpecies.length,
-      pages: [farNotePage(storage,mode.trial)].filter(Boolean),
+      pages: [farNotePage(storage,mode.trial), !mode.trial && forestNotePage(storage)].filter(Boolean),
       talks: pastTalks({ record: own ? record : {}, note: own ? saved(chapterNotebookKey) : null,
         restore: own ? saved(chapter4Key) : null, far: state }).map(pastEntry),
       onCard: id => openTank(id),
@@ -177,11 +176,6 @@ async function open() {
   }
   tankTool.onclick = () => openTank();
   noteTool.onclick = openNote;
-  const frameOn = value => { $("frame").hidden = !value; };
-  const showHold = value => {
-    hold.hidden = !value;
-    document.body.dataset.hold = String(value);
-  };
   function badges(kinds, values, flash, profiles = []) {
     const finIcons = kinds === "fin";
     const list = finIcons ? ["fin","fin","fin"] : kinds;
@@ -204,28 +198,6 @@ async function open() {
       item.dataset.flash = String(i === flash);
       if (finIcons) item.firstElementChild.style.clipPath=profiles[i] ?? "";
     });
-  }
-  function marker(id, pos, { value = 0, opacity = 1, size, kind = "ring", edge = false } = {}) {
-    if (pos.behind && !edge) return;
-    if (!edge && (Math.abs(pos.x) > 1 || Math.abs(pos.y) > 1)) return;
-    let item = marks.get(id);
-    if (!item) {
-      item = document.createElement("span");
-      item.className = "far-marker";
-      $("targets").append(item);
-      marks.set(id,item);
-    }
-    const off = pos.behind || Math.abs(pos.x) > .90 || Math.abs(pos.y) > .79;
-    const sign = pos.behind ? -1 : 1;
-    const limit = (v,max) => Math.max(-max,Math.min(max,v));
-    item.hidden = false;
-    item.dataset.kind = off && edge ? "edge" : kind;
-    item.style.left = 50 + 50*limit(pos.x*sign,.91) + "%";
-    item.style.top = 50 - 50*limit(pos.y,.72) + "%";
-    item.style.opacity = opacity;
-    if (kind === "dorsal") item.style.top = 50 - 50*limit(pos.y+.065,.72) + "%";
-    item.style.setProperty("--fill",value*100+"%");
-    if (size) item.style.setProperty("--size",size+"px");
   }
   function cue(type) {
     if (halted() || document.hidden || audio.ctx?.state!=="running") return;
@@ -260,7 +232,7 @@ async function open() {
   }
   function displayArt(kind, file) {
     picture.dataset.art = kind;
-    art.src = file + "?v=kid43";
+    art.src = file + "?v=kid44";
     picture.hidden = false;
     $("jeju").hidden = kind !== "map";
     $("title").hidden = kind !== "cover";
@@ -281,20 +253,20 @@ async function open() {
       hull?.dispose();
       hull = null;
     }
-    if (!turtle && !hull) delete document.body.dataset.swim;
+    if (current !== stage.dolphin) {
+      dolphin?.dispose();
+      dolphin = null;
+    }
+    if (!turtle && !hull && !dolphin) delete document.body.dataset.swim;
     timer = null;
     talkDone = false;
     savedPhoto = false;
-    queuedPhoto = false;
     takePhoto = false;
     document.body.dataset.ending = "false";
+    // Shown again before a scene is made below: a hidden canvas has no size to fit the view to.
     canvas.hidden = true;
-    frameOn(false);
-    showHold(false);
     displayBadges = null;
     $("progress").replaceChildren();
-    for (const item of marks.values()) item.hidden = true;
-    $("frame").dataset.captured = "false";
     $("back").hidden = true;
     picture.hidden = true;
     $("gallery").hidden = true;
@@ -308,8 +280,8 @@ async function open() {
       displayArt("harbor","harbor-repair.webp");
       talk(dialogue.harborGrandpa, () => { timer = 1.05; });
     } else if (current === stage.ship || current === stage.repair) {
-      ocean = world.show("ship");
       canvas.hidden = false;
+      ocean = world.show("ship");
       document.body.dataset.swim = "ship";
       // Come close, press, and the captain mends it: the view follows and never turns.
       if (current === stage.ship) repairFace = null;
@@ -327,8 +299,8 @@ async function open() {
       canvas.hidden = false;
       if (current === stage.turtleTalk) talk(dialogue.turtle,next);
     } else if (current === stage.turtle || current === stage.dolphinTalk) {
-      ocean = world.show("turtle");
       canvas.hidden = false;
+      ocean = world.show("turtle");
       document.body.dataset.swim = "turtle";
       // Come close, press, look: the camera of chapter three, on a turtle that swims on.
       turtle ??= turtleView({
@@ -341,20 +313,20 @@ async function open() {
       });
       if (current === stage.dolphinTalk) talk(dialogue.dolphinGrandpa, () => talk(dialogue.dolphinMorgan,next));
     } else if (current === stage.dolphin) {
-      ocean = world.show("dolphin");
       canvas.hidden = false;
-      frameOn(true);
-      dolphin = dolphinView(world,ocean,state,{
-        marker, badges, line, hold: showHold, save, whistle, cue,
-        lens: value => { $("frame").dataset.lens = value; },
+      ocean = world.show("dolphin");
+      document.body.dataset.swim = "deck";
+      // Walk to the rail on the dolphin's side, press, look: the boat lies still and the view never turns.
+      dolphin ??= deckView({
+        sea: ocean, hud: ui, state, axis: readAxis, line, badges, stop: stopInput, save, whistle, cue,
+        point: (turn, distance) => strip.point(turn, distance),
         radio() {
           if (talkDone) return;
           talkDone = true;
           talk(dialogue.finRadio, () => { state.finRadio = true; save(); });
         },
-        captured: value => { $("frame").dataset.captured = String(value); },
-        willSavePhoto() { stopInput(); },
-        takePhoto() { if (!savedPhoto) queuedPhoto = true; },
+        keep(photo) { if (!savedPhoto) savedPhoto = !!store.photo("dolphin",photo); },
+        top: () => (text.hidden ? strip.root : text).getBoundingClientRect().bottom,
       });
     } else if (current === stage.buoy || current === stage.grandpa) {
       ocean = world.show("buoy");
@@ -402,14 +374,14 @@ async function open() {
     stick.firstElementChild.style.transform="translate("+ a.x*STICK_RANGE +"px,"+ a.z*STICK_RANGE +"px)";
   }
   canvas.addEventListener("pointerdown", e => {
-    if (!canPlay() || turnInput || e.button !== 0) return;
+    if (!canPlay() || turnInput || e.button !== 0 || dolphin?.looking) return;
     e.preventDefault();
     activateSound();
     turnInput={id:e.pointerId,left:e.clientX,top:e.clientY,x:0,z:0};
     const center=stickCenter(e.clientX,e.clientY,canvas.clientWidth,canvas.clientHeight,{
       map:ui.querySelector(".far-header").getBoundingClientRect(),
       notes:!text.hidden ? text.getBoundingClientRect() : strip.hidden ? null : strip.root.getBoundingClientRect(),
-      wand:(hold.hidden ? (turtle ?? hull)?.shutter : hold)?.getBoundingClientRect() ?? null,
+      wand:(turtle ?? hull ?? dolphin)?.shutter?.getBoundingClientRect() ?? null,
     });
     stick.style.left=center.x+"px";
     stick.style.top=center.y+"px";
@@ -422,39 +394,12 @@ async function open() {
     if (e.pointerId===turnInput?.id) resetPointer();
   });
   document.addEventListener("pointerdown",activateSound,{once:true,capture:true});
-  hold.onpointerdown = e => {
-    if (!canPlay() || pressId!==undefined) return;
-    e.preventDefault();
-    hold.setPointerCapture(e.pointerId);
-    pressId=e.pointerId;
-    hold.dataset.down="true";
-    dolphin.press();
-  };
-  hold.onpointerup = e => {
-    if (pressId!==e.pointerId) return;
-    pressId=undefined;
-    hold.dataset.down="false";
-    if (canPlay()) dolphin.release();
-  };
-  hold.onpointercancel = hold.onlostpointercapture = e => {
-    if (pressId!==e.pointerId) return;
-    pressId=undefined;
-    hold.dataset.down="false";
-    dolphin.cancel();
-  };
   document.addEventListener("keydown",e=>{
     if (!canPlay()) return;
     if (e.key.startsWith("Arrow")) { e.preventDefault(); keys.add(e.key); }
-    if (e.code==="Space" && !hold.hidden && !e.repeat) { e.preventDefault(); dolphin.press(); hold.dataset.down="true"; }
-    if (e.code==="Space" && (turtle ?? hull)?.press()) e.preventDefault();
+    if (e.code==="Space" && (turtle ?? hull ?? dolphin)?.press()) e.preventDefault();
   });
-  document.addEventListener("keyup",e=>{
-    keys.delete(e.key);
-    if (e.code==="Space" && hold.dataset.down==="true") {
-      hold.dataset.down="false";
-      if (canPlay()) dolphin.release();
-    }
-  });
+  document.addEventListener("keyup",e=>{ keys.delete(e.key); });
   document.getElementById("pause").onclick=()=>{
     stopInput();
     save();
@@ -495,7 +440,6 @@ async function open() {
     const dt=talking ? 0 : Math.min(elapsed,.125);
     clock.time+=dt;
     clock.age+=dt;
-    for (const item of marks.values()) item.hidden=true;
     let done=false;
     if (current===stage.harbor && timer!==null && (timer-=dt)<=0) {
       timer=null;
@@ -511,7 +455,7 @@ async function open() {
         done=clock.age>=4;
       }
     } else if (current===stage.turtle || current===stage.dolphinTalk) done=turtle.frame(dt,current===stage.turtle && !talking,clock.time);
-    else if (current===stage.dolphin && !talking) done=dolphin.tick(dt,readAxis()[0],clock.time);
+    else if (current===stage.dolphin) done=dolphin.frame(dt,!talking,clock.time);
     else if (current===stage.buoy || current===stage.grandpa) {
       buoyFilm(world,ocean,current===stage.grandpa ? 3.1 : clock.age,dt);
       done=current===stage.buoy && clock.age>=6;
@@ -523,11 +467,10 @@ async function open() {
       line(clock.age<2.35 ? "제주 바다 이야기를 마쳤어요." : "세계 바다가 꼬마 선장을 기다려요.");
       done=clock.age>=5.1;
     }
-    if (!canvas.hidden && (!talking || current!==stage.dolphin)) {
+    if (!canvas.hidden) {
       world.draw(clock.time);
-      if ((queuedPhoto || done && takePhoto) && !savedPhoto) {
-        store.photo(takePhoto || "dolphin",world.snap());
-        queuedPhoto=false;
+      if (done && takePhoto && !savedPhoto) {
+        store.photo(takePhoto,world.snap());
         savedPhoto=true;
       }
     }

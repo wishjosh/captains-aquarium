@@ -1,6 +1,6 @@
 import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
-import { restorationKelp } from "./reef-robot.mjs?v=kid43";
-import { growth, patches } from "./urchin-rules.mjs?v=kid43";
+import { restorationKelp } from "./reef-robot.mjs?v=kid44";
+import { growth, patches } from "./urchin-rules.mjs?v=kid44";
 
 const flat = (T, color, more) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .8, ...more });
 function part(T, root, geometry, material, [x, y, z], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0]) {
@@ -131,74 +131,6 @@ export function netBasket({ scene, T }) {
       heap.scale.set(.62 + .4 * full, .3 + .75 * full, .62 + .4 * full);
       heap.position.y = -.35 + .15 * full;
       at.set(x, y - .1, z);
-    },
-  };
-}
-
-// A haenyeo after the picture: black suit and hood, one round mask, grey gloves, long fins.
-// She swims face down along -z, so from above the hood, the back and the fins read first.
-export function haenyeo(world) {
-  const { scene, T } = world, root = new T.Group(), body = new T.Group();
-  scene.add(root);
-  root.add(body);
-  const suit = flat(T, "#2c323d"), seam = flat(T, "#454d5b"), skin = flat(T, "#f0b98c"), hair = flat(T, "#eceae4"),
-    frame = flat(T, "#b8545c"), lens = flat(T, "#a9e2f2", { roughness: .25 }), glove = flat(T, "#c3c6cd"), fin = flat(T, "#4b5566"),
-    ink = flat(T, "#20242c");
-  const ball = new T.SphereGeometry(1, 10, 8), tube = new T.CylinderGeometry(1, .82, 1, 8);
-  part(T, body, ball, suit, [0, 0, .1], [.33, .27, .56]);
-  part(T, body, ball, suit, [0, -.01, .52], [.27, .24, .33]);
-  part(T, body, ball, seam, [0, .21, .08], [.07, .07, .4]);
-  const head = new T.Group();
-  head.position.set(0, .13, -.62);
-  head.rotation.x = .85;
-  body.add(head);
-  part(T, head, ball, suit, [0, .03, .06], [.35, .36, .35]);
-  part(T, head, ball, skin, [0, -.02, -.1], [.27, .29, .26]);
-  for (const s of [-1, 1]) part(T, head, ball, hair, [s * .21, .06, -.19], [.09, .13, .1]);
-  part(T, head, new T.TorusGeometry(.2, .05, 6, 14), frame, [0, .05, -.32], [1.12, .74, 1]);
-  part(T, head, ball, lens, [0, .05, -.31], [.21, .135, .05]);
-  for (const s of [-1, 1]) part(T, head, ball, ink, [s * .08, .05, -.36], [.03, .055, .02]);
-  part(T, head, ball, ink, [0, -.15, -.345], [.055, .014, .02]);
-  const arms = [-1, 1].map(s => {
-    const arm = new T.Group();
-    arm.position.set(s * .3, .02, -.24);
-    body.add(arm);
-    part(T, arm, tube, suit, [0, 0, -.25], [.1, .5, .1], [-Math.PI / 2, 0, 0]);
-    part(T, arm, ball, glove, [0, 0, -.55], [.115, .09, .14]);
-    return arm;
-  });
-  const legs = [-1, 1].map(s => {
-    const leg = new T.Group();
-    leg.position.set(s * .15, -.02, .72);
-    body.add(leg);
-    part(T, leg, tube, suit, [0, 0, .3], [.12, .62, .12], [-Math.PI / 2, 0, 0]);
-    const blade = part(T, leg, new T.CylinderGeometry(.11, .2, .52, 4, 1), fin, [0, -.01, .82], [1, 1, .26], [Math.PI / 2, 0, 0]);
-    blade.rotation.z = 0;
-    return leg;
-  });
-  body.scale.setScalar(1.18);
-  const basket = netBasket(world), side = new T.Vector3();
-  let reach = 0, bank = 0, last = 0;
-  return {
-    root, basket,
-    draw(p, y, dt, time, count) {
-      const turn = Math.atan2(Math.sin(p.heading - last), Math.cos(p.heading - last));
-      last = p.heading;
-      bank += ((dt ? Math.max(-.4, Math.min(.4, -turn / dt * .22)) : 0) - bank) * (1 - Math.exp(-5 * dt));
-      reach += ((p.work > 0 ? 1 : 0) - reach) * (1 - Math.exp(-8 * dt));
-      const stroke = Math.min(1, p.speed / 1.2);
-      root.position.set(p.x, y + .06 * Math.sin(time * 1.9) - .42 * reach, p.z);
-      root.rotation.y = -p.heading;
-      body.rotation.set(-.12 - .42 * reach, 0, bank);
-      legs.forEach((leg, i) => {
-        leg.rotation.x = Math.sin(time * (3.2 + 4 * stroke) + i * Math.PI) * (.16 + .26 * stroke) + .3 * reach;
-      });
-      // The right hand gathers; the left one keeps the basket.
-      arms[1].rotation.set(-.35 - .55 * reach + .16 * Math.sin(time * 2.4) * (1 - reach), -.12 + .3 * reach, 0);
-      arms[0].rotation.set(-1.05, .32, 0);
-      root.updateMatrixWorld(true);
-      side.set(-.5, -.5, -.62).applyMatrix4(body.matrixWorld);
-      basket.set(side.x, side.y, side.z, count, time);
     },
   };
 }

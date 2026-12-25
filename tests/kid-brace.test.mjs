@@ -3,14 +3,17 @@ import assert from "node:assert/strict";
 import { Bone, Group, Object3D, Quaternion } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js";
 import {
   BRACE, brace, braceShape, dropBrace, fishBlow, grip, layBlow, part, poseBrace, stepBrace, strike, touch, wearBlow,
-} from "../site/studies/captain-dive/kid-brace.mjs?v=kid43";
-import { newSwimmer, rocks } from "../site/studies/captain-dive/reef-motion.mjs?v=kid43";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid43";
+} from "../site/studies/captain-dive/kid-brace.mjs?v=kid44";
+import { beginGuard } from "../site/studies/captain-dive/kid-guard.mjs?v=kid44";
+import { newSwimmer, rocks } from "../site/studies/captain-dive/reef-motion.mjs?v=kid44";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid44";
 
 const body = reefSizes[8];
 // Open water on the deep shelf, the fish heading north (-z) at the captain.
 const fish = { x: 4, y: -22.3, z: -92 }, north = Math.PI;
 const captain = (x, z, more = {}) => ({ ...newSwimmer(), x, z, y: -22.3, ...more });
+// The same captain braced against the fish: arms and legs wide (kid-guard.mjs).
+const onGuard = (p, to = fish) => (beginGuard(p, to), p);
 
 test("two bodies that touch are told apart, and the swimmer is the one who gives way", () => {
   assert.ok(touch(fish, north, body, captain(4, -96)).gap > 0);
@@ -34,24 +37,43 @@ test("a swimmer with rock behind gives the fish back what they could not yield",
   assert.ok(Math.hypot((p.x - rx) / w, (p.z - rz) / r) >= .99, "and the swimmer stays out of it");
 });
 
-test("only the nose strikes: head-on stops the fish, off its line it scrapes past", () => {
-  const front = strike(fish, north, 3.9, body, captain(4.1, -93.5));
+test("only a braced captain stops the fish, out to the open hands: one who is merely there is brushed past", () => {
+  const front = strike(fish, north, 3.9, body, onGuard(captain(4.1, -93.5)));
   assert.equal(front.kind, "front");
   assert.ok(front.power > .95);
   assert.ok(front.nz < -.9);
-  const graze = strike(fish, north, 3.9, body, captain(4.98, -93.05));
-  assert.equal(graze.kind, "graze");
+  // In the same place without the stance the blow is only a brush.
+  const brush = strike(fish, north, 3.9, body, captain(4.1, -93.5));
+  assert.equal(brush.kind, "brush");
+  assert.ok(brush.power > .9);
   // It goes round on the side away from the swimmer.
-  assert.equal(strike(fish, north, 3.9, body, captain(4.5, -93.4)).side, -strike(fish, north, 3.9, body, captain(3.5, -93.4)).side);
-  // No blow for a swimmer at its flank, for a slow fish, or across open water.
-  assert.equal(strike(fish, north, 3.9, body, captain(5.1, -92)), null);
-  assert.equal(strike(fish, north, BRACE.soft - .1, body, captain(4.1, -93.5)), null);
-  assert.equal(strike(fish, north, 3.9, body, captain(4, -96)), null);
+  assert.equal(strike(fish, north, 3.9, body, onGuard(captain(4.5, -93.3))).side, -strike(fish, north, 3.9, body, onGuard(captain(3.5, -93.3))).side);
+  // No blow for a swimmer at its flank, for a slow fish, or across open water: braced or not.
+  for (const stand of [p => p, onGuard]) {
+    assert.equal(strike(fish, north, 3.9, body, stand(captain(5.1, -92))), null);
+    assert.equal(strike(fish, north, BRACE.soft - .1, body, stand(captain(4.1, -93.5))), null);
+    assert.equal(strike(fish, north, 3.9, body, stand(captain(4, -96))), null);
+  }
+  // Running north past a captain who stands this far off its line: what it meets first, if anything.
+  const meets = (aside, braced) => {
+    for (let z = -90; z > -97; z -= .02) {
+      const place = { ...fish, z }, p = captain(4 + aside, -94);
+      const hit = strike(place, north, 3.9, body, braced ? onGuard(p, place) : p);
+      if (hit) return hit.kind;
+    }
+    return null;
+  };
+  // Braced, anywhere within the arms is a full stop, to either side alike, and beyond the hands it is past.
+  for (const aside of [0, .4, .8, 1.2, -.4, -.8, -1.2]) assert.equal(meets(aside, true), "front", "" + aside);
+  for (const aside of [1.4, 2, -1.4, -2]) assert.equal(meets(aside, true), null, "" + aside);
+  // Unbraced there is no stop anywhere, right on its line least of all.
+  for (let aside = -2; aside <= 2; aside += .1) assert.ok([null, "brush"].includes(meets(aside, false)), "" + aside);
+  assert.equal(meets(0, false), "brush");
 });
 
 test("the thrown captain goes the same distance at 60 and 30 frames, and has the stick back in 0.3 s", () => {
   const run = hz => {
-    const p = captain(4.1, -93.5, { heading: 0, vx: 1, vz: 2, stroke: { time: .2 } });
+    const p = onGuard(captain(4.1, -93.5, { heading: 0, vx: 1, vz: 2, stroke: { time: .2 } }));
     brace(p, strike(fish, north, 3.9, body, p), north);
     assert.equal(p.stroke, null);
     assert.equal(grip(p), 0);
@@ -70,6 +92,11 @@ test("the thrown captain goes the same distance at 60 and 30 frames, and has the
   assert.ok(a.back <= BRACE.control + 1 / 60 && b.back <= BRACE.control + 1 / 30);
   assert.ok(Math.abs(a.time - BRACE.pose) < .02);
   assert.equal(grip(captain(0, 0)), 1);
+  // Brushed past, the unbraced captain is turned aside and carried far less.
+  const p = captain(4.1, -93.5), from = { x: p.x, z: p.z };
+  brace(p, strike(fish, north, 3.9, body, p), north);
+  while (p.brace) stepBrace(p, 1 / 60);
+  assert.ok(from.z - p.z < .5 * a.north, "carried " + (from.z - p.z));
 });
 
 test("a graze shoves less than a full hit and the poses fade out", () => {
@@ -187,7 +214,8 @@ test("a swimmer drawn off a rock is met where they are seen", () => {
   const plain = touch(fish(3), Math.PI, body, p).gap, leaning = touch(fish(3), Math.PI, body, { ...p, lean: { x: 0, z: 1.2 } }).gap;
   assert.ok(Math.abs(plain - leaning - 1.2) < 1e-9, plain + " " + leaning);
   assert.equal(strike(fish(2.5), Math.PI, 3.9, body, p), null);
-  assert.equal(strike(fish(2.5), Math.PI, 3.9, body, { ...p, lean: { x: 0, z: 1.2 } })?.kind, "front");
+  assert.equal(strike(fish(2.5), Math.PI, 3.9, body, { ...p, lean: { x: 0, z: 1.2 } })?.kind, "brush");
+  assert.equal(strike(fish(2.5), Math.PI, 3.9, body, onGuard({ ...p, lean: { x: 0, z: 1.2 } }, fish(2.5)))?.kind, "front");
   // No rock, no difference.
   assert.equal(touch(fish(3), Math.PI, body, { ...p, lean: { x: 0, z: 0 } }).gap, plain);
 });

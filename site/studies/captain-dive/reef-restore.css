@@ -17,19 +17,6 @@
   line-height: 1.35;
 }
 .bottom-ui:has(.restore-status:not([hidden])) > #breath-tip { display: none; }
-.restore-progress {
-  position: absolute;
-  z-index: 2;
-  transform: translate(-50%, -4px);
-  width: 52px;
-  height: 6px;
-  border: 0;
-  appearance: none;
-  pointer-events: none;
-}
-.restore-progress::-webkit-progress-bar { background: #0b3a66d8; border-radius: 8px; }
-.restore-progress::-webkit-progress-value { background: #ffd23f; border-radius: 8px; }
-.restore-progress::-moz-progress-bar { background: #ffd23f; border-radius: 8px; }
 .restore-scene {
   position: fixed;
   inset: 0;
@@ -215,7 +202,7 @@
 .restore-flow i, .restore-flow b { position: absolute; display: block; transform: translateX(-50%); }
 .restore-flow i { inset: 4px auto; width: 38%; left: var(--band); border-radius: 5px; background: #2bc4e8; }
 .restore-flow b { inset: 0 auto; width: 7px; left: var(--flow); background: #ffd23f; border: 1px solid #573a21; border-radius: 4px; }
-.restore-flow[hidden], .restore-status[hidden], .restore-progress[hidden] { display: none; }
+.restore-flow[hidden], .restore-status[hidden] { display: none; }
 .restore-nursery button {
   min-height: 72px;
   width: min(92%, 380px);

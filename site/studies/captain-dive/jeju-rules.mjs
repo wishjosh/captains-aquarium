@@ -1,15 +1,15 @@
 // The Jeju map: five chapters and their steps, and which of them the captain has done.
 // Everything here only reads. Nothing in this file writes to a store.
-import { journeyKey } from "./reef-settings.mjs?v=kid43";
-import { reefSpecies } from "./reef-species.mjs?v=kid43";
-import { seaOpen } from "./reef-story.mjs?v=kid43";
-import { phase, normalizeRestore } from "./reef-restore-state.mjs?v=kid43";
-import { stage as farStage, normalizeFar } from "./far-gate.mjs?v=kid43";
+import { journeyKey } from "./reef-settings.mjs?v=kid44";
+import { reefSpecies } from "./reef-species.mjs?v=kid44";
+import { seaOpen } from "./reef-story.mjs?v=kid44";
+import { phase, normalizeRestore } from "./reef-restore-state.mjs?v=kid44";
+import { stage as farStage, normalizeFar } from "./far-gate.mjs?v=kid44";
 
 export const keys = Object.freeze({
   journey: journeyKey, guide: journeyKey + "-guide", turnTip: journeyKey + "-turn-tip",
   chapter3: journeyKey + "-chapter-3", notebook: journeyKey + "-chapter-3-notebook",
-  chapter4: journeyKey + "-chapter-4", chapter5: journeyKey + "-chapter-5", urchin: journeyKey + "-urchin",
+  chapter4: journeyKey + "-chapter-4", chapter5: journeyKey + "-chapter-5", urchin: journeyKey + "-urchin", forest: journeyKey + "-forest",
   chase: "captain-dive-grouper-chase-v1-photo",
 });
 // Where a visit from the map is remembered for the length of one tab. Not a journey key.
@@ -36,6 +36,8 @@ export const chapters = Object.freeze([
     step("c4-return", "다시 가 보기", "camera", "reef.html", "chapter=4&part=return", { slot: "fish" }),
     // A game beside the story: it never holds the others back, and its own record grows as it always did.
     step("c4-urchin", "성게 거두기", "urchin", "urchin.html", "try=1", { bonus: true }),
+    // Another beside the story: looking after the forest, open once the chapter is over.
+    step("c4-forest", "감태숲 돌보기", "forest", "forest.html", "try=1", { bonus: true }),
   ] },
   { n: 5, name: "더 먼 바다", steps: [
     step("c5-ship", "큰 배 고치기", "ship", "far.html", "chapter=5&part=ship", { slot: "ship" }),
@@ -98,6 +100,9 @@ export const stepDone = (id, records) => !!done[id]?.(records);
 const chapter3Over = r => r.note.ending === 4;
 export const chapter4Over = r => r.restore?.phase === phase.done;
 export const urchinReady = r => chapter3Over(r) && r.restore?.phase >= phase.plant;
+export const forestReady = r => chapter3Over(r) && chapter4Over(r);
+// Each game beside the story: when it is open, and the step that must be done before it.
+const bonus = { "c4-urchin": [urchinReady, "c4-grow"], "c4-forest": [forestReady, "c4-return"] };
 
 // "done": can be done again. "now": the next one. "locked": not reached. The bonus game is "open" or "locked".
 // A later step counts only when all before it do, the way the game itself opens them.
@@ -105,7 +110,11 @@ export function jejuProgress(records) {
   const states = {};
   let now = null, open = true;
   for (const item of steps) {
-    if (item.bonus) { states[item.id] = urchinReady(records) && states["c4-grow"] === "done" ? "open" : "locked"; continue; }
+    if (item.bonus) {
+      const [ready, after] = bonus[item.id];
+      states[item.id] = ready(records) && states[after] === "done" ? "open" : "locked";
+      continue;
+    }
     // The stories between chapters must be over too before the next chapter's steps count.
     const reached = item.id.startsWith("c4") ? chapter3Over(records) : item.id.startsWith("c5") ? chapter4Over(records) : true;
     if (open && reached && stepDone(item.id, records)) states[item.id] = "done";
@@ -144,7 +153,7 @@ export function visitPlan(id, check = false) {
   const query = real ? "" : item.query, params = new URLSearchParams(query);
   const prefix = id.startsWith("c4") ? keys.chapter4 + "-" + params.get("part")
     : id.startsWith("c5") ? keys.chapter5 + "-trial-" + params.get("part") : null;
-  const exact = real ? [] : id === "c4-urchin" ? [keys.urchin]
+  const exact = real ? [] : id === "c4-urchin" ? [keys.urchin] : id === "c4-forest" ? [keys.forest]
     : id.startsWith("c4") ? [keys.chapter4 + "-journey-" + params.get("part"), keys.guide]
     : id.startsWith("c5") ? []
     : id.startsWith("c3") ? [keys.chapter3, keys.guide, keys.turnTip, keys.chase,
@@ -156,7 +165,9 @@ export function visitPlan(id, check = false) {
     // The first chapter begins at the cover, as a first visit does.
     cover: id === "c1-shore",
     // Which of the tab's own keys an earlier, unfinished visit may have left behind.
-    stale: key => exact.includes(key) || (!!prefix && !item.bonus && (key === prefix || key.startsWith(prefix + "-"))),
+    // The forest keeps its pictures under its own name; they go with it.
+    stale: key => exact.includes(key) || (!!prefix && !item.bonus && (key === prefix || key.startsWith(prefix + "-"))) ||
+      (exact[0] === keys.forest && key.startsWith(keys.forest + "-")),
     seed: id === "c2-beyond" ? { [keys.journey]: JSON.stringify(beyondRecord()) } : {},
   };
 }
@@ -195,7 +206,7 @@ export function visitRecords(visit, get) {
     : visit.id.startsWith("c5") ? { [keys.chapter5]: keys.chapter5 + "-trial-" + part } : {};
   return readRecords(key => get(from[key] ?? key));
 }
-export const visitOver = (visit, get) => !visit.real && visit.id !== "c4-urchin" && stepDone(visit.id, visitRecords(visit, get));
+export const visitOver = (visit, get) => !visit.real && !stepOf(visit.id).bonus && stepDone(visit.id, visitRecords(visit, get));
 // Chapter 5 is asked as it is about to move on: the step ends before the next one begins.
 const farLast = { "c5-ship": farStage.repair, "c5-turtle": farStage.turtle, "c5-dolphin": farStage.dolphin };
 export const farEnds = (id, current) => farLast[id] !== undefined && current >= farLast[id];

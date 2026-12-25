@@ -217,7 +217,7 @@ test("E·F: 5장의 단계마다 한 줄이 있고, 다 끝난 뒤 제주 바다
   const sea = { found: false, fins: [0, 0, 0, 0, 0, 0], leap: false };
   assert.equal(far(stage.dolphin, sea).line, "돌고래 찾기");
   assert.deepEqual([far(stage.dolphin, { ...sea, found: true, fins: [1, 0, 1, 0, 0, 0] }).line,
-    far(stage.dolphin, { ...sea, found: true, fins: [1, 0, 1, 0, 0, 0] }).count], ["등지느러미 담기", [2, 3]]);
+    far(stage.dolphin, { ...sea, found: true, fins: [1, 0, 1, 0, 0, 0] }).count], ["등지느러미 찍기", [2, 3]]);
   assert.equal(far(stage.dolphin, { found: true, fins: [1, 1, 1, 0, 0, 0], leap: false }).line, "뛰어오를 때 찍기");
   assert.equal(lines[stage.grandpa].talk, "grandpa");
   assert.equal(lines[stage.coverTalk].talk, "cover");
@@ -394,13 +394,13 @@ test("화면의 글: 수심과 부르는 단추가 없고, 설명 다시 보기�
   assert.match(html, /<span id="with" hidden>함께 <b id="count">0마리<\/b><\/span>/u);
   const settings = html.slice(html.indexOf('id="settings-menu"'));
   assert.match(settings.slice(0, settings.indexOf("</dialog>")), /id="review-intro"/u);
-  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid43/u);
+  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid44/u);
   // Creatures are collected, never caught, and never called family or friends.
   const text = JSON.stringify(words) + source("reef-guide-view.mjs") + source("reef-guide.mjs");
   assert.doesNotMatch(text, /잡기|잡아|식구|친구/u);
   // New modules load under the same tag as the rest.
   for (const name of ["reef-guide.mjs", "reef-guide-view.mjs", "reef-past.mjs", "reef-compare-lines.mjs"]) {
-    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid43$/u, name + " " + address);
+    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid44$/u, name + " " + address);
     assert.doesNotMatch(source(name), /\r/u, name);
   }
   assert.doesNotMatch(source("reef-guide.css"), /\r/u);

@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid43";
-import { GURNARD_ID, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid43";
-import { initialRecord, inTrackRange, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS } from "../site/studies/captain-dive/reef-motion.mjs?v=kid43";
-import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid43";
-import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid43";
-import { GURNARD, gurnardCanTrack, gurnardClear, gurnardResidents, gurnardSpread, newGurnard, stepGurnard } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid43";
-import { bottom, corals, offshore, rocks, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid43";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid43";
-import { Outing } from "../site/studies/captain-dive/reef-companions.mjs?v=kid43";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid44";
+import { GURNARD_ID, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid44";
+import { initialRecord, inTrackRange, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS } from "../site/studies/captain-dive/reef-motion.mjs?v=kid44";
+import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid44";
+import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid44";
+import { GURNARD, gurnardCanTrack, gurnardClear, gurnardResidents, gurnardSpread, newGurnard, stepGurnard } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid44";
+import { bottom, corals, offshore, rocks, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid44";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid44";
+import { Outing } from "../site/studies/captain-dive/reef-companions.mjs?v=kid44";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("the 11th notebook slot accepts exactly species ID 10 from a return address", () => {

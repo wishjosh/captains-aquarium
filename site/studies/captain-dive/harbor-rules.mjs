@@ -1,9 +1,9 @@
 // The harbour trial: the big boat stands on blocks and the captain walks round it.
 // Everything here is a rule that can be checked without a screen.
-import { stations, cross } from "./far-ship.mjs?v=kid43";
-import { stickAxes } from "./reef-controls.mjs?v=kid43";
-import { stickMode, swimGain } from "./reef-aim.mjs?v=kid43";
-import { nearStep } from "./reef-compare.mjs?v=kid43";
+import { stations, cross } from "./far-ship.mjs?v=kid44";
+import { stickAxes } from "./reef-controls.mjs?v=kid44";
+import { stickMode, swimGain } from "./reef-aim.mjs?v=kid44";
+import { nearStep } from "./reef-compare.mjs?v=kid44";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -101,7 +101,7 @@ export function walkIntent(dx, dy, walking = false) {
     speed: mode === "swim" ? Math.min(1, reach * swimGain(reach)) : 0 };
 }
 
-function clearPolygon(p, radius, poly) {
+export function clearPolygon(p, radius, poly) {
   let inside = true, best = Infinity, cx = 0, cz = 0, ex = 0, ez = 0, area = 0;
   for (let i = 0; i < poly.length; i++) {
     const [ax, az] = poly[i], [bx, bz] = poly[(i + 1) % poly.length];
@@ -185,14 +185,14 @@ export const newWalker = (x = 0, z = 0, heading = 0) => ({
   x, z, heading, vx: 0, vz: 0, speed: 0, walking: false,
   phase: 0, moving: 0, jog: 0, carry: 0, fromX: x, fromZ: z, fromHeading: heading,
 });
-function walkStep(p, intent, dt) {
+function walkStep(p, intent, dt, clear = keepClear, run = WALK.run) {
   const fromX = p.x, fromZ = p.z;
   let wantX = 0, wantZ = 0;
   if (intent.mode !== "idle") {
     const off = turnTo(p.heading, Math.atan2(intent.x, -intent.z));
     p.heading += off * blend(WALK.turn, dt);
     // Turning right round, the body comes about before it steps out.
-    const facing = clamp(Math.cos(off) * 1.25, .12, 1), speed = WALK.run * intent.speed * facing;
+    const facing = clamp(Math.cos(off) * 1.25, .12, 1), speed = run * intent.speed * facing;
     wantX = intent.x * speed;
     wantZ = intent.z * speed;
   }
@@ -202,7 +202,7 @@ function walkStep(p, intent, dt) {
   if (Math.hypot(p.vx, p.vz) < .004) p.vx = p.vz = 0;
   p.x += p.vx * dt;
   p.z += p.vz * dt;
-  if (keepClear(p)) {
+  if (clear(p)) {
     // What the wall took away is gone from the speed as well.
     p.vx = (p.x - fromX) / dt;
     p.vz = (p.z - fromZ) / dt;
@@ -216,12 +216,13 @@ function walkStep(p, intent, dt) {
   p.phase = (p.phase + gone * cyclesFor(p.jog)) % 1;
 }
 // Advances the walker by whole steps and keeps the last one for the drawing in between.
-export function walk(p, intent, dt) {
+// Another floor brings its own walls (`clear`) and its own pace (`run`).
+export function walk(p, intent, dt, { clear, run } = {}) {
   p.carry += dt;
   let steps = 0;
   while (p.carry >= WALK.step - 1e-9) {
     p.fromX = p.x; p.fromZ = p.z; p.fromHeading = p.heading;
-    walkStep(p, intent, WALK.step);
+    walkStep(p, intent, WALK.step, clear, run);
     p.carry -= WALK.step;
     steps++;
   }

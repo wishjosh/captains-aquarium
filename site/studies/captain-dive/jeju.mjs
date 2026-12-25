@@ -1,7 +1,7 @@
 // The Jeju map: pick a chapter on grandpa's chart, then one of its steps.
 // The captain's own records are read here and never written; a step that is done again runs in the tab's own store.
 import { chapters, chapterOf, hidden, jejuProgress, journeyAddress, lockLine, mapAddress, readRecords, stepOf, visitKey,
-  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid43";
+  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid44";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -29,6 +29,7 @@ const icons = {
   sprout: `<path d="M9 16h22l-2 19H11z" fill="#bfeaf5" ${line}/><path d="M20 31c0-8-6-9-6-15M20 31c0-7 6-9 5-16" fill="none" stroke="#3f9a63" stroke-width="3.4" stroke-linecap="round"/><path d="M7 15h26" ${line} stroke-width="3"/>`,
   plant: rock("#f3ead6") + `<path d="M19 22c0-7-6-8-5-15M20 22c0-7 7-7 6-14" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/><path d="M19 22c0-7-6-8-5-15M20 22c0-7 7-7 6-14" fill="none" stroke="#57b36e" stroke-width="3.2" stroke-linecap="round"/>`,
   camera: `<rect x="13" y="6" width="14" height="8" rx="2.5" fill="#ffac72" ${line}/><rect x="4" y="11" width="32" height="23" rx="5" fill="#fff1cf" ${line}/><circle cx="20" cy="22.5" r="8" fill="#ffe49c" ${line}/><circle cx="20" cy="22.5" r="4.6" fill="#104558"/><circle cx="18.4" cy="21" r="1.5" fill="#8df7f0"/>`,
+  forest: rock("#f3ead6") + frond(13, "#57b36e") + frond(24),
   urchin: `<path d="M20 3v34M3 20h34M8 8l24 24M32 8L8 32M12 5l16 30M28 5L12 35M5 12l30 16M35 12L5 28" stroke="#3a2b52" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="20" r="9.5" fill="#5b4380" ${line}/>`,
   ship: `<path d="M3 22h34l-5 12H8z" fill="#b5653a" ${line}/><path d="M13 22V12h14v10" fill="#fff1cf" ${line}/><path d="M20 12V4m0 1l8 4-8 3" fill="#ff8a3d" ${line}/><circle cx="18" cy="17" r="1.8" fill="#74bec9" ${line} stroke-width="1.2"/>`,
   turtle: `<path d="M8 13l-5-4M8 27l-5 5M27 12l4-5M27 28l4 5" ${line} stroke="#5fa86d" stroke-width="6"/><ellipse cx="18" cy="20" rx="12" ry="10" fill="#4f9a72" ${line}/><path d="M12 14l6 6 6-6M12 26l6-6 6 6" fill="none" stroke="#2f6b4f" stroke-width="1.6"/><circle cx="33" cy="20" r="5" fill="#8fd08a" ${line}/>${eye(34, 19, 2.2)}`,

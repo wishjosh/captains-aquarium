@@ -31,6 +31,13 @@ function skinStrip(model,template,material,{name,x=0,ys,heights,top=false,splay=
   const z=hit.point.z+(top?-.000025:.000025);roots.push([x,ys[k],z]);attachments.push({body:hit.object.userData.source,ids,bary});
   for(let outer=0;outer<2;outer++){pos.push(x+outer*heights[k]*splay,ys[k]+outer*heights[k]*sweep,z+outer*heights[k]*(top?1:-1));joints.push(...best.map(a=>a[0]));weights.push(...best.map(a=>a[1]/sum));uv.push(k/(ys.length-1),outer);}
  }
+ // Where the body dips between two roots, the straight root line would hang clear of it and show a gap.
+ // Sink both roots until the line is buried; the fin's outer edge stays where it was.
+ for(let k=0;k<ys.length-1;k++){
+  const side=top?1:-1,mid=new T.Raycaster(vec(x,(ys[k]+ys[k+1])/2,side*.06),vec(0,0,-side)).intersectObjects(proxies,false)[0];if(!mid)continue;
+  const over=((roots[k][2]+roots[k+1][2])/2-mid.point.z)*side+.0003;
+  if(over>0)for(const j of[k,k+1]){roots[j][2]-=over*side;pos[j*6+2]=roots[j][2];}
+ }
  for(let k=0;k<ys.length-1;k++){const a=k*2,b=a+2;if(k)indices.push(a,a+1,b);if(k<ys.length-2)indices.push(a+1,b+1,b);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(joints,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);refresh(g);
  const mesh=new T.SkinnedMesh(g,material);mesh.name=name;mesh.position.copy(template.position);mesh.quaternion.copy(template.quaternion);mesh.scale.copy(template.scale);template.parent.add(mesh);mesh.bind(template.skeleton,template.bindMatrix.clone());mesh.frustumCulled=false;

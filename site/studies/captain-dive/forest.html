@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0b3a66">
+  <title>감태숲 돌보기 · 캡틴 아쿠아리움</title>
+  <link rel="icon" href="captain-icon-192.png?v=kid44">
+  <link rel="stylesheet" href="reef.css?v=kid44">
+  <link rel="stylesheet" href="reef-compare.css?v=kid44">
+  <link rel="stylesheet" href="urchin.css?v=kid44">
+  <link rel="stylesheet" href="forest.css?v=kid44">
+  <script type="module" src="forest.mjs?v=kid44"></script>
+</head>
+<body class="urchin forest">
+  <main id="reef">
+    <canvas id="water" aria-label="하얀 바위의 감태숲 돌보기"></canvas>
+    <div class="waterlight" aria-hidden="true"></div>
+    <div id="urchin-loading" role="status">바다를 불러오는 중…</div>
+    <div id="forest-hud" hidden>
+      <ol id="forest-jobs" aria-label="할 일"><li></li><li></li><li></li></ol>
+      <button id="pause" type="button" aria-label="잠깐 쉬기">Ⅱ</button>
+      <p id="forest-line" role="status" hidden><img alt="" hidden><span><b hidden></b><i></i></span></p>
+      <div id="stick" hidden aria-hidden="true"><i></i></div>
+      <div class="tag forest-tag" hidden></div><div class="tag forest-tag" hidden></div><div class="tag forest-tag" hidden></div>
+      <div id="compare-signal" class="away" aria-hidden="true" hidden></div>
+      <figure id="photo-print" role="status" hidden><img alt=""><figcaption></figcaption></figure>
+      <button id="photo-button" type="button" hidden></button>
+    </div>
+    <div id="forest-veil" hidden><p></p></div>
+    <div id="photo-flash" aria-hidden="true"></div>
+  </main>
+  <dialog id="urchin-rest" aria-label="잠깐 쉬기">
+    <p id="forest-kept"></p>
+    <button id="forest-resume" class="primary" type="button">계속하기</button>
+    <a class="quiet" data-boat href="reef.html">배로 돌아가기</a>
+  </dialog>
+  <section id="urchin-result" class="forest-result" aria-labelledby="forest-title" hidden>
+    <div class="forest-news">
+      <canvas id="forest-map" width="208" height="230" role="img" aria-label="하얀 바위에 감태가 퍼진 그림"></canvas>
+      <div>
+        <h2 id="forest-title"></h2>
+        <p id="forest-visits"></p>
+        <p id="forest-came"></p>
+      </div>
+    </div>
+    <div class="forest-ways">
+      <button id="forest-again" class="primary" type="button">한 번 더</button>
+      <a class="quiet" data-boat href="reef.html">배로 돌아가기</a>
+    </div>
+  </section>
+</body>
+</html>

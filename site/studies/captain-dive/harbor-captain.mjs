@@ -1,9 +1,9 @@
 // The captain on dry land: standing, walking and jogging from the rig's own clips,
 // with the arms placed by hand where they hold a plank or haul a net.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { KidCaptain } from "./kid-captain.mjs?v=kid43";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid43";
-import { GAIT, clipPhase } from "./harbor-rules.mjs?v=kid43";
+import { KidCaptain } from "./kid-captain.mjs?v=kid44";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid44";
+import { GAIT, clipPhase } from "./harbor-rules.mjs?v=kid44";
 
 const clips = { idle: "Idle_Loop", walk: "Walk_Loop", jog: "Jog_Fwd_Loop", pick: "PickUp_Table", reach: "Interact" };
 const vec = () => new T.Vector3(), quat = () => new T.Quaternion();
@@ -36,8 +36,10 @@ function reach([upper, lower, hand], target, bend, weight) {
 }
 
 export class LandCaptain {
-  constructor(asset, scene) {
-    const rig = this.rig = new KidCaptain(asset, scene);
+  // `own`: a captain already made from the asset, to be walked instead of a new one.
+  constructor(asset, scene, own) {
+    const rig = this.rig = own ?? new KidCaptain(asset, scene);
+    if (own) scene.add(own.root);
     rig.root.scale.setScalar(CAPTAIN.scale);
     rig.actor.position.y = 0;
     this.actions = Object.fromEntries(Object.entries(clips).map(([key, name]) => {

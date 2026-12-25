@@ -1,6 +1,6 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid43";
-import { bottom, brightRock, zAt, HALF_WIDTH, LIMIT_Z, rocks } from "./reef-sea.mjs?v=kid43";
-import { BOAT, CAPTAIN, inTrackRange, slideRocks } from "./reef-motion.mjs?v=kid43";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid44";
+import { bottom, brightRock, zAt, HALF_WIDTH, LIMIT_Z, rocks } from "./reef-sea.mjs?v=kid44";
+import { BOAT, CAPTAIN, slideRocks } from "./reef-motion.mjs?v=kid44";
 
 export const restoreKey = journeyKey + "-chapter-4";
 export const phase = Object.freeze({
@@ -18,7 +18,8 @@ export function restoreMode(query) {
   return valid ? { trial: true, part } : null;
 }
 
-export const FIND_SECONDS = 1.2, PLANT_SECONDS = 3.5, PHOTO_SECONDS = 2;
+// What a planted bed holds in `work`. Beds were planted over this many seconds once; the record keeps its shape.
+export const PLANT_SECONDS = 3.5;
 export const GROW_SECONDS = 36;
 const between = (value, low, high) => Math.max(low, Math.min(high, value));
 const number = (value, max) => Number.isFinite(value) ? between(value, 0, max) : 0;
@@ -131,11 +132,6 @@ export function restoreStore(storage, mode = { trial: false }) {
   };
 }
 
-function inside(p, [x,z,rx,rz,h], padding) {
-  return ((p.x - x) / (rx + padding)) ** 2 + ((p.z - z) / (rz + padding)) ** 2 < 1 &&
-    p.y < bottom(x, z) + h + .28;
-}
-const blocked = (p, padding, objects) => objects.some(rock => inside(p, rock, padding));
 const collisionRocks = [...outcrops, ...rocks];
 export function safeRestoreMove(player, dx, dz, checkSea = true) {
   player.x = between(player.x + dx, -HALF_WIDTH, HALF_WIDTH);
@@ -144,41 +140,5 @@ export function safeRestoreMove(player, dx, dz, checkSea = true) {
   slideRocks(player, CAPTAIN.padding, checkSea ? collisionRocks : outcrops);
   player.x = between(player.x, -HALF_WIDTH, HALF_WIDTH);
   player.z = between(player.z, LIMIT_Z, BOAT.southLimit);
-}
-export function restoreOccluded(from, to) {
-  for (let i = 1; i <= 12; i++) {
-    const t = i / 12;
-    const p = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, z: from.z + (to.z - from.z) * t };
-    if (blocked(p, 0, collisionRocks) || p.y < bottom(p.x, p.z) + .035) return true;
-  }
-  return false;
-}
-export function restoreAim(player, spot, world, reach, angle) {
-  const mark = world.onRadarPlane(spot, player.y);
-  // The lower target is also reachable from nearby, where the fan grazes its bed.
-  return distance(player, spot) <= reach &&
-    (inTrackRange("duel", mark.x - player.x, mark.z - player.z, player.heading, reach + .45, angle) ||
-      inTrackRange("duel", spot.x - player.x, spot.z - player.z, player.heading, reach, angle * .9));
-}
-export function restoreBeam(player, spot, world, reach, angle) {
-  return restoreAim(player, spot, world, reach, angle) && !restoreOccluded(player, spot);
-}
-export function restoreDetour(player, site) {
-  const index = restoreSites.indexOf(site) - 3;
-  if (index < 0) return null;
-  const [x,z,rx] = outcrops[index];
-  const side = site.x < x ? -1 : 1;
-  const edge = x + side * (rx + .8);
-  return { x: edge, z: Math.abs(player.x - x) >= rx + .60 ? z - 1.1 : player.z };
-}
-export function tide(index, elapsed) {
-  if (index < 1) return { warn: false, x: 0, z: 0, speed: 0 };
-  const cycle = Math.floor(elapsed / 5);
-  const t = elapsed % 5;
-  const bearing = [0, .15, 2.89, -.42, cycle % 2 ? 2.55 : -.6][index];
-  return {
-    warn: t >= 1.05 && t < 2.05, x: Math.cos(bearing), z: Math.sin(bearing),
-    speed: t >= 2.05 && t <= 4.65 ? Math.sin((t - 2.05) / 2.60 * Math.PI) * [0, .58, .91, 1.90, 2.13][index] : 0,
-  };
 }
 export const clearedUrchin = (x, z) => brightRock(x, z) || restoreSites.some(site => distance({ x, z }, site) < 3.3);

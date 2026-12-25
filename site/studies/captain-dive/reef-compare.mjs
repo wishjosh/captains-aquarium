@@ -1,10 +1,10 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid43";
-import { portraits } from "./reef-lines.mjs?v=kid43";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid43";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid44";
+import { portraits } from "./reef-lines.mjs?v=kid44";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid44";
 
-import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid43";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid43";
-import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid43";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid44";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid44";
+import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid44";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -20,7 +20,7 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid43";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid44";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
@@ -47,7 +47,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid43` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid44` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -210,7 +210,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid43";
+  css.href = "reef-compare.css?v=kid44";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -257,7 +257,7 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     count.className = "compare-progress";
     notebook.replaceChildren(title, count, ...pages(state, false));
     const restoration = restoreNote();
-    if (restoration) notebook.append(restoreNotePage(restoration), ...[restoration.far].filter(Boolean));
+    if (restoration) notebook.append(restoreNotePage(restoration), ...[restoration.far, restoration.forest].filter(Boolean));
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "닫기";
@@ -382,6 +382,9 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   printed.alt = "";
   print.append(printed, says);
   hud.append(shutter, subject, print);
+  // The button shows the camera unless another chapter's work is on it.
+  const cameraFace = shutter.innerHTML;
+  let face = cameraFace, lent = false;
   // The crevice dots sit in their own row under the memo, apart from the photo count.
   const checksRow = document.createElement("div");
   checksRow.id = "crevice-row";
@@ -391,7 +394,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid43");
+  picturesToLoad.push(morgan.right.radio + "?v=kid44");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -432,7 +435,8 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   // `tag`: how far off its name shows. `edge`: an arrow points to it from further away.
   // `ready`: while false, a press is remembered and the captain waits with the camera.
   function approach(world, player, dt, spots, name, size, light, stop, onScreen,
-    { tag = TAG, edge = true, ready = true, near: reach, leave } = {}) {
+    { tag = TAG, edge = true, ready = true, near: reach, leave, button = cameraFace } = {}) {
+    if (face !== button) shutter.innerHTML = face = button;
     encounter = nearStep(encounter, spots, player, onScreen, reach, leave);
     glow ??= makeGlow(world);
     const { spot, near, away } = encounter ?? {};
@@ -449,7 +453,11 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       // Keep the name clear of the notes on the left and the chart and buttons on the right.
       const frame = hud.getBoundingClientRect(), side = point.x > hud.clientWidth - 150 && document.querySelector("#guide-note-open");
       const clear = Math.max(notices.getBoundingClientRect().bottom, side ? side.getBoundingClientRect().bottom : 0) - frame.top;
-      subject.style.transform = `translate(-50%, -100%) translate(${point.x}px, ${Math.max(point.y - 26, clear + 34)}px)`;
+      // A name at the rim of the screen is kept whole, one just past the rim is not shown cut in half,
+      // and the one the button is for is always in sight.
+      const width = hud.clientWidth, inside = point.x > 0 && point.x < width, x = near || inside ? Math.max(50, Math.min(width - 50, point.x)) : point.x;
+      if (!near && !inside) subject.hidden = true;
+      subject.style.transform = `translate(-50%, -100%) translate(${x}px, ${Math.max(point.y - 26, clear + 34)}px)`;
       glow.position.set(spot.x, spot.y, spot.z);
       glow.scale.setScalar(size);
       glow.material.opacity = Math.max(0, Math.min(1, (tag - away) / 3 + (tag < TAG ? .4 : 0))) * (near ? .62 + .16 * Math.sin(performance.now() / 260) : .34) * light;
@@ -581,6 +589,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       }
       if (index >= 0 && index < 3 && !scenery) scenery = fieldScenery(world);
       scenery?.show(index);
+      if (lent) return void (lent = false);
       const onScreen = p => world.onRadarPlane(p, player.y);
       if (index === 0) {
         scenery.abalone(abaloneIn(field.seen));
@@ -634,6 +643,14 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       encounter = null;
       capture(place, photograph(world, place), stop, sound);
     },
+    // Chapter four's beds wear the same name, light and button. `taken` comes once the captain has turned.
+    borrow(world, player, dt, spots, name, size, light, stop, options) {
+      lent = true;
+      const taken = approach(world, player, dt, spots, name, size, light, stop, p => world.onRadarPlane(p, player.y), options);
+      const met = { taken, spot: encounter?.spot ?? null, near: !!encounter?.near, turning: shot?.spot ?? null };
+      if (taken) encounter = null;
+      return met;
+    },
     captureGrouper(photo, stop, sound) {
       if (activeMemo() === 3) capture(fieldMemos[3], photo, stop, sound, true);
     },
@@ -669,7 +686,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       count.className = "compare-progress";
       const restoration = restoreNote();
       return [title, count, ...pages(state, false),
-        ...(restoration ? [restoreNotePage(restoration), ...[restoration.far].filter(Boolean)] : [])];
+        ...(restoration ? [restoreNotePage(restoration), ...[restoration.far, restoration.forest].filter(Boolean)] : [])];
     },
     end(done) {
       function morganTalk() {

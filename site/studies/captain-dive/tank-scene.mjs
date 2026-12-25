@@ -1,8 +1,9 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid43";
-import { homePose } from "./tank-rules.mjs?v=kid43";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid43";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid43";
+import { loadReefModels } from "./reef-fish.mjs?v=kid44";
+import { homePose, shoalScale, tankLengths } from "./tank-rules.mjs?v=kid44";
+import { reefSizes } from "./reef-size.mjs?v=kid44";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID } from "./reef-species.mjs?v=kid44";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid44";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));
@@ -191,6 +192,12 @@ export async function createTank(
     );
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
+    // The ray is the same size in the dive; its length here is with the tail curled as it is drawn.
+    const lengths = local && tankLengths(residents.filter(r => r.place && r.slot === 0).map(r => ({
+      id: r.id, sea: r.id === STINGRAY_ID ? r.span : reefSizes[r.id].length, members: collection[r.id].visible,
+    })), reefSizes[9].length);
+    // The longest fish of all, the amberjack: room for the names, and clear of the roof on small screens.
+    const longest = Math.min(.7 * halfW, camera.top * .76);
     for (const r of residents) {
       const show = focused === null ? !!r.place
         : r.id === focused && r.slot === focusedSlot;
@@ -201,10 +208,7 @@ export async function createTank(
       if (local) {
         r.node.position.set((pose.x - .5)*halfW*2, (.5 - pose.y)*camera.top*2, pose.z);
         r.node.rotation.y = pose.heading;
-        // Reserve space for the name, and keep fish clear of the roof on small screens.
-        const width = r.id === 9 ? .35 : r.id === CATSHARK_ID ? .34 : r.id === 2 || r.id === 8 ? .306
-          : r.id === 6 || r.id === 5 || r.id === 0 ? .197 : .226;
-        pose.size *= (r.id === GURNARD_ID ? 1.25 : 1) * Math.min(width * 2 * halfW, camera.top * (r.id === 9 ? .76 : .416)) / r.span;
+        pose.size *= lengths[r.id] / shoalScale(members) * longest / r.span;
       } else {
         r.node.position.set(0, 0.035 * Math.sin(t), 0).sub(r.shift);
         r.node.rotation.set(0, -1.18, r.id === GURNARD_ID ? -.34 : r.id === CATSHARK_ID ? -.12 : 0);
