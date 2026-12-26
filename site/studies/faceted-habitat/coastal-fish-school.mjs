@@ -1,5 +1,5 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {createCoastalFish,COASTAL_ART_VERSION} from './coastal-fish-models.mjs?v=2026-11-10-fish-1';
+import {createCoastalFish,COASTAL_ART_VERSION} from './coastal-fish-models.mjs?v=kid46';
 export const SWIM_FRAMES=24;
 // Bake one native swim per species. Thirty-six animals share sixteen draw batches;
 // their animation phase remains independent, without thirty-six skeleton updates.

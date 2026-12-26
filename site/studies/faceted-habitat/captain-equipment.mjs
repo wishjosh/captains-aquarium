@@ -1,5 +1,5 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {damp,clamp} from './core.mjs';
+import {damp,clamp} from './core.mjs?v=kid46';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export function fitCaptainEquipment(swimmer){
  const {actor,tilt,bones}=swimmer,bird=actor.getObjectByName('Ernest'),head=bones.Head,foot=bones.FootR;

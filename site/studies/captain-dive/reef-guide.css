@@ -177,6 +177,16 @@ svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s eas
   .far .guide-tools { flex-direction: row; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 52px); }
 }
 @media (prefers-reduced-motion: reduce) { .guide.urge .guide-dir svg { animation: none; } }
-.guided :is(#urchin-call, #forest-call) { position: relative; margin-top: 8px; }
+/* The deck's calls wear the shape of the two round trips: a border, and a step down under the thumb. */
+.guided #intro-actions .deck-call {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 8px 0 0; padding: 0 10px;
+  border: 1px solid #a7d1c1a0; border-radius: 12px; background: #0b3a66; color: #fff9d9;
+  font: 800 16px/1 inherit; font-family: inherit; text-decoration: none;
+}
+.guided #intro-actions .deck-call[hidden] { display: none; }
+.guided #intro-actions .deck-call:is(:active, .pressed) { transform: translateY(2px); background: #082f55; }
+/* The urchins and the forest stand side by side. */
+.deck-calls { display: flex; gap: 8px; }
+.deck-calls > * { flex: 1; }
 .guided :is(#urchin-call, #forest-call) i { position: absolute; top: -7px; right: 10px; padding: 0 8px; border-radius: 9px; color: #fff9d9; background: #d8573f; font-size: 13px; font-style: normal; font-weight: 800; line-height: 20px; }
 .guided :is(#urchin-call, #forest-call) i[hidden] { display: none; }

@@ -1,9 +1,9 @@
 // The turtle of chapter five, seen from above like chapters one to four.
 // It swims on at an easy pace, the captain swims alongside, and three photographs
 // are taken with the camera of chapter three. Only rules live here: no page, no drawing.
-import { blocksAscent, turtleAvoids, turtleClearance } from "./far-film.mjs?v=kid45";
-import { blend, deltaAngle, smooth, swim } from "./reef-motion.mjs?v=kid45";
-import { steerFine, swimGain } from "./reef-aim.mjs?v=kid45";
+import { blocksAscent, turtleAvoids, turtleClearance } from "./far-film.mjs?v=kid46";
+import { blend, deltaAngle, smooth, swim } from "./reef-motion.mjs?v=kid46";
+import { steerFine, swimGain } from "./reef-aim.mjs?v=kid46";
 
 export const turtleWords = Object.freeze({
   name: "바다거북",

@@ -344,7 +344,7 @@ test("물속에서 들을 때만 첫 줄이 바뀌고, 대사 자체는 그대�
   assert.equal(debrief.lines[0][2], "잘 다녀왔니? 바다는 어떻더냐?");
   assert.equal(request.lines[0][2], "꼬마 선장, 부탁이 하나 있단다.");
   assert.deepEqual(words.afloat, { gift: "꼬마 선장, 내 말 들리니?", debrief: "꼬마 선장, 바다는 어떻더냐?" });
-  const reef = source("reef.mjs");
+  const reef = source("reef-trip.mjs") + source("reef-task.mjs");
   assert.match(reef, /greeted\(giftCall, guideWords\.afloat\.gift\)/u);
   assert.match(reef, /first: guideWords\.afloat\.debrief/u);
 });
@@ -400,13 +400,13 @@ test("화면의 글: 수심과 부르는 단추가 없고, 설명 다시 보기�
   assert.match(html, /<span id="with" hidden>함께 <b id="count">0마리<\/b><\/span>/u);
   const settings = html.slice(html.indexOf('id="settings-menu"'));
   assert.match(settings.slice(0, settings.indexOf("</dialog>")), /id="review-intro"/u);
-  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid45/u);
+  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid46/u);
   // Creatures are collected, never caught, and never called family or friends.
   const text = JSON.stringify(words) + source("reef-guide-view.mjs") + source("reef-guide.mjs");
   assert.doesNotMatch(text, /잡기|잡아|식구|친구/u);
   // New modules load under the same tag as the rest.
   for (const name of ["reef-guide.mjs", "reef-guide-view.mjs", "reef-past.mjs", "reef-compare-lines.mjs"]) {
-    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid45$/u, name + " " + address);
+    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid46$/u, name + " " + address);
     assert.doesNotMatch(source(name), /\r/u, name);
   }
   assert.doesNotMatch(source("reef-guide.css"), /\r/u);

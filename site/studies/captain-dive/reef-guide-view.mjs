@@ -1,6 +1,6 @@
 // The strip, its opened card, the two round-trip buttons and the notebook.
 // All of them draw what reef-guide.mjs decided; none of them decides anything.
-import { faces, words } from "./reef-guide.mjs?v=kid45";
+import { faces, words } from "./reef-guide.mjs?v=kid46";
 
 const svg = {
   tank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15v9.5a2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5Z" fill="#2bc4e8" stroke="#fff9d9" stroke-width="1.7"/><path d="M3 7.6h18" stroke="#fff9d9" stroke-width="2" stroke-linecap="round"/><path d="M8.6 14c1.9-2.3 4.4-2.3 6.3 0-1.9 2.3-4.4 2.3-6.3 0Zm6.3 0 2.1-1.7v3.4Z" fill="#ffd23f"/></svg>',
@@ -34,7 +34,7 @@ function picture(guide, portrait) {
     frame.classList.add("face");
     const img = new Image();
     img.alt = "";
-    img.src = faces[guide.speaker] + "?v=kid45";
+    img.src = faces[guide.speaker] + "?v=kid46";
     frame.append(img);
   } else if (guide.icon === "fish" && portrait) {
     const canvas = make("canvas");

@@ -1,9 +1,9 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid45";
-import { homePose, shoalScale, tankLengths } from "./tank-rules.mjs?v=kid45";
-import { reefSizes } from "./reef-size.mjs?v=kid45";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid45";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid45";
+import { loadReefModels } from "./reef-fish.mjs?v=kid46";
+import { homePose, shoalScale, tankLengths } from "./tank-rules.mjs?v=kid46";
+import { reefSizes } from "./reef-size.mjs?v=kid46";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid46";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid46";
 
 function light(scene) {
   scene.add(new T.HemisphereLight("#f1fff7", "#9eae91", 2.1));

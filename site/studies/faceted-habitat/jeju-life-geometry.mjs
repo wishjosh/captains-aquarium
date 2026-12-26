@@ -1,4 +1,4 @@
-import * as T from './runtime/vendor/three.module.js';
+import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 class Shape {
  constructor(){this.p=[];this.c=[];}

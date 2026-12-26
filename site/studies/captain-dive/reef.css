@@ -202,10 +202,6 @@ header {
   font-weight: 650;
   text-shadow: none;
 }
-.tag.target {
-  background: var(--sun);
-  color: var(--navy);
-}
 .tag.home {
   color: #fff1c5;
   background: #71442bde;
@@ -233,24 +229,6 @@ header {
 }
 #waymark.returning i {
   background: #ffbc70;
-}
-#reticle {
-  position: absolute;
-  width: 25px;
-  height: 25px;
-  transform: translate(-50%, -50%);
-  border: 2px solid #fff4ac;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 1px #26575a,
-    0 0 14px #386b634a;
-}
-#reticle:after {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: #fffbe3;
 }
 #stick {
   position: absolute;
@@ -358,10 +336,6 @@ header {
   }
 }
 
-#result .compare-next.primary {
-  width: 100%;
-  margin: 0 0 8px;
-}
 .mode-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -372,9 +346,6 @@ header {
 }
 .mode-actions.single {
   grid-template-columns: 1fr;
-}
-.compare-next {
-  margin-top: 10px;
 }
 #track-meter {
   position: absolute;
@@ -406,19 +377,6 @@ header {
 }
 #note:empty {
   display: none;
-}
-
-.shoal .mode-actions {
-  grid-template-columns: 1fr 1fr;
-}
-.shoal #burst-start {
-  grid-column: 1 / -1;
-}
-@media (max-height: 480px) {
-  .shoal.sheet {
-    max-height: calc(100% - 20px);
-    overflow-y: auto;
-  }
 }
 
 .model-credit {

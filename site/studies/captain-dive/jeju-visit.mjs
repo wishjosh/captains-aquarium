@@ -2,7 +2,7 @@
 // the settings, and, when a step was opened from the map, the way back and the end of the visit.
 // It reads the stores and the screen, and writes nothing but the tab's own note of the visit.
 import { visitKey, visitNow, visitOver, visitWords as words, farEnds, mapAddress, plainJourney, readRecords,
-  mapOnDeck, mapPage } from "./jeju-rules.mjs?v=kid45";
+  mapOnDeck, mapPage } from "./jeju-rules.mjs?v=kid46";
 
 const page = location.pathname.slice(location.pathname.lastIndexOf("/") + 1) || "index.html";
 const query = new URLSearchParams(location.search);
@@ -19,7 +19,7 @@ const mapIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4
 const islandIcon = '<svg viewBox="0 0 48 34" aria-hidden="true"><ellipse cx="24" cy="19" rx="21" ry="10.5" fill="#8fd08a" stroke="#0b3a66" stroke-width="2"/><path d="M14 20l8-10 4 4 3-3 7 9z" fill="#5fae72" stroke="#0b3a66" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 12.5l2-2.5 2.6 2.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="33" cy="25" r="2.6" fill="#ff8a3d" stroke="#0b3a66" stroke-width="1.2"/></svg>';
 function styles() {
   if (document.querySelector('link[href^="jeju-visit.css"]')) return;
-  document.head.append(make("link", { rel: "stylesheet", href: "jeju-visit.css?v=kid45" }));
+  document.head.append(make("link", { rel: "stylesheet", href: "jeju-visit.css?v=kid46" }));
 }
 // Chrome can leave out the click after a drag elsewhere; a still tap counts once, as in the game.
 function tap(el, run) {

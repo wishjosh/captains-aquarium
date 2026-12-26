@@ -1,20 +1,16 @@
 // Enter through the cover on a normal visit. A direct return from the
-// aquarium and the comparison links keep their existing shortcuts.
+// aquarium, the map or a chosen fish keeps its shortcut.
 export function entryPlan(url, referrer) {
   const { searchParams: query } = new URL(url);
-  const comparison = query.has("who") || query.has("study");
   const from = referrer && new URL(referrer);
   const back = from && ["tank.html", "far.html", "jeju.html", "forest.html"].some(page => {
     const { origin, pathname } = new URL(page, url);
     return from.origin === origin && from.pathname === pathname;
   });
-  return {
-    cover: !comparison && !back && !query.has("target"),
-    info: comparison,
-  };
+  return { cover: !back && !query.has("target") };
 }
 
-// The comparison decks may already show the instructions. Keep their first view.
+// The deck's instructions start folded; the settings open and close them.
 export function bindIntroReview({ button, info, title, tank, onChange }) {
   if (tank.hidden) return;
   button.hidden = false;

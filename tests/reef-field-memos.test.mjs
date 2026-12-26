@@ -76,8 +76,7 @@ test("memo starts attach only to the isolated chapter address", () => {
     assert.equal(comparisonMode(query), "trial");
     assert.equal(memoTrial(query), i);
   }
-  for (const query of ["chapter=3&chase=1", "chapter=3&cliff=down", "chapter=3&study=duel", "chapter=3&edgeStart=1",
-    "chapter=3&habitsTrial=1", "memo=3", "chapter=3&textTrial=gift"]) {
+  for (const query of ["chapter=3&habitsTrial=1", "memo=3"]) {
     assert.equal(comparisonMode(new URLSearchParams(query)), null);
     assert.equal(memoTrial(new URLSearchParams(query)), 0);
   }

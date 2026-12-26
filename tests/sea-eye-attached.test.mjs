@@ -5,8 +5,8 @@ import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.
 import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs";
 import { createCatshark } from "../site/studies/faceted-habitat/catshark-model.mjs";
 import { createStingray } from "../site/studies/faceted-habitat/stingray-model.mjs";
-import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid45";
-import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid45";
+import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid46";
+import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid46";
 
 // A vertex as it is drawn: morph targets added, then the mesh's place in the creature.
 function point(mesh, i, out) {

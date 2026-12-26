@@ -1,7 +1,7 @@
 #compare-notebook .restore-note { grid-column: 1 / -1; }
 .restore-note .restore-fish-photo { margin: 8px 0 0; max-width: 55%; }
 .restore-note .restore-fish-photo img { border-radius: 8px; display: block; width: 100%; }
-.restore-status {
+.restore-status, .today-status {
   color: #fff9df;
   background: #0b3a66eb;
   width: fit-content;
@@ -16,7 +16,7 @@
   font-weight: 750;
   line-height: 1.35;
 }
-.bottom-ui:has(.restore-status:not([hidden])) > #breath-tip { display: none; }
+.bottom-ui:has(:is(.restore-status, .today-status):not([hidden])) > #breath-tip { display: none; }
 .restore-scene {
   position: fixed;
   inset: 0;
@@ -202,7 +202,7 @@
 .restore-flow i, .restore-flow b { position: absolute; display: block; transform: translateX(-50%); }
 .restore-flow i { inset: 4px auto; width: 38%; left: var(--band); border-radius: 5px; background: #2bc4e8; }
 .restore-flow b { inset: 0 auto; width: 7px; left: var(--flow); background: #ffd23f; border: 1px solid #573a21; border-radius: 4px; }
-.restore-flow[hidden], .restore-status[hidden] { display: none; }
+.restore-flow[hidden], .restore-status[hidden], .today-status[hidden] { display: none; }
 .restore-nursery button {
   min-height: 72px;
   width: min(92%, 380px);
@@ -267,14 +267,14 @@
   100% { transform: translate(10px, 26px); opacity: 0; }
 }
 /* The camera's frame over the small fish: the corner marks of the deck of chapter five. */
-.restore-finder { --mark: #fffbe0e0; position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; filter: drop-shadow(0 1px 2px #0b3a5c99);
+.restore-finder, .today-finder { --mark: #fffbe0e0; position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; filter: drop-shadow(0 1px 2px #0b3a5c99);
   background: linear-gradient(var(--mark),var(--mark)) left top/30px 3px, linear-gradient(var(--mark),var(--mark)) left top/3px 30px,
     linear-gradient(var(--mark),var(--mark)) right top/30px 3px, linear-gradient(var(--mark),var(--mark)) right top/3px 30px,
     linear-gradient(var(--mark),var(--mark)) left bottom/30px 3px, linear-gradient(var(--mark),var(--mark)) left bottom/3px 30px,
     linear-gradient(var(--mark),var(--mark)) right bottom/30px 3px, linear-gradient(var(--mark),var(--mark)) right bottom/3px 30px;
   background-repeat: no-repeat; }
-.restore-finder.ready { --mark: #ffd23f; }
-.restore-finder[hidden] { display: none; }
+.restore-finder.ready, .today-finder.ready { --mark: #ffd23f; }
+.restore-finder[hidden], .today-finder[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { #restore-press, #restore-press.hint .restore-finger { animation: none; } }
 /* A wave is on the bed: the ring round the held button beats. */
 #restore-press.wave::before { animation: restore-wave .45s ease-in-out infinite alternate; }

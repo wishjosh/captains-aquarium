@@ -46,7 +46,7 @@ const saves = {
 const text = save => Object.fromEntries(Object.entries(save).map(([k, v]) => [k, JSON.stringify(v)]));
 const records = save => readRecords(key => text(save)[key] ?? null);
 const states = save => Object.values(jejuProgress(records(save)).states).map(s => s[0]).join("");
-// What the dive hands the guide (guideState in reef.mjs).
+// What the dive hands the guide (guideState in reef-task.mjs).
 const guide = (save, more = {}) => {
   const r = records(save);
   return guideFor({ record: initialRecord(save[J]), chapters: true, note: save[keys.notebook] ? r.note : { asked: false, reported: false, ending: 0, seen: {} },
@@ -79,10 +79,11 @@ test("storyCollected 하나가 이야기를 여는 셈을 맡고, 쏠배감펭�
   // The four places that used to count every species all go through it.
   assert.equal(collectedAll(initialRecord(old(thirteen))), true);
   assert.equal(collectedAll(initialRecord(old(thirteen.slice(1)))), false);
-  for (const name of ["jeju-rules.mjs", "reef.mjs", "reef-guide.mjs", "reef-compare.mjs"]) {
+  const dive = ["reef.mjs", "reef-page.mjs", "reef-screen.mjs", "reef-collect.mjs", "reef-cues.mjs", "reef-task.mjs", "reef-chapters.mjs"];
+  for (const name of ["jeju-rules.mjs", "reef-trip.mjs", "reef-guide.mjs", "reef-compare.mjs", ...dive]) {
     const code = source(name);
-    assert.ok(code.includes("storyCollected"), name);
-    assert.ok(!/species\.every\(\(_, ?i(d)?\) => (record\.)?counts/.test(code), name + " still counts every species");
+    assert.ok(dive.includes(name) || code.includes("storyCollected"), name);
+    assert.ok(!/species\.every\(\(_, ?i(d)?\) => ((sea\.)?record\.)?counts/.test(code), name + " still counts every species");
     assert.ok(!code.includes("counts.every(Boolean)"), name);
   }
 });

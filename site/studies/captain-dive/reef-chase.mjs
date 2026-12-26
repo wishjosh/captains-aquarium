@@ -1,8 +1,8 @@
-import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid45";
-import { deltaAngle, fishBodyClear, newPatrol, newSwimmer, onDeck, HOME, rockBlocksTrack } from "./reef-motion.mjs?v=kid45";
-import { reefSizes } from "./reef-size.mjs?v=kid45";
-import { edgeMark } from "./reef-compare.mjs?v=kid45";
-import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid45";
+import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid46";
+import { deltaAngle, fishBodyClear, rockBlocksTrack } from "./reef-motion.mjs?v=kid46";
+import { reefSizes } from "./reef-size.mjs?v=kid46";
+import { edgeMark } from "./reef-compare.mjs?v=kid46";
+import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid46";
 
 export const GROUPER = 8;
 export const CHASE = Object.freeze({
@@ -16,7 +16,6 @@ export const CHASE = Object.freeze({
   shows: .5, // seconds into the tell before the way lights up: the head turns first
 });
 const words = {
-  memo: "깊은 바위굴에 자바리가 숨어 산다.",
   rest: "바위굴 앞으로 가 봐요.",
   tell: "어느 쪽을 보나요?",
   dash: "앞질러 길을 막아요!",
@@ -24,9 +23,6 @@ const words = {
   miss: "바위 그늘로 숨었어요. 다시 가 봐요.",
   pose: "지금이에요! 사진을 찍어요.",
   radio: "자바리는 달아나기 전에 고개를 먼저 돌린단다. 그쪽 길에 먼저 가서 막아 보렴.",
-  note: "바위굴에 지금도 자바리가 산다.",
-  again: "다시 하기",
-  boat: "배로 돌아가기",
 };
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const headingTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
@@ -304,232 +300,7 @@ function tell(guard, state) {
   } else if (state.phase === "block") guard?.watch(state.pos, null, null, state.route, false);
 }
 
-const style = `
-.chase-trial #reef :is(.place, .gauges, #home-marker) { display: none; }
-.chase-trial #pause { position: absolute; right: max(18px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); }
-.chase-trial #duel-controls { bottom: max(8px, env(safe-area-inset-bottom)); }
-.chase-trial #compare-dialog .compare-pictures { grid-template-columns: 1fr; margin-inline: auto; max-width: min(100%, calc((100dvh - 132px) * 5 / 3)); }
-.chase-trial #compare-dialog .compare-actions { margin-top: 10px; }
-.chase-trial #chase-note-line { margin-top: 9px; text-align: center; }
-#chase-copy { position: absolute; top: max(9px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); width: min(25rem, calc(100% - 77px)); z-index: 2; }
-#chase-copy p { width: fit-content; margin: 0 0 4px; padding: 5px 8px; border-radius: 6px; color: #fff8e9; background: #102f49ed; font-size: clamp(12px, 3.7vw, 15px); line-height: 1.35; word-break: keep-all; }
-#chase-copy #chase-memo, #chase-copy #chase-radio { background: #fff3d8; color: #3b2c20; }
-#chase-copy #chase-radio:not([hidden]) { box-sizing: border-box; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 7px; }
-#chase-radio::before { content: ""; flex: 0 0 32px; height: 32px; border-radius: 50%; background: #082c52 url("talk-grandpa.webp?v=kid45") center / cover; }
-#chase-copy #chase-message.block { background: #ffe396; color: #302817; }
-#chase-count { display: flex; gap: 6px; margin: 7px 0; width: fit-content; }
-#chase-count i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #ffe3a6; background: #133952; }
-#chase-count i.filled { background: #ffe3a6; box-shadow: 0 0 6px #ffdb80aa; }
-#chase-head { position: absolute; width: 35px; height: 27px; background: #fff1be; pointer-events: none; z-index: 1; clip-path: polygon(0 31%, 55% 31%, 55% 0, 100% 50%, 55% 100%, 55% 69%, 0 69%); transform: translate(-50%, -50%) rotate(var(--turn)); }
-#chase-fish { position: absolute; z-index: 1; width: 7px; height: 7px; border-radius: 50%; background: #ffe3a6; box-shadow: 0 0 6px #133952; transform: translate(-50%, -50%); pointer-events: none; }
-#chase-deck { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); min-height: 48px; z-index: 2; pointer-events: auto; }
-`;
-
-export function createChaseTrial({ element, world, audio, enableTap, switchStage, clearInput, draw, bump, guard }) {
-  const hud = element("hud"), camera = element("duel-hold");
-  const css = document.createElement("link");
-  css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid45";
-  document.head.append(css);
-  const localStyle = document.createElement("style");
-  localStyle.textContent = style;
-  document.head.append(localStyle);
-  document.documentElement.classList.add("chase-trial");
-
-  const copy = document.createElement("div");
-  copy.id = "chase-copy";
-  copy.innerHTML = `
-    <p id="chase-memo">${words.memo}</p><p id="chase-message" role="status"></p>
-    <div id="chase-count" role="img"><i></i><i></i><i></i></div>
-    <p id="chase-radio" role="status" hidden>${words.radio}</p>`;
-  const dialog = document.createElement("dialog");
-  dialog.id = "compare-dialog";
-  dialog.dataset.mode = "note";
-  dialog.setAttribute("aria-labelledby", "chase-note-line");
-  dialog.innerHTML = `
-    <div class="compare-pictures"><figure><img id="chase-photo" alt=""></figure></div>
-    <p id="chase-note-line">${words.note}</p><div class="compare-actions">
-    <button type="button" id="chase-again">${words.again}</button>
-    <button type="button" id="chase-boat">${words.boat}</button></div>`;
-  const [edge, head, dot] = ["compare-signal", "chase-head", "chase-fish"].map(id => {
-    const mark = document.createElement("div");
-    mark.id = id;
-    mark.hidden = true;
-    mark.setAttribute("aria-hidden", "true");
-    return mark;
-  });
-  edge.className = "away";
-  hud.append(copy, edge, head, dot);
-  hud.after(dialog);
-  const deckButton = document.createElement("button");
-  deckButton.id = "chase-deck";
-  deckButton.type = "button";
-  deckButton.className = "primary";
-  deckButton.textContent = words.again;
-  deckButton.hidden = true;
-  hud.after(deckButton);
-
-  const fish = world.animals.find(f => f.s === GROUPER);
-  for (const f of world.animals) {
-    f.patrol = newPatrol();
-    f.caught = f !== fish;
-    f.node.visible = f.shadow.visible = f === fish;
-  }
-  let state, photo, swimmer, atSea = true;
-  const scene = blockScene(fish, bump);
-  // Keep the whole signal readable even when the swimmer crosses its projection.
-  // Bias only the grouper's depth during the tell and pose. Leave the camera, collision
-  // positions and the photograph untouched.
-  const signalMaterials = [];
-  fish.node.traverse(node => {
-    if (!node.isMesh) return;
-    for (const material of [node.material].flat()) {
-      material.polygonOffsetUnits = -1200000;
-      signalMaterials.push(material);
-    }
-  });
-  const paintFish = (dt = 0) => {
-    for (const material of signalMaterials) material.polygonOffset = state.phase === "tell" || state.phase === "pose";
-    scene.paint(state, swimmer, dt);
-    fish.struggling = ["tell", "dash", "escape"].includes(state.phase);
-  };
-  const enter = (phase, player) => {
-    switchStage(phase, player);
-    world.follow(player, 0, true);
-    draw(0);
-  };
-  const flash = element("photo-flash");
-  const storageKey = "captain-dive-grouper-chase-v1-photo";
-  function start() {
-    state = newChase();
-    scene.reset();
-    photo = null;
-    try { sessionStorage.removeItem(storageKey); } catch {}
-    if (dialog.open) dialog.close();
-    element("chase-photo").removeAttribute("src");
-    deckButton.hidden = true;
-    atSea = true;
-    paintFish();
-    const player = { ...newSwimmer(), ...water(den.x, den.z + 5.3), offset: -SWIM_LIFT, air: 1 };
-    swimmer = player;
-    enter("diving", player);
-    frame();
-  }
-  function boat() {
-    if (dialog.open) dialog.close();
-    atSea = false;
-    deckButton.hidden = false;
-    enter("chase-deck", onDeck(HOME, 0));
-    deckButton.focus();
-  }
-  const button = (node, action) => {
-    node.onclick = () => { audio.unlock(); action(); };
-    enableTap(node);
-  };
-  button(element("chase-again"), start);
-  button(element("chase-boat"), boat);
-  button(deckButton, start);
-  dialog.oncancel = event => event.preventDefault();
-  element("wand-icon").setAttribute("href", "#icon-cam");
-  camera.setAttribute("aria-label", words.pose);
-  button(camera, () => {
-    if (!atSea || state.phase !== "pose" || camera.disabled) return;
-    for (const material of signalMaterials) material.polygonOffset = false;
-    photo = world.compareFrame(state.pos);
-    try { sessionStorage.setItem(storageKey, photo); } catch {}
-    state.phase = "flash";
-    state.time = 0;
-    camera.disabled = true;
-    clearInput();
-    flash.classList.remove("on");
-    void flash.offsetWidth;
-    flash.classList.add("on");
-    audio.cue("shot");
-  });
-  element("water").setAttribute("aria-label", words.rest);
-  element("water").addEventListener("pointerdown", () => audio.unlock(), { once: true });
-  window.addEventListener("keydown", () => audio.unlock(), { once: true });
-
-  const place = (node, x, y) => {
-    node.style.left = x + "px";
-    node.style.top = y + "px";
-  };
-  function frame() {
-    if (!atSea || state.phase === "note") return;
-    const { phase, heading, pos } = state;
-    const message = element("chase-message");
-    const line = words[phase];
-    message.hidden = !line || (phase === "rest" && state.visited);
-    if (line && message.textContent !== line) message.textContent = line;
-    message.classList.toggle("block", phase === "block");
-    element("chase-memo").hidden = state.visited;
-    element("chase-radio").hidden = !state.radioLeft;
-    const count = element("chase-count");
-    const successes = state.round + Number(!!state.third);
-    count.setAttribute("aria-label", successes + "/3");
-    [...count.children].forEach((i, n) => i.classList.toggle("filled", n < successes));
-
-    const p = world.project(pos), width = hud.clientWidth, height = hud.clientHeight;
-    // Keep a pointer even if the fish is hidden under the HUD or just over the rim.
-    const clearColumn = p.x > copy.getBoundingClientRect().right + 24 && p.x < width - 88;
-    const top = clearColumn || (width > 650 && p.x > 290 && !state.radioLeft && p.x < width - 88)
-      ? 28 : Math.max(28, copy.getBoundingClientRect().bottom + 20);
-    const point = { x: p.x < 12 ? -1 : p.x > width - 12 ? width + 1 : p.x,
-      y: p.y < top ? -1 : p.y > height - 12 ? height + 1 : p.y };
-    const mark = edgeMark(point, width, height, top);
-    const inside = !mark.away && p.depth >= -1 && p.depth <= 1;
-    camera.disabled = phase !== "pose" || !inside;
-    // At the shelf lip a deeper fish can project right on top of the swimmer.
-    // Point along the swimmable plane until the two are at comparable depth.
-    const slope = (phase === "miss" || phase === "rest" || phase === "escape") &&
-      Math.abs(swimmer.y - pos.y) >= 1.75;
-    edge.hidden = (inside && !slope) || phase === "flash";
-    if (!edge.hidden) {
-      const origin = world.project(swimmer);
-      const target = slope ? world.project({ ...pos, y: swimmer.y }) : p;
-      const angle = Math.atan2(target.y - origin.y, target.x - origin.x);
-      if (inside) {
-        const radius = Math.min(104, width * .29, height * .22);
-        place(edge, origin.x + radius * Math.cos(angle), origin.y + radius * Math.sin(angle));
-      } else place(edge, mark.x, mark.y);
-      edge.style.setProperty("--turn", angle + "rad");
-    }
-    dot.hidden = !inside || slope || phase === "flash" || phase === "tell";
-    if (!dot.hidden) place(dot, p.x, p.y - 15);
-    head.hidden = !inside || phase !== "tell" || (state.round > 0 && state.misses < 2);
-    if (!head.hidden) {
-      const point = world.project({ x: pos.x + Math.sin(heading), y: pos.y, z: pos.z + Math.cos(heading) });
-      const angle = Math.atan2(point.y - p.y, point.x - p.x);
-      place(head, Math.min(width - 23, Math.max(23, p.x)), Math.min(height - 23, Math.max(23, p.y - 37)));
-      head.style.setProperty("--turn", angle + "rad");
-    }
-  }
-  return {
-    start,
-    frame,
-    get noting() { return atSea && state.phase === "note"; },
-    get swimming() { return state.phase !== "flash" && state.phase !== "note"; },
-    step(player, dt) {
-      if (state.phase === "note") return;
-      swimmer = player;
-      const event = stepChase(state, player, dt);
-      if (event === "block") scene.begin(state, player);
-      else shoulder(state, player, dt, bump);
-      tell(guard, state);
-      paintFish(dt);
-      world.stirSand(fish.node.position, state.phase === "block" ? 1 - .76 * state.time / CHASE.stop :
-        state.phase === "tell" ? .52 * Math.max(0, 1 - state.time) : 0);
-      if (event === "radio") audio.cue("secured");
-      if (event === "note") {
-        element("chase-photo").src = photo;
-        dialog.showModal();
-        element("chase-again").focus();
-      }
-    },
-  };
-}
-
-// The chapter uses the same fish, run rules and cues as the trial. Its camera is the
+// The chase of the third chapter, on the run rules and cues above. Its camera is the
 // chapter's own button: reef-compare.mjs takes the picture while the fish is `posing`.
 export function createChapterChase({ element, world, audio, radio, capture, bump, guard }) {
   const hud = element("hud");

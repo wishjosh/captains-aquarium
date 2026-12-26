@@ -1,0 +1,29 @@
+/* Today's sea: the deck's button, the picture just taken and the notebook's page. */
+#today-call i { position: absolute; right: 10px; top: -8px; padding: 1px 8px; border-radius: 10px; color: #fff9d9; background: #d2553f; font-size: 13px; font-style: normal; font-weight: 800; line-height: 1.5; }
+#today-call i[hidden] { display: none; }
+#today-print { position: absolute; left: 50%; bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px)); z-index: 3; width: 190px; margin: 0;
+  padding: 6px 6px 4px; border-radius: 6px; background: #fff0c8; box-shadow: 0 4px 12px #103e5155; transform: translateX(-50%) rotate(-2deg); pointer-events: none;
+  animation: today-print .28s ease-out; }
+#today-print img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 3px; }
+#today-print figcaption { word-break: keep-all; padding-top: 2px; color: #6b4320; font-size: 13px; font-weight: 800; line-height: 1.4; text-align: center; }
+#today-print[hidden] { display: none; }
+@keyframes today-print { from { transform: translateX(-50%) translateY(12px) rotate(-2deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #today-print { animation: none; } }
+.today-note h2 { margin: 0 0 6px; }
+.today-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.today-photos figure { margin: 0; padding: 5px 5px 3px; border-radius: 5px; background: #fff0c8; box-shadow: 0 3px 9px #103e5133; }
+.today-photos img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 3px; }
+.today-photos figcaption { word-break: keep-all; padding-top: 2px; color: #6b4320; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: center; }
+.today-empty { margin: 0; }
+/* The old picture and the new one, side by side. */
+#today-swap { z-index: 6; }
+#today-swap h2 { margin: 0 0 10px; font-size: clamp(1.15rem, 5vw, 1.45rem); }
+.today-pair { display: flex; gap: 10px; margin-bottom: 10px; }
+.today-pair figure { flex: 1; min-width: 0; margin: 0; padding: 5px 5px 3px; border-radius: 5px; background: #fff0c8; }
+.today-pair img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 3px; }
+.today-pair figcaption { padding-top: 2px; color: #6b4320; font-size: 14px; font-weight: 800; line-height: 1.4; text-align: center; }
+.today-choice { display: flex; gap: 8px; }
+#today-swap .today-choice button { flex: 1; min-height: 48px; margin: 0; }
+#today-swap .today-choice .quiet { border: 1px solid #a7d1c1a0; border-radius: 12px; background: #0b3a66; color: #fff9d9; }
+.today-choice button:active { transform: translateY(2px); }
+#today-swap[hidden] { display: none; }

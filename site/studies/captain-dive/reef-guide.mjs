@@ -1,10 +1,10 @@
 // One rule for "what to do now", from the first deck to the last revisit.
 // Every screen shows the value this module returns and writes no sentence of its own.
-import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected } from "./reef-species.mjs?v=kid45";
-import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid45";
-import { phase } from "./reef-restore-state.mjs?v=kid45";
-import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid45";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid45";
+import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected } from "./reef-species.mjs?v=kid46";
+import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid46";
+import { phase } from "./reef-restore-state.mjs?v=kid46";
+import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid46";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid46";
 
 export const guideKey = journeyKey + "-guide";
 // Buoy returns that come before the shortcut back to the boat is offered.
@@ -184,6 +184,12 @@ export function guideFor(s = {}) {
     return withBoat(item("pick-" + s.pick, words.find(species[s.pick].name), {
       icon: "fish", fish: s.pick, target: fishTarget(s.pick), cancel: true, memo: species[s.pick].clue ?? null }));
   }
+  // Today's sea (reef-today.mjs). A request the captain has heard is his own choice, like a picked fish;
+  // one not heard yet is offered only when the story and the fish that came after it ask for nothing.
+  const today = s.today;
+  if (today && !today.hear) return withBoat(item("today-" + today.subject, today.line, {
+    icon: today.fish != null ? "fish" : "spot", fish: today.fish, target: { kind: "today" }, cancel: true, today: true,
+    why: today.why, next: today.next, memo: today.memo ?? null, tip: today.tip }));
   if (story) return withBoat(story);
   if (everything || !missing.length) {
     // The story is over. A species that arrived after it is offered, never required.
@@ -195,6 +201,7 @@ export function guideFor(s = {}) {
       memo: species[wanted].clue ?? null, ...reason(reasons.later) }));
     if (later.length && carried) return withBoat(item("all-later", words.buoy, { icon: "buoy", later: true,
       count: [home + later.length, species.length], target: buoy, flash: words.all, next: reasons.later[1] }));
+    if (today?.hear) return item("today-hear", today.line, { icon: "talk", talk: "today", speaker: "grandpa", today: true });
     return item("free", words.free, { icon: "free",
       count: [home, species.length], boat: "panel", ...reason(reasons.after) });
   }

@@ -1,5 +1,5 @@
-import { bottom } from "./reef-sea.mjs?v=kid45";
-import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
+import { bottom } from "./reef-sea.mjs?v=kid46";
+import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid46";
 
 const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {
   const item = new T.Mesh(geometry, material);
@@ -55,7 +55,9 @@ export function restorationKelp(T) {
 }
 
 export function makeRobot(root, T) {
-  const body = new T.Group(), cream = flat(T, "#fff4d6"), blue = flat(T, "#23a5d3"), deep = flat(T, "#0b3a66");
+  const body = new T.Group();
+  body.name = "helper-robot";
+  const cream = flat(T, "#fff4d6"), blue = flat(T, "#23a5d3"), deep = flat(T, "#0b3a66");
   root.add(body);
   body.scale.setScalar(1.25);
   const ripple = add(root, T, new T.RingGeometry(.73, .90, 36),
@@ -131,6 +133,7 @@ export function restoreScenery({ scene, T }, sites, outcrops) {
   const bedUrchins = new T.Group();
   bedUrchins.name = "restoration-bed-urchins";
   const beds = new T.Group(), mobile = new T.Group(), returnSchool = new T.Group();
+  returnSchool.name = "returned-school";
   scene.add(beds, bedUrchins, mobile, returnSchool);
   const limestone = flat(T, "#f2e7d6"), dark = flat(T, "#acaa9e"), flagMaterial = flat(T, "#ffd23f");
   const stoneShape = new T.IcosahedronGeometry(1, 0);

@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { edgeContact, edgeFrame, EDGE_DURATION } from "../site/studies/captain-dive/reef-edge.mjs?v=kid45";
+import { edgeContact, edgeFrame, EDGE_DURATION } from "../site/studies/captain-dive/reef-edge.mjs?v=kid46";
 import { CaptureAudio } from "../site/studies/faceted-habitat/audio.mjs";
 
-test("repeated edge hits (default strong) still squeeze and leak, with alerts only after a two-second gap", () => {
+test("repeated edge hits still squeeze and leak, with alerts only after a two-second gap", () => {
   const cues = [], taps = [];
-  const hit = (time, prev) => edgeContact(time, prev, null,
+  const hit = (time, prev) => edgeContact(time, prev,
     { cue: type => cues.push(type) }, { vibrate: pattern => taps.push(pattern) });
   const first = hit(0, null), repeat = hit(1.25, first), again = hit(3, repeat);
   for (const contact of [repeat, again]) {
@@ -21,21 +21,18 @@ test("repeated edge hits (default strong) still squeeze and leak, with alerts on
   assert.deepEqual(cues, ["edge", "edge"]);
 });
 
-test("both levels rebound and flash twice without vibration support, respecting mute", () => {
+test("a hit rebounds and flashes twice without vibration support, respecting mute", () => {
   const audio = new CaptureAudio();
   const tones = [];
   audio.ctx = {};
   audio.tone = (...args) => tones.push(args);
-  const normal = edgeContact(0, null, "1", audio, {});
+  const heard = edgeContact(0, null, audio, {});
   assert.equal(tones.length, 3);
   audio.setEnabled(false);
-  const strong = edgeContact(0, null, "2", audio, { vibrate() { throw Error("unsupported"); } });
+  const strong = edgeContact(0, null, audio, { vibrate() { throw Error("unsupported"); } });
   assert.equal(tones.length, 3);
   assert.equal(strong.count, 8);
-  for (const property of ["squeeze", "flash"]) {
-    assert.ok(edgeFrame(strong, .16)[property] > edgeFrame(normal, .16)[property]);
-  }
-  for (const hit of [normal, strong]) {
+  for (const hit of [heard, strong]) {
     let lit = false, times = 0;
     for (let i = 0; i < 120; i++) {
       const frame = edgeFrame(hit, i / 100);

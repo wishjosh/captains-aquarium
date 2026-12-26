@@ -1,27 +1,27 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid45";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid45";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid45";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid45";
-import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid45";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid45";
-import { newCatshark } from "./reef-catshark.mjs?v=kid45";
-import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid45";
-import { yardSand } from "./reef-grouper.mjs?v=kid45";
-import { clearedUrchin } from "./reef-restore-state.mjs?v=kid45";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid45";
-import { makeBowl } from "./reef-bowl.mjs?v=kid45";
-import { BUOYS } from "./reef-buoys.mjs?v=kid45";
-import { KidCaptain } from "./kid-captain.mjs?v=kid45";
-import { rootFan } from "./kid-body.mjs?v=kid45";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid45";
-import { Parrot } from "./kid-parrot.mjs?v=kid45";
-import { SwimCamera } from "./kid-camera.mjs?v=kid45";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid46";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid46";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid46";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid46";
+import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid46";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid46";
+import { newCatshark } from "./reef-catshark.mjs?v=kid46";
+import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid46";
+import { yardSand } from "./reef-grouper.mjs?v=kid46";
+import { clearedUrchin } from "./reef-restore-state.mjs?v=kid46";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid46";
+import { makeBowl } from "./reef-bowl.mjs?v=kid46";
+import { BUOYS } from "./reef-buoys.mjs?v=kid46";
+import { KidCaptain } from "./kid-captain.mjs?v=kid46";
+import { rootFan } from "./kid-body.mjs?v=kid46";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid46";
+import { Parrot } from "./kid-parrot.mjs?v=kid46";
+import { SwimCamera } from "./kid-camera.mjs?v=kid46";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
-import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=polyone1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid45";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid45";
-import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid46";
+import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid46";
+import { loadReefModels } from "./reef-fish.mjs?v=kid46";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid46";
+import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid46";
 import {
   reef,
   beach as beachTerrain,
@@ -44,7 +44,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid45";
+} from "./reef-motion.mjs?v=kid46";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -421,7 +421,10 @@ function makeSchools(shelf, animals) {
   // The grown fishes' eyes: still one mesh for the whole shoal. Sizes are for a fish of size 1.
   const eye = batch(shelf, youngEyes(T, [.108, .03, .25], [.092, .112, .08]), youngEyeMaterial(T), young.map(() => [0, 0, 0, 1, 1, 1, 0, "#ffffff"]));
   const o = new T.Object3D();
-  for (const m of [body, tail, eye]) m.frustumCulled = false;
+  for (const m of [body, tail, eye]) {
+    m.frustumCulled = false;
+    m.name = "young";
+  }
   return (t, dt = 1 / 60) => {
     let count = 0;
     for (const {f,anchor,members} of schools) {
@@ -941,7 +944,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid45" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid46" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1579,7 +1582,24 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     x: p.x,
     z: p.z + ((y - p.y) * offset.z) / offset.y,
   });
-  function compareFrame(spot, opening, { halfWidth = 3.5, restoration = false, extraHidden = [] } = {}) {
+  // The first of the `openings` from which no rock or weed stands before the spot; null, from above, if none is.
+  const sight = new T.Raycaster();
+  function clearOpening(spot, openings) {
+    const ground = strips.filter(m => m.name !== "young");
+    return openings.find(side => {
+      const across = { x: Math.cos(side), z: -Math.sin(side) }, way = v(5.8 * Math.sin(side), .75, 5.8 * Math.cos(side));
+      sight.far = way.length();
+      way.normalize();
+      return [0, -.45, .45].every(aside => {
+        sight.set(v(spot.x + across.x * aside, spot.y + .05, spot.z + across.z * aside), way);
+        return !sight.intersectObjects(ground, false).length;
+      });
+    }) ?? null;
+  }
+  // `alone`: the one animal the picture is of. The others with their young, the bubbles of those that came
+  // along, the robot and chapter four's shoal stay out of it. `opening`: a side, none (from above), or a list to choose from.
+  function compareFrame(spot, opening, { halfWidth = 3.5, restoration = false, extraHidden = [], alone = null } = {}) {
+    if (Array.isArray(opening)) opening = clearOpening(spot, opening);
     const width = 480, height = 288;
     const halfHeight = halfWidth * height / width;
     const lens = new T.OrthographicCamera(-halfWidth, halfWidth, halfHeight, -halfHeight, .1, 25);
@@ -1596,6 +1616,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse),
     );
     const hidden = [captain.root, captainShadow, breath, radar, bubble, shore.water, ...extraHidden];
+    if (alone) {
+      const chapterFour = ["helper-robot", "returned-school"].map(name => scene.getObjectByName(name)).filter(Boolean);
+      hidden.push(...animals.filter(f => f !== alone).flatMap(f => [f.node, f.shadow]).filter(Boolean), ...companions,
+        ...strips.filter(m => m.name === "young"), ...chapterFour);
+    }
     if (restoration) {
       hidden.push(...buoys.map(buoy => buoy.root));
       if (parrot) hidden.push(parrot.root);

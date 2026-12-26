@@ -47,8 +47,7 @@ test("지도의 이름표가 게임의 열쇠와 같다", () => {
   assert.equal(keys.chapter5, chapter5Key);
   assert.equal(keys.guide, guideKey);
   assert.equal(keys.urchin, urchinKey);
-  assert(source("reef.mjs").includes('key + "-turn-tip"'));
-  assert(source("reef-chase.mjs").includes(`"${keys.chase}"`));
+  assert(source("reef-cues.mjs").includes('key + "-turn-tip"'));
   assert(!visitKey.startsWith(J), "처음부터 다시 하기가 방문 표시를 지우지 않는다");
 });
 
@@ -155,8 +154,8 @@ test("단계마다 여는 주소가 게임의 주소 검사를 통과한다", ()
     assert.equal(comparisonMode(query(id)), null);
     assert.equal(restoreMode(query(id)), null);
   }
-  assert(source("reef.mjs").includes('const habitsTrial = duelStudy && query.get("habitsTrial") === "1";'));
-  assert(/const sessionOnly = [^;]*habitsTrial/u.test(source("reef.mjs")));
+  assert(source("reef-record.mjs").includes('const habitsTrial = query.get("habitsTrial") === "1";'));
+  assert(/const sessionOnly = [^;]*habitsTrial/u.test(source("reef-record.mjs")));
   // 성게 거두기는 아이에게는 본편, 점검용에서는 시험판이다.
   assert.equal(visitPlan("c4-urchin").address, "urchin.html");
   assert.equal(visitPlan("c4-urchin", true).address, "urchin.html?try=1");
@@ -298,9 +297,9 @@ test("게임 화면에 지도 모듈이 기대는 자리가 그대로 있다", (
   const reef = source("reef.html"), urchin = source("urchin.html"), farPage = source("far.html");
   for (const id of ["intro", "intro-info", "settings", "settings-menu", "rest", "choose-mode", "transfer-text", "result", "talk", "entrance"])
     assert(reef.includes(`id="${id}"`), id);
-  assert(reef.includes('src="jeju-visit.mjs?v=kid45"') && source("tank.html").includes('src="jeju-visit.mjs?v=kid45"'));
+  assert(reef.includes('src="jeju-visit.mjs?v=kid46"') && source("tank.html").includes('src="jeju-visit.mjs?v=kid46"'));
   assert(reef.indexOf("jeju-visit.mjs") < reef.indexOf('src="reef.mjs'));
-  assert(source("reef.mjs").includes('"큰 어항으로 옮겼어요. " + (storageOK ? "노트에 적었어요."'));
+  assert(source("reef-trip.mjs").includes('"큰 어항으로 옮겼어요. " + (storageOK ? "노트에 적었어요."'));
   assert(source("jeju-visit.mjs").includes('" 노트에 적었어요."'));
   assert(source("reef-compare.mjs").includes('dialog.id = "compare-dialog"'));
   assert(urchin.includes("data-boat") && farPage.includes('id="far-return"') && farPage.includes('id="far-paused"'));

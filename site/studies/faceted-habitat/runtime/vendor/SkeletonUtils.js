@@ -7,7 +7,7 @@ import {
 	SkeletonHelper,
 	Vector3,
 	VectorKeyframeTrack
-} from './three.module.js?v=2026-10-20-anne-bucket-1';
+} from './three.module.js?v=2026-10-20-jeju-rov-v1';
 
 /**
  * @module SkeletonUtils

@@ -109,7 +109,7 @@ test("chapter three requires all current species and is isolated from the trial 
   assert.ok(collectedAll(initialRecord(chapterRecord(roster.length)), roster));
   for (const query of ["", "target=12"]) assert.equal(comparisonMode(new URLSearchParams(query)), "journey");
   assert.equal(comparisonMode(new URLSearchParams("chapter=3")), "trial");
-  for (const query of ["cliff=up", "cliff=", "edgeStart=1", "habitsTrial=1", "textTrial=gift", "study=catch"]) {
+  for (const query of ["habitsTrial=1"]) {
     assert.equal(comparisonMode(new URLSearchParams(query)), null, query);
   }
 });

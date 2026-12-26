@@ -1,16 +1,15 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid45";
-import { portraits } from "./reef-lines.mjs?v=kid45";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid45";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid46";
+import { portraits } from "./reef-lines.mjs?v=kid46";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid46";
 
-import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid45";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid45";
-import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid45";
-import { storyCollected } from "./reef-species.mjs?v=kid45";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid46";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid46";
+import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid46";
+import { storyCollected } from "./reef-species.mjs?v=kid46";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
-  if (query.has("study") || query.has("cliff") || query.has("chase") || query.get("edgeStart") === "1"
-      || query.get("habitsTrial") === "1" || query.has("textTrial")) return null;
+  if (query.get("habitsTrial") === "1") return null;
   if (query.get("chapter") === "3") return "trial";
   return query.has("memo") || query.has("chapter") ? null : "journey";
 }
@@ -22,7 +21,7 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid45";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid46";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
@@ -49,7 +48,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid45` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid46` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -212,7 +211,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid45";
+  css.href = "reef-compare.css?v=kid46";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -396,7 +395,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid45");
+  picturesToLoad.push(morgan.right.radio + "?v=kid46");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;

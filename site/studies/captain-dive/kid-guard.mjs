@@ -2,8 +2,8 @@
 // and holds arms and legs wide until the fish runs into them or the stick is
 // pushed. It is not a press to time: the place has to be taken first.
 // Only a braced captain stops the fish; one who is merely there is brushed past.
-import { bottom, smooth } from "./reef-motion.mjs?v=kid45";
-import { turnIn } from "./kid-brace.mjs?v=kid45";
+import { bottom, smooth } from "./reef-motion.mjs?v=kid46";
+import { turnIn } from "./kid-brace.mjs?v=kid46";
 
 export const GUARD = Object.freeze({
   // Seen from above the braced body is a bar across the way it faces: this

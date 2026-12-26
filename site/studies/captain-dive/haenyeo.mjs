@@ -3,16 +3,16 @@
 // frame his forward stroke returns to. The fin kick, the reach, the basket hand and
 // the look ahead are posed here, over that.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid45";
-import { netBasket } from "./urchin-view.mjs?v=kid45";
-import { carried, Carriage, kick, kickRate, smooth, Spring, SWIM, wrap } from "./haenyeo-motion.mjs?v=kid45";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid46";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid46";
+import { netBasket } from "./urchin-view.mjs?v=kid46";
+import { carried, Carriage, kick, kickRate, smooth, Spring, SWIM, wrap } from "./haenyeo-motion.mjs?v=kid46";
 
 const { clamp, lerp } = T.MathUtils;
 const v = () => new T.Vector3(), q = () => new T.Quaternion();
 const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1);
 const LEGS = ["thigh", "calf", "foot", "ball"];
-const model = new URL("../faceted-habitat/runtime/assets/pirate/haenyeo-rigged.glb?v=kid45", import.meta.url).href;
+const model = new URL("../faceted-habitat/runtime/assets/pirate/haenyeo-rigged.glb?v=kid46", import.meta.url).href;
 
 export async function haenyeo(world) {
   const { scene } = world, asset = await new GLTFLoader().loadAsync(model);

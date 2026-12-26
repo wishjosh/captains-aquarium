@@ -1,0 +1,29 @@
+/* The record door: small and last in the settings, beside the map's own grown-up door. */
+#settings #keep-door {
+  display: block;
+  min-height: 34px;
+  margin: 18px auto 0;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  color: #a9c9e2;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#settings #keep-door + #jeju-check { margin-top: 2px; }
+#keep-menu, #keep-check, #keep-done { display: grid; gap: 12px; }
+#keep-menu p:first-child { min-height: 54px; display: grid; align-items: center; }
+#settings #keep-status { font-size: 14px; color: #ffe9a8; overflow-wrap: anywhere; }
+#settings :is(#keep-status, #keep-left):empty { display: none; }
+#settings #keep-left { font-size: 14px; color: #ffe9a8; }
+#settings :is(#keep-back, #keep-no, #keep-go) { color: var(--navy); background: var(--sun); border-color: var(--sun); }
+#settings #keep-made { font-size: 14px; color: #cfe6f7; }
+#keep-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+#keep-table :is(th, td) { padding: 8px 4px; border-bottom: 1px solid #ffffff2e; }
+#keep-table thead th { font-size: 13px; font-weight: 600; color: #a9c9e2; }
+#keep-table tbody th { text-align: left; font-weight: 600; color: #cfe6f7; }
+#keep-table td { font-weight: 800; }
+#keep-table :is(td, thead th):last-child { color: var(--sun); }
+#settings #keep-result { min-height: 54px; display: grid; align-items: center; }
+#keep-done .reset-actions:has(#keep-undo[hidden]) { grid-template-columns: 1fr; }

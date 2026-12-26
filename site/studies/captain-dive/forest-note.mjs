@@ -1,6 +1,6 @@
 // The kelp forest in the notebook: how often it was looked after, the small picture of the
 // rock, who came, and the leaf lengths. It uses the notebook's own frames.
-import { beds, FIELD, forestStore, guests as guestList, isGrown, sites, stones, words } from "./forest-rules.mjs?v=kid45";
+import { beds, FIELD, forestStore, guests as guestList, isGrown, sites, stones, words } from "./forest-rules.mjs?v=kid46";
 
 // ---- The small picture of the rock: green where kelp stands ----
 // `fresh`: places that came up just now, drawn brighter. North (the open sea) is up, as on the screen.
@@ -76,7 +76,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="forest-note.css"]')) return;
   const sheet = document.createElement("link");
   sheet.rel = "stylesheet";
-  sheet.href = "forest-note.css?v=kid45";
+  sheet.href = "forest-note.css?v=kid46";
   document.head.append(sheet);
 }
 const make = (tag, name, text) => {
