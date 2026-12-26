@@ -65,7 +65,7 @@ import {
 	SRGBColorSpace,
 	InstancedBufferAttribute
 } from './three.module.js?v=2026-10-20-jeju-rov-v1';
-import { toTrianglesDrawMode } from './BufferGeometryUtils.js?v=kid47';
+import { toTrianglesDrawMode } from './BufferGeometryUtils.js?v=kid48';
 
 /**
  * A loader for the glTF 2.0 format.

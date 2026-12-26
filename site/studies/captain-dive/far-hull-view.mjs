@@ -2,12 +2,12 @@
 // at the edge, with the same shapes and places as the camera of chapter three. The button takes
 // the captain to the work; from then on the finger does it, anywhere on the screen, and the
 // page shows a finger doing the movement until the child's own finger has done it.
-import { NEAR, LEAVE, TAG, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid47";
-import { newSwimmer } from "./reef-motion.mjs?v=kid47";
+import { NEAR, LEAVE, TAG, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid48";
+import { newSwimmer } from "./reef-motion.mjs?v=kid48";
 import { JOBS, LAST, REACH, captainStart, jobDone, openJobs, pushFor, reachStep, shipFill, swimStep,
-  hullWords as words } from "./far-hull-swim.mjs?v=kid47";
+  hullWords as words } from "./far-hull-swim.mjs?v=kid48";
 import { HAUL, HINT, TUG, haulStep, hintAt, lifting, newHaul, newScrub, newSpin, newTug, scrubStep, spinShare, spinStep,
-  tugStep } from "./far-hull-work.mjs?v=kid47";
+  tugStep } from "./far-hull-work.mjs?v=kid48";
 
 export { NEAR, LEAVE };
 const SAID = 1.7, FAREWELL = 3.4, HELLO = 5, BED = 2.3, ROOM = 2.3;

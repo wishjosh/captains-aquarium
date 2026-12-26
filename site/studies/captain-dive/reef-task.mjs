@@ -1,25 +1,25 @@
 // What to do now: the task strip, where it points, its card, the notebook and the aquarium.
-import { farStore } from "./far-gate.mjs?v=kid47";
-import { guideFor, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid47";
-import { guideLabel } from "./reef-guide-view.mjs?v=kid47";
-import { pastEntry } from "./reef-past.mjs?v=kid47";
-import { places as memoPlaces } from "./reef-compare.mjs?v=kid47";
-import { crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid47";
-import { habitatOval } from "./reef-chart.mjs?v=kid47";
-import { reefSpecies as species } from "./reef-species.mjs?v=kid47";
-import { placeName, FOLLOW_TRACK } from "./reef-motion.mjs?v=kid47";
-import { FOREST_EDGE, MEMO_SECONDS } from "./reef-story.mjs?v=kid47";
-import { sea, task, tips, chapters, hunt } from "./reef-state.mjs?v=kid47";
-import { restorePlan, restoreTrial, recordStorage, habitsTrial, urlQuery, readRecord } from "./reef-record.mjs?v=kid47";
+import { farStore } from "./far-gate.mjs?v=kid48";
+import { guideFor, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid48";
+import { guideLabel } from "./reef-guide-view.mjs?v=kid48";
+import { pastEntry } from "./reef-past.mjs?v=kid48";
+import { places as memoPlaces } from "./reef-compare.mjs?v=kid48";
+import { crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid48";
+import { habitatOval } from "./reef-chart.mjs?v=kid48";
+import { reefSpecies as species } from "./reef-species.mjs?v=kid48";
+import { placeName, FOLLOW_TRACK } from "./reef-motion.mjs?v=kid48";
+import { FOREST_EDGE, MEMO_SECONDS } from "./reef-story.mjs?v=kid48";
+import { sea, task, tips, chapters, hunt } from "./reef-state.mjs?v=kid48";
+import { restorePlan, restoreTrial, recordStorage, habitsTrial, urlQuery, readRecord } from "./reef-record.mjs?v=kid48";
 import {
   portraitCache, say, chart, guideMemo, strip, cover, $, guideBuoy, dist, hinted, pendingHints, card, tools, boatReturn, back,
   guideBox, noteBook, talk, over,
-} from "./reef-page.mjs?v=kid47";
-import { draw, holdGame, releaseGame, showIntro, pause, resume } from "./reef-screen.mjs?v=kid47";
-import { runsFast } from "./reef-collect.mjs?v=kid47";
-import { whereIs, chapterRadio } from "./reef-cues.mjs?v=kid47";
-import { returnToBoat, beginGift, readyOnDeck, resultOnDeck, chooseSurface } from "./reef-trip.mjs?v=kid47";
-import { readyRestoration, syncChapterButtons } from "./reef-chapters.mjs?v=kid47";
+} from "./reef-page.mjs?v=kid48";
+import { draw, holdGame, releaseGame, showIntro, pause, resume } from "./reef-screen.mjs?v=kid48";
+import { runsFast } from "./reef-collect.mjs?v=kid48";
+import { whereIs, chapterRadio } from "./reef-cues.mjs?v=kid48";
+import { returnToBoat, beginGift, readyOnDeck, resultOnDeck, chooseSurface } from "./reef-trip.mjs?v=kid48";
+import { readyRestoration, syncChapterButtons } from "./reef-chapters.mjs?v=kid48";
 
 export function portraitOf(id, target) {
   if (!sea.world) return;

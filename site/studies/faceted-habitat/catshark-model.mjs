@@ -1,5 +1,5 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import { seaEyeGeometry, seaEyeMaterial } from './sea-eye.mjs?v=kid47';
+import { seaEyeGeometry, seaEyeMaterial } from './sea-eye.mjs?v=kid48';
 
 const TAU = Math.PI * 2;
 const CYCLE = 1.9;

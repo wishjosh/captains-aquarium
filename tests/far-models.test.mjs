@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid47";
-import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid47";
-import { createShip } from "../site/studies/captain-dive/far-ship.mjs?v=kid47";
+import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid48";
+import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid48";
+import { createShip } from "../site/studies/captain-dive/far-ship.mjs?v=kid48";
+import { brighten } from "../site/studies/captain-dive/far-mesh.mjs?v=kid48";
+import { readFileSync } from "node:fs";
 
 function meshes(root) {
   const result = [];
@@ -146,5 +148,22 @@ test("the turtle and the dolphin share the fishes' round white eyes, clear of th
     for (const eye of [left, right]) assert.ok(eye.y/bodyLength > .05 && eye.y/bodyLength < .11, `${model.root.name}: ${eye.y/bodyLength}`);
     assert.ok(Math.abs(left.y-right.y) < 1e-6);
     assert.ok(Math.abs(eyes[0].min.z+eyes[1].max.z) < 1e-6);
+  }
+});
+
+test("an animal brightened for the sea keeps the eye material that draws its pupils", () => {
+  for (const model of [createTurtle(T), createDolphin(T)]) {
+    const body = model.root.children[0].material, eyes = model.root.getObjectByName("eyes"), before = eyes.material;
+    brighten(model.root, color => color.multiplyScalar(1.3));
+    assert.equal(eyes.material, before, model.root.name);
+    assert.equal(eyes.material.name, "Sea eye");
+    assert.notEqual(model.root.children[0].material, body);
+  }
+});
+
+test("no far scene paints every part of an animal with one material", () => {
+  for (const name of ["far-turtle-sea", "far-deck-sea", "far-deck-lens", "far-exhibit", "far-world"]) {
+    const source = readFileSync(new URL(`../site/studies/captain-dive/${name}.mjs`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /isMesh\)\s*node\.material\s*=/, name);
   }
 });

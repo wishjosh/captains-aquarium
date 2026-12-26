@@ -1,4 +1,4 @@
-import { paint } from "./palette.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid48";
 // What the captain's own work at a bed adds to the picture: the roots that take hold of the
 // rock, the waves of the current, the bubbles when a kelp is planted, the camera in his hands,
 // the button that is held down and the frame the camera lays over the sea.

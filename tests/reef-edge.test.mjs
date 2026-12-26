@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { edgeContact, edgeFrame, EDGE_DURATION } from "../site/studies/captain-dive/reef-edge.mjs?v=kid47";
+import { edgeContact, edgeFrame, EDGE_DURATION } from "../site/studies/captain-dive/reef-edge.mjs?v=kid48";
 import { CaptureAudio } from "../site/studies/faceted-habitat/audio.mjs";
 
 test("repeated edge hits still squeeze and leak, with alerts only after a two-second gap", () => {

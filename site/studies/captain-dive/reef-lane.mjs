@@ -1,4 +1,4 @@
-import { paint } from "./palette.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid48";
 // The way the grouper is about to run: a band of light with ripples that run
 // along it from the fish to where it is making for, and a pool of the same
 // light at that door. It only draws what the rules hand it, so what shows is

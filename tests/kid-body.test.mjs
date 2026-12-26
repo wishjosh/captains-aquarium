@@ -7,11 +7,11 @@ import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFL
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
-const { KidBody, LIMITS, BODY, rootFan } = await import("../site/studies/captain-dive/kid-body.mjs?v=kid47");
-const { makeSector } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid47");
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid47");
-const aim = await import("../site/studies/captain-dive/reef-aim.mjs?v=kid47");
-const sea = await import("../site/studies/captain-dive/reef-sea.mjs?v=kid47");
+const { KidBody, LIMITS, BODY, rootFan } = await import("../site/studies/captain-dive/kid-body.mjs?v=kid48");
+const { makeSector } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid48");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid48");
+const aim = await import("../site/studies/captain-dive/reef-aim.mjs?v=kid48");
+const sea = await import("../site/studies/captain-dive/reef-sea.mjs?v=kid48");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -447,7 +447,7 @@ test("on the way somewhere the chest keeps to the course and only the head looks
 });
 
 test("a switch of the rules never turns the body in one frame", async () => {
-  const { Carry } = await import("../site/studies/captain-dive/kid-captain.mjs?v=kid47");
+  const { Carry } = await import("../site/studies/captain-dive/kid-captain.mjs?v=kid48");
   for (const hz of [60, 30]) {
     const carry = new Carry(0.4); let last = carry.step(0, 1 / hz, false), most = 0;
     for (let i = 0; i < hz; i++) { const x = carry.step(0.8, 1 / hz, i === 0); most = Math.max(most, Math.abs(x - last) * hz); last = x; }

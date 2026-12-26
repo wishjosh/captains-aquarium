@@ -1,28 +1,28 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid47";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid47";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid47";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid47";
-import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid47";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid47";
-import { newCatshark } from "./reef-catshark.mjs?v=kid47";
-import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid47";
-import { yardSand } from "./reef-grouper.mjs?v=kid47";
-import { clearedUrchin } from "./reef-restore-state.mjs?v=kid47";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid47";
-import { makeBowl } from "./reef-bowl.mjs?v=kid47";
-import { BUOYS } from "./reef-buoys.mjs?v=kid47";
-import { paint } from "./palette.mjs?v=kid47";
-import { KidCaptain } from "./kid-captain.mjs?v=kid47";
-import { rootFan } from "./kid-body.mjs?v=kid47";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid47";
-import { Parrot } from "./kid-parrot.mjs?v=kid47";
-import { SwimCamera } from "./kid-camera.mjs?v=kid47";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid48";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid48";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid48";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid48";
+import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid48";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid48";
+import { newCatshark } from "./reef-catshark.mjs?v=kid48";
+import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid48";
+import { yardSand } from "./reef-grouper.mjs?v=kid48";
+import { clearedUrchin } from "./reef-restore-state.mjs?v=kid48";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid48";
+import { makeBowl } from "./reef-bowl.mjs?v=kid48";
+import { BUOYS } from "./reef-buoys.mjs?v=kid48";
+import { paint } from "./palette.mjs?v=kid48";
+import { KidCaptain } from "./kid-captain.mjs?v=kid48";
+import { rootFan } from "./kid-body.mjs?v=kid48";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid48";
+import { Parrot } from "./kid-parrot.mjs?v=kid48";
+import { SwimCamera } from "./kid-camera.mjs?v=kid48";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid47";
-import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid47";
-import { loadReefModels } from "./reef-fish.mjs?v=kid47";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid47";
-import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid47";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid48";
+import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid48";
+import { loadReefModels } from "./reef-fish.mjs?v=kid48";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid48";
+import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid48";
 import {
   reef,
   beach as beachTerrain,
@@ -45,7 +45,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid47";
+} from "./reef-motion.mjs?v=kid48";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -992,7 +992,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid47" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid48" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,

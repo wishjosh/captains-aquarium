@@ -108,3 +108,10 @@ export function modelMaterial(T) {
 export function bounded(value, fallback, min, max) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 }
+
+// Gives one animal its own body colour. The eyes keep their material, which draws the pupils.
+export function brighten(root, change) {
+  const bright = root.children[0].material.clone();
+  change(bright.color);
+  root.traverse(node => { if (node.isMesh && node.name !== "eyes") node.material = bright; });
+}

@@ -1,5 +1,5 @@
-import { blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid47";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid47";
+import { blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid48";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid48";
 
 const assets = new WeakMap();
 const SHELL = [
@@ -90,9 +90,11 @@ function makeAssets(T) {
     [-.042,.022,.109], [-.066,-.045,.107], "#879352", "#ddd29c", { at: [1,3,4], width: .010, color: "#b3bd78" });
 
   // The breams' round eyes (sea-eye.mjs), one on each side of the head.
-  const eyes = seaEyeGeometry(T, [-1, 1].map(side => ({ at: [.195,.05,.101*side], out: [.04,.04,side],
+  // The player follows from behind and above, so the eyes lean up and the pupils look up:
+  // looking forward, they showed only white.
+  const eyes = seaEyeGeometry(T, [-1, 1].map(side => ({ at: [.195,.066,.094*side], out: [.04,.45,side],
     front: [1,0,0], radius: [.05,.064,.046], rim: "#6f7b43" })));
-  return { material: modelMaterial(T), eyes, eyeMaterial: seaEyeMaterial(T), shell: shellGeometry(T), head: head.finish(),
+  return { material: modelMaterial(T), eyes, eyeMaterial: seaEyeMaterial(T, { gaze: [.25,1,.9] }), shell: shellGeometry(T), head: head.finish(),
     front: front.finish(), rear: rear.finish() };
 }
 

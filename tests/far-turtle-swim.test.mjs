@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NEAR, LEAVE, nearStep, faceSubject } from "../site/studies/captain-dive/reef-compare.mjs?v=kid47";
-import { newSwimmer, SPEED } from "../site/studies/captain-dive/reef-motion.mjs?v=kid47";
-import { normalizeFar, stage, turtleDone } from "../site/studies/captain-dive/far-gate.mjs?v=kid47";
-import { dialogue } from "../site/studies/captain-dive/far-dialogue.mjs?v=kid47";
+import { NEAR, LEAVE, nearStep, faceSubject } from "../site/studies/captain-dive/reef-compare.mjs?v=kid48";
+import { newSwimmer, SPEED } from "../site/studies/captain-dive/reef-motion.mjs?v=kid48";
+import { normalizeFar, stage, turtleDone } from "../site/studies/captain-dive/far-gate.mjs?v=kid48";
+import { dialogue } from "../site/studies/captain-dive/far-dialogue.mjs?v=kid48";
 import { TURTLE, SEA, captainStart, startFor, coursePoint, breathLift, newTurtle, stepTurtle, nextPart, photosTaken, recordPhoto,
-  shutter, photoView, sideOf, onScreenPlane, swimStep, turtleWords } from "../site/studies/captain-dive/far-turtle-swim.mjs?v=kid47";
+  shutter, photoView, sideOf, onScreenPlane, swimStep, turtleWords } from "../site/studies/captain-dive/far-turtle-swim.mjs?v=kid48";
 
 const captain = (more = {}) => ({ ...newSwimmer(), ...captainStart, driveX: 0, driveZ: 0, ...more });
 const away = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

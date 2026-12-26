@@ -2,17 +2,18 @@
 // to four: the captain walks the deck, the dolphins pass in the water beside it, and the view
 // follows the captain without ever turning. At the rail the camera is raised, and the far sea
 // of `far-deck-lens.mjs` takes the screen until the photograph is taken.
-import { T } from "./reef-world.mjs?v=kid47";
-import { createShip, cross, stations } from "./far-ship.mjs?v=kid47";
-import { createDolphin } from "./far-dolphin.mjs?v=kid47";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid47";
-import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid47";
-import { softLight } from "./far-turtle-sea.mjs?v=kid47";
-import { viewTall } from "./far-hull-swim.mjs?v=kid47";
-import { lensSea } from "./far-deck-lens.mjs?v=kid47";
-import { SHIP, VIEW, leanFor } from "./far-deck-rules.mjs?v=kid47";
-import { cameraModel } from "./reef-restore-work.mjs?v=kid47";
-import { paint, glsl } from "./palette.mjs?v=kid47";
+import { T } from "./reef-world.mjs?v=kid48";
+import { createShip, cross, stations } from "./far-ship.mjs?v=kid48";
+import { createDolphin } from "./far-dolphin.mjs?v=kid48";
+import { brighten } from "./far-mesh.mjs?v=kid48";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid48";
+import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid48";
+import { softLight } from "./far-turtle-sea.mjs?v=kid48";
+import { viewTall } from "./far-hull-swim.mjs?v=kid48";
+import { lensSea } from "./far-deck-lens.mjs?v=kid48";
+import { SHIP, VIEW, leanFor } from "./far-deck-rules.mjs?v=kid48";
+import { cameraModel } from "./reef-restore-work.mjs?v=kid48";
+import { paint, glsl } from "./palette.mjs?v=kid48";
 
 // The dolphins are as long beside the boat as they are in life.
 export const DOLPHIN = 1.6;
@@ -105,9 +106,7 @@ export function deckSea({ renderer, canvas, captain, keep }) {
   const dolphins = Array.from({ length: 6 }, (_, i) => {
     const animal = keep(createDolphin(T, { fin: i, tone: .24 + i * .085, scale: DOLPHIN * (i === 4 ? .9 : .95 + i * .02) }));
     // Brighter than the shared model, so that the back stands clear of the water from above.
-    const bright = animal.root.children[0].material.clone();
-    bright.color.multiplyScalar(1.3);
-    animal.root.traverse(node => { if (node.isMesh) node.material = bright; });
+    brighten(animal.root, color => color.multiplyScalar(1.3));
     animal.root.visible = false;
     scene.add(animal.root);
     return animal;

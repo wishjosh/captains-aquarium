@@ -1,4 +1,4 @@
-import { portraits } from "./reef-lines.mjs?v=kid47";
+import { portraits } from "./reef-lines.mjs?v=kid48";
 const morgan = { name: "감태 박사님", radio: "talk-morgan.webp" };
 const haenyeo = { name: "해녀 삼촌", radio: "talk-haenyeo.webp" };
 const scene = (right, lines) => ({ left: portraits.kid, right, lines });

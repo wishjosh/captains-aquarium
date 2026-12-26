@@ -1,6 +1,6 @@
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,rate,dt)=>a+(b-a)*(1-Math.exp(-rate*Math.max(0,dt)));
-import {STROKE_PERIOD} from './stroke-cycle.mjs?v=kid47';
+import {STROKE_PERIOD} from './stroke-cycle.mjs?v=kid48';
 export const DEPTH_PERIOD=STROKE_PERIOD;
 // Actual motion drives strokes; floor clearance limits the head-first pose.
 export class DepthPose{

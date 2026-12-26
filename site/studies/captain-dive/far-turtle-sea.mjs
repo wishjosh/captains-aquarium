@@ -1,13 +1,13 @@
 // The open sea of the turtle, looked down on from a fixed side like chapters one to four:
 // the same slant, height and width, and a view that follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid47";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid47";
-import { SwimCamera } from "./kid-camera.mjs?v=kid47";
-import { createTurtle } from "./far-turtle.mjs?v=kid47";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid47";
-import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid47";
-import { paint } from "./palette.mjs?v=kid47";
-import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid47";
+import { T, makeBreath } from "./reef-world.mjs?v=kid48";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid48";
+import { SwimCamera } from "./kid-camera.mjs?v=kid48";
+import { createTurtle } from "./far-turtle.mjs?v=kid48";
+import { brighten, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid48";
+import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid48";
+import { paint } from "./palette.mjs?v=kid48";
+import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid48";
 
 export const TURTLE_SIZE = 1.9;
 const OFFSET = [0, 13.6, 13.6 * SLANT], PHOTO = [480, 288];
@@ -118,9 +118,7 @@ export function turtleSea({ renderer, canvas, captain, keep }) {
   const turtle = keep(createTurtle(T));
   turtle.root.scale.setScalar(TURTLE_SIZE);
   // Brighter than the shared model, so that the shell stands clear of the water from above.
-  const bright = turtle.root.children[0].material.clone();
-  bright.color.setRGB(1.34, 1.24, 1.02);
-  turtle.root.traverse(node => { if (node.isMesh) node.material = bright; });
+  brighten(turtle.root, color => color.setRGB(1.34, 1.24, 1.02));
   scene.add(turtle.root);
   const turtleShade = shade(scene, .24), captainShade = shade(scene, .18);
   const ripple = foam(scene, 1), glow = softLight(scene);
