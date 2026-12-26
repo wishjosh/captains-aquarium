@@ -1,8 +1,8 @@
 // What the lagoon behind the weir looks like: the sand seen through clear water, the piled
 // wall, the corals and the reef's far edge. Every kind of thing is one mesh drawn in one call.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { bottom, CORALS, STONES, THICKETS, WEIR, WALLS, FIELD, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid48";
-import { paint as tones } from "./palette.mjs?v=kid48";
+import { bottom, CORALS, STONES, THICKETS, WEIR, WALLS, FIELD, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid49";
+import { paint as tones } from "./palette.mjs?v=kid49";
 
 export { T };
 // The colours of this sea. Jeju is soda blue over dark rock; this is pale jade over white sand,

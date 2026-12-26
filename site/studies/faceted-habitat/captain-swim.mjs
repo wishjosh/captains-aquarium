@@ -1,10 +1,10 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {createCaptain} from './runtime/pirate.js?v=kid48';
-import {damp,clamp} from './core.mjs?v=kid48';
-import {fitCaptainEquipment} from './captain-equipment.mjs?v=kid48';
-import {DepthPose} from './depth-pose.mjs?v=kid48';
-import {strokePose,STROKE_PERIOD,travelPitch,PULLOUT,pulloutAngles,approachAngles,backHand,captainPose,CAPTAIN_PERIOD} from './stroke-cycle.mjs?v=kid48';
-import {TurnStroke,turnArm} from './turn-stroke.mjs?v=kid48';
+import {createCaptain} from './runtime/pirate.js?v=kid49';
+import {damp,clamp} from './core.mjs?v=kid49';
+import {fitCaptainEquipment} from './captain-equipment.mjs?v=kid49';
+import {DepthPose} from './depth-pose.mjs?v=kid49';
+import {strokePose,STROKE_PERIOD,travelPitch,PULLOUT,pulloutAngles,approachAngles,backHand,captainPose,CAPTAIN_PERIOD} from './stroke-cycle.mjs?v=kid49';
+import {TurnStroke,turnArm} from './turn-stroke.mjs?v=kid49';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 // PolyOne's rounded leg ends are weighted entirely to LowerLeg. Use the existing
 // vertex rings as foot and toe, retaining the bind silhouette and all 21 bones.

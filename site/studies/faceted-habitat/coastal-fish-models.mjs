@@ -1,6 +1,6 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {createRockBream} from './rock-bream-model.mjs?v=kid48';
-import {colourSnapper} from './snapper-appearance.mjs?v=kid48';
+import {createRockBream} from './rock-bream-model.mjs?v=kid49';
+import {colourSnapper} from './snapper-appearance.mjs?v=kid49';
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
 export const COASTAL_ART_VERSION='2026-12-11-fish-2';
 export const COASTAL_FORMS={
@@ -23,22 +23,31 @@ const LOOKS={
  blue:{palette:['#28549a','#478fe0','#6bb3d6','#183855'],lower:'-.0066',upper:'.0096',eye:.8,tail:'swallow',fins:['#e5ca64','#568bc6'],
   // One long, even fin that ends in a point.
   dorsal:[0,.0026,.0033,.0035,.0035,.0035,.0035,.0035,.0035,.0036,.0038,.0043,.0050,.0053,.0043,.0024,.0008,0]},
- opaleye:{palette:['#2b3a41','#47606a','#7b9197','#18222a'],lower:'-.010',upper:'.012',eye:.9,tail:'notch',fins:['#3a4f58','#34474f']},
+ // Largescale blackfish (Girella punctata): a long oval with a blunt round head, where the rock bream is
+ // deep with a pointed beak. One low, even dorsal fin without the rock bream's tall soft lobe, a low
+ // anal fin and a tail that is cut in.
+ opaleye:{palette:['#2b3a41','#47606a','#7b9197','#18222a'],lower:'-.0085',upper:'.0105',eye:.9,tail:'notch',fins:['#3a4f58','#34474f'],
+  dorsal:[0,.0024,.0019,.0031,.0024,.0035,.0027,.0037,.0029,.0038,.0033,.0040,.0043,.0044,.0041,.0033,.0019,0],
+  anal:[0,[.0019,.3],[.0033,.3],[.0040,.32],[.0041,.36],[.0036,.42],[.0027,.5],[.0014,.6],0]},
  cardinal:{palette:['#d48d7e','#efb9a7','#f7e2d6','#35262c'],lower:'-.0053',upper:'.0073',eye:.84,tail:'fork',fins:['#ecbcab','#ecbcab'],
   // Two separate fans with a broad base and a front edge that leans back, and the anal fin under the second.
   dorsal:[0,0,0,[.0050,.55],[.0054,.62],[.0046,.72],[.0030,.82],0,0,[.0056,.55],[.0060,.62],[.0052,.70],[.0034,.80],0,0,0,0,0],
   anal:[0,0,[.0046,.6],[.0048,.68],[.0036,.8],[.0016,.9],0,0,0],rays:1.3},
  grouper:{palette:['#574434','#8c7558','#bba98e','#2c2119'],lower:'-.008',upper:'.010',eye:.8,tail:'round',fins:['#6e5943','#6e5943']},
- amberjack:{palette:['#33707d','#c9d6d3','#f2f2ea','#24525c'],lower:'-.0045',upper:'.0042',eye:.78,tail:'crescent',fins:['#d8c257','#b9b98a'],lowered:[.62,.5]}
+ // Two dorsal fins, as on a yellowtail: a short low one of spines, then a long one that is highest in
+ // front and runs low to the tail stalk.
+ amberjack:{palette:['#33707d','#c9d6d3','#f2f2ea','#24525c'],lower:'-.0045',upper:'.0042',eye:.78,tail:'crescent',fins:['#d8c257','#b9b98a'],lowered:[0,.5],
+  dorsal:[0,0,0,[.0015,.5],[.0019,.62],[.0016,.8],[.0009,.95],0,0,[.0031,.5],[.0034,.62],[.0027,.75],[.0021,.8],[.0018,.8],[.0016,.8],[.0014,.8],[.0011,.8],0],rays:1.3}
 };
-const TAILS={fork:s=>.0054+.0064*s,swallow:s=>.0038+.0092*s,round:s=>.0120-.0032*s*s,notch:s=>.0092+.0030*s,crescent:s=>.0026+.0124*s};
+const TAILS={fork:s=>.0054+.0064*s,swallow:s=>.0038+.0092*s,round:s=>.0120-.0032*s*s,notch:s=>.0080+.0050*s,crescent:s=>.0026+.0124*s};
 // Transform the body, eye rims and membranes together; the native rig is retained.
 export function coastalPoint(kind,x,y,z){
  if(kind==='stripey')return[x*.84,y*.91,z*1.24];
  if(kind==='wrasse')return[x*.82,y*1.22-.0018*(1-smooth(-.018,-.011,y)),z*.64];
  // The damselfish and the cardinalfish are slim: body height about 1.3 times the real ratio.
  if(kind==='blue')return[x*.78,y,z*.70];
- if(kind==='opaleye')return[x*.94,y*1.04,z*.92];
+ // Lower than the rock bream, with a fuller, blunter front: the head keeps more of its height than the trunk.
+ if(kind==='opaleye'){const face=1-smooth(-.0195,-.010,y);return[x*.98,y*1.04,z*(.80+.17*face)+.0010*face];}
  if(kind==='cardinal')return[x*.78,y,z*.60];
  if(kind==='grouper')return[x*1.12,y*1.3,z*(.70+.06*(1-smooth(-.012,.002,y)))];
  // A slim body with a tall crescent tail.
@@ -66,7 +75,7 @@ function bodyMaterial(kind){
    kind==='grouper'?`
    float q=(coastRest.y+coastRest.z*.5+.0011*sin(coastRest.z*560.0))/.0081;float aa=max(fwidth(q),.01);float band=1.0-smoothstep(.19-aa,.25+aa,abs(fract(q+.5)-.5));band*=smoothstep(-.018,-.012,coastRest.y);col=mix(col,coastInk,band*.62);`:
    kind==='amberjack'?`
-   float aa=max(fwidth(coastRest.z),.00008);float line=1.0-smoothstep(.0006-aa,.0006+aa,abs(coastRest.z-.0016));col=mix(col,coastYellow,line*.94*smoothstep(-.017,-.013,coastRest.y));`:
+   float aa=max(fwidth(coastRest.z),.00008);float line=1.0-smoothstep(.00082-aa,.00082+aa,abs(coastRest.z-.0016));col=mix(col,coastYellow,line*.94*smoothstep(-.017,-.013,coastRest.y));`:
    `float yellow=smoothstep(.011,.023,coastRest.y)*(1.0-smoothstep(-.002,.006,coastRest.z));col=mix(col,coastYellow,yellow);`;
   const {lower,upper}=look;
   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>

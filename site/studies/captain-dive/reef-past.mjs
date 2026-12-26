@@ -1,8 +1,8 @@
 // Every talk the notebook can play again, by the names reef-guide.mjs lists.
-import { opening, giftCall } from "./reef-lines.mjs?v=kid48";
-import { request, debrief, finale, morgan } from "./reef-compare-lines.mjs?v=kid48";
-import { restoreTalk } from "./reef-restore-lines.mjs?v=kid48";
-import { dialogue as far } from "./far-dialogue.mjs?v=kid48";
+import { opening, giftCall } from "./reef-lines.mjs?v=kid49";
+import { request, debrief, finale, morgan } from "./reef-compare-lines.mjs?v=kid49";
+import { restoreTalk } from "./reef-restore-lines.mjs?v=kid49";
+import { dialogue as far } from "./far-dialogue.mjs?v=kid49";
 
 export const talkScenes = {
   opening, gift: giftCall, request, debrief, finale, morgan,

@@ -1,6 +1,6 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import { clone } from './runtime/vendor/SkeletonUtils.js?v=kid48';
-import { colourSnapper } from './snapper-appearance.mjs?v=kid48';
+import { clone } from './runtime/vendor/SkeletonUtils.js?v=kid49';
+import { colourSnapper } from './snapper-appearance.mjs?v=kid49';
 
 // Luna lionfish (Pterois lunulata) on the Quaternius Lionfish (Poly Pizza, CC0).
 // The source body, rig and swim are kept. The eyes take the breams' eye material, and the

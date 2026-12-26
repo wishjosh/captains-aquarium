@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid48";
+import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid49";
 import { TUG, SCRUB, HAUL, SPIN, HINT, SOUNDS, newTug, tugStep, newScrub, scrubStep, scrubReach, newHaul, haulStep, haulOpen, lifting, swell,
-  newSpin, spinStep, spinShare, hintAt } from "../site/studies/captain-dive/far-hull-work.mjs?v=kid48";
+  newSpin, spinStep, spinShare, hintAt } from "../site/studies/captain-dive/far-hull-work.mjs?v=kid49";
 
 const fresh = () => normalizeFar(null, stage.ship).ship;
 const rad = d => d * Math.PI / 180;

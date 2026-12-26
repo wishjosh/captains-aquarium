@@ -1,22 +1,22 @@
 // Looking after the kelp forest of the white rock. The sea, the captain, the stick, the name
 // and the one button are those of the urchin game and of chapter three's camera.
-import { createWorld } from "./reef-world.mjs?v=kid48";
-import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid48";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid48";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid48";
-import { zAt } from "./reef-sea.mjs?v=kid48";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid48";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid48";
-import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid48";
-import { restoreScenery } from "./reef-robot.mjs?v=kid48";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid48";
-import { urchinStore } from "./urchin-rules.mjs?v=kid48";
-import { kelpGarden } from "./urchin-view.mjs?v=kid48";
-import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, SECONDS, sites, words } from "./forest-rules.mjs?v=kid48";
-import { forestProps, icons, kelpForest, levelsOf, round } from "./forest-view.mjs?v=kid48";
-import { drawForestMap } from "./forest-note.mjs?v=kid48";
-import { visit } from "./jeju-visit.mjs?v=kid48";
-import { paint } from "./palette.mjs?v=kid48";
+import { createWorld } from "./reef-world.mjs?v=kid49";
+import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid49";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid49";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid49";
+import { zAt } from "./reef-sea.mjs?v=kid49";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid49";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid49";
+import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid49";
+import { restoreScenery } from "./reef-robot.mjs?v=kid49";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid49";
+import { urchinStore } from "./urchin-rules.mjs?v=kid49";
+import { kelpGarden } from "./urchin-view.mjs?v=kid49";
+import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, SECONDS, sites, words } from "./forest-rules.mjs?v=kid49";
+import { forestProps, icons, kelpForest, levelsOf, round } from "./forest-view.mjs?v=kid49";
+import { drawForestMap } from "./forest-note.mjs?v=kid49";
+import { visit } from "./jeju-visit.mjs?v=kid49";
+import { paint } from "./palette.mjs?v=kid49";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
@@ -109,7 +109,7 @@ async function open() {
     face.hidden = name.hidden = !speaker;
     if (speaker) {
       name.textContent = speaker;
-      face.src = speakerArt[speaker] + "?v=kid48";
+      face.src = speakerArt[speaker] + "?v=kid49";
     }
     said.classList.toggle("radio", !!speaker);
     said.hidden = !text;

@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid48";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid48";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid49";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid49";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url);
 const push = (x, z, speed = 1) => { const d = Math.hypot(x, z); return { mode: "walk", x: x / d, z: z / d, speed }; };

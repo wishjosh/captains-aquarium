@@ -1,21 +1,24 @@
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid48";
-import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs?v=kid48";
-import { createGardenResident } from "../faceted-habitat/garden-resident.mjs?v=kid48";
-import { loadFish } from "../faceted-habitat/runtime/fish.js?v=kid48";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid48";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid49";
+import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs?v=kid49";
+import { createGardenResident } from "../faceted-habitat/garden-resident.mjs?v=kid49";
+import { loadFish } from "../faceted-habitat/runtime/fish.js?v=kid49";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid49";
 
-import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid48";
-import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid48";
-import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid48";
-import { createLionfish } from "../faceted-habitat/lionfish-model.mjs?v=kid48";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid48";
+import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid49";
+import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid49";
+import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid49";
+import { createLionfish } from "../faceted-habitat/lionfish-model.mjs?v=kid49";
+import { createGrouper } from "../faceted-habitat/grouper-model.mjs?v=kid49";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid49";
 
-import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid48";
+import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid49";
 
 const TANK_GURNARD_LENGTH = 1.25;
 const TANK_CATSHARK_LENGTH = 1.75;
 const TANK_LIONFISH_LENGTH = 1.2;
-const own = [GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID];
+const GROUPER = 8;
+// Species that do not stand on the shared snapper rig.
+const own = [GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID, GROUPER];
 
 // Species shaped by the coastal factory on the shared snapper rig, by species ID.
 const coastal = {
@@ -24,14 +27,13 @@ const coastal = {
   4: { kind: "stripey", length: 1.0 },
   5: { kind: "blue", length: 0.81 },
   6: { kind: "cardinal", length: 0.88 },
-  7: { kind: "opaleye", length: 1.15 },
-  8: { kind: "grouper", length: 1.4 },
+  7: { kind: "opaleye", length: 1.133 },
   9: { kind: "amberjack", length: 1.45 },
 };
 
 // The reef and the tank instantiate the same residents, including rig and display materials.
 export async function loadReefModels(ids, { sea = false } = {}) {
-  const [puffer, snapper, lionfish] = await Promise.all([
+  const [puffer, snapper, lionfish, grouper] = await Promise.all([
     ids.includes(1) ? loadFish({ kind: "puffer" }) : null,
     ids.some((id) => id !== 1 && !own.includes(id))
       ? new GLTFLoader().loadAsync(
@@ -43,6 +45,9 @@ export async function loadReefModels(ids, { sea = false } = {}) {
       : null,
     ids.includes(LIONFISH_ID)
       ? new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/Lionfish-source.glb", import.meta.url).href)
+      : null,
+    ids.includes(GROUPER)
+      ? new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/CoralGrouper-source.glb", import.meta.url).href)
       : null,
   ]);
   return function makeFish(id) {
@@ -58,7 +63,9 @@ export async function loadReefModels(ids, { sea = false } = {}) {
     if (id === STINGRAY_ID) return createStingray({ width: STINGRAY_WIDTH });
     if (id === LIONFISH_ID) return createLionfish(lionfish, { length: sea ? reefSizes[id].length : TANK_LIONFISH_LENGTH });
     let node;
-    if (id === 0) node = createSnapperClay(snapper, { length: 0.96, appearance: "fins" });
+    // The grouper's own length is the one reef-size.mjs lists, in the sea and in the tank.
+    if (id === GROUPER) node = createGrouper(grouper);
+    else if (id === 0) node = createSnapperClay(snapper, { length: 0.96, appearance: "fins" });
     else if (id === 1) {
       node = createGardenResident(puffer).root;
       node.scale.multiplyScalar(1.45);

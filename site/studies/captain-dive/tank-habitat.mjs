@@ -1,7 +1,7 @@
 // Draw each habitat as one static mesh behind the swimming plane. The glass
 // and the swim spots use the same fractions, including on shorter phones.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid48";
+import { paint } from "./palette.mjs?v=kid49";
 
 export function habitatFloor(kind) {
   const rock = kind === "rock", { rock: rockTone, haze, kelp: kelpTone, pebble } = paint.tank;

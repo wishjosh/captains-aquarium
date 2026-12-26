@@ -84,3 +84,16 @@ RedSnapper 무채색 자리돔 시안 — 2026-11-03: Quaternius / Poly Pizza, h
 `lionfish-model.mjs`가 표시 복사본에서 바꾸는 것은 다음과 같습니다. 막대 모양 등가시와 그 끝, 눈 위의 긴 막대, 작은 가슴지느러미와 그 뿌리의 덩이를 떼어 냅니다(삼각형 620개). 눈은 원본의 반구를 1.15배로 키워 돔들과 같은 눈 재질(`snapper-appearance.mjs`의 흰자·눈동자·반짝임)을 입히고, 눈동자가 흰자 가운데에 오도록 눈과 눈 둘레를 조금 돌립니다. 줄무늬 부채 모양 가슴지느러미 한 쌍과 뿌리에 막이 있는 납작한 등가시 열한 개, 옅은 입 선은 이 프로젝트에서 직접 만들어 원본 뼈대에 붙였습니다. 배 밑을 몸높이의 9% 안에서 줄였고, 색은 붉은갈색과 크림색으로 바꾸었으며 꼬리·뒤쪽 등·뒷지느러미에 두 단계 색과 줄기 선을 넣었습니다. 띠의 수와 자리, 몸의 면, 뼈대와 유영은 원본 그대로입니다.
 
 실제 등가시는 열세 개이고 배지느러미가 한 쌍 있으나, 모형은 등가시 열한 개에 배지느러미가 없습니다(원본에 없음). 가슴지느러미 줄기도 일곱 개로 줄였습니다. 게임용으로 단순화한 표현이며 정확한 종 판별용 모형이 아닙니다.
+
+## 자바리 새 모형과 여섯 종 마무리 — 2026-12-26
+
+게임의 자바리(*Epinephelus bruneus*)는 이제 몸·뼈대·유영에 Quaternius의 Coral Grouper를 씁니다. 제작자 Quaternius, 주소 https://poly.pizza/m/Q2GNw9TRzF (Poly Pizza), 조건 Public Domain (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ ), 내려받은 날 2026-12-25. 원본 GLB는 고치지 않고 `assets/CoralGrouper-source.glb`에 두었으며 SHA256은 b569df4b15d5a7444888b57718a653ada9f5c5e00c80f8879ec7669d2adf8c60, 삼각형 1,588개, 재질 셋(CoralGrouper_Main, CoralGrouper_Fins, Eyes), 뼈 여섯 개(Main1~Main6), 유영 Swimming_Normal입니다. 사진·텍스처는 쓰지 않았습니다.
+
+`grouper-model.mjs`가 표시 복사본에서 바꾸는 것은 다음과 같습니다. 머리 뒤의 몸을 높이 87%, 폭 82%로 줄이고(머리는 96%, 93%) 가슴지느러미 뿌리의 덩이를 몸에 눌러 붙입니다. 꼬리지느러미의 뾰족한 두 끝을 둥근 가장자리로 고칩니다. 짧은 돛 모양의 원본 등지느러미(삼각형 38개)와 뒤쪽 배에 달린 지느러미 한 쌍(삼각형 60개)을 떼어 내고, 앞쪽에 가시 톱니가 있는 긴 등지느러미, 무른 등지느러미 아래의 뒷지느러미 하나, 가슴지느러미 아래의 작은 배지느러미 한 쌍을 직접 만들어 원본 뼈대에 붙였습니다(삼각형 50개). 눈은 원본의 반구를 1.2배로 키워 돔들과 같은 눈 재질(`snapper-appearance.mjs`의 흰자·눈동자·반짝임)을 입히고, 머리 밖으로 나온 높이를 10% 줄였으며, 눈 둘레 테의 뒤쪽 발을 머리를 따라 뒤로 눕혔습니다. 색과 비스듬한 띠는 `coastal-fish-models.mjs`의 예전 자바리와 같은 값입니다. 몸의 면, 뼈대와 유영은 원본 그대로입니다. 지느러미의 수와 자리는 자바리의 일반 형태(등지느러미 가시 11·줄기 14~16, 뒷지느러미 가시 3·줄기 8~9, 둥근 꼬리: [FishBase](https://www.fishbase.se/summary/Epinephelus-bruneus.html))에 맞춘 게임용 단순화이며 정확한 종 판별용 모형이 아닙니다.
+
+같은 날 다섯 종의 모양을 자료에 맞춰 다듬었습니다. 새로 넣은 모형·사진·텍스처는 없습니다.
+
+- 자리돔: 등지느러미를 꼬리자루까지 잇고, 등지느러미가 끝나는 곳의 흰 점을 넣고, 올리브빛 갈색을 조금 맑게 했습니다. 등지느러미 가시 13~14·줄기 11~14, 가슴지느러미 뿌리의 검은 얼룩, 등지느러미 끝의 흰 점은 [FishBase](https://www.fishbase.se/summary/Chromis-notata.html)의 설명을 따랐습니다.
+- 방어: 등지느러미를 가시로 된 짧은 앞쪽과 긴 뒤쪽으로 나누고 옆줄의 노란 띠를 조금 넓혔습니다(등지느러미 가시 6~7, 줄기 29~36: [FishBase](https://www.fishbase.se/summary/Seriola-quinqueradiata.html)).
+- 가시복: 원본에 없던 등지느러미와 뒷지느러미를 꼬리자루 앞에 하나씩 만들어 붙였습니다(가시 없음, 줄기 13~15씩: [FishBase](https://www.fishbase.se/summary/Diodon-holocanthus.html)).
+- 벵에돔: 몸을 낮고 긴 타원으로, 머리를 뭉툭하게, 등지느러미와 뒷지느러미를 낮고 고르게, 꼬리를 조금 더 패게 했습니다. 돌돔은 그대로입니다. 두 종의 몸 높이 비는 FishBase의 그림([돌돔](https://www.fishbase.se/summary/Oplegnathus-fasciatus.html), [벵에돔](https://www.fishbase.se/summary/Girella-punctata.html))을 재어 얻은 값(전체 길이의 약 45%와 35%)을 썼습니다.

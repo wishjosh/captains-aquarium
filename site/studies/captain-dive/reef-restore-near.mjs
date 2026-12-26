@@ -1,6 +1,6 @@
 // Chapter four at arm's length: which bed the arrow keeps to and the light that shows a bed
 // from far off. The name, the glow and the button are chapter three's.
-import { paint as tone } from "./palette.mjs?v=kid48";
+import { paint as tone } from "./palette.mjs?v=kid49";
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // A bed's light is full beyond FAR and thins to FAINT at DIM, on the way in. With the button up it goes out.

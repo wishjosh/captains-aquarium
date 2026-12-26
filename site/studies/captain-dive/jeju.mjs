@@ -1,8 +1,8 @@
 // The Jeju map: pick a chapter on grandpa's chart, then one of its steps.
 // The captain's own records are read here and never written; a step that is done again runs in the tab's own store.
 import { chapters, chapterOf, hidden, jejuProgress, journeyAddress, lockLine, mapAddress, readRecords, stepOf, visitKey,
-  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid48";
-import { paint } from "./palette.mjs?v=kid48";
+  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid49";
+import { paint } from "./palette.mjs?v=kid49";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);

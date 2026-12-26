@@ -1,9 +1,9 @@
 // How the haenyeo's drawn body moves. Pure numbers: the page poses bones from them.
 // Nothing here writes to the rules: where she is, where she heads and what she
 // gathers stay with `stepPartner`.
-import { bottom, zAt } from "./reef-sea.mjs?v=kid48";
-import { outcrops } from "./reef-restore-state.mjs?v=kid48";
-import { bareRocks } from "./reef-compare.mjs?v=kid48";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid49";
+import { outcrops } from "./reef-restore-state.mjs?v=kid49";
+import { bareRocks } from "./reef-compare.mjs?v=kid49";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const smooth = (x, a, b) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };

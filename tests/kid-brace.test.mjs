@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { Bone, Group, Object3D, Quaternion } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js";
 import {
   BRACE, brace, braceShape, dropBrace, fishBlow, grip, layBlow, part, poseBrace, stepBrace, strike, touch, wearBlow,
-} from "../site/studies/captain-dive/kid-brace.mjs?v=kid48";
-import { beginGuard } from "../site/studies/captain-dive/kid-guard.mjs?v=kid48";
-import { newSwimmer, rocks } from "../site/studies/captain-dive/reef-motion.mjs?v=kid48";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid48";
+} from "../site/studies/captain-dive/kid-brace.mjs?v=kid49";
+import { beginGuard } from "../site/studies/captain-dive/kid-guard.mjs?v=kid49";
+import { newSwimmer, rocks } from "../site/studies/captain-dive/reef-motion.mjs?v=kid49";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid49";
 
 const body = reefSizes[8];
 // Open water on the deep shelf, the fish heading north (-z) at the captain.

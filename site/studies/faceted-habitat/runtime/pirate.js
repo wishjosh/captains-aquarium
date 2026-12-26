@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import { GLTFLoader } from './vendor/GLTFLoader.js?v=kid48';
+import { GLTFLoader } from './vendor/GLTFLoader.js?v=kid49';
 
 const loader = new GLTFLoader();
 const names = ['captain','anne','henry','mako','dock','house','palm','rock','anchor','barrel','chest'];
