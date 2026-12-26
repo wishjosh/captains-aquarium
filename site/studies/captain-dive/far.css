@@ -1,25 +1,25 @@
 html, body.far { width: 100%; height: 100%; min-height: 0; overflow: hidden; }
-body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; background: #7fd6ff; }
+body.far { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: var(--sky); }
 .far [hidden] { display: none !important; }
 #far-stage, #far-water, #far-loading, #far-picture, #far-gallery, #far-hud { position: absolute; inset: 0; }
 #far-water { width: 100%; height: 100%; touch-action: none; }
-#far-loading { display: grid; place-items: center; background: linear-gradient(#7fd6ff,#2bc4e8); font-weight: 800; }
+#far-loading { display: grid; place-items: center; background: linear-gradient(var(--sky), var(--water)); font-weight: 800; }
 #far-hud { pointer-events: none; }
 #far-hud a, #far-hud button { pointer-events: auto; touch-action: none; }
 .far-header { display: flex; justify-content: space-between; gap: 8px; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
 .far-header a, #far-back, #far-paused a, #far-paused button {
   display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 0 13px;
-  border: 1px solid #e1fbff90; border-radius: 13px; color: #fff9df; background: #0b3a66ed;
+  border: 1px solid var(--line); border-radius: 13px; color: var(--text); background: var(--paper);
   font: 750 .88rem system-ui; text-decoration: none; box-sizing: border-box;
 }
 #far-progress { display: flex; justify-content: center; gap: 8px; margin: 10px auto; height: 41px; }
 .far-badge {
   position: relative; display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%;
-  color: #fff9df; border: 1px solid #e8f9ff9c; background: #0b3a66c9; overflow: hidden;
+  color: var(--text); border: 1px solid var(--line); background: var(--paper); overflow: hidden;
 }
-.far-badge::before { content: ""; position: absolute; inset: auto 0 0; height: var(--fill, 0%); background: #ffd23f; }
-.far-badge[data-full="true"] { color: #0b3a66; }
-.far-badge[data-flash="true"] { outline: 2px solid #fff2a5; }
+.far-badge::before { content: ""; position: absolute; inset: auto 0 0; height: var(--fill, 0%); background: var(--butter); }
+.far-badge[data-full="true"] { color: var(--text); }
+.far-badge[data-flash="true"] { outline: 2px solid var(--coral); }
 .far-badge > i { position: relative; width: 23px; height: 23px; background: currentColor; }
 .far-badge.net > i { transform: rotate(24deg); background: repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 6px), repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 6px); border: 1px solid; border-radius: 35%; }
 .far-badge.barnacles > i { clip-path: polygon(0 87%,21% 38%,37% 44%,46% 82%,58% 87%,66% 52%,83% 49%,100% 92%,57% 92%,36% 68%,32% 42%,40% 16%,57% 17%,70% 59%,54% 73%,48% 90%); }
@@ -31,28 +31,28 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 #far-line {
   position: absolute; margin: 0; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: min(450px,calc(100% - 32px)); padding: 10px 14px; text-align: center;
-  color: #fff9df; background: #0b3a66ed; border: 1px solid #d3f1ff8f; border-radius: 16px;
+  color: var(--text); background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
   font-size: clamp(.86rem,3.8vw,1rem); font-weight: 750; word-break: keep-all;
 }
 .far[data-ending="true"] #far-line { bottom: max(80px, calc(env(safe-area-inset-bottom) + 74px)); }
 #far-back { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); white-space: nowrap; }
-#far-picture { display: grid; place-items: center; background: radial-gradient(ellipse,#235478,#082743); }
+#far-picture { display: grid; place-items: center; background: radial-gradient(ellipse, var(--paper), var(--sky)); }
 #far-art { position: relative; height: 100%; max-width: 100%; display: grid; place-items: center; }
 #far-art img { max-width: 100vw; max-height: 100dvh; display: block; }
 #far-picture[data-art="cover"] #far-art { height: auto; }
 #far-picture[data-art="cover"] img { max-height: 84dvh; max-width: 90vw; }
-#far-jeju { position: absolute; left: 81.3%; top: 47.9%; width: 10px; height: 10px; transform: translate(-50%,-50%); border-radius: 50%; background: #ffed93; box-shadow: 0 0 16px 8px #ffd23fa3; }
-#far-jeju::before, #far-jeju::after { content: ""; position: absolute; inset: -8px; border: 2px solid #fff3ae; border-radius: 50%; animation: far-jeju 2.7s ease-out infinite; }
+#far-jeju { position: absolute; left: 81.3%; top: 47.9%; width: 10px; height: 10px; transform: translate(-50%,-50%); border-radius: 50%; background: var(--butter); box-shadow: 0 0 16px 8px var(--butter); }
+#far-jeju::before, #far-jeju::after { content: ""; position: absolute; inset: -8px; border: 2px solid var(--paper); border-radius: 50%; animation: far-jeju 2.7s ease-out infinite; }
 #far-jeju::after { animation-delay: .7s; }
 @keyframes far-jeju { from { transform: scale(.6); opacity: .95; } to { transform: scale(6.5); opacity: 0; } }
-#far-title { position: absolute; left: 12%; right: 12%; top: 40%; height: 15%; display: grid; align-content: center; justify-items: center; color: #173c5b; font-size: min(5vw,4vh); text-align: center; line-height: 1.25; }
+#far-title { position: absolute; left: 12%; right: 12%; top: 40%; height: 15%; display: grid; align-content: center; justify-items: center; color: var(--text); font-size: min(5vw,4vh); text-align: center; line-height: 1.25; }
 #far-title strong { font-size: .72em; animation: far-ink .8s 1.15s both; }
 #far-title b { animation: far-ink .65s .16s both; }
 @keyframes far-ink { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-#far-gallery { display: grid; place-items: center; padding: 14px; background: radial-gradient(ellipse at 50% 60%, #184169,#050d24 68%); }
-#far-gallery canvas { width: min(100%,650px); height: min(57dvh,510px); border-radius: 15px; border: 5px solid #355578; box-shadow: 0 12px 35px #020924; }
-#far-paused { padding: 22px; border-radius: 18px; border: 1px solid #c8efff; background: #123e68; color: #fff9df; }
-#far-paused::backdrop { background: #04192ab8; }
+#far-gallery { display: grid; place-items: center; padding: 14px; background: radial-gradient(ellipse at 50% 60%, var(--paper), var(--sky) 68%); }
+#far-gallery canvas { width: min(100%,650px); height: min(57dvh,510px); border-radius: 15px; border: 5px solid var(--paper); box-shadow: var(--lift); }
+#far-paused { padding: 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--paper); color: var(--text); }
+#far-paused::backdrop { background: var(--veil); }
 #far-paused a { margin-left: 6px; }
 @media (orientation: landscape) {
   #far-progress { margin-top: -40px; }
@@ -71,7 +71,7 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 @media (orientation: landscape) {
   #far-radio { left:max(14px,env(safe-area-inset-left)); transform:none; max-width:min(340px,44%); }
 }
-#far-sail-shade { position:absolute; inset:0; background:#062a44; opacity:0; pointer-events:none; }
+#far-sail-shade { position:absolute; inset:0; background:var(--water); opacity:0; pointer-events:none; }
 
 
 .far-header #pause { margin-left:auto; }
@@ -95,19 +95,19 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 #deck-three {
   position: absolute; left: 50%; bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px)); z-index: 3;
   width: min(348px, calc(100% - 20px)); margin: 0; padding: 7px 7px 5px; box-sizing: border-box; border-radius: 4px;
-  background: #fffaf0; box-shadow: 0 6px 18px #0d264a73; transform: translateX(-50%) rotate(-1deg);
+  background: var(--paper); box-shadow: var(--lift); transform: translateX(-50%) rotate(-1deg);
   pointer-events: none; animation: photo-print .3s ease-out;
 }
 #deck-three div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 #deck-three img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
-#deck-three figcaption { font-size: 16px; font-weight: 800; line-height: 1.6; text-align: center; color: #503722; }
+#deck-three figcaption { font-size: 16px; font-weight: 800; line-height: 1.6; text-align: center; color: var(--text); }
 #deck-three[hidden] { display: none; }
-#deck-shade { position: absolute; inset: 0; background: #06202f; opacity: 0; pointer-events: none; }
+#deck-shade { position: absolute; inset: 0; background: var(--water); opacity: 0; pointer-events: none; }
 /* The camera's frame: over the whole far sea through the lens, and round the dolphin for the
    moment the captain brings the camera up at the rail. */
 #deck-finder { inset: max(22%, 190px) 5% 20%; }
 #deck-aim { left: 0; top: 0; width: 148px; height: 112px; }
-#deck-finder, #deck-aim { --mark: #fffbe0e0; position: absolute; pointer-events: none; filter: drop-shadow(0 1px 2px #0b3a5c99);
+#deck-finder, #deck-aim { --mark: var(--paper); position: absolute; pointer-events: none; filter: drop-shadow(0 0 1px var(--text));
   background: linear-gradient(var(--mark),var(--mark)) left top/30px 3px, linear-gradient(var(--mark),var(--mark)) left top/3px 30px,
     linear-gradient(var(--mark),var(--mark)) right top/30px 3px, linear-gradient(var(--mark),var(--mark)) right top/3px 30px,
     linear-gradient(var(--mark),var(--mark)) left bottom/30px 3px, linear-gradient(var(--mark),var(--mark)) left bottom/3px 30px,
@@ -119,18 +119,18 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: #0b3a66; backgr
 /* Under the boat, with a job in hand: a finger that shows the movement, the way to pull, and the small button that lets go. */
 #hull-finger, #hull-way { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; will-change: transform; }
 #hull-finger { width: 46px; height: 50px; margin: -9px 0 0 -13px; }
-#hull-finger svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px #0b3a6699); }
+#hull-finger svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px var(--cast)); }
 #hull-way { height: 30px; margin-top: -15px; transform-origin: 0 50%; opacity: .9; }
 #hull-way i, #hull-way b { position: absolute; left: 0; top: 10px; height: 10px; border-radius: 5px; }
-#hull-way i { right: 14px; background: #fff5cf70; box-shadow: 0 0 0 2px #0b3a6680; }
-#hull-way i::after { content: ""; position: absolute; left: 100%; top: -8px; border: solid transparent; border-width: 13px 0 13px 17px; border-left-color: #fff5cf; filter: drop-shadow(0 0 1px #0b3a66); }
-#hull-way b { width: calc((100% - 14px) * var(--pull, 0)); background: #ffd23f; }
-#hull-way.taut b { background: #ff9d3f; }
+#hull-way i { right: 14px; background: var(--paper); box-shadow: 0 0 0 2px var(--text); }
+#hull-way i::after { content: ""; position: absolute; left: 100%; top: -8px; border: solid transparent; border-width: 13px 0 13px 17px; border-left-color: var(--paper); filter: drop-shadow(0 0 1px var(--text)) drop-shadow(0 0 1px var(--text)); }
+#hull-way b { width: calc((100% - 14px) * var(--pull, 0)); background: var(--butter); }
+#hull-way.taut b { background: var(--coral); }
 #hull-way.wait { opacity: .38; }
-#hull-way:not(.wait) i::after { border-left-color: #ffd23f; }
+#hull-way:not(.wait) i::after { border-left-color: var(--butter); }
 #hull-leave {
   position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(34px, calc(env(safe-area-inset-bottom) + 14px)); z-index: 3;
-  min-width: 68px; min-height: 48px; padding: 0 14px; border: 1px solid #e1fbff90; border-radius: 15px; color: #fff9df; background: #0b3a66ed;
+  min-width: 68px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 15px; color: var(--text); background: var(--paper);
   font: 800 1rem system-ui; box-sizing: border-box;
 }
 :is(#hull-finger, #hull-way, #hull-leave)[hidden] { display: none; }

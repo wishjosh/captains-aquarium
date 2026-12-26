@@ -1,5 +1,6 @@
-import { T } from "./reef-world.mjs?v=kid46";
-import { mesh, vec } from "./far-sea.mjs?v=kid46";
+import { T } from "./reef-world.mjs?v=kid47";
+import { paint, glsl } from "./palette.mjs?v=kid47";
+import { mesh, vec } from "./far-sea.mjs?v=kid47";
 
 export function waterColumn(scene, exhibit = false) {
   const uniforms = { time: {value:0}, light: {value:exhibit ? .72 : .42} };
@@ -17,12 +18,12 @@ export function waterColumn(scene, exhibit = false) {
       void main() {
         vec3 d=normalize(ray);
         float y=smoothstep(-.53,.66,d.y);
-        vec3 base=mix(vec3(.012,.105,.226),vec3(.032,.422,.555),y);
+        vec3 base=mix(${glsl(paint.abyss)},${glsl(paint.surface)},y);
         float ceiling=pow(clamp(d.y*.56+.56,0.,1.),2.4);
         float columns=pow(.5+.5*sin(22.*(d.x+d.y*.39)+sin(d.y*7.+time*.35)*.55),5.);
         float thin=pow(.5+.5*sin(48.*(d.x+d.y*.42)-time*.56),12.);
         float falloff=smoothstep(-.55,.55,d.y)*exp(-d.x*d.x*2.);
-        vec3 color=base+vec3(.13,.39,.43)*ceiling*.62+vec3(.16,.41,.43)*(columns*.55+thin*.24)*falloff*light;
+        vec3 color=base+vec3(.13,.39,.43)*ceiling*.3+vec3(.16,.41,.43)*(columns*.42+thin*.2)*falloff*light;
         gl_FragColor=vec4(color,1.);
         #include <colorspace_fragment>
       }`,
@@ -50,7 +51,7 @@ export function afternoonSky(scene) {
       void main(){
         vec3 d=normalize(ray);
         float sky=smoothstep(-.02,.37,d.y);
-        vec3 cool=mix(vec3(.55,.81,.93),vec3(.119,.58,.94),sky);
+        vec3 cool=mix(${glsl(paint.sky)},${glsl(paint.far.zenith)},sky);
         vec3 warm=mix(vec3(.96,.68,.38),vec3(.44,.47,.66),smoothstep(.0,.31,d.y));
         float r=length(d-sun);
         float aura=exp(-r*19.);

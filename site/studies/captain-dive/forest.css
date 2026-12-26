@@ -4,43 +4,43 @@
 #forest-jobs {
   position: absolute; top: max(13px, env(safe-area-inset-top)); left: 14px; height: 48px; margin: 0; padding: 0 6px;
   display: flex; align-items: center; gap: 4px; list-style: none; border-radius: 15px;
-  background: rgb(var(--ink) / 93%); border: 1px solid #a7d1c186;
+  background: var(--paper); border: 1px solid var(--line);
 }
-#forest-jobs li { position: relative; width: 40px; height: 40px; border-radius: 11px; background: #ffffff1f; }
+#forest-jobs li { position: relative; width: 40px; height: 40px; border-radius: 11px; background: var(--paper-deep); }
 #forest-jobs svg { display: block; width: 100%; height: 100%; }
-#forest-jobs li.done { background: #ffd23f; }
+#forest-jobs li.done { background: var(--mint); }
 #forest-jobs li.done svg { opacity: .42; }
 #forest-jobs li.done::after {
   content: ""; position: absolute; left: 9px; top: 11px; width: 20px; height: 10px;
-  border-left: 5px solid #0b3a66; border-bottom: 5px solid #0b3a66; transform: rotate(-45deg);
+  border-left: 5px solid var(--mint-text); border-bottom: 5px solid var(--mint-text); transform: rotate(-45deg);
 }
 #forest-jobs li.pop { animation: urchin-pop .3s; }
 #forest-line {
   position: absolute; top: calc(max(13px, env(safe-area-inset-top)) + 62px); left: 50%; transform: translateX(-50%);
   box-sizing: border-box; width: max-content; max-width: calc(100% - 28px); margin: 0; padding: 8px 14px; border-radius: 14px;
-  display: flex; align-items: center; gap: 9px; color: #0b3a66; background: #ffe49c; font-size: 17px; font-weight: 800;
+  display: flex; align-items: center; gap: 9px; color: var(--text); background: var(--paper); box-shadow: var(--lift); font-size: 17px; font-weight: 800;
   line-height: 1.35; text-align: left; word-break: keep-all;
 }
-#forest-line img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; background: #fff5cf; }
+#forest-line img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--paper-deep); }
 #forest-line > span { min-width: 0; }
-#forest-line b { display: block; font-size: 13px; color: #a5451f; }
+#forest-line b { display: block; font-size: 13px; color: var(--text); }
 #forest-line i { font-style: normal; }
 #forest-line :is(img, b)[hidden] { display: none; }
-#forest-line.radio { background: #fff8e4; border: 1px solid #d9b877; font-size: 16px; }
+#forest-line.radio { background: var(--cloud); border: 1px solid var(--cloud-edge); font-size: 16px; }
 .jeju-visit #forest-line { top: calc(max(13px, env(safe-area-inset-top)) + 108px); }
 .forest-tag { font-size: .84rem; padding: 3px 8px; }
-.forest-tag.near { z-index: 1; color: #0b3a66; background: #ffe49c; font-weight: 800; }
+.forest-tag.near { z-index: 1; color: var(--text); background: var(--butter); font-weight: 800; }
 .forest-tag[hidden] { display: none; }
 .forest #photo-button { animation: photo-ready .28s cubic-bezier(.2, 1.6, .4, 1); }
 .forest #photo-button[hidden] { display: none; }
-#forest-veil { position: absolute; inset: 0; display: grid; place-items: center; background: #0b3a66; color: #fff9d9; font-size: 21px; font-weight: 800; animation: urchin-veil 2.4s both; }
+#forest-veil { position: absolute; inset: 0; display: grid; place-items: center; background: var(--sky); color: var(--text); font-size: 21px; font-weight: 800; animation: urchin-veil 2.4s both; }
 #forest-veil p { margin: 0; padding: 0 24px; text-align: center; word-break: keep-all; }
 #forest-kept { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
 .forest-result .forest-news { display: flex; align-items: center; gap: 12px; text-align: left; }
-.forest-result #forest-map { flex: none; width: 104px; height: 115px; border-radius: 12px; border: 2px solid #0b3a66; }
+.forest-result #forest-map { flex: none; width: 104px; height: 115px; border-radius: 12px; border: 2px solid var(--text-soft); }
 .forest-result .forest-news > div { min-width: 0; }
 #urchin-result.forest-result h2 { font-size: min(23px, 6.2vw); white-space: normal; word-break: keep-all; line-height: 1.22; }
-.forest-result #forest-came { color: #b4431c; }
+.forest-result #forest-came { color: var(--coral-text); }
 .forest-result #forest-came:empty { display: none; }
 .forest-result .forest-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .forest-result .forest-ways .quiet { font-size: 16px; }

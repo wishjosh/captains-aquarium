@@ -1,24 +1,24 @@
 // The Yaeyama trial page: one piece of the lagoon behind the weir at low tide, to look at and
 // to go about in. The captain walks where the water is shallow and swims where it is deep.
 // Nothing is collected, said or saved, and Jeju's records are not touched.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid46";
-import { createView, T } from "./yaeyama-view.mjs?v=kid46";
-import { makeBreath } from "./reef-world.mjs?v=kid46";
-import { KidCaptain, Carry } from "./kid-captain.mjs?v=kid46";
-import { dropBrace } from "./kid-brace.mjs?v=kid46";
-import { dropGuard } from "./kid-guard.mjs?v=kid46";
-import { GLIDE, strokeLead } from "./kid-stroke.mjs?v=kid46";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid46";
-import { walk, drawn, newWalker, walkIntent, WALK } from "./harbor-rules.mjs?v=kid46";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid46";
-import { loadReefModels } from "./reef-fish.mjs?v=kid46";
-import { reefSizes } from "./reef-size.mjs?v=kid46";
-import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid46";
-import { START, FISH, SWIM, bottom, depthAt, keepClear, afloat, newFloater, swim, swum, fishAt, blocked } from "./yaeyama-sea.mjs?v=kid46";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid47";
+import { createView, T, LOOK } from "./yaeyama-view.mjs?v=kid47";
+import { makeBreath } from "./reef-world.mjs?v=kid47";
+import { KidCaptain, Carry } from "./kid-captain.mjs?v=kid47";
+import { dropBrace } from "./kid-brace.mjs?v=kid47";
+import { dropGuard } from "./kid-guard.mjs?v=kid47";
+import { GLIDE, strokeLead } from "./kid-stroke.mjs?v=kid47";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid47";
+import { walk, drawn, newWalker, walkIntent, WALK } from "./harbor-rules.mjs?v=kid47";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid47";
+import { loadReefModels } from "./reef-fish.mjs?v=kid47";
+import { reefSizes } from "./reef-size.mjs?v=kid47";
+import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid47";
+import { START, FISH, SWIM, bottom, depthAt, keepClear, afloat, newFloater, swim, swum, fishAt, blocked } from "./yaeyama-sea.mjs?v=kid47";
 
 const $ = id => document.getElementById(id);
 const canvas = $("water"), stick = $("stick");
-const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid46";
+const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid47";
 const query = new URLSearchParams(location.search);
 const smooth = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
@@ -33,7 +33,7 @@ const [asset, makeFish, snapper] = await Promise.all([
 const rig = new KidCaptain(asset, view.scene), land = new LandCaptain(asset, view.scene, rig);
 const before = view.scene.children.length, helmet = makeBreath(view.scene), helmetParts = view.scene.children.slice(before);
 const blob = new T.Mesh(new T.CircleGeometry(.6, 20).rotateX(-Math.PI / 2),
-  new T.MeshBasicMaterial({ color: "#0f5f7c", transparent: true, opacity: .26, depthWrite: false }));
+  new T.MeshBasicMaterial({ color: LOOK.shade, transparent: true, opacity: .26, depthWrite: false }));
 blob.renderOrder = 1;
 view.scene.add(blob);
 // The damselfish are one shoal: their swim is baked once and all of them are drawn together,

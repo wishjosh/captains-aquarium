@@ -1,22 +1,13 @@
 // What the lagoon behind the weir looks like: the sand seen through clear water, the piled
 // wall, the corals and the reef's far edge. Every kind of thing is one mesh drawn in one call.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { bottom, CORALS, STONES, THICKETS, WEIR, WALLS, FIELD, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid46";
+import { bottom, CORALS, STONES, THICKETS, WEIR, WALLS, FIELD, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid47";
+import { paint as tones } from "./palette.mjs?v=kid47";
 
 export { T };
 // The colours of this sea. Jeju is soda blue over dark rock; this is pale jade over white sand,
 // in warm morning light. Corals keep to the browns, greens, blues and purples of living coral.
-export const LOOK = Object.freeze({
-  sand: "#fffaf0", wet: "#f7efdc",
-  // The floor seen through the water, by depth: white sand, then clear jade blue, then blue.
-  depths: [[0, "#f8f2e2"], [.2, "#e9f8f2"], [.55, "#bdf0ee"], [1.2, "#82e0ea"], [2.4, "#45c6e4"], [4.5, "#1f8ad2"], [8, "#12509e"]],
-  reefRock: "#b9ab8b", crest: "#9a7a52", crestDark: "#7d6a4c",
-  water: "#aeeef6", sea: "#58cde4", mist: "#d8f5f8", foam: "#ffffff",
-  sky: "#fffaf0", bounce: "#c8ecea", sun: "#fff0d4",
-  corals: ["#ad7a48", "#b0b54c", "#5b97d2", "#9c70c4"], tip: "#fbf1d8",
-  stones: ["#e2dbc8", "#cdc5b0", "#f0ebdb", "#bcb4a1"],
-  shade: "#0f5f7c",
-});
+export const LOOK = tones.okinawa;
 // The look down of the Jeju chapters: the same slant, distance and width.
 const SLANT = [13.6, 13];
 export const VIEW = Object.freeze({ pitch: Math.atan2(...SLANT), back: Math.hypot(...SLANT), width: 9.65, ahead: 3, ease: 8 });

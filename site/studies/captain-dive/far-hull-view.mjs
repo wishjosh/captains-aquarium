@@ -2,32 +2,32 @@
 // at the edge, with the same shapes and places as the camera of chapter three. The button takes
 // the captain to the work; from then on the finger does it, anywhere on the screen, and the
 // page shows a finger doing the movement until the child's own finger has done it.
-import { NEAR, LEAVE, TAG, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid46";
-import { newSwimmer } from "./reef-motion.mjs?v=kid46";
+import { NEAR, LEAVE, TAG, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid47";
+import { newSwimmer } from "./reef-motion.mjs?v=kid47";
 import { JOBS, LAST, REACH, captainStart, jobDone, openJobs, pushFor, reachStep, shipFill, swimStep,
-  hullWords as words } from "./far-hull-swim.mjs?v=kid46";
+  hullWords as words } from "./far-hull-swim.mjs?v=kid47";
 import { HAUL, HINT, TUG, haulStep, hintAt, lifting, newHaul, newScrub, newSpin, newTug, scrubStep, spinShare, spinStep,
-  tugStep } from "./far-hull-work.mjs?v=kid46";
+  tugStep } from "./far-hull-work.mjs?v=kid47";
 
 export { NEAR, LEAVE };
 const SAID = 1.7, FAREWELL = 3.4, HELLO = 5, BED = 2.3, ROOM = 2.3;
-const round = `<circle r="46" fill="#0b3a66" stroke="#fff5cf" stroke-width="4"/>`;
+const round = `<circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>`;
 const icons = {
-  net: `<g transform="rotate(45)" stroke="#fff1cf" stroke-width="3.4" fill="none" stroke-linecap="round">
+  net: `<g transform="rotate(45)" stroke="var(--text)" stroke-width="3.4" fill="none" stroke-linecap="round">
     <rect x="-22" y="-22" width="44" height="44" rx="7"/><path d="M-7.5 -22 V22 M7.5 -22 V22 M-22 -7.5 H22 M-22 7.5 H22"/></g>`,
-  barnacles: `<g stroke="#092f40" stroke-width="1.8" stroke-linejoin="round">
-    <path d="M-32 20 L-23 -3 L-8 -3 L1 20 Z" fill="#fff1cf"/><path d="M-5 20 L4 -16 L21 -16 L30 20 Z" fill="#ffe49c"/>
-    <ellipse cx="-15.5" cy="-3" rx="7.5" ry="2.8" fill="#104558"/><ellipse cx="12.5" cy="-16" rx="8.5" ry="3.2" fill="#104558"/></g>`,
-  anchor: `<g stroke="#fff1cf" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  barnacles: `<g stroke="var(--text)" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M-32 20 L-23 -3 L-8 -3 L1 20 Z" fill="var(--paper)"/><path d="M-5 20 L4 -16 L21 -16 L30 20 Z" fill="var(--butter)"/>
+    <ellipse cx="-15.5" cy="-3" rx="7.5" ry="2.8" fill="var(--text)"/><ellipse cx="12.5" cy="-16" rx="8.5" ry="3.2" fill="var(--text)"/></g>`,
+  anchor: `<g stroke="var(--text)" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <circle cy="-22" r="6.5"/><path d="M0 -15 V25 M-13 -4 H13 M-25 5 C-23 20 -11 25 0 25 C11 25 23 20 25 5"/></g>`,
-  propeller: `<g fill="#ffe49c" stroke="#092f40" stroke-width="1.8" stroke-linejoin="round">
+  propeller: `<g fill="var(--butter)" stroke="var(--text)" stroke-width="1.8" stroke-linejoin="round">
     <path id="hull-blade" d="M0 -5 C-15 -12 -15 -32 2 -36 C14 -30 12 -14 0 -5 Z"/><use href="#hull-blade" transform="rotate(120)"/>
-    <use href="#hull-blade" transform="rotate(240)"/><circle r="7.5" fill="#fff1cf"/></g>`,
+    <use href="#hull-blade" transform="rotate(240)"/><circle r="7.5" fill="var(--paper)"/></g>`,
 };
 // A hand with one finger out; its tip is at the top left of the picture.
-const hand = `<svg viewBox="0 0 44 48" aria-hidden="true"><circle cx="13" cy="9" r="11" fill="#fff5cf" opacity=".45"/>
+const hand = `<svg viewBox="0 0 44 48" aria-hidden="true"><circle cx="13" cy="9" r="11" fill="var(--butter)" opacity=".7"/>
   <path d="M8 9 a5 5 0 0 1 10 0 v13 l11 3 a6 6 0 0 1 4.5 7 l-2.2 12 h-17 l-9.5 -13 a4.2 4.2 0 0 1 6.3 -5.2 l-3.1 -3.3 z"
-    fill="#fff9df" stroke="#0b3a66" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+    fill="var(--paper)" stroke="var(--text)" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
 
 export function hullView({ sea, hud, canvas, state, player, fresh, axis, line, badges, point, stop, cue, hum = () => {}, save, top, greet }) {
   const el = (tag, id, name) => {

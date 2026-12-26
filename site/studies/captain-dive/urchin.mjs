@@ -1,22 +1,23 @@
-import { createWorld } from "./reef-world.mjs?v=kid46";
-import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid46";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid46";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid46";
-import { zAt } from "./reef-sea.mjs?v=kid46";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid46";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid46";
-import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid46";
-import { restoreScenery } from "./reef-robot.mjs?v=kid46";
-import { portraits } from "./reef-lines.mjs?v=kid46";
-import { talkBox } from "./reef-talk.mjs?v=kid46";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid46";
+import { createWorld } from "./reef-world.mjs?v=kid47";
+import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid47";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid47";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid47";
+import { zAt } from "./reef-sea.mjs?v=kid47";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid47";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid47";
+import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid47";
+import { restoreScenery } from "./reef-robot.mjs?v=kid47";
+import { portraits } from "./reef-lines.mjs?v=kid47";
+import { talkBox } from "./reef-talk.mjs?v=kid47";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid47";
 import { FIELD, growth, LAST_CALL, lines, newPartner, newRound, patches, pick, reachFor, ROUND, stepPartner, stepRound,
-  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid46";
-import { kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid46";
-import { haenyeo } from "./haenyeo.mjs?v=kid46";
-import { forestStore } from "./forest-rules.mjs?v=kid46";
-import { kelpForest } from "./forest-view.mjs?v=kid46";
-import { visit } from "./jeju-visit.mjs?v=kid46";
+  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid47";
+import { kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid47";
+import { haenyeo } from "./haenyeo.mjs?v=kid47";
+import { forestStore } from "./forest-rules.mjs?v=kid47";
+import { kelpForest } from "./forest-view.mjs?v=kid47";
+import { visit } from "./jeju-visit.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
@@ -249,8 +250,8 @@ async function open() {
   }
   function portraits3() {
     const { T } = world, scene = new T.Scene();
-    scene.add(new T.HemisphereLight("#ffffff", "#c9b79a", 2.4));
-    const sun = new T.DirectionalLight("#fff2d6", 2.2);
+    scene.add(new T.HemisphereLight("#ffffff", paint.urchinWork.cardGround, 2.4));
+    const sun = new T.DirectionalLight(paint.urchinWork.cardSun, 2.2);
     sun.position.set(-3, 6, 4);
     scene.add(sun);
     const eye = new T.PerspectiveCamera(26, 168 / 132, .1, 20);

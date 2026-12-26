@@ -1,23 +1,23 @@
 // What the turtle's sea puts on the page: the name, the one button, the print and the
 // arrow at the edge, with the same shapes and places as the camera of chapter three.
-import { NEAR, LEAVE, TAG, SHOT_TIME, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid46";
-import { newSwimmer } from "./reef-motion.mjs?v=kid46";
-import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid46";
+import { NEAR, LEAVE, TAG, SHOT_TIME, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid47";
+import { newSwimmer } from "./reef-motion.mjs?v=kid47";
+import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid47";
 import { newTurtle, nextPart, photosTaken, recordPhoto, shutter, sideOf, startFor, stepTurtle, swimStep,
-  turtleWords as words } from "./far-turtle-swim.mjs?v=kid46";
+  turtleWords as words } from "./far-turtle-swim.mjs?v=kid47";
 
 export { NEAR, LEAVE };
 const PRINT_TIME = 2.2, FAREWELL = 1.7;
-export const camera = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="#0b3a66" stroke="#fff5cf" stroke-width="4"/>
-  <g transform="scale(1.25)" stroke="#092f40" stroke-width="1.6" stroke-linejoin="round">
-    <rect x="-9" y="-19" width="18" height="10" rx="3" fill="#ffac72"/>
-    <rect x="-22" y="-12" width="44" height="30" rx="7" fill="#fff1cf"/>
-    <rect x="-22" y="-3" width="44" height="12" fill="#30a19e" stroke="none" opacity=".35"/>
-    <circle cy="3" r="11.5" fill="#ffe49c"/>
-    <circle cy="3" r="7.2" fill="#104558"/>
-    <circle cx="-2.6" cy=".4" r="2.3" fill="#8df7f0" stroke="none"/>
-    <rect x="12" y="-8.5" width="6" height="4" rx="1.5" fill="#ff956d"/>
-    <circle cx="-17" cy="-21" r="4.5" fill="#ebfff2" fill-opacity="0.22" stroke="#ebfff2"/>
+export const camera = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>
+  <g transform="scale(1.25)" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="-9" y="-19" width="18" height="10" rx="3" fill="var(--coral)"/>
+    <rect x="-22" y="-12" width="44" height="30" rx="7" fill="var(--paper)"/>
+    <rect x="-22" y="-3" width="44" height="12" fill="var(--mint)" stroke="none"/>
+    <circle cy="3" r="11.5" fill="var(--butter)"/>
+    <circle cy="3" r="7.2" fill="var(--text)"/>
+    <circle cx="-2.6" cy=".4" r="2.3" fill="var(--cloud)" stroke="none"/>
+    <rect x="12" y="-8.5" width="6" height="4" rx="1.5" fill="var(--coral)"/>
+    <circle cx="-17" cy="-21" r="4.5" fill="var(--cloud)" stroke="var(--text)"/>
   </g></svg>`;
 
 export function turtleView({ sea, hud, state, player, fresh, axis, line, badges, point, stop, flash, save, keep, top }) {

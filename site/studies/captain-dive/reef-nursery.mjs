@@ -1,5 +1,6 @@
-import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid46";
-import { restoreWords as words } from "./reef-restore-lines.mjs?v=kid46";
+import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid47";
+import { restoreWords as words } from "./reef-restore-lines.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 export function growFrame(grow, flow, time, held, dt) {
   const stage = Math.min(2, Math.floor(grow / 12));
@@ -59,7 +60,7 @@ export function showNursery(dialog, state, save, finish, enableTap) {
     ctx.bezierCurveTo(x + reach*.33 - width,y - rise*.11,x + reach*.77 - width,y - rise*.68,x + reach,y - rise);
     ctx.bezierCurveTo(x + reach*.76 + width,y - rise*.55,x + reach*.31 + width,y - rise*.19,x,y);
     ctx.fill();
-    ctx.strokeStyle = "#e4dc89aa";
+    ctx.strokeStyle = paint.weed[1] + "aa";
     ctx.lineWidth = .7;
     for (let i = 1; i <= 4; i++) {
       const t = i / 5;
@@ -72,14 +73,14 @@ export function showNursery(dialog, state, save, finish, enableTap) {
   function draw(inBand) {
     const { width: w, height: h } = canvas;
     const gradient = ctx.createLinearGradient(0, 0, 0, h);
-    gradient.addColorStop(0, "#8ee4f9");
-    gradient.addColorStop(.30, "#2bc4e8");
-    gradient.addColorStop(1, "#0863a5");
+    gradient.addColorStop(0, paint.sky);
+    gradient.addColorStop(.30, paint.surface);
+    gradient.addColorStop(1, paint.deep);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 7; i++) {
       const x = i * 95 + 32 * Math.sin(time*.64+i*.63);
-      ctx.fillStyle = i % 2 ? "#c7f7ff15" : "#d8fff427";
+      ctx.fillStyle = i % 2 ? paint.paper + "18" : paint.paper + "2a";
       ctx.beginPath();
       ctx.moveTo(x-9,0);
       ctx.lineTo(x+23,0);
@@ -87,24 +88,24 @@ export function showNursery(dialog, state, save, finish, enableTap) {
       ctx.lineTo(x+56,h*.91);
       ctx.fill();
     }
-    ctx.fillStyle = "#c7f5ff91";
+    ctx.fillStyle = paint.paper + "91";
     for (let i = 0; i < 19; i++) {
       const y = 58 + i * 29, x = (i * 135 + time * (13 + water * 105)) % (w + 75) - 55;
       ctx.fillRect(x, y, 14 + water * 40, 2);
     }
-    ctx.fillStyle = "#d5c6a0";
+    ctx.fillStyle = paint.sand;
     ctx.beginPath();
     ctx.moveTo(0, 625); ctx.lineTo(110, 655); ctx.lineTo(330, 678); ctx.lineTo(w, 631);
     ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.fill();
-    ctx.fillStyle = "#e9dcb5";
+    ctx.fillStyle = paint.paper;
     for (let i = 0; i < 44; i++) ctx.fillRect((i*103.3)%w,685+(i*8.71)%57,4+i%5,2);
     const stage = Math.floor(state.grow / 12);
     for (let i = 0; i < 5; i++) {
       const x = 68 + 121 * i, y = 637 - 21 * (i % 2);
-      ctx.fillStyle = i % 2 ? "#647f82" : "#769295";
+      ctx.fillStyle = i % 2 ? paint.stone[2] : paint.stone[0];
       ctx.beginPath(); ctx.moveTo(x-43,y+25); ctx.lineTo(x-37,y-8); ctx.lineTo(x+12,y-19);
       ctx.lineTo(x+38,y-2); ctx.lineTo(x+36,y+28); ctx.fill();
-      ctx.fillStyle = "#b0c3b1";
+      ctx.fillStyle = paint.stone[1];
       ctx.beginPath();ctx.moveTo(x-37,y-8);ctx.lineTo(x+12,y-19);ctx.lineTo(x+38,y-2);ctx.lineTo(x-8,y+5);ctx.fill();
       const size = [94,153,220,292][stage] + (stage < 3 ? state.grow % 12 : 0);
       ctx.save();
@@ -113,8 +114,8 @@ export function showNursery(dialog, state, save, finish, enableTap) {
       const room = droop < 0 ? x : w - x;
       const lean = Math.sign(droop) * Math.min(Math.abs(droop), Math.atan2(room - 43, size));
       ctx.rotate(lean + Math.sin(time * (1.6 + water) + i*.95) * (inBand ? .13 : .08));
-      const base = i%2 ? "#748d3b" : "#668736", end = inBand ? "#c5c969" : "#a3ab66";
-      ctx.strokeStyle = "#536d35";
+      const base = i%2 ? paint.kelp[0] : paint.kelp[2], end = inBand ? paint.weed[1] : paint.kelp[3];
+      ctx.strokeStyle = paint.kelp[2];
       ctx.lineWidth = 5;
       ctx.beginPath();ctx.moveTo(0,1);ctx.quadraticCurveTo(-5,-size*.32,2,-size*.65);ctx.stroke();
       for (let j = 0; j < 3 + (stage > 1); j++) {
@@ -129,7 +130,7 @@ export function showNursery(dialog, state, save, finish, enableTap) {
       for (let j = 0; j < 4; j++) {
         const lift = (time * (56+7*j) + i * 43 + j*65) % (size + 132);
         const offset = Math.sin(i*3+j*3.4+lift*.021)*42;
-        ctx.strokeStyle = "#d5fbffb8";
+        ctx.strokeStyle = paint.paper + "b8";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(x+offset,y-lift,3+j*1.2,0,2*Math.PI);

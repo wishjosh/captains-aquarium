@@ -1,14 +1,15 @@
 // The mended boat sets out for the far sea. Three still views of one morning: the bow coming
 // on with the harbour behind it, the captain at the wheel, and the boat going away into the
 // light. The boat stays where it is and the water goes by, so the eye never has to chase it.
-import { T } from "./reef-world.mjs?v=kid46";
-import { createShip, cross, stations } from "./far-ship.mjs?v=kid46";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid46";
-import { makeRobot } from "./reef-robot.mjs?v=kid46";
-import { makeLighthouse } from "./reef-boat.mjs?v=kid46";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid46";
-import { SHIP } from "./far-deck-rules.mjs?v=kid46";
-import { SAIL, shotAt, viewFor, rideAt } from "./far-sail-rules.mjs?v=kid46";
+import { T } from "./reef-world.mjs?v=kid47";
+import { createShip, cross, stations } from "./far-ship.mjs?v=kid47";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid47";
+import { makeRobot } from "./reef-robot.mjs?v=kid47";
+import { makeLighthouse } from "./reef-boat.mjs?v=kid47";
+import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid47";
+import { SHIP } from "./far-deck-rules.mjs?v=kid47";
+import { SAIL, shotAt, viewFor, rideAt } from "./far-sail-rules.mjs?v=kid47";
+import { paint as tone, glslRaw } from "./palette.mjs?v=kid47";
 
 const S = SHIP.scale, DECK = SHIP.deck, CELL = 2;
 const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -46,15 +47,15 @@ function sky(scene) {
         // Towards the sun the low sky is warm; away from it the blue is clear and deep.
         float side = clamp(.5 + .5*dot(normalize(d.xz + 1e-5), normalize(sun.xz)), 0., 1.);
         float warm = pow(side, 16.);
-        vec3 low = mix(paint(vec3(.72,.89,.97)), paint(vec3(1.,.86,.62)), warm*.75);
-        vec3 mid = paint(vec3(.37,.70,.96));
-        vec3 high = paint(vec3(.15,.48,.90));
+        vec3 low = mix(paint(${glslRaw(tone.sky)}), paint(vec3(1.,.86,.62)), warm*.75);
+        vec3 mid = paint(${glslRaw(tone.far.skyMid)});
+        vec3 high = paint(${glslRaw(tone.far.zenith)});
         vec3 color = mix(low, mid, smoothstep(0., mix(.17,.12,warm), up));
         color = mix(color, high, smoothstep(.14,.62,up));
         float r = length(d - sun);
         color += paint(vec3(1.,.80,.45)) * (exp(-r*15.)*.6 + exp(-r*5.)*.11);
         color = mix(color, vec3(1.,.97,.86), 1. - smoothstep(.027,.032,r));
-        if (d.y < 0.) color = mix(low, paint(vec3(.50,.80,.93)), smoothstep(0.,-.03,d.y));
+        if (d.y < 0.) color = mix(low, paint(${glslRaw(tone.mist)}), smoothstep(0.,-.03,d.y));
         gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
       }`,
@@ -103,19 +104,19 @@ function water(scene, uniforms) {
         vec2 sunward = normalize(sun.xz);
         // A face that leans to the sun is lit, one that leans away is the deep blue.
         float lean = clamp(dot(n.xz, sunward)*5.5, -1., 1.);
-        vec3 color = mix(paint(vec3(.05,.50,.76)), paint(vec3(.03,.36,.66)), smoothstep(0.,1.,-lean));
-        color = mix(color, paint(vec3(.22,.74,.88)), smoothstep(0.,1.,lean));
+        vec3 color = mix(paint(${glslRaw(tone.beds[2][1])}), paint(${glslRaw(tone.deep)}), smoothstep(0.,1.,-lean));
+        color = mix(color, paint(${glslRaw(tone.surface)}), smoothstep(0.,1.,lean));
         // The sky lies on the water where it is seen at a low angle.
         float glance = pow(1. - max(dot(n,v),0.), 4.);
         float side = pow(clamp(.5 + .5*dot(-normalize(v.xz + 1e-5), sunward), 0., 1.), 44.);
-        color = mix(color, paint(vec3(.46,.79,.96)), glance*.42);
+        color = mix(color, paint(${glslRaw(tone.mist)}), glance*.42);
         // Whole faces flash where they throw the sun back at the eye.
         float flash = max(dot(reflect(-v,n), sun), 0.);
         color += paint(vec3(1.,.90,.66)) * smoothstep(.992,.999,flash)*.9;
         // Far off the faces are too small to see: the sea pales into the morning, and the
         // sun's road is many separate glints, not one white patch.
         float haze = smoothstep(200.,1500.,far);
-        color = mix(color, paint(vec3(.50,.82,.97)), haze*.8);
+        color = mix(color, paint(${glslRaw(tone.sky)}), haze*.8);
         color += paint(vec3(1.,.74,.42)) * side * haze * .34;
         float road = smoothstep(.972,.9996, max(dot(reflect(-v, vec3(0.,1.,0.)), sun), 0.)) * smoothstep(70.,160.,far);
         vec2 w = p.xz + travel;
@@ -222,7 +223,7 @@ function wash(scene, uniforms) {
         vec2 f2 = fract(g2) - .5;
         float crumb = step(abs(f2.x) + abs(f2.y), .3) * step(hash(floor(g2)) + .35, max(lane, side)*1.1);
         float white = max(fleck, crumb);
-        vec3 color = mix(paint(vec3(.72,.93,.98)), vec3(1.), white);
+        vec3 color = mix(paint(${glslRaw(tone.cloud)}), vec3(1.), white);
         gl_FragColor = vec4(color, max(pale*.9, white));
         #include <colorspace_fragment>
       }`,
@@ -237,10 +238,10 @@ function wash(scene, uniforms) {
 // along it with the water and break up. Two colours only: white, and a pale sky blue.
 const chance = i => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
 function foam(scene, count, place) {
-  const material = new T.MeshLambertMaterial({ flatShading: true, emissive: "#a9cbdc", emissiveIntensity: .45 });
+  const material = new T.MeshLambertMaterial({ flatShading: true, emissive: tone.far.foamGlow, emissiveIntensity: .45 });
   const lumps = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), material, count);
   lumps.frustumCulled = false;
-  const tones = [new T.Color("#ffffff"), new T.Color("#ffffff"), new T.Color("#d2f0fb")];
+  const tones = [new T.Color("#ffffff"), new T.Color("#ffffff"), new T.Color(tone.cloud)];
   for (let i = 0; i < count; i++) lumps.setColorAt(i, tones[i % 3]);
   scene.add(lumps);
   const pivot = new T.Object3D(), spot = { x: 0, y: 0, z: 0, size: 0 };
@@ -261,7 +262,7 @@ function foam(scene, count, place) {
 // a dark basalt mole and the red and white lighthouse of the first sea at its end.
 function land(scene) {
   const root = new T.Group(), b = meshBuilder(T);
-  const haze = new T.Color("#cdeaf6");
+  const haze = new T.Color(tone.sky);
   const shade = (color, amount) => "#" + new T.Color(color).lerp(haze, amount).getHexString();
   const cones = [[.7, .46, .085, .07], [2.2, .55, .07, .06], [3.6, .38, .06, .055], [5.2, .6, .08, .07], [4.4, .78, .05, .05], [1.3, .8, .055, .05]];
   const rings = 26, spokes = 44, W = 222, H = 33, D = 130;
@@ -273,10 +274,10 @@ function land(scene) {
     for (const [ca, cu, ch, cw] of cones) h += ch * Math.exp(-((Math.hypot(r * Math.cos(a) - cu * Math.cos(ca), r * Math.sin(a) - cu * Math.sin(ca)) / cw) ** 2));
     return [r * Math.cos(a) * W, u >= 1 ? -1 : h * H, r * Math.sin(a) * D];
   };
-  const greens = ["#5f9a72", "#6ea47c", "#7aa587", "#86a58f", "#97a8a3", "#a9b2b3"];
+  const greens = tone.far.island;
   for (let i = 0; i < rings; i++) for (let j = 0; j < spokes; j++) {
     const a = point(i, j), c = point(i, j + 1), d = point(i + 1, j + 1), e = point(i + 1, j);
-    const high = Math.min(5, Math.floor((a[1] + d[1]) / 2 / H * 6.4)), near = i > rings - 3 ? "#b7c8ad" : greens[high];
+    const high = Math.min(5, Math.floor((a[1] + d[1]) / 2 / H * 6.4)), near = i > rings - 3 ? tone.far.islandFoot : greens[high];
     if (i === 0) b.triangle(a, d, e, shade(near, .42));
     else { b.triangle(a, c, d, shade(near, .42)); b.triangle(a, d, e, shade(greens[Math.min(5, high + (j % 2))], .46)); }
   }
@@ -301,16 +302,16 @@ function land(scene) {
     pivot.rotation.set(i * .21, i * 1.7, i * .54);
     pivot.updateMatrix();
     stones.setMatrixAt(i, pivot.matrix);
-    stones.setColorAt(i, new T.Color(["#3f4b58", "#4c5964", "#59626b", "#465360"][i % 4]));
+    stones.setColorAt(i, new T.Color(tone.shore[i % 4]));
     // White water where the swell meets the stones.
     const ring = 7, rx = sx * 1.12, rz = sz * 1.12;
     for (let k = 0; k < ring; k++) {
       const a0 = k / ring * 2 * Math.PI + i, a1 = (k + 1) / ring * 2 * Math.PI + i;
-      foam.triangle([x, .12, z], [x + Math.cos(a1) * rx, .12, z + Math.sin(a1) * rz], [x + Math.cos(a0) * rx, .12, z + Math.sin(a0) * rz], "#f1ffff");
+      foam.triangle([x, .12, z], [x + Math.cos(a1) * rx, .12, z + Math.sin(a1) * rz], [x + Math.cos(a0) * rx, .12, z + Math.sin(a0) * rz], tone.foam);
     }
   });
   root.add(stones);
-  const surf = new T.Mesh(foam.finish(), new T.MeshBasicMaterial({ color: "#eefcff", transparent: true, opacity: .8, depthWrite: false }));
+  const surf = new T.Mesh(foam.finish(), new T.MeshBasicMaterial({ color: tone.foam, transparent: true, opacity: .8, depthWrite: false }));
   surf.renderOrder = 1;
   root.add(surf);
   const light = new T.Group();

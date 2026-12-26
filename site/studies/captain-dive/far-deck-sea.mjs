@@ -2,16 +2,17 @@
 // to four: the captain walks the deck, the dolphins pass in the water beside it, and the view
 // follows the captain without ever turning. At the rail the camera is raised, and the far sea
 // of `far-deck-lens.mjs` takes the screen until the photograph is taken.
-import { T } from "./reef-world.mjs?v=kid46";
-import { createShip, cross, stations } from "./far-ship.mjs?v=kid46";
-import { createDolphin } from "./far-dolphin.mjs?v=kid46";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid46";
-import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid46";
-import { softLight } from "./far-turtle-sea.mjs?v=kid46";
-import { viewTall } from "./far-hull-swim.mjs?v=kid46";
-import { lensSea } from "./far-deck-lens.mjs?v=kid46";
-import { SHIP, VIEW, leanFor } from "./far-deck-rules.mjs?v=kid46";
-import { cameraModel } from "./reef-restore-work.mjs?v=kid46";
+import { T } from "./reef-world.mjs?v=kid47";
+import { createShip, cross, stations } from "./far-ship.mjs?v=kid47";
+import { createDolphin } from "./far-dolphin.mjs?v=kid47";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid47";
+import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid47";
+import { softLight } from "./far-turtle-sea.mjs?v=kid47";
+import { viewTall } from "./far-hull-swim.mjs?v=kid47";
+import { lensSea } from "./far-deck-lens.mjs?v=kid47";
+import { SHIP, VIEW, leanFor } from "./far-deck-rules.mjs?v=kid47";
+import { cameraModel } from "./reef-restore-work.mjs?v=kid47";
+import { paint, glsl } from "./palette.mjs?v=kid47";
 
 // The dolphins are as long beside the boat as they are in life.
 export const DOLPHIN = 1.6;
@@ -38,7 +39,7 @@ function openWater(scene) {
       void main() {
         vec2 q = p.xz, w = vec2(q.x*.94 + q.y*.34, q.y*.94 - q.x*.34);
         float swell = sin(w.y*.55 + sin(w.x*.31 + time*.21) + time*.33) + sin(w.x*.47 - w.y*.23 - time*.17);
-        vec3 color = mix(vec3(.06,.57,.79), vec3(.13,.69,.86), smoothstep(-1.6,1.6,swell));
+        vec3 color = mix(${glsl(paint.surface)}, ${glsl(paint.mist)}, smoothstep(-1.6,1.6,swell));
         float trough = sin(w.y*2.3 + sin(w.x*.8 - time*.3) - time*.7);
         color *= 1. - .05*smoothstep(.2,1.,trough);
         float crest = sin(w.y*5.2 + sin(w.x*1.1 + time*.5) + time*1.2);
@@ -79,7 +80,7 @@ function waterline(scene) {
     corners.push(a[0], 0, a[1], b[0], 0, b[1], b[2], 0, b[3], a[0], 0, a[1], b[2], 0, b[3], a[2], 0, a[3]);
   }
   const band = mesh(scene, new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(corners, 3)),
-    new T.MeshBasicMaterial({ color: "#f2ffff", transparent: true, opacity: .62, depthWrite: false, side: T.DoubleSide }), 0, .02, 0);
+    new T.MeshBasicMaterial({ color: paint.foam, transparent: true, opacity: .62, depthWrite: false, side: T.DoubleSide }), 0, .02, 0);
   return band;
 }
 
@@ -96,7 +97,7 @@ export function deckSea({ renderer, canvas, captain, keep }) {
   scene.add(ship.root);
   // The boat lies in the water: a soft dark edge where the planks go under.
   const hullShade = mesh(scene, new T.CircleGeometry(1, 40), new T.MeshBasicMaterial({
-    color: "#0d4a6c", transparent: true, opacity: .3, depthWrite: false }), 0, .012, 0);
+    color: paint.cast, transparent: true, opacity: .3, depthWrite: false }), 0, .012, 0);
   hullShade.rotation.x = -Math.PI / 2;
   hullShade.scale.set(15.6, 4.9, 1);
   const foamLine = waterline(scene);
@@ -114,7 +115,7 @@ export function deckSea({ renderer, canvas, captain, keep }) {
   // White water round a dolphin at the surface: two long rings that widen and fade.
   const wash = [0, 1].map(() => {
     const ring = mesh(scene, new T.RingGeometry(.84, 1, 36), new T.MeshBasicMaterial({
-      color: "#f4ffff", transparent: true, depthWrite: false, side: T.DoubleSide }), 0, .03, 0);
+      color: paint.foam, transparent: true, depthWrite: false, side: T.DoubleSide }), 0, .03, 0);
     ring.rotation.x = -Math.PI / 2;
     ring.visible = false;
     return ring;
@@ -219,7 +220,7 @@ export function deckSea({ renderer, canvas, captain, keep }) {
     clock.warm.value = value;
     if (sea) sunTan.value = sea.x / -sea.z;
     clock.sun.value = sunTan.value;
-    foamLine.material.color.set("#f2ffff").lerp(warmSun, value * .5);
+    foamLine.material.color.set(paint.foam).lerp(warmSun, value * .5);
     sunLight.color.copy(coolSun).lerp(warmSun, value);
   }
 

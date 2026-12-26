@@ -1,27 +1,28 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid46";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid46";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid46";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid46";
-import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid46";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid46";
-import { newCatshark } from "./reef-catshark.mjs?v=kid46";
-import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid46";
-import { yardSand } from "./reef-grouper.mjs?v=kid46";
-import { clearedUrchin } from "./reef-restore-state.mjs?v=kid46";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid46";
-import { makeBowl } from "./reef-bowl.mjs?v=kid46";
-import { BUOYS } from "./reef-buoys.mjs?v=kid46";
-import { KidCaptain } from "./kid-captain.mjs?v=kid46";
-import { rootFan } from "./kid-body.mjs?v=kid46";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid46";
-import { Parrot } from "./kid-parrot.mjs?v=kid46";
-import { SwimCamera } from "./kid-camera.mjs?v=kid46";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid47";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid47";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid47";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid47";
+import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid47";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid47";
+import { newCatshark } from "./reef-catshark.mjs?v=kid47";
+import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid47";
+import { yardSand } from "./reef-grouper.mjs?v=kid47";
+import { clearedUrchin } from "./reef-restore-state.mjs?v=kid47";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid47";
+import { makeBowl } from "./reef-bowl.mjs?v=kid47";
+import { BUOYS } from "./reef-buoys.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
+import { KidCaptain } from "./kid-captain.mjs?v=kid47";
+import { rootFan } from "./kid-body.mjs?v=kid47";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid47";
+import { Parrot } from "./kid-parrot.mjs?v=kid47";
+import { SwimCamera } from "./kid-camera.mjs?v=kid47";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid46";
-import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid46";
-import { loadReefModels } from "./reef-fish.mjs?v=kid46";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid46";
-import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid46";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid47";
+import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid47";
+import { loadReefModels } from "./reef-fish.mjs?v=kid47";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid47";
+import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid47";
 import {
   reef,
   beach as beachTerrain,
@@ -44,7 +45,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid46";
+} from "./reef-motion.mjs?v=kid47";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -134,9 +135,7 @@ function makeCliffs(scene, rockAsset, cliffs, shelf, bottom) {
     if (n.isMesh && ["rocks-2", "rocks-3"].includes(n.name))
       templates.push(n.geometry);
   });
-  const darks = ["#515f68", "#606d70", "#465c63", "#586a6f"];
-  const chalk = ["#fff6e8", "#ffdbd8", "#f3eae3", "#ffd3ce"];
-  const basalt = ["#2a4057", "#364c60", "#263d53", "#374863"];
+  const darks = paint.stone, chalk = paint.chalk, basalt = paint.basalt;
   for (const [i, source] of templates.entries()) {
     const g = source.clone();
     g.computeBoundingBox();
@@ -178,11 +177,11 @@ function makeCliffs(scene, rockAsset, cliffs, shelf, bottom) {
         colors[(j + 1) % 4],
       ]);
     });
-    patches(shelf ?? scene,g,mat("#ffffff"),items);
+    patches(shelf ?? scene,shelf ? grounded(g,.02,.8) : g,shelf ? paintedRock() : mat("#ffffff"),items);
   }
 }
 function makeKelp(scene, cliffs, bottom) {
-  const tint = ["#49784c", "#63874b", "#437968", "#779453"];
+  const tint = paint.kelp;
   const time = { value: 0 },
     captain = { value: v() };
   for (let kind = 0; kind < 2; kind++) {
@@ -230,7 +229,7 @@ function makeKelp(scene, cliffs, bottom) {
           const angle = i * 1.25 + kind * 0.61;
           const k = 0.42 + 0.36 * seed(i + x);
           items.push([x + w * 0.48 * Math.sin(angle), bottom(x, z) + h * 0.71 - 0.19,
-            z + d * 0.5 * Math.cos(angle), k, k, k, angle, ["#549032", "#8fb446", "#528046"][i % 3]]);
+            z + d * 0.5 * Math.cos(angle), k, k, k, angle, paint.weed[i % 3]]);
         }
       }
       for (const [cx,cd,w,r] of forests) {
@@ -246,6 +245,52 @@ function makeKelp(scene, cliffs, bottom) {
   }
   return { time, captain };
 }
+// Rocks painted darker and bluer toward the foot, so they sit in the floor, not on it. Each face keeps mostly
+// one shade of its own, so the cut stays crisp. The paint is in the shape itself: nothing more to draw.
+// `foot` and `clear` are the heights in the shape between which the shade fades.
+function grounded(source, foot, clear) {
+  const g = source.index ? source.toNonIndexed() : source.clone(), p = g.attributes.position, colors = [];
+  const shade = y => .66*(1-T.MathUtils.smoothstep(y,foot,clear));
+  for (let i=0;i<p.count;i+=3) {
+    const face=shade((p.getY(i)+p.getY(i+1)+p.getY(i+2))/3);
+    for (let j=i;j<i+3;j++) {
+      const k=.7*face+.3*shade(p.getY(j));
+      colors.push(1-k,1-k*.86,1-k*.68);
+    }
+  }
+  g.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+  return g;
+}
+// The dark line where a loose stone meets the floor: a ring that fades outward and follows the floor's own slope.
+// It leans a little to the lower right, away from the light.
+function makeContacts(root, bottom, stones) {
+  const sides=12, groups=new Map();
+  for (const [x,y,z,w,,r,turn] of stones) {
+    if (Math.min(w,r)<=.3 || y-bottom(x,z)>=.2) continue;
+    const key=Math.floor((x+6)/12)+":"+Math.floor((z+8)/16);
+    if (!groups.has(key)) groups.set(key,{at:[],shade:[],index:[]});
+    const {at,shade,index}=groups.get(key), first=at.length/3, cos=Math.cos(turn), sin=Math.sin(turn);
+    for (const [reach,dark] of [[.6,.5],[.98,.42],[1.4,0]]) for (let i=0;i<sides;i++) {
+      const a=i/sides*Math.PI*2, u=w*reach*Math.cos(a), t=r*reach*Math.sin(a);
+      const px=x+.07*w+u*cos+t*sin, pz=z+.05*r-u*sin+t*cos;
+      at.push(px,bottom(px,pz)+.05,pz); shade.push(1,1,1,dark);
+    }
+    for (let ring=0;ring<2;ring++) for (let i=0;i<sides;i++) {
+      const a=first+ring*sides+i, b=first+ring*sides+(i+1)%sides;
+      index.push(a,b,a+sides, b,b+sides,a+sides);
+    }
+  }
+  const material = new T.MeshBasicMaterial({ color:paint.contact, vertexColors:true, transparent:true, depthWrite:false,
+    side:T.DoubleSide, forceSinglePass:true, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  for (const {at,shade,index} of groups.values()) {
+    const g=new T.BufferGeometry();
+    g.setAttribute("position",new T.Float32BufferAttribute(at,3));
+    g.setAttribute("color",new T.Float32BufferAttribute(shade,4));
+    g.setIndex(index);
+    const m=new T.Mesh(g,material); m.name="contacts"; root.add(m);
+  }
+}
+const paintedRock = () => new T.MeshLambertMaterial({ color:"#ffffff", flatShading:true, vertexColors:true });
 // Split repeated geometry into small patches so a portrait camera only draws
 // nearby blades and rocks. All positions come from the same bed as the swimmer.
 function patches(root, geometry, material, items) {
@@ -257,15 +302,16 @@ function patches(root, geometry, material, items) {
   }
   for (const group of groups.values()) batch(root,geometry,material,group);
 }
-// Soda blue. Mix the deep swatch with scattered light for broad fields.
+// The sea's colours come from the one set. Mix the deep swatch with scattered light for broad fields.
 // Surface and floor colours combine in the deck view. Leave models alone.
-const sea = {
-  sky: "#7fd6ff", surface: "#2bc4e8", deep: "#0a6fb5", sand: "#fff1c9",
-  mist: "#57c6e4", rope: "#7bd4fb", foam: "#ffffff", signal: "#fffb96",
-  daylight: "#e8f9ff", bounce: "#91a9be", sun: "#fff7e3",
-  shelf: "#49bbdc", shallows: "#bce5ef", shade: "#275c84",
-  beds: [[35,"#3fa6c4"], [52,"#409ac3"], [80,"#3789bb"], [112,"#307eb1"]],
-};
+const sea = paint;
+// Sunlight on the floor: thin bright lines that cross and part like a net, dimmer as the water deepens.
+// The lines lie where two bent waves cancel, so they always join; one finer layer breaks up the cells.
+const sunNet = `vec2 bent=bed+.42*vec2(sin(bed.y*1.13+tide*.41)+.5*sin(bed.y*2.3-tide*.3),sin(bed.x*1.27-tide*.35)+.5*sin(bed.x*2.1+tide*.27));
+float broad=abs(sin(bent.x*2.05)+sin(bent.y*1.85)+.3*sin(bent.x*.7-bent.y*.9+tide*.2));
+float fine=abs(sin(bent.x*3.3+bent.y*1.4+1.7)+sin(bent.y*3.1-bent.x*1.2));
+float sunlit=((1.-smoothstep(.02,.34,broad))*.30+(1.-smoothstep(0.,.3,fine))*.09-.05)*mix(1.,.5,smoothstep(-20.,-75.,bed.y));
+`;
 function makeSeaFloor(root,bottom) {
   const time = {value:0}, cutaway = {value:false};
   const material = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
@@ -274,13 +320,14 @@ function makeSeaFloor(root,bottom) {
     s.vertexShader="varying vec2 bed;\n"+s.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\nbed=position.xz;");
     s.fragmentShader="uniform float tide;varying vec2 bed;\n"+s.fragmentShader.replace("#include <color_fragment>",
-      "#include <color_fragment>\nfloat wave=sin(bed.x*2.55+sin(bed.y*2.+tide*.46))+sin(bed.y*2.15+sin(bed.x*2.55-tide*.28));float edge=3.25+.9*sin((bed.y+100.)*.48)+.28*sin((bed.y+100.)*1.09);float sandAmount=smoothstep(0.,3.25,edge-bed.x)*smoothstep(0.,1.7,min(bed.x+13.,min(bed.y+104.,-96.-bed.y)));float ripple=sin(bed.y*10.+sin(bed.x*1.7)+.4*sin(bed.x*4.));diffuseColor.rgb*=(.97+.14*smoothstep(1.46,1.91,wave))*(1.+sandAmount*.095*ripple);");
+      "#include <color_fragment>\n"+sunNet+"float edge=3.25+.9*sin((bed.y+100.)*.48)+.28*sin((bed.y+100.)*1.09);float sandAmount=smoothstep(0.,3.25,edge-bed.x)*smoothstep(0.,1.7,min(bed.x+13.,min(bed.y+104.,-96.-bed.y)));float ripple=sin(bed.y*10.+sin(bed.x*1.7)+.4*sin(bed.x*4.));diffuseColor.rgb*=(1.+sunlit)*(1.+sandAmount*.095*ripple);");
   };
   const slate = new T.Color(sea.shade), shelf = new T.Color(sea.shelf);
   // Pale streaks in the floor seen through the water, not the rock meshes.
   const chalk = new T.Color(sea.shallows);
   const sand = new T.Color(sea.sand).lerp(shelf, .20);
-  const seabedSand = new T.Color("#cbbd97");
+  const seabedSand = new T.Color(paint.bedSand);
+  const raySand = new T.Color(paint.raySand);
   for(let left=-48;left<48;left+=16) for(let near=-16;near<160;near+=16) {
     const g = new T.PlaneGeometry(16,16,20,20).rotateX(-Math.PI/2);
     g.translate(left+8,0,zAt(near+8));
@@ -289,7 +336,7 @@ function makeSeaFloor(root,bottom) {
       const x=pos.getX(i),z=pos.getZ(i),d=offshore(z);
       pos.setY(i,bottom(x,z));
       const c=shelf.clone();
-      for (const [edge,color] of sea.beds)
+      for (const [edge,color] of [...sea.beds,...sea.bedsDeep])
         c.lerp(new T.Color(color),T.MathUtils.smoothstep(d+.8*Math.sin(x),edge-4,edge+4));
       const grain=seed(x*13+z*7);
       if (d<38 && d>0) {
@@ -314,7 +361,7 @@ function makeSeaFloor(root,bottom) {
       c.lerp(seabedSand, yardSand(x, z) * .82);
       const fineSand = stingraySand(x, z);
       if (fineSand) {
-        c.lerp(seabedSand, fineSand * .44);
+        c.lerp(raySand, fineSand * .6);
         c.multiplyScalar(1 + .098 * fineSand * Math.sin(z * 2.75 + Math.sin(x * .61)));
       }
       c.multiplyScalar(.92+.09*grain+.045*Math.sin(z*1.2+x*.42));
@@ -327,25 +374,25 @@ function makeSeaFloor(root,bottom) {
   return {time,cutaway};
 }
 function makeBanks(root,bottom,bareRocks) {
-  const stones=[],branches=[],lights=[];
+  const stones=[],branches=[],lights=[],{den,gravel}=paint;
   const stone=(x,d,w,h,r,color,offset=0,turn=0)=>
     stones.push([x,bottom(x,zAt(d))+offset,zAt(d),w,h,r,turn,color]);
   for (const [x,z,w,r,h] of [GROTTO,DEN,EAVE,...jambs]) {
     const d=offshore(z);
-    stone(x,d,w,h*.59,r,"#273948",h*.38);
+    stone(x,d,w,h*.59,r,den.wall,h*.38);
     if(w<1)continue;
-    stone(x,d-r*.56,w*.55,h*.45,r*.66,"#08192a",h*.33);
-    stone(x,d-.62,w*1.08,h*.25,r*.97,"#526974",h*.81,.09);
-    for(const s of [-1,1])stone(x+s*w*.73,d-1,w*.32,h*.48,r*.64,"#384f61",h*.38,s*.28);
+    stone(x,d-r*.56,w*.55,h*.45,r*.66,den.hollow,h*.33);
+    stone(x,d-.62,w*1.08,h*.25,r*.97,den.cap,h*.81,.09);
+    for(const s of [-1,1])stone(x+s*w*.73,d-1,w*.32,h*.48,r*.64,den.side,h*.38,s*.28);
   }
   // Recessed mouth beneath the offshore ledge, between its two basalt jambs.
   const [cx,cz,,radius] = DEN, lip = offshore(cz) - radius;
-  stone(cx,lip,1.56,1.08,.77,"#030e22",.91);
+  stone(cx,lip,1.56,1.08,.77,den.mouth,.91);
   for (const side of [-1,1]) {
-    stone(cx+side*1.56,lip,.56,1.1,.65,"#435d72",.87);
-    stone(cx+side*1.06,lip+.05,.8,.48,.68,"#596f7d",1.92,side*.22);
+    stone(cx+side*1.56,lip,.56,1.1,.65,den.jamb,.87);
+    stone(cx+side*1.06,lip+.05,.8,.48,.68,den.sill,1.92,side*.22);
   }
-  stone(cx,lip+.08,.67,.46,.63,"#3f5766",2.18);
+  stone(cx,lip+.08,.67,.46,.63,den.step,2.18);
   for(let i=0;i<1120;i++) {
     const x=seed(i+1)*66-33,d=3+seed(i+911)*131;
     const bright=brightRock(x,zAt(d));
@@ -356,21 +403,21 @@ function makeBanks(root,bottom,bareRocks) {
     const z = zAt(d);
     if (d > 114 && d < 127 && (sandPatch(x, z) > .3 || yardSand(x, z) > .25 || gurnardResidents.some(home =>
       Math.hypot(x - home.x, z - home.z) < home.radius + reefSizes[GURNARD_ID].radius + 1.4*r))) continue;
-    stone(x,d,r*1.4,r*.34,r,bright?["#ffb8b1","#ffe7da","#fff2d9"][i%3]:
-      d<35?"#767e75":d<52&&i%3===0?"#efd4c1":"#405569",.03,i);
+    stone(x,d,r*1.4,r*.34,r,bright?gravel.bright[i%3]:
+      d<35?gravel.near:d<52&&i%3===0?gravel.pale:gravel.far,.03,i);
   }
   for(let i=0;i<70;i++){
     const x=-21+seed(i+45)*7-3.5,d=25+seed(i+84)*6-3;
-    stone(x,d,1,.36,.96,"#435965",.12,i);
+    stone(x,d,1,.36,.96,gravel.crust,.12,i);
   }
-  for(const [x,d,r] of urchins)stone(x,d,.58,.16,.47,"#fff0dc",0,x);
+  for(const [x,d,r] of urchins)stone(x,d,.58,.16,.47,gravel.plate,0,x);
   for(let i=0;i<26;i++){
     const a=i*.225+.36;
-    stone(pool[0]+3*Math.sin(a),pool[1]+2*Math.cos(a),.83,.87,.71,"#3c5054",.24,i);
+    stone(pool[0]+3*Math.sin(a),pool[1]+2*Math.cos(a),.83,.87,.71,gravel.rim,.24,i);
   }
-  stone(...pool,2.9,.12,1.72,"#51dccc",.16);
+  stone(...pool,2.9,.12,1.72,paint.pool,.16);
   for(const [cx,cd,w,r] of forests)
-    for(let i=0;i<42;i++)stone(cx+w*seed(i+cd)*2-w,cd+r*seed(i+cx)*2-r,.93,.26,.81,i%4?"#445f5e":"#eac9b6",.03,i);
+    for(let i=0;i<42;i++)stone(cx+w*seed(i+cd)*2-w,cd+r*seed(i+cx)*2-r,.93,.26,.81,i%4?gravel.forest:gravel.forestPale,.03,i);
   for (const patch of [sargassum,...corals]){
     const [cx,cd,w,r]=patch,weed=patch===sargassum;
     for(let i=0;i<(weed?65:29);i++){
@@ -378,23 +425,24 @@ function makeBanks(root,bottom,bareRocks) {
       const h=(.46+.92*seed(i+cd))*(weed?1.3:1),z=zAt(d),floor=bottom(x,z);
       // The lionfish hovers over bare ground: its red bands would be lost among the coral.
       if(!weed&&lionfishResidents.some(home=>Math.hypot(x-home.x,z-home.z)<LION.bare))continue;
-      const color=weed?["#d19729","#b38d21","#efbd39"][i%3]:["#ff7652","#ed5580","#ffac69","#d96799"][i%4];
-      if(!weed)stone(x,d,.65,.34,.6,"#674965",.06,a);
+      const color=weed?paint.sargassum[i%3]:paint.corals[i%4];
+      if(!weed)stone(x,d,.65,.34,.6,paint.coralFoot,.06,a);
       branches.push([x,floor+h*.46,z,.095,h,.095,0,color]);
       for (const side of [-1,1]) {
         branches.push([x+side*h*.19,floor+h*.68,z,.078,h*.64,.078,side*-.66,color]);
-        lights.push([x+side*h*.37,floor+h*.92,z,.12,.16,.12,0,weed?"#ffdf78":"#ffdcaf"]);
+        lights.push([x+side*h*.37,floor+h*.92,z,.12,.16,.12,0,weed?paint.sargassumTip:paint.coralTip]);
       }
     }
   }
   for(const [x,d,w,h,r,color] of bareRocks)stone(x,d,w,h,r,color,.06,x+d);
   const white=mat("#ffffff");
-  patches(root,new T.DodecahedronGeometry(1),white,stones);
+  patches(root,grounded(new T.DodecahedronGeometry(1),-.1,.95),paintedRock(),stones);
+  makeContacts(root,bottom,stones);
   patches(root,new T.OctahedronGeometry(1),white,lights);
   patches(root,new T.CylinderGeometry(.6,1,1,5),white,branches.map(([x,y,z,w,h,r,roll,c])=>[x,y,z,w,h,r,0,c,roll]));
   const marks=[];
   for(let x=-33;x<=33;x++)marks.push([x,bottom(x,FOREST_EDGE)+.28,FOREST_EDGE,.69,.09,.14,0]);
-  return batch(root,new T.BoxGeometry(),new T.MeshBasicMaterial({color:"#ffe477"}),marks);
+  return batch(root,new T.BoxGeometry(),new T.MeshBasicMaterial({color:paint.edge}),marks);
 }
 
 // Young fish share three instanced meshes. The larger fish lead each group,
@@ -479,7 +527,7 @@ function makeUrchins(scene, bottom) {
   spikes.computeVertexNormals();
   const items = [];
   for(const [x,d,r] of urchins)
-    items.push([x,bottom(x,zAt(d))+.16+r*.55,zAt(d),r,r,r,d,"#493958"]);
+    items.push([x,bottom(x,zAt(d))+.16+r*.55,zAt(d),r,r,r,d,paint.urchin]);
   const removable = items.filter(([x,,z]) => clearedUrchin(x,z));
   const permanent = items.filter(([x,,z]) => !clearedUrchin(x,z));
   if (permanent.length) batch(scene, spikes, mat("#ffffff"), permanent);
@@ -491,9 +539,9 @@ export function makeBuoy(scene, home, bottom) {
   const buoy = new T.Group();
   scene.add(buoy);
   buoy.position.set(home.x, 0, home.z);
-  const orange = mat("#ff8652"),
-    cream = mat("#fff1d2"),
-    dark = mat("#3b5259");
+  const { buoy: tone } = paint, orange = mat(tone.float),
+    cream = mat(tone.band),
+    dark = mat(tone.sinker);
   const float = new T.Group();
   buoy.add(float);
   // Roll around the float's center, always directly above the sinker.
@@ -511,7 +559,7 @@ export function makeBuoy(scene, home, bottom) {
   const flag = mesh(
     float,
     new T.PlaneGeometry(0.5, 0.27),
-    new T.MeshBasicMaterial({ color: "#ff8956", side: T.DoubleSide }),
+    new T.MeshBasicMaterial({ color: tone.flag, side: T.DoubleSide }),
     0.23,
     0.94,
     0,
@@ -521,15 +569,15 @@ export function makeBuoy(scene, home, bottom) {
   if (home !== HOME) {
     // Orange and cream beads mark the rope at swimming depth.
     batch(buoy, new T.SphereGeometry(1, 10, 6), mat("#ffffff"), [
-      [0, low + 1.8, 0, 0.29, 0.29, 0.29, 0, "#ff8652"],
-      [0, low + 2.35, 0, 0.14, 0.14, 0.14, 0, "#fff1d2"],
-      [0, low + 2.8, 0, 0.17, 0.17, 0.17, 0, "#ff8652"],
+      [0, low + 1.8, 0, 0.29, 0.29, 0.29, 0, tone.float],
+      [0, low + 2.35, 0, 0.14, 0.14, 0.14, 0, tone.band],
+      [0, low + 2.8, 0, 0.17, 0.17, 0.17, 0, tone.float],
     ]);
   }
   mesh(
     buoy,
     new T.CylinderGeometry(0.028, 0.033, -low, 7),
-    mat("#ba945f"),
+    mat(tone.line),
     0,
     low / 2,
     0,
@@ -546,7 +594,7 @@ export function makeBuoy(scene, home, bottom) {
     buoy,
     new T.TorusGeometry(1.02, 0.036, 5, 54),
     new T.MeshBasicMaterial({
-      color: "#fff0a5",
+      color: tone.ring,
       transparent: true,
       opacity: 0.76,
     }),
@@ -567,7 +615,7 @@ function shadow(scene) {
     scene,
     new T.CircleGeometry(1, 20),
     new T.MeshBasicMaterial({
-      color: "#154c56",
+      color: paint.cast,
       transparent: true,
       opacity: 0.18,
       depthWrite: false,
@@ -581,7 +629,7 @@ function shadow(scene) {
 }
 export function shoreStones(bottom) {
   const stones = [];
-  const palette = ["#25333c", "#39474e", "#303b41", "#435157"];
+  const palette = paint.shore;
   for (let i = 0; i < 78; i++) {
     const x = i % 26 - 12.5 + 0.44 * seed(i);
     const z = 21.36 + Math.floor(i / 26) * 1.38 + seed(i + 17) * 0.8;
@@ -752,7 +800,7 @@ export function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF
     new T.MeshBasicMaterial({
       color: sea.signal,
       transparent: true,
-      opacity: 0.15,
+      opacity: 0.24,
       side: T.DoubleSide,
       depthWrite: false,
     }),
@@ -763,7 +811,7 @@ export function makeSector(parent, reach = SECTOR_REACH, halfAngle = SECTOR_HALF
   const edge = new T.LineLoop(
     new T.BufferGeometry().setAttribute("position", surface.attributes.position),
     new T.LineBasicMaterial({
-      color: sea.foam,
+      color: sea.fanRim,
       transparent: true,
       opacity: 0.96,
       depthWrite: false,
@@ -944,7 +992,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid46" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid47" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -965,7 +1013,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     radar,
     new T.RingGeometry(TRACK_RADIUS - 0.038, TRACK_RADIUS, 64),
     new T.MeshBasicMaterial({
-      color: "#fff2a0",
+      color: paint.reach,
       transparent: true,
       opacity: 0.9,
       side: T.DoubleSide,
@@ -1011,7 +1059,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const dust = new T.Points(
     dustGeo,
     new T.PointsMaterial({
-      color: "#d7ffff",
+      color: paint.dust,
       size: 0.04,
       transparent: true,
       opacity: 0.57,
@@ -1032,6 +1080,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   }));
   const seaTint = new T.Color(sea.mist),
     deepTint = new T.Color(sea.deep).lerp(new T.Color(sea.sky),.10),
+    abyssTint = new T.Color(sea.abyss),
     skyTint = new T.Color(sea.sky);
   function raySandCover(node) {
     const disc = node.getObjectByName("disc").geometry;
@@ -1056,7 +1105,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     geometry.setIndex(triangles);
     geometry.computeVertexNormals();
     const cover = new T.Mesh(geometry, new T.MeshStandardMaterial({
-      color: "#a69a83", flatShading: true, side: T.DoubleSide, roughness: 1,
+      color: paint.bedSandCover, flatShading: true, side: T.DoubleSide, roughness: 1,
     }));
     cover.visible = false;
     scene.add(cover);
@@ -1097,10 +1146,10 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     const fish = animals.find(a => a.s === id);
     const node = fish.node, position = node.position.clone(), rotation = node.rotation.clone();
     const scale = node.scale.clone(), visible = node.visible;
-    const photo = new T.Scene(), sun = new T.DirectionalLight("#fff0cf",2.1);
+    const photo = new T.Scene(), sun = new T.DirectionalLight(paint.card.sun,2.1);
     sun.position.set(-3,6,5);
-    photo.background = new T.Color("#fff0c8");
-    photo.add(new T.HemisphereLight("#f1fff7","#9eae91",2.1),sun,node);
+    photo.background = new T.Color(paint.card.back);
+    photo.add(new T.HemisphereLight(paint.card.sky,paint.card.ground,2.1),sun,node);
     node.visible = true;
     node.position.set(0,0,0);
     node.scale.copy(fish.baseScale);
@@ -1161,7 +1210,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const wake = new T.Group();
   if (runner) {
     scene.add(wake);
-    const foam = new T.MeshBasicMaterial({ color: 0xc1faff, transparent: true, depthWrite: false });
+    const foam = new T.MeshBasicMaterial({ color: paint.wake, transparent: true, depthWrite: false });
     const trail = new T.ConeGeometry(.05, 1, 5);
     for (const side of [-1,0,1]) {
       const line = mesh(wake, trail, foam, side*.29, .05, side ? -1.03 : -1.32);
@@ -1171,11 +1220,11 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   }
   const sphere = new T.SphereGeometry(1, 12, 9);
   const bubbleMaterial = new T.MeshPhongMaterial({
-    color: "#b2f9ff",
-    emissive: "#348d9d",
+    color: paint.bubble,
+    emissive: paint.bubbleGlow,
     shininess: 90,
     transparent: true,
-    opacity: 0.36,
+    opacity: 0.46,
     depthWrite: false,
   });
   const bubble = mesh(scene, sphere, bubbleMaterial, 0, 0, 0);
@@ -1184,7 +1233,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     bubble,
     new T.TorusGeometry(0.93, 0.043, 5, 32),
     new T.MeshBasicMaterial({
-      color: "#dcffff",
+      color: paint.bubbleRim,
       transparent: true,
       opacity: 0.88,
     }),
@@ -1235,7 +1284,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const sandGrain = new T.IcosahedronGeometry(1, 1);
   const sand = Array.from({ length: 12 }, () => {
     const puff = mesh(scene, sandGrain, new T.MeshBasicMaterial({
-      color: "#f2dca0", transparent: true, depthWrite: false, fog: false }), 0, 0, 0);
+      color: paint.puff, transparent: true, depthWrite: false, fog: false }), 0, 0, 0);
     // Draw over the bubble, which would otherwise wash the sand out.
     puff.renderOrder = 3;
     puff.visible = false;
@@ -1403,7 +1452,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     }
     // The open channel gets bluer with distance, before the final descent.
     const distanceBlue = duelStudy ? .74 * submerge * T.MathUtils.smoothstep(offshore(p.z),35,100) : 0;
-    scene.fog.color.lerp(deepTint, Math.max(deep,distanceBlue));
+    scene.fog.color.lerp(deepTint, Math.max(deep,distanceBlue)).lerp(abyssTint, deep);
     // Hide the far channel in blue while keeping nearby markings distinct.
     scene.fog.near = 25 - 10 * submerge + 4 * deep + recede;
     scene.fog.far = 39 - 8 * deep + 9 * Math.sin(Math.PI * deep) + 11 * plunge + recede;
@@ -1418,7 +1467,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       scene.fog.far = T.MathUtils.lerp(scene.fog.far, 32, below);
       scene.fog.color.lerp(ropeMist, below);
     }
-    bubbleMaterial.opacity = 0.36 - 0.16 * deep;
+    bubbleMaterial.opacity = 0.46 - 0.2 * deep;
     scene.background.copy(scene.fog.color);
     shore.surfaceTime.value = t;
     shore.water.material.opacity = T.MathUtils.lerp(0.63 * (1 - submerge), 0.08 + 0.86 * submerge, below);
@@ -1663,9 +1712,9 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       if (sector.fan.visible) sector.reshape(length, halfAngle);
       if (shining !== light) {
         shining = light;
-        sector.fan.children[0].material.color.set(light ? "#ffcd73" : sea.signal);
-        sector.fan.children[0].material.opacity = light ? .24 : .15;
-        sector.fan.children[1].material.color.set(light ? "#ffe2a3" : sea.foam);
+        sector.fan.children[0].material.color.set(light ? paint.lamp : sea.signal);
+        sector.fan.children[0].material.opacity = light ? .36 : .24;
+        sector.fan.children[1].material.color.set(light ? paint.lampRim : sea.fanRim);
       }
     },
     onRadarPlane,

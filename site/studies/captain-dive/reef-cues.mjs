@@ -1,18 +1,18 @@
 // What the dive says and shows while swimming: lessons, tips, the radio, the chart's marks and the name tags.
-import { journeyKey as key } from "./reef-settings.mjs?v=kid46";
-import { lessons, remember } from "./reef-talk.mjs?v=kid46";
-import { noticeSlots } from "./reef-habit-cues.mjs?v=kid46";
-import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid46";
-import { LION, lionWords } from "./reef-lionfish.mjs?v=kid46";
-import { clamp } from "./rules.mjs?v=kid46";
-import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid46";
-import { underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid46";
-import { FOREST_EDGE, story, GOAL, MEMO_SECONDS, edgeWarning } from "./reef-story.mjs?v=kid46";
-import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid46";
-import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid46";
-import { dist, entryTip, chart, boatRoute, card, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid46";
-import { nearestFish, sameWater, runsFast, isHoldDuel } from "./reef-collect.mjs?v=kid46";
-import { guideCues } from "./reef-task.mjs?v=kid46";
+import { journeyKey as key } from "./reef-settings.mjs?v=kid47";
+import { lessons, remember } from "./reef-talk.mjs?v=kid47";
+import { noticeSlots } from "./reef-habit-cues.mjs?v=kid47";
+import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid47";
+import { LION, lionWords } from "./reef-lionfish.mjs?v=kid47";
+import { clamp } from "./rules.mjs?v=kid47";
+import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid47";
+import { underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid47";
+import { FOREST_EDGE, story, GOAL, MEMO_SECONDS, edgeWarning } from "./reef-story.mjs?v=kid47";
+import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid47";
+import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid47";
+import { dist, entryTip, chart, boatRoute, card, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid47";
+import { nearestFish, sameWater, runsFast, isHoldDuel } from "./reef-collect.mjs?v=kid47";
+import { guideCues } from "./reef-task.mjs?v=kid47";
 
 const idleTip = () => "물고기가 부채꼴 안에 들도록 몸을 돌려요.";
 export function firstTurnTip() {

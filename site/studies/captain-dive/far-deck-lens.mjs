@@ -1,17 +1,18 @@
 // Through the camera, from the rail: the far sea as the long lens shows it, with the horizon,
 // the land far off, the late light, one dolphin's back and fin going by, and the leap.
 // The camera is set once for each look. After that it neither turns nor moves nor zooms.
-import { T } from "./reef-world.mjs?v=kid46";
-import { createDolphin } from "./far-dolphin.mjs?v=kid46";
-import { coast, foam as makeFoam, light, surface, vec } from "./far-sea.mjs?v=kid46";
-import { afternoonSky } from "./far-light.mjs?v=kid46";
-import { jumpSpray } from "./far-splash.mjs?v=kid46";
-import { LEAP, LOOK, leapPose } from "./far-deck-rules.mjs?v=kid46";
+import { T } from "./reef-world.mjs?v=kid47";
+import { createDolphin } from "./far-dolphin.mjs?v=kid47";
+import { coast, foam as makeFoam, light, surface, vec } from "./far-sea.mjs?v=kid47";
+import { afternoonSky } from "./far-light.mjs?v=kid47";
+import { jumpSpray } from "./far-splash.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
+import { LEAP, LOOK, leapPose } from "./far-deck-rules.mjs?v=kid47";
 
 const RANGE = 64, EYE = [0, 3.13, -2.72], DEPTH = -.66;
 const FIN_PHOTO = [420, 252], LEAP_WIDE = 420;
 const { clamp } = T.MathUtils;
-const coolHaze = new T.Color("#b2d9e7"), warmHaze = new T.Color("#dbbda6");
+const coolHaze = new T.Color(paint.sky), warmHaze = new T.Color("#dbbda6");
 // The school leaps one after another, each a little farther off.
 const SCHOOL = { slot: [-.84, .5, -1.16, 1.18, -.15, 1.37], height: [1.37, 3.69, 2.61, 1.68, 3.22, 2.24],
   lag: [.12, .32, .46, .66, 1.07, 1.42], length: [1.63, 1.98, 1.72, 1.81, 1.64, 1.75], off: [3, 6.5, 10, 13.5, 16, 18] };
@@ -32,7 +33,7 @@ export function lensSea({ renderer, keep }) {
   });
   const foam = makeFoam(scene, 9), spray = jumpSpray(scene);
   // Foam along the line where a back meets the water, on the side toward the eye.
-  const bead = new T.InstancedMesh(new T.IcosahedronGeometry(.036, 1), new T.MeshBasicMaterial({ color: "#f1ffff" }), BEADS);
+  const bead = new T.InstancedMesh(new T.IcosahedronGeometry(.036, 1), new T.MeshBasicMaterial({ color: paint.foam }), BEADS);
   const pivot = new T.Object3D();
   bead.frustumCulled = false;
   bead.visible = false;

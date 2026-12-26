@@ -1,5 +1,5 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {createFish} from './runtime/fish.js?v=kid46';
+import {createFish} from './runtime/fish.js?v=kid47';
 export const GARDEN_SPECIES={name:'가시복',scientific:'Diodon holocanthus',source:'https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000005487',length:.72};
 // Reuse the existing CC0 skinned model and approved private display materials.
 // Looking at the captain / pausing to show its side are game staging, not ethology.

@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 // The production kid stroke, as the dive itself runs it.
 globalThis.location = { search: "?who=kid" };
 const site = "../site/studies/captain-dive/";
-const m = await import(site + "reef-motion.mjs?v=kid46");
-const { steerFine, swimGain } = await import(site + "reef-aim.mjs?v=kid46");
-const G = await import(site + "reef-grouper.mjs?v=kid46");
-const B = await import(site + "kid-brace.mjs?v=kid46");
-const K = await import(site + "kid-guard.mjs?v=kid46");
-const { reefSizes } = await import(site + "reef-size.mjs?v=kid46");
-const sea = await import(site + "reef-sea.mjs?v=kid46");
+const m = await import(site + "reef-motion.mjs?v=kid47");
+const { steerFine, swimGain } = await import(site + "reef-aim.mjs?v=kid47");
+const G = await import(site + "reef-grouper.mjs?v=kid47");
+const B = await import(site + "kid-brace.mjs?v=kid47");
+const K = await import(site + "kid-guard.mjs?v=kid47");
+const { reefSizes } = await import(site + "reef-size.mjs?v=kid47");
+const sea = await import(site + "reef-sea.mjs?v=kid47");
 delete globalThis.location;
 
 const { DEN_RUN } = G, body = reefSizes[8], entry = m.duelEntries.find(e => e.s === 8);
@@ -402,7 +402,7 @@ test("bracing at the den front tires it within two tries; floating there or chas
 
 test("before the chase of chapter 3 it waits at the chase's own start, and goes home from there after", async () => {
   globalThis.location = { search: "?who=kid" };
-  const { refuges } = await import(site + "reef-chase.mjs?v=kid46");
+  const { refuges } = await import(site + "reef-chase.mjs?v=kid47");
   delete globalThis.location;
   const place = refuges[0];
   // Unwatched it is simply there, facing out, and minds no one.

@@ -1,7 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid46";
+import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid47";
 
-import { bubbleFishScale } from "./reef-size.mjs?v=kid46";
+import { bubbleFishScale } from "./reef-size.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 // One floating tank. Use the actual fish on the surface and one instanced
 // silhouette per arrival in the submerged view.
@@ -15,17 +16,17 @@ export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()
   bowl.name = "Floating bowl";
   bowl.renderOrder = 3;
   bowl.scale.setScalar(bowlRadius(0));
-  const waterline = new T.Mesh(new T.TorusGeometry(1, 0.013, 5, 48), basic("#c9fff1", 0.8));
+  const waterline = new T.Mesh(new T.TorusGeometry(1, 0.013, 5, 48), basic(paint.bowl.waterline, 0.8));
   waterline.rotation.x = Math.PI / 2;
   waterline.renderOrder = 4;
   const twine = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 1, 7),
-    new T.MeshLambertMaterial({ color: "#d2a164", transparent: true, flatShading: true }));
+    new T.MeshLambertMaterial({ color: paint.bowl.line, transparent: true, flatShading: true }));
   twine.name = "Bowl line";
   const knot = new T.Mesh(new T.IcosahedronGeometry(0.072, 1), twine.material);
-  const disk = new T.Mesh(new T.CircleGeometry(1, 40), basic("#1c6573", 0.36));
+  const disk = new T.Mesh(new T.CircleGeometry(1, 40), basic(paint.bowl.water, 0.36));
   disk.rotation.x = -Math.PI / 2;
   disk.name = "Bowl shadow";
-  const outline = new T.Mesh(new T.RingGeometry(.955, 1, 40), basic("#83d8cd", 0.64));
+  const outline = new T.Mesh(new T.RingGeometry(.955, 1, 40), basic(paint.bowl.rim, 0.64));
   disk.add(outline);
   const shape = new T.Shape();
   shape.moveTo(-0.24, 0);
@@ -34,7 +35,7 @@ export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()
   shape.lineTo(-0.36, -0.105);
   shape.lineTo(-0.36, 0.105);
   shape.closePath();
-  const fish = new T.InstancedMesh(new T.ShapeGeometry(shape, 6), basic("#082f40", 0.92), capacity);
+  const fish = new T.InstancedMesh(new T.ShapeGeometry(shape, 6), basic(paint.bowl.fish, 0.92), capacity);
   fish.name = "Bowl fish shadows";
   fish.instanceMatrix.setUsage(T.DynamicDrawUsage);
   fish.frustumCulled = false;

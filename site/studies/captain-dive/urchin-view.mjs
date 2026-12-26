@@ -1,6 +1,7 @@
-import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid46";
-import { restorationKelp } from "./reef-robot.mjs?v=kid46";
-import { growth, patches } from "./urchin-rules.mjs?v=kid46";
+import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid47";
+import { restorationKelp } from "./reef-robot.mjs?v=kid47";
+import { growth, patches } from "./urchin-rules.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 const flat = (T, color, more) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .8, ...more });
 function part(T, root, geometry, material, [x, y, z], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0]) {
@@ -47,9 +48,9 @@ export function urchinField({ scene, T }) {
     root.add(mesh);
     return mesh;
   };
-  const big = make("#3a2b52", 100), small = make("#8a5f93", 30);
+  const big = make(paint.urchinWork.big, 100), small = make(paint.urchinWork.small, 30);
   const round = new T.SphereGeometry(1, 9, 6);
-  const rim = flat(T, "#e9b98f"), shell = flat(T, "#6f7f55"), pearl = flat(T, "#f3ead0");
+  const rim = flat(T, paint.urchinWork.shellRim), shell = flat(T, paint.urchinWork.shell), pearl = flat(T, paint.urchinWork.pearl);
   const abalones = Array.from({ length: 12 }, () => {
     const one = new T.Group();
     part(T, one, round, rim, [0, .07, 0], [.44, .09, .33]);
@@ -60,7 +61,7 @@ export function urchinField({ scene, T }) {
   });
   // One soft light under what the button would take. It says "this one", not "take it".
   const light = new T.Mesh(new T.CircleGeometry(.62, 24).rotateX(-Math.PI / 2),
-    new T.MeshBasicMaterial({ color: "#fff2a0", transparent: true, opacity: 0, depthWrite: false }));
+    new T.MeshBasicMaterial({ color: paint.urchinWork.glow, transparent: true, opacity: 0, depthWrite: false }));
   root.add(light);
   const flights = [];
   let shake = 0;
@@ -115,10 +116,10 @@ export function urchinField({ scene, T }) {
 export function netBasket({ scene, T }) {
   const root = new T.Group();
   scene.add(root);
-  const wood = flat(T, "#d8b06a"), net = new T.MeshBasicMaterial({ color: "#2f8f93", wireframe: true });
+  const wood = flat(T, paint.urchinWork.crate), net = new T.MeshBasicMaterial({ color: paint.urchinWork.net, wireframe: true });
   part(T, root, new T.TorusGeometry(.3, .035, 5, 12), wood, [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
   part(T, root, new T.CylinderGeometry(.29, .2, .42, 9, 3, true), net, [0, -.21, 0]);
-  const heap = part(T, root, new T.IcosahedronGeometry(.23, 1), flat(T, "#3a2b52"), [0, -.3, 0]);
+  const heap = part(T, root, new T.IcosahedronGeometry(.23, 1), flat(T, paint.urchinWork.big), [0, -.3, 0]);
   const at = new T.Vector3();
   return {
     root, at,

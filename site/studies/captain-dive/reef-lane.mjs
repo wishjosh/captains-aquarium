@@ -1,3 +1,4 @@
+import { paint } from "./palette.mjs?v=kid47";
 // The way the grouper is about to run: a band of light with ripples that run
 // along it from the fish to where it is making for, and a pool of the same
 // light at that door. It only draws what the rules hand it, so what shows is
@@ -16,7 +17,7 @@ export function createLane({ T, scene }) {
   shape.setAttribute("position", new T.BufferAttribute(positions, 3));
   shape.setAttribute("mark", new T.BufferAttribute(marks, 2)); // across (-1 to 1), and how far along
   shape.setIndex(index);
-  const uniforms = { time: { value: 0 }, show: { value: 0 }, reach: { value: 0 }, tint: { value: new T.Color("#ffe58c") }, rim: { value: new T.Color("#f0a030") } };
+  const uniforms = { time: { value: 0 }, show: { value: 0 }, reach: { value: 0 }, tint: { value: new T.Color(paint.lane.glow) }, rim: { value: new T.Color(paint.lane.rim) } };
   const band = new T.Mesh(shape, new T.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, side: T.DoubleSide,
     vertexShader: `attribute vec2 mark; varying vec2 at;

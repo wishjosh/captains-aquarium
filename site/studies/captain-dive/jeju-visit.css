@@ -8,11 +8,11 @@
   display: grid;
   justify-items: center;
   gap: 1px;
-  border: 1px solid #d9b877;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff5cf;
-  color: #0b3a66;
-  box-shadow: 0 3px 8px #0b3a6633;
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: var(--lift);
   font: 800 12px/1.1 inherit;
   font-family: inherit;
   pointer-events: auto;
@@ -20,7 +20,7 @@
 }
 #jeju-open[hidden], #reef[inert] #jeju-open { display: none; }
 #jeju-open svg { width: 44px; height: 30px; }
-#jeju-open:active { background: #ffe9a8; }
+#jeju-open:active { background: var(--paper-deep); }
 .restore-nursery #jeju-nursery {
   position: absolute;
   top: max(8px, env(safe-area-inset-top));
@@ -31,12 +31,12 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid #d9b877;
-  background: #fff5cf;
+  border: 1px solid var(--line);
+  background: var(--paper);
   font-size: 14px;
 }
 #jeju-nursery svg { width: 38px; height: 27px; }
-.restore-nursery #jeju-nursery:active { background: #ffe9a8; }
+.restore-nursery #jeju-nursery:active { background: var(--paper-deep); }
 /* The explanation covers the sky under the gear: the map waits until it is folded. */
 #intro:has(#intro-info:not([hidden])) #jeju-open { display: none; }
 
@@ -46,14 +46,14 @@
   padding: 4px 10px;
   border: 0;
   background: none;
-  color: #a9c9e2;
+  color: var(--text-soft);
   font-size: 13px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 #settings #jeju-check[hidden], #jeju-check-ask[hidden] { display: none; }
 #jeju-check-ask { display: grid; grid-template-rows: minmax(54px, auto) auto; gap: 16px; }
-#settings #jeju-check-no { color: var(--navy); background: var(--sun); border-color: var(--sun); }
+#settings #jeju-check-no { color: var(--text); background: var(--butter); border-color: var(--butter-edge); }
 
 /* ---- A step opened from the map ---- */
 #jeju-visit {
@@ -66,16 +66,16 @@
   gap: 7px;
   padding: 3px 11px 3px 3px;
   border-radius: 999px;
-  background: #0b3a66e6;
-  border: 1px solid #9ee6ff;
-  color: #fff9d9;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--text);
   font: 800 13px/1 system-ui, sans-serif;
-  box-shadow: 0 3px 8px #0b3a6633;
+  box-shadow: var(--lift);
   word-break: keep-all;
   white-space: nowrap;
   text-align: left;
 }
-#jeju-visit.check { background: #7a2e4ae6; border-color: #ffc6d6; }
+#jeju-visit.check { background: var(--paper); border-color: var(--coral-text); }
 #jeju-back {
   display: flex;
   align-items: center;
@@ -85,8 +85,8 @@
   padding: 0 11px 0 7px;
   border: 0;
   border-radius: 999px;
-  background: #ffd23f;
-  color: #0b3a66;
+  background: var(--butter);
+  color: var(--text);
   font: 800 14px/1 system-ui, sans-serif;
   touch-action: manipulation;
 }
@@ -113,25 +113,25 @@ html:is([data-jeju-page="urchin"], [data-jeju-page="forest"]) #jeju-visit { top:
 html[data-jeju-page="tank"] #jeju-visit { top: auto; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px); }
 /* A visit is one step: the roads that lead on, and the reset, are put away. */
 .jeju-visit :is(#open-settings, #urchin-call, #forest-call, #far-voyage, #result-voyage, #far-back) { display: none !important; }
-#jeju-rest-map { display: block; color: #fff9d9; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+#jeju-rest-map { display: block; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 #jeju-done {
   width: min(300px, calc(100% - 40px));
   padding: 22px 18px 18px;
-  border: 2px solid #d9b877;
+  border: 2px solid var(--line);
   border-radius: 22px;
-  background: #fff8e1;
-  color: #0b3a66;
+  background: var(--paper);
+  color: var(--text);
   text-align: center;
   font-family: system-ui, sans-serif;
-  box-shadow: 0 14px 40px #06203d66;
+  box-shadow: var(--lift);
   word-break: keep-all;
 }
-#jeju-done::backdrop { background: rgb(4 27 54 / 58%); }
+#jeju-done::backdrop { background: var(--veil); }
 #jeju-done i { display: block; }
 #jeju-done svg { width: 72px; height: 72px; }
 #jeju-done h2 { margin: 6px 0 2px; font-size: 26px; }
-#jeju-done p { margin: 0 0 16px; font-size: 17px; font-weight: 700; color: #2c6c8c; }
+#jeju-done p { margin: 0 0 16px; font-size: 17px; font-weight: 700; color: var(--text-soft); }
 #jeju-done-map {
   width: 100%;
   min-height: 56px;
@@ -141,8 +141,8 @@ html[data-jeju-page="tank"] #jeju-visit { top: auto; bottom: calc(max(12px, env(
   gap: 8px;
   border: 0;
   border-radius: 14px;
-  background: #ffd23f;
-  color: #0b3a66;
+  background: var(--butter);
+  color: var(--text);
   font: 800 18px/1 system-ui, sans-serif;
   touch-action: manipulation;
 }

@@ -1,5 +1,6 @@
-import { bottom } from "./reef-sea.mjs?v=kid46";
-import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid46";
+import { bottom } from "./reef-sea.mjs?v=kid47";
+import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {
   const item = new T.Mesh(geometry, material);
@@ -9,13 +10,13 @@ const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {
 };
 const flat = (T, color) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .82 });
 const glass = T => new T.MeshPhysicalMaterial({
-  color: "#a0e5fa", transparent: true, opacity: .29, depthWrite: false, roughness: .21, metalness: .18,
+  color: paint.robot.film, transparent: true, opacity: .29, depthWrite: false, roughness: .21, metalness: .18,
 });
 
 export function restorationKelp(T) {
   const geometry = eckloniaGeometry(1);
   const pos = geometry.getAttribute("position"), color = geometry.getAttribute("color");
-  const root = new T.Color("#597332"), ribbon = new T.Color("#8c9e44"), tip = new T.Color("#c7ca74");
+  const root = new T.Color(paint.robot.leafRoot), ribbon = new T.Color(paint.robot.leaf), tip = new T.Color(paint.robot.leafTip);
   const shade = new T.Color();
   for (let i = 0; i < pos.count; i++) {
     const height = pos.getY(i), edge = Math.abs(pos.getX(i));
@@ -57,20 +58,20 @@ export function restorationKelp(T) {
 export function makeRobot(root, T) {
   const body = new T.Group();
   body.name = "helper-robot";
-  const cream = flat(T, "#fff4d6"), blue = flat(T, "#23a5d3"), deep = flat(T, "#0b3a66");
+  const cream = flat(T, paint.robot.cream), blue = flat(T, paint.robot.blue), deep = flat(T, paint.robot.navy);
   root.add(body);
   body.scale.setScalar(1.25);
   const ripple = add(root, T, new T.RingGeometry(.73, .90, 36),
-    new T.MeshBasicMaterial({ color: "#ffbf47", opacity: 0, transparent: true, depthWrite: false, side: T.DoubleSide }));
+    new T.MeshBasicMaterial({ color: paint.robot.beam, opacity: 0, transparent: true, depthWrite: false, side: T.DoubleSide }));
   ripple.rotation.x = -.78;
   ripple.visible = false;
   add(body, T, new T.SphereGeometry(.40, 12, 8), cream).scale.set(1, .83, .95);
   const band = add(body, T, new T.CylinderGeometry(.38, .40, .125, 12), blue, 0, -.028);
   band.scale.z = .96;
-  const light = new T.MeshStandardMaterial({ color: "#c17f28", emissive: "#ffd23f", emissiveIntensity: .25, flatShading: true });
+  const light = new T.MeshStandardMaterial({ color: paint.robot.lampBody, emissive: paint.robot.lamp, emissiveIntensity: .25, flatShading: true });
   const lamp = add(body, T, new T.SphereGeometry(.115, 10, 6), light, 0, .307, .035);
   const halo = add(body, T, new T.SphereGeometry(.167, 10, 6),
-    new T.MeshBasicMaterial({ color: "#ffd23f", transparent: true, opacity: 0, depthWrite: false }), 0, .307, .035);
+    new T.MeshBasicMaterial({ color: paint.robot.lamp, transparent: true, opacity: 0, depthWrite: false }), 0, .307, .035);
   const hubs = [-1,1].map(side => {
     const ring = add(body, T, new T.TorusGeometry(.137, .035, 5, 10), blue, side * .447, -.006);
     ring.rotation.y = Math.PI / 2;
@@ -135,12 +136,12 @@ export function restoreScenery({ scene, T }, sites, outcrops) {
   const beds = new T.Group(), mobile = new T.Group(), returnSchool = new T.Group();
   returnSchool.name = "returned-school";
   scene.add(beds, bedUrchins, mobile, returnSchool);
-  const limestone = flat(T, "#f2e7d6"), dark = flat(T, "#acaa9e"), flagMaterial = flat(T, "#ffd23f");
+  const limestone = flat(T, paint.robot.limestone), dark = flat(T, paint.robot.block), flagMaterial = flat(T, paint.robot.flag);
   const stoneShape = new T.IcosahedronGeometry(1, 0);
   const kelpShapes = restorationKelp(T);
-  const nurseryLeaf = flat(T, "#99a952");
+  const nurseryLeaf = flat(T, paint.robot.sprout);
   nurseryLeaf.side = T.DoubleSide;
-  const urchin = urchinGeometry(), urchinMaterial = flat(T, "#443657");
+  const urchin = urchinGeometry(), urchinMaterial = flat(T, paint.robot.urchin);
   const root = sites.map((site, i) => {
     const at = new T.Group();
     beds.add(at);
@@ -161,7 +162,7 @@ export function restoreScenery({ scene, T }, sites, outcrops) {
     kelp.position.y = .15;
     return { flag, tablet, kelp, mount };
   });
-  const shade = new T.MeshBasicMaterial({ color: "#205068", transparent: true, opacity: .34, depthWrite: false });
+  const shade = new T.MeshBasicMaterial({ color: paint.robot.shade, transparent: true, opacity: .34, depthWrite: false });
   const footprint = new T.CircleGeometry(1, 16);
   for (const [x, z, w, r, h] of outcrops) {
     const y = bottom(x, z);
@@ -181,9 +182,9 @@ export function restoreScenery({ scene, T }, sites, outcrops) {
     leaf.scale.setScalar(.205);
     return bubble;
   });
-  const schoolBody = new T.InstancedMesh(stoneShape, flat(T, "#efce58"), 15);
+  const schoolBody = new T.InstancedMesh(stoneShape, flat(T, paint.robot.schoolBody), 15);
   const tailShape = new T.ConeGeometry(.102, .20, 3).rotateZ(-Math.PI / 2).translate(-.213,0,0);
-  const schoolTail = new T.InstancedMesh(tailShape, flat(T, "#f4de87"), 15);
+  const schoolTail = new T.InstancedMesh(tailShape, flat(T, paint.robot.schoolTail), 15);
   const fishPose = new T.Object3D();
   schoolBody.frustumCulled = schoolTail.frustumCulled = false;
   returnSchool.add(schoolBody, schoolTail);

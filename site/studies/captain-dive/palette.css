@@ -1,0 +1,30 @@
+/* The one set of colours every screen is painted with. Name a role here; do not write a new colour in a screen's own file. */
+:root {
+  --paper: #fffaf0;       /* every panel, card and dialog */
+  --paper-deep: #f6ecd9;  /* a quiet part inside a panel */
+  --line: #ecdcc0;        /* the edge of a panel */
+  --text: #5a4a42;        /* all writing, and the lines of icons */
+  --text-soft: #7d6a5e;   /* a second, quieter line of writing */
+  --butter: #ffe08a;      /* the one most important button */
+  --butter-edge: #dcb65a;
+  --cloud: #d5effa;       /* ordinary buttons */
+  --cloud-edge: #b9deee;
+  --coral: #f4a08c;       /* news, numbers, warnings: a patch, not writing */
+  --coral-text: #b9523c;  /* writing in the coral family, on paper */
+  --mint: #cdeee3;        /* collected, finished */
+  --mint-text: #2f6f5b;
+  --veil: #7fb4c980;      /* the sea dimmed behind a dialog */
+  --lift: 0 3px 0 #b9a58a40, 0 6px 16px #6f8fa233;
+  /* The sea's own colours (the same values as palette.mjs), for a page behind the picture and for water drawn in a screen. */
+  --sky: #c4ebf7;
+  --water: #6dd3ea;
+  --water-deep: #4fa6dc;
+  --sand: #fff2d6;
+  --leaf: #7fbf96;        /* the green of kelp and gulfweed in an icon (palette.mjs kelp, the first) */
+  --plum: #7a6296;        /* a sea urchin in an icon */
+  --paper-glass: #fffaf0d9; /* a panel the sea shows through */
+  --cast: #6f8fa266;        /* the shadow under a thing that floats over the sea */
+  --shine: #ffffff8a;       /* light on glass and on water drawn in a screen */
+  --shine-soft: #ffffff29;
+  --halo: 0 0 1px #fffaf0, 0 0 2px #fffaf0, 0 0 3px #fffaf0, 0 0 5px #fffaf0, 0 1px 3px #fffaf0; /* behind writing that sits straight on the sea */
+}

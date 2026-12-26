@@ -1,4 +1,5 @@
-import { T } from "./reef-world.mjs?v=kid46";
+import { T } from "./reef-world.mjs?v=kid47";
+import { paint, glsl } from "./palette.mjs?v=kid47";
 
 export const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const flat = (color, more) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .87, ...more });
@@ -9,8 +10,8 @@ export function mesh(root, geometry, material, x = 0, y = 0, z = 0) {
   return item;
 }
 export function light(scene) {
-  scene.add(new T.HemisphereLight(0xe4f8ff, 0x8db6b9, 2.05));
-  const sun = new T.DirectionalLight(0xffeed6, 2.0);
+  scene.add(new T.HemisphereLight(paint.daylight, paint.far.bounce, 2.05));
+  const sun = new T.DirectionalLight(paint.sun, 2.0);
   sun.position.set(-8, 18, -5);
   scene.add(sun);
 }
@@ -37,15 +38,15 @@ export function surface(scene, underwater, quay = false) {
         float glint = pow(max(0., a*.55+b*.45),15.);
         float distanceToEye = length(cameraPosition.xz-q);
         float air = smoothstep(28.,480.,distanceToEye);
-        vec3 color = mix(vec3(.045,.49,.69),vec3(.105,.66,.80),.5+.23*a+.21*b);
-        color = mix(color,vec3(.25,.68,.83),air*.60);
+        vec3 color = mix(${glsl(paint.beds[0][1])},${glsl(paint.mist)},.5+.23*a+.21*b);
+        color = mix(color,${glsl(paint.sky)},air*.60);
         float path = exp(-pow((q.x+17.)/(8.+distanceToEye*.29),2.));
         float sunset=exp(-pow((q.x + sun*q.y)/(1.05+distanceToEye*.032),2.));
         color += mix(.22,.58,path)*shine + .34*path*glint;
         color=mix(color, color*vec3(.92,.83,.75)+vec3(.045,.026,.009),warm*.8);
         color+=vec3(.98,.60,.22)*warm*sunset*(.11+shine*1.34+glint*1.31);
-        ${underwater ? "color=mix(color,vec3(.18,.66,.82),.3); color=mix(color,vec3(.016,.30,.45),smoothstep(7.,56.,distanceToEye));"
-          : "color=mix(color,vec3(.43,.79,.91),smoothstep(85.,690.,distanceToEye)*.48);"}
+        ${underwater ? `color=mix(color,${glsl(paint.surface)},.3); color=mix(color,${glsl(paint.deep)},smoothstep(7.,56.,distanceToEye));`
+          : `color=mix(color,${glsl(paint.sky)},smoothstep(85.,690.,distanceToEye)*.48);`}
         gl_FragColor=vec4(color,1.);
         #include <colorspace_fragment>
       }`,
@@ -64,15 +65,15 @@ export function rocks(scene, list) {
     pivot.rotation.set(i * .21, i * 1.7, i * .54);
     pivot.updateMatrix();
     group.setMatrixAt(i,pivot.matrix);
-    group.setColorAt(i,new T.Color(["#55677e","#677585","#787e7a"][i%3]));
+    group.setColorAt(i,new T.Color(paint.stone[i%3]));
   });
   scene.add(group);
   return group;
 }
 export function seaBed(scene, ship) {
-  scene.background = new T.Color(ship ? "#259fc2" : "#198ab9");
-  scene.fog = new T.FogExp2(ship ? "#2d8eaa" : "#287c9d", ship ? .045 : .049);
-  const sand=flat(ship ? "#bdaf8c" : "#8dafa4",{transparent:true});
+  scene.background = new T.Color(ship ? paint.surface : paint.beds[2][1]);
+  scene.fog = new T.FogExp2(ship ? paint.mist : paint.beds[1][1], ship ? .045 : .049);
+  const sand=flat(ship ? paint.bedSand : paint.shade,{transparent:true});
   sand.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",
       "diffuseColor.a *= 1.0-smoothstep(10., 35., length(vViewPosition));\n#include <opaque_fragment>");
@@ -88,15 +89,15 @@ export function seaBed(scene, ship) {
   const obstacles = rocks(scene, entries);
   const seeds = Array.from({length:75}, (_, i) => [Math.sin(i*40.2)*14,-.4-(i%29)*.19,Math.cos(i*24)*16]).flat();
   const geo = new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(seeds,3));
-  const dust = new T.Points(geo, new T.PointsMaterial({color: 0xc5f3ef, size: .034, transparent: true, opacity: .55}));
+  const dust = new T.Points(geo, new T.PointsMaterial({color: paint.dust, size: .034, transparent: true, opacity: .55}));
   scene.add(dust);
   return obstacles;
 }
 export function coast(scene) {
-  scene.background = new T.Color("#7fd6ff");
-  scene.fog = new T.Fog("#b7e7f5", 65, 250);
+  scene.background = new T.Color(paint.sky);
+  scene.fog = new T.Fog(paint.cloud, 65, 250);
   const ground = new T.Group();
-  const colors = ["#647a91","#71869b","#788da0"];
+  const colors = paint.basalt;
   for (let i = 0; i < 19; i++) {
     const peak = mesh(ground, new T.IcosahedronGeometry(1,1), flat(colors[i%3]), -117+i*14, -.25, -165 + Math.sin(i*.56)*14);
     // Tall enough to meet the horizon from the bow, so no sea shows above the land.
@@ -104,7 +105,7 @@ export function coast(scene) {
     peak.scale.set(25 + i%3 * 4, hill, 7 + i%4 * 2);
     peak.rotation.y = i*.72;
   }
-  const haze = new T.MeshBasicMaterial({color: "#e5f8ff", fog: false, transparent: true, opacity: .72});
+  const haze = new T.MeshBasicMaterial({color: paint.daylight, fog: false, transparent: true, opacity: .72});
   for (let i=0;i<7;i++) {
     const cloud = mesh(ground, new T.IcosahedronGeometry(1,1), haze, -154+i*54, 28+(i%3)*9, -211);
     cloud.scale.set(18+(i%4)*6, 1.8+i%3, 4);
@@ -116,18 +117,18 @@ export function foam(scene, count = 3) {
     const root = new T.Group();
     const rings = [1,.65].map(scale => {
       const node = mesh(root, new T.RingGeometry(.9,1,30), new T.MeshBasicMaterial({
-        color: "#efffff", transparent: true, side: T.DoubleSide, depthWrite: false,
+        color: paint.foam, transparent: true, side: T.DoubleSide, depthWrite: false,
       }));
       node.rotation.x = -Math.PI/2;
       node.scale.setScalar(scale);
       return node;
     });
     const shape = new T.IcosahedronGeometry(.095,1);
-    const drops = new T.InstancedMesh(shape, new T.MeshBasicMaterial({color: "#e8feff"}), 50);
+    const drops = new T.InstancedMesh(shape, new T.MeshBasicMaterial({color: paint.foam}), 50);
     drops.frustumCulled = false;
     root.add(drops);
     const shadow = mesh(root, new T.CircleGeometry(1,20), new T.MeshBasicMaterial({
-      color: "#125d83", transparent: true, opacity: .42, depthWrite: false, side: T.DoubleSide,
+      color: paint.cast, transparent: true, opacity: .42, depthWrite: false, side: T.DoubleSide,
     }), 0,-.02,0);
     shadow.rotation.x = -Math.PI/2;
     shadow.scale.set(1.6,.65,1);

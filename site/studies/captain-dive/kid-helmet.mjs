@@ -1,4 +1,5 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
+import { paint } from "./palette.mjs?v=kid47";
 
 // Blender 14 band.json, in the order of the bright band on the mesh.
 // neck weight, spine_03 local xyz, neck_01 local xyz. No extra fetch at launch.
@@ -48,7 +49,7 @@ function makeLine(name, parent) {
   }
   geometry.setIndex(faces);
   const line = new T.Mesh(geometry, new T.MeshBasicMaterial({
-    color: 0x96fff0, side: T.DoubleSide, transparent: true, depthWrite: false,
+    color: paint.brace.seal, side: T.DoubleSide, transparent: true, depthWrite: false,
   }));
   line.material.forceSinglePass = true;
   line.name = name;

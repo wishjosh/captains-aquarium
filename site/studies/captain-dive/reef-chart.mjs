@@ -1,8 +1,9 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid46";
-import { BUOYS } from "./reef-buoys.mjs?v=kid46";
-import { HABITATS, homeOf, reefSpecies as species, storyIds } from "./reef-species.mjs?v=kid46";
-import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid46";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid47";
+import { BUOYS } from "./reef-buoys.mjs?v=kid47";
+import { HABITATS, homeOf, reefSpecies as species, storyIds } from "./reef-species.mjs?v=kid47";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -48,23 +49,26 @@ export function expedition(record, player, locked) {
   return { seen, next: nextFamily(player, seen, locked, record.target, firstVisit), locked };
 }
 
-const ink = "#225358", paper = "#fff0c8", red = "#a63825";
-const tints = ["#eed79c","#b9dcca","#7ab5a0","#74bec9","#599cae","#487e94"];
+// The chart is drawn in the screen, so its lines take the screens' names; each band takes the colour the sea itself has there.
+const ink = "var(--text)", paper = "var(--paper)", red = "var(--coral-text)";
+// The sea's bed colours are printed thin, as ink on the chart's paper: half the sea's colour, half the paper's.
+const wash = hex => "#" + [1, 3, 5].map(i => Math.round((parseInt(hex.slice(i, i + 2), 16) + parseInt(paint.paper.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, "0")).join("");
+const tints = [paint.sand, paint.shallows, ...paint.beds.map(bed => wash(bed[1]))];
 const translate = (x,y) => `translate(${x} ${y})`;
 const oval = (x,y,rx,ry,fill) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
 const join = (items,fn) => items.map(fn).join("");
-const float = '<path d="M0 0l-2-7 5 1-4 2" stroke="#743d20" stroke-width=".85" fill="#fc8232"/><circle r="2.3" fill="#f5822e" stroke="#fff5cf" stroke-width=".9"/>';
-const hull = '<path d="M0 0l5 4m-5-1 2 3h6l2-3Z" fill="#8d4827" stroke="#fff5cf" stroke-width="1" stroke-linejoin="round"/>';
+const float = '<path d="M0 0l-2-7 5 1-4 2" stroke="var(--text)" stroke-width=".85" fill="var(--coral)"/><circle r="2.3" fill="var(--coral)" stroke="var(--text)" stroke-width=".9"/>';
+const hull = '<path d="M0 0l5 4m-5-1 2 3h6l2-3Z" fill="var(--butter-edge)" stroke="var(--text)" stroke-width="1" stroke-linejoin="round"/>';
 // Seconds between two radar pings. The stylesheet fades the blip over the same time.
 export const PING = 2.4;
-const blip = '<circle class="blip-wave" r="13" fill="none" stroke="#fffbe0" stroke-width="1.7"/><circle class="blip-dot" r="4.8" fill="#ffe14a" stroke="#a63825" stroke-width="1.3"/>';
-const captain = '<path d="M0-5 3.6 3.2 0 2-3.6 3.2Z" fill="#102c56" stroke="white" stroke-width="1.25" stroke-linejoin="round"/>';
+const blip = '<circle class="blip-wave" r="13" fill="none" stroke="var(--coral-text)" stroke-width="1.7"/><circle class="blip-dot" r="4.8" fill="var(--butter)" stroke="var(--coral-text)" stroke-width="1.3"/>';
+const captain = '<path d="M0-5 3.6 3.2 0 2-3.6 3.2Z" fill="var(--text)" stroke="var(--paper)" stroke-width="1.25" stroke-linejoin="round"/>';
 
 function weed([x,d,w,r],coral = false) {
-  const colour = coral ? "#f7a279" : "#276c56";
+  const colour = coral ? "var(--coral-text)" : "var(--mint-text)";
   const sprig = coral ? "M0 2V-2M0 1Q-2 1-2-1M0 0Q2 0 2-2" : "M0 2Q1 0 0-2M0 2L-1.6-1M0 2L2-1";
   return `<g transform="${translate(x+HALF_WIDTH,yAt(d))}">
-    ${oval(0,0,w,r,coral ? "#9c655c" : "#588669")}
+    ${oval(0,0,w,r,coral ? "var(--coral)" : paint.kelp[0])}
     ${join([-.54,0,.54], k=>`<path transform="${translate(k*w,k*r*.55)}" d="${sprig}" stroke="${colour}" stroke-width=".95" fill="none"/>`)}</g>`;
 }
 
@@ -76,25 +80,25 @@ function sea(locked) {
     return `<rect y="${top}" width="${width}" height="${yAt(d)-top}" fill="${tints[i]}"/>`;
   }).join("");
   const ledge = Array.from({length:width},(_,i)=>i).filter(i=>wall(i-HALF_WIDTH)>.5);
-  const compass = `<g transform="translate(${width/2} ${edge*.47})" stroke="#997343" stroke-width=".7" fill="none">
+  const compass = `<g transform="translate(${width/2} ${edge*.47})" stroke="var(--text-soft)" stroke-width=".7" fill="none">
     <circle r="12" stroke-dasharray="1 2"/><circle r="9"/>
-    <path d="M0-17 3-3 13 0 3 3 0 14-3 3-13 0-3-3Z" fill="#f1cf8f"/>
-    <path d="M0 0V-17L3-3ZM0 0H13L3 3ZM0 0V14L-3 3ZM0 0H-13L-3-3Z" fill="#865e37"/></g>`;
+    <path d="M0-17 3-3 13 0 3 3 0 14-3 3-13 0-3-3Z" fill="var(--paper-deep)"/>
+    <path d="M0 0V-17L3-3ZM0 0H13L3 3ZM0 0V14L-3 3ZM0 0H-13L-3-3Z" fill="var(--line)"/></g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -6 ${width+10} ${length+12}" aria-hidden="true" stroke-linecap="round">
     ${bands}
-    ${oval(pool[0]+HALF_WIDTH,yAt(pool[1]),4,2.4,"#70afab")}
-    ${join(ledge.filter(i=>i%3===0),i=>`<path stroke="#304e65" stroke-width="1.6" d="M${i} ${yAt(offshore(FOOT_Z))}L${i-2} ${yAt(offshore(DEEP_Z))}"/>`)}
-    ${join(rocks,([x,z,w,r])=>`<g transform="${translate(...chartPoint({x,z}))} rotate(-18)">${oval(0,0,w,r,"#536469")}${oval(0,-.45,w*.76,r*.62,"#899591")}</g>`)}
+    ${oval(pool[0]+HALF_WIDTH,yAt(pool[1]),4,2.4,paint.surface)}
+    ${join(ledge.filter(i=>i%3===0),i=>`<path stroke="${paint.basalt[0]}" stroke-width="1.6" d="M${i} ${yAt(offshore(FOOT_Z))}L${i-2} ${yAt(offshore(DEEP_Z))}"/>`)}
+    ${join(rocks,([x,z,w,r])=>`<g transform="${translate(...chartPoint({x,z}))} rotate(-18)">${oval(0,0,w,r,paint.stone[2])}${oval(0,-.45,w*.76,r*.62,paint.stone[1])}</g>`)}
     ${join([...forests,sargassum],h=>weed(h))}${join(corals,h=>weed(h,true))}
     ${locked ? `<rect width="${width}" height="${edge}" fill="${paper}"/>${compass}` : ""}
     ${join([.25,.5,.75],n=>`<path stroke="${ink}" opacity=".24" stroke-width=".42" stroke-dasharray="1 2" d="M${n*width} 0V${length} M0 ${n*length}H${width}"/>`)}
-    <rect width="${width}" height="${length}" fill="none" stroke="#745534" stroke-width=".8"/>
-    <path d="M0 ${length} q${width/12} -3 ${width/6} -1${`t${width/6} 0`.repeat(5)}" fill="none" stroke="#966335" stroke-width="1.1"/>
+    <rect width="${width}" height="${length}" fill="none" stroke="var(--text-soft)" stroke-width=".8"/>
+    <path d="M0 ${length} q${width/12} -3 ${width/6} -1${`t${width/6} 0`.repeat(5)}" fill="none" stroke="var(--text-soft)" stroke-width="1.1"/>
     <path d="M0 ${edge}h${width}" stroke="${locked?red:paper}" stroke-width="1.2" stroke-dasharray="3 3"/>
-    <circle class="chart-port" r="8" stroke="#a63825" stroke-width="1.6" fill="#ffe685" visibility="hidden"/>
+    <circle class="chart-port" r="8" stroke="var(--coral-text)" stroke-width="1.6" fill="var(--butter)" visibility="hidden"/>
     ${join(BUOYS,b=>`<g transform="${translate(...chartPoint(b))}" opacity="${locked && b.z < FOREST_EDGE ? .35 : 1}">${float}</g>`)}
     <g class="chart-ink"></g><g class="chart-aim"></g><g class="chart-blip"></g>
-    <g class="chart-boat"><circle class="boat-ring" r="8" stroke="#a63825" stroke-width="1.6" fill="#ffe685" visibility="hidden"/>${hull}</g><g class="chart-me">${captain}</g></svg>`;
+    <g class="chart-boat"><circle class="boat-ring" r="8" stroke="var(--coral-text)" stroke-width="1.6" fill="var(--butter)" visibility="hidden"/>${hull}</g><g class="chart-me">${captain}</g></svg>`;
 }
 // A clue takes the place of the blip and portrait until the first stamp.
 export function chartTarget({seen,next,full}) {
@@ -105,7 +109,7 @@ function annotation({seen}) {
     const h = homeOf(id), [x,y] = chartPoint(habitatOval(id));
     const shift = (h.ids.indexOf(id) - (h.ids.length-1)/2)*8;
     return `<g transform="${translate(x+shift,y)}"><circle r="${id >= 9 ? 4.5 : 3.75}" fill="${red}" stroke="${paper}" stroke-width=".7"/>
-      <text text-anchor="middle" y="1.85" font-size="5.4" font-weight="bold" fill="white">${id+1}</text></g>`;
+      <text text-anchor="middle" y="1.85" font-size="5.4" font-weight="bold" fill="var(--paper)">${id+1}</text></g>`;
   });
 }
 
@@ -115,7 +119,7 @@ export function createChart(root) {
   const hint = get("next-family"), count = get("shore-count");
   const icon = content => `<svg width="21" height="19" viewBox="-7 -8 18 16" aria-hidden="true">${content}</svg>`;
   get("chart-key").innerHTML = `<span>${icon(captain)}나</span><span>${icon(float)}부표</span>
-    <span>${icon(hull)}배</span><span>${icon('<circle cx="1" r="6.5" stroke="#a63825" stroke-opacity=".4" stroke-width="1.3" fill="none"/><circle cx="1" r="3.7" fill="#ffe14a" stroke="#a63825" stroke-width="1.3"/>')}다음 물고기</span>`;
+    <span>${icon(hull)}배</span><span>${icon('<circle cx="1" r="6.5" stroke="var(--coral-text)" stroke-opacity=".4" stroke-width="1.3" fill="none"/><circle cx="1" r="3.7" fill="var(--butter)" stroke="var(--coral-text)" stroke-width="1.3"/>')}다음 물고기</span>`;
   let book, boat, me, ink, port, pictured, spot, pinged, goal, boatRing, aimed, aimKey = "", goalText = null;
   function print(portrait) {
     const {seen,next,locked} = book;

@@ -1,16 +1,16 @@
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid46";
-import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs?v=kid46";
-import { createGardenResident } from "../faceted-habitat/garden-resident.mjs?v=kid46";
-import { loadFish } from "../faceted-habitat/runtime/fish.js?v=kid46";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid46";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid47";
+import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs?v=kid47";
+import { createGardenResident } from "../faceted-habitat/garden-resident.mjs?v=kid47";
+import { loadFish } from "../faceted-habitat/runtime/fish.js?v=kid47";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid47";
 
-import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid46";
-import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid46";
-import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid46";
-import { createLionfish } from "../faceted-habitat/lionfish-model.mjs?v=kid46";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid46";
+import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid47";
+import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid47";
+import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid47";
+import { createLionfish } from "../faceted-habitat/lionfish-model.mjs?v=kid47";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid47";
 
-import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid46";
+import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid47";
 
 const TANK_GURNARD_LENGTH = 1.25;
 const TANK_CATSHARK_LENGTH = 1.75;

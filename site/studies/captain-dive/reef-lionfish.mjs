@@ -3,8 +3,8 @@
 // one leaves the fins at rest, and a short stay beside it fills the bubble while
 // the fins fold all the way and the fish turns to the captain.
 // Everything here is plain numbers: the dive and the tests step the same rules.
-import { LIONFISH_ID, contains, homeOf, storyCollected } from "./reef-species.mjs?v=kid46";
-import { bottom, zAt, rocks, swimFoot, plungeAt, cliffPitch } from "./reef-sea.mjs?v=kid46";
+import { LIONFISH_ID, contains, homeOf, storyCollected } from "./reef-species.mjs?v=kid47";
+import { bottom, zAt, rocks, swimFoot, plungeAt, cliffPitch } from "./reef-sea.mjs?v=kid47";
 
 // `pace` is the share of full thrust the stick asks for: 0 at rest, .4 where the
 // swim begins (22 px) and 1 at the rim (48 px).

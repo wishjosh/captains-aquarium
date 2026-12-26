@@ -3,31 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#7fdccb">
+  <meta name="theme-color" content="#c4ebf7">
   <meta name="robots" content="noindex">
   <title>야에야마 썰물의 돌담 시험 · 캡틴 아쿠아리움</title>
-  <link rel="icon" href="captain-icon-192.png?v=kid46">
+  <link rel="icon" href="captain-icon-192.png?v=kid47">
+  <link rel="stylesheet" href="palette.css?v=kid47">
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #d2f6ee; overscroll-behavior: none; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sky); overscroll-behavior: none; }
     body { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     #yaeyama { position: relative; width: 100%; height: 100%; height: 100dvh; overflow: hidden; isolation: isolate; }
     #water { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; }
     #place { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; margin: 0; padding: 6px 12px; border-radius: 14px;
-      background: #0b3a66d9; color: #fff5cf; font-size: 14px; font-weight: 800; line-height: 1.25; pointer-events: none; }
-    #place small { display: block; font-size: 11px; font-weight: 600; color: #c9f1e2; }
+      background: var(--paper); color: var(--text); box-shadow: var(--lift); font-size: 14px; font-weight: 800; line-height: 1.25; pointer-events: none; }
+    #place small { display: block; font-size: 11px; font-weight: 600; color: var(--text-soft); }
     #stick { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; pointer-events: none;
-      background: url("reef-stick.svg") center / contain no-repeat; filter: drop-shadow(0 2px 3px #0b3a668c); }
+      background: url("reef-stick.svg?v=kid47") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
     #stick i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box;
-      border: 2px solid #0b3a66; border-radius: 50%; background: radial-gradient(circle at 35% 25%, #edfffa, #6aefdacc 62%, #2cc9bd);
-      box-shadow: inset 0 0 0 2px #ebfff2, 0 2px 4px #0b3a6688; }
-    #stick.swimming i { background: radial-gradient(circle at 35% 25%, #fffbe4, #ffd23f 58%, #ffab34); }
+      border: 2px solid var(--text); border-radius: 50%; background: radial-gradient(circle at 35% 25%, var(--paper), var(--cloud) 62%, var(--cloud-edge));
+      box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }
+    #stick.swimming i { background: radial-gradient(circle at 35% 25%, var(--paper), var(--butter) 58%, var(--butter-edge)); }
     #line { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0;
-      width: max-content; max-width: calc(100% - 32px); padding: 9px 16px; border-radius: 18px; background: #0b3a66e6; color: #fff;
+      width: max-content; max-width: calc(100% - 32px); padding: 9px 16px; border-radius: 18px; background: var(--paper); color: var(--text); box-shadow: var(--lift);
       font-size: 16px; font-weight: 700; word-break: keep-all; text-align: center; pointer-events: none; }
-    #loading { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(#e6fbf4, #8fe3d2); color: #0b3a66; font-weight: 800; }
+    #loading { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(var(--sky), var(--water)); color: var(--text); font-weight: 800; }
     [hidden] { display: none !important; }
   </style>
-  <script type="module" src="yaeyama-play.mjs?v=kid46"></script>
+  <script type="module" src="yaeyama-play.mjs?v=kid47"></script>
 </head>
 <body>
   <main id="yaeyama">

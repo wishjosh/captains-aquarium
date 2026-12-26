@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid46";
-import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid46";
-import { createShip } from "../site/studies/captain-dive/far-ship.mjs?v=kid46";
+import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid47";
+import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid47";
+import { createShip } from "../site/studies/captain-dive/far-ship.mjs?v=kid47";
 
 function meshes(root) {
   const result = [];

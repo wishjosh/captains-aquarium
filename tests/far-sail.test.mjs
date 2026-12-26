@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SAIL, SHOTS, nextShot, rideAt, sailOver, shotAt, standBack, viewFor } from "../site/studies/captain-dive/far-sail-rules.mjs?v=kid46";
+import { SAIL, SHOTS, nextShot, rideAt, sailOver, shotAt, standBack, viewFor } from "../site/studies/captain-dive/far-sail-rules.mjs?v=kid47";
 
 const near = (a, b, slack = 1e-9) => Math.abs(a - b) <= slack;
 const starts = SHOTS.reduce((list, shot) => [...list, list.at(-1) + shot.seconds], [0]);

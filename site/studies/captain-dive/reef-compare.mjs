@@ -1,11 +1,11 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid46";
-import { portraits } from "./reef-lines.mjs?v=kid46";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid46";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid47";
+import { portraits } from "./reef-lines.mjs?v=kid47";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid47";
 
-import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid46";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid46";
-import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid46";
-import { storyCollected } from "./reef-species.mjs?v=kid46";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid47";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid47";
+import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid47";
+import { storyCollected } from "./reef-species.mjs?v=kid47";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -21,7 +21,8 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid46";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
@@ -48,7 +49,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid46` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid47` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -58,10 +59,10 @@ export const places = [
 // Bleached rocks round the first place: x, metres offshore, half sizes, colour.
 // The same rocks appear in ordinary dives and in the comparison photograph.
 export const bareRocks = [
-  [.3, 27.5, 1.15, .5, .9, "#fff6e6"], [2.5, 28.2, 1.25, .52, .8, "#ffeede"],
-  [4.3, 27.2, 1, .46, .85, "#fff2d9"], [-.2, 25.3, .95, .4, .75, "#ffeede"],
-  [4.4, 24.9, 1.1, .44, .8, "#fff6e6"], [2.9, 23.9, .9, .36, .65, "#fff2d9"],
-  [1, 23.9, .75, .32, .6, "#fff6e6"],
+  [.3, 27.5, 1.15, .5, .9, paint.memo.bareA], [2.5, 28.2, 1.25, .52, .8, paint.memo.bareB],
+  [4.3, 27.2, 1, .46, .85, paint.memo.bareC], [-.2, 25.3, .95, .4, .75, paint.memo.bareB],
+  [4.4, 24.9, 1.1, .44, .8, paint.memo.bareA], [2.9, 23.9, .9, .36, .65, paint.memo.bareC],
+  [1, 23.9, .75, .32, .6, paint.memo.bareA],
 ];
 // Within NEAR the button comes up, and it stays until LEAVE. TAG: the name and glow show.
 export const NEAR = 4, LEAVE = 4.8, TAG = 9, LAST_RANGE = 24, SHOT_TIME = .45;
@@ -211,7 +212,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid46";
+  css.href = "reef-compare.css?v=kid47";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -369,7 +370,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   // The one action of this chapter: come close, press, and the picture is taken.
   const shutter = el("button", "photo-button");
   shutter.type = "button";
-  shutter.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="#0b3a66" stroke="#fff5cf" stroke-width="4"/>
+  shutter.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>
     <use href="#icon-cam" transform="scale(1.25)"/></svg><b>${cameraWords.shoot}</b>`;
   const subject = el("div", "photo-subject");
   subject.className = "tag";
@@ -395,7 +396,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid46");
+  picturesToLoad.push(morgan.right.radio + "?v=kid47");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -415,9 +416,9 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 64;
     const ink = canvas.getContext("2d"), fade = ink.createRadialGradient(32, 32, 2, 32, 32, 32);
-    fade.addColorStop(0, "#ffe9a8");
-    fade.addColorStop(.45, "#ffd97a88");
-    fade.addColorStop(1, "#ffd97a00");
+    fade.addColorStop(0, paint.glow.core);
+    fade.addColorStop(.45, paint.glow.halo + "88");
+    fade.addColorStop(1, paint.glow.halo + "00");
     ink.fillStyle = fade;
     ink.fillRect(0, 0, 64, 64);
     const sprite = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(canvas), transparent: true,

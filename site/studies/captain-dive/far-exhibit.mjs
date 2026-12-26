@@ -1,8 +1,9 @@
-import { T } from "./reef-world.mjs?v=kid46";
-import { createTurtle } from "./far-turtle.mjs?v=kid46";
-import { createDolphin } from "./far-dolphin.mjs?v=kid46";
-import { light } from "./far-sea.mjs?v=kid46";
-import { waterColumn } from "./far-light.mjs?v=kid46";
+import { T } from "./reef-world.mjs?v=kid47";
+import { createTurtle } from "./far-turtle.mjs?v=kid47";
+import { createDolphin } from "./far-dolphin.mjs?v=kid47";
+import { light } from "./far-sea.mjs?v=kid47";
+import { waterColumn } from "./far-light.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 export function digitalTank(container) {
   const canvas = document.createElement("canvas");
@@ -11,8 +12,8 @@ export function digitalTank(container) {
   const renderer = new T.WebGLRenderer({ canvas, antialias:false, powerPreference:"low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1,1.35));
   const scene = new T.Scene();
-  scene.background = new T.Color("#0a6fb5");
-  scene.fog = new T.Fog("#237ca1",13,39);
+  scene.background = new T.Color(paint.deep);
+  scene.fog = new T.Fog(paint.beds[2][1],13,39);
   light(scene);
   const water = waterColumn(scene,true);
   const camera = new T.PerspectiveCamera(29,1,.12,130);

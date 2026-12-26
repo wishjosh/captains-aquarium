@@ -1,16 +1,16 @@
-import { readRestoreNote } from "./reef-restore.mjs?v=kid46";
-import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid46";
-import { forestNotePage } from "./forest-note.mjs?v=kid46";
-import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid46";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid46";
-import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid46";
-import { initialRecord } from "./reef-motion.mjs?v=kid46";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid46";
-import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid46";
-import { berthFor, guideStore } from "./reef-guide.mjs?v=kid46";
-import { BUOYS } from "./reef-buoys.mjs?v=kid46";
-import { saveBerth } from "./reef-settings.mjs?v=kid46";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid46";
+import { readRestoreNote } from "./reef-restore.mjs?v=kid47";
+import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid47";
+import { forestNotePage } from "./forest-note.mjs?v=kid47";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid47";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid47";
+import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid47";
+import { initialRecord } from "./reef-motion.mjs?v=kid47";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid47";
+import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid47";
+import { berthFor, guideStore } from "./reef-guide.mjs?v=kid47";
+import { BUOYS } from "./reef-buoys.mjs?v=kid47";
+import { saveBerth } from "./reef-settings.mjs?v=kid47";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid47";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -427,7 +427,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid46");
+    const { createTank } = await import("./tank-scene.mjs?v=kid47");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

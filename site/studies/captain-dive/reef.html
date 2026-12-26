@@ -6,15 +6,16 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0b3a66" />
+    <meta name="theme-color" content="#6dd3ea" />
     <title>캡틴 아쿠아리움</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid46" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid46" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid46" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid47" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid47" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid47" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="reef.css?v=kid46" />
-    <link rel="stylesheet" href="reef-talk.css?v=kid46" />
-    <link rel="stylesheet" href="reef-guide.css?v=kid46" />
+    <link rel="stylesheet" href="palette.css?v=kid47" />
+    <link rel="stylesheet" href="reef.css?v=kid47" />
+    <link rel="stylesheet" href="reef-talk.css?v=kid47" />
+    <link rel="stylesheet" href="reef-guide.css?v=kid47" />
     <script>
       document.documentElement.classList.add("entry-loading");
     </script>
@@ -96,56 +97,56 @@
               <svg viewBox="-45 -45 90 90" aria-hidden="true" focusable="false">
                 <defs>
                   <radialGradient id="btn-a" cx="40%" cy="32%" r="68%">
-                    <stop offset="0%" stop-color="#104850"/>
-                    <stop offset="100%" stop-color="#093e49"/>
+                    <stop offset="0%" style="stop-color:var(--paper)"/>
+                    <stop offset="100%" style="stop-color:var(--paper-deep)"/>
                   </radialGradient>
                   <linearGradient id="ring-a" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#fffbe4"/>
-                    <stop offset="50%" stop-color="#ffe09a"/>
-                    <stop offset="100%" stop-color="#ff9b7b"/>
+                    <stop offset="0%" style="stop-color:var(--butter)"/>
+                    <stop offset="50%" style="stop-color:var(--butter-edge)"/>
+                    <stop offset="100%" style="stop-color:var(--coral)"/>
                   </linearGradient>
                   <!-- 원래 시안의 세 물방울을 유지하고 둥근 분출구와 손 장치는 직접 그렸다. -->
                   <g id="icon-a">
-                    <g transform="translate(-7 7) rotate(45)" stroke="#092f40" stroke-width="1.6" stroke-linejoin="round">
-                      <rect x="-8" y="-7" width="16" height="25" rx="7" fill="#fff1cf"/>
-                      <rect x="-7" y="3" width="14" height="11" rx="5" fill="#30a19e" stroke="none"/>
-                      <path d="M-4 8h8M-3 11h6" stroke="#a6ece0" stroke-width="1.5" stroke-linecap="round"/>
-                      <rect x="-10" y="-12" width="20" height="10" rx="4" fill="#ffac72"/>
-                      <ellipse cy="-11" rx="10" ry="5.5" fill="#ffe49c"/>
-                      <ellipse cy="-11" rx="6" ry="3.3" fill="#104558"/>
-                      <ellipse cy="-11.3" rx="3.4" ry="1.7" fill="#8df7f0" stroke="none"/>
-                      <circle cy="0" r="3.1" fill="#ff956d"/>
+                    <g transform="translate(-7 7) rotate(45)" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round">
+                      <rect x="-8" y="-7" width="16" height="25" rx="7" fill="var(--paper)"/>
+                      <rect x="-7" y="3" width="14" height="11" rx="5" fill="var(--mint)" stroke="none"/>
+                      <path d="M-4 8h8M-3 11h6" stroke="var(--mint-text)" stroke-width="1.5" stroke-linecap="round"/>
+                      <rect x="-10" y="-12" width="20" height="10" rx="4" fill="var(--coral)"/>
+                      <ellipse cy="-11" rx="10" ry="5.5" fill="var(--butter)"/>
+                      <ellipse cy="-11" rx="6" ry="3.3" fill="var(--text)"/>
+                      <ellipse cy="-11.3" rx="3.4" ry="1.7" fill="var(--cloud)" stroke="none"/>
+                      <circle cy="0" r="3.1" fill="var(--coral)"/>
                     </g>
-                    <circle cx="17" cy="-16" r="7.5" fill="#ebfff2" fill-opacity="0.22" stroke="#ebfff2" stroke-width="2"/>
-                    <path d="M13,-19 A4.5,4.5 0 0,1 18,-21" fill="none" stroke="#fffbe4" stroke-width="1.6" stroke-linecap="round"/>
-                    <circle cx="5" cy="-25" r="4.5" fill="#ebfff2" fill-opacity="0.22" stroke="#ebfff2" stroke-width="1.6"/>
-                    <circle cx="21" cy="-3" r="3.5" fill="#ff9b7b" fill-opacity="0.3" stroke="#fffbe4" stroke-width="1.4"/>
+                    <circle cx="17" cy="-16" r="7.5" fill="var(--cloud)" stroke="var(--text)" stroke-width="1.6"/>
+                    <path d="M13,-19 A4.5,4.5 0 0,1 18,-21" fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="5" cy="-25" r="4.5" fill="var(--cloud)" stroke="var(--text)" stroke-width="1.6"/>
+                    <circle cx="21" cy="-3" r="3.5" fill="var(--coral)" stroke="var(--text)" stroke-width="1.4"/>
                   </g>
                   <!-- 12-18 대표가 직접 그림: 이미 데려온 지키기 물고기와 겨룰 때의 사진기. 물방울 하나는 같은 장치임을 남긴다. -->
-                  <g id="icon-cam" stroke="#092f40" stroke-width="1.6" stroke-linejoin="round">
-                    <rect x="-9" y="-19" width="18" height="10" rx="3" fill="#ffac72"/>
-                    <rect x="-22" y="-12" width="44" height="30" rx="7" fill="#fff1cf"/>
-                    <rect x="-22" y="-3" width="44" height="12" fill="#30a19e" stroke="none" opacity=".35"/>
-                    <circle cy="3" r="11.5" fill="#ffe49c"/>
-                    <circle cy="3" r="7.2" fill="#104558"/>
-                    <circle cx="-2.6" cy=".4" r="2.3" fill="#8df7f0" stroke="none"/>
-                    <rect x="12" y="-8.5" width="6" height="4" rx="1.5" fill="#ff956d"/>
-                    <circle cx="-17" cy="-21" r="4.5" fill="#ebfff2" fill-opacity="0.22" stroke="#ebfff2"/>
+                  <g id="icon-cam" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round">
+                    <rect x="-9" y="-19" width="18" height="10" rx="3" fill="var(--coral)"/>
+                    <rect x="-22" y="-12" width="44" height="30" rx="7" fill="var(--paper)"/>
+                    <rect x="-22" y="-3" width="44" height="12" fill="var(--mint)" stroke="none"/>
+                    <circle cy="3" r="11.5" fill="var(--butter)"/>
+                    <circle cy="3" r="7.2" fill="var(--text)"/>
+                    <circle cx="-2.6" cy=".4" r="2.3" fill="var(--cloud)" stroke="none"/>
+                    <rect x="12" y="-8.5" width="6" height="4" rx="1.5" fill="var(--coral)"/>
+                    <circle cx="-17" cy="-21" r="4.5" fill="var(--cloud)" stroke="var(--text)"/>
                   </g>
                 </defs>
-                <circle class="aura" r="61" fill="#ff9b7b" fill-opacity=".16" stroke="#ff9b7b" stroke-width="2"/>
-                <circle r="51" fill="none" stroke="#093e49" stroke-width="9" stroke-opacity=".8"/>
-                <circle r="51" fill="none" stroke="#baded1" stroke-width="4.5" stroke-opacity=".28"/>
+                <circle class="aura" r="61" fill="var(--coral)" fill-opacity=".25" stroke="var(--coral)" stroke-width="2"/>
+                <circle r="51" fill="none" stroke="var(--paper)" stroke-width="9" stroke-opacity=".8"/>
+                <circle r="51" fill="none" stroke="var(--line)" stroke-width="4.5"/>
                 <g id="wand-progress">
                   <circle id="wand-ring" r="51" pathLength="1" fill="none" stroke="url(#ring-a)"
                     stroke-width="5.5" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1" transform="rotate(-90)"/>
-                  <circle id="wand-tip" cy="-51" r="3.8" fill="#fffbe4" stroke="#093e49" stroke-width="1.2"/>
+                  <circle id="wand-tip" cy="-51" r="3.8" fill="var(--paper)" stroke="var(--text)" stroke-width="1.2"/>
                 </g>
                 <g class="wand-face">
-                  <circle class="rim" r="43" fill="url(#btn-a)" stroke="#093e49" stroke-width="2.5"/>
-                  <circle r="41" fill="none" stroke="#baded1" stroke-width="1.4" stroke-opacity=".65"/>
-                  <path d="M-26,-27 A36,36 0 0,1 26,-27" fill="none" stroke="#ebfff2" stroke-opacity=".35" stroke-width="2.2" stroke-linecap="round"/>
-                  <circle class="aura" r="39" fill="#ff9b7b" fill-opacity=".16"/>
+                  <circle class="rim" r="43" fill="url(#btn-a)" stroke="var(--text)" stroke-width="2.5"/>
+                  <circle r="41" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+                  <path d="M-26,-27 A36,36 0 0,1 26,-27" fill="none" stroke="var(--cloud)" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle class="aura" r="39" fill="var(--coral)" fill-opacity=".25"/>
                   <use id="wand-icon" href="#icon-a"/>
                 </g>
               </svg>
@@ -245,8 +246,8 @@
       </section>
       <div id="crossing" aria-hidden="true" hidden></div>
     </main>
-    <script type="module" src="jeju-visit.mjs?v=kid46"></script>
-    <script type="module" src="reef.mjs?v=kid46"></script>
-    <script type="module" src="reef-keep-view.mjs?v=kid46"></script>
+    <script type="module" src="jeju-visit.mjs?v=kid47"></script>
+    <script type="module" src="reef.mjs?v=kid47"></script>
+    <script type="module" src="reef-keep-view.mjs?v=kid47"></script>
   </body>
 </html>

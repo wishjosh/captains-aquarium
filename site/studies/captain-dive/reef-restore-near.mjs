@@ -1,5 +1,6 @@
 // Chapter four at arm's length: which bed the arrow keeps to and the light that shows a bed
 // from far off. The name, the glow and the button are chapter three's.
+import { paint as tone } from "./palette.mjs?v=kid47";
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // A bed's light is full beyond FAR and thins to FAINT at DIM, on the way in. With the button up it goes out.
@@ -29,7 +30,7 @@ export function bedLights({ scene, T }, sites) {
   };
   const beam = paint(48, 160, ink => {
     const across = ink.createLinearGradient(0, 0, 48, 0);
-    for (const [at, colour] of [[0, "#ff9f0000"], [.28, "#ffb400b0"], [.5, "#ffe45c"], [.72, "#ffb400b0"], [1, "#ff9f0000"]])
+    for (const [at, colour] of [[0, tone.beam.edge + "00"], [.28, tone.beam.band + "b0"], [.5, tone.beam.core], [.72, tone.beam.band + "b0"], [1, tone.beam.edge + "00"]])
       across.addColorStop(at, colour);
     ink.fillStyle = across;
     ink.fillRect(0, 0, 48, 160);
@@ -44,14 +45,14 @@ export function bedLights({ scene, T }, sites) {
   });
   const pool = paint(64, 64, ink => {
     const fade = ink.createRadialGradient(32, 32, 2, 32, 32, 32);
-    fade.addColorStop(0, "#ffe45c");
-    fade.addColorStop(.45, "#ffb400d0");
-    fade.addColorStop(1, "#ff9f0000");
+    fade.addColorStop(0, tone.beam.core);
+    fade.addColorStop(.45, tone.beam.band + "d0");
+    fade.addColorStop(1, tone.beam.edge + "00");
     ink.fillStyle = fade;
     ink.fillRect(0, 0, 64, 64);
   });
   const star = paint(32, 32, ink => {
-    ink.fillStyle = "#fffbe0";
+    ink.fillStyle = tone.beam.star;
     ink.beginPath();
     for (let i = 0; i < 8; i++) {
       const reach = i % 2 ? 4 : 15, angle = i * Math.PI / 4;

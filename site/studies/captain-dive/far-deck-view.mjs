@@ -4,14 +4,14 @@
 // goes dark for a moment, and the far sea is there through the lens. That look stays as it is:
 // the dolphin goes by, and one press of the button takes the photograph. The button is up only
 // through the camera, and it only ever takes a photograph.
-import { TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid46";
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid46";
-import { drawn, newWalker, walkIntent } from "./harbor-rules.mjs?v=kid46";
-import { finCount } from "./far-gate.mjs?v=kid46";
-import { finProfiles } from "./far-dolphin.mjs?v=kid46";
-import { camera } from "./far-turtle-view.mjs?v=kid46";
+import { TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid47";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid47";
+import { drawn, newWalker, walkIntent } from "./harbor-rules.mjs?v=kid47";
+import { finCount } from "./far-gate.mjs?v=kid47";
+import { finProfiles } from "./far-dolphin.mjs?v=kid47";
+import { camera } from "./far-turtle-view.mjs?v=kid47";
 import { LEAP, LEAVE, LOOK, NEAR, PASS, RAISE, START, SWIM, deckWalk, deckWords as words, leapAt, leapPlace, nextVisitor,
-  passAt, passOver, placeFor, pressFin, pressLeap, railSpot, raiseDue, raiseStep, recordFin, swimAt, wayTo } from "./far-deck-rules.mjs?v=kid46";
+  passAt, passOver, placeFor, pressFin, pressLeap, railSpot, raiseDue, raiseStep, recordFin, swimAt, wayTo } from "./far-deck-rules.mjs?v=kid47";
 
 export { NEAR, LEAVE };
 const THREE_TIME = 3.2, WHISTLE = 4.5, BADGE_TIME = 2.2;

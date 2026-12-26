@@ -2,9 +2,9 @@
 // chase of the third chapter, and the way it is about to run, shown as light
 // in the water. The stance and what it stops are in kid-guard.mjs and kid-brace.mjs;
 // here are only the button, the light and who is asking.
-import { GUARD, beginGuard, guarding, stepGuard } from "./kid-guard.mjs?v=kid46";
-import { createLane } from "./reef-lane.mjs?v=kid46";
-import { bottom, smooth } from "./reef-motion.mjs?v=kid46";
+import { GUARD, beginGuard, guarding, stepGuard } from "./kid-guard.mjs?v=kid47";
+import { createLane } from "./reef-lane.mjs?v=kid47";
+import { bottom, smooth } from "./reef-motion.mjs?v=kid47";
 
 export const guardWords = { press: "막기" };
 
@@ -25,17 +25,17 @@ export function laneAhead(points, place) {
 export function createGuard({ hud, world }) {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-guard.css?v=kid46";
+  css.href = "reef-guard.css?v=kid47";
   document.head.append(css);
   const button = document.createElement("button");
   button.id = "guard-button";
   button.type = "button";
   button.hidden = true;
   // The captain from in front, arms and legs wide.
-  button.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="#0b3a66" stroke="#fff5cf" stroke-width="4"/>
-    <g fill="none" stroke="#fff5cf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  button.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>
+    <g fill="none" stroke="var(--text)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
     <path d="M-31 -9 L-11 -3 L11 -3 L31 -9"/><path d="M-17 30 L-6 10 L6 10 L17 30"/><path d="M0 -3 L0 10"/></g>
-    <circle cy="-17" r="10.5" fill="#fff5cf"/></svg><b>${guardWords.press}</b>`;
+    <circle cy="-17" r="10.5" fill="var(--text)"/></svg><b>${guardWords.press}</b>`;
   hud.append(button);
   let asked = 0;
   button.addEventListener("pointerdown", e => {

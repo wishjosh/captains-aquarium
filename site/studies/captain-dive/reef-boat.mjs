@@ -1,7 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { offshore } from "./reef-sea.mjs?v=kid46";
-import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashAt, reef } from "./reef-motion.mjs?v=kid46";
-import { settleSway } from "./reef-buoys.mjs?v=kid46";
+import { offshore } from "./reef-sea.mjs?v=kid47";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashAt, reef } from "./reef-motion.mjs?v=kid47";
+import { settleSway } from "./reef-buoys.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
 function builder() {
@@ -32,10 +33,10 @@ function builder() {
 
 export function makeLighthouse(scene) {
   const { part, finish } = builder();
-  const brick = "#e54d39", iron = "#344858", ivory = "#fff7e0";
+  const { brick, iron, ivory } = paint.beacon;
   const tier = (top, base, height, y, color) =>
     part(new T.CylinderGeometry(top, base, height, 10), 0, y, 0, color);
-  tier(0.74, 0.91, 0.55, 0.22, "#636c72");
+  tier(0.74, 0.91, 0.55, 0.22, paint.beacon.foot);
   tier(0.51, 0.61, 1.22, 1.1, ivory);
   tier(0.474, 0.51, 0.46, 1.94, brick);
   tier(0.4, 0.474, 0.94, 2.64, ivory);
@@ -50,7 +51,7 @@ export function makeLighthouse(scene) {
   tower.position.set(-4.98, 0.68, 14.5);
   tower.scale.setScalar(0.68);
   const lamp = new T.Mesh(new T.CylinderGeometry(0.344, 0.344, 0.51, 10),
-    new T.MeshBasicMaterial({ color: "#fff29c" }));
+    new T.MeshBasicMaterial({ color: paint.beacon.lamp }));
   lamp.position.y = 3.49;
   tower.add(lamp);
   scene.add(tower);
@@ -59,15 +60,15 @@ export function makeLighthouse(scene) {
 function hull(stock) {
   const { quad, part, finish } = builder();
   const kid = CAPTAIN.model === "kid";
-  const orange = "#f77939", cream = "#fff0c8", tar = "#502e22", oak = "#97512e";
+  const wood = paint.dinghy, { orange, cream, tar, oak } = wood;
   const sections = [[-1, 0.62, 0.11], [-0.74, 0.86, 0.04], [-0.36, 1, 0],
     [kid ? 0.52 : 0.36, 1, 0], [0.66, 0.8, 0.065], [0.88, 0.39, 0.17], [1, 0.02, 0.26]];
-  const bands = [[-0.32, 0.53, "#53352b"], [-0.06, 0.82, oak], [0.065, 0.9, cream],
-    [0.15, 0.94, orange], [0.31, 0.98, oak], [0.43, 1, tar], [0.48, 1, "#e6ab68"],
-    [0.48, 0.91, "#79422b"], [0.28, 0.87, "#a8683c"], [0.07, 0.76, "#8d5330"]];
+  const bands = [[-0.32, 0.53, wood.keel], [-0.06, 0.82, oak], [0.065, 0.9, cream],
+    [0.15, 0.94, orange], [0.31, 0.98, oak], [0.43, 1, tar], [0.48, 1, wood.cap],
+    [0.48, 0.91, wood.inner[0]], [0.28, 0.87, wood.inner[1]], [0.07, 0.76, wood.inner[2]]];
   const vertex = ([x, w, rise], side, [y, width]) =>
     [x * stock.length / 2 * (y < 0 ? 0.92 : 1), y + rise, side * width * w * stock.beam / 2];
-  const planks = ["#c57c44", "#d99150", "#d18948", "#e0a25a"];
+  const planks = wood.planks;
   for (let i = 1; i < sections.length; i++) {
     const a = sections[i - 1], b = sections[i];
     for (const side of [-1, 1]) {
@@ -83,10 +84,10 @@ function hull(stock) {
       quad(vertex(a, left, plank), vertex(b, left, plank),
         vertex(b, right - 0.05, plank), vertex(a, right - 0.05, plank), planks[j % 4]);
       quad(vertex(a, right - 0.05, plank), vertex(b, right - 0.05, plank),
-        vertex(b, right, plank), vertex(a, right, plank), "#5a3422");
+        vertex(b, right, plank), vertex(a, right, plank), wood.seam);
     }
     quad(vertex(a, -1, bands[0]), vertex(a, 1, bands[0]),
-      vertex(b, 1, bands[0]), vertex(b, -1, bands[0]), "#483528");
+      vertex(b, 1, bands[0]), vertex(b, -1, bands[0]), wood.floor);
   }
   for (const end of [sections[0], sections.at(-1)]) {
     for (let i = 1; i < bands.length - 1; i++) {
@@ -98,12 +99,12 @@ function hull(stock) {
   const wide = x => { for (let i = 1; i < sections.length; i++) { const [p, q] = [sections[i - 1], sections[i]];
     if (2 * x / stock.length <= q[0]) { const u = (2 * x / stock.length - p[0]) / (q[0] - p[0]); return [p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u]; } } return [0, 0]; };
   for (const x of [-1.68, -1.2, -0.72, -0.24, 0.24, 0.72, 1.2]) { const [w, up] = wide(x);
-    for (const side of [-1, 1]) { const g = new T.BoxGeometry(0.075, 0.4, 0.06); g.rotateX(side * 0.3); part(g, x, 0.27 + up, side * (w * 0.88 * 0.82 - 0.0), "#6b3d26"); } }
+    for (const side of [-1, 1]) { const g = new T.BoxGeometry(0.075, 0.4, 0.06); g.rotateX(side * 0.3); part(g, x, 0.27 + up, side * (w * 0.88 * 0.82 - 0.0), wood.rib); } }
   if (kid) {
     // Leave a clear path from the seat to the near gunwale at both docks.
     const top = stock.deck + BOAT.seat / BOAT.scale;
-    part(new T.BoxGeometry(1.62, 0.06, 0.32), 0.24, top - 0.03, 0.24, "#c98149");
-    part(new T.BoxGeometry(1.62, 0.035, 0.014), 0.24, top - 0.024, 0.077, "#8a4f2d");
+    part(new T.BoxGeometry(1.62, 0.06, 0.32), 0.24, top - 0.03, 0.24, wood.bench);
+    part(new T.BoxGeometry(1.62, 0.035, 0.014), 0.24, top - 0.024, 0.077, wood.benchEdge);
     for (const x of [-0.48, 0.97]) {
       const h = top - 0.06 - stock.deck;
       part(new T.BoxGeometry(0.065, h, 0.28), x, stock.deck + h / 2, 0.24, oak);
@@ -112,9 +113,9 @@ function hull(stock) {
   for (const [x, d] of [[-1.5, 0.46], [-0.42, 0.28], [1.22, 0.26]]) {
     if (kid && x === -0.42) continue;
     const [w, up] = wide(x);
-    part(new T.BoxGeometry(d, 0.06, w * 0.88 * 1.74), x, 0.345 + up, 0, "#c98149");
-    part(new T.BoxGeometry(0.02, 0.062, w * 0.88 * 1.74), x + d / 2, 0.344 + up, 0, "#8a4f2d"); }
-  for (let i = 0; i < 3; i++) part(new T.TorusGeometry(0.19 - 0.05 * i, 0.028, 6, 18).rotateX(Math.PI / 2), 1.2, 0.42 + 0.06, 0, "#f9d89b");
+    part(new T.BoxGeometry(d, 0.06, w * 0.88 * 1.74), x, 0.345 + up, 0, wood.bench);
+    part(new T.BoxGeometry(0.02, 0.062, w * 0.88 * 1.74), x + d / 2, 0.344 + up, 0, wood.benchEdge); }
+  for (let i = 0; i < 3; i++) part(new T.TorusGeometry(0.19 - 0.05 * i, 0.028, 6, 18).rotateX(Math.PI / 2), 1.2, 0.42 + 0.06, 0, wood.coil);
   return finish();
 }
 
@@ -123,7 +124,7 @@ const MOTOR_Z = -0.14; // Offset the motor on the transom.
 const PROP_Z = 0.12; // Angle the leg inboard, away from the near-side mooring.
 function fitBoat(boat) {
   const stern = -BOAT.stock.length / 2, x = stern - 0.26, bow = -stern - 0.22;
-  const teal = "#104850", enamel = "#247379", brass = "#dea457", rim = "#baded1";
+  const { teal, enamel, brass, glass: rim } = paint.dinghy;
   const cylinder = (r, h, top = r) => new T.CylinderGeometry(top, r, h, 12);
   const disc = (r, h) => cylinder(r, h).rotateZ(Math.PI / 2);
   const ball = (w, h, d = w) => new T.SphereGeometry(1, 12, 6).scale(w, h, d);
@@ -200,7 +201,7 @@ function fitBoat(boat) {
   // Use the same two spreading rings as the swimmer, behind the propeller.
   const wakes = [0, 1].map(() => {
     const wake = new T.Mesh(new T.RingGeometry(0.91, 1, 18),
-      new T.MeshBasicMaterial({ color: "#e4fff9", transparent: true, depthWrite: false }));
+      new T.MeshBasicMaterial({ color: paint.dinghy.wash, transparent: true, depthWrite: false }));
     wake.name = "Motor wake";
     wake.rotation.x = -Math.PI / 2;
     wake.renderOrder = 2;
@@ -208,7 +209,7 @@ function fitBoat(boat) {
     return wake;
   });
   // The lamp, the screw and the wash follow the throttle, from 0 to 1.
-  const idle = new T.Color(rim).multiplyScalar(0.58), lit = new T.Color("#d2fff0");
+  const idle = new T.Color(rim).multiplyScalar(0.58), lit = new T.Color(paint.dinghy.lit);
   return (way, spin) => {
     light.color.copy(idle).lerp(lit, way);
     light.opacity = boat.material.opacity;
@@ -229,7 +230,7 @@ function fitBoat(boat) {
 
 // One line for the active hull. Both knots ride their own moving support.
 function makeMooring(scene, boat, buoys) {
-  const material = new T.MeshLambertMaterial({ color: "#ba945f", transparent: true, flatShading: true });
+  const material = new T.MeshLambertMaterial({ color: paint.buoy.line, transparent: true, flatShading: true });
   const count = 18;
   const line = new T.InstancedMesh(new T.CylinderGeometry(0.028, 0.028, 1, 7), material, count);
   line.name = "Mooring";
@@ -290,12 +291,12 @@ function passingShadow() {
     shape.holes.push(new T.Path([[x,-.70],[x,.70],[x+.075,.70],[x+.075,-.70]].map(point)));
   }
   const mesh = new T.Mesh(new T.ShapeGeometry(shape), new T.MeshBasicMaterial({
-    color: "#07313f", transparent: true, depthWrite: false, fog: false,
+    color: paint.dinghy.shadow, transparent: true, depthWrite: false, fog: false,
   }));
   mesh.name = "Passing shadow";
   mesh.geometry.rotateX(-Math.PI / 2);
   const pilot = new T.Mesh(new T.CircleGeometry(0.103 * BOAT.scale, 12),
-    new T.MeshBasicMaterial({ color: "#d2fff0", transparent: true, depthWrite: false, fog: false }));
+    new T.MeshBasicMaterial({ color: paint.dinghy.lit, transparent: true, depthWrite: false, fog: false }));
   pilot.name = "Motor glint";
   pilot.rotation.x = -Math.PI / 2;
   pilot.position.set(-0.88 * BOAT.length / 2, 0.016, MOTOR_Z * BOAT.scale);
@@ -313,12 +314,12 @@ export function makeBoat(scene, buoys) {
   boat.name = "Dinghy";
   boat.scale.setScalar(BOAT.scale);
   const shade = new T.Mesh(new T.CircleGeometry(1, 10), new T.MeshBasicMaterial({
-    color: "#154c56", transparent: true, depthWrite: false,
+    color: paint.cast, transparent: true, depthWrite: false,
   }));
   shade.rotation.x = -Math.PI / 2;
   shade.scale.set(BOAT.length / 2, BOAT.beam / 2, 1);
   const spray = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0),
-    new T.MeshBasicMaterial({ color: "#dfffff", transparent: true, depthWrite: false }), 32);
+    new T.MeshBasicMaterial({ color: paint.dinghy.spray, transparent: true, depthWrite: false }), 32);
   spray.frustumCulled = false;
   spray.renderOrder = 3;
   const drop = new T.Object3D();

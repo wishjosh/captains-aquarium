@@ -1,6 +1,6 @@
 /* The kelp forest's page in the shared notebook. */
 #compare-notebook .forest-note { grid-column: 1 / -1; }
 .forest-note h2 { margin: 0 0 6px; }
-.forest-note .forest-map { display: block; width: min(100%, 250px); height: auto; margin: 8px auto; border-radius: 12px; border: 2px solid #0b3a66; }
+.forest-note .forest-map { display: block; width: min(100%, 250px); height: auto; margin: 8px auto; border-radius: 12px; border: 2px solid var(--text-soft); }
 .forest-note .forest-lengths { margin: 8px 0; padding: 0; list-style: none; font-weight: 700; line-height: 1.6; }
 .forest-note p { line-height: 1.5; word-break: keep-all; }

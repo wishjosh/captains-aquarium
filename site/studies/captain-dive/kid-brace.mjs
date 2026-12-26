@@ -1,7 +1,8 @@
 // Where the grouper and the captain touch, and how each gives way. The den and
 // the chapter 3 chase share these rules. The poses are layers over the swim
 // clips and the fish's own swimming: nothing here changes the swimmer's rules.
-import { CAPTAIN, rocks, slideRocks, smooth } from "./reef-motion.mjs?v=kid46";
+import { CAPTAIN, rocks, slideRocks, smooth } from "./reef-motion.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 export const BRACE = Object.freeze({
   // The captain seen from above: helmet and shoulders, and how far a stroke
@@ -308,8 +309,8 @@ export function createSplash({ T, scene }) {
     scene.add(mesh);
     return mesh;
   };
-  const bits = Array.from({ length: 18 }, (_, i) => ({ mesh: make(i < 9 ? "#f2dca0" : i % 2 ? "#ffffff" : "#7fd6ff"), sand: i < 9, age: 9, life: 1 }));
-  const ring = Array.from({ length: 3 }, () => make("#ffd23f"));
+  const bits = Array.from({ length: 18 }, (_, i) => ({ mesh: make(i < 9 ? paint.brace.sand : i % 2 ? "#ffffff" : paint.brace.splash), sand: i < 9, age: 9, life: 1 }));
+  const ring = Array.from({ length: 3 }, () => make(paint.brace.ring));
   let live = false;
   return {
     // `at` is where the two met, `floor` the sea bed under it, (nx, nz) the line of the blow.

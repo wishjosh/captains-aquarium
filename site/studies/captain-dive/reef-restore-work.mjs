@@ -1,3 +1,4 @@
+import { paint } from "./palette.mjs?v=kid47";
 // What the captain's own work at a bed adds to the picture: the roots that take hold of the
 // rock, the waves of the current, the bubbles when a kelp is planted, the camera in his hands,
 // the button that is held down and the frame the camera lays over the sea.
@@ -14,9 +15,9 @@ export function cameraModel(T) {
     mesh.position.set(x, y, z);
     model.add(mesh);
   };
-  part(new T.BoxGeometry(.4, .27, .17), "#fff1cf", 0, 0, 0);
-  part(new T.BoxGeometry(.16, .08, .13), "#ffac72", -.07, .17, 0);
-  part(new T.CylinderGeometry(.1, .1, .1, 8).rotateX(Math.PI / 2), "#104558", 0, -.01, -.13);
+  part(new T.BoxGeometry(.4, .27, .17), paint.care.camera, 0, 0, 0);
+  part(new T.BoxGeometry(.16, .08, .13), paint.care.cameraButton, -.07, .17, 0);
+  part(new T.CylinderGeometry(.1, .1, .1, 8).rotateX(Math.PI / 2), paint.care.lens, 0, -.01, -.13);
   return model;
 }
 
@@ -24,8 +25,8 @@ export function handWork({ scene, T }, hud, beds, pressFace) {
   const flat = color => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .82 });
   // ---- Roots: broad dark fingers that spread over the pale rock from the foot of the young kelp ----
   const strandShape = new T.BoxGeometry(1, .06, .17).translate(.5, 0, 0);
-  const strandMaterial = flat("#3f6a2a"), shooting = flat("#3f6a2a");
-  const rooted = new T.Color("#3f6a2a"), bright = new T.Color("#b9f07a");
+  const strandMaterial = flat(paint.care.root), shooting = flat(paint.care.root);
+  const rooted = new T.Color(paint.care.root), bright = new T.Color(paint.care.shoot);
   const roots = beds.map((bed, i) => {
     const ring = new T.Group();
     ring.position.y = .3;
@@ -40,7 +41,7 @@ export function handWork({ scene, T }, hud, beds, pressFace) {
     });
   });
   // ---- The current: the lines of a wave run up to the bed, over it and away ----
-  const lineMaterial = new T.MeshBasicMaterial({ color: "#f2fdff", transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide });
+  const lineMaterial = new T.MeshBasicMaterial({ color: paint.care.guide, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide });
   const lineShape = new T.PlaneGeometry(.085, 1.05).rotateX(-Math.PI / 2).translate(0, 0, -.5);
   const lines = Array.from({ length: LINES }, () => {
     // Two halves bent back from the middle, like the front of a ripple.
@@ -57,10 +58,10 @@ export function handWork({ scene, T }, hud, beds, pressFace) {
   });
   // ---- Planted: a ring of light opens over the rock and bubbles go up ----
   const glad = new T.Mesh(new T.RingGeometry(.52, .66, 28).rotateX(-Math.PI / 2),
-    new T.MeshBasicMaterial({ color: "#fff3b8", transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: T.DoubleSide }));
+    new T.MeshBasicMaterial({ color: paint.care.halo, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: T.DoubleSide }));
   glad.visible = false;
   scene.add(glad);
-  const bubbleMaterial = new T.MeshBasicMaterial({ color: "#effdff", transparent: true, opacity: .85, depthWrite: false });
+  const bubbleMaterial = new T.MeshBasicMaterial({ color: paint.care.bubble, transparent: true, opacity: .85, depthWrite: false });
   const bubbleShape = new T.IcosahedronGeometry(.075, 1);
   const bubbles = Array.from({ length: BUBBLES }, () => {
     const bubble = new T.Mesh(bubbleShape, bubbleMaterial);
@@ -80,7 +81,7 @@ export function handWork({ scene, T }, hud, beds, pressFace) {
   press.id = "restore-press";
   press.hidden = true;
   press.innerHTML = pressFace + `<i class="restore-finger" aria-hidden="true"><svg viewBox="0 0 48 60">
-    <path d="M15 58V29l-6 5c-3 2-6-1-4-4l9-13V7c0-7 10-7 10 0v15l11 3c4 1 6 4 5 8l-3 17c-1 4-3 8-8 8z" fill="#fff9df" stroke="#092f40" stroke-width="3" stroke-linejoin="round"/></svg></i>`;
+    <path d="M15 58V29l-6 5c-3 2-6-1-4-4l9-13V7c0-7 10-7 10 0v15l11 3c4 1 6 4 5 8l-3 17c-1 4-3 8-8 8z" fill="var(--paper)" stroke="var(--text)" stroke-width="3" stroke-linejoin="round"/></svg></i>`;
   hud.append(press);
   let held = false, taps = 0;
   const release = () => { held = false; press.classList.remove("held"); };

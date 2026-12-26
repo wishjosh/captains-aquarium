@@ -1,23 +1,24 @@
 // What the kelp forest of the white rock looks like: the kelp itself, which the reef and the
 // urchin game also show, and the small things of a visit (the flag, the net, the ruler).
-import { restorationKelp } from "./reef-robot.mjs?v=kid46";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid46";
-import { isGrown, sites } from "./forest-rules.mjs?v=kid46";
+import { restorationKelp } from "./reef-robot.mjs?v=kid47";
+import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid47";
+import { isGrown, sites } from "./forest-rules.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
-export const round = `<circle r="46" fill="#0b3a66" stroke="#fff5cf" stroke-width="4"/>`;
+export const round = `<circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>`;
 // One picture for each kind of job, on the button and in the row of three at the top.
 // Chapter four puts the first of them on its own planting button.
 export const icons = {
-  p: `<path d="M-30 26c2-12 12-19 30-19s28 7 30 19z" fill="#f3ead6" stroke="#092f40" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M-3 9c0-16-15-17-12-34M3 9c0-15 16-15 13-32" fill="none" stroke="#092f40" stroke-width="13" stroke-linecap="round"/>
-    <path d="M-3 9c0-16-15-17-12-34M3 9c0-15 16-15 13-32" fill="none" stroke="#7ccf6b" stroke-width="8" stroke-linecap="round"/>`,
-  c: `<g transform="rotate(45)" stroke="#fff1cf" stroke-width="3.4" fill="none" stroke-linecap="round">
+  p: `<path d="M-30 26c2-12 12-19 30-19s28 7 30 19z" fill="var(--paper-deep)" stroke="var(--text)" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M-3 9c0-16-15-17-12-34M3 9c0-15 16-15 13-32" fill="none" stroke="var(--text)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M-3 9c0-16-15-17-12-34M3 9c0-15 16-15 13-32" fill="none" stroke="var(--leaf)" stroke-width="8" stroke-linecap="round"/>`,
+  c: `<g transform="rotate(45)" stroke="var(--text)" stroke-width="3.4" fill="none" stroke-linecap="round">
     <rect x="-22" y="-22" width="44" height="44" rx="7"/><path d="M-7.5 -22 V22 M7.5 -22 V22 M-22 -7.5 H22 M-22 7.5 H22"/></g>`,
-  m: `<g transform="rotate(-38)"><rect x="-10" y="-33" width="20" height="66" rx="4" fill="#fff1cf" stroke="#092f40" stroke-width="2.4"/>
-    <path d="M-10 -22h9M-10 -11h13M-10 0h9M-10 11h13M-10 22h9" stroke="#092f40" stroke-width="3.2" stroke-linecap="round"/></g>`,
-  s: `<g stroke="#092f40" stroke-width="2" stroke-linejoin="round" transform="scale(1.25)"><rect x="-9" y="-19" width="18" height="10" rx="3" fill="#ffac72"/>
-    <rect x="-22" y="-12" width="44" height="30" rx="7" fill="#fff1cf"/><circle cy="3" r="11.5" fill="#ffe49c"/><circle cy="3" r="7.2" fill="#104558"/>
-    <circle cx="-2.6" cy=".4" r="2.3" fill="#8df7f0" stroke="none"/></g>`,
+  m: `<g transform="rotate(-38)"><rect x="-10" y="-33" width="20" height="66" rx="4" fill="var(--paper)" stroke="var(--text)" stroke-width="2.4"/>
+    <path d="M-10 -22h9M-10 -11h13M-10 0h9M-10 11h13M-10 22h9" stroke="var(--text)" stroke-width="3.2" stroke-linecap="round"/></g>`,
+  s: `<g stroke="var(--text)" stroke-width="2" stroke-linejoin="round" transform="scale(1.25)"><rect x="-9" y="-19" width="18" height="10" rx="3" fill="var(--coral)"/>
+    <rect x="-22" y="-12" width="44" height="30" rx="7" fill="var(--paper)"/><circle cy="3" r="11.5" fill="var(--butter)"/><circle cy="3" r="7.2" fill="var(--text)"/>
+    <circle cx="-2.6" cy=".4" r="2.3" fill="var(--cloud)" stroke="none"/></g>`,
 };
 
 const FRONDS = 3;
@@ -75,7 +76,7 @@ function bar(T, builder, a, b, radius, color) {
 // cords that cross into diamonds, two knots, draped over the crown of a kelp. Its cords are
 // paler than that net's, which hung against a dark hull: this one lies on green leaves.
 function netScrap(T) {
-  const builder = meshBuilder(T), rope = "#f1e9c4", darkRope = "#c9cfa6";
+  const builder = meshBuilder(T), rope = paint.care.rope, darkRope = paint.care.ropeDark;
   const point = (i, j) => {
     const u = i / 3 - .5, v = j / 3 - .5;
     return [u * .95 + v * .18, .16 - (u * u + v * v) * 1.5 + .05 * Math.sin(i * 2.1 + j), v * .8 - u * .12];
@@ -86,14 +87,14 @@ function netScrap(T) {
   }
   bar(T, builder, point(3, 3), [.7, -.62, .5], .036, rope);
   bar(T, builder, point(0, 3), [-.62, -.5, .46], .036, rope);
-  for (const [i, j] of [[1, 1], [2, 2]]) builder.part(new T.TorusGeometry(.085, .042, 5, 8).rotateY(.68).translate(...point(i, j)), "#e2674a");
+  for (const [i, j] of [[1, 1], [2, 2]]) builder.part(new T.TorusGeometry(.085, .042, 5, 8).rotateY(.68).translate(...point(i, j)), paint.care.knot);
   return builder.finish();
 }
 
 export function forestProps({ scene, T }) {
   const root = new T.Group();
   scene.add(root);
-  const dark = flat(T, "#acaa9e"), yellow = flat(T, "#ffd23f"), stone = flat(T, "#f2e7d6");
+  const dark = flat(T, paint.care.block), yellow = flat(T, paint.care.flag), stone = flat(T, paint.care.limestone);
   const add = (parent, geometry, material, x = 0, y = 0, z = 0) => {
     const item = new T.Mesh(geometry, material);
     item.position.set(x, y, z);
@@ -120,8 +121,8 @@ export function forestProps({ scene, T }) {
   });
   // A ruler stood beside the kelp: cream, with a dark mark every ten centimetres of the game's scale.
   const ruler = new T.Group();
-  add(ruler, new T.BoxGeometry(.13, 1.5, .05), flat(T, "#fff1cf"), 0, .75);
-  const tick = new T.BoxGeometry(.09, .03, .06), ink = flat(T, "#0b3a66"), red = flat(T, "#e2674a");
+  add(ruler, new T.BoxGeometry(.13, 1.5, .05), flat(T, paint.care.ruler), 0, .75);
+  const tick = new T.BoxGeometry(.09, .03, .06), ink = flat(T, paint.care.ink), red = flat(T, paint.care.knot);
   for (let i = 1; i < 10; i++) add(ruler, tick, i % 5 ? ink : red, i % 5 ? -.02 : 0, i * .15).scale.x = i % 5 ? 1 : 1.45;
   ruler.visible = false;
   root.add(ruler);

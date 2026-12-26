@@ -2,7 +2,7 @@
 // the settings, and, when a step was opened from the map, the way back and the end of the visit.
 // It reads the stores and the screen, and writes nothing but the tab's own note of the visit.
 import { visitKey, visitNow, visitOver, visitWords as words, farEnds, mapAddress, plainJourney, readRecords,
-  mapOnDeck, mapPage } from "./jeju-rules.mjs?v=kid46";
+  mapOnDeck, mapPage } from "./jeju-rules.mjs?v=kid47";
 
 const page = location.pathname.slice(location.pathname.lastIndexOf("/") + 1) || "index.html";
 const query = new URLSearchParams(location.search);
@@ -14,12 +14,12 @@ const make = (tag, props = {}, ...children) => {
   node.append(...children);
   return node;
 };
-const mapIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z" fill="#fff5cf" stroke="#0b3a66" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="#0b3a66" stroke-width="1.4"/><path d="M5.5 12.5c1.2-1.6 2.6-1.4 3.6-.2s2.6 1 3.4-.4" fill="none" stroke="#e2674a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1.5 2"/></svg>';
+const mapIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z" fill="var(--paper)" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="var(--text)" stroke-width="1.4"/><path d="M5.5 12.5c1.2-1.6 2.6-1.4 3.6-.2s2.6 1 3.4-.4" fill="none" stroke="var(--coral-text)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1.5 2"/></svg>';
 // The island as the chart draws it: a long oval with its mountain.
-const islandIcon = '<svg viewBox="0 0 48 34" aria-hidden="true"><ellipse cx="24" cy="19" rx="21" ry="10.5" fill="#8fd08a" stroke="#0b3a66" stroke-width="2"/><path d="M14 20l8-10 4 4 3-3 7 9z" fill="#5fae72" stroke="#0b3a66" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 12.5l2-2.5 2.6 2.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="33" cy="25" r="2.6" fill="#ff8a3d" stroke="#0b3a66" stroke-width="1.2"/></svg>';
+const islandIcon = '<svg viewBox="0 0 48 34" aria-hidden="true"><ellipse cx="24" cy="19" rx="21" ry="10.5" fill="var(--mint)" stroke="var(--text)" stroke-width="2"/><path d="M14 20l8-10 4 4 3-3 7 9z" fill="var(--mint-text)" fill-opacity=".45" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 12.5l2-2.5 2.6 2.6" fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round"/><circle cx="33" cy="25" r="2.6" fill="var(--coral)" stroke="var(--text)" stroke-width="1.2"/></svg>';
 function styles() {
   if (document.querySelector('link[href^="jeju-visit.css"]')) return;
-  document.head.append(make("link", { rel: "stylesheet", href: "jeju-visit.css?v=kid46" }));
+  document.head.append(make("link", { rel: "stylesheet", href: "jeju-visit.css?v=kid47" }));
 }
 // Chrome can leave out the click after a drag elsewhere; a still tap counts once, as in the game.
 function tap(el, run) {
@@ -95,7 +95,7 @@ function finish() {
   if (ended) return true;
   ended = true;
   card = make("dialog", { id: "jeju-done" },
-    make("i", { innerHTML: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#ffd23f" stroke="#0b3a66" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="#0b3a66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' }),
+    make("i", { innerHTML: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="var(--mint)" stroke="var(--text)" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="var(--text)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' }),
     make("h2", { id: "jeju-done-title", textContent: words.done }),
     make("p", { textContent: visit.name }),
     make("button", { type: "button", id: "jeju-done-map", innerHTML: mapIcon + "<b>" + words.toMap + "</b>" }));

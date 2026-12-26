@@ -4,7 +4,7 @@ import {
   ARC, BODY, DWELL, EDGE, GLIDE, HELD, LEVEL, ROOT, SHOAL, SHOT, STAY, WAVES, WAYS, dwellStep, glideStep, helmetFrom, partOf, placeAt,
   pressShoal, reachPose, rootStep, seedlingLean, shoalAt, shoalSpread, shotStand, standFor, standOff, stayStep, waveAt, wayRound, workOf,
 } from "../site/studies/captain-dive/reef-restore-hands.mjs";
-import { PLANT_SECONDS, restoreSites, safeRestoreMove } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid46";
+import { PLANT_SECONDS, restoreSites, safeRestoreMove } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid47";
 
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const rockAt = spot => {

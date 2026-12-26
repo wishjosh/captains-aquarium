@@ -2,7 +2,7 @@
 // spring low tide. Only the lie of the land lives here: how deep it is, where the wall, the
 // corals and the fish are, and where the captain may go. No page, no drawing.
 // North (-z) is out to sea and up the screen; the beach lies south (+z). The water stands at y = 0.
-import { strokeStep } from "./kid-stroke.mjs?v=kid46";
+import { strokeStep } from "./kid-stroke.mjs?v=kid47";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 // 0 at `a`, 1 at `b`, eased; `a` may be the larger.

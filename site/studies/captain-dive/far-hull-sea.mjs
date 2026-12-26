@@ -1,20 +1,21 @@
 // The water under grandpa's big boat. The picture is what a diver sees looking up at the boat,
 // held the other way up: the boat's bottom lies below like the sea floor of chapters one to four,
 // the captain swims over it with his back to the view, and the view follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid46";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid46";
-import { SwimCamera } from "./kid-camera.mjs?v=kid46";
-import { createShip } from "./far-ship.mjs?v=kid46";
-import { softLight } from "./far-turtle-sea.mjs?v=kid46";
-import { makeRobot } from "./reef-robot.mjs?v=kid46";
-import { meshBuilder } from "./far-mesh.mjs?v=kid46";
-import { flat, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid46";
-import { SEA, SHADE, SHIP, VIEW, followStep, levelImage, shadeFor, standFor, viewOf, viewTall } from "./far-hull-swim.mjs?v=kid46";
-import { HAUL, lifting, spinShare, swell } from "./far-hull-work.mjs?v=kid46";
+import { T, makeBreath } from "./reef-world.mjs?v=kid47";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid47";
+import { SwimCamera } from "./kid-camera.mjs?v=kid47";
+import { createShip } from "./far-ship.mjs?v=kid47";
+import { softLight } from "./far-turtle-sea.mjs?v=kid47";
+import { makeRobot } from "./reef-robot.mjs?v=kid47";
+import { meshBuilder } from "./far-mesh.mjs?v=kid47";
+import { flat, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid47";
+import { SEA, SHADE, SHIP, VIEW, followStep, levelImage, shadeFor, standFor, viewOf, viewTall } from "./far-hull-swim.mjs?v=kid47";
+import { HAUL, lifting, spinShare, swell } from "./far-hull-work.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 const noise = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = u => { const t = Math.max(0, Math.min(1, u)); return t * t * (3 - 2 * t); };
-const WATER = "#1f7db3", BANK = -8.2, UP = vec(0, 1, 0);
+const WATER = paint.beds[2][1], BANK = -8.2, UP = vec(0, 1, 0);
 
 // The sea the boat lies in, far beyond it: deep blue with slow, faint bands and no white, and
 // darker close round the boat, where the boat keeps the light off. `outline` gives how far
@@ -25,7 +26,7 @@ function depths(scene, time, outline) {
   for (let i = 0; i < at.count; i++) shade[i] = 1 - smooth(outline(at.getX(i), at.getZ(i)) / 2.8);
   plane.setAttribute("shade", new T.BufferAttribute(shade, 1));
   const material = new T.ShaderMaterial({
-    uniforms: { time, low: { value: new T.Color("#17689f") }, high: { value: new T.Color("#2283b8") }, dark: { value: new T.Color("#0c4a78") } },
+    uniforms: { time, low: { value: new T.Color(paint.beds[3][1]) }, high: { value: new T.Color(paint.beds[1][1]) }, dark: { value: new T.Color(paint.abyss) } },
     vertexShader: `
       attribute float shade;
       varying vec3 p;
@@ -71,14 +72,14 @@ function bank(scene, x) {
 // One barnacle: a cone with its broad foot on the planks and a dark mouth at the tip.
 function barnacle(radius, tall, pale) {
   const shell = meshBuilder(T);
-  shell.part(new T.CylinderGeometry(radius * .56, radius, tall, 6, 1, true).translate(0, tall / 2, 0), pale ? "#f1dfb8" : "#e0c79d");
-  shell.part(new T.RingGeometry(radius * .26, radius * .56, 6).rotateX(-Math.PI / 2).translate(0, tall, 0), "#fff5d6");
-  shell.part(new T.CircleGeometry(radius * .27, 6).rotateX(-Math.PI / 2).translate(0, tall * .93, 0), "#5f5347");
+  shell.part(new T.CylinderGeometry(radius * .56, radius, tall, 6, 1, true).translate(0, tall / 2, 0), pale ? paint.hullWork.shellPale : paint.hullWork.shell);
+  shell.part(new T.RingGeometry(radius * .26, radius * .56, 6).rotateX(-Math.PI / 2).translate(0, tall, 0), paint.hullWork.shellRim);
+  shell.part(new T.CircleGeometry(radius * .27, 6).rotateX(-Math.PI / 2).translate(0, tall * .93, 0), paint.hullWork.shellMouth);
   return shell.finish();
 }
 const SHELLS = [[0, 0, .17], [-.36, .12, .14], [.34, .16, .13], [.16, -.2, .13], [-.2, -.19, .12], [-.62, -.07, .11],
   [.6, -.08, .11], [-.08, .3, .11], [.48, .37, .11], [-.5, .34, .11], [.82, .2, .11]];
-const GREENS = ["#6f9566", "#7fa46c", "#5f875f"];
+const GREENS = paint.kelp.slice(0, 3);
 
 // A bed of barnacles on the boat's bottom, to one side of the keel: one shell for each box of
 // the record's rows, each with the green that grows round its foot. `pick` chooses the shells.
@@ -110,7 +111,7 @@ function shellBed(parent, hull, material, greens, x, z, pick, size) {
 
 function shade(scene) {
   const disc = mesh(scene, new T.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({
-    color: "#102a36", transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    color: paint.cast, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   disc.renderOrder = 1;
   return disc;
 }
@@ -123,7 +124,7 @@ function rod(builder, a, b, r, color, sides = 6) {
 }
 // An anchor with its ring at the origin and its flukes below, facing the view.
 function anchorShape() {
-  const iron = meshBuilder(T), metal = "#3b4f63", dark = "#2c3d50", tip = "#e0843f";
+  const iron = meshBuilder(T), metal = paint.beacon.iron, dark = paint.far.ironDark, tip = paint.hullWork.anchorTip;
   iron.part(new T.TorusGeometry(.2, .06, 6, 12).translate(0, -.16, 0), metal);
   rod(iron, [0, -.34, 0], [0, -2.1, 0], .1, metal, 7);
   rod(iron, [-.62, -.62, 0], [.62, -.62, 0], .085, tip, 6);
@@ -163,10 +164,10 @@ function strands(parent, count, radius, color) {
 // The old net caught round the propeller: a patch of rope held to the boat by three knots along
 // its upper edge. It gives to the hand that pulls its lower edge, and hangs looser as each knot goes.
 // `knotAt` is the column of the upper edge that each knot of the record ties.
-const NET = Object.freeze({ rows: 5, cols: 5, knotAt: [2, 4, 0], rope: "#b7bf83", taut: "#ffd666" });
+const NET = Object.freeze({ rows: 5, cols: 5, knotAt: [2, 4, 0], rope: paint.ship.net, taut: paint.hullWork.netTaut });
 function fouledNet(parent, at, R, D, N) {
   const { rows, cols } = NET, lines = strands(parent, rows * (cols - 1) + cols * (rows - 1), .055, NET.rope);
-  const knots = NET.knotAt.map(() => mesh(parent, new T.IcosahedronGeometry(.23, 0), flat("#f6e7ae")));
+  const knots = NET.knotAt.map(() => mesh(parent, new T.IcosahedronGeometry(.23, 0), flat(paint.hullWork.knot)));
   const nodes = Array.from({ length: rows * cols }, () => vec()), slack = [0, 0, 0], half = [0, 0, 0];
   const calm = new T.Color(NET.rope), hot = new T.Color(NET.taut), drag = vec(), was = vec(), flick = vec();
   let fresh = true, flicked = 9;
@@ -220,7 +221,7 @@ function fouledNet(parent, at, R, D, N) {
 // The water the turning propeller throws astern.
 function wash(scene, count = 72) {
   const drops = new T.InstancedMesh(new T.IcosahedronGeometry(.15, 0),
-    new T.MeshBasicMaterial({ color: "#e4fbff", transparent: true, opacity: .82, depthWrite: false }), count);
+    new T.MeshBasicMaterial({ color: paint.foam, transparent: true, opacity: .82, depthWrite: false }), count);
   const list = Array.from({ length: count }, () => ({ at: vec(), go: vec(), age: 9, life: 1 })), pose = new T.Object3D();
   drops.frustumCulled = false;
   scene.add(drops);
@@ -292,7 +293,7 @@ export function hullSea({ renderer, canvas, captain, keep }) {
   const wall = bank(scene, BANK);
   const dots = Array.from({ length: 150 }, (_, i) => [noise(i * 3) * 26 - 13, SHIP.water + .4 + noise(i * 3 + 1) * 8, 26 - noise(i * 3 + 2) * 52]).flat();
   scene.add(new T.Points(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(dots, 3)),
-    new T.PointsMaterial({ color: "#d7ffff", size: .05, transparent: true, opacity: .5, depthWrite: false })));
+    new T.PointsMaterial({ color: paint.dust, size: .05, transparent: true, opacity: .5, depthWrite: false })));
 
   // Nine shells aft and six forward: the boxes of the record's three rows and two.
   const greens = GREENS.map(color => new T.MeshLambertMaterial({ color, flatShading: true, side: T.DoubleSide }));
@@ -301,14 +302,14 @@ export function hullSea({ renderer, canvas, captain, keep }) {
   const ROWS = [[0, 1, 2], [3, 4]];
   // The scraper in the captain's hand, and a light on each of the last few shells.
   const blade = meshBuilder(T);
-  blade.part(new T.BoxGeometry(.5, .09, .2).translate(0, .06, 0), "#f7e5bb");
-  blade.part(new T.BoxGeometry(.56, .05, .1).translate(0, .03, .14), "#f67f3b");
+  blade.part(new T.BoxGeometry(.5, .09, .2).translate(0, .06, 0), paint.ship.cream);
+  blade.part(new T.BoxGeometry(.56, .05, .1).translate(0, .03, .14), paint.ship.orange);
   const tool = mesh(scene, blade.finish(), material), marks = [softLight(scene), softLight(scene), softLight(scene)];
   tool.visible = false;
   const propeller = ship.propeller.getWorldPosition(vec());
   const net = fouledNet(raft, propeller.clone().addScaledVector(N, .1), R, D, N), bubbles = wash(scene);
   // Turning fast, the blades show as one bright round.
-  const whirl = mesh(scene, new T.CircleGeometry(1.62, 22), new T.MeshBasicMaterial({ color: "#ffd98a", transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }),
+  const whirl = mesh(scene, new T.CircleGeometry(1.62, 22), new T.MeshBasicMaterial({ color: paint.hullWork.whirl, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }),
     propeller.x, propeller.y, propeller.z);
 
   // The anchor lies caught among the stones at the foot of the quay, off the bow; its line runs
@@ -324,9 +325,9 @@ export function hullSea({ renderer, canvas, captain, keep }) {
   const pin = rocks(scene, [[0, 0, 0, .62, .5, .6]]), pinHome = vec(caught.x - 2.15, caught.y + .1, caught.z - 1.75);
   const anchor = mesh(scene, anchorShape(), material, caught.x, caught.y, caught.z);
   anchor.scale.setScalar(1.25);
-  const LINE = 8, line = strands(scene, LINE, .075, "#c9a878"), lineCalm = new T.Color("#c9a878"), lineReady = new T.Color("#ffd24a");
+  const LINE = 8, line = strands(scene, LINE, .075, paint.buoy.line), lineCalm = new T.Color(paint.buoy.line), lineReady = new T.Color(paint.hullWork.lineReady);
   const robot = makeRobot(scene, T);
-  const cargo = mesh(robot.body, new T.IcosahedronGeometry(.125, 1), flat("#8f9450"), 0, -.32, 0);
+  const cargo = mesh(robot.body, new T.IcosahedronGeometry(.125, 1), flat(paint.hullWork.cargo), 0, -.32, 0);
   cargo.scale.set(1.35, .63, 1.3);
   cargo.visible = false;
   const glow = softLight(scene);

@@ -1,4 +1,5 @@
-import { blade, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid46";
+import { blade, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid47";
+import { paint as tone } from "./palette.mjs?v=kid47";
 
 const assets = new WeakMap();
 const PROPELLER = [-6.90,-1.84,0];
@@ -18,8 +19,7 @@ function sample(station, band, side) {
 }
 
 function fittings(T, builder, propeller) {
-  const cream = "#f7e5bb", rust = "#93502f", orange = "#f67f3b", trim = "#15565f";
-  const glass = "#245268", lightGlass = "#54808b", oak = "#af7349", wood = "#79462e";
+  const { cream, rust, orange, trim, glass, lightGlass, oak, wood } = tone.ship;
   function box(x,y,z,length,height,width,color) {
     builder.part(new T.BoxGeometry(length,height,width).translate(x,y,z),color);
   }
@@ -49,7 +49,7 @@ function fittings(T, builder, propeller) {
   builder.part(new T.CylinderGeometry(.072,.15,2.1,8).translate(-1.96,3.96,0), wood);
   box(-1.96,4.26,0,.15,.13,1.55,wood);
   box(-1.96,5.04,0,.21,.13,.26,trim);
-  box(-1.96,5.13,0,.13,.095,.145,"#ffd695");
+  box(-1.96,5.13,0,.13,.095,.145,tone.ship.lamp);
   box(2.41,1.02,0,1.43,.30,1.42,oak);
   box(2.41,1.20,0,1.53,.11,1.51,wood);
   box(-5.52,1.04,0,.82,.45,1.45,wood);
@@ -70,28 +70,28 @@ function fittings(T, builder, propeller) {
     const dropA = i === 1 ? .33 : .32, dropB = i === keel.length-1 ? .02 : .32;
     for (const side of [-1,1]) {
       builder.quad([xa,ya+.078,.172*side],[xb,yb+.078,.172*side],
-        [xb,yb-dropB,.102*side],[xa,ya-dropA,.102*side],side === 1 ? "#945a38" : "#845135");
+        [xb,yb-dropB,.102*side],[xa,ya-dropA,.102*side],tone.ship.rail[side === 1 ? 0 : 1]);
     }
     builder.quad([xa,ya-dropA,-.102],[xb,yb-dropB,-.102],[xb,yb-dropB,.102],[xa,ya-dropA,.102],rust);
   }
   const [x,y] = PROPELLER;
-  bar(T,builder,[-5.22,-1.17,0],[x-.38,y,0],.17,"#785f4d",8);
-  bar(T,builder,[x+.19,-1.22,0],[x+.17,y-.058,0],.12,"#533a2e",8);
-  bar(T,builder,[-7.65,-.125,0],[-7.68,-1.79,0],.098,"#84634a",8);
+  bar(T,builder,[-5.22,-1.17,0],[x-.38,y,0],.17,tone.ship.spar[0],8);
+  bar(T,builder,[x+.19,-1.22,0],[x+.17,y-.058,0],.12,tone.ship.spar[1],8);
+  bar(T,builder,[-7.65,-.125,0],[-7.68,-1.79,0],.098,tone.ship.spar[2],8);
   blade(builder,[[-7.68,-.53,0],[-8.38,-.75,0],[-8.05,-2.25,0],[-7.40,-2.21,0],
-    [-7.42,-1.28,0]],[-7.77,-1.39,.127],[-7.77,-1.39,-.127],"#916147","#734933");
-  const brass = "#efbc62";
+    [-7.42,-1.28,0]],[-7.77,-1.39,.127],[-7.77,-1.39,-.127],tone.ship.rudder[0],tone.ship.rudder[1]);
+  const brass = tone.ship.brass;
   propeller.part(new T.CylinderGeometry(.235,.172,.58,10).rotateZ(Math.PI/2), brass);
   for (let i = 0; i < 3; i++) {
     const rotor = meshBuilder(T);
     blade(rotor, [[0,.095,-.063],[.074,.416,-.18],[.116,.749,-.102],[.092,.831,.041],
       [0,.722,.261],[-.052,.508,.238],[-.065,.235,.095]],
-    [.127,.512,.04],[-.074,.512,.045], "#dca747","#aa752d");
+    [.127,.512,.04],[-.074,.512,.045], tone.ship.brassShade[0],tone.ship.brassShade[1]);
     propeller.part(rotor.finish().scale(1.22,1.1,1.1).rotateX(i*Math.PI*2/3+.68), brass);
   }
   for (const side of [-1,1]) {
     builder.part(new T.TorusGeometry(.174,.049,6,12).translate(7.21,.866,.683*side), wood);
-    builder.part(new T.CircleGeometry(.159,12).translate(7.21,.866,.661*side),"#302820");
+    builder.part(new T.CircleGeometry(.159,12).translate(7.21,.866,.661*side),tone.ship.port);
   }
 }
 
@@ -106,9 +106,9 @@ function bar(T,builder,a,b,r,color,sides=5) {
 function hull(T, repaired) {
   const builder = meshBuilder(T);
   const wood = repaired
-    ? ["#734932","#85563d","#925d42","#7e5338","#905b3c","#e18341","#fa863f","#ffefca","#c58954","#f8ce96"]
-    : ["#603c2e","#805135","#895839","#6d4632","#805033","#c86c37","#e98044","#e3ceaa","#b47b4a","#d6ad76"];
-  const seam = repaired ? "#452c23" : "#3f2c23";
+    ? tone.ship.hullMended
+    : tone.ship.hullWorn;
+  const seam = repaired ? tone.ship.seamMended : tone.ship.seamWorn;
   for (let i = 1; i < stations.length; i++) {
     const a = stations[i-1], b = stations[i];
     for (const side of [-1,1]) {
@@ -127,7 +127,7 @@ function hull(T, repaired) {
       }
       const left = j*.196-.98, right = left+.18;
       builder.quad(deck(a,left),deck(b,left),deck(b,right),deck(a,right),
-        ["#b87f46","#be8550","#ae7241","#c08a54"][j%4]);
+        tone.ship.deck[j%4]);
       builder.quad(deck(a,right),deck(b,right),deck(b,right+.016),deck(a,right+.016),seam);
     }
   }
@@ -151,7 +151,7 @@ const anchorTip = [7.43,-2.9,1.05];
 
 function obstacles(T, hullMesh) {
   const net = meshBuilder(T), anchor = meshBuilder(T);
-  const rope = "#b7bf83", darkRope = "#85a37f";
+  const rope = tone.ship.net, darkRope = tone.ship.netDark;
   // A strip of remains, swept aft around the shaft. The two sets form the mesh diamonds.
   const grid = [
     [[-6.39,-1.29,-.45],[-6.54,-1.42,-.23],[-6.69,-1.37,.05],[-6.84,-1.46,.30],[-7.04,-1.45,.5]],
@@ -183,7 +183,7 @@ function obstacles(T, hullMesh) {
     bar(T,net,start,end,.034,rope);
   }
   for (const [x,y,z] of knots) {
-    net.part(new T.TorusGeometry(.106,.048,5,9).rotateY(.68).translate(x,y,z), "#c3bb7e");
+    net.part(new T.TorusGeometry(.106,.048,5,9).rotateY(.68).translate(x,y,z), tone.ship.netKnot);
     net.part(new T.TorusGeometry(.09,.037,5,8).rotateX(1.32).translate(x+.052,y+.015,z), rope);
   }
   const patches = [];
@@ -200,20 +200,20 @@ function obstacles(T, hullMesh) {
       const r = radius*colonyScale, h = height*1.3;
       const center = [px,base-h*.34,pz];
       if (!dx && !dz) feet.push([px,base-h*.85,pz]);
-      barnacles.part(new T.CylinderGeometry(r*.97,r*.66,h,6,1,true).translate(...center),"#e1c7a0");
+      barnacles.part(new T.CylinderGeometry(r*.97,r*.66,h,6,1,true).translate(...center),tone.ship.barnacle.side);
       barnacles.part(new T.RingGeometry(r*.27,r*.67,6).rotateX(Math.PI/2)
-        .translate(center[0],center[1]-h/2,center[2]),"#fff2cc");
+        .translate(center[0],center[1]-h/2,center[2]),tone.ship.barnacle.rim);
       barnacles.part(new T.CircleGeometry(r*.29,6).rotateX(Math.PI/2)
-        .translate(center[0],center[1]-h*.41,center[2]),"#746454");
+        .translate(center[0],center[1]-h*.41,center[2]),tone.ship.barnacle.mouth);
     }
     patches.push(barnacles.finish());
   }
   const line = [[7.21,.865,.686],[7.34,.43,.83],[7.44,.02,.95],[7.49,-.54,1.04],[7.46,-1.11,1.12],
     [7.37,-1.70,1.12],[7.34,-2.19,1.08],[7.43,-2.56,1.05]];
   for (let i = 1; i < line.length; i++) {
-    bar(T,anchor,line[i-1],line[i],.066,i%2 ? "#c4a372" : "#b88f61",7);
+    bar(T,anchor,line[i-1],line[i],.066,tone.ship.chain[i%2 ? 0 : 1],7);
   }
-  const metal = "#546570";
+  const metal = tone.ship.anchor;
   bar(T,anchor,line.at(-1),[7.46,-3.36,1.05],.085,metal,7);
   bar(T,anchor,[7.15,-2.68,1.05],[7.74,-2.68,1.05],.054,metal,6);
   for (const side of [-1,1]) {

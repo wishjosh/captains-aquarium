@@ -1,20 +1,20 @@
 import {
   advanceRestore, distance, farFromRestoration, outcrops, phase, PLANT_SECONDS,
   restoreApproach, restoreBerthPhase, restoreSites, restoreStore, safeRestoreMove,
-} from "./reef-restore-state.mjs?v=kid46";
-import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid46";
-import { restoreScenery } from "./reef-robot.mjs?v=kid46";
-import { showNursery } from "./reef-nursery.mjs?v=kid46";
-import { bedLights, steadySite } from "./reef-restore-near.mjs?v=kid46";
-import { faceSubject, nearStep } from "./reef-compare.mjs?v=kid46";
+} from "./reef-restore-state.mjs?v=kid47";
+import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid47";
+import { restoreScenery } from "./reef-robot.mjs?v=kid47";
+import { showNursery } from "./reef-nursery.mjs?v=kid47";
+import { bedLights, steadySite } from "./reef-restore-near.mjs?v=kid47";
+import { faceSubject, nearStep } from "./reef-compare.mjs?v=kid47";
 import {
   ARC, BODY, DWELL, HELD, SHOT, stayStep, EDGE, ROOT, SHOAL, WAYS, dwellStep, glideStep, partOf, pressShoal, reachPose, rootStep,
   seedlingLean, shoalAt, shoalSpread, shotStand, standFor, standOff, waveAt, wayRound, workOf,
-} from "./reef-restore-hands.mjs?v=kid46";
-import { handWork } from "./reef-restore-work.mjs?v=kid46";
-import { HOME } from "./reef-buoys.mjs?v=kid46";
+} from "./reef-restore-hands.mjs?v=kid47";
+import { handWork } from "./reef-restore-work.mjs?v=kid47";
+import { HOME } from "./reef-buoys.mjs?v=kid47";
 
-const asset = name => name + ".webp?v=kid46";
+const asset = name => name + ".webp?v=kid47";
 const total = list => list.filter(Boolean).length;
 const all = list => total(list) === restoreSites.length;
 const nearest = (p, allowed) => restoreSites.reduce((best, site, i) =>
@@ -73,7 +73,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-restore.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-restore.css?v=kid46";
+  css.href = "reef-restore.css?v=kid47";
   document.head.append(css);
 }
 function pictureScene(dialog, image, text, enableTap, next) {

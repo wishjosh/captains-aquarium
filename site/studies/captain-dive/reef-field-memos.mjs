@@ -1,6 +1,7 @@
-import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid46";
-import { schoolMember } from "./reef-motion.mjs?v=kid46";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid46";
+import { bottom, DEN, routeDepth, zAt } from "./reef-sea.mjs?v=kid47";
+import { schoolMember } from "./reef-motion.mjs?v=kid47";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
 
 const spot = (x, offshore, height) => {
   const z = zAt(offshore);
@@ -28,12 +29,12 @@ export const trialStarts = [
 ];
 export const fieldMemos = [
   { id: "abalone", memo: "바위틈마다 전복과 소라가 붙어 있다.", line: "바위틈이 많이 비었다. 전복 하나가 바위 밑에 붙어 있었다.",
-    answer: "changed", sketch: "compare-abalone-past.png?v=kid46" },
+    answer: "changed", sketch: "compare-abalone-past.png?v=kid47" },
   { id: "young", memo: "감태 사이에 어린 물고기가 바글바글하다.", line: "남은 감태숲에 어린 물고기가 모여 있다.",
-    answer: "same", sketch: "compare-young-past.png?v=kid46" },
+    answer: "same", sketch: "compare-young-past.png?v=kid47" },
   { id: "coral", memo: "메모에 없는 것도 찾아봐요.", line: "할아버지 메모에 없는 산호다. 이름은 거품돌산호." },
   { id: "grouper", memo: "깊은 바위굴에 자바리가 숨어 산다.", line: "바위굴에 지금도 자바리가 산다.",
-    answer: "same", sketch: "compare-grouper-past.png?v=kid46", species: 8 },
+    answer: "same", sketch: "compare-grouper-past.png?v=kid47", species: 8 },
 ];
 
 export const fieldHints = [
@@ -136,9 +137,9 @@ export const youngEyeMaterial = T => seaEyeMaterial(T);
 export function fieldScenery({ scene, T }) {
   const roots = Array.from({ length: 3 }, () => new T.Group());
   const material = color => new T.MeshStandardMaterial({ color, roughness: .92, flatShading: true });
-  const stone = material("#738081"), shadow = material("#243b40"), shell = material("#447762");
-  const rim = material("#c89765"), pores = material("#242f29");
-  const flesh = material("#a39c64"), tip = material("#eee0b0"), fish = material("#e4ca83"), tail = material("#adb768");
+  const stone = material(paint.memo.stone), shadow = material(paint.memo.shadow), shell = material(paint.memo.shell);
+  const rim = material(paint.memo.shellRim), pores = material(paint.memo.pores);
+  const flesh = material(paint.memo.flesh), tip = material(paint.memo.fleshTip), fish = material(paint.memo.young), tail = material(paint.memo.youngTail);
   function shape(root, geometry, mat, x, y, z, sx, sy, sz) {
     const node = new T.Mesh(geometry, mat);
     node.position.set(x, y, z);
@@ -171,7 +172,7 @@ export function fieldScenery({ scene, T }) {
   emptyShell.position.set(shellX, bottom(shellX, shellZ) + .2, shellZ);
   emptyShell.rotation.set(0, .84, .2);
   roots[0].add(emptyShell);
-  const whorl = material("#78805c");
+  const whorl = material(paint.memo.whorl);
   shape(emptyShell, round, whorl, -.12, .1, 0, .37, .28, .26);
   shape(emptyShell, round, whorl, .16, .11, 0, .25, .21, .2);
   shape(emptyShell, round, whorl, .35, .12, 0, .17, .14, .14);
@@ -199,7 +200,7 @@ export function fieldScenery({ scene, T }) {
   }
   // The same young fish as the shoals of the sea, turned to face +X.
   const turned = g => g.rotateY(Math.PI / 2);
-  const youngParts = [turned(youngBody(T)), turned(youngTail(T)), turned(youngEyes(T, [.074, .012, .135], [.05, .062, .044], "#cdb574"))];
+  const youngParts = [turned(youngBody(T)), turned(youngTail(T)), turned(youngEyes(T, [.074, .012, .135], [.05, .062, .044], paint.memo.youngRim))];
   const eyeWhite = youngEyeMaterial(T);
   const young = slots.map(() => {
     const member = new T.Group();

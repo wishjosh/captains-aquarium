@@ -1,0 +1,88 @@
+// The sea's side of the one set of colours. The screens' side is palette.css.
+export const paint = Object.freeze({
+  paper: "#fffaf0", text: "#5a4a42", butter: "#ffe08a", cloud: "#d5effa", coral: "#f4a08c", mint: "#cdeee3",
+  sky: "#c4ebf7", surface: "#6dd3ea", deep: "#4fa6dc", sand: "#fff2d6", mist: "#8fdaec", bounce: "#b4bfd2",
+  shelf: "#6cd4e8", shallows: "#cdf3f2", shade: "#6fa6c6",
+  beds: [[35, "#66cbe6"], [52, "#5fbfe8"], [80, "#58b0e4"], [112, "#52a2dc"]],
+  stone: ["#7f88a3", "#8d93aa", "#778ba0", "#8894a6"], basalt: ["#7b8db4", "#8797bb", "#7588b0", "#8a93bb"],
+  kelp: ["#7fbf96", "#9ccb8d", "#79bfa8", "#b2d18f"], weed: ["#a5cf7f", "#c9dc8c", "#93c68c"],
+  // Roles the sea scenes added. A scene file names a role here; it holds no colour of its own.
+  // Light and water.
+  foam: "#ffffff", signal: "#ffe36a", fanRim: "#f2b63c", rope: "#7bd4fb", daylight: "#e8f9ff", sun: "#fff7e3",
+  // Below the cliff: the water far down, and two more steps of the floor after \`beds\`.
+  abyss: "#3f8dd2", bedsDeep: [[90, "#4b97d8"], [104, "#3d82c6"]],
+  dust: "#d7ffff", wake: "#c1faff", bubble: "#6fc3e8", bubbleGlow: "#1f7fb5", bubbleRim: "#ffffff",
+  // Shade: the ring where a stone meets the floor, and the round shadow under a swimmer.
+  contact: "#4a7c9e", cast: "#2f6c8c",
+  // Rock: the white rocks, the stones of the waterline, the grouper's den and the loose stones of each stretch.
+  chalk: ["#fff6e8", "#ffdbd8", "#f3eae3", "#ffd3ce"], shore: ["#8791a8", "#99a1b3", "#8f98ab", "#a3aaba"],
+  den: { wall: "#7584a6", hollow: "#4d5f86", cap: "#94a4bb", side: "#8394b2", mouth: "#46567d", jamb: "#8a9bb8", sill: "#9babc2", step: "#8798b4" },
+  gravel: { bright: ["#ffb8b1", "#ffe7da", "#fff2d9"], near: "#b7bcb9", pale: "#ffe6d8", far: "#8fa0bd", crust: "#93a6b6",
+    plate: "#fff0dc", rim: "#8fa3ac", forest: "#a3b8bb", forestPale: "#fbe3d6" },
+  // Sand beds of the deep floor, the duller fine sand a ray hides in and lies under, and sand thrown up.
+  bedSand: "#e0d1aa", raySand: "#a8996f", bedSandCover: "#a89c80", puff: "#f2dca0",
+  // Things that grow: the tide pool, gulfweed, coral and the urchins.
+  pool: "#7fe3d6", sargassum: ["#e0b04a", "#c9a546", "#f2c95c"], sargassumTip: "#ffe58f",
+  corals: ["#ff8f73", "#f47a9c", "#ffb986", "#e58bb3"], coralTip: "#ffe6c2", coralFoot: "#9a86b4", urchin: "#5b4a78",
+  // Signs in the water: the sea's edge, the reach ring, the lamp of a lit fan, a buoy.
+  edge: "#ffcc33", reach: "#f2b63c", lamp: "#ffb347", lampRim: "#ff9a3c",
+  buoy: { float: "#ff8652", band: "#fff1d2", flag: "#ff8956", line: "#c9a878", sinker: "#6f819b", ring: "#f7c94f" },
+  // The lighthouse, and the dinghy with its motor, lantern and wash. The boat keeps its own wood.
+  beacon: { brick: "#ec6650", iron: "#56697f", ivory: "#fff7e0", foot: "#9aa1b3", lamp: "#fff29c" },
+  dinghy: { orange: "#f77939", cream: "#fff0c8", tar: "#502e22", oak: "#97512e", keel: "#53352b", cap: "#e6ab68",
+    inner: ["#79422b", "#a8683c", "#8d5330"], planks: ["#c57c44", "#d99150", "#d18948", "#e0a25a"], seam: "#5a3422", floor: "#483528",
+    rib: "#6b3d26", bench: "#c98149", benchEdge: "#8a4f2d", coil: "#f9d89b", teal: "#104850", enamel: "#247379", brass: "#dea457",
+    glass: "#baded1", wash: "#e4fff9", lit: "#d2fff0", shadow: "#2f6c8c", spray: "#dfffff" },
+  // The bowl towed behind the boat, the lit lane to a fish, and what the captain's hands throw up.
+  bowl: { waterline: "#c9fff1", line: "#d2a164", water: "#3d8fa8", rim: "#a5e6dc", fish: "#2a5d78" },
+  lane: { glow: "#ffe58c", rim: "#f0a030" },
+  brace: { sand: "#f2dca0", splash: "#aee6fa", ring: "#ffd23f", seal: "#96fff0" },
+  // Chapter three's memo places: the bleached rocks, the abalone crevice, the young fish and the coral.
+  memo: { bareA: "#fff6e6", bareB: "#ffeede", bareC: "#fff2d9", stone: "#a9b3bd", shadow: "#5f7389", shell: "#5d8f7a", shellRim: "#d8ab7c",
+    pores: "#3d4f52", flesh: "#b9b27c", fleshTip: "#f3e8c0", young: "#e4ca83", youngTail: "#adb768", whorl: "#98a07a", youngRim: "#cdb574" },
+  // Chapter four: the helper robot and its bed, and the work of the hands in the kelp forest.
+  robot: { film: "#a0e5fa", leafRoot: "#6f8a4a", leaf: "#9cb05a", leafTip: "#cfd386", cream: "#fff4d6", blue: "#4fb6dc", navy: "#3f6f9a", beam: "#ffbf47",
+    lampBody: "#c17f28", lamp: "#ffd23f", limestone: "#f2e7d6", block: "#b9b8ae", flag: "#ffd23f", sprout: "#a5b662", urchin: "#5b4a78",
+    shade: "#2f6c8c", schoolBody: "#efce58", schoolTail: "#f4de87" },
+  care: { camera: "#fff1cf", cameraButton: "#ffac72", lens: "#3f6f9a", root: "#5a8a44", shoot: "#b9f07a", guide: "#f2fdff", halo: "#fff3b8", bubble: "#effdff",
+    rope: "#f1e9c4", ropeDark: "#c9cfa6", knot: "#e2674a", block: "#b9b8ae", flag: "#ffd23f", limestone: "#f2e7d6", ruler: "#fff1cf", ink: "#5a4a42" },
+  // The urchin harvest.
+  urchinWork: { big: "#5b4a78", small: "#a37fac", shellRim: "#e9b98f", shell: "#8a9a70", pearl: "#f3ead0", glow: "#fff2a0", crate: "#d8b06a", net: "#5fa9ad",
+    cardGround: "#c9b79a", cardSun: "#fff2d6" },
+  // Chapter five, the far sea: its sky, the island behind the boat, the turtle's meadow. The big boat and the animals keep their own colours.
+  far: { bounce: "#a9cbd0", zenith: "#7fd0f7", skyMid: "#a3daf7", foamGlow: "#a9cbdc", ironDark: "#465a70",
+    island: ["#7fb590", "#8cbd97", "#98be9f", "#a3bea6", "#b0c0b8", "#bec8c8"], islandFoot: "#c6d6bd",
+    meadow: ["#a9d6cc", "#b9dfcf", "#9fcdc9"], grass: ["#5fb788", "#86cf90", "#6fc28c"] },
+  // The tanks: rock in eight steps from the hollows to the lit tops, rock far off in the water, weed, sand and pebbles.
+  tank: { rock: ["#4d5f86", "#5f7399", "#7584a6", "#7b8db4", "#8797bb", "#94a4bb", "#a9b6c8", "#c3ced8"], haze: ["#6aaedb", "#7fbde3", "#9fd3ee"],
+    kelp: ["#5fb5a6", "#93d391", "#6fbf9c", "#b4dd8b", "#7fcbb0"], sand: "#ecd6ae", sandShade: "#dcc79c", pebble: ["#e4d4a8", "#fffbe5"] },
+  // Okinawa, another sea: pale jade over white sand in warm morning light, where Jeju is soda blue over grey rock.
+  // The floor seen through the water goes by depth from white sand to jade, then to the same deep blues as Jeju.
+  okinawa: { sand: "#fffaf0", wet: "#f7efdc",
+    depths: [[0, "#f8f2e2"], [.2, "#e9f8f2"], [.55, "#bdf0ee"], [1.2, "#82e0ea"], [2.4, "#58cde4"], [4.5, "#4fa6dc"], [8, "#3f8dd2"]],
+    reefRock: "#b9ab8b", crest: "#b59a76", crestDark: "#9c8a6e", water: "#aeeef6", sea: "#58cde4", mist: "#d8f5f8", foam: "#ffffff",
+    sky: "#fffaf0", bounce: "#c8ecea", sun: "#fff0d4", corals: ["#c9966a", "#c3c873", "#7fb0e0", "#b490d4"], tip: "#fbf1d8",
+    stones: ["#e2dbc8", "#cdc5b0", "#f0ebdb", "#bcb4a1"], shade: "#2f6c8c" },
+  // Lights drawn on a canvas: the glow on a thing to look at, and the beam over a place to work.
+  glow: { core: "#ffe9a8", halo: "#ffd97a" }, beam: { edge: "#ff9f00", band: "#ffb400", core: "#ffe45c", star: "#fffbe0" },
+  // Chapter five's big boat, a wooden model that keeps its wood: paint and glass, rail, spars, rudder, brass, the planks mended and worn
+  // (five browns, two oranges, cream, two tans), deck, net, barnacles, chain and anchor.
+  ship: { cream: "#f7e5bb", rust: "#93502f", orange: "#f67f3b", trim: "#15565f", glass: "#245268", lightGlass: "#54808b", oak: "#af7349", wood: "#79462e",
+    lamp: "#ffd695", rail: ["#945a38", "#845135"], spar: ["#785f4d", "#533a2e", "#84634a"], rudder: ["#916147", "#734933"],
+    brass: "#efbc62", brassShade: ["#dca747", "#aa752d"], port: "#302820",
+    hullMended: ["#734932", "#85563d", "#925d42", "#7e5338", "#905b3c", "#e18341", "#fa863f", "#ffefca", "#c58954", "#f8ce96"],
+    hullWorn: ["#603c2e", "#805135", "#895839", "#6d4632", "#805033", "#c86c37", "#e98044", "#e3ceaa", "#b47b4a", "#d6ad76"],
+    seamMended: "#452c23", seamWorn: "#3f2c23", deck: ["#b87f46", "#be8550", "#ae7241", "#c08a54"], net: "#b7bf83", netDark: "#85a37f", netKnot: "#c3bb7e",
+    barnacle: { side: "#e1c7a0", rim: "#fff2cc", mouth: "#746454" }, chain: ["#c4a372", "#b88f61"], anchor: "#546570" },
+  // The work under the big boat: barnacles to scrape, the anchor's tip, the net pulled tight and its knots, the whirl of the scraper, the line ready, the robot's load.
+  hullWork: { shellPale: "#f1dfb8", shell: "#e0c79d", shellRim: "#fff5d6", shellMouth: "#5f5347", anchorTip: "#e0843f", netTaut: "#ffd666", knot: "#f6e7ae",
+    whirl: "#ffd98a", lineReady: "#ffd24a", cargo: "#8f9450" },
+  // The card a fish is photographed on for the notebook.
+  card: { back: "#fff0c8", sun: "#fff0cf", sky: "#f1fff7", ground: "#9eae91" },
+});
+// A colour written into the text of a shader. `glsl`: as light, for a shader that ends with the step to the screen's colours.
+// `glslRaw`: the numbers as they are written here, for a shader that does that step itself.
+const share = (hex, i) => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+const asLight = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+export const glslRaw = hex => `vec3(${[0, 1, 2].map(i => share(hex, i).toFixed(3)).join(",")})`;
+export const glsl = hex => `vec3(${[0, 1, 2].map(i => asLight(share(hex, i)).toFixed(3)).join(",")})`;

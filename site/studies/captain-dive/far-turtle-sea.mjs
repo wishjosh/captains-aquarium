@@ -1,12 +1,13 @@
 // The open sea of the turtle, looked down on from a fixed side like chapters one to four:
 // the same slant, height and width, and a view that follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid46";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid46";
-import { SwimCamera } from "./kid-camera.mjs?v=kid46";
-import { createTurtle } from "./far-turtle.mjs?v=kid46";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid46";
-import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid46";
-import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid46";
+import { T, makeBreath } from "./reef-world.mjs?v=kid47";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid47";
+import { SwimCamera } from "./kid-camera.mjs?v=kid47";
+import { createTurtle } from "./far-turtle.mjs?v=kid47";
+import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid47";
+import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid47";
+import { paint } from "./palette.mjs?v=kid47";
+import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid47";
 
 export const TURTLE_SIZE = 1.9;
 const OFFSET = [0, 13.6, 13.6 * SLANT], PHOTO = [480, 288];
@@ -17,7 +18,7 @@ function seaFloor(scene) {
   const sand = meshBuilder(T), step = 3.4, left = -34, top = -88, cols = 20, rows = 32;
   const corner = (i, j) => [left + (i + .7 * (noise(i * 13 + j * 29) - .5)) * step,
     SEA.bed + .38 * (noise(i * 31 + j * 17) - .5), top + (j + .7 * (noise(i * 41 + j * 7) - .5)) * step];
-  const tone = (i, j, k) => ["#a9d6cc", "#b9dfcf", "#9fcdc9"][Math.floor(noise(i * 7 + j * 13 + k * 5) * 2.99)];
+  const tone = (i, j, k) => paint.far.meadow[Math.floor(noise(i * 7 + j * 13 + k * 5) * 2.99)];
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
     const a = corner(i, j), b = corner(i + 1, j), c = corner(i + 1, j + 1), d = corner(i, j + 1);
     // Alternate the diagonal so that no long straight seams run across the sand.
@@ -49,7 +50,7 @@ function seaGrass(scene, time) {
     const cx = Math.cos(a) * r, cz = Math.sin(a) * r, wx = -Math.sin(a) * .07, wz = Math.cos(a) * .07;
     const tip = [cx + Math.cos(a) * lean, h, cz + Math.sin(a) * lean];
     const mid = [cx + Math.cos(a) * lean * .45, h * .55, cz + Math.sin(a) * lean * .45];
-    const color = ["#2f9462", "#58bd6c", "#3fa867"][i % 3];
+    const color = paint.far.grass[i % 3];
     tuft.quad([cx - wx, 0, cz - wz], [cx + wx, 0, cz + wz], [mid[0] + wx * .8, mid[1], mid[2] + wz * .8],
       [mid[0] - wx * .8, mid[1], mid[2] - wz * .8], color);
     tuft.triangle([mid[0] - wx * .8, mid[1], mid[2] - wz * .8], [mid[0] + wx * .8, mid[1], mid[2] + wz * .8], tip, color);
@@ -80,7 +81,7 @@ function seaGrass(scene, time) {
 
 function shade(scene, opacity) {
   const disc = mesh(scene, new T.CircleGeometry(1, 20), new T.MeshBasicMaterial({
-    color: "#17546b", transparent: true, opacity, depthWrite: false }));
+    color: paint.cast, transparent: true, opacity, depthWrite: false }));
   disc.rotation.x = -Math.PI / 2;
   return disc;
 }
@@ -103,7 +104,7 @@ export function softLight(scene) {
 
 export function turtleSea({ renderer, canvas, captain, keep }) {
   const scene = new T.Scene(), clock = { value: 0 };
-  const mist = new T.Color("#4bb3da");
+  const mist = new T.Color(paint.mist);
   scene.background = mist.clone();
   scene.fog = new T.Fog(mist, 13, 39);
   light(scene);
@@ -112,7 +113,7 @@ export function turtleSea({ renderer, canvas, captain, keep }) {
   seaGrass(scene, clock);
   const dots = Array.from({ length: 90 }, (_, i) => [noise(i * 3) * 20 - 10, -.6 - noise(i * 3 + 1) * 4.6, 12 - noise(i * 3 + 2) * 70]).flat();
   scene.add(new T.Points(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(dots, 3)),
-    new T.PointsMaterial({ color: "#d7ffff", size: .04, transparent: true, opacity: .57, depthWrite: false })));
+    new T.PointsMaterial({ color: paint.dust, size: .04, transparent: true, opacity: .57, depthWrite: false })));
 
   const turtle = keep(createTurtle(T));
   turtle.root.scale.setScalar(TURTLE_SIZE);

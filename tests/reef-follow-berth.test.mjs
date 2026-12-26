@@ -1,15 +1,15 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid46";
-import { journeyKey, clearJourney, readBerth, saveBerth } from "../site/studies/captain-dive/reef-settings.mjs?v=kid46";
+import { BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid47";
+import { journeyKey, clearJourney, readBerth, saveBerth } from "../site/studies/captain-dive/reef-settings.mjs?v=kid47";
 import {
   SPEED,
   BOAT, CAPTAIN, bottom, boatCamera, boatPlace, jumpPlace, onDeck, splashAt, rockBlocksTrack,
   returnDwell, DUEL, FOLLOW_SWIM, FOLLOW_TRACK, TRACK_SECONDS, followTrackStep,
   duelEntries, fishPlace, fishBodyClear, shyFish, deltaAngle, blend,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid46";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid46";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid47";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid47";
 
 test("all three berths align the launch, splash, route and deck camera", () => {
   const route = new BoatRoute(boatPlace);
