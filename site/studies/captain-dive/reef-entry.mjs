@@ -3,11 +3,11 @@
 export function entryPlan(url, referrer) {
   const { searchParams: query } = new URL(url);
   const from = referrer && new URL(referrer);
-  const back = from && ["tank.html", "far.html", "jeju.html", "forest.html"].some(page => {
+  const back = from && ["tank.html", "far.html", "jeju.html", "forest.html", "care.html", "homecoming.html", "urchin.html"].some(page => {
     const { origin, pathname } = new URL(page, url);
     return from.origin === origin && from.pathname === pathname;
   });
-  return { cover: !back && !query.has("target") };
+  return { cover: !back && !query.has("target") && !query.has("season") && query.get("deck") !== "1" };
 }
 
 // The deck's instructions start folded; the settings open and close them.

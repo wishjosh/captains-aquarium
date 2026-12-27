@@ -1,10 +1,10 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid51";
-import { BUOYS } from "./reef-buoys.mjs?v=kid51";
-import { HABITATS, homeOf, reefSpecies as species, storyIds } from "./reef-species.mjs?v=kid51";
-import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid51";
-import { paint } from "./palette.mjs?v=kid51";
-import { SEASON } from "./reef-season.mjs?v=kid51";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid52";
+import { BUOYS } from "./reef-buoys.mjs?v=kid52";
+import { HABITATS, homeOf, reefSpecies as species, storyIds, collectionProgress, collectionText } from "./reef-species.mjs?v=kid52";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
+import { SEASON } from "./reef-season.mjs?v=kid52";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -19,10 +19,14 @@ export function habitatOval(id) {
 // The species grandpa only left a clue for wait until every other one is home.
 // A species that is not in the sea this season is never pointed at.
 export function nextFamily(player, seen, locked, current = null, beyondFirst = false, gone = SEASON.fish.away) {
-  const available = id => !seen.has(id) && !gone.includes(id) && (!locked || homeOf(id).z[1] > FOREST_EDGE);
-  if (current != null && available(current)) return current;
+  const reachable = id => !locked || homeOf(id).z[1] > FOREST_EDGE;
+  const pending = ({ id, got, here }) => !got && here && reachable(id);
+  if (current != null && !seen.has(current) && !gone.includes(current) && reachable(current)) return current;
   // A species that arrived after the story waits until the story's own are home.
-  const storyLeft = storyIds.some(available);
+  const counts = seenCounts(seen);
+  const storyLeft = collectionProgress(counts, { ids: storyIds, away: gone }).slots.filter(pending);
+  const available = new Set((storyLeft.length ? storyLeft : collectionProgress(counts, { away: gone }).slots.filter(pending))
+    .map(slot => slot.id));
   const gap = (v,[a,b]) => Math.max(a-v, v-b, 0);
   let best = null, distance = Infinity, centre = Infinity, hidden = true;
   for (const h of HABITATS) {
@@ -30,7 +34,7 @@ export function nextFamily(player, seen, locked, current = null, beyondFirst = f
     const d = Math.hypot(gap(player.x,h.x), gap(player.z,h.z));
     const c = Math.hypot(player.x-middle(h.x), player.z-middle(h.z));
     for (const id of h.ids) {
-      if (!available(id) || (storyLeft && !storyIds.includes(id))) continue;
+      if (!available.has(id)) continue;
       const clue = !!species[id].clue;
       if (clue !== hidden ? clue : d > distance || (d === distance && c >= centre)) continue;
       best = id;
@@ -42,12 +46,13 @@ export function nextFamily(player, seen, locked, current = null, beyondFirst = f
   return best ?? (beyondFirst ? nextFamily(player, seen, locked, null, false, gone) : null);
 }
 
-const shoreCount = seen => forestSpecies.filter(id => seen.has(id)).length;
+const seenCounts = seen => species.map((_, id) => Number(seen.has(id)));
+const shoreCount = seen => collectionProgress(seenCounts(seen), { ids: forestSpecies }).count;
 export function expedition(record, player, locked) {
   const seen = new Set([...species.keys()].filter(id => record.counts[id]));
   // The gift explicitly invites the first visit beyond the forest.
   const firstVisit = !locked && shoreDone(record) && !record.kelpRadioSeen &&
-    seen.size === shoreCount(seen);
+    collectionProgress(record.counts).count === shoreCount(seen);
   return { seen, next: nextFamily(player, seen, locked, record.target, firstVisit), locked };
 }
 
@@ -129,14 +134,14 @@ export function createChart(root) {
     ink.innerHTML = annotation(book);
     spot.innerHTML = "";
     pinged = -Infinity;
-    const n = shoreCount(seen);
+    const n = shoreCount(seen), progress = collectionProgress(seenCounts(seen));
     count.textContent = `앞바다 ${n}/${forestSpecies.length}종`;
     port.setAttribute("visibility",book.full ? "visible" : "hidden");
     const fish = species[chartTarget(book)];
     const clue = species[next]?.clue;
     const text = book.full ? "가까운 부표로 가요 · 큰 어항에 옮기기" : fish ? `${fish.name} · ${fish.habitat}` :
       clue ? "메모 · " + clue : locked ? "일곱 종을 모두 수집했어요 · 부표로 가요" :
-        seen.size < species.length ? "이 계절에 만날 물고기는 모두 만났어요" : species.length + "종을 모두 수집했어요";
+        progress.count < progress.total ? "이 계절에 만날 물고기는 모두 만났어요" : progress.total + "종을 모두 수집했어요";
     get("family-copy").textContent = text;
     get("fish-sketch").hidden = !fish;
     get("chart-key").lastElementChild.hidden = !fish;
@@ -147,7 +152,7 @@ export function createChart(root) {
     hint.classList.toggle("complete", !fish);
     hint.classList.toggle("clue", !book.full && !!clue);
     get("chart-goal").textContent = goalText ?? (fish ? "다음 물고기　" + text : !book.full && clue ? story.memo + "　" + clue : text);
-    get("chart-count").textContent = `앞바다 ${n}/${forestSpecies.length}종　전체 ${seen.size}/${species.length}종`;
+    get("chart-count").textContent = `앞바다 ${n}/${forestSpecies.length}종　전체 ${collectionText(progress)}종`;
     get("chart-stamps").innerHTML = join([...seen].sort((a,b)=>a-b),id=>
       `<li><b>${id+1}</b><span>${species[id].name}<small>${species[id].habitat}</small></span></li>`);
     get("chart-blank").hidden = seen.size !== 0;

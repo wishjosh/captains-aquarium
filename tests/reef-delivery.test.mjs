@@ -1,12 +1,13 @@
+import { SEASON } from "../site/studies/captain-dive/reef-season.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid51";
-import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid51";
-import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid51";
+import { bowlPlace, bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid52";
+import { HOME, BUOYS, MIDDLE_BUOY, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid52";
+import { diveAgain, DIP_SECONDS, boatPlace, duelEntries, fishPlace, schoolPlace, initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid52";
 
-import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid51";
-import { needsGift, seaOpen, tripSize, forestSpecies, GOAL } from "../site/studies/captain-dive/reef-story.mjs?v=kid51";
-import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid51";
+import { Outing, FLIGHT, INTERVAL, surfaceSlot, transfer, followGroup } from "../site/studies/captain-dive/reef-companions.mjs?v=kid52";
+import { needsGift, seaOpen, tripSize, forestSpecies, GOAL } from "../site/studies/captain-dive/reef-story.mjs?v=kid52";
+import { asSubject } from "../site/studies/captain-dive/reef-species.mjs?v=kid52";
 
 const fish = s => ({s,heading:0,node:{position:{x:0,y:-3,z:1}}});
 test("a bubble follows its own surface arc to the actual bowl at every berth",()=>{
@@ -43,7 +44,7 @@ test("a moving boat and a shaking opponent cannot tow or spin a resting companio
 });
 test("one trip has room for every animal of the mission, one per species",()=>{
   const counts=ids=>{const c=Array(14).fill(0);for(const i of ids)c[i]=1;return c;};
-  const beyond=[...new Set(duelEntries.map(e=>e.s))].filter(s=>!forestSpecies.includes(s));
+  const beyond=[...new Set(duelEntries.map(e=>e.s))].filter(s=>!forestSpecies.includes(s) && !SEASON.fish.away.includes(s));
   assert.equal(forestSpecies.length,7);assert.equal(beyond.length,7);
   // Near shore the room stays at seven however many are already in the note.
   for(const r of [{},{counts:counts([0])},{counts:counts(forestSpecies.slice(0,5))},
@@ -104,7 +105,7 @@ test("save one arrival at a time, dive again with five free slots, board once to
   assert.ok(!seaOpen(r)&&r.awaitingBoard&&!needsGift(r));
   const next=g.end(r);
   assert.ok(seaOpen(next)&&needsGift(next));assert.equal(next.runs,1);
-  assert.deepEqual(next.counts,[...Array(10).fill(1), 0, 0, 0, 0]);
+  assert.deepEqual(next.counts,[...Array(10).fill(1), 0, 0, 0, 0, 0, 0]);
   assert.ok(new Outing().join(fish(0),0));
 });
 test("the second dive ends below and outside the return ring at that same float",()=>{

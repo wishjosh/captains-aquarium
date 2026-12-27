@@ -1,18 +1,19 @@
 // What the dive says and shows while swimming: lessons, tips, the radio, the chart's marks and the name tags.
-import { journeyKey as key } from "./reef-settings.mjs?v=kid51";
-import { lessons, remember } from "./reef-talk.mjs?v=kid51";
-import { noticeSlots } from "./reef-habit-cues.mjs?v=kid51";
-import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid51";
-import { LION, lionWords } from "./reef-lionfish.mjs?v=kid51";
-import { clamp } from "./rules.mjs?v=kid51";
-import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid51";
-import { underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid51";
-import { FOREST_EDGE, story, GOAL, MEMO_SECONDS, edgeWarning } from "./reef-story.mjs?v=kid51";
-import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid51";
-import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid51";
-import { dist, entryTip, chart, boatRoute, card, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid51";
-import { nearestFish, sameWater, runsFast, isHoldDuel } from "./reef-collect.mjs?v=kid51";
-import { guideCues } from "./reef-task.mjs?v=kid51";
+import { SEASON } from "./reef-season.mjs?v=kid52";
+import { journeyKey as key } from "./reef-settings.mjs?v=kid52";
+import { lessons, remember } from "./reef-talk.mjs?v=kid52";
+import { noticeSlots } from "./reef-habit-cues.mjs?v=kid52";
+import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid52";
+import { LION, lionWords } from "./reef-lionfish.mjs?v=kid52";
+import { clamp } from "./rules.mjs?v=kid52";
+import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid52";
+import { underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid52";
+import { FOREST_EDGE, story, GOAL, MEMO_SECONDS, edgeWarning } from "./reef-story.mjs?v=kid52";
+import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid52";
+import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid52";
+import { dist, entryTip, chart, boatRoute, card, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid52";
+import { nearestFish, sameWater, runsFast, isHoldDuel } from "./reef-collect.mjs?v=kid52";
+import { guideCues } from "./reef-task.mjs?v=kid52";
 
 const idleTip = () => "물고기가 부채꼴 안에 들도록 몸을 돌려요.";
 export function firstTurnTip() {
@@ -60,7 +61,7 @@ function guidance(homeDistance) {
   if (boatRoute.moving && sea.time < tips.followTipUntil) return "배가 가까운 부표로 와요.";
   if (sea.time < tips.turnTipUntil) return "살짝 밀면 돌고, 더 밀면 헤엄쳐요.";
   if (sea.time < tips.tipUntil) return tips.lastTip;
-  if (!tips.routeShown && cliffGuidance()) return "↑ 섬 바위턱　·　↓ 감태숲";
+  if (SEASON.id === "summer" && !tips.routeShown && cliffGuidance()) return "↑ 섬 바위턱　·　↓ 감태숲";
   if (tips.routeShown) return "화살표를 따라가 부표 고리 안에서 잠시 기다려요.";
   if (sea.outing.count && homeDistance < 8) return "부표 고리 안에 머물면 큰 어항으로 옮겨요.";
   if (!sameWater(sea.player)) return "";
@@ -86,7 +87,7 @@ export function chapterPriority() {
 export function cues() {
   const diving = sea.stage === "diving";
   chart.update(sea.player,boatRoute,!hunt.duel && (sea.stage === "deck" || sea.stage === "diving"),sea.time,whereIs,guideCues(diving));
-  if (pendingHints.size && sea.time >= tips.radioUntil && !hunt.duel && diving) {
+  if (SEASON.id === "summer" && pendingHints.size && sea.time >= tips.radioUntil && !hunt.duel && diving) {
     for (const id of pendingHints) {
       if (sea.outing.has(id)) {
         pendingHints.delete(id);
@@ -206,7 +207,7 @@ export function cues() {
     const top = Math.max(286, clearBelow(width / 2, width / 2) + 33);
     const scale = Math.min(1, (width / 2 - 78) / Math.max(1, Math.abs(dx)),
       Math.max(42, height / 2 - (dy < 0 ? top : 170)) / Math.max(1, Math.abs(dy)));
-    m.hidden = tips.routeShown || (dy < 0 && height / 2 < top + 42) || !!sea.shoal?.near || !!sea.drive?.near;
+    m.hidden = tips.routeShown || (dy < 0 && height / 2 < top + 42) || !!sea.shoal?.near || !!sea.drive?.near || !!sea.yellowtail?.near;
     m.classList.add("sailing");
     m.textContent = arrow + " 배가 갈 부표 · " + homeDistance.toFixed(0) + " m";
     boatTag = { x: width / 2 + dx * scale, y: height / 2 + dy * scale };

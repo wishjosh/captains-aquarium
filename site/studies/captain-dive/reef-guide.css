@@ -34,6 +34,18 @@
 .guide.flash .guide-more, .guide.flash .guide-dir { display: none; }
 .guide-clear { flex: none; }
 .guide-clear[hidden] { display: none; }
+/* A task that can be put aside has one more key beside it. The name comes first, so the small mark and then
+   the metres give way; the arrow stays. */
+@media (max-width: 430px) {
+  .guide:has(.guide-clear:not([hidden])) .guide-more { display: none; }
+}
+@media (max-width: 400px) {
+  .guide:has(.guide-clear:not([hidden])) .guide-dir span { display: none; }
+}
+@media (max-width: 375px) {
+  .guide:has(.guide-clear:not([hidden])) .guide-strip { gap: 4px; }
+  .guide:has(.guide-clear:not([hidden])) .guide-strip > b { font-size: 13px; letter-spacing: -.06em; }
+}
 @media (max-width: 359px) {
   .guide-strip { position: relative; gap: 6px; min-width: 0; padding-inline: 6px; letter-spacing: -.035em; }
   .guide-ico { width: 26px; height: 26px; }
@@ -107,8 +119,9 @@ svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s eas
 .guide-todo { padding: 9px 10px; border-left: 5px solid var(--coral); border-radius: 10px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
 .guide-todo p:last-child { margin-bottom: 0; }
 .guide-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.guide-grid .key.card { aspect-ratio: 1 / .92; min-width: 0; gap: 3px; padding: 2px; font-size: clamp(10px, 3.25vw, 12px); }
+.guide-grid .key.card { aspect-ratio: 1 / .92; min-width: 0; gap: 3px; padding: 2px; font-size: clamp(.625rem, 3vw, .75rem); }
 .guide-grid button b { font-size: 20px; }
+.guide-grid button .season-name { font-size: inherit; }
 .guide-grid canvas { width: 46px; height: 29px; }
 .guide-past ul { margin: 0; padding: 0; list-style: none; }
 .guide-past li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--line); font-weight: 700; }
@@ -140,3 +153,8 @@ svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s eas
 .deck-calls > * { flex: 1; }
 .guided :is(#urchin-call, #forest-call) i { position: absolute; top: -7px; right: 10px; padding: 0 8px; border-radius: 9px; color: var(--paper); background: var(--coral-text); font-size: 13px; font-style: normal; font-weight: 800; line-height: 20px; }
 .guided :is(#urchin-call, #forest-call) i[hidden] { display: none; }
+
+.guide-grid .key.card :is(span, .season-name) { max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.1; }
+.guide-grid .key.card { min-height: 4.3em; }
+.guide-animals h3 { flex-wrap: wrap; gap: 4px; }
+.guide-grid .guide-fish-photo { width: 46px; height: 29px; object-fit: cover; border-radius: 4px; }

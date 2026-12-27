@@ -1,12 +1,12 @@
 // Spring's school of anchovy and the stone weir as the dive draws them. The rules are in reef-meldrive.mjs.
 // The weir: low piled basalt, two faces with a cap, gentle to the sea and upright to the shore (as recorded).
 // The mouth, the streaks of the currents and the mark that shows the way are staging for the play.
-import { bottom, zAt } from "./reef-sea.mjs?v=kid51";
-import { paint } from "./palette.mjs?v=kid51";
-import { MEMO_SECONDS } from "./reef-story.mjs?v=kid51";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
+import { MEMO_SECONDS } from "./reef-story.mjs?v=kid52";
 import {
   MEL, WEIR, MOUTH, INSIDE, CURRENTS, newDrive, stepDrive, keepOutOfWeir, weirStones, flowAt, wayFrom, melWords, slideView,
-} from "./reef-meldrive.mjs?v=kid51";
+} from "./reef-meldrive.mjs?v=kid52";
 
 const seed = i => { const x = Math.sin(i * 78.233 + 19.31) * 43758.5453; return x - Math.floor(x); };
 const ease = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };

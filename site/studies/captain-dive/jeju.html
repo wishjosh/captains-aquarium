@@ -8,20 +8,22 @@
     />
     <meta name="theme-color" content="#c4ebf7" />
     <title>제주 바다 지도 · 캡틴 아쿠아리움</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid51" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid51" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid51" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid52" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid52" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid52" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="palette.css?v=kid51" />
-    <link rel="stylesheet" href="button.css?v=kid51" />
-    <link rel="stylesheet" href="jeju.css?v=kid51" />
-    <script type="module" src="jeju.mjs?v=kid51"></script>
+    <link rel="stylesheet" href="palette.css?v=kid52" />
+    <link rel="stylesheet" href="button.css?v=kid52" />
+    <link rel="stylesheet" href="jeju.css?v=kid52" />
+    <link rel="stylesheet" href="reef-year.css?v=kid52" />
+    <script type="module" src="jeju.mjs?v=kid52"></script>
   </head>
   <body>
     <main id="jeju">
       <header>
         <button type="button" class="key quiet-key" id="to-boat"><span aria-hidden="true">‹</span> 배로</button>
         <h1>제주 바다 지도</h1>
+        <button id="map-seasons" type="button" class="key sky compact" aria-haspopup="dialog" hidden>제주의 사계절</button>
       </header>
       <p id="check-band" hidden>점검용 · 모든 단계가 열려 있어요</p>
       <div id="sea-map" role="group" aria-label="제주 바다의 다섯 장"><div id="chart"></div></div>
@@ -31,5 +33,11 @@
         <p id="map-line" role="status"></p>
       </section>
     </main>
+    <dialog class="year-menu" id="map-year" aria-labelledby="map-year-title">
+      <h2 id="map-year-title">제주의 사계절</h2>
+      <p>지도에서 다시 둘러봐도 내 기록은 그대로예요.</p>
+      <div class="year-choices"></div>
+      <button class="key quiet-key compact" id="map-year-close" type="button">닫기</button>
+    </dialog>
   </body>
 </html>

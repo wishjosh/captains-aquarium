@@ -1,10 +1,11 @@
 // One rule for "what to do now", from the first deck to the last revisit.
 // Every screen shows the value this module returns and writes no sentence of its own.
-import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected } from "./reef-species.mjs?v=kid51";
-import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid51";
-import { phase } from "./reef-restore-state.mjs?v=kid51";
-import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid51";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid51";
+import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected, collectionProgress } from "./reef-species.mjs?v=kid52";
+import { SEASON } from "./reef-season.mjs?v=kid52";
+import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid52";
+import { phase } from "./reef-restore-state.mjs?v=kid52";
+import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid52";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid52";
 
 export const guideKey = journeyKey + "-guide";
 // Buoy returns that come before the shortcut back to the boat is offered.
@@ -92,8 +93,6 @@ export function guideStore(storage) {
 }
 
 const count = list => Array.isArray(list) ? list.filter(Boolean).length : 0;
-// The story counts its own thirteen species. Later arrivals are never part of a chapter.
-const beyondSpecies = storyIds.filter(id => !forestSpecies.includes(id));
 export const reachable = (record, id) => forestSpecies.includes(id) || seaOpen(record);
 const item = (id, line, more = {}) => ({
   id, line, count: null, icon: "spot", target: null, why: null, next: null, left: null,
@@ -158,25 +157,24 @@ function restoration(s) {
 export function guideFor(s = {}) {
   const raw = s.record && typeof s.record === "object" ? s.record : {};
   const record = { ...raw, counts: Array.isArray(raw.counts) ? raw.counts : [] };
-  const counts = id => record.counts?.[id] > 0;
-  const has = id => counts(id) || !!s.has?.includes(id);
-  const here = id => !(Array.isArray(s.away) && s.away.includes(id));
+  const away = Array.isArray(s.away) ? s.away : SEASON.fish.away;
+  const pickedUp = Array.isArray(s.has) ? s.has : [];
+  const here = id => !away.includes(id);
   const carried = Math.max(0, s.carried || 0);
   const open = seaOpen(record);
   const everything = storyCollected(record.counts);
   const shortcut = carried > 0 && (open || (s.returns || 0) >= RETURNS);
   const withBoat = guide => guide.boat || !shortcut ? guide : { ...guide, boat: guide.target?.kind === "buoy" ? "now" : "panel" };
   const buoy = { kind: "buoy" };
-  const done = (list, total) => [list.filter(has).length, total];
 
   let story;
   if (record.awaitingBoard || (open && !record.giftSeen)) story = hear("gift", "grandpa");
   else if (everything) story = chapters(s);
   if (story?.talk) return story;
   const goal = open ? storyIds : forestSpecies;
-  const [n, total] = done(goal, goal.length);
+  const { slots, count: n, total } = collectionProgress(record.counts, { ids: goal, carried: pickedUp, away });
   const text = open ? reasons.beyond : reasons.shore;
-  const missing = goal.filter(id => !has(id));
+  const missing = slots.filter(slot => !slot.got);
   // The last one is in the bubble: nothing is left to find, only to bring home.
   if (!everything && !missing.length && carried) return withBoat(item(open ? "all-13" : "all-7", words.buoy, {
     icon: "buoy", count: [n, total], target: buoy, flash: words.all, next: text[1] }));
@@ -195,27 +193,28 @@ export function guideFor(s = {}) {
   if (story) return withBoat(story);
   if (everything || !missing.length) {
     // The story is over. A species that arrived after it is offered, never required.
-    const home = species.filter((_, id) => counts(id)).length;
-    const later = everything ? laterIds.filter(id => !counts(id)) : [];
-    const wanted = later.find(id => !has(id) && here(id));
+    const home = collectionProgress(record.counts);
+    const later = everything ? collectionProgress(record.counts, { ids: laterIds, away }).slots.filter(slot => !slot.got) : [];
+    const wanted = later.find(slot => slot.here && !pickedUp.includes(slot.id))?.id;
     if (wanted !== undefined) return withBoat(item("find-" + wanted, words.find(species[wanted].name), {
-      icon: "fish", fish: wanted, count: [home, species.length], target: fishTarget(wanted), later: true, boat: "panel",
+      icon: "fish", fish: wanted, count: [home.count, home.total], target: fishTarget(wanted), later: true, boat: "panel",
       memo: species[wanted].clue ?? null, ...reason(reasons.later) }));
-    if (later.length && carried) return withBoat(item("all-later", words.buoy, { icon: "buoy", later: true,
-      count: [home + later.length, species.length], target: buoy, flash: words.all, next: reasons.later[1] }));
+    if (later.some(slot => pickedUp.includes(slot.id))) return withBoat(item("all-later", words.buoy, { icon: "buoy", later: true,
+      count: [collectionProgress(record.counts, { carried: pickedUp }).count, home.total],
+      target: buoy, flash: words.all, next: reasons.later[1] }));
     if (today?.hear) return item("today-hear", today.line, { icon: "talk", talk: "today", speaker: "grandpa", today: true });
     return item("free", words.free, { icon: "free",
-      count: [home, species.length], boat: "panel", ...reason(reasons.after) });
+      count: [home.count, home.total], boat: "panel", ...reason(reasons.after) });
   }
-  const shown = (open ? [...forestSpecies.filter(id => !has(id)), ...beyondSpecies] : forestSpecies).filter(here);
-  const sought = missing.filter(here);
+  const shown = slots.filter(slot => slot.here && (!open || !slot.got || !forestSpecies.includes(slot.id)));
+  const sought = missing.filter(slot => slot.here).map(slot => slot.id);
   // Only fish of another season are left: nothing to find today.
   if (!sought.length) return withBoat(item("free", words.free, { icon: "free", count: [n, total], boat: "panel" }));
   const next = sought.includes(s.nextId) ? s.nextId : sought.find(id => !species[id].clue) ?? sought[0];
   return withBoat(item("find-" + next, words.find(species[next].name), {
     icon: "fish", fish: next, count: [n, total], target: fishTarget(next), ...reason(text),
     memo: species[next].clue ?? null,
-    left: shown.map(id => ({ name: species[id].name, got: has(id), now: id === next })),
+    left: shown.map(({ id, got }) => ({ name: species[id].name, got, now: id === next })),
   }));
 }
 

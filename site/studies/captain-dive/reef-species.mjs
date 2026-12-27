@@ -1,10 +1,13 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid51";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid52";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
+export const YELLOWTAIL_ID = 9;
 export const GURNARD_ID = 10;
 export const CATSHARK_ID = 11;
 export const STINGRAY_ID = 12;
 export const LIONFISH_ID = 13;
+export const GREATER_AMBERJACK_ID = 14;
+export const HORSE_MACKEREL_ID = 15;
 export const HABITATS = [
   habitat("해조류 난 갯바위",[-33,-9],0,16,7),
   habitat("큰 돌 밑 그늘",[9,33],0,16,4),
@@ -15,7 +18,9 @@ export const HABITATS = [
   habitat("잎이 드문 밝은 바위",[-8,8],16,35),
   habitat("남은 감태숲",[-33,33],35,52),
   habitat("섬 바위턱",[-14,14],79,85,3),
-  habitat("넓은 바다",[-33,33],52,79,9),
+  habitat("넓은 바다",[-33,33],52,79,YELLOWTAIL_ID),
+  habitat("감태숲 가장자리",[-2,20],52,63,GREATER_AMBERJACK_ID),
+  habitat("가을 물길",[-22,22],58,76,HORSE_MACKEREL_ID),
   habitat("산호 벽",[-30,-16],85,112,LIONFISH_ID),
   habitat("깊은 바위의 그늘진 틈",[6,20],116,128,8),
   habitat("깊은 모래 바닥",[-13,3],117,125,GURNARD_ID),
@@ -206,6 +211,30 @@ export const reefSpecies = [
     tip: "천천히 다가가서 곁에 가만히 머물러요.",
     hint: "쏠배감펭은 놀라면 지느러미를 펼친단다. 살금살금 다가가 보렴.",
   },
+  {
+    name: "잿방어",
+    size: "보통 100cm쯤이고, 크면 190cm까지 자라요.",
+    memo: "제주 연안에 여름철 전후로 많이 온다. 바닷말이 많은 바위 곁을 좋아한다.",
+    why: "방어와 꼭 닮았지만 여름에 오는 물고기를 알리고 싶어요.",
+    hint: "감태숲 가장자리를 보렴. 잿방어를 앞쪽 부채꼴에 두고 따라가 보렴.",
+    gesture: "follow",
+    halfAngle: 18,
+    shoal: 1,
+    livesIn: "바닷말이 많은 암초 지대를 좋아해요.",
+    trait: "제주 연안에는 여름철 전후에 많이 와요.",
+    tip: "감태숲 가장자리에서 앞쪽 부채꼴에 두고 따라가요.",
+  },
+  {
+    name: "전갱이",
+    memo: "가을 물길을 떼 지어 지나간다.",
+    why: "떼가 나란히 헤엄치는 모습을 보여 주고 싶어요.",
+    gesture: "season",
+    halfAngle: 0,
+    shoal: 1,
+    livesIn: "물 위쪽과 가운데에서 떼 지어 헤엄쳐요.",
+    trait: "제주 귀덕에서는 10월에 전갱이가 가장 많이 그물에 들었어요.",
+    tip: "가을 바다에서 전갱이 떼 곁을 나란히 헤엄쳐요.",
+  },
 ].map((species, id) => ({ ...species, habitat: homeOf(id).name }));
 // How each hold species warns, in the guide and during the duel.
 export const tells = {
@@ -251,14 +280,36 @@ export const photoOnly = (record, id) =>
 export const countText = ({ count, photos = 0 }) =>
   count + "번 수집" + (photos ? " · 사진 " + photos + "장" : "");
 export const SPECIES_COUNT = reefSpecies.length;
-// The story opened on the first thirteen species. Species that arrive later are
-// never asked for: a captain who had them all keeps every chapter that was open.
+// A collection slot can have two species. The record and the cards still use
+// the actual species IDs, so past collections can be shown exactly as saved.
 export const STORY_SPECIES = 13;
 export const storyIds = Object.freeze([...Array(STORY_SPECIES).keys()]);
-export const storyCollected = counts =>
-  Array.isArray(counts) && storyIds.every(id => counts[id] > 0);
-// Species beyond the story: brought home whenever the captain likes.
-export const laterIds = Object.freeze([...reefSpecies.keys()].filter(id => id >= STORY_SPECIES));
+export const collectionSlot = id => id === GREATER_AMBERJACK_ID ? YELLOWTAIL_ID : id;
+const collectionIds = [...storyIds, LIONFISH_ID];
+export const laterIds = Object.freeze(collectionIds.filter(id => id >= STORY_SPECIES));
+const amberjacks = [YELLOWTAIL_ID, GREATER_AMBERJACK_ID];
+
+export function collectionProgress(counts, { ids = collectionIds, carried = [], away = [] } = {}) {
+  const saved = Array.isArray(counts) ? counts : [];
+  const has = id => saved[id] > 0 || carried.includes(id);
+  const slots = [...new Set(ids.map(collectionSlot))].map(slot => {
+    const members = slot === YELLOWTAIL_ID ? amberjacks : [slot];
+    const owned = members.find(has);
+    const available = members.find(id => !away.includes(id));
+    return { id: owned ?? available ?? slot, got: owned !== undefined, here: available !== undefined };
+  });
+  return { slots, count: slots.filter(slot => slot.got).length, total: slots.length };
+}
+export function storyCollected(counts) {
+  const { count, total } = collectionProgress(counts, { ids: storyIds });
+  return count === total;
+}
+export function notebookCollection(counts) {
+  const story = collectionProgress(counts, { ids: storyIds });
+  const other = collectionProgress(counts, { ids: [...laterIds, HORSE_MACKEREL_ID] });
+  return "이야기 " + collectionText(story) + "종 · 그 밖의 생물 " + other.count + "종";
+}
+export const collectionText = ({ count, total }) => count + "/" + total;
 export const isSpeciesId = (value) =>
   Number.isInteger(value) && value >= 0 && value < SPECIES_COUNT;
 // Accepts only the exact text of a known ID, as it appears in an address.
@@ -269,7 +320,8 @@ const hasFinalConsonant = (name) =>
 export const asSubject = (name) => name + (hasFinalConsonant(name) ? "이" : "가");
 export const asObject = (name) => name + (hasFinalConsonant(name) ? "을" : "를");
 export const methodText = (species) =>
-  species.gesture === "hold"
+  species.gesture === "season" ? "떼와 나란히 헤엄치기"
+    : species.gesture === "hold"
     ? "꾹 누르기 · " + tells[species.tell].method
     : species.gesture === "sneak" ? "살금살금 · 천천히 다가가 곁에 머물기"
     : "따라붙기 · 앞쪽 부채꼴 안에 두기";

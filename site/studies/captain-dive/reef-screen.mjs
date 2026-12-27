@@ -1,25 +1,26 @@
 // The page around the sea: the cover, the deck's dressing, the picture, the stick's place,
 // pausing, and the screen for a lost connection.
-import { dress } from "./reef-guide-view.mjs?v=kid51";
-import { bindSettings, clearJourney } from "./reef-settings.mjs?v=kid51";
-import { lessons } from "./reef-talk.mjs?v=kid51";
-import { entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid51";
-import { edgeFrame } from "./reef-edge.mjs?v=kid51";
-import { reefSizes } from "./reef-size.mjs?v=kid51";
-import { GROUPER_ID } from "./reef-grouper.mjs?v=kid51";
-import { stickCenter } from "./reef-controls.mjs?v=kid51";
-import { BOAT, CAPTAIN, RETURN, fitIntro } from "./reef-motion.mjs?v=kid51";
-import { story, LARGE, giftScale, tremble } from "./reef-story.mjs?v=kid51";
-import { sea, hunt, tips, hand, chapters, gift, task } from "./reef-state.mjs?v=kid51";
-import { chapter, sessionOnly, restoreTrial, urlQuery, habitsTrial } from "./reef-record.mjs?v=kid51";
+import { SEASON } from "./reef-season.mjs?v=kid52";
+import { dress } from "./reef-guide-view.mjs?v=kid52";
+import { bindSettings, clearJourney } from "./reef-settings.mjs?v=kid52";
+import { lessons } from "./reef-talk.mjs?v=kid52";
+import { entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid52";
+import { edgeFrame } from "./reef-edge.mjs?v=kid52";
+import { reefSizes } from "./reef-size.mjs?v=kid52";
+import { GROUPER_ID } from "./reef-grouper.mjs?v=kid52";
+import { stickCenter } from "./reef-controls.mjs?v=kid52";
+import { BOAT, CAPTAIN, RETURN, fitIntro } from "./reef-motion.mjs?v=kid52";
+import { story, LARGE, giftScale, tremble } from "./reef-story.mjs?v=kid52";
+import { sea, hunt, tips, hand, chapters, gift, task } from "./reef-state.mjs?v=kid52";
+import { chapter, sessionOnly, restoreTrial, urlQuery, habitsTrial } from "./reef-record.mjs?v=kid52";
 import {
   $, cover, canvas, chart, enableTap, deckName, stick, card, tools, tankTool, noteTool, boatReturn, keys, holdButton, ui, boatRoute,
   steering, guideBox, noteBook, over, strip,
-} from "./reef-page.mjs?v=kid51";
-import { baitOn, releaseHold, endDuel } from "./reef-collect.mjs?v=kid51";
-import { refreshGuide, openNote, openTank } from "./reef-task.mjs?v=kid51";
-import { returnToBoat } from "./reef-trip.mjs?v=kid51";
-import { loadChapter } from "./reef-chapters.mjs?v=kid51";
+} from "./reef-page.mjs?v=kid52";
+import { baitOn, releaseHold, endDuel } from "./reef-collect.mjs?v=kid52";
+import { refreshGuide, openNote, openTank } from "./reef-task.mjs?v=kid52";
+import { returnToBoat } from "./reef-trip.mjs?v=kid52";
+import { loadChapter } from "./reef-chapters.mjs?v=kid52";
 
 export const SEAL_SECONDS = 0.8, GIFT_SEAL_SECONDS = 1.4;
 export function showIntro(visible) {
@@ -152,6 +153,11 @@ export function dressPage() {
   loadChapter();
   if (restoreTrial) $("tank-link").href = "tank.html?" + urlQuery;
   if (habitsTrial) $("tank-link").href = "tank.html?habitsTrial=1";
+  if (urlQuery.has("season") || SEASON.id !== "summer") {
+    const tankLink = new URL($("tank-link").href);
+    tankLink.searchParams.set("season", SEASON.id);
+    $("tank-link").href = tankLink.href;
+  }
 }
 export function clearInput() {
   releaseHold();
@@ -194,7 +200,7 @@ export function draw(dt) {
   const pressure = sea.stage === "diving" && !hunt.duel ? edgeFrame(sea.edgeHit, sea.time) : null;
   const pose = chapters.restore?.reach(sea.player) ?? (chapters.compare?.shining || chapters.today?.aiming ? { ...sea.player, shining: true } : sea.player);
   sea.player.lean = sea.world.captain.body?.offset; // kept up to date by the draw below
-  sea.world.draw(pose, sea.time, dt, sea.locked, size, tremble(sea.player.turnLeft), boatRoute, gift.seal, pressure, chapters.restore?.revealBed);
+  sea.world.draw(sea.yellowtail?.pose(pose) ?? pose, sea.time, dt, sea.locked, size, tremble(sea.player.turnLeft), boatRoute, gift.seal, pressure, chapters.restore?.revealBed);
   if (sea.splash) {
     const dizzy = sea.world.animals.find(f => f.grouper && !f.caught && f.grouper.daze > .05);
     const g = dizzy?.grouper, reach = reefSizes[GROUPER_ID].front * .7;

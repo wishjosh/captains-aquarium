@@ -20,7 +20,7 @@ const text = /\.(?:mjs|cjs|js|html|css|json|webmanifest|txt|md|svg)$/iu;
 const mark = /\?v=kid\d+/gu;
 // The pages of the game itself. The older studies beside them keep their own marks.
 const game = "site/studies/captain-dive";
-export const pages = ["reef.html", "tank.html", "jeju.html", "far.html", "forest.html", "urchin.html", "yaeyama.html"];
+export const pages = ["reef.html", "tank.html", "jeju.html", "far.html", "forest.html", "care.html", "homecoming.html", "urchin.html", "yaeyama.html"];
 
 const slash = name => name.split(path.sep).join("/");
 function walk(dir, out = []) {

@@ -1,7 +1,7 @@
-import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid51";
-import { restorationKelp } from "./reef-robot.mjs?v=kid51";
-import { growth, patches } from "./urchin-rules.mjs?v=kid51";
-import { paint } from "./palette.mjs?v=kid51";
+import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid52";
+import { restorationKelp } from "./reef-robot.mjs?v=kid52";
+import { growth, patches } from "./urchin-rules.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
 
 const flat = (T, color, more) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .8, ...more });
 function part(T, root, geometry, material, [x, y, z], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0]) {
@@ -91,7 +91,8 @@ export function urchinField({ scene, T }) {
         pose.rotation.set(0, t.turn, 0);
         pose.scale.setScalar(size);
         if (flight) {
-          const u = Math.min(1, flight.age / .36), to = flight.kind === "mine" ? mine : theirs;
+          const byCaptain = flight.kind === "mine", to = byCaptain ? mine : theirs;
+          const u = Math.max(0, Math.min(1, byCaptain ? (flight.age - .13) / .36 : flight.age / .36));
           pose.position.lerp(to, u * u * (3 - 2 * u));
           pose.position.y += Math.sin(u * Math.PI) * .5;
           pose.rotation.y += u * 5;
@@ -100,7 +101,7 @@ export function urchinField({ scene, T }) {
         pose.updateMatrix();
         mesh.setMatrixAt(counts[t.kind]++, pose.matrix);
       }
-      for (let i = flights.length - 1; i >= 0; i--) if ((flights[i].age += dt) >= .36) flights.splice(i, 1);
+      for (let i = flights.length - 1; i >= 0; i--) if ((flights[i].age += dt) >= (flights[i].kind === "mine" ? .49 : .36)) flights.splice(i, 1);
       big.count = counts.big;
       small.count = counts.small;
       big.instanceMatrix.needsUpdate = small.instanceMatrix.needsUpdate = true;

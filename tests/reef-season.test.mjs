@@ -26,7 +26,7 @@ test("summer holds the numbers the scene used to write itself", () => {
   assert.deepEqual(summer.mist, { near: 0, far: 0 });
   assert.equal(summer.ripple, 1);
   assert.deepEqual(summer.weed, { amount: 1, length: 1, reach: 1, gulfweed: 1 });
-  assert.deepEqual(summer.fish, { shoal: 1, shoals: {}, away: [], grown: {}, escorts: {}, passing: [] });
+  assert.deepEqual(summer.fish, { shoal: 1, shoals: {}, away: [9], grown: {}, escorts: {}, passing: [] });
   for (const entry of duelEntries) assert.equal(shoalOf(entry, summer), entry);
 });
 
@@ -49,14 +49,16 @@ test("the kelp is fewest and shortest in autumn, growing in winter, thickest and
   assert.ok(amount(autumn) < amount(summer) && amount(autumn) < amount(winter) && amount(summer) < amount(spring) && amount(winter) < amount(spring));
 });
 
-test("autumn is the busiest, winter keeps its damsels and has big yellowtail, spring has few fish", () => {
+test("autumn is the busiest, winter keeps its damsels and gives yellowtail to its play, spring has few fish", () => {
   const YELLOWTAIL = 9, DAMSEL = 0;
   const young = season => duelEntries.filter(e => !season.fish.away.includes(e.s)).reduce((n, e) => n + (shoalOf(e, season).school?.length ?? 0), 0);
   assert.ok(young(autumn) > young(summer) && young(summer) > young(winter) && young(winter) > young(spring), SEASON_IDS.map(id => young(seasonOf(id))).join(" "));
   const damsels = season => duelEntries.filter(e => e.s === DAMSEL).reduce((n, e) => n + shoalOf(e, season).school.length, 0);
   assert.ok(damsels(winter) >= 6, "a shoal still");
-  assert.ok(winter.fish.grown[YELLOWTAIL] > 1 && winter.fish.escorts[YELLOWTAIL].length >= 2 && !winter.fish.away.includes(YELLOWTAIL));
-  // The yellowtail is a winter fish: summer keeps it only because summer is the game as it stands.
+  assert.ok(winter.fish.away.includes(YELLOWTAIL));
+  assert.equal(winter.fish.grown[YELLOWTAIL], undefined);
+  assert.equal(winter.fish.escorts[YELLOWTAIL], undefined);
+  // In winter the yellowtail comes through the gates of its own play (reef-yellowtail.mjs), not on a patrol.
   assert.ok(autumn.fish.away.includes(YELLOWTAIL) && spring.fish.away.includes(YELLOWTAIL));
 });
 
@@ -69,9 +71,9 @@ test("a smaller shoal leaves out its last young, a larger one keeps the first an
   assert.equal(shoalOf({ s: 3 }, autumn).school, undefined);
 });
 
-test("the season is never written to a record", () => {
-  assert.doesNotMatch(read("reef-season.mjs"), /Storage|setItem|saveRecord/);
-  for (const file of ["reef-record.mjs", "reef-settings.mjs", "reef-today.mjs"]) assert.doesNotMatch(read(file), /season/i, file);
+test("the scene presets only read the season and the normal journey schema stays free of it", () => {
+  assert.doesNotMatch(read("reef-season.mjs"), /setItem|saveRecord/);
+  for (const file of ["reef-settings.mjs", "reef-today.mjs"]) assert.doesNotMatch(read(file), /season/i, file);
 });
 
 test("the shoals that pass are horse mackerel in autumn and one of anchovy in spring, of fish the models know", () => {
@@ -84,18 +86,20 @@ test("the shoals that pass are horse mackerel in autumn and one of anchovy in sp
     assert.ok(SEASONAL_FORMS[shoal.kind], shoal.kind);
     assert.ok(shoal.count >= 5 && shoal.size > .4 && shoal.size < 1.4, JSON.stringify(shoal));
   }
-  // The scene loads the snapper and the seasonal models only for a sea that has such shoals.
-  assert.match(read("reef-world.mjs"), /SEASON\.fish\.passing\.length \? await Promise\.all\(\[\s*loader\.loadAsync\(asset\("assets\/RedSnapper-source\.glb"\)\),\s*import\(/);
+  // Winter's two schools are moved by the game. Summer still skips the shoal loader entirely.
+  assert.match(read("reef-world.mjs"), /\(SEASON\.fish\.passing\.length \|\| winter\) \? await Promise\.all\(\[\s*loader\.loadAsync\(asset\("assets\/RedSnapper-source\.glb"\)\),\s*import\(/);
+  assert.match(read("reef.mjs"), /if \(SEASON\.id === "winter"\) sea\.yellowtail = .*reef-yellowtail-view\.mjs/);
 });
 
-test("the strip never asks for a fish that is away this season, and asks as before when none is", () => {
+test("the strip asks for the active amberjack and omits both in autumn and spring", () => {
   const YELLOWTAIL = 9;
   // Seven forest fish at home, the sea beyond open: the yellowtail is the first the strip would name.
   const record = { counts: reefSpecies.map((_, id) => id === 3 || id > 7 ? 0 : 1), giftSeen: true };
-  const asked = guideFor({ record, nextId: YELLOWTAIL });
+  const asked = guideFor({ record, nextId: YELLOWTAIL, away: [14] });
+  assert.equal(guideFor({ record, nextId: 14 }).fish, 14);
   assert.equal(asked.fish, YELLOWTAIL);
   assert.deepEqual(guideFor({ record, nextId: YELLOWTAIL, away: [] }), asked);
-  for (const season of [autumn, spring]) {
+  for (const season of [autumn, winter, spring]) {
     const guide = guideFor({ record, nextId: YELLOWTAIL, away: season.fish.away });
     assert.notEqual(guide.fish, YELLOWTAIL, season.id);
     assert.doesNotMatch(guide.line, new RegExp(reefSpecies[YELLOWTAIL].name), season.id);
@@ -104,8 +108,8 @@ test("the strip never asks for a fish that is away this season, and asks as befo
     // A fish he chose from the notebook is not asked for either while it is away.
     assert.notEqual(guideFor({ record, pick: YELLOWTAIL, away: season.fish.away }).fish, YELLOWTAIL, season.id);
   }
-  assert.equal(guideFor({ record, pick: YELLOWTAIL }).fish, YELLOWTAIL);
-  assert.deepEqual(guideFor({ record, nextId: YELLOWTAIL, away: winter.fish.away }), asked);
+  assert.notEqual(guideFor({ record, pick: YELLOWTAIL }).fish, YELLOWTAIL);
+  assert.equal(guideFor({ record, pick: YELLOWTAIL, away: [14] }).fish, YELLOWTAIL);
   // Only the yellowtail left to find, and it is away: nothing is asked for, and nothing is counted as found.
   const last = { counts: reefSpecies.map((_, id) => id === YELLOWTAIL || id > 12 ? 0 : 1), giftSeen: true };
   const free = guideFor({ record: last, away: autumn.fish.away });

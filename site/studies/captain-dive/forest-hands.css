@@ -1,0 +1,30 @@
+@import url("./reef-restore.css?v=kid52");
+
+.forest-grasp {
+  position: absolute; z-index: 4; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none;
+  width: 58px; height: 58px; border: 0; border-radius: 50%; background: transparent; padding: 0; cursor: grab;
+  -webkit-touch-callout: none; user-select: none; color: var(--butter);
+}
+.forest-grasp[hidden] { display: none; }
+.forest-grasp span { display: block; margin: auto; width: 24px; height: 24px; border: 3px solid currentColor; border-radius: 50%; box-shadow: 0 0 0 2px #163d4a80; }
+.forest-grasp[data-kind="m"] span { background: var(--paper); width: 14px; height: 14px; }
+.forest-grasp:active span { scale: .95; }
+.forest-hand-guide { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.forest-hand-road { fill: none; stroke: var(--paper); stroke-width: 3px; stroke-linecap: round; stroke-dasharray: 2 7; filter: drop-shadow(0 0 1px var(--text)); }
+.forest-hand-read { fill: none; stroke: var(--butter); stroke-width: 22px; filter: drop-shadow(0 1px 2px var(--text)); }
+.forest-hand-ticks { fill: none; stroke: var(--text); stroke-width: 2px; }
+.forest-hand-length {
+  position: absolute; z-index: 5; pointer-events: none; translate: -50% -100%;
+  border: 1px solid var(--text); border-radius: 12px; background: var(--paper); color: var(--text);
+  font-size: 19px; font-weight: 850; padding: 3px 9px; animation: forest-length-pop 1.35s both;
+}
+.forest-hand-length[hidden] { display: none; }
+@keyframes forest-length-pop { 0% { scale: .65; } 20% { scale: 1.13; } 35%, 85% { scale: 1; } 100% { opacity: 0; } }
+.forest-hand-icon { fill: var(--paper); stroke: var(--text); stroke-width: 2; animation: forest-hand-motion 1.35s ease-in-out 2; transform-box: fill-box; }
+@keyframes forest-hand-motion { 75%, 100% { translate: var(--motion-x) var(--motion-y); opacity: .16; } }
+.forest #restore-press.hint .restore-finger { animation-iteration-count: 2; }
+@media (prefers-reduced-motion: reduce) {
+  .forest-hand-icon { animation: none; }
+  .forest-hand-length { animation-name: forest-length-quiet; }
+  @keyframes forest-length-quiet { 85% { opacity: 1; } 100% { opacity: 0; } }
+}

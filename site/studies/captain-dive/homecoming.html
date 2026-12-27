@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>다시 여름 · 캡틴 아쿠아리움</title>
+  <link rel="icon" href="captain-icon-192.png?v=kid52">
+  <link rel="stylesheet" href="palette.css?v=kid52">
+  <link rel="stylesheet" href="button.css?v=kid52">
+  <link rel="stylesheet" href="homecoming.css?v=kid52">
+  <script type="module" src="homecoming.mjs?v=kid52"></script>
+</head>
+<body>
+  <main id="home">
+    <section id="home-note" hidden>
+      <header class="home-speech">
+        <img src="talk-grandpa.webp?v=kid52" alt="">
+        <div><h1>다시 여름</h1><p id="home-arrival-line"></p></div>
+        <a id="home-leave" class="key quiet-key compact" href="reef.html" aria-label="배로 돌아가기">배로</a>
+      </header>
+      <div class="home-book">
+        <div class="home-columns"><span>할아버지의 그림</span><span>내 사진</span></div>
+        <div id="home-pages"></div>
+      </div>
+      <p id="home-note-line" role="status">닮은 그림 옆에 사진을 붙여요.</p>
+      <div id="home-tray" aria-label="붙일 사진"></div>
+      <button id="home-dive" class="key primary compact" hidden>자바리와 바다로 내려가기</button>
+    </section>
+    <section id="home-water" aria-label="여름 바다" hidden>
+      <canvas id="home-canvas"></canvas>
+      <canvas id="home-close" hidden></canvas>
+      <canvas id="home-film" aria-hidden="true" hidden></canvas>
+      <div id="home-wave" aria-hidden="true" hidden></div>
+      <div class="home-sea-top">
+        <p id="home-sea-line" role="status"></p>
+        <button id="home-pause" class="key round compact" aria-label="잠깐 쉬기">Ⅱ</button>
+      </div>
+      <div id="home-bearing" aria-hidden="true"><i></i><span></span></div>
+      <div id="home-touch" aria-hidden="true" hidden></div>
+      <div id="home-flash" aria-hidden="true" hidden></div>
+      <p id="home-loading" role="status">여름 바다를 불러오는 중이에요.</p>
+    </section>
+    <section id="home-ending" hidden>
+      <figure id="home-art">
+        <div id="home-picture">
+          <img id="home-image" alt="">
+          <div id="home-caption" hidden><b>바다 생물 노트</b><strong>할아버지와 꼬마 선장</strong></div>
+          <span id="home-jeju" hidden>제주</span>
+        </div>
+      </figure>
+      <div id="home-talk" hidden>
+        <div class="home-tellers" aria-hidden="true">
+          <img id="home-captain-art" src="talk-curious.webp?v=kid52" alt="">
+          <img src="talk-grandpa.webp?v=kid52" alt="">
+        </div>
+        <div class="home-telling" role="status"><b id="home-speaker"></b><p id="home-speech-line"></p></div>
+      </div>
+      <p id="home-end-line" role="status"></p>
+      <button id="home-next" class="key primary" hidden>다음</button>
+      <a id="home-boat" class="key primary" href="reef.html" hidden>배로 돌아가기</a>
+    </section>
+    <dialog id="home-rest" aria-label="잠깐 쉬기">
+      <p>잠깐 쉬어도 괜찮아요.</p>
+      <button id="home-resume" class="key primary">계속하기</button>
+      <a class="key quiet-key" href="reef.html">배로 돌아가기</a>
+    </dialog>
+  </main>
+</body>
+</html>

@@ -21,6 +21,8 @@ body,
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
+  /* No pinch: over the water a drag swims, so an enlarged page could not be drawn back. */
+  touch-action: pan-y;
 }
 #reef {
   position: relative;
@@ -91,7 +93,10 @@ header {
   letter-spacing: -0.06em;
   line-height: 1.25;
 }
-#pause { pointer-events: auto; min-width: 44px; font-size: 1rem; }
+#pause { pointer-events: auto; min-width: 44px; flex: none; font-size: 1rem; }
+/* A long task gives way; the pause key keeps its place. */
+#heading { gap: 8px; }
+#heading .place { min-width: 0; }
 #hud,
 #name-tags {
   position: absolute;
@@ -357,7 +362,7 @@ header {
   width: 140px;
   height: 140px;
   border: 0;
-  background: url("reef-stick.svg?v=kid51") center / contain no-repeat;
+  background: url("reef-stick.svg?v=kid52") center / contain no-repeat;
   filter: drop-shadow(0 2px 3px var(--cast));
 }
 .duel-study #stick i {
@@ -940,3 +945,6 @@ header {
 /* During chapter 4 the next dive takes its own full row above the aquarium link. */
 .sheet-actions:has(#again) { flex-wrap: wrap; }
 .sheet-actions #again { flex: 1 0 100%; }
+/* Words to read, not to press: a push that begins on them still steers and dives. */
+.duel-study .bottom-ui > :is(#note, #breath-tip) { pointer-events: none; }
+#breath-tip { word-break: keep-all; text-wrap: balance; }

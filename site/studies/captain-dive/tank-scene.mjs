@@ -1,10 +1,10 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { loadReefModels } from "./reef-fish.mjs?v=kid51";
-import { homePose, shoalScale, tankLengths } from "./tank-rules.mjs?v=kid51";
-import { reefSizes } from "./reef-size.mjs?v=kid51";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid51";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid51";
-import { paint } from "./palette.mjs?v=kid51";
+import { loadReefModels } from "./reef-fish.mjs?v=kid52";
+import { homePose, shoalScale, tankLengths } from "./tank-rules.mjs?v=kid52";
+import { reefSizes } from "./reef-size.mjs?v=kid52";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID, GREATER_AMBERJACK_ID } from "./reef-species.mjs?v=kid52";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
 
 function light(scene) {
   scene.add(new T.HemisphereLight(paint.card.sky, paint.card.ground, 2.1));
@@ -200,7 +200,7 @@ export async function createTank(
     // The ray is the same size in the dive; its length here is with the tail curled as it is drawn.
     const lengths = local && tankLengths(residents.filter(r => r.place && r.slot === 0).map(r => ({
       id: r.id, sea: r.id === STINGRAY_ID ? r.span : reefSizes[r.id].length, members: collection[r.id].visible,
-    })), reefSizes[9].length);
+    })), reefSizes[GREATER_AMBERJACK_ID].length);
     // The longest fish of all, the amberjack: room for the names, and clear of the roof on small screens.
     const longest = Math.min(.7 * halfW, camera.top * .76);
     for (const r of residents) {

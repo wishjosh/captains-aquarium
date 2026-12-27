@@ -26,7 +26,7 @@ test("current game markup uses the shared key or has a documented exception", ()
 });
 
 test("the bright key moves with the next task and leaves sky behind", async () => {
-  const { leadKey } = await import("../site/studies/captain-dive/button.mjs?v=kid51");
+  const { leadKey } = await import("../site/studies/captain-dive/button.mjs?v=kid52");
   const key = () => {
     const held = new Set(["key", "sky"]);
     return { held, classList: { toggle: (name, on) => on ? held.add(name) : held.delete(name) } };
@@ -37,4 +37,15 @@ test("the bright key moves with the next task and leaves sky behind", async () =
   assert.ok(leave.held.has("primary") && !leave.held.has("sky"));
   leadKey(stay, true);
   assert.ok(!stay.held.has("sky"));
+});
+
+test("every page with keys loads the press handler", () => {
+  const loads = (name, seen = new Set()) => {
+    if (seen.has(name)) return false;
+    seen.add(name);
+    const source = readFileSync(new URL(name, game), "utf8");
+    if (/button\.mjs/u.test(source)) return true;
+    return [...source.matchAll(/(?:from |import |src=)"(?:\.\/)?([\w-]+\.mjs)/gu)].some(([, next]) => loads(next, seen));
+  };
+  for (const page of ["reef", "tank", "jeju", "far", "forest", "urchin"]) assert.ok(loads(page + ".html"), page);
 });

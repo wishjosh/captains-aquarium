@@ -1,9 +1,10 @@
 // What the kelp forest of the white rock looks like: the kelp itself, which the reef and the
-// urchin game also show, and the small things of a visit (the flag, the net, the ruler).
-import { restorationKelp } from "./reef-robot.mjs?v=kid51";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid51";
-import { isGrown, sites } from "./forest-rules.mjs?v=kid51";
-import { paint } from "./palette.mjs?v=kid51";
+// urchin game also show, and the small things of a visit (the flag and the net).
+import { restorationKelp } from "./reef-robot.mjs?v=kid52";
+import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid52";
+import { isGrown, sites } from "./forest-rules.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
+import { MEASURE_SPAN } from "./forest-hand-rules.mjs?v=kid52";
 
 export const round = `<circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>`;
 // One picture for each kind of job, on the button and in the row of three at the top.
@@ -64,6 +65,56 @@ export function kelpForest({ scene, T }) {
   };
 }
 
+export function measuringFrond({ scene, T, project, animals }, neighbors) {
+  const kelp = restorationKelp(T);
+  kelp.geometry.computeBoundingBox();
+  const leafHeight = kelp.geometry.boundingBox.max.y;
+  kelp.material.emissive.set(paint.robot.leafTip);
+  kelp.material.emissiveIntensity = .48;
+  const frond = new T.InstancedMesh(kelp.geometry, kelp.material, 1);
+  frond.setMatrixAt(0, new T.Matrix4());
+  frond.name = "forest-measuring-frond";
+  frond.frustumCulled = false;
+  frond.visible = false;
+  frond.rotation.y = .26;
+  scene.add(frond);
+
+  const faded = new Map();
+  function dim(root, amount) {
+    root.traverse(node => {
+      if (!node.material) return;
+      for (const material of [node.material].flat()) {
+        if (faded.has(material)) continue;
+        faded.set(material, { opacity: material.opacity, transparent: material.transparent, depthWrite: material.depthWrite });
+        material.opacity *= amount;
+        material.transparent = true;
+        material.depthWrite = false;
+        material.needsUpdate = true;
+      }
+    });
+  }
+  return (base, time) => {
+    if (!!base !== frond.visible) {
+      if (base) {
+        for (const root of neighbors) dim(root, .52);
+        for (const fish of animals) if (!fish.den?.hidden) dim(fish.node, .57);
+      } else {
+        for (const [material, original] of faded) {
+          Object.assign(material, original);
+          material.needsUpdate = true;
+        }
+        faded.clear();
+      }
+    }
+    frond.visible = !!base;
+    if (!base) return;
+    const pixelsPerMeter = project(base).y - project({ ...base, y: base.y + 1 }).y;
+    frond.position.set(base.x, base.y, base.z);
+    frond.scale.set(1.42, MEASURE_SPAN / (leafHeight * Math.max(12, pixelsPerMeter)), 1.42);
+    kelp.clock.value = time;
+  };
+}
+
 const flat = (T, color, more) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .82, ...more });
 function bar(T, builder, a, b, radius, color) {
   const from = new T.Vector3(...a), to = new T.Vector3(...b), length = from.distanceTo(to);
@@ -119,13 +170,6 @@ export function forestProps({ scene, T }) {
     root.add(net);
     return net;
   });
-  // A ruler stood beside the kelp: cream, with a dark mark every ten centimetres of the game's scale.
-  const ruler = new T.Group();
-  add(ruler, new T.BoxGeometry(.13, 1.5, .05), flat(T, paint.care.ruler), 0, .75);
-  const tick = new T.BoxGeometry(.09, .03, .06), ink = flat(T, paint.care.ink), red = flat(T, paint.care.knot);
-  for (let i = 1; i < 10; i++) add(ruler, tick, i % 5 ? ink : red, i % 5 ? -.02 : 0, i * .15).scale.x = i % 5 ? 1 : 1.45;
-  ruler.visible = false;
-  root.add(ruler);
   // The young kelp that Buoy sets down, before the forest picture takes it over.
   const kelp = restorationKelp(T), sprouts = Array.from({ length: 3 }, (_, i) => {
     const sprout = kelp.shrub(root, i + 1);
@@ -133,13 +177,12 @@ export function forestProps({ scene, T }) {
     return sprout;
   });
 
-  const hand = new T.Vector3();
+  const hand = new T.Vector3(), pulls = new WeakMap();
   return {
-    root, ruler,
+    root,
     // jobs: this visit's three. doing: { job, u } while one is being done. since: seconds since each was done.
     draw(jobs, doing, since, time, robotAt) {
       let f = 0, n = 0, s = 0;
-      ruler.visible = false;
       for (const [i, job] of jobs.entries()) {
         const u = doing?.job === job ? doing.u : 0, done = since[i] != null, age = since[i] ?? 0;
         if (job.kind === "p") {
@@ -149,24 +192,23 @@ export function forestProps({ scene, T }) {
           flag.visible = sink < 1;
           flag.position.set(job.x, job.y - .5 * sink, job.z);
           flag.rotation.y = .5 + .12 * Math.sin(time * 1.6 + i);
-          sprout.visible = (done || u > .6) && !job.grown;
+          sprout.visible = (done || doing?.job === job && doing.seed) && !job.grown;
           sprout.position.set(job.x, job.y + .03, job.z);
-          sprout.scale.setScalar(.2 + .14 * Math.min(1, done ? 1 : (u - .6) / .4));
+          sprout.scale.setScalar(.2 + .14 * (done ? 1 : u));
+          sprout.rotation.z = doing?.job === job ? -(doing.lean ?? 0) : 0;
         } else if (job.kind === "c") {
           const net = nets[n++], pull = done ? Math.min(1, age / .45) : 0;
           net.visible = pull < 1;
           if (!net.visible) continue;
-          const shake = u ? Math.sin(time * 31) * .05 * u : 0;
-          hand.set(job.x + shake, job.y + 1.12 + .03 * Math.sin(time * 1.5 + i), job.z + .12);
+          if (doing?.job === job && doing.shift) pulls.set(job, { ...doing.shift, u });
+          const pulled = pulls.get(job) ?? { x: 0, z: 0, u: 0 };
+          hand.set(job.x + pulled.x, job.y + 1.12 + .20 * pulled.u, job.z + .12 + pulled.z);
+          if (pull) hand.y += .34 * Math.sin(Math.PI * pull);
           if (pull && robotAt) hand.lerp(robotAt, pull * pull);
           net.position.copy(hand);
-          net.rotation.set(.1 * Math.sin(time * 1.3 + i), i * 1.3 + shake * 3, .08 * Math.cos(time * 1.1 + i));
+          net.rotation.set(.1 * Math.sin(time * 1.3 + i) + pulled.z * .36, i * 1.3, .08 * Math.cos(time * 1.1 + i) - pulled.x * .4);
           net.scale.setScalar(1.35 * (1 - .85 * pull));
-        } else if (job.kind === "m" && (u || (done && age < 1.5))) {
-          const up = done ? Math.max(0, 1 - Math.max(0, age - 1.1) / .4) : Math.min(1, u / .35);
-          ruler.visible = up > 0;
-          ruler.position.set(job.x + .62, job.y, job.z + .34);
-          ruler.scale.set(1, Math.max(.02, up), 1);
+          net.scale.z *= 1 - pulled.u * .35;
         }
       }
       for (; f < flags.length; f++) flags[f].visible = false;

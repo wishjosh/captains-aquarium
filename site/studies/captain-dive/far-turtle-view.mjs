@@ -1,10 +1,11 @@
 // What the turtle's sea puts on the page: the name, the one button, the print and the
 // arrow at the edge, with the same shapes and places as the camera of chapter three.
-import { NEAR, LEAVE, TAG, SHOT_TIME, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid51";
-import { newSwimmer } from "./reef-motion.mjs?v=kid51";
-import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid51";
+import { NEAR, LEAVE, TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid52";
+import { handPhoto } from "./hand-photo.mjs?v=kid52";
+import { newSwimmer } from "./reef-motion.mjs?v=kid52";
+import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid52";
 import { newTurtle, nextPart, photosTaken, recordPhoto, shutter, sideOf, startFor, stepTurtle, swimStep,
-  turtleWords as words } from "./far-turtle-swim.mjs?v=kid51";
+  turtleWords as words } from "./far-turtle-swim.mjs?v=kid52";
 
 export { NEAR, LEAVE };
 const PRINT_TIME = 2.2, FAREWELL = 1.7;
@@ -32,7 +33,8 @@ export function turtleView({ sea, hud, state, player, fresh, axis, line, badges,
   const button = el("button", "photo-button", "key art-key hand"), tag = el("div", "photo-subject", "tag");
   const print = el("figure", "photo-print"), signal = el("div", "compare-signal"), light = el("div", "photo-flash");
   button.type = "button";
-  button.innerHTML = camera + "<b>" + cameraWords.shoot + "</b>";
+  button.innerHTML = camera;
+  button.setAttribute("aria-label", cameraWords.shoot);
   tag.textContent = words.name;
   const printed = new Image(), says = document.createElement("figcaption");
   printed.alt = "";
@@ -44,17 +46,11 @@ export function turtleView({ sea, hud, state, player, fresh, axis, line, badges,
 
   const film = state.turtle, turtle = newTurtle(photosTaken(film)), spot = { x: 0, y: 0, z: 0 };
   if (fresh) Object.assign(player, newSwimmer(), startFor(photosTaken(film)), { driveX: 0, driveZ: 0, aimBase: undefined });
-  let encounter = null, shot = null, asked = false, printLeft = 0, doneAge = 0;
+  let encounter = null, printLeft = 0, doneAge = 0;
+  const aim = handPhoto(hud, button, { start() { stop(); return true; }, guide: () => !photosTaken(film) });
   // The first picture would otherwise wait for its shaders at the very moment of the flash.
   sea.place(turtle, 0, 0);
   sea.photo(0, turtle, 1);
-  button.addEventListener("pointerdown", event => {
-    if (event.button) return;
-    event.preventDefault();
-    asked = true;
-  });
-  button.addEventListener("click", () => { asked = true; });
-  button.addEventListener("contextmenu", event => event.preventDefault());
 
   function showEdge(at) {
     const width = hud.clientWidth, height = hud.clientHeight;
@@ -85,36 +81,33 @@ export function turtleView({ sea, hud, state, player, fresh, axis, line, badges,
 
   function frame(dt, playable, time) {
     const taken = photosTaken(film), done = taken === 3;
-    // With the thumb off, the stroke still ends in its glide, as it does while the shutter falls.
-    if (dt > 0) swimStep(player, ...(playable && !shot && !done ? axis() : [0, 0]), dt);
+    if (!playable || hud.querySelector("dialog[open]")) aim.cancel();
+    const held = aim.held, oldX = turtle.x, oldZ = turtle.z;
+    if (dt > 0) swimStep(player, ...(playable && !held && !done ? axis() : [0, 0]), dt);
     stepTurtle(turtle, player, taken, dt);
+    if (held) {
+      // Stay alongside from the same side while the turtle swims, including during an ascent.
+      player.x = Math.max(-5.4, Math.min(5.4, player.x + turtle.x - oldX));
+      player.z += turtle.z - oldZ;
+      player.heading = faceSubject(player.heading, player, turtle, 1 - Math.exp(-dt * 11));
+    }
     if (printLeft > 0 && (printLeft -= dt) <= 0) print.hidden = true;
     Object.assign(spot, { x: turtle.x, y: turtle.y, z: turtle.z });
     const onScreen = p => sea.onScreen(p, player.y);
     encounter = playable && !done ? nearStep(encounter, [spot], player, onScreen) : null;
     const { near = false, away = Infinity } = encounter ?? {};
     const camera = shutter({ near, taken, shy: turtle.shy > 0, blocked: turtle.blocked, printing: printLeft > 0 });
-    if (asked && camera.button && !shot) {
-      shot = { left: SHOT_TIME };
-      stop();
-    }
-    asked = false;
-    if (shot) {
-      // The captain turns to the turtle by itself, whichever way it faced.
-      shot.left -= dt;
-      player.heading = faceSubject(player.heading, player, onScreen(spot), 1 - Math.exp(-dt * 11));
-      if (shot.left <= 0) {
-        shot = null;
-        encounter = null;
-        take();
-      }
-    }
     sea.place(turtle, time, dt);
-    sea.follow(player, time, dt, !!shot);
+    sea.follow(player, time, dt, aim.pose);
+    const target = sea.part(nextPart(film));
+    if (aim.step(dt, target, { enabled: playable && (camera.button || held), valid: camera.button, width: [105, 128, 142][nextPart(film)] })) {
+      encounter = null;
+      take();
+    }
 
-    const shown = !!encounter && (away < TAG || !!shot);
-    tag.hidden = !shown;
-    button.hidden = !camera.button || !!shot;
+    const shown = !!encounter && (away < TAG || held);
+    tag.hidden = !shown || aim.held;
+    button.hidden = printLeft > 0 || !(camera.button || aim.held);
     if (shown) {
       const at = sea.project({ x: spot.x, y: spot.y + TURTLE_SIZE * .45, z: spot.z });
       tag.classList.toggle("near", near);
@@ -142,8 +135,10 @@ export function turtleView({ sea, hud, state, player, fresh, axis, line, badges,
   return {
     frame, turtle,
     get shutter() { return button.hidden ? null : button; },
-    press() { if (!button.hidden) asked = true; return !button.hidden; },
+    press() { return aim.press(); },
     dispose() {
+      aim.dispose();
+      sea.hideCamera();
       for (const node of [button, tag, print, signal, light]) node.remove();
       point(null);
     },

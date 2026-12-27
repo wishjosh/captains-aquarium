@@ -1,20 +1,21 @@
 // What the page holds once: its elements, the chart, the boat route, the task strip and what opens over the sea,
 // with the small helpers every file uses. These statements run once, in this order, before reef.mjs's own.
-import { guideStore } from "./reef-guide.mjs?v=kid51";
-import { guideView, guideCard, guideNote, pageOver, toolButton, boatButton, backCloses } from "./reef-guide-view.mjs?v=kid51";
-import { talkBox } from "./reef-talk.mjs?v=kid51";
-import { entryPlan } from "./reef-entry.mjs?v=kid51";
-import { createChart } from "./reef-chart.mjs?v=kid51";
-import { Outing } from "./reef-companions.mjs?v=kid51";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid51";
-import { speciesIdFrom } from "./reef-species.mjs?v=kid51";
-import { HOME, boatPlace, onDeck, placeName, rocks, reef, DUEL_REACH, DUEL_SEARCH_ANGLE } from "./reef-motion.mjs?v=kid51";
-import { story, seaOpen, tripSize } from "./reef-story.mjs?v=kid51";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid51";
-import { sea, hunt, tips, task } from "./reef-state.mjs?v=kid51";
-import { readRecord, savedBerth, startMemo, restoreTrial, chapter, recordStorage, temporaryTarget } from "./reef-record.mjs?v=kid51";
-import { releaseGame, failure } from "./reef-screen.mjs?v=kid51";
-import { portraitOf, pressGuide, cancelGuide, tankClosed, setPick } from "./reef-task.mjs?v=kid51";
+import { guideStore } from "./reef-guide.mjs?v=kid52";
+import { guideView, guideCard, guideNote, pageOver, toolButton, boatButton, backCloses } from "./reef-guide-view.mjs?v=kid52";
+import { talkBox } from "./reef-talk.mjs?v=kid52";
+import { visitedSeason } from "./reef-season.mjs?v=kid52";
+import { entryPlan } from "./reef-entry.mjs?v=kid52";
+import { createChart } from "./reef-chart.mjs?v=kid52";
+import { Outing } from "./reef-companions.mjs?v=kid52";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid52";
+import { speciesIdFrom } from "./reef-species.mjs?v=kid52";
+import { HOME, boatPlace, onDeck, placeName, rocks, reef, DUEL_REACH, DUEL_SEARCH_ANGLE } from "./reef-motion.mjs?v=kid52";
+import { story, seaOpen, tripSize } from "./reef-story.mjs?v=kid52";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid52";
+import { sea, hunt, tips, task } from "./reef-state.mjs?v=kid52";
+import { readRecord, savedBerth, startMemo, restoreTrial, chapter, recordStorage, temporaryTarget } from "./reef-record.mjs?v=kid52";
+import { releaseGame, failure } from "./reef-screen.mjs?v=kid52";
+import { portraitOf, pressGuide, cancelGuide, tankClosed, setPick } from "./reef-task.mjs?v=kid52";
 
 export const $ = (id) => document.getElementById(id),
   canvas = $("water"),
@@ -71,7 +72,7 @@ export function enableTap(el) {
     el.click();
   }, { passive: false });
 }
-export const entry = startMemo || restoreTrial ? { cover: false } : chapter ? { cover: true } : entryPlan(location.href, document.referrer);
+export const entry = visitedSeason.progress.open.length && visitedSeason.ordinary ? { cover: false } : startMemo || restoreTrial ? { cover: false } : chapter ? { cover: true } : entryPlan(location.href, document.referrer);
 export const talk = talkBox($("talk"));
 // ---- What to do now: the strip, its card, the notebook and the aquarium over the sea ----
 export const guideMemo = guideStore(recordStorage);

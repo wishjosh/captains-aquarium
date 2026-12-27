@@ -1,23 +1,23 @@
 // Collecting: following a fish until it joins, the hold for the strong ones, and photographs.
-import { holdBubbleScale } from "./reef-size.mjs?v=kid51";
-import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid51";
-import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid51";
-import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid51";
-import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid51";
-import { sameLayer } from "./reef-sea.mjs?v=kid51";
-import { AIM, nudge } from "./reef-aim.mjs?v=kid51";
-import { clamp } from "./rules.mjs?v=kid51";
-import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid51";
+import { holdBubbleScale } from "./reef-size.mjs?v=kid52";
+import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid52";
+import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid52";
+import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid52";
+import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid52";
+import { sameLayer } from "./reef-sea.mjs?v=kid52";
+import { AIM, nudge } from "./reef-aim.mjs?v=kid52";
+import { clamp } from "./rules.mjs?v=kid52";
+import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid52";
 import {
   blend, TRACK_RADIUS, TRACK_SECONDS, FOLLOW_TRACK, FOLLOW_SWIM, followTrackStep, DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES,
   DUEL_SEARCH_ANGLE, duelStation, rockBlocksTrack, newDuel, makeDuelPlan, duelSignal, advanceDuel, baitDuel, duelRefuge,
   grouperRetreat, duelChase, steersAway, inTrackRange, LAP, RANGE,
-} from "./reef-motion.mjs?v=kid51";
-import { FOREST_EDGE } from "./reef-story.mjs?v=kid51";
-import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid51";
-import { readRecord, saveRecord } from "./reef-record.mjs?v=kid51";
-import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid51";
-import { setPick, refreshGuide } from "./reef-task.mjs?v=kid51";
+} from "./reef-motion.mjs?v=kid52";
+import { FOREST_EDGE } from "./reef-story.mjs?v=kid52";
+import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid52";
+import { readRecord, saveRecord } from "./reef-record.mjs?v=kid52";
+import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid52";
+import { setPick, refreshGuide } from "./reef-task.mjs?v=kid52";
 
 // Bait waits for the stage where gear is earned; its rules stay in reef-motion.
 export const baitOn = false;
@@ -240,7 +240,7 @@ export function updateDuel(dt) {
 export const sameWater = p => sameLayer(sea.player,p);
 // Fish that outpace the captain for a while: held longer in the fan, and forgiven more.
 export const runsFast = f => !!f && (!!FOLLOW_SWIM[f.s] || !!f.e.lap);
-// The yellowtail comes round again: what was held on one pass still counts on the next.
+// A fish on a lap can keep the progress it gave the captain on an earlier pass.
 const lostRange = f => f.e.lap ? 2 * f.e.radiusX : FOLLOW_TRACK.lost;
 export const trackThreshold = f => isHoldDuel(f) ? DUEL.hookSeconds
   : f.e.lap ? LAP.seconds : runsFast(f) ? FOLLOW_TRACK.seconds : TRACK_SECONDS;
@@ -287,7 +287,7 @@ export function updateTracking(dt) {
     // Respect the same depth, rock, distance and species filters as tracking.
     let best = Infinity, candidate;
     for (const f of sea.world.animals) {
-      if (f.caught || f.fleeLeft > 0 || f.den?.elapsed || !canMeet(f.s) || !canTrack(f)) continue;
+      if (f.caught || f.away || f.fleeLeft > 0 || f.den?.elapsed || !canMeet(f.s) || !canTrack(f)) continue;
       const half = DUEL_HALF_ANGLES[f.s];
       const d = range(f.node.position, half + AIM.assistDegrees * Math.PI / 180, f);
       if (!Number.isFinite(d)) continue;
@@ -333,7 +333,7 @@ export function updateTracking(dt) {
   }
   const threshold = trackThreshold(hunt.tracked);
   if (runsFast(hunt.tracked)) {
-    // Waiting on its way counts for the yellowtail, which comes by itself.
+    // Waiting in the path of a fish on a lap counts too.
     const swimming = hunt.tracked.e.lap || (sea.player.driving ?? Math.hypot(sea.player.vx,sea.player.vz) > .12);
     ({ fill: hunt.trackingTime, off: hunt.trackingOff } = followTrackStep(hunt.trackingTime, hunt.trackingOff, inside, dt, swimming, threshold));
     // Once a dive, after the first sprint got away, say what the lean is for.

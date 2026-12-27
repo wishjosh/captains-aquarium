@@ -4,7 +4,7 @@ const presses = new WeakMap();
 let pointer;
 
 function keyAt(target) {
-  return target instanceof Element ? target.closest(".key") : null;
+  return target instanceof Element ? target.closest(".key, .place") : null;
 }
 
 function enabled(key) {

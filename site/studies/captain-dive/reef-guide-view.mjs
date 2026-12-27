@@ -1,6 +1,6 @@
 // The strip, its opened card, the two round-trip buttons and the notebook.
 // All of them draw what reef-guide.mjs decided; none of them decides anything.
-import { faces, words } from "./reef-guide.mjs?v=kid51";
+import { faces, words } from "./reef-guide.mjs?v=kid52";
 
 const svg = {
   tank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15v9.5a2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5Z" fill="var(--cloud)" stroke="var(--text)" stroke-width="1.6"/><path d="M3 7.6h18" stroke="var(--text)" stroke-width="1.6" stroke-linecap="round"/><path d="M8.6 14c1.9-2.3 4.4-2.3 6.3 0-1.9 2.3-4.4 2.3-6.3 0Zm6.3 0 2.1-1.7v3.4Z" fill="var(--coral)" stroke="var(--text)" stroke-width=".8" stroke-linejoin="round"/></svg>',
@@ -34,7 +34,7 @@ function picture(guide, portrait) {
     frame.classList.add("face");
     const img = new Image();
     img.alt = "";
-    img.src = faces[guide.speaker] + "?v=kid51";
+    img.src = faces[guide.speaker] + "?v=kid52";
     frame.append(img);
   } else if (guide.icon === "fish" && portrait) {
     const canvas = make("canvas");
@@ -208,6 +208,33 @@ export function boatButton(id = "guide-boat") {
   return item;
 }
 
+export function seasonNotebook(seasons) {
+  const section = make("section", "season-notebook");
+  section.append(make("h3", "", "제주의 사계절"));
+  const pages = make("div", "season-pages");
+  for (const season of seasons) {
+    const page = make("figure", "season-page");
+    page.dataset.season = season.id;
+    const caption = make("figcaption");
+    caption.append(make("b", "", season.name));
+    if (season.note) caption.append(make("p", "", season.note));
+    if (season.photo) {
+      const image = make("img");
+      image.alt = "";
+      image.addEventListener("error", () => {
+        if (season.id === "summer") image.src = "home-note-young.webp?v=kid52";
+        else image.remove();
+      }, { once: true });
+      image.src = season.photo;
+      page.append(image);
+    }
+    page.append(caption);
+    pages.append(page);
+  }
+  section.append(pages);
+  return section;
+}
+
 // One notebook: the task, the animals, the pages each chapter already made, the talks heard so far.
 export function guideNote({ enableTap = () => {}, portrait, onClose }) {
   const dialog = make("dialog");
@@ -224,7 +251,7 @@ export function guideNote({ enableTap = () => {}, portrait, onClose }) {
     get open() { return dialog.open; },
     close() { if (dialog.open) dialog.close(); },
     // `leave(action)` closes the book and runs the action in place of the usual return.
-    show({ guide, cards, total, pages = [], talks = [], onCard, onTalk }) {
+    show({ guide, cards, total, pages = [], seasons = [], talks = [], onCard, onTalk }) {
       const leave = action => { after = action; dialog.close(); };
       const top = make("div", "guide-note-top"), title = make("h2", "", words.note), close = button("quiet-key compact", "닫기");
       title.id = "guide-note-title";
@@ -242,18 +269,24 @@ export function guideNote({ enableTap = () => {}, portrait, onClose }) {
           canvas.width = 96;
           canvas.height = 60;
           try { portrait?.(card.id, canvas); } catch { /* The name alone still opens the card. */ }
-          if (portrait) cell.append(canvas);
+          if (card.photo) {
+            const image = make("img", "guide-fish-photo");
+            image.src = card.photo;
+            image.alt = "";
+            cell.append(image);
+          } else if (portrait) cell.append(canvas);
           cell.append(make("span", "", card.name));
         } else {
-          cell.append(make("b", "", "?"), make("span", "", "수집 전"));
-          cell.setAttribute("aria-label", "수집 전");
+          cell.append(make("b", card.visit ? "season-name" : "", card.visit ? card.name : "?"),
+            make("span", "", card.visit || "수집 전"));
+          cell.setAttribute("aria-label", card.visit ? card.name + " · " + card.visit : "수집 전");
         }
         cell.onclick = () => leave(() => onCard(card.id));
         enableTap(cell);
         grid.append(cell);
       }
       animals.append(heading, grid);
-      const sections = [todo, animals];
+      const sections = [todo, ...(seasons.length ? [seasonNotebook(seasons)] : []), animals];
       if (pages.length) {
         const book = make("div", "guide-pages");
         book.append(...pages);

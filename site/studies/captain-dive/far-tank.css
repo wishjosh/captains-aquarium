@@ -11,3 +11,24 @@
 .far-note { margin-top: 18px; }
 .far-note h2 { margin: 0 0 10px; }
 .far-note p { line-height: 1.5; word-break: keep-all; }
+/* The animals in the digital tank can be touched: the screen draws back and the card opens under it. */
+.far-digital-screen { position: relative; overflow: hidden; }
+.far-digital-screen canvas { cursor: pointer; touch-action: manipulation; }
+.far-tag { position: absolute; left: 50%; top: 0; transform: translateX(-50%); min-height: 34px; font-size: 14px; }
+.far-tag::before { content: ""; position: absolute; inset: -6px -4px; }
+.far-tank-dialog .far-tank-tip { margin: 0 0 10px; text-align: center; color: var(--text-soft); font-weight: 700; }
+.far-tank-dialog.with-card > :is(h2, .far-tank-tip, .key) { display: none; }
+/* Half the screen, half its story, as on a fish's card. */
+.far-tank-dialog.with-card[open] { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); height: 89dvh; overflow: hidden; }
+.far-tank-dialog.with-card .far-digital-screen canvas { height: 100%; }
+.far-card { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; min-height: 0; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .far-tank-dialog.with-card[open] { width: calc(100% - 24px); grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+  .far-tank-dialog.with-card .far-digital-screen { margin-bottom: 0; }
+}
+.far-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.far-card-heading h3 { margin: 0; }
+.far-card { font-size: 1.06rem; line-height: 1.42; word-break: keep-all; text-wrap: pretty; }
+.far-card .facts p { margin-bottom: 0; line-height: inherit; }
+.far-card .facts p:first-child { margin-top: 0; }
+.far-card .game img { display: block; width: 100%; max-height: 24dvh; margin-top: 10px; border-radius: 9px; object-fit: cover; }

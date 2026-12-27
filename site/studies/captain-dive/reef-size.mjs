@@ -1,4 +1,4 @@
-import { STINGRAY_ID } from "./reef-species.mjs?v=kid51";
+import { STINGRAY_ID } from "./reef-species.mjs?v=kid52";
 
 export const CATSHARK_LENGTH = 1.75;
 export const STINGRAY_WIDTH = 1.4;
@@ -23,6 +23,10 @@ const bodies = [
   [3.12, 1, 2.57, .70, .067, .64, 2.53],
   // Lionfish, 65 cm: fins folded as it rides in a bubble; the open fans reach .84.
   [1.343, 1, .70, .55, .35, .67, .67],
+  // Greater amberjack uses its approved seasonal model length.
+  [2.293, 1, 1.24, .53, .50, 1.04, 1.25],
+  // Match the scale used by the autumn school.
+  [1.05, 1, .57, .30, .28, .48, .57],
 ];
 
 export const schoolSize = 1.15;

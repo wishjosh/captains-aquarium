@@ -1,10 +1,10 @@
 // The Jeju map: five chapters and their steps, and which of them the captain has done.
 // Everything here only reads. Nothing in this file writes to a store.
-import { journeyKey } from "./reef-settings.mjs?v=kid51";
-import { reefSpecies, storyCollected } from "./reef-species.mjs?v=kid51";
-import { seaOpen } from "./reef-story.mjs?v=kid51";
-import { phase, normalizeRestore } from "./reef-restore-state.mjs?v=kid51";
-import { stage as farStage, normalizeFar } from "./far-gate.mjs?v=kid51";
+import { journeyKey } from "./reef-settings.mjs?v=kid52";
+import { reefSpecies, storyCollected } from "./reef-species.mjs?v=kid52";
+import { seaOpen } from "./reef-story.mjs?v=kid52";
+import { phase, normalizeRestore } from "./reef-restore-state.mjs?v=kid52";
+import { stage as farStage, normalizeFar } from "./far-gate.mjs?v=kid52";
 
 export const keys = Object.freeze({
   journey: journeyKey, guide: journeyKey + "-guide", turnTip: journeyKey + "-turn-tip",
@@ -196,7 +196,7 @@ export function visitHere(visit, page, query) {
   return [...wanted].every(([name, value]) => query.get(name) === value);
 }
 // The captain's own game, on the boat: only there the map and the grown-up's door are offered.
-export const plainJourney = query => [...query.keys()].every(key => key === "target" || key === "deck");
+export const plainJourney = query => [...query.keys()].every(key => key === "target" || key === "deck" || key === "season");
 
 // A visit is over when its step is done in the visit's own record.
 export function visitRecords(visit, get) {

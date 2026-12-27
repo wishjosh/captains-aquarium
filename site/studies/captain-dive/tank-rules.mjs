@@ -1,11 +1,13 @@
-import { notebookPhotos } from "./reef-compare.mjs?v=kid51";
-import { initialRecord } from "./reef-motion.mjs?v=kid51";
+import { notebookPhotos } from "./reef-compare.mjs?v=kid52";
+import { initialRecord } from "./reef-motion.mjs?v=kid52";
 import {
   HABITATS,
   reefSpecies,
   speciesIdFrom,
   methodText,
-} from "./reef-species.mjs?v=kid51";
+  collectionProgress,
+  collectionSlot,
+} from "./reef-species.mjs?v=kid52";
 
 export function tankCollection(raw, arrivals = "", notebook = { seen: {} }) {
   const { counts, photos = [] } = initialRecord(raw);
@@ -46,6 +48,8 @@ export const tanks = [
   { sea: "제주", name: "숲 너머", scene: "deep", homes: [
     { name: "섬 바위턱", spots: [[.247, .487, .091]] },
     { name: "넓은 바다", spots: [[.54, .189, .27]] },
+    { name: "감태숲 가장자리", spots: [[.71, .30, .075]] },
+    { name: "가을 물길", spots: [[.38, .34, .12]] },
     // The lionfish hovers by itself, low on the left.
     { name: "산호 벽", spots: [[.47, .74, .04]] },
     { name: "깊은 바위의 그늘진 틈", spots: [[.724, .713, .115]] },
@@ -67,8 +71,7 @@ export const tanks = [
 });
 
 export function tankSummary(group, cards) {
-  const count = tankCount(group, cards);
-  const total = group.ids.length;
+  const { count, total } = collectionProgress(cards.map(card => card.count), { ids: group.ids });
   return { count, total, complete: count === total };
 }
 
@@ -79,7 +82,7 @@ export function openingTank(cards, arrivals) {
 }
 
 export function tankCount(tank, cards) {
-  return tank.ids.filter(id => cards[id].count > 0).length;
+  return tankSummary(tank, cards).count;
 }
 
 // A shoal's members are drawn smaller, so three fit at one marker. Two or three share one
@@ -103,7 +106,7 @@ export function tankLengths(shown, longestSea) {
 // even a group of three doesn't mask its neighbours or the label beneath it.
 export function homePose(place, slot, members, time) {
   const { id, x, y, range } = place;
-  const speed = id === 5 ? 1.12 : id === 2 ? .88 : id === 4 ? .58 : id === 9 ? .68 : id === 0 ? .76 : id === 8 ? .26 : id === 11 ? .34 : id === 13 ? .2 : .38;
+  const speed = id === 5 ? 1.12 : id === 2 ? .88 : id === 4 ? .58 : collectionSlot(id) === 9 ? .68 : id === 0 ? .76 : id === 8 ? .26 : id === 11 ? .34 : id === 13 ? .2 : .38;
   const a = speed * time + (id === 1 || id === 5 || id === 8 || id === 0 ? Math.PI : 0) - slot * .37;
   const spread = slot - (members - 1) / 2;
   return {

@@ -1,11 +1,13 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid51";
-import { portraits } from "./reef-lines.mjs?v=kid51";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid51";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid52";
+import { portraits } from "./reef-lines.mjs?v=kid52";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid52";
 
-import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid51";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid51";
-import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid51";
-import { storyCollected } from "./reef-species.mjs?v=kid51";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid52";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid52";
+import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid52";
+import { storyCollected } from "./reef-species.mjs?v=kid52";
+import { handPhoto } from "./hand-photo.mjs?v=kid52";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid52";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -21,8 +23,8 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid51";
-import { paint } from "./palette.mjs?v=kid51";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
@@ -49,7 +51,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid51` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid52` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -212,7 +214,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid51";
+  css.href = "reef-compare.css?v=kid52";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -409,7 +411,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid51");
+  picturesToLoad.push(morgan.right.radio + "?v=kid52");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -417,12 +419,23 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   }));
   if (trial) document.documentElement.classList.add("compare-trial");
   let encounter, field, fieldIndex = -1, scenery, previousCenter, shot = null, asked = false, printLeft = 0, glow;
+  let manual = false, steady, posedPlayer, posedCaptain;
+  const aim = handPhoto(hud, shutter, { accepts: () => manual, start() { steady?.(); return true; } });
+  function cameraArms(captain) { cameraGesture(posedCaptain.T, captain, aim.pose); }
+  function releaseArms() {
+    if (posedPlayer?.hands === cameraArms) {
+      delete posedPlayer.hands;
+      delete posedPlayer.bend;
+    }
+    if (posedCaptain) hideHandCamera(posedCaptain.captain);
+    posedPlayer = posedCaptain = null;
+  }
   shutter.addEventListener("pointerdown", e => {
-    if (e.button) return;
+    if (manual || e.button) return;
     e.preventDefault();
     asked = true;
   });
-  shutter.addEventListener("click", () => { asked = true; });
+  shutter.addEventListener("click", () => { if (!manual) asked = true; });
   shutter.addEventListener("contextmenu", e => e.preventDefault());
   // A soft light on the subject itself, drawn over it so that it shows from any side.
   function makeGlow({ scene, T }) {
@@ -441,6 +454,9 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
     return sprite;
   }
   function rest() {
+    aim.cancel();
+    releaseArms();
+    manual = false;
     asked = false;
     shot = null;
     shutter.hidden = subject.hidden = true;
@@ -448,18 +464,21 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   }
   // Everything the chapter shows around one subject. Returns it once the shutter falls.
   // `tag`: how far off its name shows. `edge`: an arrow points to it from further away.
-  // `ready`: while false, a press is remembered and the captain waits with the camera.
+  // `ready`: the subject is in position (the young fish can still scatter).
   function approach(world, player, dt, spots, name, size, light, stop, onScreen,
-    { tag = TAG, edge = true, ready = true, near: reach, leave, button = cameraFace } = {}) {
+    { tag = TAG, edge = true, ready = true, near: reach, leave, button = cameraFace, gesture = false } = {}) {
+    if (!gesture && manual) { aim.cancel(); releaseArms(); }
+    manual = gesture;
+    steady = stop;
     if (face !== button) shutter.innerHTML = face = button;
     encounter = nearStep(encounter, spots, player, onScreen, reach, leave);
     glow ??= makeGlow(world);
     const { spot, near, away } = encounter ?? {};
     const shown = !!spot && (away < tag || !!shot);
     glow.visible = shown;
-    subject.hidden = !shown;
+    subject.hidden = !shown || (gesture && aim.held);
     shutter.hidden = !near || !!shot || asked;
-    if (!spot) return void (shot = null);
+    if (!spot) { rest(); return; }
     if (!shown) { if (edge) showSignal(world, spot); }
     else {
       const point = world.project({ ...spot, y: spot.y + size * .3 });
@@ -476,6 +495,19 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       glow.position.set(spot.x, spot.y, spot.z);
       glow.scale.setScalar(size);
       glow.material.opacity = Math.max(0, Math.min(1, (tag - away) / 3 + (tag < TAG ? .4 : 0))) * (near ? .62 + .16 * Math.sin(performance.now() / 260) : .34) * light;
+    }
+    if (gesture) {
+      const target = world.project({ ...spot, y: spot.y + size * .13 });
+      if (aim.held) player.heading = faceSubject(player.heading, player, onScreen(spot), 1 - Math.exp(-dt * 11));
+      const taken = aim.step(dt, target, { enabled: !!near, valid: !!near && ready, width: size * 28 });
+      if (aim.pose) {
+        posedPlayer = player;
+        posedCaptain = world;
+        player.bend = .001;
+        player.hands = cameraArms;
+      } else releaseArms();
+      if (taken) { rest(); return spot; }
+      return;
     }
     if (asked && near && !shot) {
       stop();
@@ -539,11 +571,11 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   return {
     art,
     get active() { return note.active; },
-    get shining() { return !!shot; },
+    get shining() { return !!shot || aim.pose > 0 && manual; },
     // No fish is followed while the camera has a subject.
-    get busy() { return !!shot || asked || !!encounter?.near; },
+    get busy() { return !!shot || aim.held || asked || !!encounter?.near; },
     get shutter() { return shutter.hidden ? null : shutter; },
-    press() { if (!shutter.hidden) asked = true; return !shutter.hidden; },
+    press() { if (manual) return aim.press(); if (!shutter.hidden) asked = true; return !shutter.hidden; },
     // Where the chart and the arrow point for the crevices: the nearest one not yet looked into.
     crevice(player) {
       return nearStep(null, crevices.filter(p => !field?.seen.has(p)), player)?.spot ?? null;
@@ -609,7 +641,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       if (index === 0) {
         scenery.abalone(abaloneIn(field.seen));
         if (!diving || occupied || note.active) { encounter = null; return rest(); }
-        const hole = approach(world, player, dt, crevices.filter(p => !field.seen.has(p)), "바위틈", 3.4, 1, stop, onScreen);
+        const hole = approach(world, player, dt, crevices.filter(p => !field.seen.has(p)), "바위틈", 3.4, 1, stop, onScreen, { gesture: true });
         if (!hole) return;
         flash();
         const photo = photograph(world, hole, 1.75);
@@ -642,8 +674,8 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
           return rest();
         }
         const place = index === 1
-          ? approach(world, player, dt, [field.school], "어린 물고기 떼", 5, .5, stop, onScreen, { ready: field.gathered })
-          : approach(world, player, dt, [coralSite], "이건 뭘까?", 4, .8, stop, onScreen, { tag: 5.2, edge: false });
+          ? approach(world, player, dt, [field.school], "어린 물고기 떼", 5, .5, stop, onScreen, { ready: field.gathered, gesture: true })
+          : approach(world, player, dt, [coralSite], "이건 뭘까?", 4, .8, stop, onScreen, { tag: 5.2, edge: false, gesture: true });
         const hint = index === 2 && !interrupted ? coralHint(field, dt) : null;
         if (hint) radio(hint);
         if (!place) return;
@@ -652,7 +684,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
         return capture(fieldMemos[index], photograph(world, place, index === 1 ? 2.4 : 2.7), stop, sound, true);
       }
       if (!this.observing || !diving || occupied || note.active) { encounter = null; return rest(); }
-      const place = approach(world, player, dt, openPlaces(state.seen, player), "옛 그림의 자리", 5.6, .42, stop, onScreen);
+      const place = approach(world, player, dt, openPlaces(state.seen, player), "옛 그림의 자리", 5.6, .42, stop, onScreen, { gesture: true });
       if (!place) return;
       flash();
       encounter = null;

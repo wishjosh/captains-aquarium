@@ -499,7 +499,7 @@ test("the words are short, speak of meeting and never of catching, and the hints
   assert.match(shoalWords.hintSide, /렴\.$/);
 });
 
-test("nothing is saved, no species is added, and only autumn loads the game", () => {
+test("only the year integration keeps the new card, and only autumn loads the view", () => {
   const rules = read("reef-mackerel.mjs"), view = read("reef-mackerel-view.mjs"), reef = read("reef.mjs");
   for (const text of [rules, view]) {
     assert.doesNotMatch(text, /localStorage|sessionStorage|indexedDB|writeSave|saveGame|records?\b|reef-species|reef-keep|reef-tank|reef-guide/);
@@ -508,13 +508,13 @@ test("nothing is saved, no species is added, and only autumn loads the game", ()
   }
   // The rules are plain numbers: no page, no drawing.
   assert.doesNotMatch(rules, /document|window|from "three|reef-page|reef-state/);
-  assert.deepEqual([...rules.matchAll(/from "([^"]+)"/g)].map(m => m[1]), ["./reef-sea.mjs?v=kid51", "./reef-buoys.mjs?v=kid51"]);
-  assert.ok(!Object.values(reefSpecies).some(s => /전갱이/.test(s.name ?? "")));
+  assert.deepEqual([...rules.matchAll(/from "([^"]+)"/g)].map(m => m[1]), ["./reef-sea.mjs?v=kid52", "./reef-buoys.mjs?v=kid52"]);
+  assert.equal(reefSpecies[15].name, "전갱이");
   // The dive names the game once, behind the season, and loads it only then; no other file names it.
   assert.equal(reef.match(/reef-mackerel/g).length, 1);
-  assert.match(reef, /if \(SEASON\.id === "autumn"\) sea\.shoal = \(await import\("\.\/reef-mackerel-view\.mjs\?v=kid51"\)\)\.createShoalPlay\(sea\.world\);/);
+  assert.match(reef, /if \(SEASON\.id === "autumn"\) sea\.shoal = \(await import\("\.\/reef-mackerel-view\.mjs\?v=kid52"\)\)\.createShoalPlay\(sea\.world\);/);
   assert.match(reef, /sea\.shoal\?\.frame\(dt\);/);
-  const others = fs.readdirSync(new URL(dive, import.meta.url)).filter(f => /\.(mjs|html|js)$/.test(f) && !["reef.mjs", "reef-mackerel.mjs", "reef-mackerel-view.mjs"].includes(f));
+  const others = fs.readdirSync(new URL(dive, import.meta.url)).filter(f => /\.(mjs|html|js)$/.test(f) && !["reef.mjs", "reef-year-play.mjs", "reef-mackerel.mjs", "reef-mackerel-view.mjs"].includes(f));
   for (const file of others) assert.doesNotMatch(read(file), /["'`]\.\/reef-mackerel/, file);
   // The game's shoal is the season's own passing fish, and the wide water is left to it.
   const autumn = seasonOf("autumn");

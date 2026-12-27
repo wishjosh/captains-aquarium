@@ -1,4 +1,4 @@
-import { afterKeyPress } from "./button.mjs?v=kid51";
+import { afterKeyPress } from "./button.mjs?v=kid52";
 
 export const needsOpening = record => !record.tutorial?.opening && !record.counts.some(Boolean);
 
@@ -48,12 +48,12 @@ export function talkBox(dialog) {
   return (scene, onFinish, onLine) => {
     advance = conversation(scene, ([side, expression, text, speaker], index) => {
       dialog.dataset.side = side;
-      get("left").src = scene.left[expression] + "?v=kid51";
-      get("right").src = scene.right.radio + "?v=kid51";
+      get("left").src = scene.left[expression] + "?v=kid52";
+      get("right").src = scene.right.radio + "?v=kid52";
       get("speaker").textContent = speaker ?? scene[side].name;
       get("line").textContent = text;
       const last = index === scene.lines.length - 1;
-      nextWord.textContent = last ? "마치기" : "다음";
+      nextWord.textContent = last && !scene.more ? "마치기" : "다음";
       onLine?.(index);
     }, () => {
       advance = null;

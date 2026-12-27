@@ -1,12 +1,12 @@
 // Today's sea: one small request from grandpa a day, for a captain whose story is told.
 // The rules only: which request comes, what is kept, when a press takes the picture.
 // Plain values in and out; the page is in reef-today-view.mjs.
-import { journeyKey, journeyGeneration } from "./reef-settings.mjs?v=kid51";
-import { reefSpecies as species, LIONFISH_ID, storyCollected, asObject } from "./reef-species.mjs?v=kid51";
-import { LION, lionfishResidents, lionfishClear } from "./reef-lionfish.mjs?v=kid51";
-import { phase } from "./reef-restore-state.mjs?v=kid51";
-import { HIDE } from "./reef-motion.mjs?v=kid51";
-import { routeDepth, rocks, bottom } from "./reef-sea.mjs?v=kid51";
+import { journeyKey, journeyGeneration } from "./reef-settings.mjs?v=kid52";
+import { reefSpecies as species, LIONFISH_ID, storyCollected, asObject } from "./reef-species.mjs?v=kid52";
+import { LION, lionfishResidents, lionfishClear } from "./reef-lionfish.mjs?v=kid52";
+import { phase } from "./reef-restore-state.mjs?v=kid52";
+import { HIDE } from "./reef-motion.mjs?v=kid52";
+import { routeDepth, rocks, bottom } from "./reef-sea.mjs?v=kid52";
 
 export const todayKey = journeyKey + "-today";
 export const GROUPER = 8, PUFFER = 1;

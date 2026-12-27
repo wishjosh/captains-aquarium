@@ -1,16 +1,20 @@
-import { readRestoreNote } from "./reef-restore.mjs?v=kid51";
-import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid51";
-import { forestNotePage } from "./forest-note.mjs?v=kid51";
-import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid51";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid51";
-import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid51";
-import { initialRecord } from "./reef-motion.mjs?v=kid51";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid51";
-import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid51";
-import { berthFor, guideStore } from "./reef-guide.mjs?v=kid51";
-import { BUOYS } from "./reef-buoys.mjs?v=kid51";
-import { saveBerth } from "./reef-settings.mjs?v=kid51";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid51";
+import { readRestoreNote } from "./reef-restore.mjs?v=kid52";
+import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid52";
+import { forestNotePage } from "./forest-note.mjs?v=kid52";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid52";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid52";
+import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid52";
+import { initialRecord } from "./reef-motion.mjs?v=kid52";
+import { tankCollection, openingTank, tanks, tankSummary } from "./tank-rules.mjs?v=kid52";
+import { countText, reefSpecies, speciesIdFrom, notebookCollection, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid52";
+import { berthFor, guideStore } from "./reef-guide.mjs?v=kid52";
+import { BUOYS } from "./reef-buoys.mjs?v=kid52";
+import { saveBerth } from "./reef-settings.mjs?v=kid52";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid52";
+
+import { seasonNotebook } from "./reef-guide-view.mjs?v=kid52";
+import { careExhibit, readYearRecords, seasonAddress, withYearCollection, yearPages, yearProgress } from "./reef-year.mjs?v=kid52";
+import { SEASON, seasonalVisit, visitedSeason } from "./reef-season.mjs?v=kid52";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -26,26 +30,32 @@ diveQuery.delete("embed");
 diveQuery.delete("card");
 const restorePlan = restoreMode(diveQuery);
 const restoreTrial = !!restorePlan?.trial;
-const recordStorage = () => habitsTrial || restoreTrial ? sessionStorage : localStorage;
-const recordKey = restoreTrial ? restoreKey + "-journey-" + (restorePlan.part || "start") : key;
+const seasonTrial = visitedSeason.trial;
+const recordStorage = () => habitsTrial || restoreTrial || seasonTrial ? sessionStorage : localStorage;
+const recordKey = restoreTrial ? restoreKey + "-journey-" + (restorePlan.part || "start") : seasonTrial ? key + "-season-trial-" + SEASON.id : key;
 function diveAddress(target) {
   if (restoreTrial) return "reef.html?" + diveQuery;
   const params = new URLSearchParams();
   if (habitsTrial) params.set("habitsTrial", "1");
+  if (query.has("season")) params.set("season", SEASON.id);
+  if (query.has("seasonTrial")) params.set("seasonTrial", "1");
   if (target != null) params.set("target", target);
   return params.size ? "reef.html?" + params : "reef.html";
 }
-if (habitsTrial || restoreTrial) document.querySelector(".dive").href = diveAddress();
+if (habitsTrial || restoreTrial || query.has("season")) document.querySelector(".dive").href = diveAddress();
 function readRecord() {
   try {
-    const raw = recordStorage().getItem(recordKey);
-    return initialRecord(raw ? JSON.parse(raw) : restoreTrial ? chapterRecord(reefSpecies.length) : null);
+    const store = recordStorage(), raw = store.getItem(recordKey);
+    const record = initialRecord(raw ? JSON.parse(raw) : restoreTrial ? chapterRecord(reefSpecies.length) : null);
+    return store === localStorage ? withYearCollection(record, readYearRecords(store).year) : record;
   } catch {
     $("storage-status").hidden = false;
     return initialRecord(null);
   }
 }
 const book = readRecord();
+const year = !embedded && !restoreTrial && !habitsTrial && !seasonTrial
+  ? readYearRecords({ getItem: name => localStorage.getItem(name) }) : null;
 const arrivals = new URLSearchParams(location.search).get("new");
 const chapter = restoreTrial ? {
   asked: true, reported: true, ending: 4,
@@ -164,7 +174,17 @@ function ghostOf(detail) {
     };
   };
 }
+// The autumn sea is a place to go to only once the year has reached it. Before that its address is a trial.
+function autumnOpen() {
+  if (restoreTrial || habitsTrial || seasonTrial) return false;
+  const { farDone, year, care } = readYearRecords({ getItem: name => localStorage.getItem(name) });
+  return yearProgress(farDone, year, care).open.includes("autumn");
+}
 function hunt(id) {
+  if (id === HORSE_MACKEREL_ID) {
+    window.top.location.href = seasonAddress("autumn");
+    return;
+  }
   if (embedded) {
     parent.postMessage({ type: "captain-hunt", id }, location.origin);
     return;
@@ -172,7 +192,7 @@ function hunt(id) {
   const record = readRecord();
   record.target = id;
   try {
-    recordStorage().setItem(key, JSON.stringify(record));
+    recordStorage().setItem(recordKey, JSON.stringify(record));
     const task = guideStore(recordStorage);
     task.save({ ...task.read(), pick: id });
     // The boat waits at the buoy nearest to where this one lives.
@@ -182,19 +202,20 @@ function hunt(id) {
     location.assign(diveAddress(id));
   }
 }
-// The card keeps the real animal and the game's own rules on separate sides.
+// The card tells one thing at a time: the real animal, why it was brought, the game's own rules.
+const sides = ["real", "why", "game"];
 function showSide(side, moving = false) {
-  if (moving && animated && $("facts").dataset.side !== side) {
-    const shift = calm() ? "none" : `translateX(${side === "game" ? 14 : -14}px)`;
-    $("facts").querySelector("." + side).animate([{ opacity: 0, transform: shift }, { opacity: 1, transform: "none" }],
+  const page = $("page-" + side), last = $("facts").dataset.side;
+  $("facts").dataset.side = side;
+  page.scrollTop = 0;
+  if (moving && animated && last !== side) {
+    const shift = calm() ? "none" : `translateX(${sides.indexOf(side) > sides.indexOf(last) ? 14 : -14}px)`;
+    page.animate([{ opacity: 0, transform: shift }, { opacity: 1, transform: "none" }],
       { duration: 160, easing: "ease-out" });
   }
-  $("facts").dataset.side = side;
-  $("side-real").setAttribute("aria-pressed", String(side === "real"));
-  $("side-game").setAttribute("aria-pressed", String(side === "game"));
+  for (const name of sides) $("side-" + name).setAttribute("aria-pressed", String(name === side));
 }
-onActivate($("side-real"), () => showSide("real", true));
-onActivate($("side-game"), () => showSide("game", true));
+for (const name of sides) onActivate($("side-" + name), () => showSide(name, true));
 function select(id, slot = 0, from = null) {
   const opening = $("detail").hidden;
   const spot = box(from ?? marks.get(id));
@@ -208,22 +229,24 @@ function select(id, slot = 0, from = null) {
   }
   selected = id;
   origin = from;
-  $("detail").dataset.stingray = String(id === STINGRAY_ID && !!card.count);
   if (current) tank?.focus(card.count ? id : null, slot);
   $("places").hidden = true;
   $("entries").hidden = true;
   $("detail").hidden = false;
   $("detail").scrollTop = 0;
-  $("detail-name").textContent = card.count ? card.name : "그림이 비어 있어요";
+  const visit = seasonalVisit(id);
+  $("detail-name").textContent = card.count || visit ? card.name : "그림이 비어 있어요";
   // Grandpa's words stay in an empty slot until the captain brings the picture.
-  $("memo-by").hidden = $("description").hidden = !!card.count;
-  $("description").textContent = card.count ? "" : card.memo;
-  $("method").hidden = !!card.count || !closed;
+  $("memo-by").hidden = !!(card.count || visit);
+  $("description").hidden = !!card.count;
+  $("description").textContent = card.count ? "" : visit || card.memo;
+  $("method").hidden = !!(card.count || visit) || !closed;
   $("method").textContent = story.progress(forestCount(book)) + " · 모두 만나면 갈 수 있어요.";
   $("facts").hidden = !card.count;
   showSide("real");
   if (card.count) {
-    $("fish-size").textContent = card.size;
+    $("fish-size-row").hidden = !card.size;
+    $("fish-size").textContent = card.size ?? "";
     $("lives-in").textContent = card.livesIn;
     $("trait").textContent = card.trait;
     $("why-text").textContent = card.why;
@@ -232,7 +255,7 @@ function select(id, slot = 0, from = null) {
     $("how").textContent = card.method + (card.tip ? "\n" + card.tip : "");
   }
   // A collected animal can be met again, so its card leads back to the sea as well.
-  $("find").hidden = closed;
+  $("find").hidden = closed || (id === HORSE_MACKEREL_ID ? !autumnOpen() : !!visit);
   $("view-tip").hidden = !card.count || !tank || graphicsFailed;
   $("close").focus({ preventScroll: true });
   if (opening) openFrom(spot);
@@ -257,8 +280,19 @@ window.addEventListener("keydown", (e) => {
   if (selected !== null) closeCard();
   else if (current) overview();
 });
-const found = cards.filter((c) => c.count > 0).length;
-$("total").textContent = found + "/" + cards.length + "종";
+$("total").textContent = notebookCollection(book.counts);
+const exhibit = year && careExhibit(year);
+if (exhibit) {
+  const care = element("a", "key sky card care-card");
+  care.href = "care.html?day=" + exhibit.day;
+  const preview = element("img", "care-preview");
+  preview.alt = "";
+  preview.src = "care-preview-" + (exhibit.released ? 5 : exhibit.grown) + ".webp?v=kid52";
+  const caption = element("span", "care-caption");
+  caption.append(element("b", "", exhibit.title), element("span", "", exhibit.season + " · " + exhibit.status));
+  care.append(preview, caption);
+  $("choices").append(care);
+}
 for (const card of cards) {
   const slot = element("div", "slot");
   const button = element("button", "key card");
@@ -283,8 +317,10 @@ for (const card of cards) {
     }
   } else {
     portrait.append(element("span", "silhouette", "?"));
-    button.append(element("b", "", "수집 전"));
-    button.setAttribute("aria-label", "아직 수집하지 못했어요. " +
+    const visit = seasonalVisit(card.id);
+    button.append(element("b", "", visit ? card.name : "수집 전"));
+    if (visit) button.append(element("span", "count", visit));
+    button.setAttribute("aria-label", visit ? card.name + " · " + visit : "아직 수집하지 못했어요. " +
       (forestSpecies.includes(card.id) || seaOpen(book) ? card.habitat : "숲 너머"));
   }
   // The hint and "찾으러 가기" live on the card a slot opens.
@@ -305,16 +341,17 @@ if (typeof ResizeObserver === "function") {
 }
 const previews = new Map(), miniatures = new Map();
 const choices = tanks.map(group => {
-  const { count, total, complete } = tankSummary(group, cards);
+  const { complete } = tankSummary(group, cards);
+  const count = group.ids.filter(id => cards[id].count).length;
   const button = element("button", complete ? "key card complete" : "key card");
   button.type = "button";
   button.dataset.scene = group.scene;
   const view = element("span", "preview");
   view.setAttribute("aria-hidden", "true");
   const title = element("span", "caption");
-  title.append(element("b", "", group.name), element("span", "tally", count + "/" + total + "종"));
+  title.append(element("b", "", group.name), element("span", "tally", count + "종 수집"));
   button.append(view, title);
-  let label = group.name + ", " + total + "종 중 " + count + "종 수집";
+  let label = group.name + ", " + count + "종 수집";
   const image = element("img", "land");
   image.alt = "";
   previews.set(group.scene, image);
@@ -370,18 +407,21 @@ function showTank() {
     return;
   }
   $("tank-name").textContent = current.name;
-  const count = tankCount(current, cards);
-  $("collected").textContent = count + "/" + current.ids.length + "종";
+  const count = current.ids.filter(id => cards[id].count).length;
+  $("collected").textContent = count + "종 수집";
   $("glass").dataset.scene = current.scene;
   $("glass").setAttribute("aria-label", current.name + " 수조");
   const compact = count > 1;
   marks.clear();
   const markers = current.places.map(({ id, x, y }) => {
     const card = cards[id];
-    const mark = element("button", card.count ? "key quiet-key compact fish-name" : "key sky round compact vacancy", card.count ? card.name : "?");
+    const visit = card.count ? "" : seasonalVisit(id);
+    const markClass = card.count ? "key quiet-key compact fish-name"
+      : visit ? "key sky compact vacancy season-marker" : "key sky round compact vacancy";
+    const mark = element("button", markClass, card.count ? card.name : visit || "?");
     mark.type = "button";
     if (compact && card.fresh) mark.classList.add("fresh");
-    mark.setAttribute("aria-label", (card.count ? card.name : "아직 수집 전") + " · " + card.habitat +
+    mark.setAttribute("aria-label", (card.count ? card.name : visit ? card.name + " · " + visit : "아직 수집 전") + " · " + card.habitat +
       (card.fresh ? " · 새로 왔어요" : ""));
     mark.setAttribute("style", `left:${x * 100}%;top:${y * 100}%`);
     onActivate(mark, () => select(id));
@@ -389,6 +429,7 @@ function showTank() {
     return mark;
   });
   $("places").replaceChildren(...markers);
+  $("places").classList.toggle("deep-labels", current.scene === "deep");
   tank?.choose(current, compact);
   updateGlass();
 }
@@ -410,7 +451,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid51");
+    const { createTank } = await import("./tank-scene.mjs?v=kid52");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
@@ -457,7 +498,26 @@ window.addEventListener("storage", (e) => {
   if (e.key === key || e.key === null) location.reload();
 });
 openTank();
-connectFarTank();
+if (!seasonTrial) connectFarTank();
+if (year?.farDone) {
+  const dialog = element("dialog", "year-menu"), close = element("button", "key quiet-key compact", "닫기");
+  const page = seasonNotebook(yearPages(year));
+  page.querySelector("h3").id = "tank-year-title";
+  dialog.setAttribute("aria-labelledby", "tank-year-title");
+  close.type = "button";
+  onActivate(close, () => dialog.close());
+  dialog.append(page, close);
+  document.body.append(dialog);
+  const open = element("button", "key sky compact", "제주의 사계절");
+  open.type = "button";
+  open.setAttribute("aria-haspopup", "dialog");
+  onActivate(open, () => dialog.showModal());
+  const shelves = element("nav", "tank-pages");
+  shelves.setAttribute("aria-label", "수족관에서 더 보기");
+  shelves.append(open, ...document.querySelectorAll("#tank-chapter-note, .far-tank-button"));
+  document.querySelector("header").after(shelves);
+  shelves.parentElement.classList.add("year-tank");
+}
 // The notebook and the dive open the card of the animal that was touched there.
 const asked = speciesIdFrom(query.get("card"));
 if (asked !== null) select(asked);

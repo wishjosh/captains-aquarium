@@ -1,16 +1,16 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid51";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid52";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid51";
-import { DINGHY_LAYOUT, nearGunwale } from "./reef-dinghy-layout.mjs?v=kid51";
-import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs?v=kid51";
-import { clamp } from "./rules.mjs?v=kid51";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid51";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid52";
+import { DINGHY_LAYOUT, nearGunwale } from "./reef-dinghy-layout.mjs?v=kid52";
+import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs?v=kid52";
+import { clamp } from "./rules.mjs?v=kid52";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId, YELLOWTAIL_ID, GREATER_AMBERJACK_ID } from "./reef-species.mjs?v=kid52";
 
-import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid51";
-import { gurnardResidents } from "./reef-gurnard.mjs?v=kid51";
-import { stingrayResidents } from "./reef-stingray.mjs?v=kid51";
-import { catsharkResidents } from "./reef-catshark.mjs?v=kid51";
-import { lionfishResidents } from "./reef-lionfish.mjs?v=kid51";
+import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid52";
+import { gurnardResidents } from "./reef-gurnard.mjs?v=kid52";
+import { stingrayResidents } from "./reef-stingray.mjs?v=kid52";
+import { catsharkResidents } from "./reef-catshark.mjs?v=kid52";
+import { lionfishResidents } from "./reef-lionfish.mjs?v=kid52";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -114,7 +114,7 @@ const stripey = { s: 4, radiusX: 0.75, radiusZ: 0.5, pace: 0.6, phase: 0.4 };
 const damsel = { s: 5, radiusX: 0.46, radiusZ: 0.48, pace: 0.86, phase: 0 };
 const cardinal = { s: 6, radiusX: 0.48, radiusZ: 0.34, pace: 0.42, phase: 0.2 };
 const opaleye = { s: 7, radiusX: 0.51, radiusZ: 0.43, pace: 1.0, phase: 0.9 };
-// Chapter 2. The yellowtail laps the open water at nearly the captain's full speed
+// Chapter 2. The amberjacks lap the open water at nearly the captain's full speed
 // and dashes along both long sides, so it is met by waiting ahead, not by chasing.
 // cruise: units a second. dash: units covered in burst seconds. warn: seconds of notice.
 // A dash tires it: over the next tired seconds it slows by up to the share slack.
@@ -156,6 +156,11 @@ export function lapAt(seconds, phase) {
   return { angle: lapAngle(swum), darting: left <= 0, winding: left > 0 && left <= LAP.warn };
 }
 
+const amberjackLap = {
+  s: YELLOWTAIL_ID, x: 9, z: zAt(70), offset: -.45, radiusX: LAP.radiusX, radiusZ: LAP.radiusZ, lap: true, phase: 1.6,
+  school: [[-1.2, -.62], [1.35, .6], [.35, -1.3]],
+};
+
 // Reuse the swimmers, school formations and patrol clocks on the new transect.
 export const duelEntries = [
   { ...entries[0], x: -21, z: zAt(24), offset: -0.48,
@@ -178,12 +183,12 @@ export const duelEntries = [
   { ...opaleye, x: -14, z: zAt(11), offset: 0.5, phase: 3.6, school: [[-0.8, 0.4]] },
   // The grouper's round, just short of three body lengths out from the den mouth, at the far end of its yard.
   { s: 8, x: 11.5, z: zAt(117.7), offset: -.52, radiusX: 1, radiusZ: 0.35, pace: 0.3, phase: 0.6 },
-  { s: 9, x: 9, z: zAt(70), offset: -0.45, radiusX: LAP.radiusX, radiusZ: LAP.radiusZ, lap: true, phase: 1.6,
-    school: [[-1.2,-.62],[1.35,.6],[.35,-1.3]] },
+  amberjackLap,
   ...gurnardResidents,
   ...catsharkResidents,
   ...stingrayResidents,
   ...lionfishResidents,
+  { ...amberjackLap, s: GREATER_AMBERJACK_ID, z: zAt(57), school: undefined },
 ];
 // Each basalt cluster has the same footprint in the scenery and in the swim rules.
 export const comparisonRocks = [

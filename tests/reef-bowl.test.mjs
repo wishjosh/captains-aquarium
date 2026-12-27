@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid51";
-import { BOWL, bowlPlace, bowlRadius, bowlSlot, BOWL_SWELL } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid51";
-import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid51";
+import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid52";
+import { BOWL, bowlPlace, bowlRadius, bowlSlot, BOWL_SWELL } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid52";
+import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid52";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid51");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid51");
-const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid51");
+const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid52");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid52");
+const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid52");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -102,14 +102,14 @@ test("the tow trails a turn, clears the hull and docks without a jump", () => {
   assert.ok(hull > 0 && buoy > 0 && step < 1.5);
 });
 
-test("each arrival adds one shadow and one swimmer, up to fourteen species", () => {
+test("each arrival adds one shadow and one swimmer, up to fifteen species", () => {
   const { scene, draw, show, route } = setup();
   const fish = [...new Set(duelEntries.map(e=>e.s))].map(s => ({
     s, caught:true, bowlSlot:null, node:new T.Object3D(), baseScale:new T.Vector3(1,1,1),
   }));
   const cast = scene.getObjectByName("Bowl fish shadows");
   const tank = scene.getObjectByName("Floating bowl");
-  assert.equal(new Set(fish.map(f=>f.s)).size,14);
+  assert.equal(new Set(fish.map(f=>f.s)).size,15);
   for (let i=0; i<fish.length; i++) {
     draw({x:0,y:-4,z:6}, i, null, route);
     show(fish, route, i-0.001, 0);

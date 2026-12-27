@@ -297,13 +297,13 @@ test("게임 화면에 지도 모듈이 기대는 자리가 그대로 있다", (
   const reef = source("reef.html"), urchin = source("urchin.html"), farPage = source("far.html");
   for (const id of ["intro", "intro-info", "settings", "settings-menu", "rest", "choose-mode", "transfer-text", "result", "talk", "entrance"])
     assert(reef.includes(`id="${id}"`), id);
-  assert(reef.includes('src="jeju-visit.mjs?v=kid51"') && source("tank.html").includes('src="jeju-visit.mjs?v=kid51"'));
+  assert(reef.includes('src="jeju-visit.mjs?v=kid52"') && source("tank.html").includes('src="jeju-visit.mjs?v=kid52"'));
   assert(reef.indexOf("jeju-visit.mjs") < reef.indexOf('src="reef.mjs'));
   assert(source("reef-trip.mjs").includes('"큰 어항으로 옮겼어요. " + (storageOK ? "노트에 적었어요."'));
   assert(source("jeju-visit.mjs").includes('" 노트에 적었어요."'));
   assert(source("reef-compare.mjs").includes('dialog.id = "compare-dialog"'));
   assert(urchin.includes("data-boat") && farPage.includes('id="far-return"') && farPage.includes('id="far-paused"'));
   assert(source("far.mjs").includes("if (visitEnds(current)) return;"));
-  assert(source("far.mjs").includes('const deck = visit?.map ?? "reef.html";'));
+  assert(source("far.mjs").includes('const deck = visit?.map ?? "reef.html?deck=1";'));
   assert(source("urchin.mjs").includes('const boatAddress = visit?.map ?? "reef.html";'));
 });

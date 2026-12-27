@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import * as T from '../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
 import { GLTFLoader } from '../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js';
 import { createSeasonalFish, createSeasonalSchool, SEASONAL_FORMS, SEASONAL_LENGTHS } from '../site/studies/faceted-habitat/seasonal-fish-models.mjs';
-import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid51';
-import { createCoastalSchool } from '../site/studies/faceted-habitat/coastal-fish-school.mjs?v=kid51';
+import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid52';
+import { createCoastalSchool } from '../site/studies/faceted-habitat/coastal-fish-school.mjs?v=kid52';
 
 const here = path => new URL(path, import.meta.url);
 const glb = readFileSync(here('../site/studies/faceted-habitat/assets/RedSnapper-source.glb'));
@@ -176,13 +176,16 @@ test('a seasonal school is light for the anchovy and unchanged for the horse mac
   asked.dispose();
 });
 
-test('the game loads the seasonal fish only for a season\'s passing shoals', () => {
+test('the game loads seasonal models for the summer resident, passing shoals and winter play', () => {
   const dive = here('../site/studies/captain-dive/');
-  for (const name of readdirSync(dive)) if (/\.(mjs|js|html)$/.test(name) && name !== 'reef-world.mjs') {
+  for (const name of readdirSync(dive)) if (/\.(mjs|js|html)$/.test(name) && !['reef-world.mjs', 'reef-fish.mjs'].includes(name)) {
     assert.ok(!readFileSync(new URL(name, dive), 'utf8').includes('seasonal-fish-models'), name);
   }
-  // The scene names the file once, in an import it makes only when the season has such shoals.
+  const residents = readFileSync(new URL('reef-fish.mjs', dive), 'utf8');
+  assert.match(residents, /ids\.includes\(GREATER_AMBERJACK_ID\) \|\| ids\.includes\(HORSE_MACKEREL_ID\)\) \? import\([^)]*seasonal-fish-models/);
+  assert.match(residents, /kind: "amberjackGreater"/);
+  // The scene also loads the module for passing shoals and for winter play.
   const world = readFileSync(new URL('reef-world.mjs', dive), 'utf8');
   assert.equal(world.split('seasonal-fish-models').length, 2);
-  assert.match(world, /SEASON\.fish\.passing\.length \? await Promise\.all\(\[[^\]]*import\("\.\.\/faceted-habitat\/seasonal-fish-models\.mjs\?v=kid51"\)/);
+  assert.match(world, /const winter = SEASON\.id === "winter";\s*const passers = \(SEASON\.fish\.passing\.length \|\| winter\) \? await Promise\.all\(\[[^\]]*import\("\.\.\/faceted-habitat\/seasonal-fish-models\.mjs\?v=kid52"\)/);
 });

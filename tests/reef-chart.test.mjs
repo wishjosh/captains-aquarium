@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chartPoint, nextFamily, expedition, habitatOval } from "../site/studies/captain-dive/reef-chart.mjs";
 import { forestSpecies, FOREST_EDGE, story, GOAL } from "../site/studies/captain-dive/reef-story.mjs";
-import { reefSpecies, homeOf } from "../site/studies/captain-dive/reef-species.mjs";
+import { reefSpecies, homeOf, YELLOWTAIL_ID, GREATER_AMBERJACK_ID } from "../site/studies/captain-dive/reef-species.mjs";
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { initialRecord, onDeck, boatPlace, HOME, DEEP_BUOY } = await import("../site/studies/captain-dive/reef-motion.mjs?chart-test");
@@ -53,13 +53,13 @@ test("the nearest choice stays put until sent even after a detour and another co
 test("the first crossing after the gift offers open water unless the book chose a resident",()=>{
   const counts = [1,1,1,0,1,1,0,0,0,0], boat = onDeck(HOME,0);
   const record = initialRecord({counts,giftSeen:true});
-  assert.equal(expedition(record,boat,false).next,9);
+  assert.equal(expedition(record,boat,false).next,GREATER_AMBERJACK_ID);
   assert.equal(expedition({...record,target:7},boat,false).next,7);
   assert.equal(expedition({...record,kelpRadioSeen:true},boat,false).next,7);
   assert.equal(expedition({...record,target:0},boat,true).next,7);
 });
 test("the two clue species wait until every radar contact is home, wherever the captain is",()=>{
-  const radar = [3,9,10,11];
+  const radar = [3,10,11,GREATER_AMBERJACK_ID];
   for (const at of [{x:11.65,z:zAt(120.6)},{x:-23.6,z:zAt(121)},{x:0,z:5}]) {
     const seen = new Set(forestSpecies), order = [];
     for (let i=0;i<6;i++) {
@@ -78,7 +78,7 @@ test("the two clue species wait until every radar contact is home, wherever the 
 test("the gift waits for return even after seven stamps and ten has no next resident",()=>{
   const edge = {x:0,z:FOREST_EDGE}, seen = new Set(forestSpecies);
   assert.equal(nextFamily(edge,seen,true),null);
-  assert.equal(nextFamily(edge,seen,false),9);
+  assert.equal(nextFamily(edge,seen,false),GREATER_AMBERJACK_ID);
   seen.delete(0);
   assert.equal(nextFamily(edge,seen,true),0);
   assert.equal(nextFamily(edge,new Set(reefSpecies.keys()),false),null);
@@ -99,13 +99,15 @@ test("the boundary names the current resident and stops requesting more after al
 });
 test("a species that is not in the sea this season is never the next one on the chart",()=>{
   for (const at of [{x:0,z:FOREST_EDGE},{x:-23.6,z:zAt(121)}]) {
-    const seen = new Set(forestSpecies), gone = [9];
+    const seen = new Set(forestSpecies), gone = [YELLOWTAIL_ID];
     for (let id; (id = nextFamily(at,seen,false,9,false,gone)) !== null;) {
       assert.notEqual(id,9);
       seen.add(id);
     }
-    assert.equal(seen.size,reefSpecies.length-1);
-    assert.equal(nextFamily(at,seen,false,null,false,[]),9);
+    assert.equal(seen.size,reefSpecies.length-2);
+    assert.equal(nextFamily(at,seen,false,null,false,[GREATER_AMBERJACK_ID]),null);
+    seen.delete(GREATER_AMBERJACK_ID);
+    assert.equal(nextFamily(at,seen,false,null,false,[GREATER_AMBERJACK_ID]),YELLOWTAIL_ID);
   }
   // The first crossing would offer the open water: with nobody there it offers the others.
   assert.notEqual(nextFamily({x:0,z:5},new Set(forestSpecies),false,null,true,[9]),9);

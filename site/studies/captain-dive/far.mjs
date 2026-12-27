@@ -1,26 +1,27 @@
-import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid51";
-import { dialogue } from "./far-dialogue.mjs?v=kid51";
-import { talkBox } from "./reef-talk.mjs?v=kid51";
-import { farWorld } from "./far-world.mjs?v=kid51";
-import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid51";
-import { newSwimmer } from "./reef-motion.mjs?v=kid51";
-import { hullView } from "./far-hull-view.mjs?v=kid51";
-import { SOUNDS as hullSounds } from "./far-hull-work.mjs?v=kid51";
-import { turtleView } from "./far-turtle-view.mjs?v=kid51";
-import { buoyFilm } from "./far-dolphin-view.mjs?v=kid51";
-import { deckView } from "./far-deck-view.mjs?v=kid51";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid51";
-import { digitalTank } from "./far-exhibit.mjs?v=kid51";
-import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid51";
-import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid51";
-import { pastEntry } from "./reef-past.mjs?v=kid51";
-import { farNotePage } from "./far-notebook.mjs?v=kid51";
-import { forestNotePage } from "./forest-note.mjs?v=kid51";
-import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid51";
-import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid51";
-import { journeyKey } from "./reef-settings.mjs?v=kid51";
-import { visit, visitEnds } from "./jeju-visit.mjs?v=kid51";
-import { SAIL, nextShot, sailOver } from "./far-sail-rules.mjs?v=kid51";
+import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid52";
+import { dialogue } from "./far-dialogue.mjs?v=kid52";
+import { talkBox } from "./reef-talk.mjs?v=kid52";
+import { farWorld } from "./far-world.mjs?v=kid52";
+import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid52";
+import { newSwimmer } from "./reef-motion.mjs?v=kid52";
+import { hullView } from "./far-hull-view.mjs?v=kid52";
+import { SOUNDS as hullSounds } from "./far-hull-work.mjs?v=kid52";
+import { turtleView } from "./far-turtle-view.mjs?v=kid52";
+import { buoyFilm } from "./far-dolphin-view.mjs?v=kid52";
+import { deckView } from "./far-deck-view.mjs?v=kid52";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid52";
+import { digitalTank } from "./far-exhibit.mjs?v=kid52";
+import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid52";
+import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid52";
+import { pastEntry } from "./reef-past.mjs?v=kid52";
+import { farNotePage } from "./far-notebook.mjs?v=kid52";
+import { forestNotePage } from "./forest-note.mjs?v=kid52";
+import { reefSpecies, speciesIdFrom, notebookCollection } from "./reef-species.mjs?v=kid52";
+import { seasonalVisit } from "./reef-season.mjs?v=kid52";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid52";
+import { journeyKey } from "./reef-settings.mjs?v=kid52";
+import { visit, visitEnds } from "./jeju-visit.mjs?v=kid52";
+import { SAIL, nextShot, sailOver } from "./far-sail-rules.mjs?v=kid52";
 
 const $ = id => document.getElementById("far-" + id);
 const mode = farMode(new URLSearchParams(location.search));
@@ -44,7 +45,7 @@ async function open() {
   const world = await farWorld(canvas);
   const player = newSwimmer();
   const art = $("art").querySelector("img");
-  const deck = visit?.map ?? "reef.html";
+  const deck = visit?.map ?? "reef.html?deck=1";
   for (const exit of [$("return"), $("back"), paused.querySelector("a")]) exit.href = deck;
   let current, ocean, dolphin, turtle, hull, exhibit, timer;
   const audio=new CaptureAudio();
@@ -165,8 +166,8 @@ async function open() {
     const counts = Array.isArray(record.counts) ? record.counts : [];
     noteBook.show({
       guide: { ...guide, tip },
-      cards: reefSpecies.map((s,id) => ({ id, name: s.name, got: counts[id] > 0 })),
-      total: reefSpecies.filter((_,id) => counts[id] > 0).length + "/" + reefSpecies.length,
+      cards: reefSpecies.map((s,id) => ({ id, name: s.name, got: counts[id] > 0, visit: seasonalVisit(id) })),
+      total: notebookCollection(counts),
       pages: [farNotePage(storage,mode.trial), !mode.trial && forestNotePage(storage)].filter(Boolean),
       talks: pastTalks({ record: own ? record : {}, note: own ? saved(chapterNotebookKey) : null,
         restore: own ? saved(chapter4Key) : null, far: state }).map(pastEntry),
@@ -241,7 +242,7 @@ async function open() {
   }
   function displayArt(kind, file) {
     picture.dataset.art = kind;
-    art.src = file + "?v=kid51";
+    art.src = file + "?v=kid52";
     picture.hidden = false;
     $("jeju").hidden = kind !== "map";
     $("title").hidden = kind !== "cover";
@@ -249,6 +250,10 @@ async function open() {
   function setStage() {
     stopInput();
     current = state.stage;
+    if (!mode.revisit && current >= stage.coverTalk) {
+      finishSummer();
+      return;
+    }
     clock.age = 0;
     $("return").hidden=current>=stage.grandpa;
     paused.querySelector("a").hidden=current>=stage.grandpa;
@@ -345,20 +350,18 @@ async function open() {
       ocean = world.show("buoy");
       canvas.hidden = false;
       if (current === stage.grandpa) talk(dialogue.grandpa,next);
-    } else if (current === stage.exhibit || current === stage.coverTalk) {
+    } else if (current === stage.exhibit) {
       world.hide();
       $("gallery").hidden = false;
       exhibit = digitalTank($("gallery"));
-      if (current === stage.coverTalk) talk(dialogue.cover,next);
-    } else if (current === stage.cover) {
-      displayArt("cover","note-cover.webp");
-    } else if (current === stage.map || current === stage.done) {
-      displayArt("map","world-map.webp");
-      $("back").hidden = false;
-      if (current===stage.map) cue("recovered");
-      document.body.dataset.ending = "true";
-      if (current === stage.done) line("세계 바다가 꼬마 선장을 기다려요.");
+    } else if (current === stage.done) {
+      location.replace(deck);
     }
+  }
+  function finishSummer() {
+    while (state.stage < stage.done) if (!advanceFar(state, state.stage + 1)) return;
+    save();
+    location.replace(deck);
   }
   function next() {
     if (visitEnds(current)) return;
@@ -443,12 +446,6 @@ async function open() {
     audio.ctx?.close().catch(()=>{});
   },{once:true});
   addEventListener("pageshow",event=>{ if (event.persisted) location.reload(); });
-  $("back").onclick=()=>{
-    if (current===stage.map) {
-      advanceFar(state,stage.done);
-      save();
-    }
-  };
   ui.hidden=false;
   $("loading").hidden=true;
   setStage();
@@ -484,10 +481,6 @@ async function open() {
     } else if (current===stage.exhibit) {
       line(clock.age<2.65 ? "수족관에 디지털 수조가 생겼어요." : "손님들이 제주 바다의 큰 생물을 만나요.");
       done=clock.age>=5.65;
-    } else if (current===stage.cover) done=clock.age>=5.1;
-    else if (current===stage.map) {
-      line(clock.age<2.35 ? "제주 바다 이야기를 마쳤어요." : "세계 바다가 꼬마 선장을 기다려요.");
-      done=clock.age>=5.1;
     }
     if (!canvas.hidden) {
       world.draw(clock.time);

@@ -1,17 +1,20 @@
 // Carrying the captain's record to another phone: one file out, one file in.
 // Only the Jeju journey's own keys travel, and every value passes the reader the game itself uses.
 // Nothing here touches the page. A store is handed in; the file never leaves the phone by itself.
-import { journeyKey, journeyResetKey } from "./reef-settings.mjs?v=kid51";
-import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid51";
-import { initialRecord } from "./reef-motion.mjs?v=kid51";
-import { normalizeGuide } from "./reef-guide.mjs?v=kid51";
-import { storedProgress } from "./reef-compare.mjs?v=kid51";
-import { normalizeRestore } from "./reef-restore-state.mjs?v=kid51";
-import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid51";
-import { normalizeUrchin } from "./urchin-rules.mjs?v=kid51";
-import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid51";
-import { reefSpecies } from "./reef-species.mjs?v=kid51";
-import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid51";
+import { journeyKey, journeyResetKey } from "./reef-settings.mjs?v=kid52";
+import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid52";
+import { initialRecord } from "./reef-motion.mjs?v=kid52";
+import { normalizeGuide } from "./reef-guide.mjs?v=kid52";
+import { storedProgress } from "./reef-compare.mjs?v=kid52";
+import { normalizeRestore } from "./reef-restore-state.mjs?v=kid52";
+import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid52";
+import { normalizeUrchin } from "./urchin-rules.mjs?v=kid52";
+import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid52";
+import { collectionProgress } from "./reef-species.mjs?v=kid52";
+import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid52";
+
+import { yearKey, normalizeYear, isYearPhoto } from "./reef-year.mjs?v=kid52";
+import { careKey, normalizeCare } from "./care-rules.mjs?v=kid52";
 
 export const fileApp = "captain-aquarium-jeju-record";
 export const fileVersion = 1;
@@ -74,6 +77,8 @@ const carried = [
   pictures(photoKey(""), rest => guests.some(guest => String(guest.s) === rest)),
   // Today's sea: the requests done and the one picture of each.
   record(todayKey, normalizeToday),
+  record(yearKey, normalizeYear),
+  record(careKey, normalizeCare),
   pictures(todayPhotoKey(""), rest => subjects.includes(rest)),
 ];
 // Left out on purpose: the count of fresh starts (each phone keeps its own), and what lives for one tab only
@@ -120,12 +125,16 @@ export function unpack(text) {
 // What a record holds, in the words of the map: how many species, how far, how many pictures.
 export function summary(saved) {
   const records = readRecords(key => saved[key] ?? null), progress = jejuProgress(records);
+  let year;
+  try { year = normalizeYear(JSON.parse(saved[yearKey])); } catch { year = normalizeYear(null); }
+  const yearPhotos = Object.values(year.sea).filter(entry => isYearPhoto(entry.photo)).length;
   const inNote = Object.values(records.note.seen).filter(isPhoto).length;
+  const { total } = collectionProgress(records.record.counts);
   return {
-    species: records.record.counts.filter(Boolean).length, total: reefSpecies.length,
+    species: records.record.counts.filter(Boolean).length, total,
     started: progress.started, finished: progress.finished,
     chapter: progress.now ? chapterOf(progress.now).n : chapters.length,
-    photos: inNote + Object.keys(saved).filter(key => kind(key)?.shown && isPhoto(saved[key])).length,
+    photos: inNote + yearPhotos + Object.keys(saved).filter(key => kind(key)?.shown && isPhoto(saved[key])).length,
   };
 }
 

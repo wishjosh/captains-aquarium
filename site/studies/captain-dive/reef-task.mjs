@@ -1,27 +1,29 @@
 // What to do now: the task strip, where it points, its card, the notebook and the aquarium.
-import { leadKey } from "./button.mjs?v=kid51";
-import { farStore } from "./far-gate.mjs?v=kid51";
-import { guideFor, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid51";
-import { guideLabel } from "./reef-guide-view.mjs?v=kid51";
-import { pastEntry } from "./reef-past.mjs?v=kid51";
-import { places as memoPlaces } from "./reef-compare.mjs?v=kid51";
-import { crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid51";
-import { habitatOval } from "./reef-chart.mjs?v=kid51";
-import { reefSpecies as species } from "./reef-species.mjs?v=kid51";
-import { SEASON } from "./reef-season.mjs?v=kid51";
-import { placeName, FOLLOW_TRACK } from "./reef-motion.mjs?v=kid51";
-import { FOREST_EDGE, MEMO_SECONDS } from "./reef-story.mjs?v=kid51";
-import { sea, task, tips, chapters, hunt } from "./reef-state.mjs?v=kid51";
-import { restorePlan, restoreTrial, recordStorage, habitsTrial, urlQuery, readRecord } from "./reef-record.mjs?v=kid51";
+import { yearOnDeck, seasonalGuide, seasonalAim } from "./reef-year-play.mjs?v=kid52";
+import { yearPages, readYearRecords } from "./reef-year.mjs?v=kid52";
+import { leadKey } from "./button.mjs?v=kid52";
+import { farStore } from "./far-gate.mjs?v=kid52";
+import { guideFor, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid52";
+import { guideLabel } from "./reef-guide-view.mjs?v=kid52";
+import { pastEntry } from "./reef-past.mjs?v=kid52";
+import { places as memoPlaces } from "./reef-compare.mjs?v=kid52";
+import { crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid52";
+import { habitatOval } from "./reef-chart.mjs?v=kid52";
+import { reefSpecies as species, notebookCollection, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid52";
+import { SEASON, seasonalVisit } from "./reef-season.mjs?v=kid52";
+import { placeName, FOLLOW_TRACK } from "./reef-motion.mjs?v=kid52";
+import { FOREST_EDGE, MEMO_SECONDS } from "./reef-story.mjs?v=kid52";
+import { sea, task, tips, chapters, hunt } from "./reef-state.mjs?v=kid52";
+import { restorePlan, restoreTrial, recordStorage, habitsTrial, urlQuery, readRecord } from "./reef-record.mjs?v=kid52";
 import {
   portraitCache, say, chart, guideMemo, strip, cover, $, guideBuoy, dist, hinted, pendingHints, card, tools, boatReturn, back,
   guideBox, noteBook, talk, over,
-} from "./reef-page.mjs?v=kid51";
-import { draw, holdGame, releaseGame, showIntro, pause, resume } from "./reef-screen.mjs?v=kid51";
-import { runsFast } from "./reef-collect.mjs?v=kid51";
-import { whereIs, chapterRadio } from "./reef-cues.mjs?v=kid51";
-import { returnToBoat, beginGift, readyOnDeck, resultOnDeck, chooseSurface } from "./reef-trip.mjs?v=kid51";
-import { readyRestoration, syncChapterButtons } from "./reef-chapters.mjs?v=kid51";
+} from "./reef-page.mjs?v=kid52";
+import { draw, holdGame, releaseGame, showIntro, pause, resume } from "./reef-screen.mjs?v=kid52";
+import { runsFast } from "./reef-collect.mjs?v=kid52";
+import { whereIs, chapterRadio } from "./reef-cues.mjs?v=kid52";
+import { returnToBoat, beginGift, readyOnDeck, resultOnDeck, chooseSurface } from "./reef-trip.mjs?v=kid52";
+import { readyRestoration, syncChapterButtons } from "./reef-chapters.mjs?v=kid52";
 
 export function portraitOf(id, target) {
   if (!sea.world) return;
@@ -53,7 +55,7 @@ function guideState() {
     record: sea.record, chapters: !!chapters.compare, note: chapters.compare?.progress, crevices: chapters.compare?.crevices, restore: chapters.restore?.progress,
     farDone: task.farDone, carried: sea.outing.count, full: sea.outing.full, has: sea.outing.fish.map(f => f.s), nextId: chart.next,
     pick: task.guideSaved.pick, returns: task.guideSaved.returns, homing: task.homing, today: chapters.today?.guide ?? null,
-    away: SEASON.fish.away,
+    away: [...SEASON.fish.away, HORSE_MACKEREL_ID],
   };
 }
 const afloatStages = ["diving", "surfacing", "transfer", "choice", "redive", "ferrying"];
@@ -64,21 +66,23 @@ export function refreshGuide(now = false) {
   if (!now && stamp < task.guideDue) return;
   task.guideDue = stamp + 200;
   if (task.guideSaved.pick != null && sea.outing.has(task.guideSaved.pick)) task.guideSaved = guideMemo.save({ ...task.guideSaved, pick: null });
-  task.guide = guideFor(guideState());
   // Held under a card or the notebook, the captain is still where the dive stopped.
   const afloat = afloatStages.includes(sea.stage === "rest" ? sea.pausedStage : sea.stage);
-  strip.hidden = !cover.hidden || sea.stage === "rest" || !(afloat || boatStages.includes(sea.stage)) || !!hunt.duel || !!chapters.chapterChase?.active ||
+  task.guide = seasonalGuide(afloat) ?? guideFor(guideState());
+  strip.hidden = (!afloat && yearOnDeck() && sea.stage === "ready" && task.guide.id !== "year-deck") || !cover.hidden || sea.stage === "rest" || !(afloat || boatStages.includes(sea.stage)) || !!hunt.duel || !!chapters.chapterChase?.active ||
     !!chapters.restore?.active || !!chapters.compare?.active || (sea.stage === "ready" && !$("intro-info").hidden);
   strip.render(task.guide, sea.stage === "diving");
   const caption = afloat
     ? "제주 · " + placeName(sea.locked ? Math.max(FOREST_EDGE + .001, sea.player.z) : sea.player.z, !sea.locked, sea.player.x)
     : "";
   // On the boat the strip stands alone: the deck never named its place.
-  if ($("mode-caption").textContent !== caption) $("mode-caption").textContent = caption;
+  const place = yearOnDeck() ? SEASON.name + (caption ? " · " + caption : " · 제주") : caption;
+  if ($("mode-caption").textContent !== place) $("mode-caption").textContent = place;
   chart.goal(guideLabel(task.guide));
-  $("surface-choice").classList.toggle("stay", task.guide.boat !== "now");
+  leadKey($("again-dive"), task.guide.boat !== "now");
+  leadKey($("board-boat"), task.guide.boat === "now");
   const voyage = $("far-voyage");
-  if (voyage) {
+  if (voyage && !yearOnDeck()) {
     const main = task.guide.id === "far" && !voyage.hidden;
     leadKey(voyage, main);
     leadKey($("start"), !main);
@@ -108,6 +112,7 @@ const buoyAim = { kind: "buoy" }, boatAim = { kind: "boat" };
 function taskAim() {
   const t = task.guide?.target;
   if (!t) return null;
+  if (t.kind === "season") return seasonalAim();
   if (t.kind === "buoy" || t.kind === "boat") {
     const b = guideBuoy();
     return { x: b.x, z: b.z, chart: t.kind === "buoy" ? buoyAim : boatAim };
@@ -164,6 +169,10 @@ export function guideCues(diving) {
   if (tools.hidden === show) tools.hidden = !show;
   const boatNow = show && diving && task.guide.boat === "now";
   if (boatReturn.hidden === boatNow) boatReturn.hidden = !boatNow;
+  if (task.guide.id === "year-seen") {
+    boatReturn.classList.remove("quiet-key");
+    leadKey(boatReturn, boatNow);
+  }
   if (!aim) {
     strip.point(null);
     return null;
@@ -210,10 +219,16 @@ export function openNote() {
   if (!from) return;
   refreshGuide(true);
   back.opened(() => noteBook.close());
+  const years = yearOnDeck() ? readYearRecords({ getItem: key => localStorage.getItem(key) }) : null;
   noteBook.show({
     guide: task.guide, pages: [...(chapters.today?.pages() ?? []), ...(chapters.compare?.pages() ?? [])], talks: pastList(),
-    cards: species.map((s, id) => ({ id, name: s.name, got: sea.record.counts[id] > 0 })),
-    total: sea.record.counts.filter(Boolean).length + "/" + species.length,
+    cards: species.map((s, id) => ({
+      id, name: s.name, got: sea.record.counts[id] > 0, visit: seasonalVisit(id),
+      photo: id === HORSE_MACKEREL_ID ? years?.year.sea.autumn?.photo : null,
+    }))
+      .filter(card => card.id !== HORSE_MACKEREL_ID || yearOnDeck() || card.got),
+    total: notebookCollection(sea.record.counts),
+    seasons: years ? yearPages(years) : [],
     onCard: id => openTank(id),
     // Seeing a talk again changes no record: it only plays and returns to the notebook.
     onTalk({ scene }) {
@@ -231,6 +246,8 @@ function tankAddress(id, embed) {
   const params = new URLSearchParams();
   if (habitsTrial) params.set("habitsTrial", "1");
   if (restoreTrial) for (const [name, value] of urlQuery) params.set(name, value);
+  if (urlQuery.has("season") || yearOnDeck()) params.set("season", SEASON.id);
+  if (urlQuery.has("seasonTrial")) params.set("seasonTrial", "1");
   if (embed) params.set("embed", "1");
   if (id != null) params.set("card", id);
   return params.size ? "tank.html?" + params : "tank.html";

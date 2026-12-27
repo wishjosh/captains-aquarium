@@ -53,11 +53,11 @@ const guide = (save, more = {}) => {
     crevices: 0, restore: r.restore, farDone: r.far?.stage === stage.done, carried: 0, full: false, has: [], nextId: null, pick: null, returns: 0, homing: false, ...more });
 };
 
-test("쏠배감펭은 목록 맨 끝, 번호 13이고 이야기는 처음 열세 종만 센다", () => {
+test("쏠배감펭은 번호 13이고 이야기에서 선택 종으로 남는다", () => {
   assert.equal(LIONFISH_ID, 13);
   assert.equal(species[13].name, "쏠배감펭");
-  assert.equal(species.length, 14);
-  assert.equal(SPECIES_COUNT, 14);
+  assert.equal(species.length, 16);
+  assert.equal(SPECIES_COUNT, 16);
   assert.equal(STORY_SPECIES, 13);
   assert.deepEqual([...storyIds], thirteen);
   assert.deepEqual([...laterIds], [13]);
@@ -88,15 +88,15 @@ test("storyCollected 하나가 이야기를 여는 셈을 맡고, 쏠배감펭�
   }
 });
 
-test("열세 칸짜리 옛 기록을 읽으면 다른 값은 그대로이고 쏠배감펭만 0이다", () => {
+test("열세 칸짜리 옛 기록을 읽으면 다른 값은 그대로이고 쏠배감펭과 잿방어는 0이다", () => {
   for (const ids of [[0], seven, [...seven, 8, 9], thirteen]) {
     const saved = old(ids, { photos: Array.from({ length: 13 }, (_, i) => i === 12 ? 2 : 0) }), read = initialRecord(saved);
-    assert.equal(read.counts.length, 14);
+    assert.equal(read.counts.length, 16);
     assert.deepEqual(read.counts.slice(0, 13), saved.counts);
-    assert.equal(read.counts[13], 0);
-    assert.equal(read.photos.length, 14);
+    assert.deepEqual(read.counts.slice(13), [0, 0, 0]);
+    assert.equal(read.photos.length, 16);
     assert.deepEqual(read.photos.slice(0, 13), saved.photos);
-    assert.equal(read.photos[13], 0);
+    assert.deepEqual(read.photos.slice(13), [0, 0, 0]);
     const { counts, photos, ...rest } = read, { counts: c, photos: p, ...before } = saved;
     assert.deepEqual(rest, before);
     // Read twice, nothing moves.
@@ -104,7 +104,7 @@ test("열세 칸짜리 옛 기록을 읽으면 다른 값은 그대로이고 쏠
   }
   // Bringing the lionfish home adds to its own count only.
   const after = registerReturn(old(thirteen), [13]);
-  assert.deepEqual(after.counts, [...Array(13).fill(3), 1]);
+  assert.deepEqual(after.counts, [...Array(13).fill(3), 1, 0, 0]);
   assert.equal(after.runs, 7);
 });
 
@@ -126,7 +126,7 @@ const everySave = {
 function reading(save) {
   const r = records(save), record = initialRecord(save[J]), p = jejuProgress(r);
   const g = more => {
-    const v = guide(save, more);
+    const v = guide(save, { away: [14], ...more });
     return [v.id, v.line, v.count, v.talk, v.boat, v.target?.kind ?? null, v.left?.map(l => l.name + (l.got ? "+" : "")) ?? null];
   };
   return {
@@ -197,7 +197,7 @@ test("길잡이: 열세 종을 못 모은 기록은 n/13으로 세고 쏠배감�
   assert.equal(guide(saves.mid2, { pick: 13 }).line, words.find("쏠배감펭"));
   assert.equal(guide(saves.one, { pick: 13 }).id.startsWith("pick"), false);
   assert.equal(normalizeGuide({ returns: 1, pick: 13 }).pick, 13);
-  assert.equal(normalizeGuide({ returns: 1, pick: 14 }).pick, null);
+  assert.equal(normalizeGuide({ returns: 1, pick: 16 }).pick, null);
 });
 
 test("이야기를 마친 뒤: 쏠배감펭이 없으면 찾으러 가자고 하고, 있으면 자유롭게 둘러본다", () => {
@@ -235,15 +235,15 @@ test("바다: 숲 너머가 열리는 조건과 한 번에 데려오는 수", ()
   assert.equal(tripSize(initialRecord(old(seven))), 7);
   assert.equal(tripSize(initialRecord(old([0]))), 7);
   // A visit to chapter two starts as it always did, without the lionfish.
-  assert.deepEqual(beyondRecord().counts, [1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(beyondRecord().counts, [1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
   // A chapter done again starts with every species home, so the news is not told there.
-  assert.deepEqual(initialRecord(chapterRecord(species.length)).counts, Array(14).fill(1));
+  assert.deepEqual(initialRecord(chapterRecord(species.length)).counts, Array(16).fill(1));
   assert.equal(newArrival(initialRecord(chapterRecord(species.length))), null);
 });
 
 test("수조: 옛 기록에는 쏠배감펭 카드가 빈 채로 있다", () => {
   const cards = tankCollection(old(thirteen));
-  assert.equal(cards.length, 14);
+  assert.equal(cards.length, 16);
   assert.equal(cards[13].name, "쏠배감펭");
   assert.equal(cards[13].count, 0);
   assert.equal(cards[13].visible, 0);

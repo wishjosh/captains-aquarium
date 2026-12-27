@@ -1,7 +1,7 @@
-import { FOREST_EDGE } from "./reef-species.mjs?v=kid51";
+import { FOREST_EDGE, collectionProgress } from "./reef-species.mjs?v=kid52";
 export { FOREST_EDGE };
-import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid51";
-import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid51";
+import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid52";
+import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid52";
 
 export const edgeWarning = "물방울이 떨려요. 더 큰 물방울이 필요해요.";
 export const story = {
@@ -25,12 +25,12 @@ const beyond = residents(false);
 // him keeps the sea it was given.
 export const GOAL = forestSpecies.length;
 const OLD_GOAL = 5;
-export const forestCount = record => forestSpecies.filter(id => record.counts[id]).length;
+export const forestCount = record => collectionProgress(record.counts, { ids: forestSpecies }).count;
 export const shoreDone = record => forestCount(record) >= (record.giftSeen ? OLD_GOAL : GOAL);
-export const seaOpen = record => !record.awaitingBoard && (shoreDone(record) || beyond.some(id => record.counts[id]));
+export const seaOpen = record => !record.awaitingBoard && (shoreDone(record) || collectionProgress(record.counts, { ids: beyond }).count > 0);
 // One trip has room for every animal of the mission (user, 12-19): the seven
 // near-shore residents first, then those beyond the forest. A new resident adds its own place.
-export const tripSize = record => (seaOpen(record) ? beyond : forestSpecies).length;
+export const tripSize = record => collectionProgress(record.counts, { ids: seaOpen(record) ? beyond : forestSpecies }).total;
 export const needsGift = record => seaOpen(record) && !record.giftSeen;
 export const showMemo = (record,z,x) => brightRock(x,z) && !record.rockMemoSeen;
 export const showRadio = (record,z) => z <= RADIO_Z && seaOpen(record) && !record.kelpRadioSeen;

@@ -1,5 +1,5 @@
-import { blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid51";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid51";
+import { blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid52";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid52";
 
 const assets = new WeakMap();
 const SHELL = [
@@ -120,7 +120,7 @@ export function createTurtle(T) {
   const rear = [-1,1].map(side => bodyPart(a.rear,-.448,-.061,side*.202));
   for (const mesh of [front[0], rear[0]]) mesh.scale.z = -1;
   const points = {
-    head: marker(T, head, "head", .17,.165,0),
+    head: marker(T, head, "head", .205,.078,0),
     flipper: marker(T, front[1], "flipper", -.085,-.039,.372),
     shell: marker(T, root, "shell", 0,.282,0),
   };

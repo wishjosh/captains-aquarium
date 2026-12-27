@@ -7,7 +7,7 @@ import {
 } from "../site/studies/captain-dive/reef-guide.mjs";
 import { guideLabel } from "../site/studies/captain-dive/reef-guide-view.mjs";
 import { talkScenes, pastEntry } from "../site/studies/captain-dive/reef-past.mjs";
-import { reefSpecies as species } from "../site/studies/captain-dive/reef-species.mjs";
+import { reefSpecies as species, collectionSlot } from "../site/studies/captain-dive/reef-species.mjs";
 import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs";
 import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs";
 import { places, debrief, request } from "../site/studies/captain-dive/reef-compare.mjs";
@@ -101,7 +101,7 @@ test("B: 2장은 n/13이고 메모가 있는 종은 해도에 점이 없고, 열
   for (let n = 0; n <= beyond.length - 1; n++) {
     const got = [...forestSpecies, ...beyond.slice(0, n)], guide = sound(guideFor(base(rec(got, { giftSeen: true }))));
     assert.deepEqual(guide.count, [7 + n, 13]);
-    assert.ok(beyond.includes(guide.fish));
+    assert.ok(beyond.includes(collectionSlot(guide.fish)));
     assert.equal(guide.target.kind, species[guide.fish].clue ? "area" : "fish");
     assert.equal(guide.memo, species[guide.fish].clue ?? null);
   }
@@ -262,7 +262,7 @@ test("G: 고른 물고기는 ×가 달린 띠가 되고, 기다리는 대화와 
   assert.equal(guideFor(base(all(), { note: note(placeIds), pick: 3 })).talk, "debrief");
   assert.equal(guideFor(base(rec(forestSpecies), { pick: 0 })).talk, "gift");
   assert.equal(guideFor(base(rec([0]), { pick: 1, full: true, carried: 6 })).id, "full");
-  for (const bad of [-1, 14, 2.5, "3", NaN]) assert.equal(guideFor(base(rec([0]), { pick: bad })).cancel, false);
+  for (const bad of [-1, 15, 2.5, "3", NaN]) assert.equal(guideFor(base(rec([0]), { pick: bad })).cancel, false);
   // 'To the buoy' from the card can be put away again.
   const homing = sound(guideFor(base(rec([0]), { homing: true, carried: 1 })));
   assert.deepEqual([homing.line, homing.cancel, homing.target.kind], ["부표로 가요", true, "buoy"]);
@@ -358,7 +358,7 @@ test("자리와 메모의 이름이 3장과 어긋나지 않는다", () => {
 test("띠의 기억은 따로 저장하고, 깨진 값과 지운 기록과 막힌 저장소를 견딘다", () => {
   assert.deepEqual(normalizeGuide(null), { returns: 0, pick: null });
   assert.deepEqual(normalizeGuide({ returns: 99, pick: 12 }), { returns: RETURNS, pick: 12 });
-  for (const bad of [{ returns: -1, pick: 14 }, { returns: "2", pick: "1" }, { returns: 1.5, pick: -1 }, [], "x", 4]) {
+  for (const bad of [{ returns: -1, pick: 16 }, { returns: "2", pick: "1" }, { returns: 1.5, pick: -1 }, [], "x", 4]) {
     assert.deepEqual(normalizeGuide(bad), { returns: 0, pick: null });
   }
   const data = new Map();
@@ -400,13 +400,13 @@ test("화면의 글: 수심과 부르는 단추가 없고, 설명 다시 보기�
   assert.match(html, /<span id="with" hidden>함께 <b id="count">0마리<\/b><\/span>/u);
   const settings = html.slice(html.indexOf('id="settings-menu"'));
   assert.match(settings.slice(0, settings.indexOf("</dialog>")), /id="review-intro"/u);
-  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid51/u);
+  for (const page of [html, far]) assert.match(page, /reef-guide\.css\?v=kid52/u);
   // Creatures are collected, never caught, and never called family or friends.
   const text = JSON.stringify(words) + source("reef-guide-view.mjs") + source("reef-guide.mjs");
   assert.doesNotMatch(text, /잡기|잡아|식구|친구/u);
   // New modules load under the same tag as the rest.
   for (const name of ["reef-guide.mjs", "reef-guide-view.mjs", "reef-past.mjs", "reef-compare-lines.mjs"]) {
-    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid51$/u, name + " " + address);
+    for (const [, address] of source(name).matchAll(/from "(\.\/[^"]+)"/gu)) assert.match(address, /\?v=kid52$/u, name + " " + address);
     assert.doesNotMatch(source(name), /\r/u, name);
   }
   assert.doesNotMatch(source("reef-guide.css"), /\r/u);

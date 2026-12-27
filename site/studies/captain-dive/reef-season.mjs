@@ -11,11 +11,13 @@
 //           away: species not in this sea this season; grown: a species drawn larger; escorts: grown fish that follow one,
 //           as seconds behind and metres aside; passing: shoals crossing the water, which nobody collects
 // The species keep their numbers and the record keeps its shape: what a season holds is listed here, apart from both.
-// The switch is for trying the look: `?season=autumn` (winter, spring, summer) in the address. Nothing is saved.
-// Without it, or with a word that is not a season, the sea is summer.
-import { paint } from "./palette.mjs?v=kid51";
+// An address can select an open season or visit a locked season without changing the journey.
+import { readYearRecords, seasonVisit } from "./reef-year.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
 
-const YELLOWTAIL = 9, DAMSEL = 0;
+import { YELLOWTAIL_ID as YELLOWTAIL, GREATER_AMBERJACK_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid52";
+
+const DAMSEL = 0;
 const tones = id => Object.freeze({ ...paint, ...paint.seasons[id] });
 const summer = {
   id: "summer", name: "여름", tones: paint,
@@ -27,7 +29,7 @@ const summer = {
 // It circles `x`, `d` metres offshore, `rx` wide and `rz` long, `up` above the floor; `pace` is turns of the angle a second.
 const shoal = (kind, count, size, x, d, rx, rz, up, pace, phase) => ({ kind, count, size, x, d, rx, rz, up, pace, phase });
 const MACKEREL = "horseMackerel", ANCHOVY = "anchovy";
-const seasons = {
+const presets = {
   summer,
   // The water is still warm and the sea is at its busiest. The sun stands low; the kelp is at its fewest and shortest.
   autumn: {
@@ -39,14 +41,13 @@ const seasons = {
       shoal(MACKEREL, 9, 1.05, -20.5, 37.6, 3.3, 1.5, 2.6, .2, 1.1), shoal(MACKEREL, 8, 1.05, -9, 27, 3, 4.5, 2.6, -.17, 4.4),
     ] },
   },
-  // Quiet and even. Few fish, but the damsels keep their shoal and big yellowtail come by. The kelp has begun to grow:
-  // many plants, all of them still short.
+  // Quiet and even. Damsels keep their shoal. The yellowtail now come through the gates of their winter play.
+  // The kelp has begun to grow: many plants, all of them still short.
   winter: {
     ...summer, id: "winter", name: "겨울", tones: tones("winter"),
     sun: { power: 1.45, from: [-4, 10, 7] }, sky: { power: 2 }, mist: { near: 1, far: 3 }, ripple: .5,
     weed: { amount: 1.15, length: .6, reach: 1, gulfweed: .9 },
-    fish: { ...summer.fish, shoal: .5, shoals: { [DAMSEL]: .7, [YELLOWTAIL]: 0 }, grown: { [YELLOWTAIL]: 1.25 },
-      escorts: { [YELLOWTAIL]: [[.75, -1.1], [1.4, 1.2], [2.3, -.3]] } },
+    fish: { ...summer.fish, shoal: .5, shoals: { [DAMSEL]: .7 }, away: [YELLOWTAIL] },
   },
   // Soft light on pale jade. The weed forest is at its thickest and tallest; fish are few.
   spring: {
@@ -57,11 +58,25 @@ const seasons = {
     fish: { ...summer.fish, shoal: .45, away: [YELLOWTAIL], passing: [shoal(ANCHOVY, 40, .7, 3.6, 62.5, 3, 1.8, 3, .17, 5.2)] },
   },
 };
+// Seasonal residents add to each preset's exclusions. Their two IDs keep
+// independent cards and can share a story slot without sharing a swim.
+const seasons = Object.fromEntries(Object.values(presets).map(preset => {
+  const absent = preset.id === "summer" ? YELLOWTAIL : GREATER_AMBERJACK_ID;
+  return [preset.id, { ...preset, fish: { ...preset.fish, away: [...preset.fish.away, absent] } }];
+}));
 export const SEASON_IDS = Object.keys(seasons);
-export const seasonOf = word => Object.hasOwn(seasons, word ?? "") ? seasons[word] : summer;
-let word = null;
-try { word = new URLSearchParams(globalThis.location?.search ?? "").get("season"); } catch { /* No address: summer. */ }
-export const SEASON = seasonOf(word);
+export const seasonOf = word => Object.hasOwn(seasons, word ?? "") ? seasons[word] : seasons.summer;
+const query = new URLSearchParams(globalThis.location?.search ?? "");
+export const visitedSeason = seasonVisit(query, readYearRecords({
+  getItem: key => typeof window !== "undefined" ? window.localStorage.getItem(key) : null,
+}));
+export const SEASON = seasonOf(visitedSeason.id);
+export function seasonalVisit(id, season = SEASON) {
+  if (id === HORSE_MACKEREL_ID) return "가을에 만나요";
+  if (id === YELLOWTAIL) return season.id === "winter" ? "" : "겨울에 만나요";
+  if (id === GREATER_AMBERJACK_ID) return season.id === "summer" ? "" : "여름에 만나요";
+  return "";
+}
 // The young that swim with one grown fish this season: fewer by leaving out the last, more by adding places round the shoal.
 export function shoalOf(entry, season = SEASON) {
   const share = season.fish.shoals[entry.s] ?? season.fish.shoal, school = entry.school;

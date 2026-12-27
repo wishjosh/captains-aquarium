@@ -319,54 +319,85 @@ h3 {
   margin-top: 9px;
   font-weight: 650;
 }
-/* One side for the real animal, one for the game. Both share a grid cell, so
-   switching never changes the height of the card or the tank above it. */
-#facts {
+/* One topic at a time. A long one scrolls in its own place, so the tank above keeps its half. */
+:is(#facts, .facts) {
   display: grid;
-  margin-top: 8px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 4px;
+  min-height: 0;
 }
 .sides {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
-.sides button { padding-inline: 4px; letter-spacing: -.02em; }
-.real, .game { grid-area: 2 / 1; }
-[data-side=real] .game, [data-side=game] .real { visibility: hidden; }
-.real section, .game { padding: 10px 12px; }
-.real section { background: var(--mint); }
-.real b { color: var(--mint-text); }
-.real .why {
-  margin-top: 7px;
-  padding-block: 8px 9px;
-  border-radius: 11px;
-  background: var(--paper-deep);
-  font-weight: 700;
+.sides button { padding-inline: 2px; letter-spacing: -.04em; white-space: nowrap; }
+:is(#facts, .facts) > section {
+  --face: var(--mint);
+  grid-area: 2 / 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-soft) transparent;
+  padding: 11px 13px;
+  border-radius: 12px;
+  /* The shade at the foot shows only while there is more to read. */
+  background:
+    linear-gradient(var(--face), var(--face)) bottom / 100% 18px no-repeat local,
+    linear-gradient(transparent, var(--cast)) bottom / 100% 12px no-repeat scroll,
+    var(--face);
 }
-#facts h4 {
-  margin: 0;
-  color: var(--text);
-  font-size: .92rem;
-  font-weight: 800;
-}
-#facts p:has(b) {
+:is(#facts, .facts) > .why { --face: var(--paper-deep); display: grid; align-content: safe center; font-size: 1.16em; font-weight: 750; text-align: center; }
+:is(#facts, .facts) > .game { --face: var(--cloud); }
+:is(#facts, .facts)[data-side=real] > section:not(.real), :is(#facts, .facts)[data-side=why] > section:not(.why), :is(#facts, .facts)[data-side=game] > section:not(.game) { display: none; }
+:is(#facts, .facts) p:has(b) {
   display: grid;
   grid-template-columns: max-content 1fr;
   column-gap: 10px;
 }
-#facts p + p { margin-top: 6px; }
-#facts b { font-weight: 800; }
-.real section:first-child, .game { border-radius: 0 0 11px 11px; }
+:is(#facts, .facts) p + p { margin-top: 6px; }
+:is(#facts, .facts) b { font-weight: 800; }
+.real b { color: var(--mint-text); }
 .real p > b { min-width: 3.3em; }
-.game { background: var(--cloud); color: var(--text); }
 .game b { min-width: 4.4em; color: var(--text); }
 #how { white-space: pre-line; }
+/* An animal's card: the upper half is the tank, the lower half its story. The rest of the page waits behind it. */
+main:has(#facts:not([hidden])) { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); padding-top: max(12px, env(safe-area-inset-top)); overflow: hidden; }
+main:has(#facts:not([hidden])) > :is(header, #tank-chapter-note, #tank-bar) { display: none; }
+main:has(#facts:not([hidden])) #glass { grid-row: 1; }
+main:has(#facts:not([hidden])) #catalog { grid-row: 2; min-height: 0; padding: 10px 0 0; }
+#detail:has(#facts:not([hidden])) {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 8px;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+}
+#detail:has(#facts:not([hidden])) .detail-heading { display: contents; }
+#detail:has(#facts:not([hidden])) h3 { white-space: nowrap; font-size: min(1.5rem, 5vw); }
+#detail:has(#facts:not([hidden])) .find { grid-area: 1 / 2; width: auto; margin-top: 0; padding-inline: 12px; }
+#detail:has(#facts:not([hidden])) #close { grid-area: 1 / 3; }
+#detail:has(#facts:not([hidden])) #facts { grid-area: 2 / 1 / 3 / -1; height: 100%; }
+/* The name comes first: on a phone the arrow gives way. */
+@media (max-width: 430px) {
+  #detail:has(#facts:not([hidden])) .find span { display: none; }
+}
+@media (max-width: 359px) {
+  .sides button { font-size: .82rem; }
+  #detail:has(#facts:not([hidden])) .find { padding-inline: 9px; font-size: .84rem; }
+  #detail:has(#facts:not([hidden])) #close { padding-inline: 9px; font-size: .84rem; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  main:has(#facts:not([hidden])) { width: 100%; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; }
+  main:has(#facts:not([hidden])) #catalog { grid-area: 1 / 2; padding-top: 0; }
+}
 /* An open card takes the space of the headings around it. */
 #catalog:has(#detail:not([hidden])) .book-heading { display: none; }
-@media (max-height: 740px) and (min-height: 481px) {
-  main:has(#facts:not([hidden])) #tank-bar { display: none; }
-  main:has(#facts:not([hidden])) #view-tip { bottom: 4px; padding: 2px 9px; font-size: .7rem; }
-}
+/* Its key stays on the shelf page; under an open card it fell off a short screen. */
+main:has(#detail:not([hidden])) .far-tank-button { display: none; }
 #detail .find { margin-top: 11px; }
 #storage-status {
   font-size: 0.76rem;
@@ -544,6 +575,7 @@ h3 {
 }
 #places button { position: absolute; pointer-events: auto; font-size: clamp(.74rem, 3.3vw, .91rem); transform: translate(-50%, min(13.5cqw, 13.5cqh)); }
 #places .vacancy { transform: translate(-50%, -50%); padding: 0; font-size: 1.25rem; }
+#places .season-marker { font-size: clamp(.68rem, 2.9vw, .82rem); padding-inline: 7px; }
 #total {
   background: var(--mint);
   color: var(--text);
@@ -562,23 +594,10 @@ h3 {
   #places button.fish-name { font-size: .70rem; padding: 3px 7px; }
   .book-heading { margin-bottom: 5px; }
   #detail { padding: 7px 10px; }
-  main:has(#facts:not([hidden])) #detail {
-    max-height: min(73dvh, calc(100dvh - 151px));
-    scrollbar-width: thin;
-    scrollbar-color: var(--text-soft) var(--paper-deep);
-  }
-}
-@media (max-width: 365px) and (min-height: 481px) and (max-height: 650px) {
-  main:has(#detail[data-stingray="true"]:not([hidden])) #glass { min-height: 112px; }
-  main:has(#detail[data-stingray="true"]:not([hidden])) #detail {
-    max-height: calc(100dvh - 192px);
-    font-size: .93rem;
-    line-height: 1.36;
-  }
 }
 @media (max-height: 480px) {
   main { overflow-y: auto; grid-template-rows: auto auto minmax(225px,1fr) auto; }
-  #detail, main:has(#facts:not([hidden])) #detail { max-height: none; }
+  #detail { max-height: none; }
   #choices { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 105px; }
   #entries { max-height: 127px; }
 }
@@ -636,3 +655,73 @@ h3 {
 .embedded .dive, .embedded .book-heading, .embedded #entries, .embedded #tank-chapter-note { display: none; }
 .embedded #catalog:not(:has(#detail:not([hidden]))) { display: none; }
 .embedded header { padding-right: 84px; }
+
+#places.deep-labels {
+  inset: auto 5px 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
+}
+#places.deep-labels button {
+  position: static;
+  transform: none;
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 2px 4px;
+  font-size: .76rem;
+  line-height: 1.05;
+  border-radius: 12px;
+  white-space: normal;
+  word-break: keep-all;
+}
+#glass[data-scene="deep"] .arrival { display: none; }
+#total { max-width: 65%; text-align: right; word-break: keep-all; }
+.care-card { display: grid; align-content: center; text-align: center; min-width: 0; }
+.care-card span { font-size: .83rem; }
+.slot .count { max-width: 100%; padding-inline: 2px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.12; }
+.tank-pages { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.tank-pages .key { flex: 1; min-width: 0; margin-top: 0; padding-inline: 4px; font-size: .82rem; }
+.year-tank:not(:has(#facts:not([hidden]))) {
+  grid-template-rows: auto auto auto minmax(168px, 1fr) auto;
+  overflow-y: auto;
+}
+.year-tank:not(:has(#facts:not([hidden]))) #tank-bar { grid-row: 3; }
+.year-tank:not(:has(#facts:not([hidden]))) #glass { grid-row: 4; }
+.year-tank:not(:has(#facts:not([hidden]))) #choices { grid-row: 3 / 5; }
+.year-tank:not(:has(#facts:not([hidden]))) #catalog { grid-row: 5; }
+.year-tank:has(#detail:not([hidden])) .tank-pages { display: none; }
+
+#choices:has(.care-card) {
+  grid-template-rows: minmax(calc(clamp(67px, 11dvh, 104px) + 2.85rem), auto);
+  grid-auto-rows: minmax(89px, auto);
+}
+#choices .care-card { grid-column: 1 / -1; display: flex; padding: 0; gap: 0; overflow: hidden; }
+.care-preview { flex: none; width: 100%; height: clamp(67px, 11dvh, 104px); object-fit: cover; }
+.care-caption { flex: none; width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; padding: 6px 10px; white-space: normal; }
+.care-caption > span { font-size: .78rem; }
+.tank-pages { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: stretch; }
+.tank-pages .key { height: max(44px, 2.8rem); min-height: 0; margin: 0 0 4px; width: 100%; white-space: normal; word-break: keep-all; }
+#glass[data-scene="deep"]:has(#places:not([hidden])) { overflow: visible; margin-bottom: 5rem; }
+#glass[data-scene="deep"] :is(canvas, .light) { border-radius: inherit; }
+#places.deep-labels { inset: calc(100% + 7px) 0 auto; }
+.book-heading > :first-child { flex: none; white-space: nowrap; }
+#choices .caption { font-size: min(clamp(.87rem, 4vw, 1.12rem), 4.7vw); gap: 4px; }
+#choices .caption > b { white-space: nowrap; }
+#choices .tally { flex: none; font-size: min(.85rem, 3.5vw); padding-inline: min(9px, 1.9vw); white-space: nowrap; }
+/* A short screen keeps the young groupers in one low row, so that the tanks below stay in sight. */
+@media (max-height: 780px) {
+  #choices:has(.care-card) { grid-template-rows: minmax(66px, auto); }
+  #choices .care-card { flex-direction: row; align-items: stretch; min-height: 60px; }
+  #choices .care-preview { width: 42%; height: auto; min-height: 0; }
+  #choices .care-caption { width: auto; flex: 1; min-width: 0; flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: flex-start; text-align: start; word-break: keep-all; }
+}
+@media (max-height: 650px) {
+  #glass[data-scene="deep"]:has(#places:not([hidden])) { margin-bottom: 6.4rem; }
+}
+@media (max-width: 340px) {
+  #choices .caption { padding-inline: 4%; gap: 2px; }
+  #choices .tally { font-size: .68rem; padding-inline: 4px; }
+}

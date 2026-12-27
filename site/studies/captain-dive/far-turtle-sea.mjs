@@ -1,13 +1,14 @@
 // The open sea of the turtle, looked down on from a fixed side like chapters one to four:
 // the same slant, height and width, and a view that follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid51";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid51";
-import { SwimCamera } from "./kid-camera.mjs?v=kid51";
-import { createTurtle } from "./far-turtle.mjs?v=kid51";
-import { brighten, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid51";
-import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid51";
-import { paint } from "./palette.mjs?v=kid51";
-import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid51";
+import { T, makeBreath } from "./reef-world.mjs?v=kid52";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid52";
+import { SwimCamera } from "./kid-camera.mjs?v=kid52";
+import { createTurtle } from "./far-turtle.mjs?v=kid52";
+import { brighten, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid52";
+import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
+import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid52";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid52";
 
 export const TURTLE_SIZE = 1.9;
 const OFFSET = [0, 13.6, 13.6 * SLANT], PHOTO = [480, 288];
@@ -143,7 +144,7 @@ export function turtleSea({ renderer, canvas, captain, keep }) {
   }
   fit(canvas.clientWidth || 1, canvas.clientHeight || 1);
 
-  function follow(p, time, dt, shining = false) {
+  function follow(p, time, dt, cameraPose = 0) {
     view.set(p.x + .12 * p.vx, p.y, p.z - .56 + .15 * p.vz);
     const aim = swimCamera.follow(p, dt, !placed);
     view.x = aim.x;
@@ -154,9 +155,11 @@ export function turtleSea({ renderer, canvas, captain, keep }) {
     eye.position.copy(center).add(offset);
     eye.lookAt(center);
     eye.updateMatrixWorld();
-    Object.assign(actor, p, { air: 1, pose: 1, deck: false, shining });
+    Object.assign(actor, p, { air: 1, pose: 1, deck: false, shining: cameraPose > 0 });
     captain.root.scale.setScalar(CAPTAIN.scale);
     captain.draw(actor, time, dt, 1, 0);
+    if (cameraPose) cameraGesture(T, captain, cameraPose);
+    else hideHandCamera(captain);
     captain.root.updateMatrixWorld(true);
     breath.update(captain, actor, eye, time, 1, 0, 1);
     captainShade.position.set(p.x, SEA.bed + .2, p.z);
@@ -177,6 +180,10 @@ export function turtleSea({ renderer, canvas, captain, keep }) {
   function project(pos) {
     projected.set(pos.x, pos.y, pos.z).project(eye);
     return { x: (projected.x + 1) * canvas.clientWidth / 2, y: (1 - projected.y) * canvas.clientHeight / 2, depth: projected.z };
+  }
+  function part(index) {
+    const name = ["head", "flipper", "shell"][index];
+    return name ? project(turtle.points[name].getWorldPosition(projected)) : null;
   }
   function lightOn(spot, size, opacity) {
     glow.visible = opacity > 0;
@@ -224,6 +231,7 @@ export function turtleSea({ renderer, canvas, captain, keep }) {
     ink.putImageData(image, 0, 0);
     return picture.toDataURL("image/jpeg", .87);
   }
-  return { kind: "turtle", scene, clock, turtle, breath, eye, fit, follow, place, project, photo, lightOn,
+  return { kind: "turtle", scene, clock, turtle, breath, eye, fit, follow, place, project, part, photo, lightOn,
+    hideCamera: () => hideHandCamera(captain),
     onScreen: (p, y) => onScreenPlane(p, y) };
 }

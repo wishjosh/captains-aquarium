@@ -1,23 +1,23 @@
-import { createWorld } from "./reef-world.mjs?v=kid51";
-import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid51";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid51";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid51";
-import { zAt } from "./reef-sea.mjs?v=kid51";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid51";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid51";
-import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid51";
-import { restoreScenery } from "./reef-robot.mjs?v=kid51";
-import { portraits } from "./reef-lines.mjs?v=kid51";
-import { talkBox } from "./reef-talk.mjs?v=kid51";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid51";
+import { createWorld } from "./reef-world.mjs?v=kid52";
+import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid52";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid52";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid52";
+import { zAt } from "./reef-sea.mjs?v=kid52";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid52";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid52";
+import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid52";
+import { restoreScenery } from "./reef-robot.mjs?v=kid52";
+import { portraits } from "./reef-lines.mjs?v=kid52";
+import { talkBox } from "./reef-talk.mjs?v=kid52";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid52";
 import { FIELD, growth, LAST_CALL, lines, newPartner, newRound, patches, pick, reachFor, ROUND, stepPartner, stepRound,
-  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid51";
-import { kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid51";
-import { haenyeo } from "./haenyeo.mjs?v=kid51";
-import { forestStore } from "./forest-rules.mjs?v=kid51";
-import { kelpForest } from "./forest-view.mjs?v=kid51";
-import { visit } from "./jeju-visit.mjs?v=kid51";
-import { paint } from "./palette.mjs?v=kid51";
+  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid52";
+import { kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid52";
+import { haenyeo } from "./haenyeo.mjs?v=kid52";
+import { forestStore } from "./forest-rules.mjs?v=kid52";
+import { kelpForest } from "./forest-view.mjs?v=kid52";
+import { visit } from "./jeju-visit.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
@@ -86,6 +86,8 @@ async function open() {
 
   let stage = "ready", time = 0, last = performance.now(), round, player, mate, touch = null, x = 0, z = 0, turn = null;
   let saidUntil = 0, endAge = 0, view = null, grownFrom = null, grownTo = null, wake = 0;
+  let gathering = null;
+  const handTarget = new world.T.Vector3(), handPole = new world.T.Vector3();
   const keys = new Set();
   const onScreen = p => world.onRadarPlane(p, player.y);
   const depth = p => -routeDepth(p.z, p.x);
@@ -118,6 +120,7 @@ async function open() {
     button.classList.toggle("asleep", !round.target || round.wait > .3);
   }
   function begin() {
+    gathering = null;
     card.close();
     result.hidden = true;
     place();
@@ -136,6 +139,7 @@ async function open() {
     // The captain looks at what the hand reaches for.
     turn = { from: player.heading, spot: onScreen(target), age: 0 };
     if (got === "taken") {
+      gathering = { target, age: 0 };
       field.fly(target);
       audio.tone(420 + Math.min(round.mine, 40) * 9, 760 + Math.min(round.mine, 40) * 9, .1, .13);
       const chip = $("urchin-basket");
@@ -210,6 +214,7 @@ async function open() {
     }
     const taken = stepPartner(mate, player, dt, stage === "play");
     if (taken) field.fly(taken, "theirs");
+    if (gathering && (gathering.age += dt) >= .43) gathering = null;
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -245,8 +250,18 @@ async function open() {
     basket.set(player.x - right * .62 - ahead * .25, player.y - .3, player.z - ahead * .62 + right * .25, round.mine, time);
     field.draw(round, dt, time, basket.at, partner.basket.at);
     world.follow(view ?? player, dt);
-    world.draw(player, time, dt, false, 1, 0, boat);
+    const pose = gathering ? { ...player, bend: .17 * Math.sin(Math.PI * gathering.age / .43), hands: reachUrchin } : player;
+    world.draw(pose, time, dt, false, 1, 0, boat);
     world.radar.visible = false;
+  }
+  function reachUrchin(captain) {
+    const { target, age } = gathering, rightX = Math.cos(player.heading), rightZ = Math.sin(player.heading);
+    const right = (target.x - player.x) * rightX + (target.z - player.z) * rightZ;
+    const side = right >= 0 ? "r" : "l", sign = right >= 0 ? 1 : -1;
+    handTarget.set(target.x + .19 * rightX * sign, target.y + .2, target.z + .19 * rightZ * sign);
+    handPole.set(rightX * sign, -.75, rightZ * sign);
+    const weight = Math.min(1, age / .13, (.43 - age) / .25);
+    captain.body?.reach(side, handTarget, handPole, weight);
   }
   function portraits3() {
     const { T } = world, scene = new T.Scene();

@@ -17,7 +17,7 @@ test("the book counts seven distinct near-shore residents, wherever their patrol
   assert.deepEqual([...forestSpecies].sort(), [0, 1, 2, 4, 5, 6, 7]);
   for (const entry of duelEntries) {
     assert.equal(forestSpecies.includes(entry.s), entry.z > FOREST_EDGE);
-    assert.equal([3, 8, 9, 10, 11, 12, 13].includes(entry.s), entry.z <= FOREST_EDGE);
+    assert.equal([3, 8, 9, 10, 11, 12, 13, 14].includes(entry.s), entry.z <= FOREST_EDGE);
   }
   assert.equal(forestCount(four), 4);
   assert.equal(seaOpen(four), false);
@@ -28,7 +28,7 @@ test("the book counts seven distinct near-shore residents, wherever their patrol
   // Five used to be enough: whoever already heard grandpa keeps the open sea.
   assert.equal(seaOpen(initialRecord({ ...five, giftSeen: true })), true);
   assert.equal(seaOpen(initialRecord({ ...four, giftSeen: true })), false);
-  for (const id of [3, 8, 9]) {
+  for (const id of [3, 8, 9, 14]) {
     const counts = [];
     counts[id] = 1;
     assert.equal(seaOpen(initialRecord({ counts })), true);
@@ -47,7 +47,7 @@ test("damaged counts and story flags cannot unlock a sea or impersonate a viewin
     assert.deepEqual(r, initialRecord(null));
   }
   assert.equal(seaOpen(initialRecord({ giftSeen: true })), false);
-  assert.deepEqual(initialRecord({ counts: [1, 2, 3] }).counts, [1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(initialRecord({ counts: [1, 2, 3] }).counts, [1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test("gift, first white rocks and open water each have their own trigger", () => {

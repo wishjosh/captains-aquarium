@@ -1,29 +1,30 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid51";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid51";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid51";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid51";
-import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid51";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid51";
-import { newCatshark } from "./reef-catshark.mjs?v=kid51";
-import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid51";
-import { yardSand } from "./reef-grouper.mjs?v=kid51";
-import { clearedUrchin } from "./reef-restore-state.mjs?v=kid51";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid51";
-import { makeBowl } from "./reef-bowl.mjs?v=kid51";
-import { BUOYS } from "./reef-buoys.mjs?v=kid51";
-import { paint, glsl } from "./palette.mjs?v=kid51";
-import { SEASON, shoalOf } from "./reef-season.mjs?v=kid51";
-import { KidCaptain } from "./kid-captain.mjs?v=kid51";
-import { rootFan } from "./kid-body.mjs?v=kid51";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid51";
-import { Parrot } from "./kid-parrot.mjs?v=kid51";
-import { SwimCamera } from "./kid-camera.mjs?v=kid51";
+import { toScreen } from "./reef-project.mjs?v=kid52";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid52";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid52";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid52";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid52";
+import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid52";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid52";
+import { newCatshark } from "./reef-catshark.mjs?v=kid52";
+import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid52";
+import { yardSand } from "./reef-grouper.mjs?v=kid52";
+import { clearedUrchin } from "./reef-restore-state.mjs?v=kid52";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid52";
+import { makeBowl } from "./reef-bowl.mjs?v=kid52";
+import { BUOYS } from "./reef-buoys.mjs?v=kid52";
+import { paint, glsl } from "./palette.mjs?v=kid52";
+import { SEASON, shoalOf } from "./reef-season.mjs?v=kid52";
+import { KidCaptain } from "./kid-captain.mjs?v=kid52";
+import { rootFan } from "./kid-body.mjs?v=kid52";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid52";
+import { Parrot } from "./kid-parrot.mjs?v=kid52";
+import { SwimCamera } from "./kid-camera.mjs?v=kid52";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid51";
-import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid51";
-import { loadReefModels } from "./reef-fish.mjs?v=kid51";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid51";
-import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid51";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid52";
+import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid52";
+import { loadReefModels } from "./reef-fish.mjs?v=kid52";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid52";
+import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid52";
 import {
   reef,
   beach as beachTerrain,
@@ -46,7 +47,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid51";
+} from "./reef-motion.mjs?v=kid52";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -1050,6 +1051,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     antialias: false,
     powerPreference: "low-power",
   });
+  renderer.localClippingEnabled = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.35));
   renderer.outputColorSpace = T.SRGBColorSpace;
   const scene = new T.Scene();
@@ -1070,18 +1072,21 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid51" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid52" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
   ]);
   // The shoals a season sends by are the seasonal fish on the snapper's rig, each kind as its lighter school fish:
   // at the size they pass on a phone it looks the same. A sea with no such shoal loads none of it.
-  const passers = SEASON.fish.passing.length ? await Promise.all([
+  const winter = SEASON.id === "winter";
+  const passers = (SEASON.fish.passing.length || winter) ? await Promise.all([
     loader.loadAsync(asset("assets/RedSnapper-source.glb")),
-    import("../faceted-habitat/seasonal-fish-models.mjs?v=kid51"),
-  ]).then(([snapper, models]) => (kind, count, time) =>
-    models.createSeasonalSchool(snapper, { kind, count, time, length: 1, light: true })) : null;
+    import("../faceted-habitat/seasonal-fish-models.mjs?v=kid52"),
+    winter ? import("../faceted-habitat/coastal-fish-school.mjs?v=kid52") : null,
+  ]).then(([snapper, models, coastal]) => (kind, count, time) => kind === "amberjack"
+    ? coastal.createCoastalSchool(snapper, { kind, count, time })
+    : models.createSeasonalSchool(snapper, { kind, count, time, length: 1, light: true })) : null;
   const cliffs = duelStudy ? rocks : comparisonRocks;
   const shelf = duelStudy ? new T.Group() : null;
   if (shelf) scene.add(shelf);
@@ -1232,6 +1237,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   // model between frames, preserving its pose and the shared drawing buffer.
   function portrait(id, canvas2d) {
     const fish = animals.find(a => a.s === id);
+    if (!fish) return;
     const node = fish.node, position = node.position.clone(), rotation = node.rotation.clone();
     const scale = node.scale.clone(), visible = node.visible;
     const photo = new T.Scene(), sun = new T.DirectionalLight(paint.card.sun,2.1);
@@ -1295,7 +1301,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const schools = shelf && makeSchools(shelf, animals);
   const seasonFish = shelf && makeSeasonFish(scene, animals, makeFish, bottom, passers);
   // Three tapering streaks fan out behind the tail before the sprint.
-  const runner = animals.find(f => f.e.lap);
+  const runner = animals.find(f => f.e.lap && !f.away);
   const wake = new T.Group();
   if (runner) {
     scene.add(wake);
@@ -1477,7 +1483,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   }
   const offset = v(0, 13.6, 13.0);
   function project(pos) {
-    projected.set(pos.x, pos.y, pos.z).project(eye);
+    toScreen(projected.set(pos.x, pos.y, pos.z), eye);
     return {
       x: ((projected.x + 1) * canvas.clientWidth) / 2,
       y: ((1 - projected.y) * canvas.clientHeight) / 2,
@@ -1646,6 +1652,10 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
           captain.root.position.y -= Math.sin(t * 1.6) * 0.018 * (1 - swimPose);
         }
       }
+    }
+    if (p.winterHide) {
+      captain.root.position.y -= .42 * p.winterHide;
+      captain.tilt.rotation.x += .31 * p.winterHide;
     }
     if (breath) {
       helmet.update(captain, p, eye, t, size, shake, seal, pressure);

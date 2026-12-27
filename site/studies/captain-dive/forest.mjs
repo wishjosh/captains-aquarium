@@ -1,24 +1,30 @@
 // Looking after the kelp forest of the white rock. The sea, the captain, the stick, the name
 // and the one button are those of the urchin game and of chapter three's camera.
-import { createWorld } from "./reef-world.mjs?v=kid51";
-import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid51";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid51";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid51";
-import { zAt } from "./reef-sea.mjs?v=kid51";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid51";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid51";
-import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid51";
-import { restoreScenery } from "./reef-robot.mjs?v=kid51";
-import { setBuoyAboard } from "./reef-boat.mjs?v=kid51";
-import { sailingSignal } from "./reef-boat-light.mjs?v=kid51";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid51";
-import { urchinStore } from "./urchin-rules.mjs?v=kid51";
-import { kelpGarden } from "./urchin-view.mjs?v=kid51";
-import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, SECONDS, sites, words } from "./forest-rules.mjs?v=kid51";
-import { forestProps, icons, kelpForest, levelsOf, round } from "./forest-view.mjs?v=kid51";
-import { drawForestMap } from "./forest-note.mjs?v=kid51";
-import { visit } from "./jeju-visit.mjs?v=kid51";
-import { paint } from "./palette.mjs?v=kid51";
+import { createWorld } from "./reef-world.mjs?v=kid52";
+import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid52";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid52";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid52";
+import { zAt } from "./reef-sea.mjs?v=kid52";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid52";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid52";
+import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid52";
+import { restoreScenery } from "./reef-robot.mjs?v=kid52";
+import { setBuoyAboard } from "./reef-boat.mjs?v=kid52";
+import { sailingSignal } from "./reef-boat-light.mjs?v=kid52";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid52";
+import { urchinStore } from "./urchin-rules.mjs?v=kid52";
+import { kelpGarden } from "./urchin-view.mjs?v=kid52";
+import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, sites, words } from "./forest-rules.mjs?v=kid52";
+import { forestProps, icons, kelpForest, levelsOf, measuringFrond, round } from "./forest-view.mjs?v=kid52";
+import { drawForestMap } from "./forest-note.mjs?v=kid52";
+import { visit } from "./jeju-visit.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid52";
+import { handPhoto } from "./hand-photo.mjs?v=kid52";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid52";
+import { forestHands } from "./forest-hand-ui.mjs?v=kid52";
+import { MEASURE_SPAN, plantInCurrent } from "./forest-hand-rules.mjs?v=kid52";
+import { ARC, EDGE, WAYS, glideStep, reachPose, seedlingLean, standFor, standOff, wayRound } from "./reef-restore-hands.mjs?v=kid52";
+import { handWork } from "./reef-restore-work.mjs?v=kid52";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
@@ -41,6 +47,10 @@ async function open() {
   const rest = $("urchin-rest"), result = $("urchin-result"), veil = $("forest-veil"), said = $("forest-line");
   const tags = [...hud.querySelectorAll(".forest-tag")], signal = $("compare-signal"), print = $("photo-print"), chips = [...$("forest-jobs").children];
   const world = await createWorld(canvas, false, true, bareRocks);
+  const css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = new URL("./forest-hands.css?v=kid52", import.meta.url);
+  document.head.append(css);
   const store = forestStore(storage), audio = new CaptureAudio();
   // A later day of the forest, straight from the address. Trials only.
   if (trial && /^\d{1,2}$/u.test(query.get("visits") ?? "")) store.put(forestAfter(Number(query.get("visits"))));
@@ -60,6 +70,7 @@ async function open() {
   });
   beds.mobile.visible = true;
   const garden = kelpGarden(world), forest = kelpForest(world), props = forestProps(world);
+  const showFrond = measuringFrond(world, [forest.mesh, garden.root, ...beds.root.map(item => item.kelp)]);
   garden.set(urchinStore(storage).read().total);
   const glow = makeGlow(world);
 
@@ -97,12 +108,20 @@ async function open() {
   }
 
   let stage = "play", time = 0, last = performance.now(), player, plan, touch = null, x = 0, z = 0;
-  let saidUntil = 0, endAge = 0, view = null, wake = 0, began = false, encounter = null, asked = false, doing = null, printLeft = 0;
+  let saidUntil = 0, endAge = 0, view = null, wake = 0, began = false, encounter = null, doing = null, printLeft = 0, planted = 0;
   let shown = levelsOf(record), since = [], fresh = [], newcomers = [], from = null, to = null, flashAge = 9, shot = null;
   const leaders = new Map();
   const keys = new Set();
   const onScreen = p => world.onRadarPlane(p, player.y);
   const depth = p => -routeDepth(p.z, p.x);
+  const aim = handPhoto(hud, button, {
+    accepts: () => encounter?.spot.kind === "s",
+    start() { audio.unlock(); letGo(); return true; },
+  });
+  const hands = forestHands(hud, job => !doing || doing.job === job ? startJob(job) : false, finishJob);
+  const rootBeds = tags.map(() => { const bed = new world.T.Group(); world.scene.add(bed); return bed; });
+  const plant = handWork(world, hud, rootBeds, `<svg viewBox="-52 -52 104 104" aria-hidden="true">${round}${icons.p}</svg><b>꾹 눌러 심어요</b>`);
+  const palm = new world.T.Vector3(), elbow = new world.T.Vector3();
   for (const guest of record.guests) leaders.set(guest.s, settle(guest, false));
 
   function say(text, seconds = 1.8, speaker = null) {
@@ -111,7 +130,7 @@ async function open() {
     face.hidden = name.hidden = !speaker;
     if (speaker) {
       name.textContent = speaker;
-      face.src = speakerArt[speaker] + "?v=kid51";
+      face.src = speakerArt[speaker] + "?v=kid52";
     }
     said.classList.toggle("radio", !!speaker);
     said.hidden = !text;
@@ -148,7 +167,11 @@ async function open() {
     newcomers = [];
     began = false;
     doing = encounter = view = shot = null;
-    asked = false;
+    planted = 0;
+    aim.cancel();
+    hands.draw(null);
+    plant.press.hide();
+    rootBeds.forEach((bed, i) => { bed.visible = false; plant.roots(i, 0); });
     shown = levelsOf(record);
     forest.show(shown);
     player = Object.assign(newSwimmer(), { x: -.6, z: zAt(18.6), heading: 0, air: 1 });
@@ -161,7 +184,33 @@ async function open() {
     say(radio.text, 5, radio.who);
   }
   function press() {
-    if (stage === "play" && !button.hidden) asked = true;
+    if (stage === "play" && !button.hidden) {
+      if (encounter?.spot.kind === "s") aim.press();
+      else if (encounter?.spot.kind === "p") startJob(encounter.spot);
+    }
+  }
+  function startJob(job) {
+    if (doing) return doing.job === job;
+    if (stage !== "play" || rest.open || job !== encounter?.spot || !encounter.near) return false;
+    doing = { job, i: plan.jobs.indexOf(job), age: 0, amount: 0, waited: 0, pressed: false };
+    audio.unlock();
+    letGo();
+    said.hidden = true;
+    audio.cue("secured");
+    if (job.kind === "p") {
+      const stand = standFor(job, player, at => {
+        const test = { ...at, y: player.y };
+        slideRocks(test, CAPTAIN.padding, outcrops);
+        slideRocks(test, CAPTAIN.padding, rocks);
+        return Math.hypot(test.x - at.x, test.z - at.z) > .04;
+      }, standOff(WAYS.kneel) + EDGE, ARC.north);
+      doing.path = wayRound(player, stand, job);
+      doing.pace = { v: 0, age: 0 };
+      doing.at = { x: job.x + Math.sin(stand.bearing) * EDGE, y: job.y + .1, z: job.z - Math.cos(stand.bearing) * EDGE };
+      rootBeds[doing.i].position.set(job.x, job.y - .27, job.z);
+      rootBeds[doing.i].visible = true;
+    }
+    return true;
   }
   function finishJob() {
     const { job, i } = doing;
@@ -170,6 +219,12 @@ async function open() {
     began = true;
     record = out.record;
     since[i] = 0;
+    if (job.kind === "p") {
+      planted++;
+      plant.press.hide();
+      plant.roots(i, 1);
+      plant.cheer(job);
+    }
     fresh.push(...out.grew);
     if (out.arrived) newcomers.push(out.arrived);
     chips[i].classList.remove("pop");
@@ -177,7 +232,7 @@ async function open() {
     chips[i].classList.add("pop");
     const count = since.filter(age => age != null).length;
     audio.tone(480 + count * 90, 760 + count * 110, .12, .14);
-    if (job.kind === "m") say(words.measured(out.length), 3.2);
+    if (job.kind === "m") hands.measured(out.length.now, words.measured(out.length));
     else if (job.kind === "s") {
       // The light goes off first. Making the picture holds the sea still for a moment, and
       // under the light that does not show.
@@ -185,7 +240,7 @@ async function open() {
       flash.classList.remove("on");
       void flash.offsetWidth;
       flash.classList.add("on");
-      shot = { job, frames: 2 };
+      shot = { job: { ...job }, frames: 2 };
       said.hidden = true;
     } else say(jobNames[job.kind].said, 2);
     showChips();
@@ -260,12 +315,35 @@ async function open() {
     swim(player, ax, az, dt, undefined, rocks, FIELD.far - 2.2, FIELD.near + 2.6);
     slideRocks(player, CAPTAIN.padding, outcrops);
     player.x = Math.max(-FIELD.x - 1.6, Math.min(FIELD.x + 1.6, player.x));
-    if (doing) {
-      // The captain turns to the work by himself, whichever way he faced.
-      player.heading = faceSubject(player.heading, player, onScreen(doing.job), 1 - Math.exp(-dt * 11));
-      doing.t += dt;
-      if (doing.t >= SECONDS[doing.job.kind]) finishJob();
+    const subject = doing?.job ?? (aim.held ? encounter?.spot : null);
+    if (subject) player.heading = faceSubject(player.heading, player, onScreen(subject), 1 - Math.exp(-dt * 11));
+    if (doing?.job.kind !== "p") return;
+    const work = doing;
+    if (work.path.length) {
+      const left = glideStep(player, work.path, dt, work.pace, (p, dx, dz) => {
+        p.x += dx; p.z += dz;
+        slideRocks(p, CAPTAIN.padding, outcrops);
+        slideRocks(p, CAPTAIN.padding, rocks);
+      });
+      if (!left) work.path.length = 0;
+      return;
     }
+    work.age += dt;
+    if (work.age < .28) return;
+    const held = plant.press.held, before = work.amount;
+    const taps = plant.press.taps();
+    work.pressed ||= held || taps > 0;
+    work.waited = held ? 0 : work.waited + dt;
+    Object.assign(work, plantInCurrent(before, held, work.age - .28, dt, planted, work.waited, work.pressed));
+    work.lean = seedlingLean(work.wave, held, work.amount) * work.wave.side;
+    const surge = work.amount - before > dt * .10;
+    plant.roots(work.i, work.amount, surge ? .65 : 0);
+    if (surge && work.sung !== work.wave.count) {
+      work.sung = work.wave.count;
+      audio.tone(440, 880, .38, .05);
+    }
+    plant.press.show(work.amount, !work.pressed, work.wave.push > 0);
+    if (work.amount >= 1) finishJob();
   }
   // The names, the light, the arrow and the button, from where the captain is now.
   function approach(dt) {
@@ -277,13 +355,8 @@ async function open() {
     const open = plan.jobs.filter((job, i) => since[i] == null);
     encounter = playing && !doing && open.length ? nearStep(encounter, open, player, onScreen) : null;
     const { near = false, spot = null } = encounter ?? {};
-    if (asked && near && !doing) {
-      doing = { job: spot, i: plan.jobs.indexOf(spot), t: 0 };
-      letGo();
-      audio.cue("secured");
-    }
-    asked = false;
     const subject = doing?.job ?? spot, width = hud.clientWidth, height = hud.clientHeight;
+    const measuring = playing && (near || doing) && subject.kind === "m";
     const top = Math.max($("forest-jobs").getBoundingClientRect().bottom, said.hidden ? 0 : said.getBoundingClientRect().bottom) - hud.getBoundingClientRect().top;
     tags.forEach((tag, i) => {
       const job = plan.jobs[i], point = job && since[i] == null && playing ? world.project({ x: job.x, y: job.y + lift[job.kind], z: job.z }) : null;
@@ -291,19 +364,31 @@ async function open() {
       const mine = job === subject;
       const inside = !!point && point.x > 8 && point.x < width - 8 && point.y > (mine ? 0 : top + 30) && point.y < height - 30;
       // Far ones show only while on screen; the one within reach always does.
-      tag.hidden = !inside || (!mine && onAway(job) > TAG * 1.7);
+      tag.hidden = !inside || measuring || (mine && (aim.held || !!doing)) || (!mine && onAway(job) > TAG * 1.7);
       if (tag.hidden) return;
       const name = nameOf(job);
       if (tag.textContent !== name) tag.textContent = name;
       tag.classList.toggle("near", mine && (near || !!doing));
       tag.style.transform = `translate(-50%, -100%) translate(${Math.max(44, Math.min(width - 44, point.x))}px, ${Math.max(point.y, top + 34)}px)`;
     });
-    button.hidden = !near || !!doing;
+    button.hidden = !near || !!doing || !["p", "s"].includes(spot.kind);
     if (!button.hidden && button.dataset.kind !== spot.kind) {
       button.dataset.kind = spot.kind;
-      button.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true">${round}${icons[spot.kind]}</svg><b>${jobNames[spot.kind].press}</b>`;
+      button.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true">${round}${icons[spot.kind]}</svg>${spot.kind === "p" ? "<b>심기</b>" : ""}`;
+      button.setAttribute("aria-label", jobNames[spot.kind].press);
     }
-    glow.visible = !!subject && playing;
+    const photo = !button.hidden && spot.kind === "s";
+    if (aim.step(dt, photo ? world.project(spot) : null, { enabled: photo, width: 122 }) && startJob(spot)) finishJob();
+    const handJob = playing && (near || doing) && ["c", "m"].includes(subject.kind) ? subject : null;
+    let measureAt;
+    if (handJob) {
+      const net = handJob.kind === "c";
+      const base = { x: handJob.x, y: handJob.y + (net ? 1.12 : .06), z: handJob.z + .12 };
+      const screen = world.project(base);
+      hands.draw(handJob, screen, world.project({ ...base, y: handJob.y + 1.5 }), top);
+      if (measuring) measureAt = { base, side: screen.x < width / 2 ? -1 : 1 };
+    } else hands.draw(null);
+    glow.visible = !!subject && playing && !measuring;
     if (glow.visible) {
       glow.position.set(subject.x, subject.y + (subject.kind === "s" ? 0 : .5), subject.z);
       glow.scale.setScalar(subject.kind === "s" ? 3.2 : 3.6);
@@ -322,6 +407,7 @@ async function open() {
       }
     }
     if (printLeft > 0 && (printLeft -= dt) <= 0) print.hidden = true;
+    return measureAt;
   }
   const onAway = job => { const p = onScreen(job); return Math.hypot(p.x - player.x, p.z - player.z); };
   function frame(now) {
@@ -355,33 +441,68 @@ async function open() {
     }
     if (!said.hidden && time > saidUntil) said.hidden = true;
     fish(dt);
-    approach(dt);
+    const measureAt = approach(dt);
     beds.sway(time);
     garden.sway(time);
     forest.sway(time);
     // Buoy keeps by the captain, turns to what is near and goes in for the work.
-    const working = !!doing && doing.job.kind !== "s", aim = working ? doing.job : encounter?.near && encounter.spot.kind !== "s" ? encounter.spot : null;
+    const working = !!doing && doing.job.kind !== "s", robotAim = working ? doing.job : encounter?.near && encounter.spot.kind !== "s" ? encounter.spot : null;
+    const robotStand = measureAt ? {
+      x: measureAt.base.x + measureAt.side * 1.85, y: measureAt.base.y + .15,
+      z: measureAt.base.z + .8, side: measureAt.side,
+    } : robotAim && { x: robotAim.x, y: robotAim.y + .21, z: robotAim.z };
     flashAge += dt;
     beds.robot.body.visible = player.y < -0.12;
     setBuoyAboard(world.scene, !beds.robot.body.visible);
     beds.robot.pose(player, dt, time, {
-      aim: aim && { x: aim.x, y: aim.y + .21, z: aim.z }, lead: false, lightOn: !!aim, flashAge, working,
+      aim: robotStand, lead: false, lightOn: !!robotAim && !measureAt, flashAge, working: working || !!measureAt,
       sailSignal: boat.moving ? sailingSignal(time) : undefined,
     });
     // It carries one young kelp in a bubble for as long as there is planting to do.
     const planting = doing?.job.kind === "p" ? doing : null, bubble = beds.cargo[0], at = beds.robot.body.position;
     const carrying = stage === "play" && plan.jobs.some((job, i) => job.kind === "p" && since[i] == null);
-    bubble.visible = carrying && (!planting || planting.t / SECONDS.p < .62);
+    bubble.visible = carrying && (!planting || planting.age < .28);
     if (bubble.visible) {
-      const down = planting ? smooth(Math.max(0, (planting.t / SECONDS.p - .3) / .32)) : 0;
+      const down = planting ? smooth(Math.max(0, planting.age / .28)) : 0;
       bubble.position.set(at.x + .2, at.y - .39, at.z + .12);
       if (down) bubble.position.lerp({ x: planting.job.x, y: planting.job.y + .34, z: planting.job.z }, down);
       bubble.scale.setScalar(1 - .5 * down);
     }
     for (const spare of beds.cargo.slice(1)) spare.visible = false;
-    props.draw(plan.jobs, doing && { job: doing.job, u: Math.min(1, doing.t / SECONDS[doing.job.kind]) }, since, time, at);
+    const measure = doing?.job.kind === "m", pulling = doing?.job.kind === "c";
+    const input = hands.state;
+    props.draw(plan.jobs, doing && {
+      job: doing.job, u: planting ? planting.amount : input.amount,
+      seed: planting?.age >= .28, lean: planting?.lean ?? 0,
+      shift: pulling ? { x: input.x / 42, z: input.y / 32 } : null,
+    }, since, time, at);
+    plant.wave(planting?.wave ? planting.job : null, planting?.wave ?? { u: 0 });
+    plant.step(dt);
     world.follow(view ?? player, dt);
-    world.draw(player, time, dt, false, 1, 0, boat);
+    showFrond(measureAt?.base, time);
+    const pose = { ...player };
+    if (planting && !planting.path.length) {
+      const lean = smooth(Math.min(1, planting.age / .34));
+      Object.assign(pose, reachPose(player, planting.at, lean, lean, WAYS.kneel));
+      pose.shining = true;
+      pose.hands = captain => {
+        for (const [side, sign] of [["l", 1], ["r", -1]]) {
+          const x = Math.cos(player.heading) * sign, z = Math.sin(player.heading) * sign;
+          palm.set(planting.at.x + x * .14, planting.at.y, planting.at.z + z * .14);
+          elbow.set(x * .8, .45, z * .8);
+          captain.body.reach(side, palm, elbow, lean);
+        }
+      };
+    } else if (aim.pose && !measure && !pulling) {
+      Object.assign(pose, { shining: true, bend: .001, hands: captain => cameraGesture(world.T, captain, aim.pose) });
+    }
+    if (!aim.pose || planting || measure || pulling) hideHandCamera(world.captain);
+    let revealFrond = false;
+    if (measureAt) {
+      const base = world.project(measureAt.base), captain = world.project(pose);
+      revealFrond = Math.abs(captain.x - base.x) < 72 && captain.y > base.y - MEASURE_SPAN - 42 && captain.y < base.y + 32;
+    }
+    world.draw(pose, time, dt, false, 1, 0, boat, undefined, undefined, revealFrond);
     world.radar.visible = false;
     if (shot && --shot.frames <= 0) develop();
   }
@@ -395,7 +516,7 @@ async function open() {
     z = idle ? 0 : a.z;
   }
   canvas.addEventListener("pointerdown", e => {
-    if (stage !== "play" || doing || touch || e.button !== 0) return;
+    if (stage !== "play" || doing || aim.held || touch || e.button !== 0 || !e.isPrimary) return;
     const pad = button.hidden ? null : button.getBoundingClientRect();
     if (pad && nearWand(e.clientX, e.clientY, pad)) return;
     e.preventDefault();
@@ -414,22 +535,25 @@ async function open() {
   });
   canvas.addEventListener("contextmenu", e => e.preventDefault());
   button.addEventListener("pointerdown", e => {
-    if (e.button) return;
+    if (e.button || !e.isPrimary || encounter?.spot.kind !== "p") return;
     e.preventDefault();
     audio.unlock();
     press();
   });
-  button.addEventListener("click", press);
+  button.addEventListener("click", () => { if (encounter?.spot.kind === "p") press(); });
   button.addEventListener("contextmenu", e => e.preventDefault());
   document.addEventListener("keydown", e => {
     if (stage !== "play" || rest.open) return;
     if (e.key.startsWith("Arrow")) { e.preventDefault(); keys.add(e.key); }
-    if (e.code === "Space" && !e.repeat) { e.preventDefault(); press(); }
+    if (e.code === "Space" && !e.repeat && e.target.id !== "restore-press") { e.preventDefault(); press(); }
   });
   document.addEventListener("keyup", e => keys.delete(e.key));
   const pause = () => {
     if (stage !== "play" || rest.open) return;
     letGo();
+    aim.cancel();
+    hands.end();
+    plant.press.hide();
     $("forest-kept").textContent = began ? words.kept : "";
     $("forest-kept").hidden = !began;
     rest.showModal();
@@ -441,7 +565,14 @@ async function open() {
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
   for (const link of document.querySelectorAll("[data-boat]")) link.href = boatAddress;
   $("forest-again").onclick = begin;
-  addEventListener("resize", () => { letGo(); world.resize(); });
+  hud.addEventListener("pointerdown", e => {
+    if (e.target.closest("#restore-press") && !e.isPrimary) e.stopPropagation();
+  }, true);
+  hud.addEventListener("pointermove", e => {
+    const node = plant.press.node;
+    if (node?.hasPointerCapture(e.pointerId) && (e.clientX < 0 || e.clientY < 0 || e.clientX >= innerWidth || e.clientY >= innerHeight)) node.releasePointerCapture(e.pointerId);
+  }, true);
+  addEventListener("resize", () => { letGo(); hands.end(); plant.press.hide(); world.resize(); });
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
   begin();
