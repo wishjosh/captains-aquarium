@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { focusFrame, focusTime, releasePhoto } from "../site/studies/captain-dive/hand-photo-rules.mjs?v=kid52";
-import { measureLine, plantInCurrent, pullNet, readLeaf } from "../site/studies/captain-dive/forest-hand-rules.mjs?v=kid52";
+import { focusFrame, focusTime, releasePhoto } from "../site/studies/captain-dive/hand-photo-rules.mjs?v=kid53";
+import { measureLine, plantInCurrent, readLeaf } from "../site/studies/captain-dive/forest-hand-rules.mjs?v=kid53";
 
 test("The frame settles on a moving part and keeps its corners within the viewport", () => {
   for (const [w, h] of [[412, 720], [320, 568], [844, 390]]) {
@@ -26,16 +26,6 @@ test("Only a ready release takes a picture and early releases make the next try 
   assert.equal(releasePhoto(true), true);
   assert.ok(focusTime(1) < focusTime(0));
   assert.ok(focusTime(20) > .2);
-});
-
-test("A net follows a pull in either direction and resting keeps the amount already loosened", () => {
-  const net = { x: 0, y: 0, amount: 0 };
-  const halfway = pullNet(net, -27, 0);
-  assert.equal(halfway.amount, .5);
-  assert.deepEqual(pullNet(halfway, 0, 0), halfway);
-  assert.equal(pullNet(halfway, 6, 0).amount, .5);
-  assert.equal(pullNet(halfway, -22, 23).amount, 1);
-  assert.equal(pullNet(net, 54, 10).amount, 1);
 });
 
 test("Reading a leaf needs a stroke up the length and a shaky hand gets a wider guide", () => {

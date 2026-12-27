@@ -1,9 +1,9 @@
 // Winter-only staging. The same course supplies the wake the captain sees and rides.
-import { paint } from "./palette.mjs?v=kid52";
-import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid52";
-import { $, say, audio, card, ui, canvas, bottom, waterPose } from "./reef-page.mjs?v=kid52";
-import { CAPTAIN, slideRocks } from "./reef-motion.mjs?v=kid52";
-import { GATES, GATE_ROCKS, WINTER, newYellowtail, stepYellowtail, wakeAt, winterEase, winterWords } from "./reef-yellowtail.mjs?v=kid52";
+import { paint } from "./palette.mjs?v=kid53";
+import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid53";
+import { $, say, audio, calls, ui, canvas, bottom, waterPose } from "./reef-page.mjs?v=kid53";
+import { CAPTAIN, slideRocks } from "./reef-motion.mjs?v=kid53";
+import { GATES, GATE_ROCKS, WINTER, newYellowtail, stepYellowtail, wakeAt, winterEase, winterWords } from "./reef-yellowtail.mjs?v=kid53";
 
 const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 const swimmerLevel = (x, z) => bottom(x, z) + 1.86;
@@ -184,10 +184,10 @@ export function createYellowtailPlay(world) {
       if (event === "missed") {
         if (state.misses === 2 && !hinted) {
           hinted = true;
-          card($("white-radio"), winterWords.hint);
-          tips.radioUntil = sea.time + 4.1;
-          tips.tipUntil = tips.noticeUntil = sea.time;
-        } else message(winterWords.miss);
+          const cleared = state.cleared.length;
+          calls.add(winterWords.hint, { valid: () => state.cleared.length === cleared });
+        }
+        message(winterWords.miss);
       }
       if (event === "met") {
         message(winterWords.met, 4);
@@ -284,6 +284,7 @@ export function createYellowtailPlay(world) {
   }
 
   return { state, step, frame, get near() { return active; },
+    get riding() { return active && (state.riding || state.mode === "signal" || state.mode === "pass"); },
     keepOut(p) { slideRocks(p, CAPTAIN.padding, GATE_ROCKS); },
     pose(p) { return active && state.hidden > .002 ? { ...p, winterHide: state.hidden } : p; },
   };

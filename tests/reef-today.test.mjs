@@ -2,18 +2,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  todayKey, todayPhotoKey, subjects, MAX_PHOTOS, RIDDLES, ORDER, GROUPER, PUFFER, dayOf, dayWords, riddles, todayWords, todayTalk, todayGlad,
+  todayKey, todayPhotoKey, subjects, MAX_PHOTOS, RIDDLES, ORDER, GROUPER, PUFFER, dayOf, dayWords, riddles, todayWords, todayTalk, riddleHint,
   captionOf, riddleOf, kindOf, fishOf, normalizeToday, todayStore, todayOpen, canAsk, nextSubject, offer, hear, putAway, missed, guessedWrong,
   finish, working, todayGuide, LION_SHOW, lionHold, lionGentle, lionPlaces, lionPlace, lionShade, newShow, stepShow, showShot, showDrawn,
   DEN_SHOT, denMouth, denWait, denPeek, denTeases, newDen, stepDen, denShot, denHeard, denFace, riddleShot, faceSides, tagFor, doneLine,
-} from "../site/studies/captain-dive/reef-today.mjs?v=kid52";
-import { carries, collect, pack, unpack, snapshot, replace } from "../site/studies/captain-dive/reef-keep.mjs?v=kid52";
-import { clearJourney, journeyKey as K, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid52";
-import { reefSpecies as species, LIONFISH_ID } from "../site/studies/captain-dive/reef-species.mjs?v=kid52";
-import { LION, lionfishClear, lionfishSpread, lionfishResidents } from "../site/studies/captain-dive/reef-lionfish.mjs?v=kid52";
-import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid52";
-import { phase } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid52";
-import { guideFor } from "../site/studies/captain-dive/reef-guide.mjs?v=kid52";
+} from "../site/studies/captain-dive/reef-today.mjs?v=kid53";
+import { carries, collect, pack, unpack, snapshot, replace } from "../site/studies/captain-dive/reef-keep.mjs?v=kid53";
+import { clearJourney, journeyKey as K, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid53";
+import { reefSpecies as species, LIONFISH_ID } from "../site/studies/captain-dive/reef-species.mjs?v=kid53";
+import { LION, lionfishClear, lionfishSpread, lionfishResidents } from "../site/studies/captain-dive/reef-lionfish.mjs?v=kid53";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid53";
+import { phase } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid53";
+import { guideFor } from "../site/studies/captain-dive/reef-guide.mjs?v=kid53";
 
 const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBw==";
 function storage() {
@@ -222,11 +222,11 @@ test("every riddle is the notebook's own words, and names one fish only", () => 
     assert.equal(captionOf("riddle-" + n), fish.name);
   });
   assert.equal(new Set(riddles.map(riddle => riddle.s)).size, RIDDLES);
-  // A wrong fish costs nothing: grandpa repeats the clue, and adds the hint after two.
+  // A wrong fish costs nothing: grandpa repeats the clue, then gives a new hint after two.
   const state = hear({ ...blank(), count: 2 }, D1, told.record);
   assert.equal(state.open.subject, "riddle-0");
-  assert.equal(todayGlad.wrong(riddles[0], 1), "그 녀석도 멋지구나. 몸을 둥글게 부풀리는 녀석을 찾아 다오.");
-  assert.equal(todayGlad.wrong(riddles[0], 2), "그 녀석도 멋지구나. 몸을 둥글게 부풀리는 녀석을 찾아 다오. 큰 바위 틈에 산단다.");
+  assert.equal(riddleHint(riddles[0], 1), "몸을 둥글게 부풀리는 녀석을 찾아 다오.");
+  assert.equal(riddleHint(riddles[0], 2), "큰 바위 틈에 산단다.");
   const twice = guessedWrong(guessedWrong(state));
   assert.equal(twice.open.wrong, 2);
   assert.equal(twice.count, state.count, "nothing is taken away");
@@ -278,16 +278,13 @@ test("the strip is given a request to hear only on a day that has none, and the 
 
 test("grandpa's words: one short line at a time, and collecting is never called catching", () => {
   const lines = [...todayTalk.lionfish, ...todayTalk.grouper, ...riddles.flatMap(riddle => todayTalk.riddle(riddle))].map(line => line[2]);
-  const said = [...lines, todayGlad.lionfish, todayGlad.grouper, todayGlad.half, ...riddles.map(riddle => todayGlad.riddle(species[riddle.s].name)),
-    ...riddles.flatMap(riddle => [todayGlad.wrong(riddle, 1), todayGlad.wrong(riddle, 2)]),
+  const said = [...lines, ...riddles.flatMap(riddle => [riddleHint(riddle, 1), riddleHint(riddle, 2)]),
     ...Object.values(todayWords).flatMap(value => typeof value === "string" ? [value] : Object.values(value)), ...subjects.map(doneLine), ...subjects.map(captionOf)];
   for (const line of said) {
     assert.equal(typeof line, "string");
     assert.ok(line.length > 0 && line.length <= 62, line);
     assert.equal(/잡[아았기는을]|낚/u.test(line), false, line);
   }
-  assert.deepEqual(riddles.map(riddle => todayGlad.riddle(species[riddle.s].name)), ["맞았다, 가시복이란다. 잘 찾았구나!", "맞았다, 돌돔이란다. 잘 찾았구나!",
-    "맞았다, 파랑돔이란다. 잘 찾았구나!", "맞았다, 성대란다. 잘 찾았구나!", "맞았다, 두툽상어란다. 잘 찾았구나!"]);
   assert.equal(doneLine("lionfish"), "지느러미를 활짝 편 쏠배감펭을 사진에 담았어요!");
   assert.equal(doneLine("grouper"), "굴에서 내다보는 자바리를 사진에 담았어요!");
   assert.equal(doneLine("riddle-0"), "가시복을 사진에 담았어요!");

@@ -1,11 +1,11 @@
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid52";
-import { readYearRecords, yearProgress, yearSeason } from "./reef-year.mjs?v=kid52";
-import { careStore } from "./care-rules.mjs?v=kid52";
-import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid52";
-import { restoreKey } from "./reef-restore-state.mjs?v=kid52";
-import { afterKeyPress } from "./button.mjs?v=kid52";
-import { edgeMark } from "./reef-compare.mjs?v=kid52";
-import { homeParts, homeRecord, matchNote, notes, route, rubBubble, safePhoto } from "./homecoming-rules.mjs?v=kid52";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid53";
+import { readYearRecords, yearProgress, yearSeason } from "./reef-year.mjs?v=kid53";
+import { careStore } from "./care-rules.mjs?v=kid53";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid53";
+import { restoreKey } from "./reef-restore-state.mjs?v=kid53";
+import { afterKeyPress } from "./button.mjs?v=kid53";
+import { edgeMark } from "./reef-compare.mjs?v=kid53";
+import { homeParts, homeRecord, matchNote, notes, route, rubBubble, safePhoto } from "./homecoming-rules.mjs?v=kid53";
 
 const $ = id => document.getElementById("home-" + id);
 const query = new URLSearchParams(location.search);
@@ -21,7 +21,7 @@ const button = (classes,label) => {
   el.setAttribute("aria-label",label);
   return el;
 };
-const art = name => name + "?v=kid52";
+const art = name => name + "?v=kid53";
 const fallback = art("compare-grouper-past.png");
 const records = readYearRecords({ getItem: key => localStorage.getItem(key) });
 const progress = yearProgress(records.farDone, records.year, records.care);
@@ -244,10 +244,10 @@ async function beginSea() {
   try {
     if (state.part==="release") await enterClose(false);
     else {
-      const { homeSea }=await import("./homecoming-sea.mjs?v=kid52");
+      const { homeSea }=await import("./homecoming-sea.mjs?v=kid53");
       sea=await homeSea($("canvas"),state.waypoint);
       // Fetch the front view's code while the captain walks through the kelp.
-      import("./homecoming-close.mjs?v=kid52").catch(()=>{});
+      import("./homecoming-close.mjs?v=kid53").catch(()=>{});
     }
     sea.resize();
     sea.draw(0,0,0,false);
@@ -265,7 +265,7 @@ async function enterClose(wave) {
   const curtain=$("wave");
   if(wave&&!motion.matches){curtain.hidden=false;curtain.dataset.flow="in";}
   try {
-    const {openCloseView}=await import("./homecoming-close.mjs?v=kid52");
+    const {openCloseView}=await import("./homecoming-close.mjs?v=kid53");
     const placement=openCloseView($("close"),$("film"));
     if (wave&&!motion.matches) await Promise.all([placement,new Promise(done=>setTimeout(done,425))]);
     sea=await placement;

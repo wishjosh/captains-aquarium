@@ -1,0 +1,76 @@
+#reef-call {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(clamp(24px, 13dvh, 112px), env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  touch-action: manipulation;
+}
+#reef-call[open] {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+}
+#reef-call::backdrop {
+  background: linear-gradient(transparent 25%, var(--veil));
+}
+.call-panel {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 12px;
+  width: min(100%, 380px);
+  max-height: 100%;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+.call-panel img {
+  grid-row: span 2;
+  align-self: center;
+  width: clamp(50px, 15vw, 64px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center 10%;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper-deep);
+}
+#reef-call-speaker {
+  justify-self: start;
+  margin: 0;
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: var(--butter);
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+#reef-call-line {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.call-panel .key {
+  grid-column: 1 / -1;
+  justify-self: end;
+  font-size: 1.125rem;
+}
+@media (max-height: 460px) {
+  #reef-call { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+}

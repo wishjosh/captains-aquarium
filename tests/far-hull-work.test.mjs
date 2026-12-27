@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid52";
-import { TUG, SCRUB, HAUL, SPIN, HINT, SOUNDS, newTug, tugStep, newScrub, scrubStep, scrubReach, newHaul, haulStep, haulOpen, lifting, swell,
-  newSpin, spinStep, spinShare, hintAt } from "../site/studies/captain-dive/far-hull-work.mjs?v=kid52";
+import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid53";
+import { TUG, SCRUB, HAUL, HINT, SOUNDS, newTug, tugStep, newScrub, scrubStep, scrubReach, newHaul, haulStep, haulOpen, lifting, swell,
+  hintAt } from "../site/studies/captain-dive/far-hull-work.mjs?v=kid53";
 
 const fresh = () => normalizeFar(null, stage.ship).ship;
 const rad = d => d * Math.PI / 180;
@@ -81,6 +81,14 @@ test("그물: 매듭 셋을 차례로 풀면 끝난다. 방향이 20도 틀려�
   drag(tugStep, wrong, TUG.reach * .8, a, .3);
   rest(tugStep, wrong, .5);
   assert.ok(wrong.pull < .01);
+});
+
+test("그물: 힘을 모으는 중에 멈추면 거리 기준이 짧아져도 저절로 풀리지 않는다", () => {
+  const work = fresh(), tug = newTug(work.knots);
+  drag(tugStep, tug, TUG.reach * .77, wayAngle(TUG.ways[2]), .18);
+  assert.deepEqual(rest(tugStep, tug, 22, 60, true), []);
+  assert.deepEqual(work.knots, [0, 0, 0]);
+  assert.equal(tug.armed, true);
 });
 
 test("그물: 아무것도 안 하면 저절로 풀리지 않고, 한동안 못 하면 짧게 어느 쪽으로 당겨도 된다", () => {
@@ -234,71 +242,11 @@ test("닻: 두 번 놓칠 때마다 맞는 때가 넉넉해지고, 끝내는 언
   assert.equal(lifting(tell), false);
 });
 
-// A finger going round a circle of radius `r`, `turns` times, `seconds` a turn.
-function circle(spin, turns, { r = 1, seconds = .8, hz = 60, sense = 1, squash = 1 } = {}) {
-  const events = [], n = Math.round(turns * seconds * hz);
-  let before = { x: 0, y: -r };
-  for (let i = 1; i <= n; i++) {
-    const a = sense * i / (seconds * hz) * 2 * Math.PI, at = { x: r * Math.sin(a), y: -r * squash * Math.cos(a) };
-    events.push(...spinStep(spin, { down: true, dx: at.x - before.x, dy: at.y - before.y }, 1 / hz));
-    before = at;
-  }
-  return events;
-}
-
-test("추진기: 손가락이 도는 만큼 돌고, 돌릴수록 같은 손가락에 더 빨리 돌며, 다섯 바퀴쯤이면 힘차게 돈다", () => {
-  for (const hz of [60, 30]) for (const sense of [1, -1]) for (const r of [.6, 1.4]) {
-    const spin = newSpin();
-    assert.deepEqual(circle(spin, 1, { hz, sense, r }), []);
-    // One turn of the finger is about one turn of the propeller at first, the way the finger went.
-    assert.ok(Math.abs(spinShare(spin) - 1 / SPIN.turns) < .05, `${hz}Hz r${r}: ${spinShare(spin).toFixed(3)}`);
-    assert.ok(Math.sign(spin.angle) === sense && Math.abs(spin.angle) > 5 && Math.abs(spin.angle) < 9);
-    const first = Math.abs(spin.angle);
-    circle(spin, SPIN.turns - 2, { hz, sense, r });
-    const before = Math.abs(spin.angle);
-    circle(spin, .5, { hz, sense, r });
-    assert.ok((Math.abs(spin.angle) - before) * 2 > first * 1.6, "뒤로 갈수록 더 빨리");
-    assert.equal(spin.done, false);
-    const end = circle(spin, 1, { hz, sense, r });
-    assert.deepEqual(end.map(e => e.type), ["run"]);
-    assert.equal(spin.done, true);
-  }
-  // It stops when the finger stops.
-  const spin = newSpin();
-  circle(spin, 1.3);
-  const at = spin.angle;
-  rest(spinStep, spin, 2, 60, true);
-  assert.equal(spin.angle, at);
-  assert.ok(spin.rate < .2);
-  rest(spinStep, spin, 120);
-  assert.equal(spin.done, false, "저절로 끝나지 않는다");
-  // A squashed, clumsy circle still goes round.
-  const clumsy = newSpin();
-  circle(clumsy, SPIN.turns + .6, { squash: .45, seconds: 1.6 });
-  assert.equal(clumsy.done, true);
-});
-
-test("추진기: 곧게 문지르기만 해서는 돌지 않지만, 한동안 못 하면 그렇게 해도 돈다", () => {
-  const spin = newSpin();
-  // To and fro along a line for eight seconds.
-  for (let i = 0; i < 8 * 60; i++) spinStep(spin, { down: true, dx: (Math.floor(i / 20) % 2 ? -1 : 1) * .12, dy: 0 }, 1 / 60);
-  assert.ok(spinShare(spin) < .02, `곧은 줄: ${spinShare(spin).toFixed(3)}`);
-  assert.ok(SPIN.ease.after >= 8);
-  for (let i = 0; i < 30 * 60 && !spin.done; i++) spinStep(spin, { down: true, dx: (Math.floor(i / 20) % 2 ? -1 : 1) * .12, dy: 0 }, 1 / 60);
-  assert.equal(spin.done, true);
-  // Turned back the other way nothing is lost.
-  const turn = newSpin();
-  circle(turn, 2);
-  const share = spinShare(turn);
-  circle(turn, 1, { sense: -1 });
-  assert.ok(spinShare(turn) >= share);
-});
-
 test("시늉 손가락은 일마다 다르게 움직이고 일하는 자리 가까이에 머문다. 소리는 두 가지 목소리뿐이다", () => {
   const far = (kind, more) => Math.max(...Array.from({ length: 200 }, (_, i) => { const at = hintAt(kind, i * .05, more); return Math.hypot(at.x, at.y); }));
   for (const way of TUG.ways) assert.ok(Math.abs(far("tug", { way }) - TUG.reach) < .05);
   assert.ok(far("scrub") < 1.5 && far("scrub") > 1);
-  assert.ok(Math.abs(far("spin") - 1.15) < 1e-9);
+  assert.equal(hintAt("spin", 1).press, 0);
   // The finger for the anchor is down only round the time a pull counts.
   for (const misses of [0, 2, 4]) {
     let before = hintAt("haul", 0, { way: [1, 0], clock: 0, misses }).x, pulled = 0;
@@ -312,9 +260,9 @@ test("시늉 손가락은 일마다 다르게 움직이고 일하는 자리 가�
     assert.equal(pulled, 2, "물결 한 번에 한 번 당긴다");
   }
   assert.ok(HINT.times >= 1 && HINT.times <= 2 && HINT.again >= 4);
-  // Four different paths: a line out and back, a zigzag, a pull in time, a circle.
+  // Three hand motions: a line out and back, a zigzag, and a pull in time.
   const path = kind => JSON.stringify(Array.from({ length: 8 }, (_, i) => { const at = hintAt(kind, i * .2, { way: [0, 1], clock: i * .2 }); return [+at.x.toFixed(2), +at.y.toFixed(2)]; }));
-  assert.equal(new Set(["tug", "scrub", "haul", "spin"].map(path)).size, 4);
+  assert.equal(new Set(["tug", "scrub", "haul"].map(path)).size, 3);
   for (const [name, list] of Object.entries(SOUNDS)) for (const [voice, ...values] of list) {
     assert.ok(voice === "tone" || voice === "noise", name);
     assert.ok(values.every(Number.isFinite) && values.length >= 3 && values.length <= 5, name);

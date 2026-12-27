@@ -5,7 +5,7 @@ body { color: var(--text); background: var(--paper); font: 1rem/1.34 "Malgun Got
 #home-note, #home-ending {
   margin: auto;
   width: min(100%, 640px);
-  min-height: 100dvh;
+  min-height: var(--tall, 100dvh);
   padding: max(9px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
@@ -56,6 +56,7 @@ h1 { margin: 0; font-size: 1.22rem; }
 #home-water {
   position: fixed;
   inset: 0;
+  height: var(--tall, auto);
   overflow: hidden;
   background: var(--water-deep);
 }
@@ -111,7 +112,7 @@ h1 { margin: 0; font-size: 1.22rem; }
 #home-note {
   display:grid;
   grid-template-rows:auto minmax(0,1fr) auto auto;
-  height:100dvh;
+  height:var(--tall, 100dvh);
   gap:clamp(6px,1.1dvh,10px);
   justify-content:stretch;
 }
@@ -128,6 +129,8 @@ h1 { margin: 0; font-size: 1.22rem; }
 #home-ending {
   position:fixed;
   inset:0;
+  height:var(--tall, auto);
+  margin-block:0;
   min-height:0;
   width:100%;
   padding:0;
@@ -152,7 +155,7 @@ h1 { margin: 0; font-size: 1.22rem; }
 }
 #home-picture {
   position:relative;
-  width:min(100vw,calc(100dvh * var(--picture-ratio,.57)));
+  width:min(100vw,calc(var(--tall, 100dvh) * var(--picture-ratio,.57)));
   aspect-ratio:var(--picture-ratio,.57);
 }
 #home-art[data-kind="cover"] #home-picture { width:min(92vw,calc(88dvh * var(--picture-ratio,.75))); }

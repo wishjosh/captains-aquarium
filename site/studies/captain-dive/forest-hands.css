@@ -1,4 +1,4 @@
-@import url("./reef-restore.css?v=kid52");
+@import url("./reef-restore.css?v=kid53");
 
 .forest-grasp {
   position: absolute; z-index: 4; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none;
@@ -28,3 +28,13 @@
   .forest-hand-length { animation-name: forest-length-quiet; }
   @keyframes forest-length-quiet { 85% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+.forest-net-rope {
+  fill: none; stroke-linecap: round;
+  stroke: color-mix(in srgb, var(--paper), var(--butter) calc(100% * var(--net-tension, 0)));
+  stroke-width: calc(4px - 2px * var(--net-tension, 0));
+  filter: drop-shadow(0 1px 1px var(--text));
+}
+.forest-net-spray { fill: var(--paper); stroke: var(--butter); stroke-width: .7; }
+.forest-net-grit { fill: var(--sand); stroke: var(--butter-edge); stroke-width: .65; }
+.forest-grasp[data-kind="c"] span { border-color: color-mix(in srgb, var(--butter), var(--paper) calc(38% * var(--net-count, 0))); }

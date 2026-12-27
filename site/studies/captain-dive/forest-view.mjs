@@ -1,10 +1,10 @@
 // What the kelp forest of the white rock looks like: the kelp itself, which the reef and the
 // urchin game also show, and the small things of a visit (the flag and the net).
-import { restorationKelp } from "./reef-robot.mjs?v=kid52";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid52";
-import { isGrown, sites } from "./forest-rules.mjs?v=kid52";
-import { paint } from "./palette.mjs?v=kid52";
-import { MEASURE_SPAN } from "./forest-hand-rules.mjs?v=kid52";
+import { restorationKelp } from "./reef-robot.mjs?v=kid53";
+import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid53";
+import { isGrown, sites } from "./forest-rules.mjs?v=kid53";
+import { paint } from "./palette.mjs?v=kid53";
+import { MEASURE_SPAN } from "./forest-hand-rules.mjs?v=kid53";
 
 export const round = `<circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>`;
 // One picture for each kind of job, on the button and in the row of three at the top.
@@ -201,14 +201,15 @@ export function forestProps({ scene, T }) {
           net.visible = pull < 1;
           if (!net.visible) continue;
           if (doing?.job === job && doing.shift) pulls.set(job, { ...doing.shift, u });
-          const pulled = pulls.get(job) ?? { x: 0, z: 0, u: 0 };
+          const pulled = pulls.get(job) ?? { x: 0, z: 0, u: 0, tension: 0, recoil: 0 };
           hand.set(job.x + pulled.x, job.y + 1.12 + .20 * pulled.u, job.z + .12 + pulled.z);
           if (pull) hand.y += .34 * Math.sin(Math.PI * pull);
           if (pull && robotAt) hand.lerp(robotAt, pull * pull);
           net.position.copy(hand);
-          net.rotation.set(.1 * Math.sin(time * 1.3 + i) + pulled.z * .36, i * 1.3, .08 * Math.cos(time * 1.1 + i) - pulled.x * .4);
+          net.rotation.set(.1 * Math.sin(time * 1.3 + i) + pulled.z * .36, i * 1.3, .08 * Math.cos(time * 1.1 + i) - pulled.x * .4 + .12 * pulled.tension * Math.sin(time * 34) + .22 * pulled.recoil);
           net.scale.setScalar(1.35 * (1 - .85 * pull));
-          net.scale.z *= 1 - pulled.u * .35;
+          net.scale.z *= 1 - pulled.u * .26 - pulled.tension * .22;
+          net.scale.y *= 1 + .22 * pulled.tension;
         }
       }
       for (; f < flags.length; f++) flags[f].visible = false;

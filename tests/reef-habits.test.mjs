@@ -4,13 +4,13 @@ import {
   LAP, LAP_SECONDS, FOLLOW_TRACK, HIDE, SPEED, CAPTAIN, lapAt, duelEntries, fishPlace,
   DUEL, DUEL_PROFILES, DUEL_HALF_ANGLES, inTrackRange,
   makeDuelPlan, newDuel, advanceDuel, rockBlocksTrack, initialRecord
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid52";
-import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid52";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid52";
-import { homeOf, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid52";
-import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid52";
-import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid52";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid52";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid53";
+import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid53";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid53";
+import { homeOf, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid53";
+import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid53";
+import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid53";
+import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid53";
 
 const entry = id => duelEntries.find(e => e.s === id);
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
@@ -98,14 +98,14 @@ test("only a missing species with a clue replaces its chart target with a memo, 
   assert.match(cards[9].tip,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid52";
+import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid53";
 
-test("the chart prompt reserves a slot and radios win over duel, memo and buoy copy", () => {
-  const busy = { radio: true, urgent: true, memo: true, buoy: true, note: true };
-  assert.deepEqual(noticeSlots({ ...busy, chart: true }), ["white-radio"]);
-  assert.deepEqual(noticeSlots(busy), ["white-radio", "note"]);
-  assert.deepEqual(noticeSlots({ ...busy, radio: false, urgent: false, chart: true }), ["white-memo"]);
-  assert.deepEqual(noticeSlots({ ...busy, radio: false, urgent: false, memo: false }), ["home-text", "note"]);
+test("an urgent instruction and a memo share the available slots", () => {
+  const busy = { urgent: true, memo: true, buoy: true, note: true };
+  assert.deepEqual(noticeSlots({ ...busy, chart: true }), ["note"]);
+  assert.deepEqual(noticeSlots(busy), ["note", "white-memo"]);
+  assert.deepEqual(noticeSlots({ ...busy, urgent: false, chart: true }), ["white-memo"]);
+  assert.deepEqual(noticeSlots({ ...busy, urgent: false, memo: false }), ["home-text", "note"]);
 });
 
 test("a dash starting in frame shortens at the visible boundary without pulling an unseen fish into view", () => {

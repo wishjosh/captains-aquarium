@@ -1,27 +1,28 @@
-import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid52";
-import { dialogue } from "./far-dialogue.mjs?v=kid52";
-import { talkBox } from "./reef-talk.mjs?v=kid52";
-import { farWorld } from "./far-world.mjs?v=kid52";
-import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid52";
-import { newSwimmer } from "./reef-motion.mjs?v=kid52";
-import { hullView } from "./far-hull-view.mjs?v=kid52";
-import { SOUNDS as hullSounds } from "./far-hull-work.mjs?v=kid52";
-import { turtleView } from "./far-turtle-view.mjs?v=kid52";
-import { buoyFilm } from "./far-dolphin-view.mjs?v=kid52";
-import { deckView } from "./far-deck-view.mjs?v=kid52";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid52";
-import { digitalTank } from "./far-exhibit.mjs?v=kid52";
-import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid52";
-import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid52";
-import { pastEntry } from "./reef-past.mjs?v=kid52";
-import { farNotePage } from "./far-notebook.mjs?v=kid52";
-import { forestNotePage } from "./forest-note.mjs?v=kid52";
-import { reefSpecies, speciesIdFrom, notebookCollection } from "./reef-species.mjs?v=kid52";
-import { seasonalVisit } from "./reef-season.mjs?v=kid52";
-import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid52";
-import { journeyKey } from "./reef-settings.mjs?v=kid52";
-import { visit, visitEnds } from "./jeju-visit.mjs?v=kid52";
-import { SAIL, nextShot, sailOver } from "./far-sail-rules.mjs?v=kid52";
+import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid53";
+import { dialogue } from "./far-dialogue.mjs?v=kid53";
+import { talkBox } from "./reef-talk.mjs?v=kid53";
+import { createCall } from "./reef-call.mjs?v=kid53";
+import { farWorld } from "./far-world.mjs?v=kid53";
+import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid53";
+import { newSwimmer } from "./reef-motion.mjs?v=kid53";
+import { hullView } from "./far-hull-view.mjs?v=kid53";
+import { SOUNDS as hullSounds } from "./far-hull-work.mjs?v=kid53";
+import { turtleView } from "./far-turtle-view.mjs?v=kid53";
+import { buoyFilm } from "./far-dolphin-view.mjs?v=kid53";
+import { deckView } from "./far-deck-view.mjs?v=kid53";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid53";
+import { digitalTank } from "./far-exhibit.mjs?v=kid53";
+import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid53";
+import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid53";
+import { pastEntry } from "./reef-past.mjs?v=kid53";
+import { farNotePage } from "./far-notebook.mjs?v=kid53";
+import { forestNotePage } from "./forest-note.mjs?v=kid53";
+import { reefSpecies, speciesIdFrom, notebookCollection } from "./reef-species.mjs?v=kid53";
+import { seasonalVisit } from "./reef-season.mjs?v=kid53";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid53";
+import { journeyKey } from "./reef-settings.mjs?v=kid53";
+import { visit, visitEnds } from "./jeju-visit.mjs?v=kid53";
+import { SAIL, nextShot, sailOver } from "./far-sail-rules.mjs?v=kid53";
 
 const $ = id => document.getElementById("far-" + id);
 const mode = farMode(new URLSearchParams(location.search));
@@ -71,6 +72,10 @@ async function open() {
   const gameStage = () => [stage.ship,stage.turtle,stage.dolphin].includes(current);
   // The strip, its card, the notebook and the aquarium stop the sea like the pause does.
   const back = backCloses();
+  const calls = createCall({
+    back,
+    stop() { stopInput(); audio.update(0, false); },
+  });
   const afterOverlay = run => {
     back.closed();
     clock.previous = 0;
@@ -120,15 +125,6 @@ async function open() {
     // One line at the bottom, as before: the page's own line takes the strip's place while it shows.
     refreshGuide(true);
   };
-  // Grandpa's line on the radio: his words as the boat sails, or others given for a moment.
-  const radioNode = $("radio"), sailing = [radioNode.firstChild.textContent, radioNode.lastChild.textContent];
-  function radio(words, speaker) {
-    if (radioNode.hidden === !words && (!words || radioNode.lastChild.textContent === words)) return;
-    radioNode.firstChild.textContent = words ? speaker : sailing[0];
-    radioNode.lastChild.textContent = words || sailing[1];
-    radioNode.hidden = !words;
-    refreshGuide(true);
-  }
   let guide = null, guideDue = 0;
   function refreshGuide(force) {
     // Real time: the sea's own clock stands still during a talk.
@@ -137,7 +133,7 @@ async function open() {
     guideDue = stamp+250;
     guide = farGuide(state);
     // Between two tasks the page tells its own story; the strip waits for the next task.
-    const playing = gameStage() && !guide.talk && !document.getElementById("talk").open, show = playing && text.hidden && !(hull && !$("radio").hidden);
+    const playing = gameStage() && !guide.talk && !document.getElementById("talk").open, show = playing && text.hidden;
     if (show) strip.render(guide,false);
     strip.hidden = !show;
     tools.hidden = !playing;
@@ -207,7 +203,7 @@ async function open() {
       if (finIcons) item.firstElementChild.style.clipPath=profiles[i] ?? "";
     });
   }
-  function cue(type) {
+  function cue(type, power = 0) {
     if (halted() || document.hidden || audio.ctx?.state!=="running") return;
     if (type==="lift") {
       audio.noise(.22,.12,1250);
@@ -219,7 +215,11 @@ async function open() {
       audio.tone(1410,2380,.26,.115);
       audio.tone(2380,1610,.27,.099,.24);
     } else if (hullSounds[type]) {
-      for (const [voice, ...values] of hullSounds[type]) audio[voice](...values);
+      const gain = power ? .65 + .48 * power : 1;
+      for (const [voice, ...values] of hullSounds[type]) {
+        values[voice === "tone" ? 3 : 1] *= gain;
+        audio[voice](...values);
+      }
     } else audio.cue(type);
   }
   function activateSound() {
@@ -242,7 +242,7 @@ async function open() {
   }
   function displayArt(kind, file) {
     picture.dataset.art = kind;
-    art.src = file + "?v=kid52";
+    art.src = file + "?v=kid53";
     picture.hidden = false;
     $("jeju").hidden = kind !== "map";
     $("title").hidden = kind !== "cover";
@@ -258,7 +258,7 @@ async function open() {
     $("return").hidden=current>=stage.grandpa;
     paused.querySelector("a").hidden=current>=stage.grandpa;
     $("resume").textContent=[stage.ship,stage.turtle].includes(current) ? "계속 잠수" : "계속하기";
-    radio(null);
+    calls.reset();
     if (current !== stage.turtle && current !== stage.dolphinTalk) {
       turtle?.dispose();
       turtle = null;
@@ -306,10 +306,11 @@ async function open() {
       hull ??= hullView({
         sea: ocean, hud: ui, canvas, state, player, fresh: !repairFace,
         axis: readAxis, line, badges, stop: stopInput, save, cue,
+        soundOn: () => audio.enabled && audio.ctx?.state === "running",
         hum: level => audio.update(halted() || document.hidden ? 0 : level, false),
         point: (turn, distance) => strip.point(turn, distance),
-        top: () => ($("radio").hidden ? text.hidden ? strip.root : text : $("radio")).getBoundingClientRect().bottom,
-        greet: radio,
+        top: () => (text.hidden ? strip.root : text).getBoundingClientRect().bottom,
+        greet: (words, speaker) => calls.add(words, { speaker, valid: () => current === stage.ship && !hull.working }),
       });
       if (current === stage.repair) talk(dialogue.repair, next);
     } else if (current === stage.departure || current === stage.turtleTalk) {
@@ -456,6 +457,8 @@ async function open() {
     const elapsed = clock.previous ? (now-clock.previous)/1000 : 0;
     clock.previous=now;
     if (document.hidden || halted()) return;
+    if (calls.advance(Math.min(elapsed, .125), () => !document.querySelector("dialog[open]") &&
+        (current === stage.departure || current === stage.ship && !hull?.working && !turnInput && !keys.size))) return;
     const talking=document.getElementById("talk").open;
     const dt=talking ? 0 : Math.min(elapsed,.125);
     clock.time+=dt;
@@ -470,7 +473,7 @@ async function open() {
       const sailing=current===stage.departure;
       sailShade.style.opacity=String(ocean.frame(sailing ? clock.age : SAIL.seconds));
       if (sailing) {
-        $("radio").hidden=false;
+        calls.add("꼬마 선장, 이제 먼 바다로 가 보자꾸나!");
         done=sailOver(clock.age);
       }
     } else if (current===stage.turtle || current===stage.dolphinTalk) done=turtle.frame(dt,current===stage.turtle && !talking,clock.time);

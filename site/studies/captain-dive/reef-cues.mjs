@@ -1,19 +1,19 @@
 // What the dive says and shows while swimming: lessons, tips, the radio, the chart's marks and the name tags.
-import { SEASON } from "./reef-season.mjs?v=kid52";
-import { journeyKey as key } from "./reef-settings.mjs?v=kid52";
-import { lessons, remember } from "./reef-talk.mjs?v=kid52";
-import { noticeSlots } from "./reef-habit-cues.mjs?v=kid52";
-import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid52";
-import { LION, lionWords } from "./reef-lionfish.mjs?v=kid52";
-import { clamp } from "./rules.mjs?v=kid52";
-import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid52";
-import { underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid52";
-import { FOREST_EDGE, story, GOAL, MEMO_SECONDS, edgeWarning } from "./reef-story.mjs?v=kid52";
-import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid52";
-import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid52";
-import { dist, entryTip, chart, boatRoute, card, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid52";
-import { nearestFish, sameWater, runsFast, isHoldDuel } from "./reef-collect.mjs?v=kid52";
-import { guideCues } from "./reef-task.mjs?v=kid52";
+import { SEASON } from "./reef-season.mjs?v=kid53";
+import { journeyKey as key } from "./reef-settings.mjs?v=kid53";
+import { lessons, remember } from "./reef-talk.mjs?v=kid53";
+import { noticeSlots } from "./reef-habit-cues.mjs?v=kid53";
+import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid53";
+import { LION, lionWords } from "./reef-lionfish.mjs?v=kid53";
+import { clamp } from "./rules.mjs?v=kid53";
+import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid53";
+import { underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid53";
+import { FOREST_EDGE, story, GOAL, edgeWarning } from "./reef-story.mjs?v=kid53";
+import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid53";
+import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid53";
+import { dist, entryTip, chart, boatRoute, card, calls, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid53";
+import { nearestFish, sameWater, runsFast, isHoldDuel } from "./reef-collect.mjs?v=kid53";
+import { guideCues } from "./reef-task.mjs?v=kid53";
 
 const idleTip = () => "물고기가 부채꼴 안에 들도록 몸을 돌려요.";
 export function firstTurnTip() {
@@ -29,7 +29,7 @@ export function firstTurnTip() {
 // Use the regular notice slot. A radio, a duel and the capture confirmation
 // take precedence. Record a lesson only when it actually reaches the HUD.
 function divingLesson() {
-  if (sea.stage !== "diving" || hunt.duel || sea.time < Math.max(tips.edgeUntil, tips.noticeUntil, tips.radioUntil, tips.memoUntil, tips.turnTipUntil)
+  if (sea.stage !== "diving" || hunt.duel || sea.time < Math.max(tips.edgeUntil, tips.noticeUntil, tips.memoUntil, tips.turnTipUntil)
       || sea.record.counts.some(Boolean) || sea.homeDwell > .05) return null;
   if (tips.lesson && sea.time < tips.lessonUntil) return tips.lesson;
   if (sea.outing.count) return sea.record.tutorial?.joined ? null : "joined";
@@ -75,31 +75,28 @@ export const whereIs = id => sea.world.animals.filter(f => f.s === id && !f.caug
 const cliffGuidance = () => sea.player.z < FOREST_EDGE && sea.player.z > -58;
 // The arrow still turns a captain back from just beyond the kelp.
 const pastKelp = () => sea.player.z < -46;
-export function chapterRadio(text) {
-  card($("white-radio"), text);
-  tips.radioUntil = sea.time + 6;
+export function chapterRadio(text, options) {
+  calls.add(text, options);
+}
+export function fishRadio(id, relevant = () => true) {
+  if (hinted.has(id)) return;
+  chapterRadio(species[id]?.hint, {
+    id: "fish-" + id,
+    valid: () => relevant() && !sea.outing.has(id) && sea.outing.canJoin(id),
+    shown: () => hinted.add(id),
+  });
 }
 export function chapterPriority() {
   return !!hunt.duel || hunt.trackingTime > 0 || sea.homeDwell > 0 || tips.routeShown || sea.outing.full ||
     (chapters.compare?.observing ? pastKelp() : cliffGuidance()) ||
-    sea.time < Math.max(tips.edgeUntil, tips.noticeUntil, tips.breathTipUntil, tips.radioUntil);
+    sea.time < Math.max(tips.edgeUntil, tips.noticeUntil, tips.breathTipUntil);
 }
 export function cues() {
   const diving = sea.stage === "diving";
   chart.update(sea.player,boatRoute,!hunt.duel && (sea.stage === "deck" || sea.stage === "diving"),sea.time,whereIs,guideCues(diving));
-  if (SEASON.id === "summer" && pendingHints.size && sea.time >= tips.radioUntil && !hunt.duel && diving) {
-    for (const id of pendingHints) {
-      if (sea.outing.has(id)) {
-        pendingHints.delete(id);
-        continue;
-      }
-      if (!sea.outing.canJoin(id)) break;
-      pendingHints.delete(id);
-      hinted.add(id);
-      card($("white-radio"), species[id].hint);
-      tips.radioUntil = sea.time + MEMO_SECONDS;
-      break;
-    }
+  if (SEASON.id === "summer" && diving) {
+    for (const id of pendingHints) fishRadio(id);
+    pendingHints.clear();
   }
   const home = guideBuoy(),
     homeDistance = dist(sea.player, home),
@@ -117,7 +114,6 @@ export function cues() {
   $("hud").classList.toggle("chapter-observing", chapterSea);
   const slots = noticeSlots({
     chart: false,
-    radio: diving && sea.time < tips.radioUntil,
     urgent: !!note && (!!hunt.duel || sea.time < tips.edgeUntil || sea.time < tips.noticeUntil),
     memo: diving && !hunt.duel && sea.time < tips.memoUntil,
     timed: !!step || (!!note && sea.time < Math.max(tips.tipUntil, tips.turnTipUntil)),
@@ -125,7 +121,7 @@ export function cues() {
     buoy: false,
     note: !!note,
   });
-  for (const id of ["white-radio", "white-memo", "breath-tip", "home-text", "note"]) {
+  for (const id of ["white-memo", "breath-tip", "home-text", "note"]) {
     $(id).hidden = !slots.includes(id);
   }
   if (chapterSea) $("white-memo").hidden = false;

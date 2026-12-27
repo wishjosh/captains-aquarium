@@ -1,12 +1,11 @@
-import { FOREST_EDGE, collectionProgress } from "./reef-species.mjs?v=kid52";
+import { FOREST_EDGE, collectionProgress } from "./reef-species.mjs?v=kid53";
 export { FOREST_EDGE };
-import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid52";
-import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid52";
+import { brightRock, RADIO_Z } from "./reef-sea.mjs?v=kid53";
+import { duelEntries, BRAKE, swimFromBoat, smooth } from "./reef-motion.mjs?v=kid53";
 
 export const edgeWarning = "물방울이 떨려요. 더 큰 물방울이 필요해요.";
 export const story = {
   memo: "할아버지의 메모",
-  radio: "할아버지 무전",
   progress: n => `앞바다 물고기 ${n}/${GOAL}종`,
   edge: (n, name, full) => full
     ? `${edgeWarning}\n앞바다 ${n}/${GOAL}종\n부표에서 큰 어항으로 옮기고 배에 올라요.`
@@ -14,7 +13,7 @@ export const story = {
     ? `${edgeWarning}\n앞바다 ${n}/${GOAL}종\n부표에서 배에 올라 무전을 들어요.`
     : `${edgeWarning}\n앞바다 ${n}/${GOAL}종\n해도의 ${name}부터 수집해 봐요.`,
   white: "갯바위 아래는 온통 감태숲이다.",
-  question: "아까 허연 바위 봤지? 그 아래엔 감태가 남아 있더냐? 내가 어릴 땐 저 위에도 무성했는데….",
+  question: "허연 바위 아래에 감태가 남았더냐?",
 };
 
 const residents = forest => [...new Set(duelEntries.filter(e => (e.z > FOREST_EDGE) === forest).map(e => e.s))];

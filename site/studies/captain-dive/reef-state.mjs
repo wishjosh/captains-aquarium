@@ -20,7 +20,7 @@ export const chapters = {
 };
 // Notices: what was last said and until when each kind stays.
 export const tips = {
-  lastTip: "", tipUntil: 0, noticeUntil: 0, radioUntil: 0, memoUntil: 0, edgeUntil: 0, breathTipUntil: 0,
+  lastTip: "", tipUntil: 0, noticeUntil: 0, memoUntil: 0, edgeUntil: 0, breathTipUntil: 0,
   turnTipUntil: 0, followTipUntil: 0, routeShown: false, lesson: null, lessonUntil: 0, cutTold: false, chaseUntil: 0,
   // Use a separate flag so a lesson never changes the journey or its save schema.
   explainedTurn: false,

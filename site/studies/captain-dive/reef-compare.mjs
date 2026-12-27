@@ -1,13 +1,13 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid52";
-import { portraits } from "./reef-lines.mjs?v=kid52";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid52";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid53";
+import { portraits } from "./reef-lines.mjs?v=kid53";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid53";
 
-import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid52";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid52";
-import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid52";
-import { storyCollected } from "./reef-species.mjs?v=kid52";
-import { handPhoto } from "./hand-photo.mjs?v=kid52";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid52";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid53";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid53";
+import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid53";
+import { storyCollected } from "./reef-species.mjs?v=kid53";
+import { handPhoto } from "./hand-photo.mjs?v=kid53";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid53";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -23,8 +23,8 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid52";
-import { paint } from "./palette.mjs?v=kid52";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid53";
+import { paint } from "./palette.mjs?v=kid53";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
@@ -51,7 +51,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid52` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid53` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -214,7 +214,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid52";
+  css.href = "reef-compare.css?v=kid53";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -411,7 +411,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid52");
+  picturesToLoad.push(morgan.right.radio + "?v=kid53");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -572,8 +572,10 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
     art,
     get active() { return note.active; },
     get shining() { return !!shot || aim.pose > 0 && manual; },
+    get showingPhoto() { return printLeft > 0; },
     // No fish is followed while the camera has a subject.
-    get busy() { return !!shot || aim.held || asked || !!encounter?.near; },
+    get workingCamera() { return !!shot || aim.held || asked; },
+    get busy() { return this.workingCamera || !!encounter?.near; },
     get shutter() { return shutter.hidden ? null : shutter; },
     press() { if (manual) return aim.press(); if (!shutter.hidden) asked = true; return !shutter.hidden; },
     // Where the chart and the arrow point for the crevices: the nearest one not yet looked into.
@@ -677,7 +679,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
           ? approach(world, player, dt, [field.school], "어린 물고기 떼", 5, .5, stop, onScreen, { ready: field.gathered, gesture: true })
           : approach(world, player, dt, [coralSite], "이건 뭘까?", 4, .8, stop, onScreen, { tag: 5.2, edge: false, gesture: true });
         const hint = index === 2 && !interrupted ? coralHint(field, dt) : null;
-        if (hint) radio(hint);
+        if (hint) radio(hint, { valid: () => activeMemo() === index });
         if (!place) return;
         flash();
         encounter = null;

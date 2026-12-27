@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { NEAR, nearStep } from "../site/studies/captain-dive/reef-compare.mjs?v=kid52";
-import { newSwimmer, SPEED } from "../site/studies/captain-dive/reef-motion.mjs?v=kid52";
-import { SwimCamera } from "../site/studies/captain-dive/kid-camera.mjs?v=kid52";
-import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid52";
+import { NEAR, nearStep } from "../site/studies/captain-dive/reef-compare.mjs?v=kid53";
+import { newSwimmer, SPEED } from "../site/studies/captain-dive/reef-motion.mjs?v=kid53";
+import { SwimCamera } from "../site/studies/captain-dive/kid-camera.mjs?v=kid53";
+import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid53";
 import { VIEW, SEA, SHIP, JOBS, LAST, REACH, captainStart, jobDone, finishJob, openJobs, shipFill, reachStep, viewOf, viewTall, screenPoint,
-  levelImage, standFor, steer, pushFor, swimStep, followStep, SHADE, shadeFor, hullWords } from "../site/studies/captain-dive/far-hull-swim.mjs?v=kid52";
+  levelImage, standFor, steer, pushFor, swimStep, followStep, SHADE, shadeFor, hullWords } from "../site/studies/captain-dive/far-hull-swim.mjs?v=kid53";
 
 const W = 390, H = 844, REST = .56 * Math.abs(Math.sin(VIEW.pitch)) * H / viewTall(W, H);
 const captain = (more = {}) => ({ ...newSwimmer(), ...captainStart, z: 0, driveX: 0, driveZ: 0, ...more });
@@ -184,8 +184,9 @@ test("일은 네 곳이고 저장 꼴은 그대로다: 그물 셋, 따개비 다
   assert.deepEqual(JOBS.map(job => job.kind), ["net", "barnacles", "barnacles", "anchor"]);
   // Each kind of work asks for a different movement of the hand.
   assert.deepEqual(JOBS.map(job => job.work), ["tug", "scrub", "scrub", "haul"]);
-  assert.equal(LAST.work, "spin");
-  assert.equal(new Set([...JOBS, LAST].map(job => job.work)).size, 4);
+  assert.equal(LAST.id, "spin");
+  assert.equal(LAST.press, undefined);
+  assert.equal(LAST.work, undefined);
   assert.deepEqual(JOBS.flatMap(job => job.rows ?? []).sort(), [0, 1, 2, 3, 4], "따개비 줄은 빠짐없이 한 번씩");
   assert.deepEqual(shipFill(work), [0, 0, 0]);
   assert.equal(openJobs(work).length, 4);
@@ -204,13 +205,13 @@ test("일은 네 곳이고 저장 꼴은 그대로다: 그물 셋, 따개비 다
   assert.equal(openJobs(work).length, 0);
   assert.deepEqual(work, { knots: [1, 1, 1], barnacles: Array.from({ length: 5 }, () => [1, 1, 1]), anchor: 1 });
   // The words differ from job to job and stay short: a name, a press, one line of how, one line when done.
-  assert.deepEqual([...JOBS, LAST].map(job => job.press), ["풀기", "떼기", "떼기", "빼기", "돌리기"]);
-  for (const job of [...JOBS, LAST]) {
+  assert.deepEqual(JOBS.map(job => job.press), ["풀기", "떼기", "떼기", "빼기"]);
+  for (const job of JOBS) {
     assert.ok(job.name.length <= 4 && job.press.length <= 3 && job.how.length <= 12 && job.said.length <= 13, job.id);
     assert.ok(/요\.$/.test(job.how) && /요!$/.test(job.said), job.id);
   }
   assert.equal(new Set(JOBS.map(job => job.said)).size, 3);
-  assert.ok(/요\.$/.test(hullWords.next) && hullWords.next.length <= 12 && hullWords.leave.length <= 2);
+  assert.ok(/요\.$/.test(hullWords.next) && hullWords.next.length <= 16 && hullWords.leave.length <= 2);
   // The propeller keeps no box: the record's shape is what it was.
   assert.deepEqual(Object.keys(work), ["knots", "barnacles", "anchor"]);
   assert.equal(JSON.stringify(Object.keys(normalizeFar(null))), JSON.stringify(["stage", "ship", "turtle", "fins", "found", "leap", "finale", "finRadio"]));
@@ -253,10 +254,7 @@ test("그림자는 배 밑 위에서 앞 장들과 같은 세기이고, 배 밖�
   assert.equal(shadeFor(-1), 0);
 });
 
-test("들어갈 때 할아버지가 한 번 말해 준다: 짧은 두 마디, 한 줄씩", () => {
+test("배 밑에 들어갈 때 할아버지가 한 줄로 알려 준다", () => {
   assert.equal(hullWords.speaker, "할아버지");
-  const lines = hullWords.start.split("\n");
-  assert.equal(lines.length, 2);
-  for (const line of lines) assert.ok(line.length <= 14 && /[.!]$/.test(line), line);
-  assert.match(hullWords.start, /배 밑/);
+  assert.equal(hullWords.start, "배 밑으로 들어가 보렴.");
 });

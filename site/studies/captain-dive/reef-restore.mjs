@@ -1,23 +1,23 @@
-import { afterKeyPress } from "./button.mjs?v=kid52";
+import { afterKeyPress } from "./button.mjs?v=kid53";
 import {
   advanceRestore, distance, farFromRestoration, outcrops, phase, PLANT_SECONDS,
   restoreApproach, restoreBerthPhase, restoreSites, restoreStore, safeRestoreMove,
-} from "./reef-restore-state.mjs?v=kid52";
-import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid52";
-import { restoreScenery } from "./reef-robot.mjs?v=kid52";
-import { setBuoyAboard } from "./reef-boat.mjs?v=kid52";
-import { sailingSignal } from "./reef-boat-light.mjs?v=kid52";
-import { showNursery } from "./reef-nursery.mjs?v=kid52";
-import { bedLights, steadySite } from "./reef-restore-near.mjs?v=kid52";
-import { faceSubject, nearStep } from "./reef-compare.mjs?v=kid52";
+} from "./reef-restore-state.mjs?v=kid53";
+import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid53";
+import { restoreScenery } from "./reef-robot.mjs?v=kid53";
+import { setBuoyAboard } from "./reef-boat.mjs?v=kid53";
+import { sailingSignal } from "./reef-boat-light.mjs?v=kid53";
+import { showNursery } from "./reef-nursery.mjs?v=kid53";
+import { bedLights, steadySite } from "./reef-restore-near.mjs?v=kid53";
+import { faceSubject, nearStep } from "./reef-compare.mjs?v=kid53";
 import {
   ARC, BODY, DWELL, HELD, SHOT, stayStep, EDGE, ROOT, SHOAL, WAYS, dwellStep, glideStep, partOf, pressShoal, reachPose, rootStep,
   seedlingLean, shoalAt, shoalSpread, shotStand, standFor, standOff, waveAt, wayRound, workOf,
-} from "./reef-restore-hands.mjs?v=kid52";
-import { handWork } from "./reef-restore-work.mjs?v=kid52";
-import { HOME } from "./reef-buoys.mjs?v=kid52";
+} from "./reef-restore-hands.mjs?v=kid53";
+import { handWork } from "./reef-restore-work.mjs?v=kid53";
+import { HOME } from "./reef-buoys.mjs?v=kid53";
 
-const asset = name => name + ".webp?v=kid52";
+const asset = name => name + ".webp?v=kid53";
 const total = list => list.filter(Boolean).length;
 const all = list => total(list) === restoreSites.length;
 const nearest = (p, allowed) => restoreSites.reduce((best, site, i) =>
@@ -76,7 +76,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-restore.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-restore.css?v=kid52";
+  css.href = "reef-restore.css?v=kid53";
   document.head.append(css);
 }
 function pictureScene(dialog, image, text, enableTap, next) {
@@ -209,7 +209,7 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
       else board();
     };
     if (speech) talk(speech, next);
-    else if (name === "grow") showNursery(cleanup, state, save, next, enableTap);
+    else if (name === "grow") showNursery(cleanup, state, save, next, enableTap, audio);
     else pictureScene(cleanup, name === "interlude" ? null : name === "work" ? "haenyeo-work" : "harbor-repair", words[name], enableTap, next);
   }
   // The same talks as on the boat, heard where the work was finished. Each moves the story one step, once.
@@ -702,6 +702,7 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     get busy() { return !!task; },
     get inProgress() { return state.phase < phase.done; },
     get active() { return active; },
+    get seekingBeds() { return state.phase === phase.find && !all(state.found); },
     get started() { return state.phase >= phase.find; },
     get waitsOnDeck() { return state.phase < phase.find || state.phase === phase.grow ||
       (state.phase >= phase.found && state.phase <= phase.grandpa) || (state.phase >= phase.report && state.phase < phase.done) ||

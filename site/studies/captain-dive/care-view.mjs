@@ -1,10 +1,10 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid52";
-import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid52";
-import { loadReefModels } from "./reef-fish.mjs?v=kid52";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid52";
-import { paint } from "./palette.mjs?v=kid52";
-import { algae, clamp, floorLine, rocks, rockScale } from "./care-rules.mjs?v=kid52";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid53";
+import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid53";
+import { loadReefModels } from "./reef-fish.mjs?v=kid53";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid53";
+import { paint } from "./palette.mjs?v=kid53";
+import { algae, clamp, floorLine, rocks, rockScale } from "./care-rules.mjs?v=kid53";
 
 const scales = [.232, .264, .304, .348, .398];
 const low = (p, h, unit) => h * floorLine - p.bottom * unit;
@@ -96,7 +96,6 @@ export async function makeCareView(water, glass, effects) {
     ...artPath.map(p => loader.loadAsync(new URL(p, import.meta.url).href)),
   ]);
   const renderer = new T.WebGLRenderer({ canvas: water, alpha: true, antialias: true, powerPreference: "low-power" });
-  renderer.localClippingEnabled = true;
   renderer.setClearColor(paint.foam, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 
@@ -129,11 +128,6 @@ export async function makeCareView(water, glass, effects) {
   const fishes = Array.from({ length: 3 }, () => makeFish(8));
   fishes.forEach(brightenEyesAndHead);
   scene.add(...fishes);
-  const hidePlane = new T.Plane();
-  const shyParts = [];
-  fishes[1].traverse(node => {
-    if (node.isMesh) shyParts.push(...(Array.isArray(node.material) ? node.material : [node.material]));
-  });
   const mouths = fishes.map(openMouth);
   let ghosts;
   function makeGhosts() {
@@ -198,23 +192,12 @@ export async function makeCareView(water, glass, effects) {
     node.userData.setTime(fish.swim);
   }
 
-  function draw({ residents, layout, pellets, particles, ripples, trail, grown, result, clock }) {
+  function draw({ residents, layout, pellets, particles, ripples, trail, grown, result, clock, plates, den }) {
     if (result?.grew && !ghosts) ghosts = makeGhosts();
     for (const [i, rock] of stones.entries()) {
       const box = rockBox(i, layout[i], w, h, grown);
       rock.position.set(box.x - w / 2, h / 2 - box.y, layout[i].dragY !== undefined ? 80 : 55 + i);
       rock.scale.set(box.w, box.h, box.w * .45);
-    }
-    const peek = residents[1]?.peek;
-    if (peek) {
-      const box = rockBox(peek.rock, layout[peek.rock], w, h, grown);
-      const edge = box.x + peek.side * box.w * .40;
-      hidePlane.normal.set(peek.side, 0, 0);
-      hidePlane.constant = -peek.side * (edge - w / 2);
-    }
-    for (const material of shyParts) {
-      const cut = peek ? [hidePlane] : null;
-      if (!!material.clippingPlanes !== !!cut) { material.clippingPlanes = cut; material.needsUpdate = true; }
     }
     for (const [i, node] of fishes.entries()) node.visible = i < residents.length;
     for (const [i, fish] of residents.entries()) {
@@ -244,6 +227,23 @@ export async function makeCareView(water, glass, effects) {
       ell(fx, p.x * w, p.y * h, r, r * .77, paint.text, p.age);
       ell(fx, p.x * w - .7, p.y * h - .6, r * .46, r * .29, paint.butter, p.age);
     }
+    if (den) drawDen(den, layout, grown, clock);
+    // Over each fish, how much of its meal it has had. A full one shows it for a moment.
+    for (const { x, y, full, eaten, of } of plates ?? []) {
+      const step = 11, wide = step * of + 9, left = clamp(x * w - wide / 2, 3, w - wide - 3);
+      const top = clamp(y * h - fishWidth(grown, w, h) * .33 - 17, 3, h - 20);
+      fx.globalAlpha = .93;
+      fx.fillStyle = full ? paint.mint : paint.paper;
+      fx.beginPath();
+      fx.roundRect(left, top, wide, 17, 8.5);
+      fx.fill();
+      fx.globalAlpha = 1;
+      for (let i = 0; i < of; i++) {
+        const cx = left + 10 + step * i;
+        ell(fx, cx, top + 8.5, 4, 4, paint.text);
+        ell(fx, cx, top + 8.5, 2.9, 2.9, i < eaten ? paint.butter : paint.paper);
+      }
+    }
     for (const p of ripples) {
       fx.globalAlpha = Math.max(0, .66 * (1 - p.age / .62));
       ring(p.x * w, p.y * h, 3 + 32 * p.age, 2 + 10 * p.age, paint.foam);
@@ -267,6 +267,63 @@ export async function makeCareView(water, glass, effects) {
       } else ell(fx, x, y, p.r, p.r * .70, paint.tank.pebble[1]);
     }
     fx.globalAlpha = 1;
+  }
+
+  const shape = [[-.48, .5], [-.5, .1], [-.3, -.38], [.02, -.5], [.34, -.36], [.5, .12], [.46, .5]];
+  function outline(x, y, wide, tall) {
+    fx.beginPath();
+    for (const [a, b] of shape) fx.lineTo(x + a * wide, y + b * tall);
+    fx.closePath();
+  }
+  // Where the rock is to go, the rock that goes there, and what the shy fish is thinking of.
+  function drawDen({ target, mover, held, fish }, layout, grown, clock) {
+    const place = rockBox(mover, { x: target, bottom: 0 }, w, h, grown), rock = rockBox(mover, layout[mover], w, h, grown);
+    const beat = .5 + .5 * Math.sin(clock * 3.6);
+    fx.save();
+    fx.lineJoin = fx.lineCap = "round";
+    outline(place.x, place.y, place.w, place.h);
+    fx.globalAlpha = .28 + .16 * beat;
+    fx.fillStyle = paint.butter;
+    fx.fill();
+    fx.globalAlpha = 1;
+    for (const [color, width] of [[paint.text, 5], [paint.butter, 2.6]]) {
+      fx.setLineDash([9, 8]);
+      fx.strokeStyle = color;
+      fx.lineWidth = width;
+      fx.stroke();
+    }
+    fx.setLineDash([]);
+    if (!held) {
+      outline(rock.x, rock.y, rock.w * 1.1, rock.h * 1.12);
+      fx.globalAlpha = .55 + .45 * beat;
+      fx.strokeStyle = paint.butter;
+      fx.lineWidth = 4;
+      fx.stroke();
+      // The way from one to the other.
+      const way = Math.sign(place.x - rock.x), from = rock.x + way * rock.w * .3, to = place.x - way * place.w * .12;
+      const y = Math.min(rock.y, place.y) - rock.h * .72, top = y - 20;
+      for (const [color, width] of [[paint.text, 7], [paint.paper, 4]]) {
+        fx.globalAlpha = 1;
+        fx.strokeStyle = color;
+        fx.lineWidth = width;
+        fx.beginPath();
+        fx.moveTo(from, y);
+        fx.quadraticCurveTo((from + to) / 2, top - 12, to, y);
+        fx.moveTo(to - way * 13, y - 9);
+        fx.lineTo(to, y);
+        fx.lineTo(to - way * 1, y - 16);
+        fx.stroke();
+      }
+    }
+    fx.restore();
+    if (!fish) return;
+    const span = fishWidth(grown, w, h), bx = clamp(fish.x * w + fish.face * span * .3, 30, w - 30), by = Math.max(24, fish.y * h - span * .34 - 20);
+    ell(fx, bx - fish.face * 14, by + 24, 3.5, 3.5, paint.paper);
+    ell(fx, bx - fish.face * 9, by + 17, 5, 5, paint.paper);
+    ell(fx, bx, by, 25, 17, paint.paper);
+    outline(bx, by + 1, 26, 18);
+    fx.fillStyle = paint.tank.rock[2];
+    fx.fill();
   }
 
   function ring(x, y, rx, ry, color) {

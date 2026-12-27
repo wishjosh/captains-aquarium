@@ -1,7 +1,7 @@
 // The four kinds of handwork under grandpa's big boat, as rules only: no page, no drawing.
 // Once the captain has hold of a job, the finger does it. Each kind asks for a different
 // movement of the hand: the net is pulled and let go, barnacles are rubbed off, the anchor is
-// pulled as the swell lifts the boat, and the propeller is turned round and round.
+// pulled as the swell lifts the boat. Buoy takes over at the propeller.
 // Lengths are lengths of the sea as the screen shows them; a finger's movement is given as
 // (right, down) on the screen. Nothing is ever undone, nothing fails, and nothing ends by itself.
 
@@ -63,7 +63,7 @@ export function tugStep(tug, hand, dt) {
   tug.any = !!level.any;
   if (tug.pull <= TUG.slack) tug.armed = true;
   const taut = tug.pull >= 1 - 1e-9;
-  if (taut && tug.armed) {
+  if (taut && tug.armed && hand.down && (hand.dx || hand.dy)) {
     tug.armed = false;
     tug.quiet = 0;
     tug.notch++;
@@ -159,7 +159,7 @@ export function haulStep(haul, hand, dt) {
   let pulled = false, wrong = false;
   if (haul.taut && haul.armed) {
     haul.armed = false;
-    if (open) pulled = true;
+    if (open || hand.assisted) pulled = true;
     // A pull a moment too soon is held until the boat begins to rise.
     else if (turn((HAUL.mid - haulOpen(haul.misses)) - haul.clock / HAUL.period) * HAUL.period <= HAUL.grace) haul.early = haul.clock;
     else wrong = true;
@@ -183,70 +183,10 @@ export function haulStep(haul, hand, dt) {
   return events;
 }
 
-// ---- The propeller: the finger goes round and round, and the propeller goes round with it. ----
-export const SPIN = Object.freeze({
-  turns: 5, step: .14, most: 1.3, flip: 2, sense: 1.5, gear: Object.freeze([1, 2.6]),
-  // After this long with the finger down, any rubbing turns it too: this far for a quarter turn.
-  ease: Object.freeze({ after: 10, per: 1.6 }),
-});
-export function newSpin() {
-  return { turned: 0, angle: 0, rate: 0, sense: 0, against: 0, s: { x: 0, y: 0 }, h: null, age: 0, done: false };
-}
-export const spinShare = spin => clamp(spin.turned / (2 * Math.PI * SPIN.turns), 0, 1);
-export function spinStep(spin, hand, dt) {
-  const events = [];
-  if (spin.done) return events;
-  let turned = 0, swung = 0;
-  if (!hand.down) {
-    spin.s.x = spin.s.y = 0;
-    spin.h = null;
-  } else {
-    spin.age += dt;
-    spin.s.x += hand.dx;
-    spin.s.y += hand.dy;
-    const far = Math.hypot(spin.s.x, spin.s.y);
-    if (far >= SPIN.step) {
-      const h = { x: spin.s.x / far, y: spin.s.y / far };
-      if (spin.h) {
-        // How much the finger's path has turned since the last stretch of it: a circle of any
-        // size, drawn anywhere, turns once round. A straight rub turns nothing.
-        let bend = Math.atan2(spin.h.x * h.y - spin.h.y * h.x, spin.h.x * h.x + spin.h.y * h.y);
-        bend = Math.abs(bend) > SPIN.flip ? 0 : clamp(bend, -SPIN.most, SPIN.most);
-        swung = bend;
-        const way = Math.sign(bend);
-        if (way && way === spin.sense || !spin.sense) {
-          spin.sense = way || spin.sense;
-          spin.against = 0;
-          turned = Math.abs(bend);
-        } else if (way) {
-          // Round the other way: it counts once the finger has clearly changed its mind.
-          spin.against += Math.abs(bend);
-          if (spin.against >= SPIN.sense) { spin.sense = way; spin.against = 0; }
-        }
-      }
-      if (spin.age > SPIN.ease.after) turned = Math.max(turned, far / SPIN.ease.per * Math.PI / 2);
-      spin.h = h;
-      spin.s.x = spin.s.y = 0;
-    }
-  }
-  const share = spinShare(spin), gear = SPIN.gear[0] + (SPIN.gear[1] - SPIN.gear[0]) * share;
-  const before = spin.angle;
-  spin.turned += turned;
-  // The propeller follows the finger, and faster for the same finger the further along it is.
-  spin.angle += (swung || (turned ? (spin.sense || 1) * turned : 0)) * gear;
-  const speed = dt > 0 ? Math.abs(spin.angle - before) / dt : 0, k = 1 - Math.exp(-dt * (speed > spin.rate ? 30 : 5));
-  spin.rate += (speed - spin.rate) * k;
-  if (spinShare(spin) >= 1) {
-    spin.done = true;
-    events.push({ type: "run" });
-  }
-  return events;
-}
-
 // ---- A finger that shows the movement, before any words: where it is at time `t`. ----
 // Lengths from the place of the work on the screen (right, down); `press` is how hard it presses, 0 to 1.
 const ease = u => { const t = clamp(u, 0, 1); return t * t * (3 - 2 * t); };
-export const HINT = Object.freeze({ times: 2, again: 6, tug: 1.9, scrub: 2.2, spin: 1.5 });
+export const HINT = Object.freeze({ times: 2, again: 6, tug: 1.9, scrub: 2.2 });
 export function hintAt(kind, t, { way = [0, 1], clock = 0, misses = 0 } = {}) {
   if (kind === "tug") {
     const u = t % HINT.tug / HINT.tug, out = ease((u - .12) / .36) - ease((u - .62) / .22);
@@ -262,8 +202,7 @@ export function hintAt(kind, t, { way = [0, 1], clock = 0, misses = 0 } = {}) {
     const out = ease(u / .12) - ease((u - .4) / .16);
     return { x: way[0] * HAUL.reach * out, y: way[1] * HAUL.reach * out, press: ease((u + .04) / .06) * (1 - ease((u - .56) / .08)) };
   }
-  const a = t / HINT.spin * 2 * Math.PI;
-  return { x: 1.15 * Math.sin(a), y: -1.15 * Math.cos(a), press: 1 };
+  return { x: 0, y: 0, press: 0 };
 }
 
 // Small sounds, played with the page's own two voices: [voice, ...values].
@@ -279,5 +218,7 @@ export const SOUNDS = Object.freeze({
   wrong: [["tone", 230, 200, .16, .07]],
   clunk: [["noise", .14, .2, 520], ["tone", 150, 92, .2, .16]],
   out: [["noise", .3, .2, 700], ["tone", 180, 420, .3, .14], ["tone", 420, 640, .2, .1, .22]],
-  run: [["noise", .5, .14, 900], ["tone", 260, 620, .5, .1], ["tone", 520, 780, .2, .1, .4], ["tone", 780, 1040, .3, .1, .55]],
+  signal: [["tone", 570, 740, .13, .10], ["tone", 750, 980, .16, .08, .15]],
+  run: [["noise", .55, .15, 900], ["tone", 125, 390, .53, .13]],
+  wake: [["noise", .43, .16, 1160], ["tone", 390, 680, .37, .10]],
 });

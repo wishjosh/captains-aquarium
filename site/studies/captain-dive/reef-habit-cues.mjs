@@ -1,7 +1,6 @@
 // The chart prompt keeps its usual place and occupies one of the two slots.
-export function noticeSlots({ chart, radio, urgent, memo, timed, breath, buoy, note }) {
+export function noticeSlots({ chart, urgent, memo, timed, breath, buoy, note }) {
   const slots = [];
-  if (radio) slots.push("white-radio");
   if (urgent) slots.push("note");
   if (memo) slots.push("white-memo");
   if (!urgent && timed) slots.push("note");

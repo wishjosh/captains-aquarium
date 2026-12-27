@@ -1,18 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid52";
-import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid52";
-import { growFrame } from "../site/studies/captain-dive/reef-nursery.mjs?v=kid52";
-import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid52";
+import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid53";
+import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid53";
+import { nurseryStage, stirGrowth } from "../site/studies/captain-dive/reef-nursery-rules.mjs?v=kid53";
+import { kelpFeedback } from "../site/studies/captain-dive/reef-restore-feedback.mjs?v=kid53";
+import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid53";
 import {
   advanceRestore, clearedUrchin, farFromRestoration, GROW_SECONDS, normalizeRestore, outcrops, phase,
   restoreKey, restoreMode, restoreSites, restoreStore, safeRestoreMove,
-} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid52";
-import { DIM, FAINT, FAR, lightAt, steadySite, SWITCH } from "../site/studies/captain-dive/reef-restore-near.mjs?v=kid52";
-import { nearJobs } from "../site/studies/captain-dive/reef-restore-jobs.mjs?v=kid52";
-import { LEAVE, NEAR, nearStep, SHOT_TIME } from "../site/studies/captain-dive/reef-compare.mjs?v=kid52";
-import { jobNames, SECONDS } from "../site/studies/captain-dive/forest-rules.mjs?v=kid52";
-import { restoreWords } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid52";
+} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid53";
+import { DIM, FAINT, FAR, lightAt, steadySite, SWITCH } from "../site/studies/captain-dive/reef-restore-near.mjs?v=kid53";
+import { nearJobs } from "../site/studies/captain-dive/reef-restore-jobs.mjs?v=kid53";
+import { LEAVE, NEAR, nearStep, SHOT_TIME } from "../site/studies/captain-dive/reef-compare.mjs?v=kid53";
+import { jobNames, SECONDS } from "../site/studies/captain-dive/forest-rules.mjs?v=kid53";
+import { restoreWords } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid53";
 
 class Storage {
   data = new Map();
@@ -222,13 +223,56 @@ test("an oblique rock contact can slide and descent inside a rock is ejected", (
     assert.ok(Math.abs(slide.z-(z+.4)) > .12);
   }
 });
-test("flow rises on hold, falls on release and growth never retreats", () => {
-  assert.ok(growFrame(7, .45, 0, true, .1).water > .45);
-  assert.ok(growFrame(7, .45, 0, false, .1).water < .45);
-  assert.equal(growFrame(7, 1, 0, true, .1).grow, 7);
-  assert.equal(growFrame(7, 0, 0, false, .1).grow, 7);
-  assert.ok(growFrame(7, .51, 0, true, .1).grow > 7);
-  assert.equal(growFrame(GROW_SECONDS, .51, 0, true, .1).grow, GROW_SECONDS);
+test("three stirred stages carry over the old save and finish in 30 seconds at either sample rate", () => {
+  const run = (hz, initial = 0) => {
+    let grow = initial, elapsed = 0;
+    const stages = new Set([nurseryStage(grow)]);
+    while (grow < GROW_SECONDS && elapsed < 40) {
+      grow = stirGrowth(grow, { dx: .8 / hz, seconds: 1 / hz, reach: .28, rhythm: 1 }).grow;
+      elapsed += 1 / hz;
+      stages.add(nurseryStage(grow));
+    }
+    return { grow, elapsed, stages: [...stages] };
+  };
+  for (const hz of [30, 60]) {
+    const full = run(hz), resumed = run(hz, 23.75);
+    assert.equal(full.grow, GROW_SECONDS);
+    assert.ok(Math.abs(full.elapsed - 30) < .06);
+    assert.deepEqual(full.stages, [0, 1, 2, 3]);
+    assert.deepEqual(resumed.stages, [1, 2, 3]);
+    assert.ok(Math.abs(resumed.elapsed - (36 - 23.75) / 1.2) < .06);
+  }
+});
+
+test("still water does no work, and tiny strokes, strong strokes and taps can all finish", () => {
+  assert.deepEqual(stirGrowth(7, { seconds: 20 }), { grow: 7, flow: "still" });
+  const strong = stirGrowth(7, { seconds: .08, dx: .65 });
+  assert.equal(strong.flow, "strong");
+  assert.ok(strong.grow > 7 && strong.grow < stirGrowth(7, { seconds: .08, dx: .065 }).grow);
+  for (const hand of [
+    { seconds: .03, dx: .003 },
+    { seconds: .065, dx: .5 },
+    { tap: true, seconds: .44 },
+  ]) {
+    let grow = 0;
+    for (let i = 0; i < 1700 && grow < GROW_SECONDS; i++) grow = stirGrowth(grow, hand).grow;
+    assert.equal(grow, GROW_SECONDS);
+  }
+  assert.equal(stirGrowth(35.9, { seconds: 1, tap: true }).grow, GROW_SECONDS);
+});
+
+test("kelp cues respect the sound setting and work without vibration", () => {
+  const tones = [], vibrations = [];
+  const audio = { enabled: false, tone: (...tone) => tones.push(tone) };
+  const device = { vibrate: ms => vibrations.push(ms) };
+  kelpFeedback(audio, "grow", 1, device);
+  assert.deepEqual([tones, vibrations], [[], []]);
+  audio.enabled = true;
+  kelpFeedback(audio, "grow", 3, device);
+  kelpFeedback(audio, "root", 4, device);
+  assert.equal(tones.length, 4);
+  assert.deepEqual(vibrations, [24, 13]);
+  assert.doesNotThrow(() => kelpFeedback(audio, "root", 2, {}));
 });
 test("restoration uses the specified speakers, expressions and dialogue", () => {
   const flat = Object.values(restoreTalk).flatMap(scene => scene.lines.map(([side, expression, text]) =>

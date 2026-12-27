@@ -28,7 +28,7 @@ body {
 main {
   width: min(100%, 680px);
   height: 100%;
-  height: 100dvh;
+  height: var(--tall, 100dvh);
   margin: auto;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;

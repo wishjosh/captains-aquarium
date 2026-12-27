@@ -1,11 +1,11 @@
 // One rule for "what to do now", from the first deck to the last revisit.
 // Every screen shows the value this module returns and writes no sentence of its own.
-import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected, collectionProgress } from "./reef-species.mjs?v=kid52";
-import { SEASON } from "./reef-season.mjs?v=kid52";
-import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid52";
-import { phase } from "./reef-restore-state.mjs?v=kid52";
-import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid52";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid52";
+import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected, collectionProgress } from "./reef-species.mjs?v=kid53";
+import { SEASON } from "./reef-season.mjs?v=kid53";
+import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid53";
+import { phase } from "./reef-restore-state.mjs?v=kid53";
+import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid53";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid53";
 
 export const guideKey = journeyKey + "-guide";
 // Buoy returns that come before the shortcut back to the boat is offered.
@@ -43,7 +43,7 @@ const reasons = {
   grow: ["어린 감태를 바다로 갈 만큼 키워요.", "다 자라면 하얀 바위에 심으러 가요."],
   plant: ["찾아 둔 자리에 어린 감태를 심어요.", "다 심고 시간이 흐르면 다시 보러 와요."],
   revisit: ["심은 감태가 잘 자랐는지 봐요.", "사진을 찍으면 감태 박사님께 알려요."],
-  ship: ["큰 배가 다시 나가도록 배 밑을 손봐요.", "다 고치면 먼 바다로 나가요."],
+  ship: ["큰 배가 다시 나가도록 배 밑을 손봐요.", "다 고치면 부이가 추진기를 돌려요."],
   far: ["큰 배를 타고 더 먼 바다로 나가요.", "큰 생물들을 사진과 영상에 담아 와요."],
   photo: ["큰 생물은 데려오지 않고 사진에 담아요.", "세 장을 찍으면 돌고래를 찾으러 가요."],
   film: ["큰 생물은 데려오지 않고 사진과 영상에 담아요.", "다 담으면 할아버지께 보여 드려요."],

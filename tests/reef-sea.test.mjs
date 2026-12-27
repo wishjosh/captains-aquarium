@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { HALF_WIDTH, LIMIT_Z, FOREST_EDGE, RADIO_Z, zones, zAt, offshore, bedDepth, routeDepth,
-  urchins, brightRock, plungeAt, rocks, bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid52";
-import { BUOYS, HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid52";
-import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid52";
-import { showRadio, showMemo, story, forestSwim } from "../site/studies/captain-dive/reef-story.mjs?v=kid52";
+  urchins, brightRock, plungeAt, rocks, bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid53";
+import { BUOYS, HOME, DEEP_BUOY, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid53";
+import { BOWL, bowlPlace } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid53";
+import { showRadio, showMemo, story, forestSwim } from "../site/studies/captain-dive/reef-story.mjs?v=kid53";
 const previous=globalThis.location;
 globalThis.location={search:"?who=kid"};
 const m=await import("../site/studies/captain-dive/reef-motion.mjs?sea-test");
@@ -60,7 +60,7 @@ test("old flags survive, but the new rock note and radio are each seen once",()=
   assert.ok(showMemo(old,zAt(18),0));
   assert.equal(offshore(FOREST_EDGE),52);
   assert.equal(offshore(RADIO_Z),57);
-  assert.equal(story.question,"아까 허연 바위 봤지? 그 아래엔 감태가 남아 있더냐? 내가 어릴 땐 저 위에도 무성했는데….");
+  assert.equal(story.question,"허연 바위 아래에 감태가 남았더냐?");
   assert.ok(!showRadio(old,zAt(56.99))&&showRadio(old,zAt(57)));
   const saved=m.registerReturn({...old,rockMemoSeen:true,kelpRadioSeen:true},[8]);
   assert.ok(!showRadio(saved,zAt(58))&&!showMemo(saved,zAt(18),0)&&saved.whiteMemoSeen);

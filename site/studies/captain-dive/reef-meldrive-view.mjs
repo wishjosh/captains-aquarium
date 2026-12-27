@@ -1,12 +1,11 @@
 // Spring's school of anchovy and the stone weir as the dive draws them. The rules are in reef-meldrive.mjs.
 // The weir: low piled basalt, two faces with a cap, gentle to the sea and upright to the shore (as recorded).
 // The mouth, the streaks of the currents and the mark that shows the way are staging for the play.
-import { bottom, zAt } from "./reef-sea.mjs?v=kid52";
-import { paint } from "./palette.mjs?v=kid52";
-import { MEMO_SECONDS } from "./reef-story.mjs?v=kid52";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid53";
+import { paint } from "./palette.mjs?v=kid53";
 import {
   MEL, WEIR, MOUTH, INSIDE, CURRENTS, newDrive, stepDrive, keepOutOfWeir, weirStones, flowAt, wayFrom, melWords, slideView,
-} from "./reef-meldrive.mjs?v=kid52";
+} from "./reef-meldrive.mjs?v=kid53";
 
 const seed = i => { const x = Math.sin(i * 78.233 + 19.31) * 43758.5453; return x - Math.floor(x); };
 const ease = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
@@ -222,7 +221,10 @@ export function createDrive({ world, tags, radio, audio }) {
         // From the second miss of a round grandpa says, once, what the school minds.
         if ((event === "part" || event === "leak") && state.misses >= 2 && told <= state.round) {
           told = state.round + 1;
-          radio?.(event === "part" ? melWords.slowTip : melWords.leakTip, MEMO_SECONDS);
+          const round = state.round;
+          radio?.(event === "part" ? melWords.slowTip : melWords.leakTip, {
+            valid: () => state.round === round && state.phase === "herd",
+          });
         }
       }
     },

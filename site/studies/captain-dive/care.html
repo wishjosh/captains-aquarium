@@ -2,13 +2,15 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>어린 자바리 돌보기 · 캡틴 아쿠아리움</title>
-  <link rel="icon" href="captain-icon-192.png?v=kid52">
-  <link rel="stylesheet" href="palette.css?v=kid52">
-  <link rel="stylesheet" href="button.css?v=kid52">
-  <link rel="stylesheet" href="care.css?v=kid52">
-  <script type="module" src="care.mjs?v=kid52"></script>
+  <link rel="icon" href="captain-icon-192.png?v=kid53">
+  <script src="screen-fit.mjs?v=kid53"></script>
+  <link rel="stylesheet" href="palette.css?v=kid53">
+  <link rel="stylesheet" href="button.css?v=kid53">
+  <link rel="stylesheet" href="reef-talk.css?v=kid53">
+  <link rel="stylesheet" href="care.css?v=kid53">
+  <script type="module" src="care.mjs?v=kid53"></script>
 </head>
 <body>
   <main id="care">
@@ -21,21 +23,22 @@
       <ol id="care-jobs" aria-label="돌보기" hidden>
         <li data-job="feed" aria-label="먹이 주기">
           <svg viewBox="0 0 32 32" aria-hidden="true"><path class="water-icon" d="M3 19c5-5 8 5 13 0s8 5 13 0M4 25c5-5 7 5 12 0s8 5 12 0"/><circle cx="9" cy="10" r="2"/><circle cx="16" cy="7" r="2"/><circle cx="23" cy="12" r="2"/></svg>
-          <span class="check" aria-hidden="true">✓</span>
+          <b>먹이</b><span class="check" aria-hidden="true">✓</span>
         </li>
         <li data-job="wipe" aria-label="유리 닦기">
           <svg viewBox="0 0 32 32" aria-hidden="true"><path class="glass-icon" d="M13 3c.6 7 3 9.4 10 10-7 .6-9.4 3-10 10-.6-7-3-9.4-10-10 7-.6 9.4-3 10-10Zm12 15c.3 4 2 5.7 6 6-4 .3-5.7 2-6 6-.3-4-2-5.7-6-6 4-.3 5.7-2 6-6Z"/></svg>
-          <span class="check" aria-hidden="true">✓</span>
+          <b>닦기</b><span class="check" aria-hidden="true">✓</span>
         </li>
         <li data-job="rock" aria-label="숨을 곳 만들기">
           <svg viewBox="0 0 32 32" aria-hidden="true"><path class="rock-icon" d="M4 25 3 20l5-9 7-3 5 4 3 7 5 .5 2 5-3 3H7Z"/><path class="water-icon" d="M10 25c1-7 9-8 11 0"/></svg>
-          <span class="check" aria-hidden="true">✓</span>
+          <b>숨을 곳</b><span class="check" aria-hidden="true">✓</span>
         </li>
       </ol>
+      <p id="care-step" role="status" hidden></p>
     </header>
 
     <section id="care-tank" aria-label="자바리 수조">
-      <canvas id="care-water" aria-label="먹이는 위에서 문질러요. 이끼는 문질러 닦고 바위는 끌어서 옮겨요."></canvas>
+      <canvas id="care-water" aria-label="수조를 누르면 먹이가 떨어져요. 이끼는 문질러 닦고 바위는 끌어서 옮겨요."></canvas>
       <canvas id="care-glass" aria-hidden="true"></canvas>
       <canvas id="care-effects" aria-hidden="true"></canvas>
       <div class="care-waterline" aria-hidden="true"></div>
@@ -46,14 +49,11 @@
     </section>
 
     <footer class="care-footer">
-      <div id="care-line" role="status" hidden>
-        <img id="care-speaker" src="talk-morgan.webp?v=kid52" alt="">
-        <p><b id="care-name">감태 박사님</b><span id="care-words">어린 자바리 세 마리를 부탁해요. 튼튼해지면 바다로 보내 줘요.</span></p>
-      </div>
       <section id="care-result" aria-labelledby="care-title" hidden>
         <h2 id="care-title"></h2>
+        <p id="care-next" hidden></p>
         <div class="care-ways">
-          <a id="care-dive" class="key primary" href="reef.html?v=kid52">잠수하러 가기</a>
+          <a id="care-dive" class="key primary" href="reef.html?v=kid53">잠수하러 가기</a>
           <button id="care-return" class="key quiet-key" type="button" hidden>수조로 돌아가기</button>
           <button id="care-again" class="key sky" type="button" hidden>한 번 더 돌보기(시험)</button>
         </div>
@@ -70,6 +70,18 @@
       <h2 id="care-photo-title"></h2>
       <img id="care-photo-image" alt="">
       <button id="care-photo-close" class="key quiet-key compact" type="button">닫기</button>
+    </dialog>
+
+    <dialog id="talk" aria-label="대화" aria-describedby="talk-line">
+      <div class="talk-panel">
+        <div class="talk-art" aria-hidden="true"><img id="talk-left" alt=""><img id="talk-right" alt=""></div>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <div class="talk-label"><span id="talk-speaker"></span></div>
+          <p id="talk-line"></p>
+        </div>
+      </div>
+      <button type="button" id="talk-next" aria-describedby="talk-speaker talk-line" autofocus class="key hit"><span class="key next-key"><span class="next-word">다음</span></span></button>
+      <button type="button" id="talk-skip" class="key quiet-key compact">건너뛰기 <span aria-hidden="true">››</span></button>
     </dialog>
 
     <template id="care-hand"><svg class="care-hand" viewBox="0 0 48 52"><circle cx="12" cy="11" r="7"/><path d="M16 28V11c0-4-6-4-6 0v23l-4-5c-3-3-7 0-5 4l8 13c2 3 5 4 9 4h8c6 0 10-5 10-10V26c0-4-5-5-6-1v-3c0-4-6-5-7-1v-3c0-4-7-4-7 0"/></svg></template>

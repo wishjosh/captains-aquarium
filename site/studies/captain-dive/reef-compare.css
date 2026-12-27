@@ -48,10 +48,10 @@
 }
 #compare-dialog {
   position: fixed;
-  inset: 0;
+  inset: 0 0 calc(100% - var(--tall, 100%));
   margin: auto;
   width: min(440px, calc(100% - 20px));
-  max-height: calc(100dvh - 16px);
+  max-height: calc(var(--tall, 100dvh) - 16px);
   box-sizing: border-box;
   border: 1px solid var(--line);
   border-radius: 18px;

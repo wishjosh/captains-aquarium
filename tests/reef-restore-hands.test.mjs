@@ -4,7 +4,7 @@ import {
   ARC, BODY, DWELL, EDGE, GLIDE, HELD, LEVEL, ROOT, SHOAL, SHOT, STAY, WAVES, WAYS, dwellStep, glideStep, helmetFrom, partOf, placeAt,
   pressShoal, reachPose, rootStep, seedlingLean, shoalAt, shoalSpread, shotStand, standFor, standOff, stayStep, waveAt, wayRound, workOf,
 } from "../site/studies/captain-dive/reef-restore-hands.mjs";
-import { PLANT_SECONDS, restoreSites, safeRestoreMove } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid52";
+import { PLANT_SECONDS, restoreSites, safeRestoreMove } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid53";
 
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const rockAt = spot => {
@@ -181,6 +181,8 @@ test("the young kelp is laid over by a wave unless his hands are on it", () => {
   assert.ok(seedlingLean(wave, true, .1) < .4 * seedlingLean(wave, false, .1));
   assert.ok(seedlingLean(still, false, .1) < .2);
   assert.ok(seedlingLean(wave, false, .9) < seedlingLean(wave, false, .1), "rooted, it stands better");
+  const recoil = waveAt(WAVES.first + WAVES.beds[0][0][0] + WAVES.hit * .86, 0);
+  assert.ok(seedlingLean(recoil, true, .1) < 0, "it springs back as the wave passes");
 });
 
 test("stopped beside the fish for a moment the camera comes up; passing by it does not", () => {

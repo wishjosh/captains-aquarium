@@ -1,11 +1,11 @@
 // The shoal game in the sea: the fish drawn as one school, the glint on each, the bubble for the one that
 // comes, the name over the shoal and the lines it says. The rules are in reef-mackerel.mjs.
 // Made only in the season that has the game; every other sea never loads a thing of it.
-import { SHOAL, places, newShoal, stepShoal, shoalNear, shoalWords, shoalEase } from "./reef-mackerel.mjs?v=kid52";
-import { paint } from "./palette.mjs?v=kid52";
-import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid52";
-import { $, say, audio, card, ui, canvas, bottom, waterPose, boatRoute } from "./reef-page.mjs?v=kid52";
-import { sameWater } from "./reef-collect.mjs?v=kid52";
+import { SHOAL, places, newShoal, stepShoal, shoalNear, shoalWords, shoalEase } from "./reef-mackerel.mjs?v=kid53";
+import { paint } from "./palette.mjs?v=kid53";
+import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid53";
+import { $, say, audio, calls, ui, canvas, bottom, waterPose, boatRoute } from "./reef-page.mjs?v=kid53";
+import { sameWater } from "./reef-collect.mjs?v=kid53";
 
 const KIND = "horseMackerel";
 // Height of the shoal over the floor: the level the captain swims at, so that beside is beside on the screen.
@@ -103,10 +103,7 @@ export function createShoalPlay(world) {
     tips.noticeUntil = tips.tipUntil;
     said = sea.time;
   };
-  const radio = text => {
-    card($("white-radio"), text);
-    tips.radioUntil = sea.time + 6;
-  };
+  const radio = text => calls.add(text, { valid: () => !["met", "rest"].includes(state.mode) });
   function tell(events) {
     for (const event of events) {
       if (event === "joined") {
@@ -229,5 +226,5 @@ export function createShoalPlay(world) {
     if (!named && !tag.hidden) tag.hidden = true;
   }
   // `near`: the captain is beside the shoal, and signs that are not of the game make way (reef-cues.mjs).
-  return { state, frame, get near() { return wasNear; }, get ease() { return shoalEase(state); }, leaning: () => leaning };
+  return { state, frame, get near() { return wasNear; }, get herding() { return wasNear && (state.taken || state.mode !== "cruise"); }, get ease() { return shoalEase(state); }, leaning: () => leaning };
 }

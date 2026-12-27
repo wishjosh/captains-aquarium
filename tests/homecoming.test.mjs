@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeRecord, matchNote, releaseState, rubBubble, safePhoto, waitForFish } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid52";
-import { careStore, careKey } from "../site/studies/captain-dive/care-rules.mjs?v=kid52";
+import { homeRecord, matchNote, releaseState, rubBubble, safePhoto, waitForFish } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid53";
+import { careStore, careKey } from "../site/studies/captain-dive/care-rules.mjs?v=kid53";
 
 test("a photo belongs beside only its own old drawing and can be placed once", () => {
   const start = homeRecord(null);

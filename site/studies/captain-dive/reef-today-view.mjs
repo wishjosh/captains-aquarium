@@ -3,35 +3,35 @@
 // subject the captain raises it, the frame comes up, and the one button takes the picture.
 // This file only declares; reef-chapters.mjs makes the helper once the chapter helpers exist.
 import {
-  todayStore, todayGuide, todayOpen, todayWords, todayTalk, todayGlad, dayOf, dayWords, offer, hear, putAway, missed, guessedWrong,
+  todayStore, todayGuide, todayOpen, todayWords, todayTalk, riddleHint, dayOf, dayWords, offer, hear, putAway, missed, guessedWrong,
   finish, working, kindOf, riddleOf, riddles, captionOf, doneLine, tagFor,
   LION_SHOW, newShow, stepShow, showShot, showDrawn,
   DEN_SHOT, denMouth, newDen, stepDen, denShot, denHeard, denFace, RIDDLE_SHOT, riddleShot, faceSides,
-} from "./reef-today.mjs?v=kid52";
-import { lionfishLean } from "./reef-lionfish.mjs?v=kid52";
-import { GROUPER_ID } from "./reef-grouper.mjs?v=kid52";
-import { reefSpecies as species } from "./reef-species.mjs?v=kid52";
-import { reefSizes } from "./reef-size.mjs?v=kid52";
-import { layBlow } from "./kid-brace.mjs?v=kid52";
-import { cameraModel } from "./reef-restore-work.mjs?v=kid52";
-import { DWELL, dwellStep, HELD, stayStep, SHOT, shotStand, wayRound, glideStep } from "./reef-restore-hands.mjs?v=kid52";
-import { safeRestoreMove } from "./reef-restore-state.mjs?v=kid52";
-import { faceSubject } from "./reef-compare.mjs?v=kid52";
-import { portraits } from "./reef-lines.mjs?v=kid52";
-import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid52";
-import { recordStorage } from "./reef-record.mjs?v=kid52";
-import { $, talk, enableTap, audio, say, dist } from "./reef-page.mjs?v=kid52";
-import { clearInput, showIntro, measureIntro, pause, holdGame, releaseGame } from "./reef-screen.mjs?v=kid52";
-import { flashPhoto, sameWater } from "./reef-collect.mjs?v=kid52";
-import { chapterRadio } from "./reef-cues.mjs?v=kid52";
-import { refreshGuide } from "./reef-task.mjs?v=kid52";
+} from "./reef-today.mjs?v=kid53";
+import { lionfishLean } from "./reef-lionfish.mjs?v=kid53";
+import { GROUPER_ID } from "./reef-grouper.mjs?v=kid53";
+import { reefSpecies as species } from "./reef-species.mjs?v=kid53";
+import { reefSizes } from "./reef-size.mjs?v=kid53";
+import { layBlow } from "./kid-brace.mjs?v=kid53";
+import { cameraModel } from "./reef-restore-work.mjs?v=kid53";
+import { DWELL, dwellStep, HELD, stayStep, SHOT, shotStand, wayRound, glideStep } from "./reef-restore-hands.mjs?v=kid53";
+import { safeRestoreMove } from "./reef-restore-state.mjs?v=kid53";
+import { faceSubject } from "./reef-compare.mjs?v=kid53";
+import { portraits } from "./reef-lines.mjs?v=kid53";
+import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid53";
+import { recordStorage } from "./reef-record.mjs?v=kid53";
+import { $, talk, enableTap, audio, say, dist } from "./reef-page.mjs?v=kid53";
+import { clearInput, showIntro, measureIntro, pause, holdGame, releaseGame } from "./reef-screen.mjs?v=kid53";
+import { flashPhoto, sameWater } from "./reef-collect.mjs?v=kid53";
+import { chapterRadio } from "./reef-cues.mjs?v=kid53";
+import { refreshGuide } from "./reef-task.mjs?v=kid53";
 
 function loadStyles() {
   for (const name of ["reef-restore.css", "reef-today.css"]) {
     if (document.querySelector('link[href^="' + name + '"]')) continue;
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = name + "?v=kid52";
+    css.href = name + "?v=kid53";
     document.head.append(css);
   }
 }
@@ -160,7 +160,7 @@ export function createToday() {
   let denFish = null, den = newDen(), denEnter = null, denLeave = false, denTurn = 0;
   // `framed`: the fish the riddle's frame is on. `passed`: one photographed that was not the answer; the camera
   // leaves it alone until the captain has swum off.
-  let framed = null, passed = null, radioAt = -Infinity;
+  let framed = null, passed = null;
   const world = () => sea.world;
   const flat = p => world().onRadarPlane(p, sea.player.y);
   const inSea = () => sea.stage === "diving" && !sea.locked && !hunt.opponent;
@@ -203,12 +203,11 @@ export function createToday() {
     print.hidden = false;
     printLeft = 4;
   }
-  // The request is done: the page in the notebook, grandpa's glad line. `kept`: the old picture stays.
-  function paste(done, photo, glad, kept) {
+  // The request is done: the page in the notebook. `kept`: the old picture stays.
+  function paste(done, photo, kept) {
     const day = dayOf();
     save(finish(store.read(), day, kept));
     if (photo && !kept) store.photo(done, photo);
-    chapterRadio(glad);
     say(doneLine(done) + " " + (kept ? todayWords.swap.kept : todayWords.pasted), 4);
     tips.noticeUntil = tips.tipUntil;
     showPrint(kept ? store.photo(done) : photo, state.pages.find(page => page.subject === done)?.day ?? day, done);
@@ -216,12 +215,12 @@ export function createToday() {
     refreshGuide(true);
   }
   // The picture is in. A page that has one already: the captain chooses between the two.
-  function taken(photo, glad) {
+  function taken(photo) {
     const done = subject, old = state.pages.some(page => page.subject === done) ? store.photo(done) : null;
     flashPhoto();
     audio.cue("secured");
     lower();
-    if (!old || !photo || !holdGame()) return paste(done, photo, glad, false);
+    if (!old || !photo || !holdGame()) return paste(done, photo, false);
     swapOld.src = old;
     swapNew.src = photo;
     swap.hidden = false;
@@ -229,7 +228,7 @@ export function createToday() {
       swap.hidden = true;
       swapYes.onclick = swapNo.onclick = null;
       releaseGame();
-      paste(done, photo, glad, kept);
+      paste(done, photo, kept);
     };
     swapYes.onclick = choose(false);
     swapNo.onclick = choose(true);
@@ -345,12 +344,10 @@ export function createToday() {
     if (!up) return;
     frameAt({ x: spot.x, y: spot.y + .15, z: spot.z }, LION_SHOW.frame, kind === "hit" && !hidden);
     if (!pressed(spot, dt)) return;
-    if (kind === "hit" && !hidden) return taken(picture(spot, 1.9, lionFish), todayGlad.lionfish);
+    if (kind === "hit" && !hidden) return taken(picture(spot, 1.9, lionFish));
     soft();
     if (kind === "half" && !hidden) {
-      // No harm done: grandpa says what the picture still wants.
-      if (clock - radioAt > 3) chapterRadio(todayGlad.half);
-      radioAt = clock;
+      // The framing hint stays beside the camera after a near miss.
       miss(words.half);
     } else tellLine(hidden ? words.hide : words.folded);
   }
@@ -411,7 +408,7 @@ export function createToday() {
     if (!up) return;
     frameAt({ x: spot.x, y: spot.y + .1, z: spot.z }, DEN_SHOT.frame, shot === "hit");
     if (!pressed(spot, dt)) return;
-    if (shot === "hit") return taken(picture({ x: spot.x, y: spot.y + .2, z: spot.z }, 2.1, denFish), todayGlad.grouper);
+    if (shot === "hit") return taken(picture({ x: spot.x, y: spot.y + .2, z: spot.z }, 2.1, denFish));
     soft();
     // Too soon: it heard the shutter. The wait begins again.
     den = denHeard(den);
@@ -455,12 +452,18 @@ export function createToday() {
     frameAt({ x: spot.x, y: spot.y + .1, z: spot.z }, RIDDLE_SHOT.frame, true);
     if (!pressed(spot, dt)) return;
     const riddle = riddles[riddleOf(now.subject)];
-    if (riddleShot(now.subject, fish.s) === "hit") return taken(picture(spot, 1.9, fish, faceSides(fish.heading)), todayGlad.riddle(species[riddle.s].name));
+    if (riddleShot(now.subject, fish.s) === "hit") return taken(picture(spot, 1.9, fish, faceSides(fish.heading)));
     // Another fish: no harm done, and grandpa says the clue once more.
     flashPhoto();
     audio.cue("shot");
     save(guessedWrong(store.read()));
-    chapterRadio(todayGlad.wrong(riddle, state.open?.wrong ?? 0));
+    const wrong = state.open?.wrong ?? 0;
+    chapterRadio(riddleHint(riddle, wrong), {
+      valid: () => {
+        const request = working(state);
+        return request?.subject === now.subject && request.turn === now.turn && (request.wrong >= 2) === (wrong >= 2);
+      },
+    });
     passed = fish;
     lower();
     cool = 1;
@@ -502,7 +505,7 @@ export function createToday() {
         lens.rotation.y = -player.heading;
       }
     }
-    const quiet = sea.time < Math.max(tips.edgeUntil, tips.noticeUntil, tips.radioUntil);
+    const quiet = sea.time < Math.max(tips.edgeUntil, tips.noticeUntil);
     status.hidden = !status.textContent || (quiet && !aim && !saidNow());
   }
 
@@ -557,6 +560,7 @@ export function createToday() {
     },
     // The camera is up: the captain is drawn holding it.
     get aiming() { return !!aim; },
+    get showingPhoto() { return printLeft > 0; },
     // No fish is followed while he stands with the camera or waits beside the subject.
     get busy() { return !!aim || (beside && dwell > 0); },
     // The fish of the request in hand are not collected: they are there for their picture.

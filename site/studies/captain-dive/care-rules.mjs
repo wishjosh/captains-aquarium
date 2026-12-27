@@ -1,5 +1,5 @@
-import { homeRecord } from "./homecoming-rules.mjs?v=kid52";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid52";
+import { homeRecord } from "./homecoming-rules.mjs?v=kid53";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid53";
 
 export const careKey = journeyKey + "-care";
 export const meal = 5;
@@ -7,11 +7,11 @@ export const totalDays = 4;
 export const cleanGoal = .85;
 export const rockScale = grown => 1.12 + .09 * grown;
 export const floorLine = .91;
-export const topWater = .26;
 export const rocks = Object.freeze([
-  { x: .60, w: .177, h: .123, turn: -.13 },
-  { x: .76, w: .151, h: .105, turn: .19 },
-  { x: .895, w: .118, h: .082, turn: -.30 },
+  // Each of the first two is longer than a fish that has just come: it can hide one.
+  { x: .72, w: .27, h: .20, turn: -.13 },
+  { x: .16, w: .25, h: .185, turn: .19 },
+  { x: .93, w: .17, h: .12, turn: -.30 },
 ]);
 
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -69,36 +69,37 @@ export function arrangeRocks(layout, id, x, aspect) {
   return settled;
 }
 
-export function shelterFor(layout, id, aspect) {
-  const p = layout[id];
-  const reach = rocks[id].w * aspect;
-  // A low gap between neighbours, or the sheltered shoulder of a single rock.
-  const neighbour = layout.map((q, j) => ({ q, j, d: Math.abs(q.x - p.x) }))
-    .filter(({ q, j, d }) => j !== id && Math.abs(q.bottom - p.bottom) < .065 &&
-      d > .50 * reach && d < reach + rocks[j].w * aspect * .60)
-    .sort((a, b) => a.d - b.d)[0];
-  const side = neighbour ? Math.sign(neighbour.q.x - p.x) : p.x > .52 ? -1 : 1;
-  return { x: clamp(p.x, .06, .94), faceX: clamp(p.x + side * reach * .24, .09, .91), side,
-    bottom: p.bottom, height: rocks[id].h, rock: id };
+// The den of each season. One rock lies alone; brought beside the big one it makes a place to
+// hide. The sides change from season to season. `side`: where the den opens, away from the big rock.
+export const denSnap = .12;
+export function denPlan(day, aspect) {
+  const odd = seasonDay(day) % 2 === 1, turn = x => odd ? x : 1 - x;
+  // The rocks grow with the fish: the big one stands nearer the glass, so that the way stays as long.
+  const layout = [.72 + .03 * (seasonDay(day) - 1), .15, .95].map((x, id) => ({ x: rockX(id, turn(x), aspect), bottom: 0 }));
+  const reach = (rocks[0].w + rocks[1].w) / 2 * aspect * .86;
+  return { layout, mover: 1, side: odd ? -1 : 1, target: rockX(1, layout[0].x + (odd ? -reach : reach), aspect) };
 }
+// Dropped near the marked place a rock settles into it. After two drops elsewhere any drop does it.
+export const denTaken = (x, target, tries) => Math.abs(x - target) <= denSnap || tries >= 2;
 
-export function modeAt(point, { rocks: hitRocks, moss, fish, active }) {
-  if (active && moss) return "wipe";
-  if (hitRocks !== -1) return "rock";
-  if (fish !== -1) return "fish";
-  if (active && point.y <= topWater) return "feed";
-  return "look";
-}
+// The shy fish stays back until the other two have begun to eat, then it eats like them.
+export const shyComesOut = bites => bites.reduce((sum, n, i) => i === 1 ? sum : sum + n, 0) >= 4;
 
-// Food falls only near the surface, so a finger that has gone below it over the green is there to clean.
-export function sweepFrom(mode, from, to, onMoss) {
-  if (!["look", "fish", "feed"].includes(mode)) return false;
-  for (let i = 1; i <= 8; i++) {
-    const p = { x: from.x + (to.x - from.x) * i / 8, y: from.y + (to.y - from.y) * i / 8 };
-    if ((mode !== "feed" || p.y > topWater + .02) && onMoss(p)) return true;
-  }
-  return false;
+// What to do now, one thing at a time: the first job not yet done, or null. `why` and then what.
+export function careStep(jobs, day = 1) {
+  const at = jobsDone(jobs).indexOf(false);
+  if (at < 0) return null;
+  return [
+    { id: "feed", why: "세 마리가 배고파요.", words: "수조를 톡톡 눌러 먹이를 줘요." },
+    { id: "wipe", why: "유리에 이끼가 끼었어요.", words: "초록 이끼를 문질러 닦아요." },
+    { id: "rock", why: day > 1 ? "몸이 자라서 숨을 곳이 더 커야 해요." : "한 마리가 숨을 곳을 찾고 있어요.",
+      words: "바위를 점선 자리로 끌어다 줘요." },
+  ][at];
 }
+export const praise = Object.freeze({ feed: "배부르게 먹었어요!", wipe: "유리가 맑아졌어요!", rock: "바위 뒤에 쏙! 이제 안심이에요." });
+// How far each job has come, 0 to 1.
+export const jobParts = jobs => [jobs.bites.reduce((sum, n) => sum + n, 0) / (meal * jobs.bites.length),
+  clamp(jobs.wiped.length / Math.ceil(cleanGoal * algae.length), 0, 1), +jobs.sheltered];
 
 export const freshJobs = () => ({ bites: [0, 0, 0], wiped: [], sheltered: false });
 export const jobsDone = jobs => [jobs.bites.every(n => n >= meal), clearGlass(jobs.wiped), jobs.sheltered];

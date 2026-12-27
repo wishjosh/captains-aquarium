@@ -1,20 +1,34 @@
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid52";
-import { afterKeyPress } from "./button.mjs?v=kid52";
-import { makeCareView, fishWidth, rockBox } from "./care-view.mjs?v=kid52";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid53";
+import { afterKeyPress } from "./button.mjs?v=kid53";
+import { makeCareView, fishWidth, rockBox } from "./care-view.mjs?v=kid53";
 import {
-  algae, arrangeRocks, careStore, clamp, clearGlass, finishCare, firstCare, floorLine, freshJobs, jobsDone, meal,
-  modeAt, sweepFrom, rockX, rocks, rockScale, seasonDay, shelterFor, sizeStage, topWater, totalDays, trialDay, wipeMarks,
-} from "./care-rules.mjs?v=kid52";
+  algae, algaePatches, arrangeRocks, careStore, clamp, clearGlass, finishCare, firstCare, floorLine, freshJobs, jobsDone, meal,
+  careStep, denPlan, denTaken, jobParts, praise, shyComesOut, rockX, rocks, rockScale, seasonDay, sizeStage, totalDays, trialDay, wipeMarks,
+} from "./care-rules.mjs?v=kid53";
 
 const $ = id => document.getElementById("care-" + id);
 const params = new URLSearchParams(location.search);
 const trial = params.get("try") === "1";
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const days = ["여름 끝 · 맡은 날", "가을", "겨울", "봄"];
-const startHomes = [[.41, .275, 1], [.74, .635, -1], [.40, .515, 1]];
+const days = ["여름 끝 · 첫 번째 돌보기", "가을 · 두 번째 돌보기", "겨울 · 세 번째 돌보기", "봄 · 마지막 돌보기"];
+const nextWords = ["네 번 가운데 한 번 돌봤어요. 다음은 가을이에요.", "이제 두 번 남았어요. 다음은 겨울이에요.",
+  "이제 한 번 남았어요. 다음은 봄이에요.", "네 번 모두 돌봤어요. 이제 바다로 보내 줄 수 있어요."];
+const welcome = {
+  left: portraits.kid, right: { name: "감태 박사님", radio: "talk-morgan.webp" },
+  lines: [
+    ["right", "smile", "어린 자바리 세 마리를 부탁해요. 튼튼해지면 바다로 보내 줄 거예요."],
+    ["left", "curious", "어떻게 돌보면 돼요?"],
+    ["right", "smile", "먹이를 주고, 유리를 닦고, 숨을 곳을 만들어 주세요."],
+    ["right", "smile", "계절마다 한 번씩, 네 번 돌보면 돼요."],
+  ],
+};
+const startHomes = [[.41, .30, 1], [.76, .62, -1], [.36, .50, 1]];
 const jobNames = ["먹이 주기", "유리 닦기", "숨을 곳 만들기"];
 
-import { openedCareDay, readYearRecords } from "./reef-year.mjs?v=kid52";
+import { SWIM, stroll, strolled, swimTo } from "./care-fish.mjs?v=kid53";
+import { portraits } from "./reef-lines.mjs?v=kid53";
+import { talkBox } from "./reef-talk.mjs?v=kid53";
+import { openedCareDay, readYearRecords } from "./reef-year.mjs?v=kid53";
 
 const yearRecords = readYearRecords({ getItem: key => localStorage.getItem(key) });
 const allowedDay = openedCareDay(yearRecords, params.get("day"));
@@ -25,7 +39,7 @@ else open(allowedDay).catch(error => {
 });
 
 async function open(opened = 1) {
-  const canvas = $("water"), rest = $("rest");
+  const canvas = $("water"), rest = $("rest"), talk = document.getElementById("talk"), speak = talkBox(talk);
   const view = await makeCareView(canvas, $("glass"), $("effects"));
   const store = careStore(() => trial ? sessionStorage : localStorage);
   const audio = new CaptureAudio();
@@ -33,40 +47,63 @@ async function open(opened = 1) {
   const fixture = params.get("day");
   let day = seasonDay(trial && /^[1-4]$/u.test(fixture ?? "") ? Number(fixture) : opened);
   let record = trial ? store.update(current => trialDay(current, day)) : store.read();
-  let layout = record.rocks.map(p => ({ ...p })), visit = freshJobs();
+  let layout = record.rocks.map(p => ({ ...p })), visit = freshJobs(), plan, tries = 0;
   let residents = startingFish(), pellets = [], particles = [], ripples = [], trail = [];
-  let clock = 0, previous, gesture, interest, shelter, pending, result, growthAt, paused = false;
-  let nextPellet = 0, shyStarted = -Infinity, shyOffered = -Infinity, hideAfter = Infinity;
+  let clock = 0, previous, gesture, den, pending, result, growthAt, paused = false;
+  let nextPellet = 0, cheer = null, cheerUntil = 0;
   let readied = false;
-  const dismiss = new Set();
+  let lastTry = 0;
+  const fullAt = [0, 0, 0];
 
   function startingFish() {
     return startHomes.map(([x, y, side], i) => ({
-      x, y, z: i === 1 ? 0 : 25, turn: side * 1.49, pitch: 0,
-      swim: i * .53, mouth: 0, size: 1, ate: -Infinity, cooldown: 0, gaze: null,
+      x, y, z: 25, turn: side * 1.47, face: side, vx: 0, vy: 0, pitch: 0,
+      swim: i * .53, mouth: 0, size: 1, ate: -Infinity, cooldown: 0,
     }));
   }
 
   const active = () => !record.released && !result && growthAt === undefined;
-  const canWalk = () => !paused && !rest.open && !document.hidden;
+  const canWalk = () => !paused && !rest.open && !talk.open && !document.hidden;
+  const hungry = () => active() && !visit.bites.every(n => n === meal);
   const aspect = () => view.unit / view.width * rockScale(grown());
   const cssPoint = p => ({ x: p.x * view.width, y: p.y * view.height });
   const gap = (a, b) => Math.hypot((a.x - b.x) * view.width, (a.y - b.y) * view.height) / view.unit;
+  const box = () => ({ w: view.width, h: view.height });
+  const stepNow = () => active() && !den ? careStep(visit, day)?.id : null;
   const mix = (a, b, t) => a + (b - a) * t;
   const exp = (n, dt) => 1 - Math.exp(-n * dt);
-  const angle = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
   const grown = () => sizeStage(record, day);
   const sizeOf = () => fishWidth(grown(), view.width, view.height);
 
-  function showLine(text, doctor = false) {
-    $("line").hidden = !text;
-    $("name").hidden = $("speaker").hidden = !doctor;
-    $("words").textContent = text ?? "";
+  let shownStep;
+  function applaud(job) {
+    cheer = praise[job];
+    cheerUntil = clock + 1.3;
+    audio.cue("recovered");
+    // The words of this moment stand until the next job is named.
+    queueMicrotask(jobsUI);
   }
-
   function jobsUI() {
-    const done = jobsDone(visit);
+    const done = jobsDone(visit), parts = jobParts(visit), step = active() ? careStep(visit, day) : null;
+    const said = cheer ? [cheer] : step ? [step.why, step.words] : [];
+    $("step").hidden = !said.length;
+    if ($("step").dataset.said !== said.join()) {
+      $("step").dataset.said = said.join();
+      $("step").replaceChildren(...said.map((text, i) => {
+        const line = document.createElement(i === said.length - 1 ? "b" : "span");
+        line.textContent = text;
+        return line;
+      }));
+    }
+    if (step?.id !== shownStep) {
+      if (shownStep && step) applaud(shownStep);
+      shownStep = step?.id;
+      $("cues").replaceChildren();
+      lastTry = clock - 4;
+    }
     for (const [i, job] of jobs.entries()) {
+      job.style.setProperty("--part", parts[i]);
+      job.classList.toggle("now", job.dataset.job === step?.id);
       job.classList.toggle("done", done[i]);
       job.setAttribute("aria-label", jobNames[i] + (done[i] ? " 완료" : ""));
     }
@@ -78,38 +115,25 @@ async function open(opened = 1) {
     view.algaeAt(visit.wiped, !record.released && !clearGlass(visit.wiped) && !result);
   }
 
-  function removeCue(mode) {
-    dismiss.add(mode);
-    $("cues").querySelector('[data-cue="' + mode + '"]')?.remove();
-  }
-
-  let cueWait;
-  function cues() {
-    clearTimeout(cueWait);
-    $("cues").replaceChildren();
-    if (!active() || day !== 1 || !firstCare(record, day)) return;
-    const box = rockBox(1, layout[1], view.width, view.height, grown());
-    const tips = [
-      ["feed", .39, .17, 34, 0],
-      ["wipe", .23, .36, 36, 26],
-      ["rock", box.x / view.width, box.y / view.height, -45, -29],
-    ];
-    for (const [i, [mode, x, y, dx, dy]] of tips.entries()) {
-      if (dismiss.has(mode) || jobs[i].classList.contains("done")) continue;
-      const hand = $("hand").content.firstElementChild.cloneNode(true);
-      hand.dataset.cue = mode;
-      hand.style.left = x * 100 + "%";
-      hand.style.top = y * 100 + "%";
-      hand.style.setProperty("--cue-delay", .28 + i * 1.72 + "s");
-      hand.style.setProperty("--swipe-x", dx + "px");
-      hand.style.setProperty("--swipe-y", dy + "px");
-      hand.addEventListener("animationend", () => {
-        hand.remove();
-        // Jobs nobody has tried yet are shown again after a quiet moment.
-        if (!$("cues").childElementCount) cueWait = setTimeout(cues, 6000);
-      }, { once: true });
-      $("cues").append(hand);
-    }
+  // A finger shows the job to do now, and again whenever nothing has been tried for a while.
+  function cue() {
+    const step = !gesture && !pending && !cheer ? stepNow() : null;
+    if (!step || $("cues").childElementCount || clock - lastTry < 5) return;
+    lastTry = clock;
+    const at = plan && rockBox(plan.mover, layout[plan.mover], view.width, view.height, grown());
+    const left = new Set(visit.wiped), patches = algaePatches.map(() => 0);
+    algae.forEach((mark, i) => { if (!left.has(i)) patches[mark.patch]++; });
+    const [px, py] = algaePatches[patches.indexOf(Math.max(...patches))];
+    const [x, y, dx, dy] = { feed: [.5, .15, 0, 13], wipe: [px - .08, py - .03, 62, 26],
+      rock: at ? [at.x / view.width, at.y / view.height, plan.target * view.width - at.x, 0] : [] }[step];
+    const hand = $("hand").content.firstElementChild.cloneNode(true);
+    hand.dataset.cue = step;
+    hand.style.left = x * 100 + "%";
+    hand.style.top = y * 100 + "%";
+    hand.style.setProperty("--swipe-x", dx + "px");
+    hand.style.setProperty("--swipe-y", dy + "px");
+    hand.addEventListener("animationend", () => hand.remove(), { once: true });
+    $("cues").append(hand);
   }
 
   function burst(kind, x, y, count, life = .8) {
@@ -121,18 +145,15 @@ async function open(opened = 1) {
     }
   }
 
-  function feed(point) {
-    if (point.y > topWater || !active() || visit.bites.every(n => n === meal) || clock < nextPellet || pellets.length >= 22) return;
+  // Food falls from the water above the finger, wherever in the tank that is.
+  function feed(x, count = 1) {
+    if (!hungry() || (count === 1 && clock < nextPellet)) return;
     nextPellet = clock + .21;
-    const y = clamp(point.y + .022, .104, topWater - .008);
-    const x = point.x;
-    ripples.push({ x, y: y - .018, age: 0 });
-    if (x > .65) {
-      if (clock - shyOffered > 6) shyStarted = clock;
-      shyOffered = clock;
+    for (let i = 0; i < count && pellets.length < 22; i++) {
+      const at = clamp(x + (i - (count - 1) / 2) * .035, .03, .97), n = pellets.length;
+      pellets.push({ x: at, y: .125 + .02 * (i % 2), age: 0, r: 2.9 + n % 3 * .55, drift: (n % 5 - 2) * .0068 });
     }
-    const n = pellets.length;
-    pellets.push({ x, y, age: 0, r: 2.9 + n % 3 * .55, drift: (n % 5 - 2) * .0068 });
+    ripples.push({ x: clamp(x, .03, .97), y: .11, age: 0 });
   }
 
   function wipe(from, to) {
@@ -151,7 +172,7 @@ async function open(opened = 1) {
 
   function waitingTimer() {
     if (active() && jobsDone(visit).every(Boolean))
-      growthAt = Math.max(clock + .72, hideAfter === Infinity ? 0 : hideAfter + .9);
+      growthAt = clock + 1.1;
   }
 
   function rockHit(p) {
@@ -161,19 +182,6 @@ async function open(opened = 1) {
       if (((q.x - b.x) / Math.max(22, b.w * .57)) ** 2 + ((q.y - b.y) / Math.max(22, b.h * .58)) ** 2 <= 1) return i;
     }
     return -1;
-  }
-
-  function mossHit(p) {
-    if (clearGlass(visit.wiped)) return false;
-    const erased = new Set(visit.wiped);
-    return algae.some((mark, i) => !erased.has(i) && gap(p, mark) <= mark.size * .85 + .018);
-  }
-
-  function fishHit(p) {
-    const span = sizeOf();
-    const hit = fish => Math.abs(fish.x - p.x) * view.width < Math.max(22, span * .47) &&
-      Math.abs(fish.y - p.y) * view.height < Math.max(22, span * .21);
-    return residents.findIndex(hit);
   }
 
   function cursor(e) {
@@ -189,26 +197,27 @@ async function open(opened = 1) {
   }
 
   function pointDown(e) {
-    if (gesture || !e.isPrimary || e.button !== 0 || !canWalk() || result) return;
+    if (gesture || !e.isPrimary || e.button !== 0 || !canWalk()) return;
     if (view.width !== canvas.clientWidth || view.height !== canvas.clientHeight) resize();
-    const p = cursor(e);
-    const id = rockHit(p), fish = fishHit(p);
-    const mode = modeAt(p, { rocks: id, moss: mossHit(p), fish, active: active() });
-    if (mode !== "look") removeCue(mode);
+    const mode = stepNow(), p = cursor(e);
+    if (!mode) return;
+    if (pending) finishDrop();
+    if (den) return;
+    const id = mode === "rock" ? rockHit(p) : -1;
+    $("cues").replaceChildren();
+    // A finger that found nothing to take hold of is shown the way soon.
+    lastTry = mode === "rock" && id < 0 ? clock - 4.2 : clock;
+    if (mode === "rock" && id < 0) return;
     canvas.setPointerCapture(e.pointerId);
     audio.unlock();
-    gesture = { pointer: e.pointerId, mode, id, fish, at: p, from: p, moved: false, lastMove: clock };
+    gesture = { pointer: e.pointerId, mode, id, at: p, from: p, moved: false, lastMove: clock };
+    if (mode === "feed") feed(p.x, 3);
+    if (mode === "wipe") wipe(p, p);
     if (mode === "rock") {
-      if (pending) finishDrop();
       const b = rockBox(id, layout[id], view.width, view.height, grown());
       gesture.offsetX = layout[id].x - p.x;
       gesture.offsetY = b.y - p.y * view.height;
     }
-    if (mode === "wipe") {
-      interest = { ...p, until: clock + 2.3 };
-      wipe(p, p);
-    }
-    if (mode === "fish") residents[fish].gaze = { ...p, until: clock + 1.4 };
   }
 
   function pointMove(e) {
@@ -217,21 +226,9 @@ async function open(opened = 1) {
     if (!g.moved && gap(g.from, p) * view.unit < 6) return;
     g.moved = true;
     g.lastMove = clock;
-    if (g.mode === "rock") {
-      moveRock(p);
-      shelter = undefined;
-    }
-    // A rub that began on clear glass cleans as soon as it runs over the green.
-    if (sweepFrom(g.mode, g.at, p, mossHit) && active()) {
-      g.mode = "wipe";
-      removeCue("wipe");
-    }
-    if (g.mode === "wipe") {
-      interest = { ...p, until: clock + 2.3 };
-      wipe(g.at, p);
-    }
-    if (g.mode === "feed") feed(p);
-    if (g.mode === "look") interest = { ...p, until: clock + 1.4 };
+    if (g.mode === "rock") moveRock(p);
+    if (g.mode === "wipe") wipe(g.at, p);
+    if (g.mode === "feed") feed(p.x);
     g.at = p;
   }
 
@@ -240,8 +237,14 @@ async function open(opened = 1) {
     if (!g || (e && e.pointerId !== g.pointer)) return;
     gesture = undefined;
     if (canvas.hasPointerCapture(g.pointer)) canvas.releasePointerCapture(g.pointer);
+    lastTry = clock;
     if (g.mode === "rock" && g.moved) {
-      pending = { id: g.id, target: arrangeRocks(layout, g.id, layout[g.id].x, aspect()) };
+      const x = layout[g.id].x, taken = denTaken(x, plan.target, tries);
+      if (!taken) tries++;
+      // Near enough: it goes the last bit by itself.
+      const target = taken ? layout.map((p, i) => i === g.id ? { x: plan.target, bottom: 0 } : { x: p.x, bottom: p.bottom }) :
+        arrangeRocks(layout, g.id, x, aspect());
+      pending = { id: g.id, target, taken };
       if (immediately || motion.matches) finishDrop();
     }
     waitingTimer();
@@ -249,16 +252,19 @@ async function open(opened = 1) {
 
   function finishDrop() {
     if (!pending) return;
-    const { id, target } = pending;
+    const { id, target, taken } = pending;
     pending = undefined;
     layout = target;
-    const box = rockBox(id, layout[id], view.width, view.height, grown());
-    burst("sand", box.x / view.width, (box.y + box.h * .35) / view.height, 11, .72);
+    const at = rockBox(id, layout[id], view.width, view.height, grown());
+    burst("sand", at.x / view.width, (at.y + at.h * .35) / view.height, 16, .8);
     audio.cue("rock");
-    record = store.update(current => ({ ...current, rocks: layout }));
-    shelter = shelterFor(layout, id, aspect());
-    shelter.start = clock;
-    shelter.peeked = false;
+    lastTry = clock - 3.5;
+    if (!taken || visit.sheltered) return;
+    record = store.update(current => ({ ...current, rocks: layout.map(({ x, bottom }) => ({ x, bottom })) }));
+    den = { rock: id, side: plan.side, start: clock, stage: 0, since: clock };
+    cheer = praise.rock;
+    cheerUntil = Infinity;
+    jobsUI();
   }
 
   function settle(dt) {
@@ -268,50 +274,26 @@ async function open(opened = 1) {
     for (const [i, p] of layout.entries()) {
       const box = rockBox(i, target[i], view.width, view.height, grown());
       const y = rockBox(i, p, view.width, view.height, grown()).y;
-      const close = Math.abs(box.y - y) < 1;
-      p.x = target[i].x;
+      const close = Math.abs(box.y - y) < 1 && Math.abs(p.x - target[i].x) * view.width < 1;
+      p.x = mix(p.x, target[i].x, exp(9, dt));
       p.dragY = close ? box.y : mix(y, box.y, exp(5, dt));
       ready &&= close;
     }
     if (ready) finishDrop();
   }
 
-  function swim(fish, goal, dt, pace = 3) {
-    fish.x = mix(fish.x, goal.x, exp(pace, dt));
-    fish.y = mix(fish.y, goal.y, exp(pace, dt));
-    fish.z = mix(fish.z, goal.z ?? 25, exp(3.6, dt));
-    const yaw = goal.turn ?? fish.turn;
-    const limit = Math.PI / 2 - 50 * Math.PI / 180;
-    fish.turn = Math.sign(yaw || fish.turn) * mix(Math.abs(fish.turn), clamp(Math.abs(yaw), limit, 1.69), exp(6.7, dt));
-    fish.pitch = mix(fish.pitch, goal.pitch ?? 0, exp(7, dt));
-    fish.swim += motion.matches ? 0 : dt * (pace > 4 ? 1.9 : 1);
-  }
-
-  function idle(i, t) {
-    const [x, y, side] = startHomes[i];
-    const still = motion.matches ? 0 : t;
-    const rate = [.84, .57, .72][i];
-    const drift = [.14, .08, .17][i];
-    const wobble = still * rate + i * 1.2;
-    return { x: x + drift * Math.sin(wobble) * (motion.matches ? 0 : 1),
-      y: y + (motion.matches ? 0 : .057 * Math.sin(wobble * .84)),
-      z: i === 1 ? -1 : 24,
-      turn: side * (1.44 + .17 * Math.sin(wobble * .78)) };
-  }
-
-  function orient(fish, toward) {
-    return (toward.x < fish.x ? -1 : 1) * (1.26 + .11 * Math.min(1, gap(fish, toward) * 5));
-  }
-
+  // The nearest food not yet picked by another fish.
   function availablePellet(i, fish, picked) {
-    if (result || growthAt !== undefined || record.released || visit.bites[i] >= meal) return null;
-    if (clock < fish.cooldown) return null;
-    // The shy fish waits near the right-hand rocks and needs food within reach.
-    if (i === 1 && (clock - shyStarted < .82 || clock - shyOffered > 9)) return null;
+    if (!hungry() || visit.bites[i] >= meal || clock < fish.cooldown) return null;
+    if (i === 1 && !shyComesOut(visit.bites)) return null;
+    if (fish.target && !fish.target.eaten && pellets.includes(fish.target) && !picked.has(fish.target)) {
+      picked.add(fish.target);
+      return fish.target;
+    }
     let dist = Infinity, nearest;
     for (const p of pellets) {
-      if (p.eaten || picked.has(p) || (i === 1 && p.x < .653)) continue;
-      const d = gap(fish, p) + (i !== 1 && p.x > .68 ? .085 : 0);
+      if (p.eaten || picked.has(p) || p.y > .80) continue;
+      const d = gap(fish, p);
       if (d < dist) { dist = d; nearest = p; }
     }
     if (nearest) picked.add(nearest);
@@ -325,99 +307,80 @@ async function open(opened = 1) {
     burst("air", pellet.x, pellet.y, 6, .64);
     audio.cue("secured");
     visit.bites[i] = Math.min(meal, visit.bites[i] + 1);
+    if (visit.bites[i] === meal) fullAt[i] = clock;
+    lastTry = clock;
     jobsUI();
     waitingTimer();
   }
 
   function seekPellet(i, fish, p, dt) {
-    const span = sizeOf();
-    const turn = fish.target === p ? fish.targetTurn : orient(fish, p);
-    fish.target = p;
-    fish.targetTurn = turn;
-    const x = clamp(p.x - Math.sign(turn) * span * .36 / view.width, span * .35 / view.width, 1 - span * .35 / view.width);
-    const y = clamp(p.y + span * .055 / view.height, .10, .83);
-    const goal = { x, y, turn, z: 40, pitch: -.10 };
-    swim(fish, goal, dt, [5.5, 3.75, 4.65][i]);
+    const reach = sizeOf() * .36 / view.width, side = reach * 1.35;
+    if (fish.target !== p) {
+      fish.target = p;
+      fish.bite = p.x < side ? -1 : p.x > 1 - side ? 1 : Math.abs(p.x - fish.x) > .03 ? Math.sign(p.x - fish.x) : fish.face;
+    }
+    const goal = { x: p.x - fish.bite * reach, y: clamp(p.y + .02, .12, .82), z: 40, face: fish.bite };
+    swimTo(fish, goal, dt, box(), SWIM.food * [1, .8, .92][i]);
     const near = gap(fish, goal);
-    fish.mouth = near < .095 ? Math.max(.19, 1 - near * 10) : 0;
-    const aligned = Math.abs(angle(fish.turn, turn)) < .55;
-    if (aligned && near < .042 && p.age > .25) takeBite(i, fish, p);
+    fish.mouth = near < .11 ? Math.max(.19, 1 - near * 8) : 0;
+    if (near < .05 && fish.turn * fish.bite > .9 && p.age > .2) takeBite(i, fish, p);
   }
 
-  function doPeek(fish, dt) {
-    const den = shelter;
-    const span = sizeOf();
-    const box = rockBox(den.rock, layout[den.rock], view.width, view.height, grown());
-    const front = den.side;
-    const early = clock - den.start < .66;
-    const edge = box.x + front * box.w * .40;
-    const y = (box.y - box.h * .085) / view.height;
-    const goal = { x: (edge - front * span * (early ? .55 : .16)) / view.width,
-      y: early ? y - .08 : y, z: 11, turn: front * 1.12 };
-    if (!early) fish.peek = { rock: den.rock, side: front };
-    swim(fish, goal, dt, early ? 3.6 : 5);
-    if (den.peeked || clock - den.start < 1.14) return;
-    den.peeked = true;
-    hideAfter = clock;
-    burst("air", den.faceX, y - .026, 5);
-    if (!visit.sheltered) {
+  // The shy fish and its new den: over to it, in behind the rock, and a face looking out.
+  function hideAway(fish, dt) {
+    const rock = rockBox(den.rock, layout[den.rock], view.width, view.height, grown()), span = sizeOf(), side = den.side;
+    const y = (rock.y + rock.h * .06) / view.height, edge = rock.x + side * rock.w * .46, age = clock - den.since;
+    const goals = [
+      { x: (edge + side * span * .62) / view.width, y: y - .03, z: 5, face: -side },
+      { x: (rock.x - side * rock.w * .16) / view.width, y, z: -25, face: -side },
+      { x: (edge - side * span * .06) / view.width, y, z: -18, face: side },
+    ];
+    const goal = goals[Math.min(den.stage, 2)];
+    goal.x = clamp(goal.x, span * .5 / view.width, 1 - span * .5 / view.width);
+    const far = swimTo(fish, goal, dt, box(), den.stage === 2 ? .3 : SWIM.den);
+    if (den.stage < 2 && (far < .06 && age > (den.stage ? .75 : .1) || age > 2.4)) {
+      den.stage++;
+      den.since = clock;
+    } else if (den.stage === 2 && (far < .04 && fish.turn * side > 1.2 || age > 2.6)) {
+      den.stage = 3;
+      den.since = clock;
+      burst("air", (edge + side * span * .3) / view.width, y - .03, 7, 1.1);
+      audio.cue("recovered");
+    } else if (den.stage === 3 && age > .9 && !visit.sheltered) {
       visit.sheltered = true;
-      jobsUI();
       waitingTimer();
+      jobsUI();
     }
   }
 
   function updateFish(dt) {
-    const picked = new Set();
+    const picked = new Set(), step = stepNow(), margin = sizeOf() * .5 / view.width + .014;
     for (const i of [0, 2, 1]) {
       const fish = residents[i];
-      fish.peek = null;
-      const p = !result && availablePellet(i, fish, picked);
+      const p = availablePellet(i, fish, picked);
       const bump = clock - fish.ate;
       fish.mouth = bump < .26 ? Math.max(0, 1 - bump / .26) : 0;
       fish.size = bump < .37 && !motion.matches ? 1 + .08 * Math.sin(bump / .37 * Math.PI) : 1;
-      const margin = sizeOf() * .48 / view.width + .014;
       if (result) {
         const x = [.218, .5, .782][i];
         const stagger = Math.max(0, sizeOf() / (.282 * view.width) - .96) * .205;
         const y = .42 + (i - 1) * stagger;
         const grow = motion.matches ? 1 : clamp(result.age / 1.3, 0, 1);
-        swim(fish, { x, y, turn: 1.48, z: 97 }, dt, 4.1);
+        swimTo(fish, { x, y, z: 97, face: 1 }, dt, box(), SWIM.line);
         fish.size = mix(fishWidth(result.before, view.width, view.height) / sizeOf(), 1, grow);
-        continue;
+      } else if (p) seekPellet(i, fish, p, dt);
+      else if (i === 1 && den) hideAway(fish, dt);
+      else if (i === 1 && step === "rock" && plan) {
+        // It waits over the marked place, a little uneasy, and looks toward the rock.
+        const top = rockBox(plan.mover, { x: plan.target, bottom: 0 }, view.width, view.height, grown());
+        const uneasy = motion.matches ? 0 : .012 * Math.sin(clock * 7);
+        swimTo(fish, { x: clamp(plan.target - plan.side * .02 + uneasy, margin, 1 - margin),
+          y: (top.y - top.h * .5 - sizeOf() * .30) / view.height, z: 90, face: plan.side }, dt, box(), .4);
+      } else if (motion.matches) swimTo(fish, { x: startHomes[i][0], y: startHomes[i][1], face: startHomes[i][2] }, dt, box());
+      else {
+        const goal = stroll(fish, i, clock, margin);
+        strolled(fish, swimTo(fish, goal, dt, box()), i, clock);
       }
-      if (p) {
-        seekPellet(i, fish, p, dt);
-        continue;
-      }
-      const gaze = fish.gaze?.until > clock ? fish.gaze : null;
-      if (i === 1 && shelter && !gaze && clock - shelter.start < 5.9) {
-        doPeek(fish, dt);
-        continue;
-      }
-      const goal = idle(i, clock);
-      if (i === 1 && visit.bites[i] < meal && pellets.length &&
-          (clock - shyOffered > 9 || clock - shyStarted < .82)) {
-        const right = layout.reduce((a, b) => a.x > b.x ? a : b);
-        goal.x = right.x - .07;
-        goal.y = Math.min(.81, floorLine - (right.bottom + .068) * view.unit / view.height);
-        goal.z = 8;
-        goal.turn = -1;
-      }
-      if (gaze) {
-        goal.x = fish.x;
-        goal.y = fish.y;
-        goal.turn = (gaze.x - fish.x < 0 ? -1 : 1) * .55;
-        goal.z = 63;
-      } else if (i === 2 && interest?.until > clock) {
-        goal.x = interest.x;
-        goal.y = clamp(interest.y + .025, .17, .77);
-        goal.z = 94;
-        goal.turn = orient(fish, interest) * .83;
-      }
-      if (bump < .29 && !motion.matches) goal.y -= .025 * Math.sin(bump / .29 * Math.PI);
-      goal.x = clamp(goal.x, margin, 1 - margin);
-      swim(fish, goal, dt, i === 2 ? 2.65 : 2);
     }
   }
 
@@ -454,10 +417,12 @@ async function open(opened = 1) {
     result = { before, age: 0, grew };
     pellets = [];
     $("cues").replaceChildren();
-    $("line").hidden = true;
     $("pause").hidden = true;
     $("legend").hidden = !grew;
     $("result").hidden = false;
+    $("step").hidden = true;
+    $("next").hidden = !grew;
+    $("next").textContent = nextWords[day - 1];
     $("title").textContent = !grew ? "오늘도 잘 돌봤어요." :
       day === totalDays ? "바다로 갈 준비가 됐어요!" : "세 마리가 함께 자랐어요!";
     $("dive").hidden = trial && (!grew || day === totalDays);
@@ -469,17 +434,24 @@ async function open(opened = 1) {
   }
 
   function resetScene() {
-    result = shelter = interest = growthAt = undefined;
-    hideAfter = Infinity;
-    shyStarted = shyOffered = -Infinity;
+    result = den = growthAt = undefined;
+    cheer = null;
     residents = startingFish();
-    layout = record.rocks.map(p => ({ ...p }));
+    setRocks();
     visit = freshJobs();
+    fullAt.fill(0);
     $("legend").hidden = true;
     $("pause").hidden = false;
     $("result").hidden = true;
     jobsUI();
     renderGlass();
+  }
+
+  // Each visit begins with one rock lying alone, on a tank of any shape.
+  function setRocks() {
+    tries = 0;
+    plan = denPlan(day, aspect());
+    layout = plan.layout.map(p => ({ ...p }));
   }
 
   function resize() {
@@ -488,13 +460,20 @@ async function open(opened = 1) {
       finishDrop();
     }
     view.resize();
+    if (!record.released && !den && !result && growthAt === undefined) setRocks();
     renderGlass();
     draw();
   }
 
   function draw() {
     view.draw({ residents, layout, grown: grown(), result, clock: motion.matches ? 0 : clock,
-      pellets, particles, ripples, trail });
+      pellets, particles, ripples, trail, plates: active() ? plates() : [],
+      den: stepNow() === "rock" && !pending && !cheer ? { target: plan.target, mover: plan.mover, held: gesture?.mode === "rock", fish: residents[1] } : null });
+  }
+
+  function plates() {
+    return residents.map((fish, i) => ({ x: fish.x, y: fish.y, eaten: visit.bites[i], of: meal,
+      full: visit.bites[i] >= meal })).filter((plate, i) => !plate.full || clock - fullAt[i] < 1.8);
   }
 
   function frame(now) {
@@ -503,10 +482,12 @@ async function open(opened = 1) {
     if (canWalk()) {
       clock += dt;
       if (result) result.age += dt;
-      if (gesture?.mode === "feed" && gesture.moved && gesture.at.y <= topWater && clock - gesture.lastMove < .30) feed(gesture.at);
+      if (gesture?.mode === "feed" && gesture.moved && clock - gesture.lastMove < .30) feed(gesture.at.x);
       settle(dt);
       updatePieces(dt);
       updateFish(dt);
+      if (cheer && clock >= cheerUntil) { cheer = null; lastTry = clock - 4.4; jobsUI(); }
+      cue();
       if (growthAt !== undefined && clock >= growthAt && !pending) showGrowth();
       draw();
     }
@@ -537,7 +518,7 @@ async function open(opened = 1) {
   document.addEventListener("visibilitychange", interrupt);
   const watch = new ResizeObserver(resize);
   watch.observe(canvas);
-  $("return").onclick = () => afterKeyPress($("return"), () => { resetScene(); showLine("다시 만나서 반가워요."); });
+  $("return").onclick = () => afterKeyPress($("return"), resetScene);
   $("again").onclick = () => afterKeyPress($("again"), () => {
     if (!trial || !result || day >= totalDays) return;
     day += 1;
@@ -546,7 +527,6 @@ async function open(opened = 1) {
     history.replaceState(null, "", url);
     record = store.read();
     resetScene();
-    showLine("오늘도 함께 돌봐요.");
   });
   if (trial) $("dive").href = "reef.html?habitsTrial=1";
   else {
@@ -577,7 +557,7 @@ async function open(opened = 1) {
       return crop.toDataURL("image/png");
     };
     const photos = [still(0), still(sizeStage(record, totalDays)),
-      record.homecoming?.photo ?? "compare-grouper-past.png?v=kid52"];
+      record.homecoming?.photo ?? "compare-grouper-past.png?v=kid53"];
     const gallery = $("archive");
     for (const [i, title] of ["처음 온 날", "자란 모습", "바다로 간 날"].entries()) {
       const card = document.createElement("button"), image = document.createElement("img");
@@ -628,10 +608,8 @@ async function open(opened = 1) {
   $("loading").hidden = true;
   $("jobs").hidden = $("pause").hidden = false;
   jobsUI();
-  if (day === 1 && firstCare(record, day) && (trial || !yearRecords.year.heard.summer)) showLine("어린 자바리 세 마리를 부탁해요. 튼튼해지면 바다로 보내 줘요.", true);
-  else showLine(day === 1 && firstCare(record, day) ? "어린 자바리 세 마리를 함께 돌봐요." : "오늘도 함께 돌봐요.");
   resize();
-  cues();
+  if (day === 1 && firstCare(record, day)) speak(welcome, () => { previous = undefined; lastTry = clock - 4; });
   readied = true;
   waitingTimer();
   requestAnimationFrame(frame);

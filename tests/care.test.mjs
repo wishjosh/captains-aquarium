@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  algae, arrangeRocks, careKey, careStore, clearGlass, finishCare, firstCare, freshJobs,
-  jobsDone, meal, modeAt, normalizeCare, rocks, seasonDay, shelterFor, sizeStage, sweepFrom, trialDay, wipeMarks,
-} from "../site/studies/captain-dive/care-rules.mjs?v=kid52";
-import { journeyKey, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid52";
+  algae, arrangeRocks, careKey, careStep, careStore, jobParts, shyComesOut, clearGlass, finishCare, firstCare, freshJobs, denPlan, denTaken, denSnap,
+  jobsDone, meal, normalizeCare, rocks, seasonDay, sizeStage, trialDay, wipeMarks,
+} from "../site/studies/captain-dive/care-rules.mjs?v=kid53";
+import { SIDE, stroll, strolled, SWIM, swimTo } from "../site/studies/captain-dive/care-fish.mjs?v=kid53";
+import { journeyKey, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid53";
 
 const marks = algae.map((_, i) => i);
 const finished = { bites: [meal, meal, meal], wiped: marks, sheltered: true };
@@ -48,27 +49,14 @@ test("wiping follows the whole stroke and needs about 85 percent of the moss", (
   assert.deepEqual(jobsDone({ ...finished, wiped }), [true, false, true]);
 });
 
-test("gesture begins on the frontmost actionable surface", () => {
-  const top = { x: .55, y: .2 };
-  const action = { rocks: 1, moss: true, fish: 0, active: true };
-  assert.equal(modeAt(top, action), "wipe");
-  assert.equal(modeAt(top, { ...action, moss: false }), "rock");
-  assert.equal(modeAt(top, { ...action, rocks: -1 }), "wipe");
-  assert.equal(modeAt(top, { ...action, rocks: -1, moss: false }), "fish");
-  assert.equal(modeAt(top, { ...action, rocks: -1, moss: false, fish: -1 }), "feed");
-  assert.equal(modeAt(top, { ...action, rocks: -1, fish: -1, active: false }), "look");
-});
-
 test("piling, moving a support and corner drops retain every rock", () => {
   const start = blank().rocks;
   const dropped = arrangeRocks(start, 0, start[1].x, 1);
   assert.ok(dropped[0].bottom > 0);
-  const freed = arrangeRocks(dropped, 1, -2, 1);
+  const freed = arrangeRocks(dropped, 1, .6, 1);
   assert.equal(freed[0].bottom, 0);
   assert.equal(freed[1].bottom, 0);
   assert.ok(freed[1].x > 0);
-  const side = shelterFor(freed, 1, 1);
-  assert.ok(side.faceX > freed[1].x && side.faceX < .94);
   const corner = arrangeRocks(freed, 2, 0, 1);
   assert.equal(corner.length, rocks.length);
   assert.ok(corner[2].x > 0 && corner.every(p => p.bottom >= 0));
@@ -96,12 +84,56 @@ test("the care store writes a single new key and respects journey resets", () =>
   assert.equal(data.has(careKey), false);
 });
 
-test("a rub that starts on clear glass cleans once it runs over the green, and food still falls at the top", () => {
-  const green = p => Math.hypot(p.x - .5, p.y - .5) < .1;
-  assert.equal(sweepFrom("look", { x: .2, y: .5 }, { x: .8, y: .5 }, green), true);
-  assert.equal(sweepFrom("fish", { x: .3, y: .5 }, { x: .45, y: .5 }, green), true);
-  assert.equal(sweepFrom("look", { x: .1, y: .8 }, { x: .9, y: .8 }, green), false);
-  assert.equal(sweepFrom("rock", { x: .2, y: .5 }, { x: .8, y: .5 }, green), false);
-  assert.equal(sweepFrom("feed", { x: .5, y: .1 }, { x: .5, y: .2 }, () => true), false);
-  assert.equal(sweepFrom("feed", { x: .5, y: .2 }, { x: .5, y: .5 }, green), true);
+test("the shy fish joins in once the others have begun, wherever the food falls", () => {
+  assert.equal(shyComesOut([2, 0, 1]), false);
+  assert.equal(shyComesOut([2, 0, 2]), true);
+  assert.equal(shyComesOut([meal, 0, meal]), true);
+});
+
+test("the screen always names the one job to do next and why, until all three are done", () => {
+  const jobs = freshJobs(), named = () => careStep(jobs, 1);
+  assert.equal(named().id, "feed");
+  jobs.bites = [meal, 2, meal];
+  assert.equal(named().id, "feed");
+  jobs.bites = [meal, meal, meal];
+  assert.equal(named().id, "wipe");
+  assert.deepEqual(jobParts(jobs), [1, 0, 0]);
+  jobs.wiped = marks;
+  assert.equal(named().id, "rock");
+  assert.notEqual(careStep(jobs, 1).why, careStep(jobs, 2).why);
+  assert.ok(named().why && named().words);
+  jobs.sheltered = true;
+  assert.equal(named(), null);
+});
+
+test("each season has a den to make: a rock to bring, in the tank and not there already", () => {
+  for (const shape of [1, .62, .5]) for (let day = 1; day <= 4; day++) {
+    const aspect = shape * (1.12 + .09 * (day - 1)), { layout, mover, target, side } = denPlan(day, aspect);
+    assert.equal(layout.length, rocks.length);
+    assert.ok(target > .1 && target < .9);
+    assert.ok(Math.abs(layout[mover].x - target) > denSnap * (shape === 1 ? 2 : 1.5), `day ${day} ${shape}: ${layout[mover].x} ${target}`);
+    // The den opens away from the big rock.
+    assert.equal(Math.sign(target - layout[0].x), side);
+  }
+  assert.equal(denTaken(.5, .45, 0), true);
+  assert.equal(denTaken(.8, .45, 1), false);
+  assert.equal(denTaken(.8, .45, 2), true);
+});
+
+test("a fish swims nose first, turns through the front and stays in the tank", () => {
+  for (const step of [1 / 60, 1 / 30]) for (const box of [{ w: 380, h: 590 }, { w: 560, h: 340 }]) for (let i = 0; i < 3; i++) {
+    const fish = { x: .5, y: .5, z: 25, vx: 0, vy: 0, turn: SIDE, face: 1, pitch: 0, swim: 0 };
+    let turns = 0, moved = 0;
+    for (let t = 0; t < 60; t += step) {
+      const before = { x: fish.x, turn: fish.turn, face: fish.face };
+      strolled(fish, swimTo(fish, stroll(fish, i, t, .13), step, box), i, t);
+      assert.ok(Math.abs(fish.turn - before.turn) <= SWIM.turn * step + 1e-9);
+      if (Math.abs(fish.vx) > .06) assert.ok(fish.vx * fish.turn > 0, "backward");
+      assert.ok(fish.x > .1 && fish.x < .9 && fish.y > .2 && fish.y < .7);
+      turns += fish.face !== before.face;
+      moved += Math.abs(fish.x - before.x);
+    }
+    assert.ok(turns > 3 && turns < 30, String(turns));
+    assert.ok(moved > 1.5, String(moved));
+  }
 });

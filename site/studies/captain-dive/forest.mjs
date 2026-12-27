@@ -1,30 +1,33 @@
 // Looking after the kelp forest of the white rock. The sea, the captain, the stick, the name
 // and the one button are those of the urchin game and of chapter three's camera.
-import { createWorld } from "./reef-world.mjs?v=kid52";
-import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid52";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid52";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid52";
-import { zAt } from "./reef-sea.mjs?v=kid52";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid52";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid52";
-import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid52";
-import { restoreScenery } from "./reef-robot.mjs?v=kid52";
-import { setBuoyAboard } from "./reef-boat.mjs?v=kid52";
-import { sailingSignal } from "./reef-boat-light.mjs?v=kid52";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid52";
-import { urchinStore } from "./urchin-rules.mjs?v=kid52";
-import { kelpGarden } from "./urchin-view.mjs?v=kid52";
-import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, sites, words } from "./forest-rules.mjs?v=kid52";
-import { forestProps, icons, kelpForest, levelsOf, measuringFrond, round } from "./forest-view.mjs?v=kid52";
-import { drawForestMap } from "./forest-note.mjs?v=kid52";
-import { visit } from "./jeju-visit.mjs?v=kid52";
-import { paint } from "./palette.mjs?v=kid52";
-import { handPhoto } from "./hand-photo.mjs?v=kid52";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid52";
-import { forestHands } from "./forest-hand-ui.mjs?v=kid52";
-import { MEASURE_SPAN, plantInCurrent } from "./forest-hand-rules.mjs?v=kid52";
-import { ARC, EDGE, WAYS, glideStep, reachPose, seedlingLean, standFor, standOff, wayRound } from "./reef-restore-hands.mjs?v=kid52";
-import { handWork } from "./reef-restore-work.mjs?v=kid52";
+import { createWorld } from "./reef-world.mjs?v=kid53";
+import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid53";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid53";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid53";
+import { zAt } from "./reef-sea.mjs?v=kid53";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid53";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid53";
+import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid53";
+import { restoreScenery } from "./reef-robot.mjs?v=kid53";
+import { setBuoyAboard } from "./reef-boat.mjs?v=kid53";
+import { sailingSignal } from "./reef-boat-light.mjs?v=kid53";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid53";
+import { createCall } from "./reef-call.mjs?v=kid53";
+import { backCloses } from "./reef-guide-view.mjs?v=kid53";
+import { urchinStore } from "./urchin-rules.mjs?v=kid53";
+import { kelpGarden } from "./urchin-view.mjs?v=kid53";
+import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, sites, words } from "./forest-rules.mjs?v=kid53";
+import { forestProps, icons, kelpForest, levelsOf, measuringFrond, round } from "./forest-view.mjs?v=kid53";
+import { drawForestMap } from "./forest-note.mjs?v=kid53";
+import { visit } from "./jeju-visit.mjs?v=kid53";
+import { paint } from "./palette.mjs?v=kid53";
+import { handPhoto } from "./hand-photo.mjs?v=kid53";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid53";
+import { bracePullFeet } from "./far-pull-pose.mjs?v=kid53";
+import { forestHands } from "./forest-hand-ui.mjs?v=kid53";
+import { MEASURE_SPAN, plantInCurrent } from "./forest-hand-rules.mjs?v=kid53";
+import { ARC, EDGE, WAYS, glideStep, reachPose, seedlingLean, standFor, standOff, wayRound } from "./reef-restore-hands.mjs?v=kid53";
+import { handWork } from "./reef-restore-work.mjs?v=kid53";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
@@ -37,7 +40,6 @@ else open().catch(error => {
   $("urchin-loading").textContent = "바다를 불러오지 못했어요. 배로 돌아가서 다시 해 봐요.";
 });
 
-const speakerArt = { "할아버지": "talk-grandpa.webp", "해녀 삼촌": "talk-haenyeo.webp", "감태 박사님": "talk-morgan.webp" };
 const nameOf = job => job.kind === "s" ? guests.find(g => g.s === job.s).name : jobNames[job.kind].name;
 // How high over its place each name stands.
 const lift = { p: 1.1, c: 1.75, m: 1.75, s: .55 };
@@ -49,7 +51,7 @@ async function open() {
   const world = await createWorld(canvas, false, true, bareRocks);
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("./forest-hands.css?v=kid52", import.meta.url);
+  css.href = new URL("./forest-hands.css?v=kid53", import.meta.url);
   document.head.append(css);
   const store = forestStore(storage), audio = new CaptureAudio();
   // A later day of the forest, straight from the address. Trials only.
@@ -118,21 +120,15 @@ async function open() {
     accepts: () => encounter?.spot.kind === "s",
     start() { audio.unlock(); letGo(); return true; },
   });
-  const hands = forestHands(hud, job => !doing || doing.job === job ? startJob(job) : false, finishJob);
+  const hands = forestHands(hud, canvas, job => !doing || doing.job === job ? startJob(job) : false, finishJob, audio);
   const rootBeds = tags.map(() => { const bed = new world.T.Group(); world.scene.add(bed); return bed; });
   const plant = handWork(world, hud, rootBeds, `<svg viewBox="-52 -52 104 104" aria-hidden="true">${round}${icons.p}</svg><b>꾹 눌러 심어요</b>`);
   const palm = new world.T.Vector3(), elbow = new world.T.Vector3();
   for (const guest of record.guests) leaders.set(guest.s, settle(guest, false));
 
-  function say(text, seconds = 1.8, speaker = null) {
+  const calls = createCall({ back: backCloses(), stop: letGo });
+  function say(text, seconds = 1.8) {
     said.lastElementChild.lastElementChild.textContent = text;
-    const [face, name] = [said.firstElementChild, said.lastElementChild.firstElementChild];
-    face.hidden = name.hidden = !speaker;
-    if (speaker) {
-      name.textContent = speaker;
-      face.src = speakerArt[speaker] + "?v=kid52";
-    }
-    said.classList.toggle("radio", !!speaker);
     said.hidden = !text;
     saidUntil = time + seconds;
   }
@@ -181,7 +177,8 @@ async function open() {
     hud.hidden = false;
     showChips();
     const radio = radioLine(record);
-    say(radio.text, 5, radio.who);
+    calls.reset();
+    calls.add(radio.text, { speaker: radio.who, valid: () => stage === "play" && !began });
   }
   function press() {
     if (stage === "play" && !button.hidden) {
@@ -385,7 +382,7 @@ async function open() {
       const net = handJob.kind === "c";
       const base = { x: handJob.x, y: handJob.y + (net ? 1.12 : .06), z: handJob.z + .12 };
       const screen = world.project(base);
-      hands.draw(handJob, screen, world.project({ ...base, y: handJob.y + 1.5 }), top);
+      hands.draw(handJob, screen, world.project({ ...base, y: handJob.y + 1.5 }), top, dt);
       if (measuring) measureAt = { base, side: screen.x < width / 2 ? -1 : 1 };
     } else hands.draw(null);
     glow.visible = !!subject && playing && !measuring;
@@ -415,6 +412,7 @@ async function open() {
     const dt = Math.min(.1, Math.max(0, (now - last) / 1000));
     last = now;
     if (document.hidden || rest.open) return;
+    if (calls.advance(dt, () => stage === "play" && !doing && !aim.held && !printLeft && !x && !z && !keys.size)) return;
     // Behind the result the sea only sways. A frame that took no time moves nothing.
     const steps = Math.max(1, Math.ceil(dt / .025));
     for (let i = 0; i < steps; i++) {
@@ -471,10 +469,19 @@ async function open() {
     for (const spare of beds.cargo.slice(1)) spare.visible = false;
     const measure = doing?.job.kind === "m", pulling = doing?.job.kind === "c";
     const input = hands.state;
+    let shift = null;
+    if (pulling) {
+      const job = doing.job, home = { x: job.x, y: job.y + 1.12, z: job.z + .12 };
+      const at = world.project(home), right = world.project({ ...home, x: home.x + 1 }), fore = world.project({ ...home, z: home.z + 1 });
+      const ax = right.x - at.x, ay = right.y - at.y, bx = fore.x - at.x, by = fore.y - at.y;
+      const det = ax * by - ay * bx || 1;
+      shift = { x: (input.x * by - input.y * bx) / det, z: (ax * input.y - ay * input.x) / det,
+        tension: input.tension, recoil: input.recoil ?? 0 };
+    }
     props.draw(plan.jobs, doing && {
       job: doing.job, u: planting ? planting.amount : input.amount,
       seed: planting?.age >= .28, lean: planting?.lean ?? 0,
-      shift: pulling ? { x: input.x / 42, z: input.y / 32 } : null,
+      shift,
     }, since, time, at);
     plant.wave(planting?.wave ? planting.job : null, planting?.wave ?? { u: 0 });
     plant.step(dt);
@@ -493,7 +500,24 @@ async function open() {
           captain.body.reach(side, palm, elbow, lean);
         }
       };
-    } else if (aim.pose && !measure && !pulling) {
+    } else if (pulling) {
+      const job = doing.job, lean = shift.tension;
+      const dx = player.x - job.x, dz = player.z - job.z, length = Math.hypot(dx, dz) || 1;
+      const braced = .24 * lean + .55 * shift.recoil;
+      pose.x += dx / length * braced;
+      pose.z += dz / length * braced;
+      pose.bend = -.001 - .42 * lean - .23 * shift.recoil;
+      pose.shining = true;
+      pose.hands = captain => {
+        for (const [side, sign] of [["l", 1], ["r", -1]]) {
+          const x = Math.cos(player.heading) * sign, z = Math.sin(player.heading) * sign;
+          palm.set(job.x + shift.x + x * .2, job.y + 1.12, job.z + .12 + shift.z + z * .2);
+          elbow.set(x * .75, .38, z * .75);
+          captain.body.reach(side, palm, elbow, .65 + .35 * lean);
+        }
+        bracePullFeet(captain, elbow, player.heading, lean);
+      };
+    } else if (aim.pose && !measure) {
       Object.assign(pose, { shining: true, bend: .001, hands: captain => cameraGesture(world.T, captain, aim.pose) });
     }
     if (!aim.pose || planting || measure || pulling) hideHandCamera(world.captain);
@@ -562,7 +586,7 @@ async function open() {
   $("pause").onclick = pause;
   $("forest-resume").onclick = () => rest.close();
   rest.addEventListener("close", () => { last = performance.now(); audio.ctx?.resume().catch(() => {}); });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && !calls.open) pause(); });
   for (const link of document.querySelectorAll("[data-boat]")) link.href = boatAddress;
   $("forest-again").onclick = begin;
   hud.addEventListener("pointerdown", e => {

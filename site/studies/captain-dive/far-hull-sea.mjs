@@ -1,17 +1,18 @@
 // The water under grandpa's big boat. The picture is what a diver sees looking up at the boat,
 // held the other way up: the boat's bottom lies below like the sea floor of chapters one to four,
 // the captain swims over it with his back to the view, and the view follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid52";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid52";
-import { SwimCamera } from "./kid-camera.mjs?v=kid52";
-import { createShip } from "./far-ship.mjs?v=kid52";
-import { softLight } from "./far-turtle-sea.mjs?v=kid52";
-import { makeRobot } from "./reef-robot.mjs?v=kid52";
-import { meshBuilder } from "./far-mesh.mjs?v=kid52";
-import { flat, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid52";
-import { SEA, SHADE, SHIP, VIEW, followStep, levelImage, shadeFor, standFor, viewOf, viewTall } from "./far-hull-swim.mjs?v=kid52";
-import { HAUL, lifting, spinShare, swell } from "./far-hull-work.mjs?v=kid52";
-import { paint } from "./palette.mjs?v=kid52";
+import { T, makeBreath } from "./reef-world.mjs?v=kid53";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid53";
+import { SwimCamera } from "./kid-camera.mjs?v=kid53";
+import { createShip } from "./far-ship.mjs?v=kid53";
+import { softLight } from "./far-turtle-sea.mjs?v=kid53";
+import { makeRobot } from "./reef-robot.mjs?v=kid53";
+import { meshBuilder } from "./far-mesh.mjs?v=kid53";
+import { flat, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid53";
+import { SEA, SHADE, SHIP, VIEW, followStep, levelImage, shadeFor, standFor, viewOf, viewTall } from "./far-hull-swim.mjs?v=kid53";
+import { HAUL, lifting, swell } from "./far-hull-work.mjs?v=kid53";
+import { bracePullFeet } from "./far-pull-pose.mjs?v=kid53";
+import { paint } from "./palette.mjs?v=kid53";
 
 const noise = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = u => { const t = Math.max(0, Math.min(1, u)); return t * t * (3 - 2 * t); };
@@ -169,25 +170,22 @@ function fouledNet(parent, at, R, D, N) {
   const { rows, cols } = NET, lines = strands(parent, rows * (cols - 1) + cols * (rows - 1), .055, NET.rope);
   const knots = NET.knotAt.map(() => mesh(parent, new T.IcosahedronGeometry(.23, 0), flat(paint.hullWork.knot)));
   const nodes = Array.from({ length: rows * cols }, () => vec()), slack = [0, 0, 0], half = [0, 0, 0];
-  const calm = new T.Color(NET.rope), hot = new T.Color(NET.taut), drag = vec(), was = vec(), flick = vec();
-  let fresh = true, flicked = 9;
+  const calm = new T.Color(NET.rope), hot = new T.Color(NET.taut), drag = vec();
+  let fresh = true;
   // How loose the upper edge is at a column: between two knots, as loose as they are together.
   const looseAt = j => [slack[2], (slack[2] + slack[0]) / 2, slack[0], (slack[0] + slack[1]) / 2, slack[1]][j];
   // `record` is the three knots of the record, `tug` the pull in hand if there is one, `gather`
   // how far the freed net has been bundled up toward `toward`.
-  function place(record, tug, gather, toward, time, dt) {
+  function place(record, tug, gather, toward, time, dt, beat) {
     for (let k = 0; k < 3; k++) {
       slack[k] += (Number(record[k] === 1) - slack[k]) * (fresh ? 1 : blend(9, dt));
       half[k] += (Number(record[k] > 0 && record[k] < 1) - half[k]) * (fresh ? 1 : blend(12, dt));
     }
     fresh = false;
-    const pull = tug?.pull ?? 0, g = smooth(gather);
+    const pull = beat?.held ? 1 : tug?.pull ?? 0, g = smooth(gather);
     drag.copy(R).multiplyScalar(tug?.o.x ?? 0).addScaledVector(D, tug?.o.y ?? 0);
-    // A knot gives and the net is suddenly slack: it flicks back past its rest and settles.
-    if (was.distanceTo(drag) > .7) { flick.copy(was).sub(drag); flicked = 0; }
-    was.copy(drag);
-    flicked += dt;
-    if (flicked < 1) drag.addScaledVector(flick, -.28 * Math.exp(-5 * flicked) * Math.sin(17 * flicked));
+    if (beat?.held) drag.copy(R).multiplyScalar(beat.x).addScaledVector(D, beat.y);
+    if (beat) drag.addScaledVector(R, -beat.way[0] * beat.recoil).addScaledVector(D, -beat.way[1] * beat.recoil);
     for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
       const u = (j - 2) / 2, v = i / (rows - 1), loose = looseAt(j), hang = Math.pow(v, 1.2);
       const node = nodes[i * cols + j].copy(at)
@@ -196,12 +194,13 @@ function fouledNet(parent, at, R, D, N) {
         .addScaledVector(N, (.25 + (1 - u * u) * Math.sin(Math.PI * (.15 + .7 * v))) * (1 - .5 * loose) * (1 - .6 * pull)
           + .03 * Math.sin(time * 1.7 + i * 1.3 + j * 2.1) * (1 - pull))
         .addScaledVector(drag, hang + loose * (1 - hang) * .75);
+      node.addScaledVector(R, .10 * hang * pull ** 2 * Math.sin(time * 34 + i + j));
       if (g) node.lerp(toward, g);
     }
     lines.begin();
     for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
-      if (j + 1 < cols) lines.bar(nodes[i * cols + j], nodes[i * cols + j + 1], 1 - .7 * g);
-      if (i + 1 < rows) lines.bar(nodes[i * cols + j], nodes[(i + 1) * cols + j], 1 - .7 * g);
+      if (j + 1 < cols) lines.bar(nodes[i * cols + j], nodes[i * cols + j + 1], 1 - .55 * pull - .35 * g);
+      if (i + 1 < rows) lines.bar(nodes[i * cols + j], nodes[(i + 1) * cols + j], 1 - .55 * pull - .35 * g);
     }
     lines.end();
     lines.rope.color.copy(calm).lerp(hot, pull * pull);
@@ -214,7 +213,7 @@ function fouledNet(parent, at, R, D, N) {
       knot.scale.setScalar(Math.max(size, .001));
     }
   }
-  return { place, grip: nodes[(rows - 1) * cols + 1], knotAt: k => nodes[NET.knotAt[k]],
+  return { place, grip: nodes[(rows - 1) * cols + 1],
     show(on) { lines.bars.visible = on; if (!on) for (const knot of knots) knot.visible = false; } };
 }
 
@@ -222,11 +221,31 @@ function fouledNet(parent, at, R, D, N) {
 function wash(scene, count = 72) {
   const drops = new T.InstancedMesh(new T.IcosahedronGeometry(.15, 0),
     new T.MeshBasicMaterial({ color: paint.foam, transparent: true, opacity: .82, depthWrite: false }), count);
+  const streaks = strands(scene, 10, .041, paint.foam);
+  streaks.rope.transparent = true;
+  streaks.rope.depthWrite = false;
+  const start = vec(), end = vec();
   const list = Array.from({ length: count }, () => ({ at: vec(), go: vec(), age: 9, life: 1 })), pose = new T.Object3D();
   drops.frustumCulled = false;
   scene.add(drops);
-  let owed = 0, next = 0, seed = 1;
+  let owed = 0, next = 0, seed = 1, flow = 0;
   return function step(from, rate, dt) {
+    const current = Math.min(1, rate / 75);
+    flow += current * dt;
+    streaks.bars.visible = current > .17;
+    if (streaks.bars.visible) {
+      streaks.rope.opacity = .52 * current;
+      streaks.begin();
+      for (let i = 0; i < 10; i++) {
+        const stride = (flow * 1.35 + i / 10) % 1;
+        const at = .62 + stride * 5, angle = 2 * Math.PI * noise(i + 39);
+        start.set(from.x + Math.cos(angle) * (1 + .09 * at), from.y + Math.sin(angle) * (1 + .11 * at), from.z + at);
+        end.copy(start);
+        end.z += (.25 + .9 * current) * (1 - .68 * stride);
+        streaks.bar(start, end);
+      }
+      streaks.end();
+    }
     owed = Math.min(8, owed + rate * dt);
     while (owed >= 1) {
       owed--;
@@ -246,6 +265,36 @@ function wash(scene, count = 72) {
       drops.setMatrixAt(i, pose.matrix);
     }
     drops.instanceMatrix.needsUpdate = true;
+  };
+}
+
+// A fixed batch of faceted bubbles and sand, reused at each release.
+function pullSpray(scene, right, down) {
+  const count = 32, pose = new T.Object3D(), origin = vec();
+  const drops = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), flat(paint.foam), count);
+  const foam = new T.Color(paint.foam), dust = new T.Color(paint.dust);
+  for (let i = 0; i < count; i++) drops.setColorAt(i, i % 3 ? foam : dust);
+  drops.frustumCulled = false;
+  drops.visible = false;
+  scene.add(drops);
+  let age = 2, power = 0;
+  return {
+    emit(at, strength) { origin.copy(at); age = 0; power = strength; },
+    show(dt) {
+      age += dt;
+      drops.visible = age < .68;
+      if (!drops.visible) return;
+      drops.count = Math.min(count, Math.round(6 + 23 * power));
+      for (let i = 0; i < drops.count; i++) {
+        const direction = noise(i + 10) * 2 * Math.PI, spread = (.45 + noise(i + 20) * 2) * (.52 + power) * (1 - Math.exp(-age * 6));
+        pose.position.copy(origin).addScaledVector(right, Math.cos(direction) * spread)
+          .addScaledVector(down, Math.sin(direction) * spread + age * (i % 3 ? -.85 : .45));
+        pose.scale.setScalar(.12 * (1 - age / .68) * (.52 + power) * (.5 + noise(i + 30)));
+        pose.updateMatrix();
+        drops.setMatrixAt(i, pose.matrix);
+      }
+      drops.instanceMatrix.needsUpdate = true;
+    },
   };
 }
 
@@ -307,7 +356,8 @@ export function hullSea({ renderer, canvas, captain, keep }) {
   const tool = mesh(scene, blade.finish(), material), marks = [softLight(scene), softLight(scene), softLight(scene)];
   tool.visible = false;
   const propeller = ship.propeller.getWorldPosition(vec());
-  const net = fouledNet(raft, propeller.clone().addScaledVector(N, .1), R, D, N), bubbles = wash(scene);
+  const net = fouledNet(raft, propeller.clone().addScaledVector(N, .1), R, D, N), bubbles = wash(scene), spray = pullSpray(scene, R, D);
+  const netHome = propeller.clone().addScaledVector(R, -.71).addScaledVector(D, 2.05), ropeHome = vec();
   // Turning fast, the blades show as one bright round.
   const whirl = mesh(scene, new T.CircleGeometry(1.62, 22), new T.MeshBasicMaterial({ color: paint.hullWork.whirl, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }),
     propeller.x, propeller.y, propeller.z);
@@ -350,7 +400,7 @@ export function hullSea({ renderer, canvas, captain, keep }) {
     shellsAft: job(beds[0].spot, 1.75, -1.55),
     shellsFore: job(beds[1].spot, 1.75, 1.55),
     anchor: job(caught.clone().addScaledVector(lie, 1.5), 1.1, 2.5),
-    spin: job(propeller.clone(), 2.5, -1.2, 2.1),
+    spin: job(propeller.clone(), 2.0, -2.35),
   };
 
   const eye = new T.OrthographicCamera(-5, 5, 9, -9, -12, 85);
@@ -361,9 +411,9 @@ export function hullSea({ renderer, canvas, captain, keep }) {
   // Breath goes to the boat's bottom, which is the way up for the diver: into the picture, and a
   // little aside so that it shows past his shoulder.
   const sink = Object.assign(Object.create(eye), { up: vec(.42, -.85, -.3).normalize() });
-  const centre = { x: 0, z: 0 }, goal = { x: 0, z: 0 }, projected = vec(), actor = {}, swimCamera = new SwimCamera();
+  const centre = { x: 0, z: 0 }, filmFrom = { x: 0, z: 0 }, goal = { x: 0, z: 0 }, projected = vec(), actor = {}, swimCamera = new SwimCamera();
   const from = vec(), to = vec(), axis = vec(), normal = vec();
-  let placed = false, lean = 0;
+  let placed = false, filming = false, lean = 0;
   function fit(width, height) {
     const tall = viewTall(width, height), wide = tall * width / Math.max(height, 1);
     eye.left = -wide / 2;
@@ -404,21 +454,29 @@ export function hullSea({ renderer, canvas, captain, keep }) {
 
   // What the hands are on, as `show` leaves it for `follow`: how far the work carries the
   // captain from where he stands, across the screen and down it, and the place of each hand.
-  const hold = { across: 0, down: 0, hands: [vec(), vec()], on: false }, grasp = [vec(), vec()], poles = [vec(), vec()];
+  const hold = { across: 0, down: 0, strain: 0, recoil: 0, hands: [vec(), vec()], on: false }, grasp = [vec(), vec()], poles = [vec(), vec()];
   const sine = Math.abs(Math.sin(VIEW.pitch));
   let reach = 0;
   // The place at the captain's own depth that shows on the same spot of the screen.
   const level = (point, out) => out.copy(point).addScaledVector(F, (SEA.swim - .3 - point.y) / F.y);
   const pxUnit = () => (canvas.clientHeight || 1) / viewTall(canvas.clientWidth || 1, canvas.clientHeight || 1);
 
-  function follow(p, time, dt, working = false) {
-    // The same smoothing of the stroke, and the same place on the screen, as the look down.
-    // The view keeps to where he stands: at work only he and the work move.
-    const aim = swimCamera.follow(p, dt, !placed);
-    goal.x = aim.x;
-    goal.z = aim.z;
-    if (placed) followStep(centre, goal, dt);
-    else Object.assign(centre, goal);
+  function follow(p, time, dt, working = false, motor = null) {
+    if (motor) {
+      // Track the swim to the stern without lagging behind the ready signal. The lens and view
+      // axes are fixed, just as when the captain swims there using the stick.
+      if (!filming) Object.assign(filmFrom, placed ? centre : p);
+      const stand = motor.travel === 1 ? p : jobs.spin.stand;
+      centre.x = filmFrom.x + (stand.x - filmFrom.x) * motor.travel;
+      centre.z = filmFrom.z + (stand.z - filmFrom.z) * motor.travel;
+      filming = true;
+    } else {
+      const aim = swimCamera.follow(p, dt, !placed);
+      goal.x = aim.x;
+      goal.z = aim.z;
+      if (placed) followStep(centre, goal, dt);
+      else Object.assign(centre, goal);
+    }
     placed = true;
     eye.position.set(centre.x - view.forward[0] * VIEW.back, SEA.swim - view.forward[1] * VIEW.back, centre.z - view.forward[2] * VIEW.back);
     eye.updateMatrixWorld();
@@ -429,7 +487,9 @@ export function hullSea({ renderer, canvas, captain, keep }) {
     captain.draw(actor, time, dt, 1, 0);
     // At work his hands go to the boat's bottom.
     lean += ((working ? 1 : 0) - lean) * blend(7, dt);
-    captain.tilt.rotation.x += .62 * lean;
+    captain.tilt.rotation.x += .62 * lean - .53 * hold.strain - .29 * hold.recoil;
+    captain.tilt.rotation.z -= .17 * hold.strain * Math.sign(hold.across);
+    bracePullFeet(captain, poles[0], p.heading, hold.strain);
     captain.root.updateMatrixWorld(true);
     reach += ((hold.on ? 1 : 0) - reach) * blend(hold.on ? 12 : 8, dt);
     if (reach > .01) for (const [i, side] of ["l", "r"].entries()) {
@@ -454,47 +514,36 @@ export function hullSea({ renderer, canvas, captain, keep }) {
   // What the record says, drawn. `work` is the job in hand: its id, its kind, the state of its
   // rule, and for the barnacles where the hand is on the page. `since` is how long ago each job
   // was finished in this visit, for what happens afterwards.
-  const bot = vec(), berth = vec(), ring = vec(), bow = vec(), fall = vec(), ropeAt = vec(), before = vec(), spot = vec();
+  const bot = vec(), berth = vec(), botStart = vec(), ring = vec(), bow = vec(), fall = vec(), ropeAt = vec(), before = vec(), grip = vec();
   const scrubAt = { x: 0, y: 0 };
-  let begun = false, turned = 0, running = 0, slid = 0, swellClock = 0, rocking = 0, ready = 0, scrubOn = -1;
-  function show(record, done, work, since, time, dt) {
+  let begun = false, slid = 0, swellClock = 0, rocking = 0, ready = 0, scrubOn = -1, lastSpray = null;
+  function show(record, done, work, since, time, dt, beat, motor) {
     const kind = work?.kind, state = work?.state ?? null;
-    hold.across = hold.down = 0;
+    hold.across = hold.down = hold.strain = hold.recoil = 0;
     hold.on = false;
 
     // The net: pulled by the hand, looser with each knot, and bundled off to the robot at the end.
     const tug = kind === "tug" ? state : null, netOn = !done.net || since.net < .6;
     net.show(netOn);
-    if (netOn) net.place(record.knots, tug, done.net ? since.net / .6 : 0, bot, time, dt);
+    const netBeat = beat?.kind === "tug" ? beat : null;
+    if (netOn) net.place(record.knots, tug, done.net ? since.net / .6 : 0, bot, time, dt, netBeat);
     cargo.visible = done.net && since.net >= .6;
-    if (tug && !done.net) {
-      hold.on = true;
-      hold.across = .9 * tug.o.x;
-      hold.down = .9 * tug.o.y;
+    if (tug) {
+      hold.on = !done.net || !!netBeat?.held;
+      hold.strain = netBeat?.held ? 1 : tug.pull;
+      hold.across = .54 * (netBeat?.held ? netBeat.x : tug.o.x) + (netBeat?.way[0] ?? 0) * (netBeat?.recoil ?? 0);
+      hold.down = .54 * (netBeat?.held ? netBeat.y : tug.o.y) + (netBeat?.way[1] ?? 0) * (netBeat?.recoil ?? 0);
+      hold.recoil = netBeat?.recoil ?? 0;
       hold.hands[0].copy(net.grip).addScaledVector(R, -.16);
       hold.hands[1].copy(net.grip).addScaledVector(R, .16);
     }
 
-    // The propeller: freed of the net it gives half a turn and waits. Then it goes round with the
-    // finger, and once it has caught it runs by itself.
-    const spin = kind === "spin" ? state : null;
-    if (spin) turned = spin.angle;
-    if (done.spin) running += dt * (5 + 17 * smooth(since.spin / 1.2));
-    const round = (done.net ? .5 * Math.PI * smooth((since.net - .3) / 1.4) : 0) + turned + running;
-    ship.propeller.rotation.x = round;
-    const speed = done.spin ? 5 + 17 * smooth(since.spin / 1.2) : spin ? spin.rate : 0;
-    whirl.material.opacity = .34 * smooth((speed - 7) / 11);
+    // Buoy signals and spins the freed propeller. The wake grows without moving the camera.
+    const speed = motor?.speed ?? 0;
+    ship.propeller.rotation.x = (done.net ? .5 * Math.PI * smooth((since.net - .3) / 1.4) : 0) + (motor?.angle ?? 0);
+    whirl.material.opacity = .32 * smooth((speed - 6) / 14);
     whirl.visible = whirl.material.opacity > .01;
-    bubbles(propeller, done.spin ? 20 + 50 * smooth(since.spin / .8) : spin ? Math.min(44, spin.rate * 2.6 + 8 * spinShare(spin) * Math.sign(spin.rate)) : 0, dt);
-    if (spin && !done.spin) {
-      hold.on = true;
-      // His hands go round with a blade.
-      spot.copy(propeller).addScaledVector(R, .95 * Math.sin(round)).addScaledVector(D, -.95 * Math.cos(round));
-      hold.across = .3 * Math.sin(round);
-      hold.down = -.3 * Math.cos(round);
-      hold.hands[0].copy(spot).addScaledVector(R, -.14);
-      hold.hands[1].copy(spot).addScaledVector(R, .14);
-    }
+    bubbles(propeller, speed * 3, dt);
 
     // Barnacles: rubbed loose they hop off the planks, tumble down the boat's side and are gone
     // in the deep, and the green round the foot goes with them.
@@ -562,12 +611,14 @@ export function hullSea({ renderer, canvas, captain, keep }) {
     // pull at the right time works it a little further out from under the stone; then it is
     // hauled along its line and stands against the bow.
     const haul = kind === "haul" ? state : null, pulls = haul ? haul.hits : record.anchor === 1 ? HAUL.pulls : Math.floor(record.anchor * HAUL.pulls + 1e-6);
-    slid += (pulls - slid) * (begun ? blend(13, dt) : 1);
+    const anchorBeat = beat?.kind === "haul" ? beat : null;
+    const load = anchorBeat?.held ? pulls - 1 : pulls;
+    slid += (load - slid) * (begun ? blend(13, dt) : 1);
     swellClock = haul ? haul.clock : swellClock + dt;
     rocking += ((haul && !haul.done ? 1 : 0) - rocking) * blend(2.2, dt);
-    raft.position.y = -.3 * swell(swellClock) * rocking;
+    raft.position.y = -.3 * swell(swellClock) * rocking + (anchorBeat?.finalAnchor ? .44 * anchorBeat.thump : 0);
     raft.updateMatrixWorld(true);
-    const stow = done.anchor ? smooth((since.anchor - .15) / 2.3) : 0, strain = haul ? haul.pull : 0;
+    const stow = done.anchor ? smooth((since.anchor - .15) / 2.3) : 0, strain = anchorBeat?.held ? 1 : haul?.pull ?? 0;
     anchor.position.copy(caught).addScaledVector(lie, -.5 * slid - .1 * strain).lerp(stowed, stow);
     anchor.position.y += 1.1 * Math.sin(Math.PI * stow);
     if (haul && haul.clock - haul.hit < .32) anchor.position.y += .28 * Math.sin(Math.PI * (haul.clock - haul.hit) / .32);
@@ -576,7 +627,7 @@ export function hullSea({ renderer, canvas, captain, keep }) {
     const shiver = haul ? Math.max(0, 1 - (haul.clock - haul.missed) / .5) : 0;
     anchor.rotateZ(.07 * shiver * Math.sin(time * 46) + .03 * strain * Math.sin(time * 31));
     pin.position.copy(pinHome).addScaledVector(lie, .16 * slid);
-    pin.position.y -= .12 * slid * slid;
+    pin.position.y -= .12 * slid * slid + (anchorBeat?.thump ?? 0) * .22;
     pin.rotation.set(0, 0, .2 * slid + .05 * shiver * Math.sin(time * 46));
     ring.copy(anchor.position);
     bow.copy(fair).add(raft.position);
@@ -584,35 +635,59 @@ export function hullSea({ renderer, canvas, captain, keep }) {
     const tight = done.anchor ? 1 : haul ? Math.max(strain, .5 + .5 * swell(haul.clock)) : .45;
     ready += ((haul && !haul.done && lifting(haul) ? 1 : 0) - ready) * blend(14, dt);
     fall.copy(D).multiplyScalar(1.3 * (1 - tight));
+    ropeHome.lerpVectors(ring, bow, .3).addScaledVector(fall, 4 * .3 * .7);
+    const offsetX = anchorBeat?.held ? anchorBeat.x : haul?.o.x ?? 0;
+    const offsetY = anchorBeat?.held ? anchorBeat.y : haul?.o.y ?? 0;
+    grip.copy(ropeHome).addScaledVector(R, offsetX).addScaledVector(D, offsetY);
     line.begin();
     before.copy(ring);
     for (let i = 1; i <= LINE; i++) {
-      const u = i / LINE;
-      ropeAt.lerpVectors(ring, bow, u).addScaledVector(fall, 4 * u * (1 - u));
-      line.bar(before, ropeAt, 1 + .45 * ready);
+      const u = i / LINE, draw = u < .3 ? u / .3 : (1 - u) / .7;
+      ropeAt.lerpVectors(ring, bow, u).addScaledVector(fall, 4 * u * (1 - u))
+        .addScaledVector(R, offsetX * draw + (shiver * .16 + strain * .06) * draw * Math.sin(time * 37 + i));
+      ropeAt.addScaledVector(D, (offsetY - (anchorBeat?.recoil ?? 0) * .65) * draw);
+      line.bar(before, ropeAt, (1 + .24 * ready) * (1 - .55 * strain));
       before.copy(ropeAt);
     }
     line.end();
-    line.rope.color.copy(lineCalm).lerp(lineReady, ready);
-    if (haul && !haul.done) {
-      hold.on = true;
-      hold.across = .9 * haul.o.x;
-      hold.down = .9 * haul.o.y;
-      ropeAt.lerpVectors(ring, bow, .3).addScaledVector(fall, 4 * .3 * .7);
-      hold.hands[0].copy(ropeAt).addScaledVector(R, -.18);
-      hold.hands[1].copy(ropeAt).addScaledVector(R, .18);
+    line.rope.color.copy(lineCalm).lerp(lineReady, Math.max(.6 * ready, strain));
+    if (haul) {
+      hold.on = !haul.done || !!anchorBeat?.held;
+      hold.strain = strain;
+      hold.recoil = anchorBeat?.recoil ?? 0;
+      hold.across = .48 * offsetX + (anchorBeat?.way[0] ?? 0) * hold.recoil;
+      hold.down = .48 * offsetY + (anchorBeat?.way[1] ?? 0) * hold.recoil;
+      hold.hands[0].copy(grip).addScaledVector(R, -.18);
+      hold.hands[1].copy(grip).addScaledVector(R, .18);
     }
+    if (beat?.played && beat.event !== lastSpray && !beat.held) {
+      spray.emit(beat.kind === "haul" ? grip : net.grip, beat.power);
+      // The view passes a fresh pose of this same release on each frame.
+      lastSpray = beat.event;
+    }
+    if (!beat) lastSpray = null;
+    spray.show(dt);
     begun = true;
   }
   // The robot keeps where it does in chapters one to four, at the captain's left and a little
   // behind, and goes to the work when there is some.
-  let berthed = false;
-  function helper(p, job, time, dt) {
-    robot.pose(p, dt, time, { aim: job?.spot, lightOn: !!job, working: !!job, waiting: false });
-    // At work it keeps to the other side of the work from the captain, so that the work shows between them.
-    if (job) berth.set(job.place.x - (job.stand.x - job.place.x) * job.away, SEA.swim - .5, job.place.z + (job.stand.z - job.place.z) * .3);
-    else berth.set(p.x - 1.77, SEA.swim + .5, p.z + .82);
-    bot.lerp(berth, berthed ? 1 - Math.exp(-dt * (job ? 7 : 3.6)) : 1);
+  let berthed = false, atPropeller = false;
+  function helper(p, job, time, dt, motor) {
+    if (motor) {
+      if (!atPropeller) botStart.copy(berthed ? bot : berth.set(p.x - 1.77, SEA.swim + .5, p.z + .82));
+      atPropeller = true;
+      berth.copy(propeller).addScaledVector(R, 1.6).addScaledVector(N, .9).addScaledVector(D, .28);
+      bot.lerpVectors(botStart, berth, motor.travel);
+      bot.y += .48 * Math.sin(Math.PI * motor.travel);
+      robot.pose({ ...p, x: bot.x, y: bot.y, z: bot.z }, dt, time, {
+        aim: propeller, working: true, lightOn: true, sailSignal: Math.max(motor.flash, motor.speed / 31),
+      });
+    } else {
+      robot.pose(p, dt, time, { aim: job?.spot, lightOn: !!job, working: !!job, waiting: false });
+      if (job) berth.set(job.place.x - (job.stand.x - job.place.x) * job.away, SEA.swim - .5, job.place.z + (job.stand.z - job.place.z) * .3);
+      else berth.set(p.x - 1.77, SEA.swim + .5, p.z + .82);
+      bot.lerp(berth, berthed ? blend(job ? 7 : 3.6, dt) : 1);
+    }
     berthed = true;
     robot.body.position.copy(bot);
     robot.body.position.y += .06 * Math.sin(time * 3.3);
@@ -636,9 +711,10 @@ export function hullSea({ renderer, canvas, captain, keep }) {
     // Where the finger's work begins on the page.
     grip(id) {
       if (id === "net") return project(net.grip);
-      if (id === "anchor") return project(ropeAt.lerpVectors(ring, bow, .3));
-      return project(id === "spin" ? propeller : beds[id === "shellsFore" ? 1 : 0].spot);
+      if (id === "anchor") return project(grip);
+      return project(beds[id === "shellsFore" ? 1 : 0].spot);
     },
+    guide(id) { return project(id === "net" ? netHome : ropeHome); },
     // Where each shell of a bed shows on the page.
     shells(id) {
       return beds[id === "shellsFore" ? 1 : 0].shells.map(shell => {

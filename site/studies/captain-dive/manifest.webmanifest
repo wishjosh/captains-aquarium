@@ -5,7 +5,7 @@
   "lang": "ko",
   "start_url": "reef.html",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#6dd3ea",
   "background_color": "#c4ebf7",

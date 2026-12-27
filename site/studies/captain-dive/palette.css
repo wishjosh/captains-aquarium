@@ -33,3 +33,5 @@
   --shine-soft: #ffffff29;
   --halo: 0 0 1px #fffaf0, 0 0 2px #fffaf0, 0 0 3px #fffaf0, 0 0 5px #fffaf0, 0 1px 3px #fffaf0; /* behind writing that sits straight on the sea */
 }
+/* Open dialogs keep to the part of the page that shows (screen-fit.mjs). */
+dialog:modal { inset-block-end: calc(100% - var(--tall, 100%)); }

@@ -1,8 +1,8 @@
-import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid52";
-import { deltaAngle, fishBodyClear, rockBlocksTrack } from "./reef-motion.mjs?v=kid52";
-import { reefSizes } from "./reef-size.mjs?v=kid52";
-import { edgeMark } from "./reef-compare.mjs?v=kid52";
-import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid52";
+import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid53";
+import { deltaAngle, fishBodyClear, rockBlocksTrack } from "./reef-motion.mjs?v=kid53";
+import { reefSizes } from "./reef-size.mjs?v=kid53";
+import { edgeMark } from "./reef-compare.mjs?v=kid53";
+import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid53";
 
 export const GROUPER = 8;
 export const CHASE = Object.freeze({
@@ -341,6 +341,7 @@ export function createChapterChase({ element, world, audio, radio, capture, bump
   return {
     reset,
     get active() { return !!state; },
+    get betweenRuns() { return state?.phase === "rest" || state?.phase === "miss"; },
     get status() { return state ? words[state.phase] : ""; },
     get posing() { return state?.phase === "pose" ? state.pos : null; },
     taken(picture) {
@@ -378,7 +379,11 @@ export function createChapterChase({ element, world, audio, radio, capture, bump
       fish.struggling = ["tell", "dash", "escape"].includes(state.phase);
       world.stirSand(fish.node.position, state.phase === "block" ? 1 - .76 * state.time / CHASE.stop :
         state.phase === "tell" ? .52 * Math.max(0, 1 - state.time) : 0);
-      if (event === "radio") { audio.cue("secured"); radio(words.radio); }
+      if (event === "radio") {
+        audio.cue("secured");
+        const round = state.round;
+        radio(words.radio, { valid: () => state?.round === round && !state.third });
+      }
       if (event === "note") capture(photo);
     },
     frame(player, visible) {

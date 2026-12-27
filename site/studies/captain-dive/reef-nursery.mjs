@@ -1,195 +1,189 @@
-import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid52";
-import { restoreWords as words } from "./reef-restore-lines.mjs?v=kid52";
-import { paint } from "./palette.mjs?v=kid52";
+import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid53";
+import { GROWTH_PER_STAGE, nurseryStage, stirGrowth } from "./reef-nursery-rules.mjs?v=kid53";
+import { nurseryView } from "./reef-nursery-view.mjs?v=kid53";
+import { kelpFeedback } from "./reef-restore-feedback.mjs?v=kid53";
 
-export function growFrame(grow, flow, time, held, dt) {
-  const stage = Math.min(2, Math.floor(grow / 12));
-  const band = .51 + Math.sin(time * (.52 + stage * .16)) * (.10 + stage * .038);
-  const water = Math.max(0, Math.min(1, flow + dt * (held ? .47 : -.34)));
-  return {
-    water, band, grow: Math.min(GROW_SECONDS, grow + (Math.abs(water - band) <= .19 ? dt : 0)),
-  };
-}
-export function showNursery(dialog, state, save, finish, enableTap) {
+const actions = ["수조의 물을 살살 저어요.", "물을 좌우로 넓게 저어요.", "물결이 이어지게 저어요."];
+const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const clamp = (n, low, high) => Math.max(low, Math.min(n, high));
+const marker = `<svg viewBox="0 0 36 38" aria-hidden="true">
+  <path d="M18 34C18 23 28 18 26 7 20 8 13 14 14 21 11 16 7 14 4 14 4 24 11 28 18 28M12 34h12" />
+</svg>`;
+const hand = `<svg viewBox="0 0 48 60" aria-hidden="true">
+  <path d="M15 58V29l-6 5c-3 2-6-1-4-4l9-13V7c0-7 10-7 10 0v15l11 3c4 1 6 4 5 8l-3 17c-1 4-3 8-8 8z" />
+</svg>`;
+
+export function showNursery(dialog, state, save, finish, enableTap, audio) {
   dialog.className = "restore-scene restore-nursery";
-  dialog.innerHTML = `<div class="restore-aquarium"><canvas width="620" height="760" aria-hidden="true"></canvas>
-    <div class="restore-letters" aria-live="polite"></div></div>
-    <p id="restore-instruction"></p><div class="restore-flow" aria-hidden="true"><i></i><b></b></div>
-    <button class="key hand" type="button"></button>`;
-  const canvas = dialog.querySelector("canvas"), ctx = canvas.getContext("2d");
-  const line = dialog.querySelector("p"), button = dialog.querySelector("button");
-  const meter = dialog.querySelector(".restore-flow"), letters = dialog.querySelector(".restore-letters");
-  dialog.setAttribute("aria-labelledby", line.id);
-  line.textContent = words.grow;
-  button.textContent = words.grow;
-  line.hidden = true;
-  dialog.setAttribute("aria-label", words.grow);
-  dialog.removeAttribute("aria-labelledby");
-  let held = false, water = .16, time = 0, last = performance.now(), written = -1, checkpoint = state.grow;
-  const release = () => { held = false; };
-  button.onpointerdown = event => {
-    if (state.grow === GROW_SECONDS || event.button !== 0) return;
-    button.setPointerCapture(event.pointerId);
-    held = true;
-  };
-  button.onpointerup = button.onpointercancel = button.onlostpointercapture = release;
-  button.onkeydown = event => {
-    if (state.grow === GROW_SECONDS || ![" ", "Enter"].includes(event.key)) return;
-    event.preventDefault();
-    held = true;
-  };
-  button.onkeyup = event => {
-    if (state.grow === GROW_SECONDS || ![" ", "Enter"].includes(event.key)) return;
-    event.preventDefault();
-    release();
-  };
-  button.onblur = release;
+  dialog.innerHTML = `<div class="nursery-heading"><h2 id="nursery-title">감태 키우기</h2>
+    <div class="nursery-steps" role="progressbar" aria-label="감태 성장" aria-valuemin="0" aria-valuemax="${GROW_SECONDS}">${marker.repeat(3)}</div>
+    </div><div class="restore-aquarium" role="group" aria-label="감태 수조" aria-describedby="restore-instruction" tabindex="0">
+      <canvas width="620" height="740" aria-hidden="true"></canvas>
+      <span class="nursery-guide" aria-hidden="true">${hand}</span>
+    </div>
+    <div class="nursery-prompt"><p id="restore-instruction" role="status"></p>
+      <button class="key primary" type="button" hidden>바다에 심으러 가요</button></div>`;
+  dialog.setAttribute("aria-labelledby", "nursery-title");
+  dialog.removeAttribute("aria-label");
   dialog.setAttribute("closedby", "none");
+
+  const tank = dialog.querySelector(".restore-aquarium"), view = nurseryView(tank.querySelector("canvas"));
+  const guide = dialog.querySelector(".nursery-guide"), line = dialog.querySelector("p");
+  const steps = dialog.querySelector(".nursery-steps"), button = dialog.querySelector("button");
+  const lifetime = new AbortController();
+  const listen = (target, event, handler) => target.addEventListener(event, handler, { signal: lifetime.signal });
+  let handOn, lastTap = -Infinity, lastKey = -Infinity, readyAt = Infinity, closing = false;
+  let written = state.grow, stage = nurseryStage(state.grow), shown = "", shownGrowth = -1;
+  let time = 0, last = performance.now(), lastStir = -Infinity, bloom = -Infinity, flow = "still";
+
+  function checkpoint() {
+    if (state.grow === written) return;
+    written = state.grow;
+    save();
+  }
+  function release() {
+    const id = handOn?.id;
+    handOn = undefined;
+    if (id !== undefined && tank.hasPointerCapture(id)) tank.releasePointerCapture(id);
+    checkpoint();
+  }
+  function done() {
+    if (closing || performance.now() < readyAt) return;
+    closing = true;
+    finish();
+  }
+  function display() {
+    const text = stage === 3 ? "여러 달 뒤, 감태가 다 자랐어요." : flow === "strong" ? "조금 더 살살 저어요." : actions[stage];
+    if (text !== shown) line.textContent = shown = text;
+    const n = Math.floor(state.grow);
+    if (n !== shownGrowth) {
+      shownGrowth = n;
+      steps.setAttribute("aria-valuenow", n);
+      steps.setAttribute("aria-valuetext", stage === 3 ? "다 자랐어요" : `세 마디 중 ${stage}마디가 자랐어요`);
+    }
+  }
+  function showStage() {
+    steps.dataset.stage = stage;
+    guide.dataset.stage = stage;
+    if (stage !== 3) return;
+    readyAt = performance.now() + 250;
+    button.hidden = false;
+    tank.tabIndex = -1;
+    release();
+    button.focus({ preventScroll: true });
+  }
+  function stir(sample, x, y) {
+    const next = stirGrowth(state.grow, sample);
+    if (next.flow === "still") return;
+    lastStir = time;
+    flow = next.flow;
+    state.grow = next.grow;
+    view.stir(x, y, sample.dx, sample.dy, time, flow);
+    const nextStage = nurseryStage(state.grow);
+    if (stage !== nextStage) {
+      stage = nextStage;
+      bloom = time;
+      kelpFeedback(audio, "grow", stage);
+      checkpoint();
+      showStage();
+    } else if (state.grow >= written + .5) checkpoint();
+  }
+  function point(event, box) {
+    return [clamp((event.clientX - box.left) / box.width, 0, 1), clamp((event.clientY - box.top) / box.height, 0, 1)];
+  }
+  listen(tank, "pointerdown", event => {
+    if (handOn || stage === 3 || event.button !== 0 || event.isPrimary === false) return;
+    const box = tank.getBoundingClientRect();
+    const [x, y] = point(event, box);
+    const at = event.timeStamp;
+    handOn = { id: event.pointerId, x, y, at, start: at, distance: 0, reach: 0, sign: 0, rhythm: 0, box };
+    tank.setPointerCapture(event.pointerId);
+    tank.focus({ preventScroll: true });
+    audio?.unlock();
+    guide.hidden = true;
+    view.stir(x, y, 0, 0, time, "still");
+  });
+  listen(tank, "pointermove", event => {
+    const stroke = handOn;
+    if (event.pointerId !== stroke?.id) return;
+    const { box } = stroke, unit = Math.min(box.width, box.height);
+    const [x, y] = point(event, box);
+    const dx = (x - stroke.x) * box.width / unit, dy = (y - stroke.y) * box.height / unit;
+    const distance = Math.hypot(dx, dy), seconds = (event.timeStamp - stroke.at) / 1000;
+    if (seconds <= 0 || distance * unit < .5) return;
+    const sign = Math.sign(dx);
+    if (sign !== stroke.sign) stroke.reach *= .45;
+    stroke.sign = sign;
+    stroke.reach += Math.abs(dx);
+    stroke.rhythm = seconds > .23 ? 0 : stroke.rhythm + seconds;
+    stroke.distance += distance * unit;
+    Object.assign(stroke, { x, y, at: event.timeStamp });
+    stir({ dx, dy, seconds, rhythm: stroke.rhythm, reach: stroke.reach }, x, y);
+  });
+  listen(tank, "pointerup", event => {
+    const stroke = handOn;
+    if (event.pointerId !== stroke?.id) return;
+    if (stroke.distance < 6 && event.timeStamp - stroke.start <= 280) {
+      const [x, y] = point(event, stroke.box);
+      stir({ tap: true, seconds: (event.timeStamp - lastTap) / 1000, dx: 0, dy: 0 }, x, y);
+      lastTap = event.timeStamp;
+    }
+    release();
+  });
+  for (const event of ["pointercancel", "lostpointercapture"]) {
+    listen(tank, event, e => { if (e.pointerId === handOn?.id) release(); });
+  }
+  listen(tank, "contextmenu", event => event.preventDefault());
+  listen(tank, "keydown", event => {
+    const arrow = directions[event.key], tap = event.key === " " || event.key === "Enter";
+    if (stage === 3 || !(arrow || tap)) return;
+    event.preventDefault();
+    if (event.repeat || handOn) return;
+    audio?.unlock();
+    const [x, y] = arrow ?? [0, 0];
+    stir({ tap: true, seconds: (event.timeStamp - lastKey) / 1000, dx: x / 10, dy: y / 10 }, .5 + x / 5, .55 + y / 5);
+    lastKey = event.timeStamp;
+    guide.hidden = true;
+  });
+  listen(window, "blur", release);
+  listen(window, "pagehide", release);
+  listen(window, "resize", release);
+  listen(document, "visibilitychange", () => { if (document.hidden) release(); });
+
   dialog.onkeydown = event => {
     if (event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
     release();
-    if (!event.repeat && state.grow === GROW_SECONDS) finish();
+    if (!event.repeat) done();
   };
   dialog.oncancel = event => { event.preventDefault(); release(); };
-  function blade(x, y, reach, rise, width, color) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.bezierCurveTo(x + reach*.33 - width,y - rise*.11,x + reach*.77 - width,y - rise*.68,x + reach,y - rise);
-    ctx.bezierCurveTo(x + reach*.76 + width,y - rise*.55,x + reach*.31 + width,y - rise*.19,x,y);
-    ctx.fill();
-    ctx.strokeStyle = paint.weed[1] + "aa";
-    ctx.lineWidth = .7;
-    for (let i = 1; i <= 4; i++) {
-      const t = i / 5;
-      ctx.beginPath();
-      ctx.moveTo(x+reach*t-width*Math.sin(t*Math.PI)*.55,y-rise*t*t);
-      ctx.lineTo(x+reach*(t+.045)+width*Math.sin(t*Math.PI)*.52,y-rise*(t+.12)*(t+.12));
-      ctx.stroke();
-    }
-  }
-  function draw(inBand) {
-    const { width: w, height: h } = canvas;
-    const gradient = ctx.createLinearGradient(0, 0, 0, h);
-    gradient.addColorStop(0, paint.sky);
-    gradient.addColorStop(.30, paint.surface);
-    gradient.addColorStop(1, paint.deep);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 7; i++) {
-      const x = i * 95 + 32 * Math.sin(time*.64+i*.63);
-      ctx.fillStyle = i % 2 ? paint.paper + "18" : paint.paper + "2a";
-      ctx.beginPath();
-      ctx.moveTo(x-9,0);
-      ctx.lineTo(x+23,0);
-      ctx.lineTo(x+138,h*.87);
-      ctx.lineTo(x+56,h*.91);
-      ctx.fill();
-    }
-    ctx.fillStyle = paint.paper + "91";
-    for (let i = 0; i < 19; i++) {
-      const y = 58 + i * 29, x = (i * 135 + time * (13 + water * 105)) % (w + 75) - 55;
-      ctx.fillRect(x, y, 14 + water * 40, 2);
-    }
-    ctx.fillStyle = paint.sand;
-    ctx.beginPath();
-    ctx.moveTo(0, 625); ctx.lineTo(110, 655); ctx.lineTo(330, 678); ctx.lineTo(w, 631);
-    ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.fill();
-    ctx.fillStyle = paint.paper;
-    for (let i = 0; i < 44; i++) ctx.fillRect((i*103.3)%w,685+(i*8.71)%57,4+i%5,2);
-    const stage = Math.floor(state.grow / 12);
-    for (let i = 0; i < 5; i++) {
-      const x = 68 + 121 * i, y = 637 - 21 * (i % 2);
-      ctx.fillStyle = i % 2 ? paint.stone[2] : paint.stone[0];
-      ctx.beginPath(); ctx.moveTo(x-43,y+25); ctx.lineTo(x-37,y-8); ctx.lineTo(x+12,y-19);
-      ctx.lineTo(x+38,y-2); ctx.lineTo(x+36,y+28); ctx.fill();
-      ctx.fillStyle = paint.stone[1];
-      ctx.beginPath();ctx.moveTo(x-37,y-8);ctx.lineTo(x+12,y-19);ctx.lineTo(x+38,y-2);ctx.lineTo(x-8,y+5);ctx.fill();
-      const size = [94,153,220,292][stage] + (stage < 3 ? state.grow % 12 : 0);
-      ctx.save();
-      ctx.translate(x,y);
-      const droop = inBand ? 0 : water > .51 ? -.68 : .47;
-      const room = droop < 0 ? x : w - x;
-      const lean = Math.sign(droop) * Math.min(Math.abs(droop), Math.atan2(room - 43, size));
-      ctx.rotate(lean + Math.sin(time * (1.6 + water) + i*.95) * (inBand ? .13 : .08));
-      const base = i%2 ? paint.kelp[0] : paint.kelp[2], end = inBand ? paint.weed[1] : paint.kelp[3];
-      ctx.strokeStyle = paint.kelp[2];
-      ctx.lineWidth = 5;
-      ctx.beginPath();ctx.moveTo(0,1);ctx.quadraticCurveTo(-5,-size*.32,2,-size*.65);ctx.stroke();
-      for (let j = 0; j < 3 + (stage > 1); j++) {
-        for (const side of [-1,1]) {
-          const spread = (27 + stage*4 - 2.6*j)*side;
-          blade(j*.6,-size*(.29+j*.12),spread,size*(.29-j*.026),12+stage*1.4,j%2 ? end : base);
-        }
-      }
-      blade(1,-size*.57,7,size*.43,15+stage*1.4,end);
-      ctx.restore();
-      if (!inBand) continue;
-      for (let j = 0; j < 4; j++) {
-        const lift = (time * (56+7*j) + i * 43 + j*65) % (size + 132);
-        const offset = Math.sin(i*3+j*3.4+lift*.021)*42;
-        ctx.strokeStyle = paint.paper + "b8";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(x+offset,y-lift,3+j*1.2,0,2*Math.PI);
-        ctx.stroke();
-      }
-      const gloss = (1 + Math.sin(time*4.2+i*1.7))*.5;
-      ctx.fillStyle = "rgba(255, 242, 153," + gloss*.78 + ")";
-      ctx.beginPath();
-      ctx.arc(x+Math.sin(time+i)*15,y-size*.86,3+3*gloss,0,2*Math.PI);
-      ctx.fill();
-    }
-  }
+  button.onkeydown = event => { if (event.repeat) event.preventDefault(); };
+  button.onclick = done;
+  enableTap(button);
+
   function frame(now) {
-    if (!dialog.open || !canvas.isConnected) return;
-    const dt = document.hidden ? 0 : Math.min(.08, (now - last) / 1000);
+    if (!dialog.open || !tank.isConnected) {
+      release();
+      lifetime.abort();
+      return;
+    }
+    const dt = Math.min(.08, (now - last) / 1000);
     last = now;
-    if (document.hidden) { release(); requestAnimationFrame(frame); return; }
-    time += dt;
-    const next = growFrame(state.grow, water, time, held, dt);
-    water = next.water;
-    state.grow = next.grow;
-    if (state.grow >= checkpoint + .5 || (state.grow === GROW_SECONDS && checkpoint !== GROW_SECONDS)) {
-      checkpoint = state.grow;
-      save();
+    if (!document.hidden) {
+      time += dt;
+      if (time - lastStir > .22) flow = "still";
+      const size = stage + (stage === 3 ? 0 : (state.grow / GROWTH_PER_STAGE - stage) * .21);
+      view.draw({ time, dt, flow, size, stage, bloom });
+      display();
     }
-    const stage = Math.floor(state.grow / 12);
-    if (stage !== written) {
-      written = stage;
-      for (const text of words.letters.slice(letters.children.length, stage)) {
-        const note = document.createElement("p");
-        note.textContent = text;
-        letters.append(note);
-      }
-      if (stage === 3) {
-        const next = document.createElement("button");
-        next.type = "button";
-        next.className = "key";
-        next.textContent = words.grown;
-        const readyAt = performance.now() + 250;
-        let pressed = false;
-        next.onpointerdown = () => { pressed = performance.now() >= readyAt; };
-        next.onclick = event => {
-          if (performance.now() >= readyAt && (pressed || event.detail === 0)) finish();
-        };
-        enableTap(next);
-        button.replaceWith(next);
-        next.focus({ preventScroll: true });
-        meter.hidden = true;
-        release();
-      }
-    }
-    meter.style.setProperty("--band", next.band * 100 + "%");
-    meter.style.setProperty("--flow", water * 100 + "%");
-    draw(Math.abs(water - next.band) <= .19);
     requestAnimationFrame(frame);
   }
   dialog.showModal();
-  button.focus({ preventScroll: true });
-  // The growing takes a while and is kept as it goes: the map may hang its own way out here.
+  tank.focus({ preventScroll: true });
+  showStage();
+  display();
+  // The map hangs its own way out here, including on the full journey.
   dialog.dispatchEvent(new Event("nursery-open", { bubbles: true }));
   requestAnimationFrame(frame);
 }

@@ -1,7 +1,7 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid52";
-import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid52";
-import { HORSE_MACKEREL_ID, YELLOWTAIL_ID } from "./reef-species.mjs?v=kid52";
-import { careKey, normalizeCare } from "./care-rules.mjs?v=kid52";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid53";
+import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid53";
+import { HORSE_MACKEREL_ID, YELLOWTAIL_ID } from "./reef-species.mjs?v=kid53";
+import { careKey, normalizeCare } from "./care-rules.mjs?v=kid53";
 
 export const yearKey = journeyKey + "-year";
 export const yearSeasons = Object.freeze([
@@ -67,7 +67,7 @@ export function yearProgress(farDone, value, careValue, picked) {
     ? selected : frontier;
   let next = null;
   if (current) {
-    if (!current.day) next = { kind: "homecoming", id: current.id, label: current.name, href: seasonAddress(current.id) };
+    if (!current.day) next = { kind: "homecoming", id: current.id, label: care.released ? "노트 마저 펴기" : "자바리 바다로 보내기", href: seasonAddress(current.id) };
     else if (current.day > 1 && !year.sea[current.id]?.done) next = {
       kind: "dive", id: current.id, label: current.name + " 바다로 잠수", href: seasonAddress(current.id),
     };
@@ -167,6 +167,6 @@ export function yearPages(records) {
   return seas.map(({ id, name, note }) => ({
     id, name,
     note: (id === "summer" ? records.farDone : open.includes(id) && records.year.sea[id]?.done) ? note : "",
-    photo: id === "summer" && records.farDone ? (records.summerPhoto ?? "home-note-young.webp?v=kid52") : open.includes(id) ? records.year.sea[id]?.photo : null,
+    photo: id === "summer" && records.farDone ? (records.summerPhoto ?? "home-note-young.webp?v=kid53") : open.includes(id) ? records.year.sea[id]?.photo : null,
   }));
 }

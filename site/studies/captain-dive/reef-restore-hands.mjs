@@ -158,8 +158,11 @@ export const partOf = (work, full) => clamp((Number.isFinite(work) ? work : 0) /
 export const workOf = (part, full) => clamp(part, 0, 1) * full;
 // How far over the young kelp is laid, in radians toward the lee: hardly at all under the
 // captain's hands, right over without them, and less as its roots take hold.
-export const seedlingLean = (wave, held, part) =>
-  (.1 + .35 * wave.coming * (1 - Math.min(1, wave.push * 3)) + 1.15 * wave.push) * (held ? .3 : 1) * (1 - .45 * clamp(part, 0, 1));
+export function seedlingLean(wave, held, part) {
+  const rebound = Math.sin(Math.PI * clamp((wave.u - .71) / .29, 0, 1)) ** 2;
+  const lean = .1 + .35 * wave.coming * (1 - Math.min(1, wave.push * 3)) + 1.15 * wave.push;
+  return (lean - rebound * .94) * (held ? .33 : 1) * (1 - .45 * clamp(part, 0, 1));
+}
 
 // ---- The photograph ----
 // Stopped beside the small fish for DWELL, the captain raises the camera. Passing by does not.

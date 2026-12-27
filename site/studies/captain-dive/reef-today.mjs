@@ -1,12 +1,12 @@
 // Today's sea: one small request from grandpa a day, for a captain whose story is told.
 // The rules only: which request comes, what is kept, when a press takes the picture.
 // Plain values in and out; the page is in reef-today-view.mjs.
-import { journeyKey, journeyGeneration } from "./reef-settings.mjs?v=kid52";
-import { reefSpecies as species, LIONFISH_ID, storyCollected, asObject } from "./reef-species.mjs?v=kid52";
-import { LION, lionfishResidents, lionfishClear } from "./reef-lionfish.mjs?v=kid52";
-import { phase } from "./reef-restore-state.mjs?v=kid52";
-import { HIDE } from "./reef-motion.mjs?v=kid52";
-import { routeDepth, rocks, bottom } from "./reef-sea.mjs?v=kid52";
+import { journeyKey, journeyGeneration } from "./reef-settings.mjs?v=kid53";
+import { reefSpecies as species, LIONFISH_ID, storyCollected, asObject } from "./reef-species.mjs?v=kid53";
+import { LION, lionfishResidents, lionfishClear } from "./reef-lionfish.mjs?v=kid53";
+import { phase } from "./reef-restore-state.mjs?v=kid53";
+import { HIDE } from "./reef-motion.mjs?v=kid53";
+import { routeDepth, rocks, bottom } from "./reef-sea.mjs?v=kid53";
 
 export const todayKey = journeyKey + "-today";
 export const GROUPER = 8, PUFFER = 1;
@@ -72,8 +72,7 @@ export const todayWords = {
   mystery: "?",
 };
 // A name that ends in a closed syllable takes 이란다, an open one 란다.
-const endsClosed = word => { const code = word.charCodeAt(word.length - 1) - 0xac00; return code >= 0 && code <= 11171 && code % 28 !== 0; };
-// What grandpa says over the radio: the request, and one glad line when the picture is in.
+// What grandpa says when he gives the request.
 export const todayTalk = {
   lionfish: [
     ["right", "smile", "꼬마 선장, 오늘의 바다 부탁이다. 쏠배감펭이 지느러미를 활짝 편 모습을 찍어 다오."],
@@ -90,13 +89,7 @@ export const todayTalk = {
     ["left", "smile", "누구인지 알 것 같아요! 찾아볼게요."],
   ],
 };
-export const todayGlad = {
-  lionfish: "지느러미가 부채 같구나. 잘 찍었다!",
-  grouper: "허허, 굴에서 내다보는 얼굴이구나. 잘 기다렸다!",
-  riddle: name => "맞았다, " + name + (endsClosed(name) ? "이란다" : "란다") + ". 잘 찾았구나!",
-  half: "조금만 더 펴지면 좋겠구나.",
-  wrong: (riddle, wrong) => "그 녀석도 멋지구나. " + riddle.again + (wrong >= 2 ? " " + riddle.more : ""),
-};
+export const riddleHint = (riddle, wrong) => wrong >= 2 ? riddle.more : riddle.again;
 export const captionOf = subject => subject === "lionfish" ? "지느러미를 활짝 편 쏠배감펭"
   : subject === "grouper" ? "굴에서 내다보는 자바리"
     : species[riddles[riddleOf(subject)]?.s]?.name ?? "";

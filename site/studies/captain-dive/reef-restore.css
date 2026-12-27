@@ -23,7 +23,7 @@
   margin: 0;
   box-sizing: border-box;
   width: 100%;
-  height: 100dvh;
+  height: var(--tall, 100dvh);
   max-width: none;
   max-height: none;
   border: 0;
@@ -121,75 +121,99 @@
 }
 .restore-nursery[open] {
   display: grid;
-  grid-template-rows: auto auto auto;
   align-content: center;
   justify-items: center;
-  align-items: center;
-  gap: clamp(7px, 2dvh, 17px);
-  padding: max(12px, env(safe-area-inset-top)) 15px max(12px, env(safe-area-inset-bottom));
+  gap: clamp(6px, 1.5dvh, 13px);
+  padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
   background: linear-gradient(var(--sky), var(--paper));
 }
+.nursery-heading { text-align: center; }
+.restore-nursery h2 { margin: 0; font-size: clamp(19px, 5vw, 26px); line-height: 1.2; }
+.nursery-steps { display: flex; justify-content: center; gap: 8px; margin-top: 5px; }
+.nursery-steps svg {
+  width: 26px;
+  height: 27px;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-glass);
+  fill: none;
+  stroke: var(--text-soft);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.nursery-steps:is([data-stage="1"], [data-stage="2"], [data-stage="3"]) svg:first-child,
+.nursery-steps:is([data-stage="2"], [data-stage="3"]) svg:nth-child(2),
+.nursery-steps[data-stage="3"] svg:last-child { background: var(--mint); fill: var(--leaf); stroke: var(--mint-text); }
 .restore-aquarium {
   position: relative;
   width: min(100%, 460px);
-  height: min(60dvh, calc(100dvh - 141px));
+  height: min(62dvh, calc(var(--tall, 100dvh) - 178px));
   box-sizing: border-box;
-  border: 3px solid var(--paper);
-  border-radius: 15px;
+  border: 4px solid var(--paper);
+  border-radius: 18px;
+  background: var(--water);
+  box-shadow: var(--lift);
   overflow: hidden;
+  touch-action: none;
+  user-select: none;
 }
-.restore-aquarium canvas { display: block; width: 100%; height: 100%; object-fit: fill; }
+.restore-aquarium:focus:not(:focus-visible) { outline: none; }
+.restore-aquarium:focus-visible { outline: 2px solid var(--mint-text); outline-offset: 2px; }
+.restore-aquarium canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.nursery-guide {
+  position: absolute;
+  inset: 51% 23% auto;
+  height: 16%;
+  border-radius: 50%;
+  border-bottom: 2px dashed var(--paper);
+  pointer-events: none;
+  animation: nursery-guide 1.6s ease-in-out 2 both;
+}
+.nursery-guide svg {
+  position: absolute;
+  top: 53%;
+  left: 50%;
+  width: 39px;
+  fill: var(--paper);
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  animation: nursery-stir 1.6s ease-in-out 2 both;
+}
+.nursery-guide[data-stage="1"] { inset-inline: 15%; }
+.nursery-guide[data-stage="2"] { transform: rotate(-9deg); }
+@keyframes nursery-guide { 0%, 100% { opacity: .76; } 18%, 82% { opacity: 1; } }
+@keyframes nursery-stir {
+  0%, 100% { left: 16%; transform: translate(-50%, -10%) rotate(-18deg); }
+  50% { left: 85%; transform: translate(-50%, 5%) rotate(12deg); }
+}
+.nursery-prompt { display: grid; justify-items: center; gap: 6px; }
+.nursery-prompt p {
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 9px;
+  background: var(--paper-glass);
+  color: var(--text);
+  font-size: clamp(14px, 3.8vw, 17px);
+  font-weight: 750;
+  line-height: 1.3;
+  text-align: center;
+}
+.nursery-prompt button { min-height: 44px; padding-inline: 13px; }
+.nursery-prompt button[hidden], .nursery-guide[hidden], .restore-status[hidden], .today-status[hidden] { display: none; }
 @media (orientation: landscape) {
-  .restore-aquarium {
-    width: min(100%, calc(min(60dvh, 100dvh - 141px) * 620 / 760 + 6px));
-  }
+  .restore-aquarium { width: min(100%, 440px); height: min(62dvh, calc(var(--tall, 100dvh) - 191px)); }
 }
 .restore-next-cue { position: absolute; right: 12px; bottom: 8px; }
-.restore-letters {
-  display: flex;
-  position: absolute;
-  align-items: start;
-  gap: 5px;
-  inset: 5px 5px auto;
+@media (prefers-reduced-motion: reduce) {
+  .nursery-guide, .nursery-guide svg { animation: none; }
 }
-.restore-letters p {
-  margin: 0;
-  padding: 6px;
-  max-width: 36%;
-  border-radius: 3px;
-  background: var(--butter);
-  box-shadow: var(--lift);
-  font-weight: 750;
-  font-size: 16px;
-  line-height: 1.22;
-  animation: restore-letter .23s cubic-bezier(.2,.8,.37,1.35) both;
-  word-break: keep-all;
-}
-@keyframes restore-letter {
-  from { transform: translateY(8px) scale(.82); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) { .restore-letters p { animation: none; } }
-.restore-letters p:nth-child(2) { background: var(--cloud); }
-.restore-letters p:nth-child(3) { background: var(--paper); }
-.restore-flow {
-  display: block;
-  position: relative;
-  box-sizing: border-box;
-  width: min(92%, 380px);
-  height: 34px;
-  border: 2px solid var(--text-soft);
-  border-radius: 8px;
-  background: repeating-linear-gradient(90deg, var(--paper) 0, var(--paper) 9%, var(--line) 9%, var(--line) 10%);
-}
-.restore-flow i, .restore-flow b { position: absolute; display: block; transform: translateX(-50%); }
-.restore-flow i { inset: 4px auto; width: 38%; left: var(--band); border-radius: 5px; background: var(--mint); box-shadow: inset 0 0 0 2px var(--mint-text); }
-.restore-flow b { inset: 0 auto; width: 7px; left: var(--flow); background: var(--coral); border: 1px solid var(--text); border-radius: 4px; }
-.restore-flow[hidden], .restore-status[hidden], .today-status[hidden] { display: none; }
-.restore-nursery button { min-height: 72px; width: min(92%, 380px); padding-inline: 9px; }
 /* Held down at the bed: the same place and size as the camera's button, with a ring that fills. */
 #restore-press { --part: 0; position: absolute; left: 50%; bottom: max(34px, calc(env(safe-area-inset-bottom) + 14px)); z-index: 3; width: 116px; padding: 0; transform: translateX(-50%); pointer-events: auto; animation: restore-press-ready .28s cubic-bezier(.2, 1.6, .4, 1); }
 #restore-press[hidden] { display: none; }
+#hud #restore-press { touch-action: none; }
 #restore-press::before {
   content: "";
   position: absolute;

@@ -4,15 +4,16 @@
 // one way from start to end and only moves along with the captain; the thumb steers by the screen.
 // Come close to a job, press its one button, and the captain takes hold of it: then the finger works.
 // Only rules live here: no page, no drawing.
-import { blend, swim } from "./reef-motion.mjs?v=kid52";
-import { steerFine, swimGain } from "./reef-aim.mjs?v=kid52";
+import { blend, swim } from "./reef-motion.mjs?v=kid53";
+import { steerFine, swimGain } from "./reef-aim.mjs?v=kid53";
 
 export const hullWords = Object.freeze({
   // Grandpa on the radio as the captain goes in, so that nobody takes the boat for capsized.
-  speaker: "할아버지", start: "배 밑으로 들어가 보렴.\n저게 배 밑바닥이란다.",
+  speaker: "할아버지", start: "배 밑으로 들어가 보렴.",
   done: "배 밑이 깨끗해졌어요!",
   // With the four jobs done, where to go next; and the small button that lets go of a job.
-  next: "추진기를 돌려 봐요.", leave: "그만",
+  next: "부이가 추진기로 가요.", signal: "부이가 준비 신호를 보내요.",
+  running: "부이가 추진기를 돌려요.", leave: "그만",
 });
 
 // The view has the slant, height and width of the look down of chapters one to four. `yaw` is a
@@ -47,9 +48,8 @@ export const JOBS = Object.freeze([
   { id: "shellsFore", kind: "barnacles", work: "scrub", rows: [3, 4], name: "따개비", press: "떼기", how: "문질러서 떼요.", said: "따개비를 뗐어요!" },
   { id: "anchor", kind: "anchor", work: "haul", name: "걸린 닻", press: "빼기", how: "배가 들릴 때 당겨요.", said: "닻을 빼냈어요!" },
 ]);
-// With all of it done the propeller is free to be turned. The record has no box for it: whoever
-// comes back before the boat has sailed turns it once more.
-export const LAST = Object.freeze({ id: "spin", kind: "propeller", work: "spin", name: "추진기", press: "돌리기", how: "빙글빙글 돌려요.", said: "추진기가 힘차게 돌아요!" });
+// The last station belongs to Buoy. There is no additional slot in the repair record.
+export const LAST = Object.freeze({ id: "spin", said: "추진기가 힘차게 돌아요!" });
 // A job counts once every box of it in the record is 1. A box left part filled (a knot half
 // loose, a shell half rubbed off) is work not yet done, and the hand takes it up from there.
 export function jobDone(work, job) {
