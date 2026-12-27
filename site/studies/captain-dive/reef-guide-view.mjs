@@ -1,6 +1,6 @@
 // The strip, its opened card, the two round-trip buttons and the notebook.
 // All of them draw what reef-guide.mjs decided; none of them decides anything.
-import { faces, words } from "./reef-guide.mjs?v=kid49";
+import { faces, words } from "./reef-guide.mjs?v=kid51";
 
 const svg = {
   tank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15v9.5a2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5Z" fill="var(--cloud)" stroke="var(--text)" stroke-width="1.6"/><path d="M3 7.6h18" stroke="var(--text)" stroke-width="1.6" stroke-linecap="round"/><path d="M8.6 14c1.9-2.3 4.4-2.3 6.3 0-1.9 2.3-4.4 2.3-6.3 0Zm6.3 0 2.1-1.7v3.4Z" fill="var(--coral)" stroke="var(--text)" stroke-width=".8" stroke-linejoin="round"/></svg>',
@@ -18,7 +18,7 @@ const make = (tag, name, text) => {
   return node;
 };
 const button = (name, text) => {
-  const node = make("button", name, text);
+  const node = make("button", ["key", name].filter(Boolean).join(" "), text);
   node.type = "button";
   return node;
 };
@@ -34,7 +34,7 @@ function picture(guide, portrait) {
     frame.classList.add("face");
     const img = new Image();
     img.alt = "";
-    img.src = faces[guide.speaker] + "?v=kid49";
+    img.src = faces[guide.speaker] + "?v=kid51";
     frame.append(img);
   } else if (guide.icon === "fish" && portrait) {
     const canvas = make("canvas");
@@ -76,7 +76,7 @@ function reasons(guide) {
 }
 
 export function guideView({ host, enableTap = () => {}, portrait, onPress, onCancel }) {
-  const root = make("div", "guide"), main = button("guide-strip"), clear = button("guide-clear", "×");
+  const root = make("div", "guide"), main = button("sky compact guide-strip"), clear = button("quiet-key compact round guide-clear", "×");
   const say = make("span", "guide-say");
   root.id = "guide";
   root.hidden = true;
@@ -173,7 +173,7 @@ export function guideCard({ enableTap = () => {}, portrait, onClose }) {
     show(guide, actions) {
       const row = make("div", "guide-actions");
       for (const [label, action, primary, icon] of actions) {
-        const item = button(primary ? "primary" : "", label);
+        const item = button(primary ? "compact" : "sky compact", label);
         if (icon) item.insertAdjacentHTML("afterbegin", svg[icon]);
         item.onclick = () => { chosen = action; dialog.close(); };
         enableTap(item);
@@ -196,12 +196,12 @@ export function dress(item, kind) {
   return item;
 }
 export function toolButton(id, kind) {
-  const item = dress(button("guide-tool"), kind);
+  const item = dress(button("round compact guide-tool"), kind);
   item.id = id;
   return item;
 }
 export function boatButton(id = "guide-boat") {
-  const item = button("guide-boat");
+  const item = button("quiet-key compact guide-boat");
   item.id = id;
   item.innerHTML = svg.boat;
   item.append(words.boat);
@@ -226,7 +226,7 @@ export function guideNote({ enableTap = () => {}, portrait, onClose }) {
     // `leave(action)` closes the book and runs the action in place of the usual return.
     show({ guide, cards, total, pages = [], talks = [], onCard, onTalk }) {
       const leave = action => { after = action; dialog.close(); };
-      const top = make("div", "guide-note-top"), title = make("h2", "", words.note), close = button("", "닫기");
+      const top = make("div", "guide-note-top"), title = make("h2", "", words.note), close = button("quiet-key compact", "닫기");
       title.id = "guide-note-title";
       close.onclick = () => dialog.close();
       enableTap(close);
@@ -236,7 +236,7 @@ export function guideNote({ enableTap = () => {}, portrait, onClose }) {
       const animals = make("section", "guide-animals"), heading = make("h3", "", words.animals), grid = make("div", "guide-grid");
       heading.append(make("b", "", total));
       for (const card of cards) {
-        const cell = button(card.got ? "got" : "");
+        const cell = button(card.got ? "card got" : "card");
         if (card.got) {
           const canvas = make("canvas");
           canvas.width = 96;
@@ -264,7 +264,7 @@ export function guideNote({ enableTap = () => {}, portrait, onClose }) {
         const name = make("h3", "", words.past);
         name.append(make("b", "", String(talks.length)));
         for (const talk of talks) {
-          const line = make("li"), play = button("", words.replay);
+          const line = make("li"), play = button("sky compact", words.replay);
           line.append(make("span", "", talk.who + " · " + talk.first));
           play.onclick = () => leave(() => onTalk(talk));
           enableTap(play);
@@ -287,7 +287,7 @@ export function guideNote({ enableTap = () => {}, portrait, onClose }) {
 export function pageOver({ enableTap = () => {}, onClose, onMessage }) {
   const dialog = make("dialog");
   dialog.id = "guide-over";
-  const close = button("", "닫기");
+  const close = button("quiet-key compact", "닫기");
   close.onclick = () => dialog.close();
   enableTap(close);
   let frame = null;

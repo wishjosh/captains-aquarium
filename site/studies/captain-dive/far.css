@@ -7,11 +7,7 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: var(--text); ba
 #far-hud { pointer-events: none; }
 #far-hud a, #far-hud button { pointer-events: auto; touch-action: none; }
 .far-header { display: flex; justify-content: space-between; gap: 8px; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
-.far-header a, #far-back, #far-paused a, #far-paused button {
-  display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 0 13px;
-  border: 1px solid var(--line); border-radius: 13px; color: var(--text); background: var(--paper);
-  font: 750 .88rem system-ui; text-decoration: none; box-sizing: border-box;
-}
+.far-header a, #far-back, #far-paused a, #far-paused button { padding-inline: 12px; font-size: .875rem; }
 #far-progress { display: flex; justify-content: center; gap: 8px; margin: 10px auto; height: 41px; }
 .far-badge {
   position: relative; display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%;
@@ -53,7 +49,7 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: var(--text); ba
 #far-gallery canvas { width: min(100%,650px); height: min(57dvh,510px); border-radius: 15px; border: 5px solid var(--paper); box-shadow: var(--lift); }
 #far-paused { padding: 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--paper); color: var(--text); }
 #far-paused::backdrop { background: var(--veil); }
-#far-paused a { margin-left: 6px; }
+#far-paused[open] { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (orientation: landscape) {
   #far-progress { margin-top: -40px; }
   #far-art { height: 100dvh; }
@@ -128,9 +124,5 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: var(--text); ba
 #hull-way.taut b { background: var(--coral); }
 #hull-way.wait { opacity: .38; }
 #hull-way:not(.wait) i::after { border-left-color: var(--butter); }
-#hull-leave {
-  position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(34px, calc(env(safe-area-inset-bottom) + 14px)); z-index: 3;
-  min-width: 68px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 15px; color: var(--text); background: var(--paper);
-  font: 800 1rem system-ui; box-sizing: border-box;
-}
+#hull-leave { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(34px, calc(env(safe-area-inset-bottom) + 14px)); z-index: 3; min-width: 68px; min-height: 48px; padding-inline: 12px; }
 :is(#hull-finger, #hull-way, #hull-leave)[hidden] { display: none; }

@@ -18,7 +18,7 @@
 #forest-line {
   position: absolute; top: calc(max(13px, env(safe-area-inset-top)) + 62px); left: 50%; transform: translateX(-50%);
   box-sizing: border-box; width: max-content; max-width: calc(100% - 28px); margin: 0; padding: 8px 14px; border-radius: 14px;
-  display: flex; align-items: center; gap: 9px; color: var(--text); background: var(--paper); box-shadow: var(--lift); font-size: 17px; font-weight: 800;
+  display: flex; align-items: center; gap: 9px; color: var(--text); background: var(--paper); font-size: 17px; font-weight: 800;
   line-height: 1.35; text-align: left; word-break: keep-all;
 }
 #forest-line img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--paper-deep); }

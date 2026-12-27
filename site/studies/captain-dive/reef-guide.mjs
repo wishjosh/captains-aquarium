@@ -1,10 +1,10 @@
 // One rule for "what to do now", from the first deck to the last revisit.
 // Every screen shows the value this module returns and writes no sentence of its own.
-import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected } from "./reef-species.mjs?v=kid49";
-import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid49";
-import { phase } from "./reef-restore-state.mjs?v=kid49";
-import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid49";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid49";
+import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected } from "./reef-species.mjs?v=kid51";
+import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid51";
+import { phase } from "./reef-restore-state.mjs?v=kid51";
+import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid51";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid51";
 
 export const guideKey = journeyKey + "-guide";
 // Buoy returns that come before the shortcut back to the boat is offered.
@@ -154,11 +154,13 @@ function restoration(s) {
 
 // `s` holds plain values only: the journey record, the chapter notes and what
 // this dive carries. A damaged or missing part still yields a task.
+// `s.away` lists the species not in the sea this season: none of them is asked for, and the record is not touched.
 export function guideFor(s = {}) {
   const raw = s.record && typeof s.record === "object" ? s.record : {};
   const record = { ...raw, counts: Array.isArray(raw.counts) ? raw.counts : [] };
   const counts = id => record.counts?.[id] > 0;
   const has = id => counts(id) || !!s.has?.includes(id);
+  const here = id => !(Array.isArray(s.away) && s.away.includes(id));
   const carried = Math.max(0, s.carried || 0);
   const open = seaOpen(record);
   const everything = storyCollected(record.counts);
@@ -180,14 +182,14 @@ export function guideFor(s = {}) {
     icon: "buoy", count: [n, total], target: buoy, flash: words.all, next: text[1] }));
   if (s.full) return withBoat(item("full", words.full, { icon: "buoy", target: buoy }));
   if (s.homing) return withBoat(item("homing", words.buoy, { icon: "buoy", target: buoy, cancel: true }));
-  if (s.pick != null && species[s.pick] && reachable(record, s.pick)) {
+  if (s.pick != null && species[s.pick] && reachable(record, s.pick) && here(s.pick)) {
     return withBoat(item("pick-" + s.pick, words.find(species[s.pick].name), {
       icon: "fish", fish: s.pick, target: fishTarget(s.pick), cancel: true, memo: species[s.pick].clue ?? null }));
   }
   // Today's sea (reef-today.mjs). A request the captain has heard is his own choice, like a picked fish;
   // one not heard yet is offered only when the story and the fish that came after it ask for nothing.
   const today = s.today;
-  if (today && !today.hear) return withBoat(item("today-" + today.subject, today.line, {
+  if (today && !today.hear && here(today.fish)) return withBoat(item("today-" + today.subject, today.line, {
     icon: today.fish != null ? "fish" : "spot", fish: today.fish, target: { kind: "today" }, cancel: true, today: true,
     why: today.why, next: today.next, memo: today.memo ?? null, tip: today.tip }));
   if (story) return withBoat(story);
@@ -195,7 +197,7 @@ export function guideFor(s = {}) {
     // The story is over. A species that arrived after it is offered, never required.
     const home = species.filter((_, id) => counts(id)).length;
     const later = everything ? laterIds.filter(id => !counts(id)) : [];
-    const wanted = later.find(id => !has(id));
+    const wanted = later.find(id => !has(id) && here(id));
     if (wanted !== undefined) return withBoat(item("find-" + wanted, words.find(species[wanted].name), {
       icon: "fish", fish: wanted, count: [home, species.length], target: fishTarget(wanted), later: true, boat: "panel",
       memo: species[wanted].clue ?? null, ...reason(reasons.later) }));
@@ -205,8 +207,11 @@ export function guideFor(s = {}) {
     return item("free", words.free, { icon: "free",
       count: [home, species.length], boat: "panel", ...reason(reasons.after) });
   }
-  const shown = open ? [...forestSpecies.filter(id => !has(id)), ...beyondSpecies] : forestSpecies;
-  const next = missing.includes(s.nextId) ? s.nextId : missing.find(id => !species[id].clue) ?? missing[0];
+  const shown = (open ? [...forestSpecies.filter(id => !has(id)), ...beyondSpecies] : forestSpecies).filter(here);
+  const sought = missing.filter(here);
+  // Only fish of another season are left: nothing to find today.
+  if (!sought.length) return withBoat(item("free", words.free, { icon: "free", count: [n, total], boat: "panel" }));
+  const next = sought.includes(s.nextId) ? s.nextId : sought.find(id => !species[id].clue) ?? sought[0];
   return withBoat(item("find-" + next, words.find(species[next].name), {
     icon: "fish", fish: next, count: [n, total], target: fishTarget(next), ...reason(text),
     memo: species[next].clue ?? null,

@@ -1,26 +1,26 @@
-import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid49";
-import { dialogue } from "./far-dialogue.mjs?v=kid49";
-import { talkBox } from "./reef-talk.mjs?v=kid49";
-import { farWorld } from "./far-world.mjs?v=kid49";
-import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid49";
-import { newSwimmer } from "./reef-motion.mjs?v=kid49";
-import { hullView } from "./far-hull-view.mjs?v=kid49";
-import { SOUNDS as hullSounds } from "./far-hull-work.mjs?v=kid49";
-import { turtleView } from "./far-turtle-view.mjs?v=kid49";
-import { buoyFilm } from "./far-dolphin-view.mjs?v=kid49";
-import { deckView } from "./far-deck-view.mjs?v=kid49";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid49";
-import { digitalTank } from "./far-exhibit.mjs?v=kid49";
-import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid49";
-import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid49";
-import { pastEntry } from "./reef-past.mjs?v=kid49";
-import { farNotePage } from "./far-notebook.mjs?v=kid49";
-import { forestNotePage } from "./forest-note.mjs?v=kid49";
-import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid49";
-import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid49";
-import { journeyKey } from "./reef-settings.mjs?v=kid49";
-import { visit, visitEnds } from "./jeju-visit.mjs?v=kid49";
-import { SAIL, nextShot, sailOver } from "./far-sail-rules.mjs?v=kid49";
+import { nextStage, farMode, farStore, chapter4Finished, chapter4Key, stage, advanceFar } from "./far-gate.mjs?v=kid51";
+import { dialogue } from "./far-dialogue.mjs?v=kid51";
+import { talkBox } from "./reef-talk.mjs?v=kid51";
+import { farWorld } from "./far-world.mjs?v=kid51";
+import { STICK_RANGE, stickAxes, stickCenter } from "./reef-controls.mjs?v=kid51";
+import { newSwimmer } from "./reef-motion.mjs?v=kid51";
+import { hullView } from "./far-hull-view.mjs?v=kid51";
+import { SOUNDS as hullSounds } from "./far-hull-work.mjs?v=kid51";
+import { turtleView } from "./far-turtle-view.mjs?v=kid51";
+import { buoyFilm } from "./far-dolphin-view.mjs?v=kid51";
+import { deckView } from "./far-deck-view.mjs?v=kid51";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid51";
+import { digitalTank } from "./far-exhibit.mjs?v=kid51";
+import { farGuide, pastTalks, guideStore, words as guideWords } from "./reef-guide.mjs?v=kid51";
+import { guideView, guideCard, guideNote, pageOver, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid51";
+import { pastEntry } from "./reef-past.mjs?v=kid51";
+import { farNotePage } from "./far-notebook.mjs?v=kid51";
+import { forestNotePage } from "./forest-note.mjs?v=kid51";
+import { reefSpecies, speciesIdFrom } from "./reef-species.mjs?v=kid51";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid51";
+import { journeyKey } from "./reef-settings.mjs?v=kid51";
+import { visit, visitEnds } from "./jeju-visit.mjs?v=kid51";
+import { SAIL, nextShot, sailOver } from "./far-sail-rules.mjs?v=kid51";
 
 const $ = id => document.getElementById("far-" + id);
 const mode = farMode(new URLSearchParams(location.search));
@@ -241,7 +241,7 @@ async function open() {
   }
   function displayArt(kind, file) {
     picture.dataset.art = kind;
-    art.src = file + "?v=kid49";
+    art.src = file + "?v=kid51";
     picture.hidden = false;
     $("jeju").hidden = kind !== "map";
     $("title").hidden = kind !== "cover";

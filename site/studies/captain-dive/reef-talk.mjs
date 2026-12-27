@@ -1,3 +1,5 @@
+import { afterKeyPress } from "./button.mjs?v=kid51";
+
 export const needsOpening = record => !record.tutorial?.opening && !record.counts.some(Boolean);
 
 export const lessons = {
@@ -26,6 +28,7 @@ export function conversation(scene, onLine, onFinish) {
 export function talkBox(dialog) {
   const get = id => dialog.querySelector("#talk-" + id);
   const next = get("next"), skip = get("skip");
+  const nextWord = next.querySelector(".next-word");
   let advance;
   next.onclick = () => advance?.(false, performance.now());
   skip.onclick = () => advance?.(true, performance.now());
@@ -45,18 +48,20 @@ export function talkBox(dialog) {
   return (scene, onFinish, onLine) => {
     advance = conversation(scene, ([side, expression, text, speaker], index) => {
       dialog.dataset.side = side;
-      get("left").src = scene.left[expression] + "?v=kid49";
-      get("right").src = scene.right.radio + "?v=kid49";
+      get("left").src = scene.left[expression] + "?v=kid51";
+      get("right").src = scene.right.radio + "?v=kid51";
       get("speaker").textContent = speaker ?? scene[side].name;
       get("line").textContent = text;
       const last = index === scene.lines.length - 1;
-      next.textContent = last ? "마치기" : "다음";
+      nextWord.textContent = last ? "마치기" : "다음";
       onLine?.(index);
     }, () => {
       advance = null;
-      dialog.close();
-      dialog.classList.remove("reveal");
-      onFinish();
+      afterKeyPress(next, () => {
+        dialog.close();
+        dialog.classList.remove("reveal");
+        onFinish();
+      });
     });
     dialog.showModal();
     next.focus({ preventScroll: true });

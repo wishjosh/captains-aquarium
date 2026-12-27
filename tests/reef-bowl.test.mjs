@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid49";
-import { BOWL, bowlPlace, bowlRadius, bowlSlot, BOWL_SWELL } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid49";
-import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid49";
+import { HOME, DEEP_BUOY, BUOYS, BoatRoute } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid51";
+import { BOWL, bowlPlace, bowlRadius, bowlSlot, BOWL_SWELL } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid51";
+import { makeBowl } from "../site/studies/captain-dive/reef-bowl.mjs?v=kid51";
 
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
-const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid49");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid49");
-const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid49");
+const { BOAT, boatPlace, rocks, reef, duelEntries } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid51");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid51");
+const { T, makeBuoy, shoreStones } = await import("../site/studies/captain-dive/reef-world.mjs?v=kid51");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 
@@ -50,12 +50,15 @@ test("the half-submerged bowl clears each berth, the mooring and rocks", () => {
       assert.ok(Math.abs(tank.scale.x-r)<1e-8);
       const c = tank.position;
       assert.ok(tank.visible && line.visible && Math.abs(c.y - 0.012) < 0.07);
-      for (const name of ["Dinghy", "Stern motor", "Propeller", "Bow lantern"]) {
+      for (const name of ["Dinghy", "Stern motor", "Pilot seat", "Bow lantern"]) {
         const part = scene.getObjectByName(name);
         part.updateWorldMatrix(true, false);
         if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
         check(name, part.geometry.boundingBox.distanceToPoint(part.worldToLocal(point.copy(c))) * BOAT.scale - r);
       }
+      const pilot = scene.getObjectByName("Buoy pilot");
+      const clearance = new T.Box3().setFromObject(pilot);
+      check("Buoy pilot", clearance.distanceToPoint(c) - r);
       for (const b of BUOYS) check("buoy and drop line", Math.hypot(b.x-c.x,b.z-c.z) - 0.55 - r);
       for (let j = 0; j < line.count; j++) {
         line.getMatrixAt(j, mat);

@@ -1,0 +1,104 @@
+/* The one set of buttons every screen uses. A thick side means it can be pressed; a flat thing is only read.
+   .key            butter  go on (one on a screen)
+   .key.sky        cloud   go somewhere else, choose
+   .key.quiet-key  paper   close, go back, stop
+   .key.erase      coral   only what erases
+   .key.round      paper   a picture alone: pause, settings
+   .key.card       paper   a fish, a tank, a step with its picture */
+.key {
+  --key-face: var(--butter);
+  --key-side: var(--butter-edge);
+  --key-depth: 6px;
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 52px;
+  margin-bottom: var(--key-depth);
+  padding: 0 18px;
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+  background: linear-gradient(var(--gloss), var(--gloss-end) 46%), var(--key-face);
+  box-shadow: 0 var(--key-depth) 0 var(--key-side), 0 calc(var(--key-depth) + 4px) 8px var(--cast);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate .21s cubic-bezier(.24, 1.65, .45, 1), box-shadow .16s ease-out;
+}
+.key[hidden] { display: none !important; }
+.key.sky { --key-face: var(--cloud); --key-side: var(--cloud-side); font-size: 17px; }
+.key:is(.quiet-key, .round, .card) { --key-face: var(--paper); --key-side: var(--paper-side); font-size: 17px; }
+.key.card.sky { --key-face: var(--cloud); --key-side: var(--cloud-side); }
+.key.erase { --key-face: var(--paper); --key-side: var(--coral-side); border-color: var(--coral); color: var(--coral-text); font-size: 17px; }
+.key.compact { --key-depth: 4px; min-height: 44px; padding-inline: 10px; font-size: 15px; }
+.key.round { width: 52px; height: 52px; padding: 0; }
+.key.round.compact { width: 44px; height: 44px; padding: 0; }
+.key.card { flex-direction: column; gap: 4px; min-height: 44px; padding: 8px 10px; border-radius: 16px; font-size: 14px; }
+.key[aria-pressed=true] { border-color: var(--text-soft); }
+.key.hand { touch-action: none; }
+.key.art-key {
+  display: block;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.key.art-key > svg {
+  filter: drop-shadow(0 var(--key-depth) 0 var(--paper-side)) drop-shadow(0 3px 3px var(--cast));
+  transition: translate .21s cubic-bezier(.24, 1.65, .45, 1);
+}
+.key.art-key.key-pressed:not(:disabled) > svg {
+  translate: 0 var(--key-depth);
+  filter: drop-shadow(0 1px 2px var(--cast));
+  transition-duration: 0s;
+}
+.key.map-key { border-radius: 12px; }
+
+/* The artwork or scene keeps its own hit area. Only the visible face moves. */
+.key.hit {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  white-space: normal;
+}
+.key.hit .next-key { pointer-events: none; }
+.next-key::after {
+  content: "";
+  width: 12px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.key.key-pressed:not(.hit, .art-key, :disabled), .key.hit.key-pressed .next-key {
+  translate: 0 var(--key-depth);
+  box-shadow: 0 0 0 var(--key-side), 0 1px 3px var(--cast);
+  transition-duration: 0s;
+}
+.key.key-pressed:not(.hit, .art-key)::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--key-depth)) 0 0;
+}
+.key:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.key.hit:focus-visible { outline: none; }
+.key.hit:focus-visible .next-key { outline: 3px solid var(--text); outline-offset: 3px; }
+.key:disabled { opacity: .65; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .key, .key.art-key > svg { transition: none; } }

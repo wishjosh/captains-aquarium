@@ -1,17 +1,17 @@
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid49";
-import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs?v=kid49";
-import { createGardenResident } from "../faceted-habitat/garden-resident.mjs?v=kid49";
-import { loadFish } from "../faceted-habitat/runtime/fish.js?v=kid49";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid49";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid51";
+import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs?v=kid51";
+import { createGardenResident } from "../faceted-habitat/garden-resident.mjs?v=kid51";
+import { loadFish } from "../faceted-habitat/runtime/fish.js?v=kid51";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid51";
 
-import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid49";
-import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid49";
-import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid49";
-import { createLionfish } from "../faceted-habitat/lionfish-model.mjs?v=kid49";
-import { createGrouper } from "../faceted-habitat/grouper-model.mjs?v=kid49";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid49";
+import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid51";
+import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid51";
+import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid51";
+import { createLionfish } from "../faceted-habitat/lionfish-model.mjs?v=kid51";
+import { createGrouper } from "../faceted-habitat/grouper-model.mjs?v=kid51";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid51";
 
-import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid49";
+import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid51";
 
 const TANK_GURNARD_LENGTH = 1.25;
 const TANK_CATSHARK_LENGTH = 1.75;

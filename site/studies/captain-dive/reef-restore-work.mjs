@@ -1,4 +1,4 @@
-import { paint } from "./palette.mjs?v=kid49";
+import { paint } from "./palette.mjs?v=kid51";
 // What the captain's own work at a bed adds to the picture: the roots that take hold of the
 // rock, the waves of the current, the bubbles when a kelp is planted, the camera in his hands,
 // the button that is held down and the frame the camera lays over the sea.
@@ -79,6 +79,7 @@ export function handWork({ scene, T }, hud, beds, pressFace) {
   const press = document.createElement("button");
   press.type = "button";
   press.id = "restore-press";
+  press.className = "key art-key hand";
   press.hidden = true;
   press.innerHTML = pressFace + `<i class="restore-finger" aria-hidden="true"><svg viewBox="0 0 48 60">
     <path d="M15 58V29l-6 5c-3 2-6-1-4-4l9-13V7c0-7 10-7 10 0v15l11 3c4 1 6 4 5 8l-3 17c-1 4-3 8-8 8z" fill="var(--paper)" stroke="var(--text)" stroke-width="3" stroke-linejoin="round"/></svg></i>`;

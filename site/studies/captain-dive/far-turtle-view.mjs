@@ -1,10 +1,10 @@
 // What the turtle's sea puts on the page: the name, the one button, the print and the
 // arrow at the edge, with the same shapes and places as the camera of chapter three.
-import { NEAR, LEAVE, TAG, SHOT_TIME, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid49";
-import { newSwimmer } from "./reef-motion.mjs?v=kid49";
-import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid49";
+import { NEAR, LEAVE, TAG, SHOT_TIME, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid51";
+import { newSwimmer } from "./reef-motion.mjs?v=kid51";
+import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid51";
 import { newTurtle, nextPart, photosTaken, recordPhoto, shutter, sideOf, startFor, stepTurtle, swimStep,
-  turtleWords as words } from "./far-turtle-swim.mjs?v=kid49";
+  turtleWords as words } from "./far-turtle-swim.mjs?v=kid51";
 
 export { NEAR, LEAVE };
 const PRINT_TIME = 2.2, FAREWELL = 1.7;
@@ -29,7 +29,7 @@ export function turtleView({ sea, hud, state, player, fresh, axis, line, badges,
     hud.append(node);
     return node;
   };
-  const button = el("button", "photo-button"), tag = el("div", "photo-subject", "tag");
+  const button = el("button", "photo-button", "key art-key hand"), tag = el("div", "photo-subject", "tag");
   const print = el("figure", "photo-print"), signal = el("div", "compare-signal"), light = el("div", "photo-flash");
   button.type = "button";
   button.innerHTML = camera + "<b>" + cameraWords.shoot + "</b>";

@@ -1,9 +1,10 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid49";
-import { BUOYS } from "./reef-buoys.mjs?v=kid49";
-import { HABITATS, homeOf, reefSpecies as species, storyIds } from "./reef-species.mjs?v=kid49";
-import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid49";
-import { paint } from "./palette.mjs?v=kid49";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid51";
+import { BUOYS } from "./reef-buoys.mjs?v=kid51";
+import { HABITATS, homeOf, reefSpecies as species, storyIds } from "./reef-species.mjs?v=kid51";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid51";
+import { paint } from "./palette.mjs?v=kid51";
+import { SEASON } from "./reef-season.mjs?v=kid51";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;
@@ -16,8 +17,9 @@ export function habitatOval(id) {
 
 // Measure to the edge of the habitat, breaking ties by its centre. No live fish positions.
 // The species grandpa only left a clue for wait until every other one is home.
-export function nextFamily(player, seen, locked, current = null, beyondFirst = false) {
-  const available = id => !seen.has(id) && (!locked || homeOf(id).z[1] > FOREST_EDGE);
+// A species that is not in the sea this season is never pointed at.
+export function nextFamily(player, seen, locked, current = null, beyondFirst = false, gone = SEASON.fish.away) {
+  const available = id => !seen.has(id) && !gone.includes(id) && (!locked || homeOf(id).z[1] > FOREST_EDGE);
   if (current != null && available(current)) return current;
   // A species that arrived after the story waits until the story's own are home.
   const storyLeft = storyIds.some(available);
@@ -37,7 +39,7 @@ export function nextFamily(player, seen, locked, current = null, beyondFirst = f
       centre = c;
     }
   }
-  return best ?? (beyondFirst ? nextFamily(player, seen, locked) : null);
+  return best ?? (beyondFirst ? nextFamily(player, seen, locked, null, false, gone) : null);
 }
 
 const shoreCount = seen => forestSpecies.filter(id => seen.has(id)).length;
@@ -133,7 +135,8 @@ export function createChart(root) {
     const fish = species[chartTarget(book)];
     const clue = species[next]?.clue;
     const text = book.full ? "가까운 부표로 가요 · 큰 어항에 옮기기" : fish ? `${fish.name} · ${fish.habitat}` :
-      clue ? "메모 · " + clue : locked ? "일곱 종을 모두 수집했어요 · 부표로 가요" : species.length + "종을 모두 수집했어요";
+      clue ? "메모 · " + clue : locked ? "일곱 종을 모두 수집했어요 · 부표로 가요" :
+        seen.size < species.length ? "이 계절에 만날 물고기는 모두 만났어요" : species.length + "종을 모두 수집했어요";
     get("family-copy").textContent = text;
     get("fish-sketch").hidden = !fish;
     get("chart-key").lastElementChild.hidden = !fish;
@@ -228,7 +231,7 @@ export function createChart(root) {
       if (book) get("chart-goal").textContent = text;
     },
     prefer(id, portrait) {
-      if (id != null && !book.seen.has(id) && (!book.locked || homeOf(id).z[1] > FOREST_EDGE)) book.next = id;
+      if (id != null && !book.seen.has(id) && !SEASON.fish.away.includes(id) && (!book.locked || homeOf(id).z[1] > FOREST_EDGE)) book.next = id;
       print(portrait);
     },
     get next() { return book?.next ?? null; },

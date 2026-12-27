@@ -1,6 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { SAIL_SPEED } from "./reef-buoys.mjs?v=kid49";
-import { BOAT, DEEP_BUOY, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid49";
+import { SAIL_SPEED } from "./reef-buoys.mjs?v=kid51";
+import { BOAT, DEEP_BUOY, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid51";
+import { DINGHY } from "./reef-dinghy.mjs?v=kid51";
 
 const { smoothstep, lerp } = T.MathUtils;
 const up = T.Object3D.DEFAULT_UP, rollAxis = new T.Vector3(0, 0, 1);
@@ -9,7 +10,7 @@ export const FLIGHT = Object.freeze({
   takeoff: 0.30, landing: 0.30, beats: 2, crouch: 0.11, settle: 0.06, turn: 0.32,
   passX: 0.72, passZ: -0.31, deepApproach: -0.22,
   // Both feet rest on one facet beside the mast.
-  bench: Object.freeze([-0.502204, BOAT.deck + BOAT.seat, 0.291335]),
+  bench: Object.freeze(DINGHY.perch.map(value => value * BOAT.scale)),
   buoy: Object.freeze([0.063, 0.299822416, -0.226]),
 });
 

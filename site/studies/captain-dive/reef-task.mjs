@@ -1,25 +1,27 @@
 // What to do now: the task strip, where it points, its card, the notebook and the aquarium.
-import { farStore } from "./far-gate.mjs?v=kid49";
-import { guideFor, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid49";
-import { guideLabel } from "./reef-guide-view.mjs?v=kid49";
-import { pastEntry } from "./reef-past.mjs?v=kid49";
-import { places as memoPlaces } from "./reef-compare.mjs?v=kid49";
-import { crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid49";
-import { habitatOval } from "./reef-chart.mjs?v=kid49";
-import { reefSpecies as species } from "./reef-species.mjs?v=kid49";
-import { placeName, FOLLOW_TRACK } from "./reef-motion.mjs?v=kid49";
-import { FOREST_EDGE, MEMO_SECONDS } from "./reef-story.mjs?v=kid49";
-import { sea, task, tips, chapters, hunt } from "./reef-state.mjs?v=kid49";
-import { restorePlan, restoreTrial, recordStorage, habitsTrial, urlQuery, readRecord } from "./reef-record.mjs?v=kid49";
+import { leadKey } from "./button.mjs?v=kid51";
+import { farStore } from "./far-gate.mjs?v=kid51";
+import { guideFor, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid51";
+import { guideLabel } from "./reef-guide-view.mjs?v=kid51";
+import { pastEntry } from "./reef-past.mjs?v=kid51";
+import { places as memoPlaces } from "./reef-compare.mjs?v=kid51";
+import { crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid51";
+import { habitatOval } from "./reef-chart.mjs?v=kid51";
+import { reefSpecies as species } from "./reef-species.mjs?v=kid51";
+import { SEASON } from "./reef-season.mjs?v=kid51";
+import { placeName, FOLLOW_TRACK } from "./reef-motion.mjs?v=kid51";
+import { FOREST_EDGE, MEMO_SECONDS } from "./reef-story.mjs?v=kid51";
+import { sea, task, tips, chapters, hunt } from "./reef-state.mjs?v=kid51";
+import { restorePlan, restoreTrial, recordStorage, habitsTrial, urlQuery, readRecord } from "./reef-record.mjs?v=kid51";
 import {
   portraitCache, say, chart, guideMemo, strip, cover, $, guideBuoy, dist, hinted, pendingHints, card, tools, boatReturn, back,
   guideBox, noteBook, talk, over,
-} from "./reef-page.mjs?v=kid49";
-import { draw, holdGame, releaseGame, showIntro, pause, resume } from "./reef-screen.mjs?v=kid49";
-import { runsFast } from "./reef-collect.mjs?v=kid49";
-import { whereIs, chapterRadio } from "./reef-cues.mjs?v=kid49";
-import { returnToBoat, beginGift, readyOnDeck, resultOnDeck, chooseSurface } from "./reef-trip.mjs?v=kid49";
-import { readyRestoration, syncChapterButtons } from "./reef-chapters.mjs?v=kid49";
+} from "./reef-page.mjs?v=kid51";
+import { draw, holdGame, releaseGame, showIntro, pause, resume } from "./reef-screen.mjs?v=kid51";
+import { runsFast } from "./reef-collect.mjs?v=kid51";
+import { whereIs, chapterRadio } from "./reef-cues.mjs?v=kid51";
+import { returnToBoat, beginGift, readyOnDeck, resultOnDeck, chooseSurface } from "./reef-trip.mjs?v=kid51";
+import { readyRestoration, syncChapterButtons } from "./reef-chapters.mjs?v=kid51";
 
 export function portraitOf(id, target) {
   if (!sea.world) return;
@@ -51,6 +53,7 @@ function guideState() {
     record: sea.record, chapters: !!chapters.compare, note: chapters.compare?.progress, crevices: chapters.compare?.crevices, restore: chapters.restore?.progress,
     farDone: task.farDone, carried: sea.outing.count, full: sea.outing.full, has: sea.outing.fish.map(f => f.s), nextId: chart.next,
     pick: task.guideSaved.pick, returns: task.guideSaved.returns, homing: task.homing, today: chapters.today?.guide ?? null,
+    away: SEASON.fish.away,
   };
 }
 const afloatStages = ["diving", "surfacing", "transfer", "choice", "redive", "ferrying"];
@@ -77,9 +80,8 @@ export function refreshGuide(now = false) {
   const voyage = $("far-voyage");
   if (voyage) {
     const main = task.guide.id === "far" && !voyage.hidden;
-    voyage.classList.toggle("primary", main);
-    voyage.classList.toggle("quiet", !main);
-    $("start").classList.toggle("primary", !main);
+    leadKey(voyage, main);
+    leadKey($("start"), !main);
   }
   redrawAfterPhoto();
 }

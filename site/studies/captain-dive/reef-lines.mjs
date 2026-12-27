@@ -8,7 +8,9 @@ export const opening = {
   left: portraits.kid, right: portraits.grandpa, lines: [
     ["right", "smile", "꼬마 선장, 내 말 들리니? 여기는 등대 집이다."],
     ["left", "smile", "네, 할아버지! 이 배, 정말 제가 타도 돼요?"],
-    ["right", "smile", "그럼. 이제 네 배란다. 배에 내 바다 생물 노트도 있지?"],
+    ["right", "smile", "그럼. 부이도 함께 갈 거란다. 배는 부이가 몰아 줄 거야."],
+    ["left", "smile", "반가워, 부이!"],
+    ["right", "smile", "이제 네 배란다. 배에 내 바다 생물 노트도 있지?"],
     ["left", "curious", "어? 그림이 비어 있는 칸이 많아요."],
     ["right", "curious", "적어만 두고 다 채우지 못한 노트란다. 나머지는 네가 직접 보고 채워 다오."],
     ["left", "curious", "제가요? 그런데 바닷속에서 숨은 어떻게 쉬어요?"],

@@ -1,8 +1,9 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid49";
+import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid51";
 
-import { bubbleFishScale } from "./reef-size.mjs?v=kid49";
-import { paint } from "./palette.mjs?v=kid49";
+import { bubbleFishScale } from "./reef-size.mjs?v=kid51";
+import { paint } from "./palette.mjs?v=kid51";
+import { DINGHY_LAYOUT } from "./reef-dinghy-layout.mjs?v=kid51";
 
 // One floating tank. Use the actual fish on the surface and one instanced
 // silhouette per arrival in the submerged view.
@@ -61,7 +62,7 @@ export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()
       twine.material.opacity = boat.material.opacity;
       twine.material.depthWrite = boat.material.depthWrite;
       // From the aft corner opposite the buoy line to a knot at the equator.
-      boat.localToWorld(link.set(-2.02, 0.59, 0.50));
+      boat.localToWorld(link.fromArray(DINGHY_LAYOUT.tow));
       delta.subVectors(link, bowl.position).setY(0).setLength(radius);
       knot.position.copy(bowl.position).add(delta);
       twine.position.lerpVectors(link, knot.position, 0.5);

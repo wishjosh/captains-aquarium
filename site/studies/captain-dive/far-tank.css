@@ -1,5 +1,4 @@
-.far-tank-button, .far-tank-dialog button { border-radius: 12px; border: 1px solid var(--cloud-edge); background: var(--cloud); color: var(--text); padding: 10px 14px; font: 750 .95rem system-ui; min-height: 44px; }
-.far-tank-button { margin: 8px 0; }
+.far-tank-button { margin-top: 8px; }
 .far-tank-dialog { color: var(--text); background: var(--paper); border: 1px solid var(--line); border-radius: 18px; width: min(580px,calc(100% - 24px)); max-height: 89dvh; box-sizing: border-box; padding: 16px; }
 .far-tank-dialog::backdrop { background: var(--veil); }
 .far-tank-dialog h2 { margin: 0 0 10px; }

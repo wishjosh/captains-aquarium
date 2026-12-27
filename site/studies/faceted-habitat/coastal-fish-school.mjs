@@ -1,18 +1,19 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {createCoastalFish,COASTAL_ART_VERSION} from './coastal-fish-models.mjs?v=kid49';
+import {createCoastalFish,COASTAL_ART_VERSION} from './coastal-fish-models.mjs?v=kid51';
 export const SWIM_FRAMES=24;
 // Bake one native swim per species. Thirty-six animals share sixteen draw batches;
 // their animation phase remains independent, without thirty-six skeleton updates.
-export function createCoastalSchool(asset,{kind,count,time={value:0}}){
- const started=performance.now(),root=createCoastalFish(asset,{kind,length:1}),groups=new Map(),{model,clip,pectoral}=root.userData.validation,period=clip.duration/.72;
+// `root` lets another factory on the same rig (the seasonal fish) bake its own animal.
+export function createCoastalSchool(asset,{kind,count,time={value:0},root:made}){
+ const started=performance.now(),root=made||createCoastalFish(asset,{kind,length:1}),groups=new Map(),{model,clip,pectoral}=root.userData.validation,period=clip.duration/.72;
  model.traverse(mesh=>{if(!mesh.isMesh)return;const key=mesh.userData.breamBody?'body':mesh.userData.sourceMaterial==='Eyes'?'eyes':mesh.userData.sourceMaterial==='RedSnapper_Fins'?'tail':'membrane';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(mesh);});
  const definitions=[];
  for(const [key,meshes] of groups){
-  const position=[],normal=[],uv=[],part=[],index=[],references=[];
+  const position=[],normal=[],uv=[],part=[],index=[],references=[],seasonal=[];
   for(const mesh of meshes){const g=mesh.geometry,map=new Map(),source=g.index?.array||Array.from({length:g.attributes.position.count},(_,i)=>i);
-   for(const old of source){if(!map.has(old)){map.set(old,references.length);references.push({mesh,index:old});position.push(g.attributes.position.getX(old),g.attributes.position.getY(old),g.attributes.position.getZ(old));normal.push(0,1,0);uv.push(g.attributes.uv?.getX(old)||0,g.attributes.uv?.getY(old)||0);part.push(g.attributes.breamPart?.getX(old)||0);}index.push(map.get(old));}
+   for(const old of source){if(!map.has(old)){map.set(old,references.length);references.push({mesh,index:old});position.push(g.attributes.position.getX(old),g.attributes.position.getY(old),g.attributes.position.getZ(old));normal.push(0,1,0);uv.push(g.attributes.uv?.getX(old)||0,g.attributes.uv?.getY(old)||0);part.push(g.attributes.breamPart?.getX(old)||0);if(g.attributes.seasonUV)seasonal.push(g.attributes.seasonUV.getX(old),g.attributes.seasonUV.getY(old));}index.push(map.get(old));}
   }
-  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(position,3));geometry.setAttribute('normal',new T.Float32BufferAttribute(normal,3));geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geometry.setAttribute('breamPart',new T.Float32BufferAttribute(part,1));geometry.setAttribute('coastVertex',new T.Float32BufferAttribute(references.map((_,i)=>i),1));geometry.setAttribute('coastPhase',new T.InstancedBufferAttribute(Float32Array.from({length:count},(_,i)=>(i*.381966)%1),1));geometry.setIndex(index);
+  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(position,3));geometry.setAttribute('normal',new T.Float32BufferAttribute(normal,3));geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geometry.setAttribute('breamPart',new T.Float32BufferAttribute(part,1));if(seasonal.length===references.length*2)geometry.setAttribute('seasonUV',new T.Float32BufferAttribute(seasonal,2));geometry.setAttribute('coastVertex',new T.Float32BufferAttribute(references.map((_,i)=>i),1));geometry.setAttribute('coastPhase',new T.InstancedBufferAttribute(Float32Array.from({length:count},(_,i)=>(i*.381966)%1),1));geometry.setIndex(index);
   const width=references.length,data=new Float32Array(width*SWIM_FRAMES*2*4),deformed=new T.BufferGeometry();deformed.setIndex(index);deformed.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(width*3),3));definitions.push({key,geometry,material:meshes[0].material,references,width,data,deformed});
  }
  const point=new T.Vector3();

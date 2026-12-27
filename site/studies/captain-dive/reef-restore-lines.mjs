@@ -1,4 +1,4 @@
-import { portraits } from "./reef-lines.mjs?v=kid49";
+import { portraits } from "./reef-lines.mjs?v=kid51";
 const morgan = { name: "감태 박사님", radio: "talk-morgan.webp" };
 const haenyeo = { name: "해녀 삼촌", radio: "talk-haenyeo.webp" };
 const scene = (right, lines) => ({ left: portraits.kid, right, lines });
@@ -12,8 +12,8 @@ export const restoreTalk = {
     l("네! 감태를 다시 심으면 돼요?"),
     r("심기 전에 자리부터 찾아야 해요. 감태는 모래가 아니라 단단한 바위에 붙어 살거든요.", "curious"),
     l("이 넓은 바다에서 어떻게 찾아요?", "curious"),
-    r("이 바다를 가장 잘 아는 분께 여쭤봐요. 제 로봇 친구도 도와줄 거예요. 이름은 부이예요."),
-    l("반가워, 부이!"),
+    r("이 바다를 가장 잘 아는 분께 여쭤봐요. 이번에는 부이도 함께 잠수하면 어때요?"),
+    l("부이, 같이 가자!"),
   ]),
   haenyeo: scene(haenyeo, [
     r("네가 꼬마 선장이구나. 수족관에 걸린 노트, 우리도 보았단다."),

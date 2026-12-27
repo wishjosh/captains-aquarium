@@ -1,22 +1,24 @@
 // Looking after the kelp forest of the white rock. The sea, the captain, the stick, the name
 // and the one button are those of the urchin game and of chapter three's camera.
-import { createWorld } from "./reef-world.mjs?v=kid49";
-import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid49";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid49";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid49";
-import { zAt } from "./reef-sea.mjs?v=kid49";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid49";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid49";
-import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid49";
-import { restoreScenery } from "./reef-robot.mjs?v=kid49";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid49";
-import { urchinStore } from "./urchin-rules.mjs?v=kid49";
-import { kelpGarden } from "./urchin-view.mjs?v=kid49";
-import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, SECONDS, sites, words } from "./forest-rules.mjs?v=kid49";
-import { forestProps, icons, kelpForest, levelsOf, round } from "./forest-view.mjs?v=kid49";
-import { drawForestMap } from "./forest-note.mjs?v=kid49";
-import { visit } from "./jeju-visit.mjs?v=kid49";
-import { paint } from "./palette.mjs?v=kid49";
+import { createWorld } from "./reef-world.mjs?v=kid51";
+import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid51";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid51";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid51";
+import { zAt } from "./reef-sea.mjs?v=kid51";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid51";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid51";
+import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid51";
+import { restoreScenery } from "./reef-robot.mjs?v=kid51";
+import { setBuoyAboard } from "./reef-boat.mjs?v=kid51";
+import { sailingSignal } from "./reef-boat-light.mjs?v=kid51";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid51";
+import { urchinStore } from "./urchin-rules.mjs?v=kid51";
+import { kelpGarden } from "./urchin-view.mjs?v=kid51";
+import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, SECONDS, sites, words } from "./forest-rules.mjs?v=kid51";
+import { forestProps, icons, kelpForest, levelsOf, round } from "./forest-view.mjs?v=kid51";
+import { drawForestMap } from "./forest-note.mjs?v=kid51";
+import { visit } from "./jeju-visit.mjs?v=kid51";
+import { paint } from "./palette.mjs?v=kid51";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
@@ -109,7 +111,7 @@ async function open() {
     face.hidden = name.hidden = !speaker;
     if (speaker) {
       name.textContent = speaker;
-      face.src = speakerArt[speaker] + "?v=kid49";
+      face.src = speakerArt[speaker] + "?v=kid51";
     }
     said.classList.toggle("radio", !!speaker);
     said.hidden = !text;
@@ -360,8 +362,12 @@ async function open() {
     // Buoy keeps by the captain, turns to what is near and goes in for the work.
     const working = !!doing && doing.job.kind !== "s", aim = working ? doing.job : encounter?.near && encounter.spot.kind !== "s" ? encounter.spot : null;
     flashAge += dt;
-    beds.robot.body.visible = true;
-    beds.robot.pose(player, dt, time, { aim: aim && { x: aim.x, y: aim.y + .21, z: aim.z }, lead: false, lightOn: !!aim, flashAge, working, waiting: false, warning: false, detour: false });
+    beds.robot.body.visible = player.y < -0.12;
+    setBuoyAboard(world.scene, !beds.robot.body.visible);
+    beds.robot.pose(player, dt, time, {
+      aim: aim && { x: aim.x, y: aim.y + .21, z: aim.z }, lead: false, lightOn: !!aim, flashAge, working,
+      sailSignal: boat.moving ? sailingSignal(time) : undefined,
+    });
     // It carries one young kelp in a bubble for as long as there is planting to do.
     const planting = doing?.job.kind === "p" ? doing : null, bubble = beds.cargo[0], at = beds.robot.body.position;
     const carrying = stage === "play" && plan.jobs.some((job, i) => job.kind === "p" && since[i] == null);

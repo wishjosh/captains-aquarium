@@ -8,14 +8,15 @@
     />
     <meta name="theme-color" content="#6dd3ea" />
     <title>캡틴 아쿠아리움</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid49" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid49" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid49" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid51" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid51" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid51" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="palette.css?v=kid49" />
-    <link rel="stylesheet" href="reef.css?v=kid49" />
-    <link rel="stylesheet" href="reef-talk.css?v=kid49" />
-    <link rel="stylesheet" href="reef-guide.css?v=kid49" />
+    <link rel="stylesheet" href="palette.css?v=kid51" />
+    <link rel="stylesheet" href="button.css?v=kid51">
+    <link rel="stylesheet" href="reef.css?v=kid51" />
+    <link rel="stylesheet" href="reef-talk.css?v=kid51" />
+    <link rel="stylesheet" href="reef-guide.css?v=kid51" />
     <script>
       document.documentElement.classList.add("entry-loading");
     </script>
@@ -25,7 +26,7 @@
       <img id="entry-sea" width="854" height="1842" alt="" fetchpriority="high" />
       <img id="entry-title" width="1053" height="345" alt="캡틴 아쿠아리움 (Captain Aquarium)" fetchpriority="high" />
       <div id="entry-action">
-        <button type="button" id="embark" disabled>바다로 나가기</button>
+        <button type="button" id="embark" disabled class="key">바다로 나가기</button>
         <span role="status" id="entry-status">바다를 불러오는 중…</span>
       </div>
     </section>
@@ -43,8 +44,8 @@
           <p id="talk-line"></p>
         </div>
       </div>
-      <button type="button" id="talk-next" aria-describedby="talk-speaker talk-line" autofocus>다음</button>
-      <button type="button" id="talk-skip">건너뛰기<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3l5 5-5 5M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="talk-next" aria-describedby="talk-speaker talk-line" autofocus class="key hit"><span class="key next-key"><span class="next-word">다음</span></span></button>
+      <button type="button" id="talk-skip" class="key quiet-key compact">건너뛰기<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3l5 5-5 5M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </dialog>
     <main id="reef">
       <canvas
@@ -58,7 +59,7 @@
           <small id="mode-caption">캡틴 다이브 · 제주</small
           ><strong id="place">감태 해안</strong>
         </div>
-        <button id="pause" hidden aria-label="탐사 일시정지">Ⅱ</button>
+        <button id="pause" hidden aria-label="탐사 일시정지" class="key round compact">Ⅱ</button>
       </header>
       <div id="photo-flash" aria-hidden="true"></div>
       <div id="hud" hidden>
@@ -66,7 +67,7 @@
           <span id="with" hidden>함께 <b id="count">0마리</b></span>
           <span id="bait-stock" hidden>미끼 <b id="bait-count">2개</b></span>
         </div>
-        <button id="open-map" aria-label="할아버지의 해도 크게 펴기" aria-haspopup="dialog" hidden>
+        <button id="open-map" aria-label="할아버지의 해도 크게 펴기" aria-haspopup="dialog" hidden class="key card">
           <span id="small-map"></span><span id="shore-count"></span>
         </button>
         <div id="next-family" role="status" hidden>
@@ -77,8 +78,8 @@
         <section id="surface-choice" hidden aria-label="부표에서 다음 행동 고르기">
           <strong id="transfer-text" role="status"></strong>
           <div>
-            <button id="again-dive">다시 잠수</button>
-            <button id="board-boat">배에 오르기</button>
+            <button id="again-dive" class="key compact">다시 잠수</button>
+            <button id="board-boat" class="key quiet-key compact">배에 오르기</button>
           </div>
         </section>
         <div id="home-marker" class="tag home">귀환 부표</div>
@@ -92,7 +93,7 @@
         </div>
         <div id="duel-controls" hidden>
           <div class="duel-buttons">
-            <button id="duel-hold" type="button" aria-label="물방울 장치 꾹 누르기" disabled>
+            <button id="duel-hold" type="button" aria-label="물방울 장치 꾹 누르기" disabled class="key art-key hand">
               <!-- 시안 A · Gemini(gemini-4-hydrogen-high)가 2026-12-15에 만든 SVG를 고쳐 씀 -->
               <svg viewBox="-45 -45 90 90" aria-hidden="true" focusable="false">
                 <defs>
@@ -151,24 +152,24 @@
                 </g>
               </svg>
             </button>
-            <button id="duel-bait" type="button" hidden>미끼 주기</button>
+            <button id="duel-bait" type="button" hidden class="key sky compact">미끼 주기</button>
           </div>
         </div>
         <div class="bottom-ui">
           <div id="white-memo" class="story memo" role="status" hidden></div>
           <div id="breath-tip" role="status" hidden>물방울 목걸이가 만든 물방울 안에서 숨을 쉬어요.</div>
           <div id="note" role="status"></div>
-          <button type="button" id="home-text" hidden>부표 찾기</button>
+          <button type="button" id="home-text" hidden class="key sky compact">부표 찾기</button>
         </div>
       </div>
       <dialog id="big-map" aria-labelledby="map-title">
         <div class="chart-heading">
           <div><h2 id="map-title">할아버지의 해도</h2><b id="chart-count"></b></div>
-          <button id="close-map" autofocus>닫기</button>
+          <button id="close-map" autofocus class="key quiet-key compact">닫기</button>
         </div>
         <div id="chart-goal"></div>
         <div class="chart-body">
-          <button id="large-map" aria-label="해도 접기"></button>
+          <button id="large-map" aria-label="해도 접기" class="key quiet-key map-key"></button>
           <ol id="chart-zones"></ol>
         </div>
         <div class="chart-key" id="chart-key"></div>
@@ -177,7 +178,7 @@
         <ol id="chart-stamps"></ol>
       </dialog>
       <section id="intro" class="sheet" aria-labelledby="title">
-        <button type="button" id="open-settings" aria-label="설정" aria-haspopup="dialog" aria-controls="settings" hidden>
+        <button type="button" id="open-settings" aria-label="설정" aria-haspopup="dialog" aria-controls="settings" hidden class="key round compact">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
             <path d="M19.65 9.66 19.85 10.47 22.55 10.52 22.55 13.48 19.85 13.53 19.65 14.34 19.06 15.76 18.63 16.47 20.51 18.41 18.41 20.51 16.47 18.63 15.76 19.06 14.34 19.65 13.53 19.85 13.48 22.55 10.52 22.55 10.47 19.85 9.66 19.65 8.24 19.06 7.53 18.63 5.59 20.51 3.49 18.41 5.37 16.47 4.94 15.76 4.35 14.34 4.15 13.53 1.45 13.48 1.45 10.52 4.15 10.47 4.35 9.66 4.94 8.24 5.37 7.53 3.49 5.59 5.59 3.49 7.53 5.37 8.24 4.94 9.66 4.35 10.47 4.15 10.52 1.45 13.48 1.45 13.53 4.15 14.34 4.35 15.76 4.94 16.47 5.37 18.41 3.49 20.51 5.59 18.63 7.53 19.06 8.24Z"/>
             <circle cx="12" cy="12" r="3.4"/>
@@ -193,24 +194,24 @@
         </div>
         <div id="intro-actions">
           <div class="mode-actions single">
-            <button id="start" class="primary" disabled>잠수 시작</button>
+            <button id="start" class="key primary" disabled>잠수 시작</button>
           </div>
-          <a class="quiet" id="tank-link" href="tank.html" hidden>수조와 노트 보기</a>
+          <a class="key sky compact quiet" id="tank-link" href="tank.html" hidden>수조와 노트 보기</a>
           <p id="load-status" role="status" hidden></p>
         </div>
       </section>
       <dialog id="settings" aria-labelledby="settings-title">
         <h2 id="settings-title">설정</h2>
         <div id="settings-menu">
-          <button type="button" id="review-intro" aria-controls="intro-info" aria-expanded="false" hidden>설명 다시 보기</button>
-          <button type="button" id="request-reset">처음부터 다시 하기</button>
-          <button type="button" id="close-settings" autofocus>닫기</button>
+          <button type="button" id="review-intro" aria-controls="intro-info" aria-expanded="false" hidden class="key sky compact">설명 다시 보기</button>
+          <button type="button" id="request-reset" class="key sky compact">처음부터 다시 하기</button>
+          <button type="button" id="close-settings" autofocus class="key quiet-key compact">닫기</button>
         </div>
         <div id="reset-check" hidden>
           <p id="reset-warning">수집한 물고기와 노트가 모두 지워져요. 되돌릴 수 없어요.</p>
           <div class="reset-actions">
-            <button type="button" id="cancel-reset" aria-describedby="reset-warning">그만두기</button>
-            <button type="button" id="confirm-reset">지우고 처음부터</button>
+            <button type="button" id="cancel-reset" aria-describedby="reset-warning" class="key quiet-key compact">그만두기</button>
+            <button type="button" id="confirm-reset" class="key erase compact">지우고 처음부터</button>
           </div>
         </div>
         <p id="reset-error" role="alert" hidden>기록을 지우지 못했어요. 브라우저 저장 설정을 확인해 주세요.</p>
@@ -218,8 +219,8 @@
       <section id="rest" class="sheet" hidden>
         <h2>잠깐 쉬어요</h2>
         <p>계속하면 방금 있던 곳에서 이어져요.</p>
-        <button id="resume" class="primary">계속 잠수</button>
-        <a class="quiet" id="choose-mode" href="?study=shoal" hidden
+        <button id="resume" class="key compact primary">계속 잠수</button>
+        <a class="key sky compact quiet" id="choose-mode" href="?study=shoal" hidden
           >비교 방식 다시 고르기</a
         >
         <details class="model-credit">
@@ -235,19 +236,20 @@
         <div id="white-radio" class="story radio" hidden></div>
         <p id="result-note"></p>
         <div class="sheet-actions">
-          <a class="primary" id="open-book" href="journey.html?view=book"
+          <a class="key sky compact primary" id="open-book" href="journey.html?view=book"
             >도감에서 목표 고르기</a
           >
         </div>
         <div class="result-dives">
-          <button class="quiet" id="again">같은 방식 다시 하기</button>
-          <button class="quiet" id="again-home" type="button" hidden>처음 부표에서 잠수</button>
+          <button class="key compact quiet" id="again">같은 방식 다시 하기</button>
+          <button class="key sky compact quiet" id="again-home" type="button" hidden>처음 부표에서 잠수</button>
         </div>
       </section>
       <div id="crossing" aria-hidden="true" hidden></div>
     </main>
-    <script type="module" src="jeju-visit.mjs?v=kid49"></script>
-    <script type="module" src="reef.mjs?v=kid49"></script>
-    <script type="module" src="reef-keep-view.mjs?v=kid49"></script>
+    <script type="module" src="jeju-visit.mjs?v=kid51"></script>
+    <script type="module" src="reef.mjs?v=kid51"></script>
+    <script type="module" src="reef-keep-view.mjs?v=kid51"></script>
+    <script type="module" src="button.mjs?v=kid51"></script>
   </body>
 </html>

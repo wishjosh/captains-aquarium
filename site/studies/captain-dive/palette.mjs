@@ -29,10 +29,13 @@ export const paint = Object.freeze({
   buoy: { float: "#ff8652", band: "#fff1d2", flag: "#ff8956", line: "#c9a878", sinker: "#6f819b", ring: "#f7c94f" },
   // The lighthouse, and the dinghy with its motor, lantern and wash. The boat keeps its own wood.
   beacon: { brick: "#ec6650", iron: "#56697f", ivory: "#fff7e0", foot: "#9aa1b3", lamp: "#fff29c" },
-  dinghy: { orange: "#f77939", cream: "#fff0c8", tar: "#502e22", oak: "#97512e", keel: "#53352b", cap: "#e6ab68",
-    inner: ["#79422b", "#a8683c", "#8d5330"], planks: ["#c57c44", "#d99150", "#d18948", "#e0a25a"], seam: "#5a3422", floor: "#483528",
-    rib: "#6b3d26", bench: "#c98149", benchEdge: "#8a4f2d", coil: "#f9d89b", teal: "#104850", enamel: "#247379", brass: "#dea457",
-    glass: "#baded1", wash: "#e4fff9", lit: "#d2fff0", shadow: "#2f6c8c", spray: "#dfffff" },
+  dinghy: {
+    belly: "#c47737", lowerPlank: "#df8540", plank: "#f1984b",
+    railSide: "#f1a85a", railTop: "#ffc57e", inside: "#bf7945", seat: "#da9051", perch: "#e3a465",
+    floorboards: ["#d29356", "#c58a53", "#d09257", "#c98c53"],
+    motor: "#239594", motorCap: "#3fafa7", lens: "#b5eddc", lit: "#d2fff0",
+    shadow: "#2f6c8c", spray: "#dfffff", foam: "#e4fff9",
+  },
   // The bowl towed behind the boat, the lit lane to a fish, and what the captain's hands throw up.
   bowl: { waterline: "#c9fff1", line: "#d2a164", water: "#3d8fa8", rim: "#a5e6dc", fish: "#2a5d78" },
   lane: { glow: "#ffe58c", rim: "#f0a030" },
@@ -63,6 +66,28 @@ export const paint = Object.freeze({
     reefRock: "#b9ab8b", crest: "#b59a76", crestDark: "#9c8a6e", water: "#aeeef6", sea: "#58cde4", mist: "#d8f5f8", foam: "#ffffff",
     sky: "#fffaf0", bounce: "#c8ecea", sun: "#fff0d4", corals: ["#c9966a", "#c3c873", "#7fb0e0", "#b490d4"], tip: "#fbf1d8",
     stones: ["#e2dbc8", "#cdc5b0", "#f0ebdb", "#bcb4a1"], shade: "#2f6c8c" },
+  // The seasons of Jeju's sea. Summer is the set above; each other season names only the roles it changes.
+  // The water over the floor from the shore outward (shelf, beds, bedsDeep), pale streaks and shade in it, sand, the water far off
+  // (mist, deep, abyss), the light from above, off the floor and from the sun, the sun's net on the floor where it is not white (net),
+  // and the weeds.
+  seasons: {
+    // Autumn: clear, rather deep blue water far off; gold only where the low sun reaches: the sand and the shallows,
+    // the net on the floor and the lit side of the rocks. The weed is worn to its shortest.
+    autumn: { sky: "#fdf1d6", mist: "#8fc4ee", deep: "#4a9ae0", abyss: "#3b82d2", shelf: "#74c6ee", shallows: "#ffe9b0", shade: "#5f8fc8",
+      sand: "#ffd98a", beds: [[35, "#62b8ee"], [52, "#56aaec"], [80, "#4c9ce6"], [112, "#448fde"]], bedsDeep: [[90, "#3d84d6"], [104, "#3472c6"]],
+      daylight: "#e4f0ff", bounce: "#d8c4a8", sun: "#ffc45a", net: "#ffcf5e",
+      kelp: ["#b0b47e", "#c3bd7f", "#a2ad8b", "#cdc486"], weed: ["#c2c47c", "#d6cf86", "#b3bd88"], sargassum: ["#d0a04c", "#bb9648", "#dcb65c"], sargassumTip: "#f0d488" },
+    // Winter: a quiet, even blue under a pale sun. Young kelp, short and fresh.
+    winter: { sky: "#e3ecf8", mist: "#b1d2f3", deep: "#689fe0", abyss: "#5288d2", shelf: "#8cc8f0", shallows: "#dcecf7", shade: "#7a9ecb",
+      sand: "#f2eee2", beds: [[35, "#84c0ee"], [52, "#7bb5ec"], [80, "#72a9e8"], [112, "#6a9ee2"]], bedsDeep: [[90, "#6194dc"], [104, "#5282cc"]],
+      daylight: "#eaf2ff", bounce: "#b3bedb", sun: "#f1f5ff",
+      kelp: ["#6fb39f", "#84bd95", "#69b0aa", "#98c496"], weed: ["#97c488", "#b2cf92", "#88bc94"], sargassum: ["#d6aa52", "#c09e4c", "#e6c062"], sargassumTip: "#f8de8f" },
+    // Spring: pale jade in soft light. The weed forest at its tallest, with the yellow green of new blades among the old.
+    spring: { sky: "#e8f8ec", mist: "#b7ebd6", deep: "#62b4c6", abyss: "#4e98c2", shelf: "#92e0cc", shallows: "#e0f8e4", shade: "#74adb4",
+      sand: "#f9f4d8", beds: [[35, "#89d9ca"], [52, "#7fd0ca"], [80, "#74c4ca"], [112, "#6ab6c8"]], bedsDeep: [[90, "#60a9c6"], [104, "#5092bc"]],
+      daylight: "#f0fff2", bounce: "#bcd2c4", sun: "#fffbe6",
+      kelp: ["#7fbf96", "#c4e68c", "#79bfa8", "#d8ee9c"], weed: ["#a5cf7f", "#d4ec92", "#93c68c"], sargassum: ["#e0b04a", "#ecd06a", "#f2c95c"], sargassumTip: "#fff0a0" },
+  },
   // Lights drawn on a canvas: the glow on a thing to look at, and the beam over a place to work.
   glow: { core: "#ffe9a8", halo: "#ffd97a" }, beam: { edge: "#ff9f00", band: "#ffb400", core: "#ffe45c", star: "#fffbe0" },
   // Chapter five's big boat, a wooden model that keeps its wood: paint and glass, rail, spars, rudder, brass, the planks mended and worn

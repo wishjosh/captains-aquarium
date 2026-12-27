@@ -1,15 +1,16 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid49";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid51";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid49";
-import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs?v=kid49";
-import { clamp } from "./rules.mjs?v=kid49";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid49";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid51";
+import { DINGHY_LAYOUT, nearGunwale } from "./reef-dinghy-layout.mjs?v=kid51";
+import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs?v=kid51";
+import { clamp } from "./rules.mjs?v=kid51";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId } from "./reef-species.mjs?v=kid51";
 
-import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid49";
-import { gurnardResidents } from "./reef-gurnard.mjs?v=kid49";
-import { stingrayResidents } from "./reef-stingray.mjs?v=kid49";
-import { catsharkResidents } from "./reef-catshark.mjs?v=kid49";
-import { lionfishResidents } from "./reef-lionfish.mjs?v=kid49";
+import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid51";
+import { gurnardResidents } from "./reef-gurnard.mjs?v=kid51";
+import { stingrayResidents } from "./reef-stingray.mjs?v=kid51";
+import { catsharkResidents } from "./reef-catshark.mjs?v=kid51";
+import { lionfishResidents } from "./reef-lionfish.mjs?v=kid51";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -237,7 +238,6 @@ export function helmetFit(head, crown, air, model = CAPTAIN) {
 }
 // Scale the whole open hull independently of the captain.
 const boatScale = stick ? 1.5 : 1;
-const stock = Object.freeze({ length: 4.04, beam: 1.76, deck: 0.08 });
 // Measured in the standing bind pose. Deck fittings and the actor use one scale.
 export const KID_UNIT = CAPTAIN.height / 0.99913636217;
 const prepare = kid ? 0.68 : 0;
@@ -252,8 +252,8 @@ export const RETURN = Object.freeze({
 });
 const cutToSeat = RETURN.breath + RETURN.turn + RETURN.swim + RETURN.rail;
 export const BOAT = Object.freeze({
-  stock, scale: boatScale, length: stock.length * boatScale, beam: stock.beam * boatScale,
-  deck: stock.deck * boatScale, south: 2.8 * boatScale, deepSouth: stick ? 3.05 : 2.8,
+  scale: boatScale, length: DINGHY_LAYOUT.length * boatScale, beam: DINGHY_LAYOUT.beam * boatScale,
+  deck: DINGHY_LAYOUT.deck * boatScale, south: 2.8 * boatScale, deepSouth: stick ? 3.05 : 2.8,
   // Keep the launch lane 1.52 from the line. The deep bow fits between two basalt outcrops.
   homeX: 1.52 - 0.60 * boatScale, deepX: stick ? 2.74 : 1.9,
   riseEnd: 0.4 * scale, railGap: stick ? 0.92 : 0.74, deckInset: kid ? 0 : stick ? 0.14 * boatScale : 0.27,
@@ -481,7 +481,9 @@ function surfacePlace(home, seconds, time) {
   // Aim at the straight part of the near gunwale.
   const startX = home.x + RETURN.surfaceX, startZ = home.z + RETURN.surfaceZ;
   const endX = boat.x + (home === HOME ? 0.88 : -0.12);
-  const endZ = boat.z - BOAT.beam / 2 - RETURN.railGap;
+  const railPoint = nearGunwale((endX - boat.x) / BOAT.scale);
+  const railZ = boat.z + BOAT.scale * railPoint.z;
+  const endZ = railZ - RETURN.railGap;
   const course = Math.atan2(endX - startX, startZ - endZ);
   const facing = -Math.PI / 2 + deltaAngle(-Math.PI / 2, course) * turn;
   const stand = smooth((stroke - 1.00) / (RETURN.swim - 1.00));
@@ -497,13 +499,15 @@ function surfacePlace(home, seconds, time) {
     returnStage: seconds < RETURN.breath ? "breath" : surface < RETURN.turn ? "turn" :
       seconds < cutToSeat - RETURN.rail ? "swim" : "rail",
     surface, breathLeft: Math.max(0, RETURN.breath - seconds),
-    strokeTime: stroke, stand, railTime: rail, railZ: endZ + RETURN.railGap,
+    strokeTime: stroke, stand, railTime: rail, railZ, railY: BOAT.scale * railPoint.y,
   };
 }
 export function boardPlace(home, seconds, time) {
   if (kid) return surfacePlace(home, seconds, time);
   const deck = onDeck(home, time);
-  const railStop = deck.z + BOAT.deckInset - BOAT.beam / 2 - BOAT.railGap;
+  const boat = boatPlace(home, time);
+  const rail = nearGunwale((deck.x - boat.x) / BOAT.scale);
+  const railStop = boat.z + rail.z * BOAT.scale - BOAT.railGap;
   const lift = smooth((seconds - 0.2) / 0.54);
   const step = smooth((seconds - 0.61) / (stick ? 0.55 : 0.48));
   const settle = stick ? smooth((seconds - 0.93) / 0.26) : step;

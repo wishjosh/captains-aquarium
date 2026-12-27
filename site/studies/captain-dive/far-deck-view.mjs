@@ -4,14 +4,14 @@
 // goes dark for a moment, and the far sea is there through the lens. That look stays as it is:
 // the dolphin goes by, and one press of the button takes the photograph. The button is up only
 // through the camera, and it only ever takes a photograph.
-import { TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid49";
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid49";
-import { drawn, newWalker, walkIntent } from "./harbor-rules.mjs?v=kid49";
-import { finCount } from "./far-gate.mjs?v=kid49";
-import { finProfiles } from "./far-dolphin.mjs?v=kid49";
-import { camera } from "./far-turtle-view.mjs?v=kid49";
+import { TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid51";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid51";
+import { drawn, newWalker, walkIntent } from "./harbor-rules.mjs?v=kid51";
+import { finCount } from "./far-gate.mjs?v=kid51";
+import { finProfiles } from "./far-dolphin.mjs?v=kid51";
+import { camera } from "./far-turtle-view.mjs?v=kid51";
 import { LEAP, LEAVE, LOOK, NEAR, PASS, RAISE, START, SWIM, deckWalk, deckWords as words, leapAt, leapPlace, nextVisitor,
-  passAt, passOver, placeFor, pressFin, pressLeap, railSpot, raiseDue, raiseStep, recordFin, swimAt, wayTo } from "./far-deck-rules.mjs?v=kid49";
+  passAt, passOver, placeFor, pressFin, pressLeap, railSpot, raiseDue, raiseStep, recordFin, swimAt, wayTo } from "./far-deck-rules.mjs?v=kid51";
 
 export { NEAR, LEAVE };
 const THREE_TIME = 3.2, WHISTLE = 4.5, BADGE_TIME = 2.2;
@@ -36,7 +36,7 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
     return node;
   };
   const dark = el("div", "deck-shade"), finder = el("div", "deck-finder"), aim = el("div", "deck-aim");
-  const button = el("button", "photo-button"), tag = el("div", "photo-subject", "tag"), three = el("figure", "deck-three");
+  const button = el("button", "photo-button", "key art-key hand"), tag = el("div", "photo-subject", "tag"), three = el("figure", "deck-three");
   const signal = el("div", "compare-signal"), light = el("div", "photo-flash");
   button.type = "button";
   button.innerHTML = camera + "<b>" + cameraWords.shoot + "</b>";

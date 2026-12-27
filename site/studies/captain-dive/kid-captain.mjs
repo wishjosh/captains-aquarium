@@ -1,9 +1,10 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid49";
-import { LONG, GLIDE } from "./kid-stroke.mjs?v=kid49";
-import { KidBody } from "./kid-body.mjs?v=kid49";
-import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid49";
-import { dropGuard, poseGuard } from "./kid-guard.mjs?v=kid49";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid51";
+import { LONG, GLIDE } from "./kid-stroke.mjs?v=kid51";
+import { KidBody } from "./kid-body.mjs?v=kid51";
+import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid51";
+import { dropGuard, poseGuard } from "./kid-guard.mjs?v=kid51";
+import { nearGunwale } from "./reef-dinghy-layout.mjs?v=kid51";
 
 const { smoothstep, lerp } = T.MathUtils;
 const vec = () => new T.Vector3();
@@ -74,6 +75,8 @@ export class KidCaptain {
     };
     this.helmetAt = vec();
     this.headSample = new T.Quaternion();
+    this.railAim = { palm: vec(), wrist: vec(), elbow: vec(), shoulder: vec(), origin: vec(), roll: vec().set(0, 0, 1),
+      facing: new T.Quaternion(), parent: new T.Quaternion() };
     this.mixer = new T.AnimationMixer(this.actor);
     this.clips = Object.fromEntries(asset.animations.map(c => [c.name, this.mixer.clipAction(c)]));
     this.pose = Object.values(this.bones).map(bone => ({
@@ -130,6 +133,32 @@ export class KidCaptain {
       low = Math.min(low, this.mesh.getVertexPosition(i, this.contact).y);
     }
     return -low * this.actor.scale.y;
+  }
+
+  holdGunwale(p, t) {
+    const weight = smoothstep(p.railTime, RETURN.catchTime - 0.18, RETURN.catchTime);
+    if (!weight) return;
+    const boat = boatPlace(nearestBuoy(p), t);
+    const { palm, wrist, elbow, shoulder, origin, roll, facing, parent } = this.railAim;
+    origin.set(boat.x, boat.y, boat.z);
+    for (const [i, side] of ["l", "r"].entries()) {
+      const hand = this.bones["hand_" + side];
+      hand.getWorldQuaternion(facing);
+      hand.getWorldPosition(wrist);
+      this.equipment.palms[i].getWorldPosition(palm);
+      wrist.sub(palm);
+      palm.sub(origin).applyAxisAngle(roll, -boat.roll);
+      const rail = nearGunwale(palm.x / BOAT.scale);
+      palm.y = BOAT.scale * rail.y + 0.026;
+      palm.z = BOAT.scale * rail.z;
+      palm.applyAxisAngle(roll, boat.roll).add(origin).add(wrist);
+      this.bones["lowerarm_" + side].getWorldPosition(elbow);
+      this.bones["upperarm_" + side].getWorldPosition(shoulder);
+      this.body.reach(side, palm, elbow.sub(shoulder), weight);
+      this.body.touch(hand);
+      hand.quaternion.copy(hand.parent.getWorldQuaternion(parent).invert().multiply(facing));
+    }
+    this.root.updateMatrixWorld(true);
   }
 
   draw(p, t, dt, water, plunge) {
@@ -318,7 +347,7 @@ export class KidCaptain {
       // The clip supplies all forward and upward motion of the pelvis.
       const boat = boatPlace(nearestBuoy(p), t);
       const weight = smoothstep(p.railTime, 0, RETURN.catchTime);
-      const x = p.x - boat.x, y = 0.48 * BOAT.scale - RETURN.railHeight;
+      const x = p.x - boat.x, y = p.railY - RETURN.railHeight;
       const cos = Math.cos(boat.roll), sin = Math.sin(boat.roll);
       this.root.position.x = lerp(p.x, boat.x + x * cos - y * sin, weight);
       this.root.position.y = lerp(p.y, boat.y + x * sin + y * cos, weight);
@@ -331,6 +360,7 @@ export class KidCaptain {
       this.root.updateMatrixWorld(true);
     }
     this.body.draw(p, t, dt, water, plunge);
+    if (rail) this.holdGunwale(p, t);
     poseBrace(this, p);
     poseGuard(this, p);
   }

@@ -1,16 +1,16 @@
 // The grown-up's way to carry the record to another phone: a small door in the settings of the
 // captain's own boat. Nothing changes until "바꾸기" is pressed, and the file goes nowhere but
 // where the grown-up sends it.
-import { plainJourney } from "./jeju-rules.mjs?v=kid49";
-import { saveBerth } from "./reef-settings.mjs?v=kid49";
-import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid49";
+import { plainJourney } from "./jeju-rules.mjs?v=kid51";
+import { saveBerth } from "./reef-settings.mjs?v=kid51";
+import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid51";
 
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
   return node;
 };
-const button = (id, text) => make("button", { type: "button", id, textContent: text });
+const button = (id, text, kind = "sky") => make("button", { type: "button", id, textContent: text, className: ["key", "compact", kind].filter(Boolean).join(" ") });
 
 // Share where the phone can share a file, otherwise save it. Returns the line to say.
 async function hand(entries) {
@@ -33,23 +33,23 @@ async function hand(entries) {
 }
 
 function bind(settings, menu) {
-  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid49" }));
+  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid51" }));
   const door = button("keep-door", words.door);
   const status = make("p", { id: "keep-status" });
   status.setAttribute("role", "status");
   const picker = make("input", { type: "file", id: "keep-file", accept: ".json,application/json", hidden: true });
-  const out = button("keep-out", words.out), into = button("keep-in", words.in), back = button("keep-back", words.back);
+  const out = button("keep-out", words.out), into = button("keep-in", words.in), back = button("keep-back", words.back, "quiet-key");
   const home = make("div", { id: "keep-menu", hidden: true }, make("p", { textContent: words.about }), out, into, status, back, picker);
 
   const made = make("p", { id: "keep-made" }), body = make("tbody"), left = make("p", { id: "keep-left" });
   const head = make("thead", {}, make("tr", {}, make("td"), make("th", { scope: "col", textContent: words.now }), make("th", { scope: "col", textContent: words.file })));
-  const no = button("keep-no", words.no), yes = button("keep-yes", words.yes);
+  const no = button("keep-no", words.no, "quiet-key"), yes = button("keep-yes", words.yes, "");
   const check = make("div", { id: "keep-check", hidden: true }, made, make("table", { id: "keep-table" }, head, body),
     left, make("p", { id: "keep-ask", textContent: words.ask }), make("div", { className: "reset-actions" }, no, yes));
 
   const result = make("p", { id: "keep-result" });
   result.setAttribute("role", "status");
-  const undo = button("keep-undo", words.undo), go = button("keep-go", words.go), rescue = button("keep-rescue", words.rescue);
+  const undo = button("keep-undo", words.undo), go = button("keep-go", words.go, "quiet-key"), rescue = button("keep-rescue", words.rescue);
   const done = make("div", { id: "keep-done", hidden: true }, result, rescue, make("div", { className: "reset-actions" }, undo, go));
   // Above the map's own grown-up door, when it is there.
   settings.insertBefore(door, document.getElementById("jeju-check"));

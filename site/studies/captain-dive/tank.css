@@ -80,15 +80,7 @@ button:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 2px;
 }
-.dive {
-  padding: 12px 15px;
-  background: var(--butter);
-  color: var(--text);
-  border: 2px solid var(--butter-edge);
-  box-shadow: 0 3px 0 var(--butter-edge);
-  border-radius: 24px;
-  font-size: 0.84rem;
-}
+.dive { padding-inline: 13px; }
 .dive span {
   margin-left: 4px;
 }
@@ -191,6 +183,7 @@ h2 {
   scrollbar-width: thin;
   scrollbar-color: var(--text-soft) var(--paper-deep);
 }
+@media (max-width: 374px) { #entries { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 #catalog:has(#entries:not([hidden])[data-more="down"])::after,
 #catalog:has(#entries:not([hidden])[data-more="up"])::after {
   content: "";
@@ -209,26 +202,8 @@ h2 {
   bottom: auto;
   transform: rotate(225deg);
 }
-.slot {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
-  overflow: hidden;
-  text-align: center;
-}
-.slot button {
-  padding: 0 0 6px;
-  border: 0;
-  background: transparent;
-  width: 100%;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-}
+.slot { min-width: 0; text-align: center; }
+.slot .key.card { width: 100%; height: calc(100% - var(--key-depth)); padding: 0 0 5px; overflow: hidden; gap: 1px; }
 .portrait {
   width: 100%;
   height: clamp(42px, 6.2dvh, 60px);
@@ -302,14 +277,7 @@ h2 {
   background: var(--coral);
   border: 2px solid var(--paper);
 }
-.find {
-  display: block;
-  padding: 8px 2px;
-  border-top: 1px solid var(--line);
-  color: var(--text);
-  font-size: 0.77rem;
-  text-align: center;
-}
+.find { display: flex; width: 100%; font-size: .9rem; }
 #detail {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -322,12 +290,7 @@ h3 {
   font-size: 1.5rem;
   letter-spacing: -0.04em;
 }
-#close {
-  padding: 7px 13px;
-  background: var(--cloud);
-  border: 0;
-  border-radius: 16px;
-}
+#close { padding-inline: 13px; }
 #detail {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -367,18 +330,7 @@ h3 {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
-.sides button {
-  min-height: 42px;
-  padding: 6px 4px;
-  border: 0;
-  border-radius: 11px 11px 0 0;
-  background: var(--paper-deep);
-  color: var(--text);
-  font-size: 1rem;
-  letter-spacing: -.02em;
-}
-#side-real[aria-pressed=true] { background: var(--mint); color: var(--mint-text); }
-#side-game[aria-pressed=true] { background: var(--cloud); color: var(--text); }
+.sides button { padding-inline: 4px; letter-spacing: -.02em; }
 .real, .game { grid-area: 2 / 1; }
 [data-side=real] .game, [data-side=game] .real { visibility: hidden; }
 .real section, .game { padding: 10px 12px; }
@@ -415,14 +367,7 @@ h3 {
   main:has(#facts:not([hidden])) #tank-bar { display: none; }
   main:has(#facts:not([hidden])) #view-tip { bottom: 4px; padding: 2px 9px; font-size: .7rem; }
 }
-#detail .find {
-  margin-top: 11px;
-  padding: 11px;
-  border: 2px solid var(--butter-edge);
-  border-radius: 22px;
-  background: var(--butter);
-  font-size: 1rem;
-}
+#detail .find { margin-top: 11px; }
 #storage-status {
   font-size: 0.76rem;
   margin-top: 5px;
@@ -462,21 +407,8 @@ h3 {
 }
 #glass { grid-row: 3; }
 #catalog { grid-row: 4; }
-#choices button {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-  border: 3px solid var(--paper);
-  border-radius: 17px;
-  background: var(--paper);
-  box-shadow: var(--lift);
-}
-#choices button.complete {
-  border-color: var(--butter);
-  background: var(--paper);
-}
-#choices button:disabled { cursor: default; opacity: 1; }
+#choices button { padding: 0; gap: 0; overflow: hidden; }
+#choices button.complete { border-color: var(--butter); }
 .preview {
   flex: 1;
   width: 100%;
@@ -599,16 +531,8 @@ h3 {
   gap: 8px;
   margin: 2px 0 10px;
 }
-#overview {
-  padding: 11px 13px;
-  margin-right: auto;
-  background: var(--paper);
-  border: none;
-  border-radius: 22px;
-  box-shadow: var(--lift);
-  font-size: .86rem;
-}
-#overview::before { content: "‹"; font: bold 1.35rem/.8 system-ui; margin-right: 6px; }
+#overview { margin-right: auto; padding-inline: 13px; }
+#overview::before { content: "‹"; font: bold 1.35rem/.8 system-ui; }
 @media (max-width: 365px) {
   #tank-name { font-size: 1.04rem; }
   .tally { font-size: .77rem; padding-inline: 6px; }
@@ -618,32 +542,8 @@ h3 {
   inset: 0;
   pointer-events: none;
 }
-#places button {
-  position: absolute;
-  pointer-events: auto;
-  color: var(--text);
-  font-size: clamp(.74rem,3.3vw,.91rem);
-  line-height: 1.3;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--paper);
-  box-shadow: var(--lift);
-  padding: 3px 9px;
-  white-space: nowrap;
-  transform: translate(-50%,min(13.5cqw,13.5cqh));
-}
-#places .vacancy {
-  transform: translate(-50%,-50%);
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  font-size: 1.4rem;
-  font-weight: 900;
-  color: var(--text);
-  background: var(--butter);
-  border: 2px solid var(--paper);
-  box-shadow: 0 3px 0 var(--butter-edge), 0 0 0 6px var(--shine-soft);
-}
+#places button { position: absolute; pointer-events: auto; font-size: clamp(.74rem, 3.3vw, .91rem); transform: translate(-50%, min(13.5cqw, 13.5cqh)); }
+#places .vacancy { transform: translate(-50%, -50%); padding: 0; font-size: 1.25rem; }
 #total {
   background: var(--mint);
   color: var(--text);
@@ -651,10 +551,9 @@ h3 {
   border-radius: 16px;
   padding: 4px 12px;
 }
-.slot { box-shadow: var(--lift); }
 .fresh .portrait { background: linear-gradient(150deg, var(--paper), var(--butter)); }
 @media (max-width: 365px) {
-  .dive { padding: 10px; }
+  .dive { padding-inline: 13px; }
 }
 @media (max-height: 650px) {
   header { padding-block: 5px 7px; }
@@ -722,18 +621,6 @@ h3 {
   border-radius: 50%;
 }
 
-/* The touch shows at once; letting go eases back. */
-a, button, .slot {
-  transition: scale 160ms ease-out, translate 160ms ease-out, filter 160ms ease-out;
-}
-.pressed, .slot:has(.pressed) {
-  scale: .95;
-  filter: brightness(.9);
-  transition-duration: 0s;
-}
-.slot .pressed { scale: none; filter: none; }
-.dive.pressed, #detail .find.pressed { scale: none; translate: 0 2px; }
-.sides .pressed { scale: none; }
 /* The closing copy floats over a page that is already usable. */
 #detail.leaving {
   position: fixed;
@@ -744,8 +631,6 @@ a, button, .slot {
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  a, button, .slot { transition: none; }
-  .pressed, .slot:has(.pressed) { scale: none; translate: none !important; }
 }
 /* Over a dive: the tanks and the card of the animal that was touched; the notebook list stays in the dive's own note. */
 .embedded .dive, .embedded .book-heading, .embedded #entries, .embedded #tank-chapter-note { display: none; }

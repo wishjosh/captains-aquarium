@@ -1,20 +1,23 @@
+import { afterKeyPress } from "./button.mjs?v=kid51";
 import {
   advanceRestore, distance, farFromRestoration, outcrops, phase, PLANT_SECONDS,
   restoreApproach, restoreBerthPhase, restoreSites, restoreStore, safeRestoreMove,
-} from "./reef-restore-state.mjs?v=kid49";
-import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid49";
-import { restoreScenery } from "./reef-robot.mjs?v=kid49";
-import { showNursery } from "./reef-nursery.mjs?v=kid49";
-import { bedLights, steadySite } from "./reef-restore-near.mjs?v=kid49";
-import { faceSubject, nearStep } from "./reef-compare.mjs?v=kid49";
+} from "./reef-restore-state.mjs?v=kid51";
+import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid51";
+import { restoreScenery } from "./reef-robot.mjs?v=kid51";
+import { setBuoyAboard } from "./reef-boat.mjs?v=kid51";
+import { sailingSignal } from "./reef-boat-light.mjs?v=kid51";
+import { showNursery } from "./reef-nursery.mjs?v=kid51";
+import { bedLights, steadySite } from "./reef-restore-near.mjs?v=kid51";
+import { faceSubject, nearStep } from "./reef-compare.mjs?v=kid51";
 import {
   ARC, BODY, DWELL, HELD, SHOT, stayStep, EDGE, ROOT, SHOAL, WAYS, dwellStep, glideStep, partOf, pressShoal, reachPose, rootStep,
   seedlingLean, shoalAt, shoalSpread, shotStand, standFor, standOff, waveAt, wayRound, workOf,
-} from "./reef-restore-hands.mjs?v=kid49";
-import { handWork } from "./reef-restore-work.mjs?v=kid49";
-import { HOME } from "./reef-buoys.mjs?v=kid49";
+} from "./reef-restore-hands.mjs?v=kid51";
+import { handWork } from "./reef-restore-work.mjs?v=kid51";
+import { HOME } from "./reef-buoys.mjs?v=kid51";
 
-const asset = name => name + ".webp?v=kid49";
+const asset = name => name + ".webp?v=kid51";
 const total = list => list.filter(Boolean).length;
 const all = list => total(list) === restoreSites.length;
 const nearest = (p, allowed) => restoreSites.reduce((best, site, i) =>
@@ -73,7 +76,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-restore.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-restore.css?v=kid49";
+  css.href = "reef-restore.css?v=kid51";
   document.head.append(css);
 }
 function pictureScene(dialog, image, text, enableTap, next) {
@@ -93,9 +96,11 @@ function pictureScene(dialog, image, text, enableTap, next) {
     button.append(sea);
   }
   const cue = document.createElement("b");
-  cue.className = "restore-next-cue";
+  cue.className = "key next-key restore-next-cue";
   cue.textContent = "다음";
   line.append(cue);
+  button.type = "button";
+  button.className = "key hit";
   button.append(line);
   dialog.replaceChildren(button);
   dialog.setAttribute("aria-labelledby", line.id);
@@ -105,7 +110,7 @@ function pictureScene(dialog, image, text, enableTap, next) {
   const accept = () => {
     if (advanced || performance.now() < enabledAt) return;
     advanced = true;
-    next();
+    afterKeyPress(button, next);
   };
   dialog.setAttribute("closedby", "none");
   dialog.onkeydown = event => {
@@ -392,11 +397,13 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     task.stage = "taken";
     task.age = 0;
   }
-  function scenery(player, dt, diving, away, cue, working, lamp, help, companions = [], flashAge = Infinity) {
+  function scenery(player, dt, diving, away, cue, working, lamp, help, companions = [], flashAge = Infinity, sailSignal) {
     const carried = state.phase === phase.plant && !all(state.planted);
     view.mobile.visible = diving;
-    view.robot.body.visible = diving && !away;
-    view.robot.pose(player, dt, clock, { aim: cue, lead: help, lightOn: lamp, flashAge, working });
+    // Morgan invites Buoy along; from then on it dives with the captain, and the seat on the drive is empty.
+    view.robot.body.visible = diving && !away && state.phase > phase.morgan;
+    setBuoyAboard(world.scene, !view.robot.body.visible);
+    view.robot.pose(player, dt, clock, { aim: cue, lead: help, lightOn: lamp, flashAge, working, sailSignal });
     const cleared = state.phase >= phase.grandpa;
     world.setRestoreUrchins(cleared);
     view.bedUrchins.visible = !cleared;
@@ -491,7 +498,7 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     if (view.returnSchool.visible) view.school(state.photoSite, state.phase === phase.done, clock, spread, FISH);
   }
   // `occupied`: on the way home or at the buoy, where nothing is offered. `interrupted`: a notice is up.
-  function frame(player, dt, { diving, away, interrupted, occupied = false, companions, guided = false, tell = false }) {
+  function frame(player, dt, { diving, away, interrupted, occupied = false, companions, guided = false, tell = false, route, time = clock }) {
     clock += dt;
     sinceDive = diving ? sinceDive + dt : sinceDive;
     let cue = null, working = false, flashAge = Infinity, lamp = false, help = false;
@@ -636,7 +643,8 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
     // While he works at one bed the lights of the others are faint, so that the eye stays on his hands.
     if (diving) lights.show(i => open ? open(i) : shooting && i === state.photoSite, dt, clock, player, offered, shooting ? .98 : 0,
       task && task.kind !== "photo" ? .22 : 1);
-    scenery(player, dt, diving, away, cue, working, lamp, help, companions, flashAge);
+    scenery(player, dt, diving, away, cue, working, lamp, help, companions, flashAge,
+      route?.moving ? sailingSignal(time) : undefined);
     status.hidden = !diving || interrupted || away || ![phase.find, phase.plant, phase.revisit].includes(state.phase);
     if (!status.hidden) {
       const count = total(state.found);
@@ -712,6 +720,11 @@ export function createRestore({ mode, storage, talk, enableTap, hud, audio, worl
       sinceDive = 0;
       swum = false;
     },
-    close() { active = false; cleanup.close(); },
+    close() {
+      active = false;
+      view.robot.body.visible = false;
+      setBuoyAboard(world.scene, true);
+      cleanup.close();
+    },
   };
 }

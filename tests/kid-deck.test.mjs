@@ -1,9 +1,10 @@
-import { BUOYS } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid49";
+import { BUOYS } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid51";
+import { DINGHY_LAYOUT, nearGunwale } from "../site/studies/captain-dive/reef-dinghy-layout.mjs?v=kid51";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid49";
+import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid51";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
 
@@ -11,10 +12,10 @@ const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
 const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs");
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid49");
-const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid49");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid51");
+const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid51");
 const { makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid49");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid51");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 const { BOAT, HOME, DEEP_BUOY, CAPTAIN, KID_UNIT } = m;
@@ -37,7 +38,7 @@ test("kid42 ships the Blender 14 diver with the rigid neck ring and all 19 clips
   assert.equal(kid.mesh.skeleton.bones.length, 65);
   assert.equal(Object.keys(kid.clips).length, 19);
   const world = await readFile(new URL("../site/studies/captain-dive/reef-world.mjs", import.meta.url), "utf8");
-  assert.ok(world.includes("kid-captain-rigged.glb?v=kid49"));
+  assert.ok(world.includes("kid-captain-rigged.glb?v=kid51"));
 });
 
 test("the moving film starts on all 24 skinned band vertices at both sizes", async t => {
@@ -242,7 +243,7 @@ test("the parrot flies two complete wingbeats and lands on the moving supports",
     if (contact === "bench") {
       const b = m.boatPlace(home,t);
       const local = foot.sub(new T.Vector3(b.x,b.y,b.z)).applyAxisAngle(new T.Vector3(0,0,1),-b.roll);
-      near(local.y, BOAT.deck + BOAT.seat);
+      assert.ok(local.y > BOAT.deck + BOAT.seat);
       near(local.distanceTo(new T.Vector3(...FLIGHT.bench)),0);
     } else if (contact === "buoy") {
       const {float} = buoys.find(b => b.home === home);
@@ -348,9 +349,10 @@ test("each float stays above the sinker and one slack line follows the active bo
       const boat = m.boatPlace(home,t);
       const stern = end(line.count-1,1).sub(new T.Vector3(boat.x,boat.y,boat.z))
         .applyAxisAngle(new T.Vector3(0,0,1), -boat.roll);
-      near(stern.x, -0.74 * BOAT.length / 2, 1e-5);
-      near(stern.y, 0.52 * BOAT.scale, 1e-5);
-      near(stern.z, -0.86 * BOAT.beam / 2, 1e-5);
+      const [x, y, z] = DINGHY_LAYOUT.mooring.map(value => value * BOAT.scale);
+      near(stern.x, x, 1e-5);
+      near(stern.y, y, 1e-5);
+      near(stern.z, z, 1e-5);
       assert.ok(end(line.count/2,-1).y < 0.2);
       for (let j = 1; j < line.count; j++) near(end(j,-1).distanceTo(end(j-1,1)),0,1e-5);
     }
@@ -518,8 +520,9 @@ test("the surface stroke leads into a single pull on the moving rail and cuts to
           for (const hand of c.equipment.palms) {
             const h = point(hand).sub(new T.Vector3(b.x, b.y, b.z));
             h.applyAxisAngle(new T.Vector3(0,0,1), -b.roll);
-            assert.ok(h.x >= -0.36 * BOAT.length / 2 && h.x <= 0.52 * BOAT.length / 2);
-            assert.ok(Math.hypot(h.y - 0.48 * BOAT.scale, h.z + BOAT.beam / 2) < 0.072);
+            const rim = nearGunwale(h.x / BOAT.scale);
+            assert.ok(h.x >= -0.36 * BOAT.length / 2 && h.x <= 0.54 * BOAT.length / 2);
+            assert.ok(Math.hypot(h.y - rim.y * BOAT.scale, h.z - rim.z * BOAT.scale) < 0.072);
           }
         }
       }

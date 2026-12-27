@@ -1,8 +1,9 @@
 // The Jeju map: pick a chapter on grandpa's chart, then one of its steps.
 // The captain's own records are read here and never written; a step that is done again runs in the tab's own store.
-import { chapters, chapterOf, hidden, jejuProgress, journeyAddress, lockLine, mapAddress, readRecords, stepOf, visitKey,
-  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid49";
-import { paint } from "./palette.mjs?v=kid49";
+import { chapters, chapterOf, hidden, jejuProgress, journeyAddress, keys, lockLine, mapAddress, readRecords, stepOf, visitKey,
+  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid51";
+import { portrait, wide } from "./jeju-art.mjs?v=kid51";
+import { paint } from "./palette.mjs?v=kid51";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -52,55 +53,180 @@ function chapterState(chapter) {
   return states.every(s => s === "done") ? "done" : states.includes("now") ? "now" : states.includes("done") ? "now" : "locked";
 }
 
-// ---- The chart ----
-const spots = [[98, 116], [254, 150], [112, 214], [252, 272], [108, 338]];
-function chart() {
-  const waves = [[196, 104], [300, 118], [60, 168], [196, 196], [308, 206], [40, 262], [170, 300], [316, 330], [214, 362], [30, 372], [150, 244]]
-    .map(([x, y]) => `<path d="M${x} ${y}q5-5 10 0t10 0" fill="none" stroke="var(--paper)" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>`).join("");
-  const kelpAt = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0c-4-7 4-9 0-16s3-7 1-11" fill="none" stroke="${paint.kelp[0]}" stroke-width="5" stroke-linecap="round"/><path d="M9 1c-3-6 3-8 0-13s2-6 1-9" fill="none" stroke="${paint.kelp[1]}" stroke-width="4.4" stroke-linecap="round"/><path d="M-9 1c3-6-3-8 0-13" fill="none" stroke="${paint.kelp[1]}" stroke-width="4.4" stroke-linecap="round"/></g>`;
-  const stone = (x, y, w, color, edge = ink) => `<path d="M${x} ${y}c0-${w * .55} ${w * .3}-${w * .8} ${w * .55}-${w * .8}s${w * .5} ${w * .25} ${w * .55} ${w * .8}z" fill="${color}" stroke="${edge}" stroke-width="1.8" stroke-linejoin="round"/>`;
-  const way = `M${spots[0]} C160 92 232 108 ${spots[1]} S176 196 ${spots[2]} S196 252 ${spots[3]} S168 322 ${spots[4]}`;
-  return `<svg id="chart" viewBox="0 0 360 400" preserveAspectRatio="xMidYMid meet">
-  <defs>
-    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${paint.sky}"/><stop offset=".42" stop-color="${paint.surface}"/><stop offset="1" stop-color="${paint.deep}"/></linearGradient>
-  </defs>
-  <rect x="-500" y="-300" width="1360" height="1100" fill="url(#deep)"/>
-  ${waves}
-  <path d="M-500-300H860V44C700 70 560 96 430 88 330 82 268 58 196 64 120 70 64 98-30 88-170 72-330 58-500 44Z" fill="${paint.sand}" stroke="${ink}" stroke-width="2.4"/>
-  <path d="M-500-300H860V30C700 56 560 82 430 74 330 68 268 44 196 50 120 56 64 84-30 74-170 58-330 44-500 30Z" fill="var(--mint)"/>
-  <path d="M128 42l62-44 22 15 20-12 66 43z" fill="${paint.kelp[0]}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M176 8l14-10 22 15 20-12 12 8-12 6-9-6-11 9-12-8-12 6z" fill="var(--paper)" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
-  <g transform="translate(52 66)"><path d="M-9 14h18l-4-30h-10z" fill="var(--paper)" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><path d="M-7 2h14l-1-8h-12z" fill="var(--coral)"/><rect x="-6" y="-24" width="12" height="8" fill="var(--butter)" stroke="${ink}" stroke-width="2"/><path d="M-8-24l8-8 8 8z" fill="var(--coral)" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/></g>
-  <g transform="translate(300 62)" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"><path d="M-22 8v-12l9-7 9 7v12z" fill="var(--paper)"/><path d="M-2 8V-2l8-6 8 6V8z" fill="var(--butter)"/><path d="M-24-4l11-9 11 9M-4-2l10-8 10 8" fill="none" stroke="var(--coral)" stroke-width="2.6"/></g>
-  ${stone(20, 104, 26, paint.basalt[0])}${stone(40, 108, 18, paint.basalt[1])}${stone(150, 96, 16, paint.basalt[0])}
-  ${kelpAt(168, 150)}${kelpAt(196, 142, .9)}${kelpAt(222, 152, .8)}${kelpAt(142, 158, .8)}${kelpAt(300, 170, .9)}${kelpAt(322, 160, .7)}
-  ${stone(60, 236, 30, "var(--paper)", paint.stone[2])}${stone(84, 240, 20, paint.sand, paint.stone[2])}${stone(148, 232, 18, "var(--paper)", paint.stone[2])}
-  ${stone(280, 300, 28, "var(--paper)", paint.stone[2])}${kelpAt(292, 286, .55)}${kelpAt(304, 296, .5)}${stone(206, 296, 16, paint.sand, paint.stone[2])}${kelpAt(213, 289, .45)}
-  <g transform="translate(300 232)"><path d="M-26 8c2-14 10-24 22-25s22 10 27 25z" fill="${paint.kelp[0]}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><path d="M-30 8h60" stroke="${paint.sand}" stroke-width="4" stroke-linecap="round"/></g>
-  <g transform="translate(318 362)" stroke="${ink}" stroke-linejoin="round"><circle r="21" fill="var(--paper)" stroke-width="2"/><path d="M0-17l5 17-5 17-5-17z" fill="var(--coral)" stroke-width="1.4"/><path d="M-17 0l17-5 17 5-17 5z" fill="var(--paper)" stroke-width="1.4"/><text y="-23" text-anchor="middle" font-size="11" font-weight="800" fill="${ink}" stroke="none">N</text></g>
-  <path d="${way}" fill="none" stroke="var(--paper)" stroke-width="7" stroke-linecap="round" opacity=".8"/>
-  <path id="way" d="${way}" fill="none" stroke="var(--coral-text)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>
-  <g id="places"></g>
-</svg>`;
+
+const frame = $("chart");
+const wideMap = matchMedia("(orientation: landscape) and (max-height: 560px) and (min-width: 620px)");
+const quietMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const cloudWidths = [1.20, 1.30, 1.22, 1.25, 1.13];
+const cloudKey = keys.journey + "-map-clouds";
+const art = name => new URL("./jeju-art/" + name + ".webp?v=kid51", import.meta.url).href;
+const percent = value => (value * 100) + "%";
+let chartLayout, boatChapter, distances = [];
+
+// Only chapter openings previously shown by this map are stored here. The first visit
+// on an existing save initializes the mask. The ordinary game owns its records.
+function newlyOpened() {
+  if (check) return 0;
+  const mask = chapters.reduce((bits, chapter, i) => bits | (chapterState(chapter) !== "locked" ? 1 << i : 0), 0);
+  try {
+    const store = localStorage;
+    const last = store.getItem(cloudKey);
+    store.setItem(cloudKey, String(mask));
+    return /^(?:[1-9]|[12][0-9]|3[01])$/.test(last ?? "") ? mask & ~Number(last) : 0;
+  } catch {
+    return 0;
+  }
 }
-function place(chapter, [x, y]) {
-  const state = check ? "open" : chapterState(chapter), known = state !== "locked";
-  const mark = state === "done" ? `<g transform="translate(15 -19)"><circle r="10" fill="var(--mint)" stroke="${ink}" stroke-width="2"/><path d="M-5 0l3.4 3.6L5-3.4" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>`
-    : state === "locked" ? `<g transform="translate(13 -30) scale(.62)">${icons.lock}</g>` : "";
-  // The small boat waits where the story goes on.
-  const boat = !check && state === "now" ? `<g class="boat" transform="translate(-34 -34)"><path d="M0 12h26l-4 9H4z" fill="var(--butter-edge)" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><path d="M13 12V-4l11 12z" fill="var(--paper)" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/></g>` : "";
-  const name = known || check ? chapter.name : hidden;
-  return `<g class="place ${state}" data-chapter="${chapter.n}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${chapter.n}장 ${known || check ? chapter.name : "아직 못 간 곳"}">
-    <circle class="glow" r="30"/><circle class="disc" r="23"/><text class="num" y="9" text-anchor="middle">${chapter.n}</text>${mark}${boat}
-    <text class="name" y="42" text-anchor="middle">${name}</text></g>`;
+let opening = 0;
+
+function chartPicture(name, className) {
+  const picture = new Image();
+  picture.alt = "";
+  picture.className = className;
+  picture.decoding = "async";
+  picture.src = art(name);
+  return picture;
 }
+
+function chartPlace(chapter, i) {
+  const state = chapterState(chapter);
+  const covered = !check && state === "locked";
+  const unveiling = !quietMotion.matches && (opening & (1 << i));
+  const [x, , y] = chartLayout.sites[i];
+  const [left, top, width, height] = chartLayout.patches[i];
+  let patch;
+  if (!covered) {
+    patch = chartPicture((wideMap.matches ? "wide-" : "portrait-") + chapter.n,
+      "site-picture" + (unveiling ? " waiting-cloud" : ""));
+    Object.assign(patch.style, { left: percent(left), top: percent(top), width: percent(width), height: percent(height) });
+    frame.append(patch);
+  }
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "place " + (covered ? "locked" : state === "locked" ? "open" : state);
+  button.dataset.chapter = chapter.n;
+  button.style.setProperty("--place-x", percent(x));
+  button.style.setProperty("--place-y",
+    `min(max(${percent(y)}, calc(${percent(top + height)} + var(--tag-clearance))), calc(100% - var(--tag-clearance)))`);
+  const stateText = covered ? "아직 못 간 곳" : state === "done" ? "해냈어요" : state === "now" ? "지금 하는 곳" : "";
+  button.setAttribute("aria-label", [chapter.n + "장", covered ? "" : chapter.name, stateText].filter(Boolean).join(" · "));
+  button.innerHTML = `<span class="chapter-number">${chapter.n}</span>
+    ${covered ? svg(icons.lock) : `<span>${chapter.name}</span>`}
+    ${!covered && state === "done" ? marks.done : ""}`;
+  frame.append(button);
+
+  if (covered || unveiling) {
+    const cloud = document.createElement("div");
+    cloud.className = "cloud-cover";
+    cloud.dataset.chapter = chapter.n;
+    const mirrored = i % 2 === 0;
+    cloud.classList.toggle("mirrored", mirrored);
+    cloud.setAttribute("aria-hidden", "true");
+    const isShip = i === chapters.length - 1;
+    const cx = isShip ? x + (wideMap.matches ? .012 : .037) : left + width / 2;
+    const cy = top + height * .42;
+    const span = Math.min(width * cloudWidths[i], wideMap.matches ? .17 : .46);
+    // Leave room for each whole lobe to depart inside the edge of the chart.
+    const travel = edge => Math.max(0, Math.min(.52, edge / span - .54));
+    cloud.style.setProperty("--puff-left-travel", percent(-travel(mirrored ? 1 - cx : cx)));
+    cloud.style.setProperty("--puff-right-travel", percent(travel(mirrored ? cx : 1 - cx)));
+    Object.assign(cloud.style, {
+      left: percent(cx), top: percent(cy),
+      width: percent(span),
+      animationDelay: -i * .81 + "s",
+    });
+    const drift = document.createElement("div");
+    drift.className = "drift";
+    const lobes = ["left", "right", "top"].map(side => chartPicture("cloud-" + side, "cloud-" + side));
+    drift.append(...lobes);
+    cloud.append(drift);
+    frame.append(cloud);
+    if (unveiling) {
+      // Keep the whole cloud over the spot until the sprites and landmark can paint.
+      Promise.allSettled([...lobes, patch].map(image => image.decode())).then(() => {
+        if (!cloud.isConnected) return;
+        cloud.classList.add("unveiling");
+        patch.classList.replace("waiting-cloud", "appearing");
+      });
+      cloud.addEventListener("animationend", event => {
+        if (event.animationName !== "cloud-out-top") return;
+        opening &= ~(1 << i);
+        cloud.remove();
+      });
+    }
+    if (covered) button.addEventListener("click", () => {
+      cloud.classList.remove("shake");
+      void cloud.offsetWidth;
+      cloud.classList.add("shake");
+    });
+  }
+  button.addEventListener("click", () => pickChapter(chapter));
+}
+
+function pickChapter(chapter) {
+  show(chapter.n);
+  if (!check && chapterState(chapter) === "locked") {
+    say(lockLine(nowName()));
+    return;
+  }
+  moveBoat(chapter.n);
+}
+
+function moveBoat(n) {
+  boatChapter = n;
+  if (!distances.length) return;
+  $("chart-boat").style.offsetDistance = percent(distances[n - 1]);
+}
+
+function resizeRoute() {
+  const { width, height } = frame.getBoundingClientRect();
+  if (!chartLayout || !width || !height) return;
+  let length = 0;
+  const walk = [];
+  const path = chartLayout.route.map(([u,v], i) => {
+    const x = u * width, y = v * height;
+    if (i) {
+      const [a,b] = chartLayout.route[i - 1];
+      length += Math.hypot(x - a * width, y - b * height);
+    }
+    walk.push(length);
+    return (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2);
+  });
+  distances = chartLayout.stations.map(t => walk[Math.round(t * (walk.length - 1))] / length);
+  const boat = $("chart-boat");
+  boat.style.offsetPath = 'path("' + path.join(" ") + '")';
+  moveBoat(boatChapter);
+}
+
+function drawChart() {
+  chartLayout = wideMap.matches ? wide : portrait;
+  frame.replaceChildren(chartPicture(wideMap.matches ? "wide" : "portrait", "sea-picture"));
+  for (const [i, chapter] of chapters.entries()) chartPlace(chapter, i);
+  const boat = document.createElement("div");
+  boat.id = "chart-boat";
+  boat.setAttribute("aria-hidden", "true");
+  boat.append(chartPicture("boat", "dinghy"));
+  frame.append(boat);
+  resizeRoute();
+  // Only selection after the initial berth gets a transition.
+  void boat.offsetWidth;
+  boat.classList.add("sails");
+}
+new ResizeObserver(resizeRoute).observe(frame);
+wideMap.addEventListener("change", () => {
+  drawChart();
+  markChosen();
+});
 
 // ---- The steps of one chapter ----
 function stepButton(item) {
   const state = stateOf(item.id), known = state !== "locked";
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "step " + state + (item.bonus ? " bonus" : "");
+  button.className = "step " + state + (known ? " key" : "") +
+    (state === "done" || state === "open" ? " sky" : "") + (item.bonus ? " bonus" : "");
+  button.disabled = !known;
   button.dataset.id = item.id;
   const photo = known && progress.states[item.id] !== "locked" ? records.photo(item) : null;
   const picture = document.createElement("span");
@@ -122,7 +248,7 @@ function stepButton(item) {
   }
   const say = { done: "해냈어요. 다시 하기", now: "지금 하는 곳", open: "열려 있어요", locked: "아직 못 간 곳" }[state];
   button.setAttribute("aria-label", (known ? called(item, state) : "자물쇠") + " · " + say);
-  button.onclick = () => press(item, button);
+  button.onclick = () => press(item);
   return button;
 }
 function show(n, keepLine = false) {
@@ -131,8 +257,13 @@ function show(n, keepLine = false) {
   $("chapter-name").textContent = chosen.n + "장 · " + (known ? chosen.name : hidden);
   $("step-list").className = "count-" + chosen.steps.length;
   $("step-list").replaceChildren(...chosen.steps.map(stepButton));
-  for (const node of document.querySelectorAll(".place")) node.classList.toggle("chosen", Number(node.dataset.chapter) === chosen.n);
+  markChosen();
   if (!keepLine) say(rest());
+}
+function markChosen() {
+  for (const button of frame.querySelectorAll(".place")) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.chapter) === chosen.n));
+  }
 }
 const nowName = () => { const item = stepOf(progress.now); return item ? called(item, "now") : ""; };
 const rest = () => check ? "아이의 기록은 바뀌지 않아요."
@@ -167,15 +298,9 @@ function visit(id) {
   document.body.append(link);
   link.click();
 }
-function press(item, button) {
+function press(item) {
   const state = stateOf(item.id);
-  if (state === "locked") {
-    say(lockLine(nowName()));
-    button.classList.remove("shake");
-    void button.offsetWidth;
-    button.classList.add("shake");
-    return;
-  }
+  if (state === "locked") return;
   if (state === "now" && !check) {
     forget();
     location.href = journeyAddress(records);
@@ -189,22 +314,11 @@ function render() {
   progress = jejuProgress(records);
   document.documentElement.classList.toggle("check", check);
   $("check-band").hidden = !check;
-  $("sea-map").innerHTML = chart();
-  $("places").innerHTML = chapters.map((chapter, i) => place(chapter, spots[i])).join("");
-  for (const node of document.querySelectorAll(".place")) {
-    const pick = () => {
-      const n = Number(node.dataset.chapter);
-      show(n);
-      if (!check && chapterState(chapters[n - 1]) === "locked") say(lockLine(nowName()));
-    };
-    node.addEventListener("click", pick);
-    node.addEventListener("keydown", event => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      pick();
-    });
-  }
-  const at = chapterOf(query.get("at")) ?? chapterOf(progress.now) ?? (progress.finished ? chapters.at(-1) : chapters[0]);
+  const current = chapterOf(progress.now);
+  const at = chapterOf(query.get("at")) ?? current ?? (progress.finished ? chapters.at(-1) : chapters[0]);
+  boatChapter = check ? at.n : (current ?? at).n;
+  opening = newlyOpened();
+  drawChart();
   show(at.n);
 }
 $("to-boat").onclick = () => {

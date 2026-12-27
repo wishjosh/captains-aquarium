@@ -1,28 +1,29 @@
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid49";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid49";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid49";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid49";
-import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid49";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid49";
-import { newCatshark } from "./reef-catshark.mjs?v=kid49";
-import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid49";
-import { yardSand } from "./reef-grouper.mjs?v=kid49";
-import { clearedUrchin } from "./reef-restore-state.mjs?v=kid49";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid49";
-import { makeBowl } from "./reef-bowl.mjs?v=kid49";
-import { BUOYS } from "./reef-buoys.mjs?v=kid49";
-import { paint } from "./palette.mjs?v=kid49";
-import { KidCaptain } from "./kid-captain.mjs?v=kid49";
-import { rootFan } from "./kid-body.mjs?v=kid49";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid49";
-import { Parrot } from "./kid-parrot.mjs?v=kid49";
-import { SwimCamera } from "./kid-camera.mjs?v=kid49";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid51";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid51";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid51";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid51";
+import { LION, lionfishResidents, newLionfish, lionfishSpread } from "./reef-lionfish.mjs?v=kid51";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid51";
+import { newCatshark } from "./reef-catshark.mjs?v=kid51";
+import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid51";
+import { yardSand } from "./reef-grouper.mjs?v=kid51";
+import { clearedUrchin } from "./reef-restore-state.mjs?v=kid51";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid51";
+import { makeBowl } from "./reef-bowl.mjs?v=kid51";
+import { BUOYS } from "./reef-buoys.mjs?v=kid51";
+import { paint, glsl } from "./palette.mjs?v=kid51";
+import { SEASON, shoalOf } from "./reef-season.mjs?v=kid51";
+import { KidCaptain } from "./kid-captain.mjs?v=kid51";
+import { rootFan } from "./kid-body.mjs?v=kid51";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid51";
+import { Parrot } from "./kid-parrot.mjs?v=kid51";
+import { SwimCamera } from "./kid-camera.mjs?v=kid51";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid49";
-import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid49";
-import { loadReefModels } from "./reef-fish.mjs?v=kid49";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid49";
-import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid49";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid51";
+import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid51";
+import { loadReefModels } from "./reef-fish.mjs?v=kid51";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid51";
+import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid51";
 import {
   reef,
   beach as beachTerrain,
@@ -45,7 +46,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid49";
+} from "./reef-motion.mjs?v=kid51";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -181,7 +182,12 @@ function makeCliffs(scene, rockAsset, cliffs, shelf, bottom) {
   }
 }
 function makeKelp(scene, cliffs, bottom) {
-  const tint = paint.kelp;
+  // How much kelp there is, how tall it stands and how far a forest spreads are the season's.
+  const tint = sea.kelp, { amount, length, reach } = SEASON.weed;
+  // Kelp taller than summer's would close over the swimmer. The blades that stand between him and the eye bow down
+  // as he comes by: those rooted just to the shore side of him, in a strip as wide as he is.
+  const bow = length > 1 ? "float before=(1.0-smoothstep(.55,1.5,abs(away.x)))*smoothstep(-.2,.5,away.y)*(1.0-smoothstep(" +
+    (2 * length).toFixed(2) + "," + (3.2 * length).toFixed(2) + ",away.y));transformed.y*=1.0-" + Math.min(.7, 1.6 * (length - 1) + .12).toFixed(2) + "*before;" : "";
   const time = { value: 0 },
     captain = { value: v() };
   for (let kind = 0; kind < 2; kind++) {
@@ -198,7 +204,7 @@ function makeKelp(scene, cliffs, bottom) {
         "uniform float kelpClock;uniform vec3 swimmerAt;\n" +
         s.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\nvec3 rootPos=instanceMatrix[3].xyz;vec2 away=rootPos.xz-swimmerAt.xz;float tip=max(position.y,0.0);transformed.x+=tip*tip*.068*sin(kelpClock*1.2+rootPos.z+rootPos.x*.4);float nearPlayer=(1.0-smoothstep(.2,1.5,length(away)))*(1.0-smoothstep(.7,2.5,abs(rootPos.y+1.0-swimmerAt.y)));transformed.xz+=normalize(away+.0001)*tip*tip*.18*nearPlayer;",
+          "#include <begin_vertex>\nvec3 rootPos=instanceMatrix[3].xyz;vec2 away=rootPos.xz-swimmerAt.xz;float tip=max(position.y,0.0);transformed.x+=tip*tip*.068*sin(kelpClock*1.2+rootPos.z+rootPos.x*.4);float nearPlayer=(1.0-smoothstep(.2,1.5,length(away)))*(1.0-smoothstep(.7,2.5,abs(rootPos.y+1.0-swimmerAt.y)));transformed.xz+=normalize(away+.0001)*tip*tip*.18*nearPlayer;" + bow,
         );
     };
     const items = [];
@@ -225,18 +231,18 @@ function makeKelp(scene, cliffs, bottom) {
     const blade = eckloniaGeometry(kind);
     if (cliffs === rocks) {
       for (const [x, z, w, d, h] of seaweedRocks) {
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < Math.round(5 * amount); i++) {
           const angle = i * 1.25 + kind * 0.61;
-          const k = 0.42 + 0.36 * seed(i + x);
+          const k = (0.42 + 0.36 * seed(i + x)) * length;
           items.push([x + w * 0.48 * Math.sin(angle), bottom(x, z) + h * 0.71 - 0.19,
-            z + d * 0.5 * Math.cos(angle), k, k, k, angle, paint.weed[i % 3]]);
+            z + d * 0.5 * Math.cos(angle), k, k, k, angle, sea.weed[i % 3]]);
         }
       }
       for (const [cx,cd,w,r] of forests) {
-        for (let j=0;j<w*7;j++) {
-          const a=j*2.4+kind, k=Math.sqrt(seed(j+cx+kind));
+        for (let j=0;j<w*7*amount;j++) {
+          const a=j*2.4+kind, k=Math.sqrt(seed(j+cx+kind))*reach;
           const x=cx+w*k*Math.sin(a),z=zAt(cd+r*k*Math.cos(a));
-          const h=.68+seed(j+cd)*.84;
+          const h=(.68+seed(j+cd)*.84)*length;
           items.push([x,bottom(x,z)+.06,z,h,h*1.16,h,j,tint[j%4]]);
         }
       }
@@ -302,16 +308,19 @@ function patches(root, geometry, material, items) {
   }
   for (const group of groups.values()) batch(root,geometry,material,group);
 }
-// The sea's colours come from the one set. Mix the deep swatch with scattered light for broad fields.
+// The sea's colours come from the one set, as the season wears them. Mix the deep swatch with scattered light for broad fields.
 // Surface and floor colours combine in the deck view. Leave models alone.
-const sea = paint;
+const sea = SEASON.tones;
 // Sunlight on the floor: thin bright lines that cross and part like a net, dimmer as the water deepens.
 // The lines lie where two bent waves cancel, so they always join; one finer layer breaks up the cells.
 const sunNet = `vec2 bent=bed+.42*vec2(sin(bed.y*1.13+tide*.41)+.5*sin(bed.y*2.3-tide*.3),sin(bed.x*1.27-tide*.35)+.5*sin(bed.x*2.1+tide*.27));
 float broad=abs(sin(bent.x*2.05)+sin(bent.y*1.85)+.3*sin(bent.x*.7-bent.y*.9+tide*.2));
 float fine=abs(sin(bent.x*3.3+bent.y*1.4+1.7)+sin(bent.y*3.1-bent.x*1.2));
 float sunlit=((1.-smoothstep(.02,.34,broad))*.30+(1.-smoothstep(0.,.3,fine))*.09-.05)*mix(1.,.5,smoothstep(-20.,-75.,bed.y));
-`;
+` + (SEASON.ripple === 1 ? "" : `sunlit*=${SEASON.ripple.toFixed(3)};
+`);
+// The net brightens the floor's own colour. Where the season names a colour for the net, its lines turn to that colour as well.
+const netGlow = sea.net ? `diffuseColor.rgb=mix(diffuseColor.rgb,${glsl(sea.net)},clamp(sunlit*2.,0.,.85)*mix(.62,.14,smoothstep(-6.,-34.,bed.y)));` : "";
 function makeSeaFloor(root,bottom) {
   const time = {value:0}, cutaway = {value:false};
   const material = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
@@ -320,7 +329,7 @@ function makeSeaFloor(root,bottom) {
     s.vertexShader="varying vec2 bed;\n"+s.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\nbed=position.xz;");
     s.fragmentShader="uniform float tide;varying vec2 bed;\n"+s.fragmentShader.replace("#include <color_fragment>",
-      "#include <color_fragment>\n"+sunNet+"float edge=3.25+.9*sin((bed.y+100.)*.48)+.28*sin((bed.y+100.)*1.09);float sandAmount=smoothstep(0.,3.25,edge-bed.x)*smoothstep(0.,1.7,min(bed.x+13.,min(bed.y+104.,-96.-bed.y)));float ripple=sin(bed.y*10.+sin(bed.x*1.7)+.4*sin(bed.x*4.));diffuseColor.rgb*=(1.+sunlit)*(1.+sandAmount*.095*ripple);");
+      "#include <color_fragment>\n"+sunNet+"float edge=3.25+.9*sin((bed.y+100.)*.48)+.28*sin((bed.y+100.)*1.09);float sandAmount=smoothstep(0.,3.25,edge-bed.x)*smoothstep(0.,1.7,min(bed.x+13.,min(bed.y+104.,-96.-bed.y)));float ripple=sin(bed.y*10.+sin(bed.x*1.7)+.4*sin(bed.x*4.));diffuseColor.rgb*=(1.+sunlit)*(1.+sandAmount*.095*ripple);"+netGlow);
   };
   const slate = new T.Color(sea.shade), shelf = new T.Color(sea.shelf);
   // Pale streaks in the floor seen through the water, not the rock meshes.
@@ -422,15 +431,15 @@ function makeBanks(root,bottom,bareRocks) {
     const [cx,cd,w,r]=patch,weed=patch===sargassum;
     for(let i=0;i<(weed?65:29);i++){
       const a=i*2.4,k=Math.sqrt(seed(i+cx)),x=cx+w*k*Math.sin(a),d=cd+r*k*Math.cos(a);
-      const h=(.46+.92*seed(i+cd))*(weed?1.3:1),z=zAt(d),floor=bottom(x,z);
+      const h=(.46+.92*seed(i+cd))*(weed?1.3*SEASON.weed.gulfweed:1),z=zAt(d),floor=bottom(x,z);
       // The lionfish hovers over bare ground: its red bands would be lost among the coral.
       if(!weed&&lionfishResidents.some(home=>Math.hypot(x-home.x,z-home.z)<LION.bare))continue;
-      const color=weed?paint.sargassum[i%3]:paint.corals[i%4];
+      const color=weed?sea.sargassum[i%3]:paint.corals[i%4];
       if(!weed)stone(x,d,.65,.34,.6,paint.coralFoot,.06,a);
       branches.push([x,floor+h*.46,z,.095,h,.095,0,color]);
       for (const side of [-1,1]) {
         branches.push([x+side*h*.19,floor+h*.68,z,.078,h*.64,.078,side*-.66,color]);
-        lights.push([x+side*h*.37,floor+h*.92,z,.12,.16,.12,0,weed?paint.sargassumTip:paint.coralTip]);
+        lights.push([x+side*h*.37,floor+h*.92,z,.12,.16,.12,0,weed?sea.sargassumTip:paint.coralTip]);
       }
     }
   }
@@ -455,7 +464,7 @@ function makeSchools(shelf, animals) {
   const schools = animals.filter(f=>f.e.school).map(f => ({
     f,
     anchor: { x: 0, y: 0, z: 0, heading: 0, spread: 1, lagging: false, init: false },
-    members:schoolFormation(f.e).map((slot,i)=>({
+    members:schoolFormation(shoalOf(f.e)).map((slot,i)=>({
       slot, paint:colors[f.s].map(c=>new T.Color(c)), rim:new T.Color(colors[f.s][0]).multiplyScalar(.86),
       // The young stay under three quarters of the adult's length, so the one to follow is clear.
       size:Math.min(schoolSize*(.61+i%3*.048)*(f.s===5 || f.s===6 ? .81 : 1), .75*reefSizes[f.s].length/.99),
@@ -510,6 +519,75 @@ function makeSchools(shelf, animals) {
       m.count = count;
       m.visible = count > 0;
       m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
+    }
+  };
+}
+
+// The fish only a season brings, which nobody collects: grown fish that follow one of the residents, and shoals
+// crossing the water. Summer has neither, and then nothing is made here.
+// `passers` makes one baked school of a kind: a single swim, every fish of the kind drawn together.
+function makeSeasonFish(scene, animals, makeFish, bottom, passers) {
+  const { escorts, passing } = SEASON.fish;
+  const followers = animals.filter(f => escorts[f.s] && !f.away).flatMap(f => escorts[f.s].map(([behind, aside], i) => {
+    const node = makeFish(f.s);
+    node.scale.copy(f.baseScale);
+    scene.add(node);
+    return { f, node, behind, aside, phase: i * 2.1, shadow: shadow(scene) };
+  }));
+  // Where each followed fish has been, so that those behind swim its path and not a rigid frame.
+  const trails = new Map(followers.map(({ f }) => [f, []]));
+  // A shoal keeps the room of its fish: longer fish swim further apart.
+  const members = passing.flatMap((shoal, n) => Array.from({ length: shoal.count }, (_, i) => ({
+    shoal, behind: 3.4 * shoal.size * seed(n * 97 + i * 3 + 1) * Math.sqrt(shoal.count / 10), aside: (seed(n * 97 + i * 3 + 2) - .5) * 2.6 * shoal.size,
+    up: (seed(n * 97 + i * 3 + 3) - .5) * 1.5 * shoal.size, phase: i * 2.1 + n, size: shoal.size * (.9 + .2 * seed(n * 31 + i)),
+  })));
+  const tide = { value: 0 };
+  const kinds = passers ? [...new Set(passing.map(shoal => shoal.kind))].map(kind => {
+    const mine = members.filter(m => m.shoal.kind === kind), school = passers(kind, mine.length, tide);
+    for (const m of school.meshes) m.name = "passing";
+    scene.add(school.group);
+    return { school, mine };
+  }) : [];
+  const o = new T.Object3D();
+  return (p, t, dt, shadowAt) => {
+    for (const [f, trail] of trails) {
+      const { x, y, z } = f.node.position;
+      trail.push({ t, x, y, z, heading: f.heading });
+      while (trail.length > 2 && trail[1].t < t - 4) trail.shift();
+    }
+    for (const { f, node, behind, aside, phase, shadow } of followers) {
+      node.visible = shadow.visible = f.node.visible && !f.caught;
+      if (!node.visible) continue;
+      const trail = trails.get(f), was = trail.find(q => q.t >= t - behind) ?? trail.at(-1);
+      node.position.set(was.x + aside * Math.cos(was.heading), was.y + .22 * Math.sin(t * .9 + phase), was.z - aside * Math.sin(was.heading));
+      node.rotation.y = was.heading;
+      node.userData.update?.(dt);
+      const size = reefSizes[f.s].scale * (SEASON.fish.grown[f.s] ?? 1);
+      shadowAt(shadow, node.position, .36 * size, .2 * size, was.heading);
+    }
+    tide.value = t;
+    for (const { school, mine } of kinds) {
+      // Only the shoals near the swimmer are worked out and drawn: the screen shows some ten metres either way.
+      let count = 0;
+      for (const { shoal, behind, aside, up, phase, size } of mine) {
+        const z0 = zAt(shoal.d);
+        if (Math.abs(z0 - p.z) > shoal.rz + 13) continue;
+        // Each fish is a little behind the first on the same round, so the shoal bends with its path.
+        const turn = Math.sign(shoal.pace), a = t * shoal.pace + shoal.phase - turn * behind / Math.max(shoal.rx, shoal.rz);
+        const dx = turn * shoal.rx * Math.cos(a), dz = -turn * shoal.rz * Math.sin(a), speed = Math.hypot(dx, dz) || 1;
+        const sway = aside + .12 * Math.sin(t * 1.7 + phase);
+        const x = shoal.x + shoal.rx * Math.sin(a) + sway * dz / speed, z = z0 + shoal.rz * Math.cos(a) - sway * dx / speed;
+        o.position.set(x, bottom(x, z) + shoal.up + up + .09 * Math.sin(t * 1.3 + phase), z);
+        o.rotation.set(0, Math.atan2(dx, dz) + .06 * Math.sin(t * 1.1 + phase), .05 * Math.sin(t * .7 + phase));
+        o.scale.setScalar(size);
+        o.updateMatrix();
+        school.setMatrixAt(count++, o.matrix);
+      }
+      for (const m of school.meshes) {
+        m.count = count;
+        m.visible = count > 0;
+      }
+      school.commit();
     }
   };
 }
@@ -984,19 +1062,26 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     // Down the cliff the view follows from behind, where things ahead look smaller.
     chase = new T.PerspectiveCamera(),
     aimRay = new T.Raycaster();
-  scene.add(new T.HemisphereLight(sea.daylight, sea.bounce, 1.65));
-  const light = new T.DirectionalLight(sea.sun, 1.92);
-  light.position.set(-6, 13, 2.5);
+  scene.add(new T.HemisphereLight(sea.daylight, sea.bounce, SEASON.sky.power));
+  const light = new T.DirectionalLight(sea.sun, SEASON.sun.power);
+  light.position.set(...SEASON.sun.from);
   scene.add(light);
   const roster = singleChromis ? entries.slice(0, 1) : duelStudy ? duelEntries : entries;
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid49" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid51" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
   ]);
+  // The shoals a season sends by are the seasonal fish on the snapper's rig, each kind as its lighter school fish:
+  // at the size they pass on a phone it looks the same. A sea with no such shoal loads none of it.
+  const passers = SEASON.fish.passing.length ? await Promise.all([
+    loader.loadAsync(asset("assets/RedSnapper-source.glb")),
+    import("../faceted-habitat/seasonal-fish-models.mjs?v=kid51"),
+  ]).then(([snapper, models]) => (kind, count, time) =>
+    models.createSeasonalSchool(snapper, { kind, count, time, length: 1, light: true })) : null;
   const cliffs = duelStudy ? rocks : comparisonRocks;
   const shelf = duelStudy ? new T.Group() : null;
   if (shelf) scene.add(shelf);
@@ -1114,6 +1199,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const animals = roster.map(
     (e, i) => {
       const node = makeFish(e.s);
+      if (SEASON.fish.grown[e.s]) node.scale.multiplyScalar(SEASON.fish.grown[e.s]);
       const gurnard = e.s === GURNARD_ID ? newGurnard(e, node.userData.footY) : null;
       const catshark = e.s === CATSHARK_ID ? newCatshark(e, node.userData.bellyY) : null;
       const stingray = e.s === STINGRAY_ID ? newStingray(e, node.userData.bellyY) : null;
@@ -1135,6 +1221,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         baseScale: node.scale.clone(),
         shadow: shadow(scene),
         caught: false,
+        // Not in this sea this season: it keeps its place in the list and is never drawn or met.
+        away: SEASON.fish.away.includes(e.s),
         delivery: null,
         heading: 0,
       };
@@ -1205,6 +1293,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     m.boundingBox.expandByScalar(0.85);
   }
   const schools = shelf && makeSchools(shelf, animals);
+  const seasonFish = shelf && makeSeasonFish(scene, animals, makeFish, bottom, passers);
   // Three tapering streaks fan out behind the tail before the sprint.
   const runner = animals.find(f => f.e.lap);
   const wake = new T.Group();
@@ -1454,8 +1543,9 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     const distanceBlue = duelStudy ? .74 * submerge * T.MathUtils.smoothstep(offshore(p.z),35,100) : 0;
     scene.fog.color.lerp(deepTint, Math.max(deep,distanceBlue)).lerp(abyssTint, deep);
     // Hide the far channel in blue while keeping nearby markings distinct.
-    scene.fog.near = 25 - 10 * submerge + 4 * deep + recede;
-    scene.fog.far = 39 - 8 * deep + 9 * Math.sin(Math.PI * deep) + 11 * plunge + recede;
+    // The season moves the mist in the shallow sea only: down the cliff the animals need every bit of the view.
+    scene.fog.near = 25 - 10 * submerge + 4 * deep + recede + SEASON.mist.near * submerge * (1 - deep);
+    scene.fog.far = 39 - 8 * deep + 9 * Math.sin(Math.PI * deep) + 11 * plunge + recede + SEASON.mist.far * submerge * (1 - deep);
     if (locked) {
       const mist = T.MathUtils.smoothstep(FOREST_EDGE - p.z, -7, 0);
       scene.fog.near += 2.5 * mist;
@@ -1567,7 +1657,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     drawCompanions(t, dt, route);
     if (runner) {
       const { winding, darting } = runner.patrol;
-      wake.visible = !runner.caught && !!(winding || darting);
+      wake.visible = !runner.caught && !runner.away && !!(winding || darting);
       if (wake.visible) {
         wake.position.copy(runner.node.position);
         wake.rotation.y = runner.heading;
@@ -1579,7 +1669,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       if (f.sandCover) f.sandCover.visible = false;
       if (f.caught) continue;
       // Skinned fish can still submit draws when the whole shoal is offscreen.
-      f.node.visible = f.shadow.visible = !f.den?.hidden && Math.abs(f.node.position.z - p.z) < 20 &&
+      f.node.visible = f.shadow.visible = !f.away && !f.den?.hidden && Math.abs(f.node.position.z - p.z) < 20 &&
         (eye !== camera || Math.abs(f.node.position.x - center.x) < camera.right + 2.8);
       if (p.rope !== undefined && eye.position.distanceToSquared(f.node.position) < 25)
         f.node.visible = f.shadow.visible = false;
@@ -1588,7 +1678,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
         f.node.visible = f.shadow.visible = clip.intersectsSphere(rayClip);
       }
       if (!f.node.visible) continue;
-      const size = reefSizes[f.s].scale;
+      const size = reefSizes[f.s].scale * (SEASON.fish.grown[f.s] ?? 1);
       shadowAt(f.shadow, f.node.position, .36 * size, .2 * size, f.heading);
       // Fish far beyond the screen keep their place but skip the swim animation.
       if (f.gurnard) {
@@ -1613,6 +1703,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
       }
     }
     schools?.(t, dt);
+    seasonFish?.(p, t, dt, shadowAt);
 
     drawSand(t);
     // The rim faces the camera even when the bubble is turned and stretched.
@@ -1732,5 +1823,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
     },
     project,
     aimAt,
+    // A baked school of one of the season's kinds, for a play that moves its fish itself, and the eye its glints turn to.
+    passers, get eye() { return eye; },
   };
 }

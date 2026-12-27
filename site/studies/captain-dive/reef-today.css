@@ -23,7 +23,5 @@
 .today-pair img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 3px; }
 .today-pair figcaption { padding-top: 2px; color: var(--text); font-size: 14px; font-weight: 800; line-height: 1.4; text-align: center; }
 .today-choice { display: flex; gap: 8px; }
-#today-swap .today-choice button { flex: 1; min-height: 48px; margin: 0; }
-#today-swap .today-choice .quiet { border: 1px solid var(--cloud-edge); border-radius: 12px; background: var(--cloud); color: var(--text); }
-.today-choice button:active { transform: translateY(2px); }
+#today-swap .today-choice button { flex: 1; min-height: 48px; }
 #today-swap[hidden] { display: none; }

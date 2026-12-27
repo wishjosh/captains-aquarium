@@ -1,17 +1,17 @@
 // Carrying the captain's record to another phone: one file out, one file in.
 // Only the Jeju journey's own keys travel, and every value passes the reader the game itself uses.
 // Nothing here touches the page. A store is handed in; the file never leaves the phone by itself.
-import { journeyKey, journeyResetKey } from "./reef-settings.mjs?v=kid49";
-import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid49";
-import { initialRecord } from "./reef-motion.mjs?v=kid49";
-import { normalizeGuide } from "./reef-guide.mjs?v=kid49";
-import { storedProgress } from "./reef-compare.mjs?v=kid49";
-import { normalizeRestore } from "./reef-restore-state.mjs?v=kid49";
-import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid49";
-import { normalizeUrchin } from "./urchin-rules.mjs?v=kid49";
-import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid49";
-import { reefSpecies } from "./reef-species.mjs?v=kid49";
-import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid49";
+import { journeyKey, journeyResetKey } from "./reef-settings.mjs?v=kid51";
+import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid51";
+import { initialRecord } from "./reef-motion.mjs?v=kid51";
+import { normalizeGuide } from "./reef-guide.mjs?v=kid51";
+import { storedProgress } from "./reef-compare.mjs?v=kid51";
+import { normalizeRestore } from "./reef-restore-state.mjs?v=kid51";
+import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid51";
+import { normalizeUrchin } from "./urchin-rules.mjs?v=kid51";
+import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid51";
+import { reefSpecies } from "./reef-species.mjs?v=kid51";
+import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid51";
 
 export const fileApp = "captain-aquarium-jeju-record";
 export const fileVersion = 1;

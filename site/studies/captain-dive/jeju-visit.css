@@ -1,59 +1,15 @@
 /* The Jeju map's parts on the game's own pages. */
-#jeju-open {
-  position: absolute;
-  top: 58px;
-  right: -4px;
-  width: 56px;
-  padding: 3px 0 4px;
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
-  color: var(--text);
-  box-shadow: var(--lift);
-  font: 800 12px/1.1 inherit;
-  font-family: inherit;
-  pointer-events: auto;
-  touch-action: manipulation;
-}
+#jeju-open { position: absolute; top: 58px; right: -4px; width: 56px; height: auto; padding: 3px 0 5px; flex-direction: column; gap: 1px; pointer-events: auto; font-size: 14px; }
 #jeju-open[hidden], #reef[inert] #jeju-open { display: none; }
 #jeju-open svg { width: 44px; height: 30px; }
-#jeju-open:active { background: var(--paper-deep); }
-.restore-nursery #jeju-nursery {
-  position: absolute;
-  top: max(8px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-  width: auto;
-  min-height: 44px;
-  padding: 3px 12px 3px 6px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  font-size: 14px;
-}
+.restore-nursery #jeju-nursery { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: auto; min-height: 44px; padding: 3px 12px 3px 6px; gap: 5px; font-size: 14px; }
 #jeju-nursery svg { width: 38px; height: 27px; }
-.restore-nursery #jeju-nursery:active { background: var(--paper-deep); }
 /* The explanation covers the sky under the gear: the map waits until it is folded. */
 #intro:has(#intro-info:not([hidden])) #jeju-open { display: none; }
 
-#settings #jeju-check {
-  min-height: 34px;
-  margin-top: 18px;
-  padding: 4px 10px;
-  border: 0;
-  background: none;
-  color: var(--text-soft);
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
+#settings #jeju-check { margin-top: 14px; padding-inline: 10px; font-size: 13px; }
 #settings #jeju-check[hidden], #jeju-check-ask[hidden] { display: none; }
 #jeju-check-ask { display: grid; grid-template-rows: minmax(54px, auto) auto; gap: 16px; }
-#settings #jeju-check-no { color: var(--text); background: var(--butter); border-color: var(--butter-edge); }
 
 /* ---- A step opened from the map ---- */
 #jeju-visit {
@@ -70,28 +26,13 @@
   border: 1px solid var(--line);
   color: var(--text);
   font: 800 13px/1 system-ui, sans-serif;
-  box-shadow: var(--lift);
   word-break: keep-all;
   white-space: nowrap;
   text-align: left;
 }
 #jeju-visit.check { background: var(--paper); border-color: var(--coral-text); }
-#jeju-back {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 68px;
-  min-height: 38px;
-  padding: 0 11px 0 7px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--butter);
-  color: var(--text);
-  font: 800 14px/1 system-ui, sans-serif;
-  touch-action: manipulation;
-}
+#jeju-back { gap: 4px; min-width: 68px; padding-inline: 7px 11px; font-size: 14px; }
 #jeju-back svg { width: 22px; height: 22px; }
-#jeju-back:active { filter: brightness(.88); }
 /* In the near sea the notes move down one row, so the way back never lies over grandpa's memo. */
 .jeju-visit .duel-study #hud:not(.on-deck) .bottom-ui { margin-top: 48px; }
 /* On the cover it stands over the button that sets out, clear of the title. */
@@ -113,7 +54,7 @@ html:is([data-jeju-page="urchin"], [data-jeju-page="forest"]) #jeju-visit { top:
 html[data-jeju-page="tank"] #jeju-visit { top: auto; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px); }
 /* A visit is one step: the roads that lead on, and the reset, are put away. */
 .jeju-visit :is(#open-settings, #urchin-call, #forest-call, #far-voyage, #result-voyage, #far-back) { display: none !important; }
-#jeju-rest-map { display: block; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+#jeju-rest-map { margin-top: 8px; }
 
 #jeju-done {
   width: min(300px, calc(100% - 40px));
@@ -132,19 +73,5 @@ html[data-jeju-page="tank"] #jeju-visit { top: auto; bottom: calc(max(12px, env(
 #jeju-done svg { width: 72px; height: 72px; }
 #jeju-done h2 { margin: 6px 0 2px; font-size: 26px; }
 #jeju-done p { margin: 0 0 16px; font-size: 17px; font-weight: 700; color: var(--text-soft); }
-#jeju-done-map {
-  width: 100%;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--butter);
-  color: var(--text);
-  font: 800 18px/1 system-ui, sans-serif;
-  touch-action: manipulation;
-}
+#jeju-done-map { width: 100%; min-height: 56px; }
 #jeju-done-map svg { width: 28px; height: 28px; }
-#jeju-done-map:active { filter: brightness(.88); }

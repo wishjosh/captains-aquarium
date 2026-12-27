@@ -1,18 +1,18 @@
 // What the dive says and shows while swimming: lessons, tips, the radio, the chart's marks and the name tags.
-import { journeyKey as key } from "./reef-settings.mjs?v=kid49";
-import { lessons, remember } from "./reef-talk.mjs?v=kid49";
-import { noticeSlots } from "./reef-habit-cues.mjs?v=kid49";
-import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid49";
-import { LION, lionWords } from "./reef-lionfish.mjs?v=kid49";
-import { clamp } from "./rules.mjs?v=kid49";
-import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid49";
-import { underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid49";
-import { FOREST_EDGE, story, GOAL, MEMO_SECONDS, edgeWarning } from "./reef-story.mjs?v=kid49";
-import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid49";
-import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid49";
-import { dist, entryTip, chart, boatRoute, card, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid49";
-import { nearestFish, sameWater, runsFast, isHoldDuel } from "./reef-collect.mjs?v=kid49";
-import { guideCues } from "./reef-task.mjs?v=kid49";
+import { journeyKey as key } from "./reef-settings.mjs?v=kid51";
+import { lessons, remember } from "./reef-talk.mjs?v=kid51";
+import { noticeSlots } from "./reef-habit-cues.mjs?v=kid51";
+import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid51";
+import { LION, lionWords } from "./reef-lionfish.mjs?v=kid51";
+import { clamp } from "./rules.mjs?v=kid51";
+import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid51";
+import { underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid51";
+import { FOREST_EDGE, story, GOAL, MEMO_SECONDS, edgeWarning } from "./reef-story.mjs?v=kid51";
+import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid51";
+import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid51";
+import { dist, entryTip, chart, boatRoute, card, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid51";
+import { nearestFish, sameWater, runsFast, isHoldDuel } from "./reef-collect.mjs?v=kid51";
+import { guideCues } from "./reef-task.mjs?v=kid51";
 
 const idleTip = () => "물고기가 부채꼴 안에 들도록 몸을 돌려요.";
 export function firstTurnTip() {
@@ -202,10 +202,11 @@ export function cues() {
     const angle = Math.round(Math.atan2(dy, dx) * 4 / Math.PI);
     const arrow = "→↘↓↙←↖↑↗"[(angle + 8) % 8];
     // During the new offshore radio message the guide button sits lower.
+    // Beside a shoal that is being played with, the boat's sign waits: the shoal's own name is there.
     const top = Math.max(286, clearBelow(width / 2, width / 2) + 33);
     const scale = Math.min(1, (width / 2 - 78) / Math.max(1, Math.abs(dx)),
       Math.max(42, height / 2 - (dy < 0 ? top : 170)) / Math.max(1, Math.abs(dy)));
-    m.hidden = tips.routeShown || (dy < 0 && height / 2 < top + 42);
+    m.hidden = tips.routeShown || (dy < 0 && height / 2 < top + 42) || !!sea.shoal?.near || !!sea.drive?.near;
     m.classList.add("sailing");
     m.textContent = arrow + " 배가 갈 부표 · " + homeDistance.toFixed(0) + " m";
     boatTag = { x: width / 2 + dx * scale, y: height / 2 + dy * scale };
@@ -226,7 +227,7 @@ export function cues() {
   // fish, or else the nearest of its kind.
   const named = new Map();
   for (const f of sea.world.animals) {
-    if (f.caught) continue;
+    if (f.caught || f.away) continue;
     const best = named.get(f.s);
     if (f === hunt.tracked || f === hunt.opponent || !best ||
       (best !== hunt.tracked && best !== hunt.opponent && dist(sea.player, f.node.position) < dist(sea.player, best.node.position)))
@@ -241,7 +242,7 @@ export function cues() {
       // A swimmer on guard at the den has to read what the grouper is about to do.
       f.grouper && f.den?.elapsed ? 8 : f.lionfish ? LION.seen : 5;
     const visible =
-      sea.stage === "diving" && !f.caught && !f.den?.hidden && !f.den?.waiting &&
+      sea.stage === "diving" && !f.caught && !f.away && !f.den?.hidden && !f.den?.waiting &&
       !chapters.chapterChase?.controls(f) && (!sea.locked || p.z > FOREST_EDGE) && sameWater(p) &&
       (!hunt.opponent || f === hunt.opponent) &&
       named.get(f.s) === f &&

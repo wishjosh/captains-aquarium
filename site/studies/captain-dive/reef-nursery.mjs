@@ -1,6 +1,6 @@
-import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid49";
-import { restoreWords as words } from "./reef-restore-lines.mjs?v=kid49";
-import { paint } from "./palette.mjs?v=kid49";
+import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid51";
+import { restoreWords as words } from "./reef-restore-lines.mjs?v=kid51";
+import { paint } from "./palette.mjs?v=kid51";
 
 export function growFrame(grow, flow, time, held, dt) {
   const stage = Math.min(2, Math.floor(grow / 12));
@@ -15,7 +15,7 @@ export function showNursery(dialog, state, save, finish, enableTap) {
   dialog.innerHTML = `<div class="restore-aquarium"><canvas width="620" height="760" aria-hidden="true"></canvas>
     <div class="restore-letters" aria-live="polite"></div></div>
     <p id="restore-instruction"></p><div class="restore-flow" aria-hidden="true"><i></i><b></b></div>
-    <button type="button"></button>`;
+    <button class="key hand" type="button"></button>`;
   const canvas = dialog.querySelector("canvas"), ctx = canvas.getContext("2d");
   const line = dialog.querySelector("p"), button = dialog.querySelector("button");
   const meter = dialog.querySelector(".restore-flow"), letters = dialog.querySelector(".restore-letters");
@@ -167,6 +167,7 @@ export function showNursery(dialog, state, save, finish, enableTap) {
       if (stage === 3) {
         const next = document.createElement("button");
         next.type = "button";
+        next.className = "key";
         next.textContent = words.grown;
         const readyAt = performance.now() + 250;
         let pressed = false;

@@ -97,3 +97,16 @@ test("the boundary names the current resident and stops requesting more after al
   assert.match(story.edge(5,"자리돔",true),/부표에서 큰 어항/);
   assert.doesNotMatch(story.edge(7),/undefined/);
 });
+test("a species that is not in the sea this season is never the next one on the chart",()=>{
+  for (const at of [{x:0,z:FOREST_EDGE},{x:-23.6,z:zAt(121)}]) {
+    const seen = new Set(forestSpecies), gone = [9];
+    for (let id; (id = nextFamily(at,seen,false,9,false,gone)) !== null;) {
+      assert.notEqual(id,9);
+      seen.add(id);
+    }
+    assert.equal(seen.size,reefSpecies.length-1);
+    assert.equal(nextFamily(at,seen,false,null,false,[]),9);
+  }
+  // The first crossing would offer the open water: with nobody there it offers the others.
+  assert.notEqual(nextFamily({x:0,z:5},new Set(forestSpecies),false,null,true,[9]),9);
+});

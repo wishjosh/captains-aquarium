@@ -1,23 +1,23 @@
 // Collecting: following a fish until it joins, the hold for the strong ones, and photographs.
-import { holdBubbleScale } from "./reef-size.mjs?v=kid49";
-import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid49";
-import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid49";
-import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid49";
-import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid49";
-import { sameLayer } from "./reef-sea.mjs?v=kid49";
-import { AIM, nudge } from "./reef-aim.mjs?v=kid49";
-import { clamp } from "./rules.mjs?v=kid49";
-import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid49";
+import { holdBubbleScale } from "./reef-size.mjs?v=kid51";
+import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid51";
+import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid51";
+import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid51";
+import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid51";
+import { sameLayer } from "./reef-sea.mjs?v=kid51";
+import { AIM, nudge } from "./reef-aim.mjs?v=kid51";
+import { clamp } from "./rules.mjs?v=kid51";
+import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid51";
 import {
   blend, TRACK_RADIUS, TRACK_SECONDS, FOLLOW_TRACK, FOLLOW_SWIM, followTrackStep, DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES,
   DUEL_SEARCH_ANGLE, duelStation, rockBlocksTrack, newDuel, makeDuelPlan, duelSignal, advanceDuel, baitDuel, duelRefuge,
-  grouperRetreat, duelChase, steersAway, inTrackRange, LAP,
-} from "./reef-motion.mjs?v=kid49";
-import { FOREST_EDGE } from "./reef-story.mjs?v=kid49";
-import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid49";
-import { readRecord, saveRecord } from "./reef-record.mjs?v=kid49";
-import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid49";
-import { setPick, refreshGuide } from "./reef-task.mjs?v=kid49";
+  grouperRetreat, duelChase, steersAway, inTrackRange, LAP, RANGE,
+} from "./reef-motion.mjs?v=kid51";
+import { FOREST_EDGE } from "./reef-story.mjs?v=kid51";
+import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid51";
+import { readRecord, saveRecord } from "./reef-record.mjs?v=kid51";
+import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid51";
+import { setPick, refreshGuide } from "./reef-task.mjs?v=kid51";
 
 // Bait waits for the stage where gear is earned; its rules stay in reef-motion.
 export const baitOn = false;
@@ -53,7 +53,7 @@ export function missed(f) {
 export function nearestFish(distance, measure, canTrack = () => true) {
   let best = null;
   for (const fish of sea.world.animals) {
-    if (fish.caught || fish.fleeLeft > 0 || fish.den?.elapsed || !canMeet(fish.s)) continue;
+    if (fish.caught || fish.away || fish.fleeLeft > 0 || fish.den?.elapsed || !canMeet(fish.s)) continue;
     if (!canTrack(fish)) continue;
     const d = measure(fish.node.position, fish);
     if (d < distance) {
@@ -248,7 +248,9 @@ export function updateTracking(dt) {
   const active = waterPose(sea.player.x, sea.player.z) > 0.97 && sea.stage === "diving";
   // Nothing can be collected on the way down or up the cliff.
   sea.world.radar.visible = active && sameWater(sea.player) && !sea.guard?.busy && !(chapters.restore?.byButton && !hunt.tracked) &&
-    !(!hunt.tracked && lionBeside()) && !chapters.today?.aiming;
+    !(!hunt.tracked && lionBeside()) && !chapters.today?.aiming &&
+    // Beside spring's school the fan is put away, unless a fish to follow is nearer still.
+    !(!hunt.tracked && sea.drive?.near && !nearestFish(Math.min(RANGE + .5, sea.drive.far), p => sameWater(p) ? dist(sea.player, p) : Infinity));
   if (!active || chapters.chapterChase?.active || chapters.compare?.busy || chapters.restore?.busy || chapters.today?.busy || sea.outing.full) {
     if (hunt.tracked?.e.lap) hunt.tracked.patrol.attempt = false;
     hunt.tracked = null;

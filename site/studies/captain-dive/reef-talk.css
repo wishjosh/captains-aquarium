@@ -31,8 +31,8 @@
 .talk-panel {
   position: absolute;
   inset: auto var(--inset) var(--gap);
-  min-height: clamp(159px, 22dvh, 183px);
-  padding: 34px clamp(15px,5.5vw,22px) 47px;
+  min-height: 159px;
+  padding: 28px clamp(15px,5.5vw,22px) 70px;
   border-radius: 26px;
   background: var(--paper);
   border: 2px solid var(--line);
@@ -55,7 +55,7 @@
 }
 #talk.reveal #talk-left { width: min(24%, 14dvh); left: 6%; }
 #talk.reveal #talk-right { width: min(31%, 17dvh); bottom: 10px; }
-#talk-skip, .talk-label {
+.talk-label {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -65,14 +65,12 @@
   font-weight: 700;
 }
 #talk-skip {
+  position: absolute;
   right: max(16px, env(safe-area-inset-right));
   top: max(min(5.2dvh,44px),env(safe-area-inset-top));
   padding: 0 15px;
   height: 44px;
   font-size: 15px;
-  color: var(--text);
-  background: var(--paper-glass);
-  border: 1px solid var(--paper);
 }
 .talk-label {
   top: -22px;
@@ -82,7 +80,6 @@
   border: 2px solid var(--paper);
   background: var(--butter);
   color: var(--text);
-  box-shadow: 0 3px 0 var(--butter-edge);
   font-size: 18px;
   letter-spacing: -.5px;
   padding: 0 13px 2px;
@@ -98,36 +95,16 @@
   overflow-wrap: anywhere;
   -webkit-text-stroke: .38px;
 }
-#talk-next {
+#talk-next { position: absolute; inset: 0; width: 100%; height: 100%; }
+#talk-next .next-key {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: flex-end;
-  align-items: end;
-  gap: 8px;
-  padding: 0 calc(var(--inset) + 22px) calc(var(--gap) + 17px);
-  border: 0;
-  background: none;
-  color: var(--coral-text);
-  font-size: 15px;
-  outline-offset: -4px;
-}
-/* The whole screen is this button; a ring here would frame the scene. */
-#talk-next:focus-visible { outline: none; }
-#talk-next::after {
-  content: "";
-  margin-bottom: 5px;
-  border: 7px solid transparent;
-  border-bottom: 0;
-  border-top: 9px solid var(--coral);
+  right: calc(var(--inset) + 16px);
+  bottom: calc(var(--gap) + 10px);
 }
 @media (max-height: 460px) {
   #talk { --gap: 10px; --width: min(93vw, 570px); }
-  .talk-panel { min-height: 118px; padding: 26px 15px 33px; }
+  .talk-panel { min-height: 118px; padding: 24px 15px 66px; }
   #talk-line { font-size: 16px; line-height: 1.32; }
-  #talk-next { padding-bottom: 18px; }
   #talk-right { right: 16%; bottom: 12px; }
   #talk-left { left: 18%; }
   #talk-skip { top: 8px; right: 8px; }

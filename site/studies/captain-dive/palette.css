@@ -9,6 +9,11 @@
   --butter-edge: #dcb65a;
   --cloud: #d5effa;       /* ordinary buttons */
   --cloud-edge: #b9deee;
+  --cloud-side: #93c6dc;  /* the thick side of a button that can be pressed */
+  --paper-side: #d9c8a8;
+  --coral-side: #e08a75;
+  --gloss: #ffffff80;     /* light on the top of a button */
+  --gloss-end: #ffffff00;
   --coral: #f4a08c;       /* news, numbers, warnings: a patch, not writing */
   --coral-text: #b9523c;  /* writing in the coral family, on paper */
   --mint: #cdeee3;        /* collected, finished */

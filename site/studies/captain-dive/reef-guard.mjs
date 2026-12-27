@@ -2,9 +2,9 @@
 // chase of the third chapter, and the way it is about to run, shown as light
 // in the water. The stance and what it stops are in kid-guard.mjs and kid-brace.mjs;
 // here are only the button, the light and who is asking.
-import { GUARD, beginGuard, guarding, stepGuard } from "./kid-guard.mjs?v=kid49";
-import { createLane } from "./reef-lane.mjs?v=kid49";
-import { bottom, smooth } from "./reef-motion.mjs?v=kid49";
+import { GUARD, beginGuard, guarding, stepGuard } from "./kid-guard.mjs?v=kid51";
+import { createLane } from "./reef-lane.mjs?v=kid51";
+import { bottom, smooth } from "./reef-motion.mjs?v=kid51";
 
 export const guardWords = { press: "막기" };
 
@@ -25,11 +25,12 @@ export function laneAhead(points, place) {
 export function createGuard({ hud, world }) {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-guard.css?v=kid49";
+  css.href = "reef-guard.css?v=kid51";
   document.head.append(css);
   const button = document.createElement("button");
   button.id = "guard-button";
   button.type = "button";
+  button.className = "key art-key hand";
   button.hidden = true;
   // The captain from in front, arms and legs wide.
   button.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>

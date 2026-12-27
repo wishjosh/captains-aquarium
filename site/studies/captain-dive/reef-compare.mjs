@@ -1,11 +1,11 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid49";
-import { portraits } from "./reef-lines.mjs?v=kid49";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid49";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid51";
+import { portraits } from "./reef-lines.mjs?v=kid51";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid51";
 
-import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid49";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid49";
-import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid49";
-import { storyCollected } from "./reef-species.mjs?v=kid49";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid51";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid51";
+import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid51";
+import { storyCollected } from "./reef-species.mjs?v=kid51";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -21,8 +21,8 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid49";
-import { paint } from "./palette.mjs?v=kid49";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid51";
+import { paint } from "./palette.mjs?v=kid51";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
@@ -49,7 +49,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid49` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid51` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -212,7 +212,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid49";
+  css.href = "reef-compare.css?v=kid51";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -222,8 +222,8 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
   dialog.innerHTML = `<div id="compare-views" hidden></div><div id="compare-prompt" hidden>
     <h2 id="compare-question">${words.ask}</h2><p id="compare-response" role="status"></p>
     <div class="compare-actions">
-      <button type="button" data-answer="same">${words.same}</button>
-      <button type="button" data-answer="changed">${words.changed}</button>
+      <button type="button" class="key sky compact" data-answer="same">${words.same}</button>
+      <button type="button" class="key sky compact" data-answer="changed">${words.changed}</button>
     </div></div><div id="compare-writing" role="status" hidden></div><div id="compare-notebook" hidden></div>`;
   document.body.append(dialog);
   const ui = name => dialog.querySelector("#compare-" + name);
@@ -262,6 +262,7 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     if (restoration) notebook.append(restoreNotePage(restoration), ...[restoration.far, restoration.forest].filter(Boolean));
     const button = document.createElement("button");
     button.type = "button";
+    button.className = "key quiet-key compact";
     button.textContent = "닫기";
     button.onclick = close;
     enableTap(button);
@@ -279,7 +280,12 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     const line = document.createElement("button");
     line.type = "button";
     line.id = "compare-exhibit-line";
-    line.textContent = exhibition[index];
+    line.className = "key hit";
+    const words = document.createElement("span"), cue = document.createElement("span");
+    words.textContent = exhibition[index];
+    cue.className = "key next-key";
+    cue.textContent = "다음";
+    line.append(words, cue);
     line.onclick = next;
     enableTap(line);
     notebook.replaceChildren(frames, line);
@@ -304,7 +310,13 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
       writing.append(message);
       if (album) writing.append(document.createElement("br"), album);
       writing.hidden = false;
+      const done = document.createElement("button");
+      done.type = "button";
+      done.className = "key quiet-key compact";
+      done.textContent = "닫기";
+      done.onclick = close;
       writing.onclick = close;
+      writing.append(done);
       dialog.setAttribute("aria-labelledby", writing.id);
       timer = setTimeout(close, album ? 4500 : 3000);
     }
@@ -369,6 +381,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   };
   // The one action of this chapter: come close, press, and the picture is taken.
   const shutter = el("button", "photo-button");
+  shutter.className = "key art-key hand";
   shutter.type = "button";
   shutter.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>
     <use href="#icon-cam" transform="scale(1.25)"/></svg><b>${cameraWords.shoot}</b>`;
@@ -396,7 +409,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid49");
+  picturesToLoad.push(morgan.right.radio + "?v=kid51");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;

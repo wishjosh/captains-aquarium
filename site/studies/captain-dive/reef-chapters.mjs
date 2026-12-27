@@ -1,23 +1,23 @@
 // Chapters 3 and 4 on this sea: their helpers, loaded when needed, and their buttons on the deck.
-import { farAddress } from "./far-gate.mjs?v=kid49";
-import { urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid49";
-import { kelpGarden } from "./urchin-view.mjs?v=kid49";
-import { forestOpen, forestStore, grownCount } from "./forest-rules.mjs?v=kid49";
-import { kelpForest } from "./forest-view.mjs?v=kid49";
-import { forestNotePage } from "./forest-note.mjs?v=kid49";
-import { farNotePage } from "./far-notebook.mjs?v=kid49";
-import { createRestore } from "./reef-restore.mjs?v=kid49";
-import { nearJobs } from "./reef-restore-jobs.mjs?v=kid49";
-import { restoreStore } from "./reef-restore-state.mjs?v=kid49";
-import { collectedAll, createCompare } from "./reef-compare.mjs?v=kid49";
-import { createToday } from "./reef-today-view.mjs?v=kid49";
-import { sea, chapters, hand, task } from "./reef-state.mjs?v=kid49";
-import { restorePlan, recordStorage, sessionOnly, chapterMode, chapter, startMemo, restoreTrial } from "./reef-record.mjs?v=kid49";
-import { talk, enableTap, $, audio, stick } from "./reef-page.mjs?v=kid49";
-import { clearInput, placeStick } from "./reef-screen.mjs?v=kid49";
-import { flashPhoto } from "./reef-collect.mjs?v=kid49";
-import { refreshGuide } from "./reef-task.mjs?v=kid49";
-import { resultActions } from "./reef-trip.mjs?v=kid49";
+import { farAddress } from "./far-gate.mjs?v=kid51";
+import { urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid51";
+import { kelpGarden } from "./urchin-view.mjs?v=kid51";
+import { forestOpen, forestStore, grownCount } from "./forest-rules.mjs?v=kid51";
+import { kelpForest } from "./forest-view.mjs?v=kid51";
+import { forestNotePage } from "./forest-note.mjs?v=kid51";
+import { farNotePage } from "./far-notebook.mjs?v=kid51";
+import { createRestore } from "./reef-restore.mjs?v=kid51";
+import { nearJobs } from "./reef-restore-jobs.mjs?v=kid51";
+import { restoreStore } from "./reef-restore-state.mjs?v=kid51";
+import { collectedAll, createCompare } from "./reef-compare.mjs?v=kid51";
+import { createToday } from "./reef-today-view.mjs?v=kid51";
+import { sea, chapters, hand, task } from "./reef-state.mjs?v=kid51";
+import { restorePlan, recordStorage, sessionOnly, chapterMode, chapter, startMemo, restoreTrial } from "./reef-record.mjs?v=kid51";
+import { talk, enableTap, $, audio, stick } from "./reef-page.mjs?v=kid51";
+import { clearInput, placeStick } from "./reef-screen.mjs?v=kid51";
+import { flashPhoto } from "./reef-collect.mjs?v=kid51";
+import { refreshGuide } from "./reef-task.mjs?v=kid51";
+import { resultActions } from "./reef-trip.mjs?v=kid51";
 
 export function readyRestoration() {
   if (!sea.world || !restorePlan || !chapters.compare?.ended) return;
@@ -60,7 +60,7 @@ export function loadChapter() {
   const addButton = (id, anchor) => {
     const button = document.createElement("button");
     button.id = id;
-    button.className = "quiet chapter-note-button";
+    button.className = "key sky compact chapter-note-button";
     button.type = "button";
     button.textContent = chapter ? "노트" : "달라진 바다";
     button.hidden = true;
@@ -71,7 +71,7 @@ export function loadChapter() {
   addButton("open-chapter-note", "open-book");
   const voyage = document.createElement("a");
   voyage.id = "far-voyage";
-  voyage.className = "quiet chapter-note-button";
+  voyage.className = "key sky compact chapter-note-button";
   voyage.textContent = "더 먼 바다로 가기";
   voyage.hidden = true;
   enableTap(voyage);
@@ -83,7 +83,7 @@ export function loadChapter() {
   // The haenyeo's call: a short game beside the story, open from the planting onward.
   const gather = document.createElement("a");
   gather.id = "urchin-call";
-  gather.className = "quiet chapter-note-button";
+  gather.className = "key sky compact chapter-note-button";
   gather.href = restoreTrial ? "urchin.html?try=1" : "urchin.html";
   gather.hidden = true;
   gather.append("성게 거두기", document.createElement("i"));
@@ -97,7 +97,7 @@ export function loadChapter() {
   // The forest of the white rock, to look after for as long as he likes once chapter four is over.
   const tend = document.createElement("a");
   tend.id = "forest-call";
-  tend.className = "quiet chapter-note-button";
+  tend.className = "key sky compact chapter-note-button";
   tend.href = "forest.html";
   tend.hidden = true;
   tend.append("감태숲", document.createElement("i"));

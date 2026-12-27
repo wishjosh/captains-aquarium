@@ -8,12 +8,13 @@
     />
     <meta name="theme-color" content="#d5effa" />
     <title>수조와 바다 생물 노트 · 캡틴 아쿠아리움</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid49" />
-    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid49" />
-    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid49" />
+    <link rel="icon" type="image/png" sizes="192x192" href="captain-icon-192.png?v=kid51" />
+    <link rel="icon" type="image/png" sizes="512x512" href="captain-icon-512.png?v=kid51" />
+    <link rel="apple-touch-icon" href="captain-apple-touch-icon.png?v=kid51" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="palette.css?v=kid49" />
-    <link rel="stylesheet" href="tank.css?v=kid49" />
+    <link rel="stylesheet" href="palette.css?v=kid51" />
+    <link rel="stylesheet" href="button.css?v=kid51">
+    <link rel="stylesheet" href="tank.css?v=kid51" />
   </head>
   <body>
     <main>
@@ -22,13 +23,13 @@
           <small>제주 앞바다</small>
           <h1>선장의 수조</h1>
         </div>
-        <a class="dive" href="reef.html"
+        <a class="key compact dive" href="reef.html"
           >잠수하러 가기 <span aria-hidden="true">↗</span></a
         >
       </header>
       <nav id="choices" aria-label="수조 현황"></nav>
       <div id="tank-bar" hidden>
-        <button id="overview" type="button">수조 모두 보기</button>
+        <button id="overview" type="button" class="key sky compact">수조 모두 보기</button>
         <h2 id="tank-name"></h2>
         <strong id="collected"></strong>
       </div>
@@ -52,15 +53,15 @@
         <article id="detail" hidden>
           <div class="detail-heading">
             <h3 id="detail-name"></h3>
-            <button id="close" type="button">닫기</button>
+            <button id="close" type="button" class="key quiet-key compact">닫기</button>
           </div>
           <p id="memo-by" hidden>할아버지의 메모</p>
           <p id="description" class="memo" hidden></p>
           <p id="method" hidden></p>
           <div id="facts" data-side="real" hidden>
             <div class="sides">
-              <button id="side-real" type="button" aria-pressed="true">실제 바다 이야기</button>
-              <button id="side-game" type="button" aria-pressed="false">게임 정보</button>
+              <button id="side-real" type="button" aria-pressed="true" class="key sky compact">실제 바다 이야기</button>
+              <button id="side-game" type="button" aria-pressed="false" class="key sky compact">게임 정보</button>
             </div>
             <div class="real">
               <section>
@@ -79,14 +80,15 @@
               <p><b>수집 방법</b><span id="how"></span></p>
             </section>
           </div>
-          <a id="find" class="find" href="reef.html" hidden>찾으러 가기 ↗</a>
+          <a id="find" class="key compact find" href="reef.html" hidden>찾으러 가기 ↗</a>
         </article>
         <p id="storage-status" role="status" hidden>
           이 브라우저에서는 기록을 저장하기 어려워요.
         </p>
       </section>
     </main>
-    <script type="module" src="jeju-visit.mjs?v=kid49"></script>
-    <script type="module" src="tank.mjs?v=kid49"></script>
+    <script type="module" src="jeju-visit.mjs?v=kid51"></script>
+    <script type="module" src="tank.mjs?v=kid51"></script>
+    <script type="module" src="button.mjs?v=kid51"></script>
   </body>
 </html>

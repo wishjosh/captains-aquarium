@@ -1,12 +1,12 @@
 // Which record this address plays with, and reading and writing it.
-import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid49";
-import { chapterKey, chapterRecord, comparisonMode, memoTrial } from "./reef-compare.mjs?v=kid49";
-import { journeyKey as key, journeyGeneration, readBerth } from "./reef-settings.mjs?v=kid49";
-import { BUOYS } from "./reef-buoys.mjs?v=kid49";
-import { reefSpecies as species, speciesIdFrom } from "./reef-species.mjs?v=kid49";
-import { initialRecord } from "./reef-motion.mjs?v=kid49";
-import { seaOpen } from "./reef-story.mjs?v=kid49";
-import { sea } from "./reef-state.mjs?v=kid49";
+import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid51";
+import { chapterKey, chapterRecord, comparisonMode, memoTrial } from "./reef-compare.mjs?v=kid51";
+import { journeyKey as key, journeyGeneration, readBerth } from "./reef-settings.mjs?v=kid51";
+import { BUOYS } from "./reef-buoys.mjs?v=kid51";
+import { reefSpecies as species, speciesIdFrom } from "./reef-species.mjs?v=kid51";
+import { initialRecord } from "./reef-motion.mjs?v=kid51";
+import { seaOpen } from "./reef-story.mjs?v=kid51";
+import { sea } from "./reef-state.mjs?v=kid51";
 
 export const urlQuery = new URLSearchParams(location.search);
 export const restorePlan = restoreMode(urlQuery);

@@ -1,34 +1,35 @@
 // One outing: leaving the boat, coming back to it, grandpa's gift and the result.
-import { words as guideWords } from "./reef-guide.mjs?v=kid49";
-import { saveBerth } from "./reef-settings.mjs?v=kid49";
-import { giftCall } from "./reef-lines.mjs?v=kid49";
-import { lessons, remember } from "./reef-talk.mjs?v=kid49";
-import { trialStarts } from "./reef-field-memos.mjs?v=kid49";
-import { newGurnard } from "./reef-gurnard.mjs?v=kid49";
-import { newStingray } from "./reef-stingray.mjs?v=kid49";
-import { newCatshark } from "./reef-catshark.mjs?v=kid49";
-import { newLionfish } from "./reef-lionfish.mjs?v=kid49";
-import { GROUPER_ID, denView, newGrouper } from "./reef-grouper.mjs?v=kid49";
-import { Outing } from "./reef-companions.mjs?v=kid49";
-import { BUOYS } from "./reef-buoys.mjs?v=kid49";
-import { storyCollected, reefSpecies as species } from "./reef-species.mjs?v=kid49";
+import { words as guideWords } from "./reef-guide.mjs?v=kid51";
+import { saveBerth } from "./reef-settings.mjs?v=kid51";
+import { giftCall } from "./reef-lines.mjs?v=kid51";
+import { lessons, remember } from "./reef-talk.mjs?v=kid51";
+import { trialStarts } from "./reef-field-memos.mjs?v=kid51";
+import { newGurnard } from "./reef-gurnard.mjs?v=kid51";
+import { newStingray } from "./reef-stingray.mjs?v=kid51";
+import { newCatshark } from "./reef-catshark.mjs?v=kid51";
+import { newLionfish } from "./reef-lionfish.mjs?v=kid51";
+import { GROUPER_ID, denView, newGrouper } from "./reef-grouper.mjs?v=kid51";
+import { Outing } from "./reef-companions.mjs?v=kid51";
+import { BUOYS } from "./reef-buoys.mjs?v=kid51";
+import { storyCollected, reefSpecies as species } from "./reef-species.mjs?v=kid51";
 import {
   HOME, BOAT, RETURN, newSwimmer, onDeck, boardPlace, placeName, DUEL, DUEL_REACH, DUEL_SEARCH_ANGLE, newPatrol, fishPlace,
-} from "./reef-motion.mjs?v=kid49";
-import { story, GOAL, forestCount, seaOpen, tripSize, needsGift, GIFT_HOLD } from "./reef-story.mjs?v=kid49";
-import { sea, hunt, task, tips, chapters, gift } from "./reef-state.mjs?v=kid49";
+} from "./reef-motion.mjs?v=kid51";
+import { story, GOAL, forestCount, seaOpen, tripSize, needsGift, GIFT_HOLD } from "./reef-story.mjs?v=kid51";
+import { sea, hunt, task, tips, chapters, gift } from "./reef-state.mjs?v=kid51";
 import {
   saveRecord, readRecord, resumeBerth, savedBerth, startMemo, storageOK, habitsTrial, restoreTrial, urlQuery, chapter,
-} from "./reef-record.mjs?v=kid49";
+} from "./reef-record.mjs?v=kid51";
 import {
   boatRoute, chart, $, guideBuoy, audio, talk, canvas, guideMemo, berthName, hinted, pendingHints, routeDepth, terrain, say,
   entryTip,
-} from "./reef-page.mjs?v=kid49";
-import { clearInput, showIntro, measureIntro, GIFT_SEAL_SECONDS, SEAL_SECONDS, draw } from "./reef-screen.mjs?v=kid49";
-import { updateCount, isHoldDuel } from "./reef-collect.mjs?v=kid49";
-import { cues } from "./reef-cues.mjs?v=kid49";
-import { greeted, refreshGuide } from "./reef-task.mjs?v=kid49";
-import { loadChapter, syncChapterButtons, readyRestoration } from "./reef-chapters.mjs?v=kid49";
+} from "./reef-page.mjs?v=kid51";
+import { clearInput, showIntro, measureIntro, GIFT_SEAL_SECONDS, SEAL_SECONDS, draw } from "./reef-screen.mjs?v=kid51";
+import { updateCount, isHoldDuel } from "./reef-collect.mjs?v=kid51";
+import { cues } from "./reef-cues.mjs?v=kid51";
+import { leadKey } from "./button.mjs?v=kid51";
+import { greeted, refreshGuide } from "./reef-task.mjs?v=kid51";
+import { loadChapter, syncChapterButtons, readyRestoration } from "./reef-chapters.mjs?v=kid51";
 
 export const giftDue = () => !!sea.record.awaitingBoard || needsGift(sea.record);
 // The sea beyond the kelp opens where the captain is, with whatever the bubble holds.
@@ -319,14 +320,9 @@ export function resultActions() {
   const leaving = !!voyage && !voyage.hidden && task.guide?.id === "far";
   const continuing = !leaving && (!!chapters.restore?.inProgress || (!!chapters.compare && !task.guide?.talk &&
     storyCollected(sea.record.counts) && !["free", "far"].includes(task.guide?.id)));
-  again.classList.toggle("primary", continuing);
-  again.classList.toggle("quiet", !continuing);
-  book.classList.toggle("primary", !continuing && !leaving);
-  book.classList.toggle("quiet", leaving);
-  if (voyage) {
-    voyage.classList.toggle("primary", leaving);
-    voyage.classList.toggle("quiet", !leaving);
-  }
+  leadKey(again, continuing);
+  leadKey(book, !continuing && !leaving);
+  if (voyage) leadKey(voyage, leaving);
   if (continuing) book.before(again);
   else $("again-home").before(again);
   return leaving ? voyage : chapter || continuing ? again : book;

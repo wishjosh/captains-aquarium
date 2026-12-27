@@ -1,16 +1,16 @@
-import { readRestoreNote } from "./reef-restore.mjs?v=kid49";
-import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid49";
-import { forestNotePage } from "./forest-note.mjs?v=kid49";
-import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid49";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid49";
-import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid49";
-import { initialRecord } from "./reef-motion.mjs?v=kid49";
-import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid49";
-import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid49";
-import { berthFor, guideStore } from "./reef-guide.mjs?v=kid49";
-import { BUOYS } from "./reef-buoys.mjs?v=kid49";
-import { saveBerth } from "./reef-settings.mjs?v=kid49";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid49";
+import { readRestoreNote } from "./reef-restore.mjs?v=kid51";
+import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid51";
+import { forestNotePage } from "./forest-note.mjs?v=kid51";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid51";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid51";
+import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid51";
+import { initialRecord } from "./reef-motion.mjs?v=kid51";
+import { tankCollection, openingTank, tanks, tankCount, tankSummary } from "./tank-rules.mjs?v=kid51";
+import { countText, reefSpecies, speciesIdFrom, STINGRAY_ID } from "./reef-species.mjs?v=kid51";
+import { berthFor, guideStore } from "./reef-guide.mjs?v=kid51";
+import { BUOYS } from "./reef-buoys.mjs?v=kid51";
+import { saveBerth } from "./reef-settings.mjs?v=kid51";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid51";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -111,23 +111,6 @@ function onActivate(el, action) {
     usedTouch = false;
   });
 }
-// The pressed look starts with the touch. The action still waits for release.
-let pressed = null;
-function release() {
-  pressed?.el.classList.remove("pressed");
-  pressed = null;
-}
-window.addEventListener("pointerdown", (e) => {
-  release();
-  const el = e.target.closest?.("button:not(:disabled), a");
-  if (!el || e.button) return;
-  el.classList.add("pressed");
-  pressed = { el, x: e.clientX, y: e.clientY };
-}, true);
-window.addEventListener("pointermove", (e) => {
-  if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) >= 10) release();
-}, true);
-for (const type of ["pointerup", "pointercancel", "blur", "pagehide"]) window.addEventListener(type, release, true);
 // A card grows out of the thing that was touched and shrinks back into it.
 // The page changes at once underneath, so nothing has to wait for the motion.
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -278,7 +261,7 @@ const found = cards.filter((c) => c.count > 0).length;
 $("total").textContent = found + "/" + cards.length + "종";
 for (const card of cards) {
   const slot = element("div", "slot");
-  const button = element("button");
+  const button = element("button", "key card");
   button.type = "button";
   onActivate(button, () => select(card.id, 0, button));
   buttons.push(button);
@@ -288,11 +271,11 @@ for (const card of cards) {
     portraits.set(card.id, portrait);
     button.append(
       element("b", "", card.name),
-      element("span", "count", countText(card)),
+      element("span", "count", countText({ count: card.count })),
     );
+    button.setAttribute("aria-label", card.name + ", " + countText(card) + (card.fresh ? ", 새로 왔어요" : ""));
     if (card.fresh) {
       button.classList.add("fresh");
-      button.setAttribute("aria-label", card.name + ", " + countText(card) + ", 새로 왔어요");
       const badge = element("span", "arrival", "새로 왔어요");
       badge.hidden = true;
       $("arrivals").append(badge);
@@ -323,7 +306,7 @@ if (typeof ResizeObserver === "function") {
 const previews = new Map(), miniatures = new Map();
 const choices = tanks.map(group => {
   const { count, total, complete } = tankSummary(group, cards);
-  const button = element("button", complete ? "complete" : "");
+  const button = element("button", complete ? "key card complete" : "key card");
   button.type = "button";
   button.dataset.scene = group.scene;
   const view = element("span", "preview");
@@ -395,7 +378,7 @@ function showTank() {
   marks.clear();
   const markers = current.places.map(({ id, x, y }) => {
     const card = cards[id];
-    const mark = element("button", card.count ? "fish-name" : "vacancy", card.count ? card.name : "?");
+    const mark = element("button", card.count ? "key quiet-key compact fish-name" : "key sky round compact vacancy", card.count ? card.name : "?");
     mark.type = "button";
     if (compact && card.fresh) mark.classList.add("fresh");
     mark.setAttribute("aria-label", (card.count ? card.name : "아직 수집 전") + " · " + card.habitat +
@@ -427,7 +410,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid49");
+    const { createTank } = await import("./tank-scene.mjs?v=kid51");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,
@@ -453,7 +436,7 @@ async function openTank() {
 window.addEventListener("pagehide", () => lifetime.abort(), { once: true });
 if (chapter) {
   if (chapter.ending === 4) {
-    const button = element("button", "dive", "달라진 바다");
+    const button = element("button", "key sky compact dive", "달라진 바다");
     button.id = "tank-chapter-note";
     button.type = "button";
     const store = restorePlan && restoreStore(recordStorage, restorePlan);

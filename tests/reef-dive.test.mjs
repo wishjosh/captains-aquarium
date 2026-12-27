@@ -1,8 +1,9 @@
-import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid49";
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid49";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid51";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid51";
+import { hullStations } from "../site/studies/captain-dive/reef-dinghy-layout.mjs?v=kid51";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { denPull, pullRoom } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid49";
+import { denPull, pullRoom } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid51";
 import {
   HOME,
   BOAT,
@@ -1000,14 +1001,14 @@ test("the larger stick rowboat leaves the captain unchanged and clears both moor
     globalThis.location = { search: "?who=stick" };
     const m = await import("../site/studies/captain-dive/reef-motion.mjs?stick-test");
     const hull = m.BOAT;
-    assert.equal(BOAT.length, 4.04);
+    assert.equal(BOAT.length, 3.66);
     assert.equal(BOAT.scale, 1);
     assert.equal(m.CAPTAIN.scale, 1.25);
     assert.equal(hull.scale, 1.5);
     assert.equal(hull.length, BOAT.length * 1.5);
-    assert.equal(hull.beam, 2.64);
+    assert.equal(hull.beam, 3.21);
     assert.equal(hull.deck, 0.12);
-    assert.ok(Math.abs(hull.length / m.CAPTAIN.height - 6.06 / 2.6875) < 1e-10);
+    assert.ok(Math.abs(hull.length / m.CAPTAIN.height - 5.49 / 2.6875) < 1e-10);
     const entry = m.jumpPlace(hull.launch, 0);
     assert.equal(entry.x, m.HOME.x + 1.52);
     assert.ok(Math.abs(entry.z - 4.2525) < 1e-9);
@@ -1015,12 +1016,13 @@ test("the larger stick rowboat leaves the captain unchanged and clears both moor
       const boat = m.boatPlace(home, 0);
       assert.ok(boat.z - hull.beam / 2 - home.z > 1.16);
       for (const [x, z, w, d] of m.rocks) {
-        // Bound each taper of the bow by its widest section (reef-boat.mjs).
-        // The stern stays at full width in this test. Allow another 0.03 for roll.
-        for (const [left, right, width] of [[-1, .66, 1], [.66, .88, .8], [.88, 1, .39]]) {
-          const dx = Math.max(0, boat.x + left * hull.length / 2 - x - .03,
-            x - boat.x - right * hull.length / 2 - .03);
-          const dz = Math.max(0, Math.abs(z - boat.z) - width * hull.beam / 2);
+        // Each pair bounds one run of planks. Include the stem and allow 0.03 for roll.
+        for (let i = 1; i < hullStations.length; i++) {
+          const [a, b] = [hullStations[i - 1], hullStations[i]];
+          const right = i === hullStations.length - 1 ? 1.88 : b[0];
+          const dx = Math.max(0, boat.x + a[0] * hull.scale - x - .03,
+            x - boat.x - right * hull.scale - .03);
+          const dz = Math.max(0, Math.abs(z - boat.z) - Math.max(a[1], b[1]) * hull.scale);
           assert.ok(Math.hypot(dx / w, dz / d) > 1);
         }
       }

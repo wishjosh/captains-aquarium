@@ -1,6 +1,6 @@
-import { bottom } from "./reef-sea.mjs?v=kid49";
-import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid49";
-import { paint } from "./palette.mjs?v=kid49";
+import { bottom } from "./reef-sea.mjs?v=kid51";
+import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid51";
+import { paint } from "./palette.mjs?v=kid51";
 
 const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {
   const item = new T.Mesh(geometry, material);
@@ -88,8 +88,8 @@ export function makeRobot(root, T) {
   add(body, T, new T.CylinderGeometry(.172,.172,.038,8), blue, 0,-.29);
   let appeared = 0;
   return {
-    body,
-    pose(player, dt, time, { aim, lead, lightOn, flashAge, working, waiting, warning, detour }) {
+    body, lamp, halo, hubs, ripple,
+    pose(player, dt, time, { aim, lead, lightOn, flashAge, working, waiting, warning, detour, sailSignal }) {
       if (!body.visible) { appeared = 0; ripple.visible = false; return; }
       appeared += dt;
       // At screen left and a little aft, away from the fan and fish bubbles.
@@ -117,6 +117,11 @@ export function makeRobot(root, T) {
       lamp.material.emissiveIntensity = lightOn ? 2.15 : .035;
       lamp.scale.setScalar(lightOn ? 1.22 : .86);
       halo.material.opacity = lightOn ? .46 : 0;
+      if (sailSignal != null) {
+        lamp.material.emissiveIntensity = .09 + 1.94 * sailSignal;
+        lamp.scale.setScalar(.90 + .32 * sailSignal);
+        halo.material.opacity = .42 * sailSignal;
+      }
       ripple.visible = flashAge < .27;
       if (ripple.visible) {
         const spread = Math.min(1, flashAge / .27);

@@ -2,7 +2,7 @@
 // the settings, and, when a step was opened from the map, the way back and the end of the visit.
 // It reads the stores and the screen, and writes nothing but the tab's own note of the visit.
 import { visitKey, visitNow, visitOver, visitWords as words, farEnds, mapAddress, plainJourney, readRecords,
-  mapOnDeck, mapPage } from "./jeju-rules.mjs?v=kid49";
+  mapOnDeck, mapPage } from "./jeju-rules.mjs?v=kid51";
 
 const page = location.pathname.slice(location.pathname.lastIndexOf("/") + 1) || "index.html";
 const query = new URLSearchParams(location.search);
@@ -19,7 +19,7 @@ const mapIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4
 const islandIcon = '<svg viewBox="0 0 48 34" aria-hidden="true"><ellipse cx="24" cy="19" rx="21" ry="10.5" fill="var(--mint)" stroke="var(--text)" stroke-width="2"/><path d="M14 20l8-10 4 4 3-3 7 9z" fill="var(--mint-text)" fill-opacity=".45" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 12.5l2-2.5 2.6 2.6" fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round"/><circle cx="33" cy="25" r="2.6" fill="var(--coral)" stroke="var(--text)" stroke-width="1.2"/></svg>';
 function styles() {
   if (document.querySelector('link[href^="jeju-visit.css"]')) return;
-  document.head.append(make("link", { rel: "stylesheet", href: "jeju-visit.css?v=kid49" }));
+  document.head.append(make("link", { rel: "stylesheet", href: "jeju-visit.css?v=kid51" }));
 }
 // Chrome can leave out the click after a drag elsewhere; a still tap counts once, as in the game.
 function tap(el, run) {
@@ -47,7 +47,7 @@ function boatDoor() {
   const intro = $("intro"), settings = $("settings"), menu = $("settings-menu");
   if (!intro || !settings || !menu) return;
   styles();
-  const open = make("button", { type: "button", id: "jeju-open", hidden: true, innerHTML: islandIcon + "<b>제주도</b>" });
+  const open = make("button", { type: "button", id: "jeju-open", className: "key round compact", hidden: true, innerHTML: islandIcon + "<b>제주도</b>" });
   open.setAttribute("aria-label", "제주도 지도 펴기");
   tap(open, () => { location.href = mapPage; });
   intro.append(open);
@@ -58,19 +58,19 @@ function boatDoor() {
   addEventListener("pageshow", sync);
   // The tank of young kelp covers the boat, so the map hangs there too.
   document.addEventListener("nursery-open", event => {
-    const out = make("button", { type: "button", id: "jeju-nursery", innerHTML: islandIcon + "<b>제주도</b>" });
+    const out = make("button", { type: "button", id: "jeju-nursery", className: "key sky compact", innerHTML: islandIcon + "<b>제주도</b>" });
     out.setAttribute("aria-label", "제주도 지도 펴기");
     tap(out, () => { location.href = mapPage; });
     event.target.append(out);
   });
 
   // The grown-up's door: small, last in the settings, and it asks once more before it opens.
-  const door = make("button", { type: "button", id: "jeju-check", textContent: "점검용: 모든 단계 열기" });
+  const door = make("button", { type: "button", id: "jeju-check", className: "key sky compact", textContent: "점검용: 모든 단계 열기" });
   const ask = make("div", { id: "jeju-check-ask", hidden: true },
     make("p", { textContent: "어른이 게임을 살펴볼 때 써요. 아이의 기록은 바뀌지 않아요." }),
     make("div", { className: "reset-actions" },
-      make("button", { type: "button", id: "jeju-check-no", textContent: "그만두기" }),
-      make("button", { type: "button", id: "jeju-check-yes", textContent: "지도 열기" })));
+      make("button", { type: "button", id: "jeju-check-no", className: "key quiet-key compact", textContent: "그만두기" }),
+      make("button", { type: "button", id: "jeju-check-yes", className: "key compact", textContent: "지도 열기" })));
   settings.append(door, ask);
   const show = asking => {
     ask.hidden = !asking;
@@ -98,7 +98,7 @@ function finish() {
     make("i", { innerHTML: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="var(--mint)" stroke="var(--text)" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="var(--text)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' }),
     make("h2", { id: "jeju-done-title", textContent: words.done }),
     make("p", { textContent: visit.name }),
-    make("button", { type: "button", id: "jeju-done-map", innerHTML: mapIcon + "<b>" + words.toMap + "</b>" }));
+    make("button", { type: "button", id: "jeju-done-map", className: "key quiet-key", innerHTML: mapIcon + "<b>" + words.toMap + "</b>" }));
   card.setAttribute("aria-labelledby", "jeju-done-title");
   card.addEventListener("cancel", event => event.preventDefault());
   tap(card.lastChild, leave);
@@ -120,7 +120,7 @@ function inVisit() {
   const root = document.documentElement;
   root.classList.add("jeju-visit");
   root.dataset.jejuPage = page.replace(".html", "");
-  const back = make("button", { type: "button", id: "jeju-back", innerHTML: mapIcon + "<b>" + words.map + "</b>" });
+  const back = make("button", { type: "button", id: "jeju-back", className: "key quiet-key compact", innerHTML: mapIcon + "<b>" + words.map + "</b>" });
   back.setAttribute("aria-label", words.toMap);
   tap(back, leave);
   const chip = make("div", { id: "jeju-visit", className: visit.check ? "check" : "again" }, back,
@@ -147,7 +147,7 @@ function inVisit() {
   // The pause sheet of the near sea gets the same way out as the other pages have.
   const rest = $("rest");
   if (rest) {
-    const out = make("button", { type: "button", id: "jeju-rest-map", className: "quiet", textContent: words.toMap });
+    const out = make("button", { type: "button", id: "jeju-rest-map", className: "key quiet-key compact", textContent: words.toMap });
     tap(out, leave);
     ($("choose-mode") ?? rest.lastElementChild).before(out);
   }

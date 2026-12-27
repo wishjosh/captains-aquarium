@@ -7,16 +7,7 @@
 .guide { position: relative; display: flex; align-items: center; gap: 4px; margin-top: 5px; text-shadow: none; pointer-events: auto; }
 .guide[hidden] { display: none; }
 .guide-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); display: block; }
-.guide-strip {
-  position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 36px; margin: 0; padding: 0 7px 0 5px;
-  border: 0; border-left: 4px solid var(--coral); border-radius: 7px; background: var(--paper); color: var(--text);
-  box-shadow: 0 0 0 1px var(--line), 0 3px 0 var(--cast); font: 800 15px/1 inherit; font-family: inherit;
-  letter-spacing: -.035em; white-space: nowrap; touch-action: none; cursor: pointer;
-}
-/* The paper stays slim; the touch area is a full 44px. */
-.guide-strip::before, .guide-clear::before { content: ""; position: absolute; inset: -4px 0; }
-.guide-clear::before { inset: -8px; }
-.guide-strip:active, .guide-strip.pressed { transform: translateY(2px); box-shadow: 0 0 0 1px var(--line), 0 1px 0 var(--cast); }
+.guide-strip { position: relative; gap: 6px; min-width: 0; padding-inline: 6px; letter-spacing: -.035em; }
 .guide-strip > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .guide-ico {
   flex: none; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; overflow: hidden;
@@ -38,16 +29,13 @@
 .guide.urge .guide-dir svg { animation: guide-urge 1s ease-in-out infinite; }
 @keyframes guide-urge { 50% { scale: 1.45; } }
 .guide-more { flex: none; width: 0; height: 0; margin-left: 1px; border: 5px solid transparent; border-top: 6px solid var(--text-soft); border-bottom: 0; }
-.guide.talk .guide-strip { background: var(--butter); border-left-color: var(--coral); box-shadow: 0 0 0 1.5px var(--paper), 0 3px 0 var(--butter-edge); padding-left: 4px; gap: 10px; }
+.guide.talk .guide-strip { gap: 8px; }
 .guide.talk .guide-more { border: 5px solid transparent; border-left: 7px solid var(--text); border-right: 0; margin-left: 2px; }
 .guide.flash .guide-more, .guide.flash .guide-dir { display: none; }
-.guide-clear {
-  position: relative; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--paper); color: var(--text); box-shadow: 0 0 0 1px var(--line); font: 800 17px/1 inherit; touch-action: none;
-}
+.guide-clear { flex: none; }
 .guide-clear[hidden] { display: none; }
 @media (max-width: 359px) {
-  .guide-strip { font-size: 14px; gap: 5px; }
+  .guide-strip { position: relative; gap: 6px; min-width: 0; padding-inline: 6px; letter-spacing: -.035em; }
   .guide-ico { width: 26px; height: 26px; }
   .guide-dir span, .guide:not(.talk) .guide-more { display: none; }
 }
@@ -59,27 +47,15 @@
 
 .guide-tools { position: absolute; top: calc(var(--edge) + 54px + var(--map-height, 150px) + 6px); right: var(--right); display: flex; gap: 6px; pointer-events: none; }
 .guide-tools[hidden] { display: none; }
-.guide-tool {
-  display: grid; justify-items: center; align-content: center; gap: 2px; width: 44px; height: 44px; padding: 0;
-  border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--text); box-shadow: var(--lift);
-  font: 800 11px/1 inherit; font-family: inherit; pointer-events: auto; touch-action: none; text-decoration: none;
-}
+.guide-tool.key { display: grid; justify-items: center; align-content: center; gap: 1px; padding: 0; font-size: 11px; pointer-events: auto; }
 .guide-tool[hidden] { display: none; }
 .guide-tool svg { width: 21px; height: 21px; }
-.guide-tool:active, .guide-tool.pressed, .guide-boat:active { transform: translateY(2px); }
 @media (max-width: 359px) { .guide-tools { flex-direction: column; } }
 @media (orientation: landscape) and (max-height: 480px) {
   .guide-tools { top: calc(var(--edge) + 54px); right: calc(var(--right) + var(--map) + 8px); }
 }
-.guide-boat {
-  display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 15px 0 11px; border: 2px solid var(--paper); border-radius: 22px;
-  background: var(--butter); color: var(--text); box-shadow: 0 3px 0 var(--butter-edge); font: 800 15px/1 inherit; font-family: inherit;
-  letter-spacing: -.03em; white-space: nowrap; pointer-events: auto; touch-action: none; justify-self: start;
-}
+.guide-boat { gap: 7px; padding-inline: 11px; pointer-events: auto; justify-self: start; }
 .guide-boat[hidden] { display: none; }
-/* At the buoy the yellow button is the one the task asks for. */
-#surface-choice.stay #again-dive { background: var(--butter); border-color: var(--butter-edge); color: var(--text); }
-#surface-choice.stay #board-boat { background: var(--cloud); border-color: var(--cloud-edge); color: var(--text); }
 svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .guide-boat svg { width: 22px; height: 18px; }
 .duel-study #hud .gauges span[hidden] { display: none; }
@@ -90,17 +66,10 @@ svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s eas
 .guided.duel-study #hud.on-deck .guide-boat { display: none; }
 
 /* The deck: one main button and the two round trips. */
-.duel-study #intro-actions .guide-deck { grid-column: 1 / -1; display: flex; gap: 8px; margin: 8px 0 6px; }
-.guide-deck > * {
-  flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; margin: 0; padding: 0 10px;
-  border: 1px solid var(--cloud-edge); border-radius: 12px; background: var(--cloud); color: var(--text);
-  font: 800 16px/1 inherit; font-family: inherit; text-decoration: none;
-}
-.guide-deck > [hidden] { display: none; }
+.duel-study #intro-actions .guide-deck { display: flex; gap: 8px; }
+.guide-deck > * { flex: 1; gap: 6px; padding-inline: 10px; }
 .guide-deck svg { width: 24px; height: 24px; }
 #settings #review-intro { margin: 0; }
-/* The far sea as the first button keeps a gap from the dive above it. */
-.guided #far-voyage { margin-top: 8px; }
 /* On the boat after a dive the way to the far sea takes a row of its own. */
 .sheet-actions:has(#result-voyage:not([hidden])) { flex-wrap: wrap; }
 .sheet-actions #result-voyage:not([hidden]) { box-sizing: border-box; flex: 1 0 100%; min-height: 48px; display: grid; place-items: center; text-align: center; }
@@ -123,12 +92,8 @@ svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s eas
 .guide-chips span.got { background: var(--mint); box-shadow: none; color: var(--mint-text); }
 .guide-chips span.now { background: var(--butter); }
 .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
-.guide-actions button {
-  flex: 1 1 40%; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 11px;
-  background: var(--cloud); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--cloud-edge); font: 800 15px/1 inherit; font-family: inherit; white-space: nowrap;
-}
+.guide-actions button { flex: 1 1 40%; gap: 6px; padding-inline: 8px; }
 .guide-actions button svg { width: 22px; height: 18px; }
-.guide-actions button.primary { background: var(--butter); box-shadow: inset 0 0 0 1.5px var(--butter-edge), 0 3px 0 var(--butter-edge); }
 
 #guide-note {
   width: min(94vw, 440px); max-width: none; max-height: calc(100dvh - 16px); margin: auto; padding: 12px; overflow-y: auto; overscroll-behavior: contain;
@@ -138,17 +103,11 @@ svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s eas
 #guide-note h2 { margin: 0; font-size: 20px; }
 #guide-note h3 { display: flex; justify-content: space-between; margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 16px; }
 #guide-note button { font-family: inherit; touch-action: manipulation; }
-.guide-note-top button, .guide-past button {
-  min-width: 64px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px; background: var(--cloud); color: var(--text); font-weight: 750; font-size: 16px;
-}
+.guide-note-top button, .guide-past button { min-width: 64px; padding-inline: 10px; }
 .guide-todo { padding: 9px 10px; border-left: 5px solid var(--coral); border-radius: 10px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
 .guide-todo p:last-child { margin-bottom: 0; }
 .guide-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.guide-grid button {
-  display: grid; place-items: center; align-content: center; gap: 3px; aspect-ratio: 1 / .92; min-height: 44px; padding: 2px; border: 0; border-radius: 9px;
-  background: var(--paper-deep); color: var(--text); font-weight: 800; font-size: 12px; text-align: center; word-break: keep-all;
-}
-.guide-grid button.got { background: var(--mint); color: var(--text); }
+.guide-grid .key.card { aspect-ratio: 1 / .92; min-width: 0; gap: 3px; padding: 2px; font-size: clamp(10px, 3.25vw, 12px); }
 .guide-grid button b { font-size: 20px; }
 .guide-grid canvas { width: 46px; height: 29px; }
 .guide-past ul { margin: 0; padding: 0; list-style: none; }
@@ -165,10 +124,7 @@ svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s eas
   width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--sky); overflow: hidden;
 }
 #guide-over iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-#guide-over > button {
-  position: absolute; z-index: 1; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
-  min-width: 64px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); color: var(--text); box-shadow: var(--lift); font: 800 16px/1 inherit; font-family: inherit;
-}
+#guide-over > button { position: absolute; z-index: 1; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); min-width: 64px; }
 
 /* Chapter 5: the strip stands where the single line stood. */
 .far .guide { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); margin: 0; transform: translateX(-50%); max-width: calc(100% - 32px); }
@@ -177,16 +133,10 @@ svg.urge :is(.blip-wave, .chart-port, .boat-ring) { animation: guide-urge 1s eas
   .far .guide-tools { flex-direction: row; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 52px); }
 }
 @media (prefers-reduced-motion: reduce) { .guide.urge .guide-dir svg { animation: none; } }
-/* The deck's calls wear the shape of the two round trips: a border, and a step down under the thumb. */
-.guided #intro-actions .deck-call {
-  position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 8px 0 0; padding: 0 10px;
-  border: 1px solid var(--cloud-edge); border-radius: 12px; background: var(--cloud); color: var(--text);
-  font: 800 16px/1 inherit; font-family: inherit; text-decoration: none;
-}
-.guided #intro-actions .deck-call[hidden] { display: none; }
-.guided #intro-actions .deck-call:is(:active, .pressed) { transform: translateY(2px); background: var(--cloud-edge); }
+.guided #intro-actions .deck-call { position: relative; padding-inline: 8px; }
 /* The urchins and the forest stand side by side. */
 .deck-calls { display: flex; gap: 8px; }
+.deck-calls:not(:has(> :not([hidden]))) { display: none; }
 .deck-calls > * { flex: 1; }
 .guided :is(#urchin-call, #forest-call) i { position: absolute; top: -7px; right: 10px; padding: 0 8px; border-radius: 9px; color: var(--paper); background: var(--coral-text); font-size: 13px; font-style: normal; font-weight: 800; line-height: 20px; }
 .guided :is(#urchin-call, #forest-call) i[hidden] { display: none; }
