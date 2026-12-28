@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid53";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid54";
 import {
   duelEntries, fishPlace, deltaAngle, blend, fishBodyClear, grouperRetreat,
   DUEL_PROFILES, newDuel, makeDuelPlan, advanceDuel, duelSignal, escapeClear, shyFish, schoolFormation, schoolMember,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid53";
-import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid53";
-import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid53";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid54";
+import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid54";
+import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid54";
 
 const dt=1/60, grouper=duelEntries.find(e=>e.s===8);
 const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);

@@ -19,6 +19,8 @@ const pages = ["reef.html", "tank.html", "jeju.html", "far.html", "forest.html",
 const allowed = [
   { file: "reef.css", colour: "#000", why: "the shape of a mask (the ring of the follow meter); it is never seen as a colour" },
   { file: "reef.css", colour: "black", why: "the shape of a mask (the cover picture's soft edges); it is never seen as a colour" },
+  { file: "reef-restore.css", colour: "black", why: "the shape of a mask (a story scene's soft sides on wide screens); it is never seen as a colour" },
+  { file: "far.css", colour: "black", why: "the shape of a mask (the harbour picture's soft sides on wide screens); it is never seen as a colour" },
 ];
 
 const palette = read("palette.css");

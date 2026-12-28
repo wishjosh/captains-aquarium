@@ -1,33 +1,33 @@
 // Looking after the kelp forest of the white rock. The sea, the captain, the stick, the name
 // and the one button are those of the urchin game and of chapter three's camera.
-import { createWorld } from "./reef-world.mjs?v=kid53";
-import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid53";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid53";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid53";
-import { zAt } from "./reef-sea.mjs?v=kid53";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid53";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid53";
-import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid53";
-import { restoreScenery } from "./reef-robot.mjs?v=kid53";
-import { setBuoyAboard } from "./reef-boat.mjs?v=kid53";
-import { sailingSignal } from "./reef-boat-light.mjs?v=kid53";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid53";
-import { createCall } from "./reef-call.mjs?v=kid53";
-import { backCloses } from "./reef-guide-view.mjs?v=kid53";
-import { urchinStore } from "./urchin-rules.mjs?v=kid53";
-import { kelpGarden } from "./urchin-view.mjs?v=kid53";
-import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, sites, words } from "./forest-rules.mjs?v=kid53";
-import { forestProps, icons, kelpForest, levelsOf, measuringFrond, round } from "./forest-view.mjs?v=kid53";
-import { drawForestMap } from "./forest-note.mjs?v=kid53";
-import { visit } from "./jeju-visit.mjs?v=kid53";
-import { paint } from "./palette.mjs?v=kid53";
-import { handPhoto } from "./hand-photo.mjs?v=kid53";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid53";
-import { bracePullFeet } from "./far-pull-pose.mjs?v=kid53";
-import { forestHands } from "./forest-hand-ui.mjs?v=kid53";
-import { MEASURE_SPAN, plantInCurrent } from "./forest-hand-rules.mjs?v=kid53";
-import { ARC, EDGE, WAYS, glideStep, reachPose, seedlingLean, standFor, standOff, wayRound } from "./reef-restore-hands.mjs?v=kid53";
-import { handWork } from "./reef-restore-work.mjs?v=kid53";
+import { createWorld } from "./reef-world.mjs?v=kid54";
+import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid54";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid54";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid54";
+import { zAt } from "./reef-sea.mjs?v=kid54";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid54";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid54";
+import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid54";
+import { restoreScenery } from "./reef-robot.mjs?v=kid54";
+import { setBuoyAboard } from "./reef-boat.mjs?v=kid54";
+import { sailingSignal } from "./reef-boat-light.mjs?v=kid54";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid54";
+import { createCall } from "./reef-call.mjs?v=kid54";
+import { backCloses } from "./reef-guide-view.mjs?v=kid54";
+import { urchinStore } from "./urchin-rules.mjs?v=kid54";
+import { kelpGarden } from "./urchin-view.mjs?v=kid54";
+import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, sites, words } from "./forest-rules.mjs?v=kid54";
+import { forestProps, icons, kelpForest, levelsOf, measuringFrond, round } from "./forest-view.mjs?v=kid54";
+import { drawForestMap } from "./forest-note.mjs?v=kid54";
+import { visit } from "./jeju-visit.mjs?v=kid54";
+import { paint } from "./palette.mjs?v=kid54";
+import { handPhoto } from "./hand-photo.mjs?v=kid54";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid54";
+import { bracePullFeet } from "./far-pull-pose.mjs?v=kid54";
+import { forestHands } from "./forest-hand-ui.mjs?v=kid54";
+import { MEASURE_SPAN, plantInCurrent } from "./forest-hand-rules.mjs?v=kid54";
+import { ARC, EDGE, WAYS, glideStep, reachPose, seedlingLean, standFor, standOff, wayRound } from "./reef-restore-hands.mjs?v=kid54";
+import { handWork } from "./reef-restore-work.mjs?v=kid54";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
@@ -51,7 +51,7 @@ async function open() {
   const world = await createWorld(canvas, false, true, bareRocks);
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("./forest-hands.css?v=kid53", import.meta.url);
+  css.href = new URL("./forest-hands.css?v=kid54", import.meta.url);
   document.head.append(css);
   const store = forestStore(storage), audio = new CaptureAudio();
   // A later day of the forest, straight from the address. Trials only.
@@ -147,10 +147,10 @@ async function open() {
       if (!job) return;
       if (chip.dataset.kind !== job.kind) {
         chip.dataset.kind = job.kind;
-        chip.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true">${icons[job.kind]}</svg>`;
+        chip.innerHTML = `<svg viewBox="-52 -52 104 104" aria-hidden="true">${icons[job.kind]}</svg><b>${jobNames[job.kind].label}</b>`;
       }
       chip.classList.toggle("done", since[i] != null);
-      chip.setAttribute("aria-label", jobNames[job.kind].press + (since[i] != null ? " · 했어요" : ""));
+      chip.setAttribute("aria-label", jobNames[job.kind].label + (since[i] != null ? " · 했어요" : ""));
     });
   }
   // A new visit: three jobs round one place at the edge of the forest.
@@ -179,6 +179,7 @@ async function open() {
     const radio = radioLine(record);
     calls.reset();
     calls.add(radio.text, { speaker: radio.who, valid: () => stage === "play" && !began });
+    if (!record.jobs) say(words.start, 6);
   }
   function press() {
     if (stage === "play" && !button.hidden) {

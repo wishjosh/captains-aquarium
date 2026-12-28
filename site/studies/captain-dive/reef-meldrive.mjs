@@ -6,7 +6,10 @@
 // Everything here is plain numbers: the dive and the tests step the same rules.
 // What is drawn from records and what is staging: the weir is a low wall of piled basalt that fish enter with the
 // tide (records); the mouth in the wall, the currents and how the school parts are staging for the play.
-import { zAt, offshore, seaweedRocks } from "./reef-sea.mjs?v=kid53";
+import { zAt, offshore, rocks, seaweedRocks } from "./reef-sea.mjs?v=kid54";
+
+import { BUOYS } from "./reef-buoys.mjs?v=kid54";
+import { BRAKE, SHORE } from "./reef-motion.mjs?v=kid54";
 
 export const MEL = Object.freeze({
   count: 40,
@@ -17,6 +20,11 @@ export const MEL = Object.freeze({
   cruise: 1.3,     // and never faster than this for that alone
   seen: 5.4,       // inside this the fish mind the captain
   push: 2.3,       // metres a second they move off when the captain all but touches them
+  weirBias: .45,  // give an active chase a route to the mouth even from the front of the school
+  pass: 2.4,      // start slipping to the side before a swimmer can catch the school
+  room: 1.15,     // personal space: fish close to the captain turn out or along his side
+  clearance: .62, // keep the fish body clear as the captain swims past it
+  lookAhead: .35, // start to turn aside before a moving captain crosses a fish's path
   top: 3.1,        // the fastest a fish swims
   ease: 5.5,       // how quickly a fish takes up a new speed, per second
   // `pace` is the share of full thrust the stick asks for: .4 where the swim begins (22 px), 1 at the rim (48 px).
@@ -100,6 +108,8 @@ export const FIELD = Object.freeze({ west: -12.4, east: 10.3, shore: zAt(5.7), s
 const SHADE = Object.freeze({ x: -1.4, z: zAt(13.3), rx: 4.3, rz: 2.7 });
 const stones = seaweedRocks.filter(([x, z]) => x > FIELD.west - 3 && z > FIELD.sea - 2).map(([x, z, rx, rz]) => ({ x, z, rx: rx + .5, rz: rz + .5 }));
 const ovals = [SHADE, ...stones];
+// Deep of the dinghy's west shoulder, the way back to the weir bends inshore around the hull.
+const LEE = { east: -3.8, shore: zAt(10.4), clearX: SHADE.x - SHADE.rx - .6, goalZ: zAt(8.6), turn: 2.2 };
 
 // A current: from `from` to `to`, `half` wide to each side, `speed` at its middle. The ends fade over `fade` metres.
 const current = (x0, d0, x1, d1, half, speed) => {
@@ -181,6 +191,29 @@ export function keepOutOfWeir(p) {
   p.x = hit.x;
   p.z = hit.z;
   return true;
+}
+
+// The captain can swim a little faster than the fish. If he closes the remaining gap in one tick,
+// put the fish just outside his body, on the nearest side that is still open water.
+function clearOfCaptain(x, z, f, captain) {
+  const dx = x - captain.x, dz = z - captain.z, gap = Math.hypot(dx, dz);
+  if (gap >= MEL.clearance) return null;
+  const angle = gap > 1e-3 ? Math.atan2(dz, dx) : Math.atan2(f.z - captain.z, f.x - captain.x);
+  const free = (px, pz) => px >= FIELD.west && px <= FIELD.east && pz >= FIELD.sea && pz <= FIELD.shore &&
+    !wall(px, pz, WEIR.body, false) && !ovals.some(o => Math.hypot((px - o.x) / o.rx, (pz - o.z) / o.rz) < 1);
+  for (const turn of [0, .25, -.25, .5, -.5, .75, -.75, 1, -1]) {
+    const px = captain.x + Math.cos(angle + turn) * MEL.clearance;
+    const pz = captain.z + Math.sin(angle + turn) * MEL.clearance;
+    if (Math.hypot(px - f.x, pz - f.z) <= .17 && free(px, pz)) return { x: px, z: pz };
+  }
+  // Against an edge, turn along it and gain as much room as this tick allows.
+  let best = null, most = gap;
+  for (const turn of [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2]) {
+    const px = f.x + Math.cos(angle + turn) * .12, pz = f.z + Math.sin(angle + turn) * .12;
+    const gap = Math.hypot(px - captain.x, pz - captain.z);
+    if (gap > most && free(px, pz)) { best = { x: px, z: pz }; most = gap; }
+  }
+  return best;
 }
 
 // Each fish has a place of its own in the school: a blob filled evenly, the same for every round.
@@ -269,6 +302,29 @@ function tick(state, captain, dt) {
   if (main) state.main = { x: main.x, z: main.z, count: main.count };
   const herd = state.phase === "herd", turn = state.clock * MEL.swirl, cos = Math.cos(turn), sin = Math.sin(turn);
   const here = herd ? captain : null, reach = funnel(state), share = flowShare(state);
+  const chasing = (here?.pace ?? 0) > 0 && Math.hypot(here.vx ?? 0, here.vz ?? 0) > .2;
+  if (chasing) for (const g of groups) {
+    const way = wayFrom(g.x, g.z), dx = g.x - here.x, dz = g.z - here.z, d = Math.hypot(dx, dz) || 1e-3;
+    const ux = dx / d, uz = dz / d, ahead = ux * way.x + uz * way.z;
+    let qx = (1 - MEL.weirBias) * ux + MEL.weirBias * way.x;
+    let qz = (1 - MEL.weirBias) * uz + MEL.weirBias * way.z;
+    // When the captain blocks the route, take its open side instead of swimming at him.
+    const slip = ease((-.35 - ahead) / .5) * ease((MEL.seen - d) / (MEL.seen - MEL.pass));
+    if (slip > 0) {
+      const across = ux * way.z - uz * way.x;
+      const side = Math.abs(across) > .05 ? Math.sign(across) : Math.sign(-ux) || 1;
+      qx = qx * (1 - slip) + (.3 * ux - side * uz) * slip;
+      qz = qz * (1 - slip) + (.3 * uz + side * ux) * slip;
+    }
+    // A school pressed into the boat's lee has room to escape round its outer shoulder.
+    if (g.x < LEE.east && g.z < LEE.shore) {
+      const lee = ease((LEE.shore - g.z) / LEE.turn);
+      qx += way.x * lee;
+      qz += way.z * lee;
+    }
+    const q = Math.hypot(qx, qz) || 1;
+    Object.assign(g, { wx: qx / q, wz: qz / q });
+  }
 
   // A fast captain, near and coming at them, parts the school to either side of his way.
   if (here && !state.gather && state.wary <= 0 && (here.pace ?? 0) > calmPace(state)) {
@@ -339,14 +395,19 @@ function tick(state, captain, dt) {
         wz = wz * .25 + hz / h * MEL.gather;
       } else {
         if (here) {
-          // Away from the captain: each fish from where it is, and the group as a body.
+          // Active pursuit turns the group together. A stationary captain only disturbs fish nearby.
           const dx = f.x - here.x, dz = f.z - here.z, d = Math.hypot(dx, dz) || 1e-3;
           if (d < MEL.seen) {
-            const bx = g.x - here.x, bz = g.z - here.z, b = Math.hypot(bx, bz) || 1e-3;
-            const ux = .55 * dx / d + .45 * bx / b, uz = .55 * dz / d + .45 * bz / b, u = Math.hypot(ux, uz) || 1;
             const push = MEL.push * ease(1 - d / MEL.seen) ** .8;
-            wx += ux / u * push;
-            wz += uz / u * push;
+            if (chasing) {
+              wx += g.wx * push;
+              wz += g.wz * push;
+            } else {
+              const bx = g.x - here.x, bz = g.z - here.z, b = Math.hypot(bx, bz) || 1e-3;
+              const ux = .55 * dx / d + .45 * bx / b, uz = .55 * dz / d + .45 * bz / b, u = Math.hypot(ux, uz) || 1;
+              wx += ux / u * push;
+              wz += uz / u * push;
+            }
           }
         }
         if (f.part > 0) {
@@ -392,6 +453,27 @@ function tick(state, captain, dt) {
     const k = 1 - Math.exp(-MEL.ease * dt);
     f.vx += (wx - f.vx) * k;
     f.vz += (wz - f.vz) * k;
+    if (here && !f.in) {
+      const dx = f.x - here.x, dz = f.z - here.z, gap = Math.hypot(dx, dz);
+      if (gap > 1e-3 && gap < MEL.pass) {
+        const ux = dx / gap, uz = dz / gap;
+        const rvx = (here.vx ?? 0) - f.vx, rvz = (here.vz ?? 0) - f.vz;
+        const approach = rvx * ux + rvz * uz, across = -rvx * uz + rvz * ux;
+        if (chasing && approach > .3 && gap - approach * MEL.lookAhead < MEL.room) {
+          // Keep the side the fish is already passing on. Near head-on, follow the school's turn.
+          const side = Math.abs(across) > .3 ? -Math.sign(across) : Math.sign(-uz * f.group.wx + ux * f.group.wz) || 1;
+          const slip = ease((MEL.room + approach * MEL.lookAhead - gap) / MEL.room);
+          f.vx -= uz * side * slip * MEL.push * dt * MEL.ease;
+          f.vz += ux * side * slip * MEL.push * dt * MEL.ease;
+        }
+        if (gap < MEL.room) {
+          const outward = f.vx * ux + f.vz * uz, keep = (1 - gap / MEL.room) * MEL.push - outward;
+          if (keep > 0) { f.vx += ux * keep; f.vz += uz * keep; }
+        }
+        const speed = Math.hypot(f.vx, f.vz);
+        if (speed > top) { f.vx *= top / speed; f.vz *= top / speed; }
+      }
+    }
     let x = f.x + f.vx * dt, z = f.z + f.vz * dt;
     if (!f.in && state.phase !== "arrive") {
       // The field's edges, the boat's shade and the rocks: out along the push, and no speed is kept into them.
@@ -412,6 +494,10 @@ function tick(state, captain, dt) {
         const p = Math.hypot(hit.px, hit.pz) || 1, into = -(f.vx * hit.px + f.vz * hit.pz) / p;
         if (into > 0) { f.vx += into * hit.px / p; f.vz += into * hit.pz / p; }
       }
+    }
+    if (here && !f.in) {
+      const clear = clearOfCaptain(x, z, f, here);
+      if (clear) ({ x, z } = clear);
     }
     f.x = x;
     f.z = z;
@@ -470,15 +556,36 @@ export function stepDrive(state, captain, dt) {
 // Where the school should go next, for the mark in the water: before the mouth, then in.
 export function wayFrom(x, z) {
   const front = (x - MOUTH.x) * MOUTH.nx + (z - MOUTH.z) * MOUTH.nz;
-  const to = front > 1.6 && Math.abs(x - MOUTH.x) < 2.4 ? MOUTH : { x: MOUTH.x + MOUTH.nx * 2.6, z: MOUTH.z + MOUTH.nz * 2.6 };
+  const to = x < LEE.east && z < LEE.shore ? { x: Math.min(x, LEE.clearX), z: LEE.goalZ }
+    : front > 1.6 && Math.abs(x - MOUTH.x) < 2.4 ? MOUTH
+    : { x: MOUTH.x + MOUTH.nx * 2.6, z: MOUTH.z + MOUTH.nz * 2.6 };
   const dx = to.x - x, dz = to.z - z, d = Math.hypot(dx, dz) || 1;
   return { x: dx / d, z: dz / d, far: d };
+}
+
+// Find a whole ring behind the group, with room to swim over it.
+export const STAND = Object.freeze({ distance: 3.3, radius: .55 });
+export function standFrom(x, z, way = wayFrom(x, z), accepts = () => true) {
+  for (const angle of [0, .28, -.28, .55, -.55, .85, -.85, 1.12, -1.12]) {
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const sx = x - STAND.distance * (way.x * cos - way.z * sin);
+    const sz = z - STAND.distance * (way.x * sin + way.z * cos);
+    const pad = STAND.radius;
+    if (sz > SHORE.end - pad || wall(sx, sz, WEIR.captain + pad, false, true)) continue;
+    if (BUOYS.some(b => Math.hypot(sx - b.x, sz - b.z) < BRAKE.ring + pad)) continue;
+    if (Math.hypot((sx - SHADE.x) / (SHADE.rx + pad), (sz - SHADE.z) / (SHADE.rz + pad)) < 1) continue;
+    if (rocks.some(([x, z, rx, rz]) => Math.hypot((sx - x) / (rx + pad), (sz - z) / (rz + pad)) < 1)) continue;
+    if (accepts(sx, sz)) return { x: sx, z: sz };
+  }
+  return null;
 }
 
 // One line at a time, about twenty letters at most.
 export const melWords = {
   name: "멜 떼",
-  push: "살살 밀기",
+  behind: "떼 뒤로 돌아가요",
+  push: "원담 쪽으로 살살 밀어요",
+  weir: "원담",
   fast: "천천히 가야 뭉쳐요",
   leak: "돌아가서 막아요",
   mouth: "원담 안으로 밀어요",
@@ -487,6 +594,6 @@ export const melWords = {
   handful: "한 줌만 담았어요",
   share: "나머지는 마을 몫이에요",
   slowTip: "멜은 살살 밀어야 뭉쳐서 간단다.",
-  leakTip: "물살에 새면 돌아가서 막아 주렴.",
+  leakTip: "물살에 새면 돌아가 막아 보렴.",
 };
 export { offshore };

@@ -2,9 +2,9 @@
 // where the dolphins pass in the sea beside it, and what one press of the camera does once it
 // is raised at the rail.
 // Everything here is a rule that can be checked without a screen.
-import { stations } from "./far-ship.mjs?v=kid53";
-import { WALK, clearPolygon, walk } from "./harbor-rules.mjs?v=kid53";
-import { viewTall } from "./far-hull-swim.mjs?v=kid53";
+import { stations } from "./far-ship.mjs?v=kid54";
+import { WALK, clearPolygon, walk } from "./harbor-rules.mjs?v=kid54";
+import { viewTall } from "./far-hull-swim.mjs?v=kid54";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
@@ -209,8 +209,8 @@ export const LOOK = Object.freeze({
   // The screen goes dark for this long between the deck and the camera, and the print is looked at for `hold`.
   shade: .3, hold: 1.4 });
 // One dolphin goes by: the water stirs for `stir`, the back and the fin are out for `up`, and it
-// is under for `under` before it comes again, the other way. A press while the fin is out takes it.
-export const SWIM = Object.freeze({ stir: 1.2, up: 2.8, under: 1.3, early: .15, late: .2, travel: 1.5 });
+// is under for `under` before it comes again, the other way.
+export const SWIM = Object.freeze({ stir: 1.2, up: 2.8, under: 1.3, travel: 1.5 });
 export function swimAt(age) {
   const cycle = SWIM.stir + SWIM.up + SWIM.under, round = Math.floor(age / cycle), time = age - round * cycle - SWIM.stir;
   const u = clamp(time / SWIM.up, 0, 1), way = round % 2 ? -1 : 1, up = time >= 0 && time <= SWIM.up;
@@ -218,19 +218,23 @@ export function swimAt(age) {
     // The head comes up first and goes down first: the back rolls forward through the water.
     pitch: .2 * Math.cos(Math.PI * u) };
 }
-// What a press does at this moment of the pass. Too soon and too late cost nothing.
-export const pressFin = time => time < -SWIM.early ? "early" : time > SWIM.up + SWIM.late ? "late" : "hit";
+// Keep the cue on the visible fin. Repeated passes widen it toward the ends of the rise.
+export const finWindow = (pose, help) => pose.up && pose.rise >= Math.max(.28, .56 - help * .07);
 
 // The leap: the water boils for `cue`, the dolphin is in the air for `length`, and the sea
-// rests for `wait` before it boils again. A press while it is in the air takes the photograph.
-export const LEAP = Object.freeze({ cue: 1.7, length: 2.5, wait: 1.5, early: .12, late: .18, height: 2.9, travel: 1.4, said: 2.6 });
+// rests for `wait` before it boils again.
+export const LEAP = Object.freeze({ cue: 1.7, length: 2.5, wait: 1.5, height: 2.9, travel: 1.4 });
 export function leapAt(age) {
   const cycle = LEAP.cue + LEAP.length + LEAP.wait, attempt = Math.floor(age / cycle), time = age - attempt * cycle - LEAP.cue;
   const u = clamp(time / LEAP.length, 0, 1);
   return { attempt, time, u, height: Math.sin(Math.PI * u), pitch: Math.cos(Math.PI * u), air: time >= 0 && time <= LEAP.length };
 }
-export const pressLeap = time => time < -LEAP.early ? "early" : time > LEAP.length + LEAP.late ? "late" : "hit";
-// The picture is of the high part of the leap, whenever in it the button was pressed.
+// The middle 1.4 s of the arc is available on the first leap, leaving time to react.
+export function leapWindow(jump, help) {
+  const edge = Math.max(.1, .22 - help * .035);
+  return jump.air && jump.u >= edge && jump.u <= 1 - edge;
+}
+// The notebook picture is of the high part of the leap.
 export const leapPose = u => clamp(u, .34, .66);
 
 // ---- The view ----
@@ -251,15 +255,9 @@ export const deckWords = Object.freeze({
   stop: "뱃전에서 멈추면 사진기를 들어요.",
   find: "휘파람이 들리는 쪽 뱃전으로 가요.",
   fins: "서로 다른 돌고래 셋을 찍어요.",
-  lens: "등지느러미가 올라오면 사진을 찍어요!",
-  under: "아직 물속이에요. 올라오면 눌러요.",
-  dived: "물속으로 들어갔어요. 곧 다시 올라와요.",
   taken: ["첫 번째 돌고래예요!", "두 번째 돌고래예요!", "세 번째 돌고래예요!"],
   again: "아까 찍은 돌고래예요!",
   three: "등지느러미가 서로 달라요!",
   foam: "큰 거품이 이는 쪽 뱃전으로 가요.",
-  ready: "뛰어오르면 사진을 찍어요!",
-  early: "아직 물속이에요. 뛰어오르면 눌러요.",
-  late: "물속으로 들어갔어요. 다시 뛰어올라요.",
   done: "뛰어오르는 돌고래를 찍었어요!",
 });

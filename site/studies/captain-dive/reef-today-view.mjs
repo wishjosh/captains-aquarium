@@ -1,37 +1,37 @@
 // Today's sea on the page: the deck's button, grandpa's radio, the camera in the sea and the notebook's page.
 // The rules are in reef-today.mjs. The camera is the one chapters three and four use: stopped beside the
-// subject the captain raises it, the frame comes up, and the one button takes the picture.
+// subject the captain raises it, and the held frame lights up when it is time to let go.
 // This file only declares; reef-chapters.mjs makes the helper once the chapter helpers exist.
 import {
   todayStore, todayGuide, todayOpen, todayWords, todayTalk, riddleHint, dayOf, dayWords, offer, hear, putAway, missed, guessedWrong,
   finish, working, kindOf, riddleOf, riddles, captionOf, doneLine, tagFor,
   LION_SHOW, newShow, stepShow, showShot, showDrawn,
-  DEN_SHOT, denMouth, newDen, stepDen, denShot, denHeard, denFace, RIDDLE_SHOT, riddleShot, faceSides,
-} from "./reef-today.mjs?v=kid53";
-import { lionfishLean } from "./reef-lionfish.mjs?v=kid53";
-import { GROUPER_ID } from "./reef-grouper.mjs?v=kid53";
-import { reefSpecies as species } from "./reef-species.mjs?v=kid53";
-import { reefSizes } from "./reef-size.mjs?v=kid53";
-import { layBlow } from "./kid-brace.mjs?v=kid53";
-import { cameraModel } from "./reef-restore-work.mjs?v=kid53";
-import { DWELL, dwellStep, HELD, stayStep, SHOT, shotStand, wayRound, glideStep } from "./reef-restore-hands.mjs?v=kid53";
-import { safeRestoreMove } from "./reef-restore-state.mjs?v=kid53";
-import { faceSubject } from "./reef-compare.mjs?v=kid53";
-import { portraits } from "./reef-lines.mjs?v=kid53";
-import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid53";
-import { recordStorage } from "./reef-record.mjs?v=kid53";
-import { $, talk, enableTap, audio, say, dist } from "./reef-page.mjs?v=kid53";
-import { clearInput, showIntro, measureIntro, pause, holdGame, releaseGame } from "./reef-screen.mjs?v=kid53";
-import { flashPhoto, sameWater } from "./reef-collect.mjs?v=kid53";
-import { chapterRadio } from "./reef-cues.mjs?v=kid53";
-import { refreshGuide } from "./reef-task.mjs?v=kid53";
+  DEN_SHOT, denMouth, newDen, stepDen, denShot, denFace, RIDDLE_SHOT, riddleShot, faceSides,
+} from "./reef-today.mjs?v=kid54";
+import { lionfishLean } from "./reef-lionfish.mjs?v=kid54";
+import { GROUPER_ID } from "./reef-grouper.mjs?v=kid54";
+import { reefSpecies as species } from "./reef-species.mjs?v=kid54";
+import { reefSizes } from "./reef-size.mjs?v=kid54";
+import { layBlow } from "./kid-brace.mjs?v=kid54";
+import { cameraModel } from "./reef-restore-work.mjs?v=kid54";
+import { DWELL, dwellStep, HELD, stayStep, SHOT, shotStand, wayRound, glideStep } from "./reef-restore-hands.mjs?v=kid54";
+import { safeRestoreMove } from "./reef-restore-state.mjs?v=kid54";
+import { faceSubject } from "./reef-compare.mjs?v=kid54";
+import { portraits } from "./reef-lines.mjs?v=kid54";
+import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid54";
+import { recordStorage } from "./reef-record.mjs?v=kid54";
+import { $, talk, enableTap, audio, say, dist } from "./reef-page.mjs?v=kid54";
+import { clearInput, showIntro, measureIntro, pause, holdGame, releaseGame } from "./reef-screen.mjs?v=kid54";
+import { flashPhoto, sameWater } from "./reef-collect.mjs?v=kid54";
+import { chapterRadio } from "./reef-cues.mjs?v=kid54";
+import { refreshGuide } from "./reef-task.mjs?v=kid54";
 
 function loadStyles() {
   for (const name of ["reef-restore.css", "reef-today.css"]) {
     if (document.querySelector('link[href^="' + name + '"]')) continue;
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = name + "?v=kid53";
+    css.href = name + "?v=kid54";
     document.head.append(css);
   }
 }
@@ -108,23 +108,19 @@ export function createToday() {
   door.onclick = () => listen();
 
   // ---- The camera in the sea ----
-  // The line and the frame are chapter four's, under names of their own (reef-restore.css).
+  // The request's line, with the shared camera button, frame and timing cue.
   const status = make("div", "today-status");
   status.id = "today-status";
   status.setAttribute("role", "status");
   status.hidden = true;
   hud.querySelector(".bottom-ui").prepend(status);
-  const finder = make("div", "today-finder");
-  finder.id = "today-finder";
-  finder.hidden = true;
-  finder.setAttribute("aria-hidden", "true");
   const print = make("figure"), printed = new Image(), says = make("figcaption");
   print.id = "today-print";
   print.hidden = true;
   print.setAttribute("role", "status");
   printed.alt = "";
   print.append(printed, says);
-  hud.append(finder, print);
+  hud.append(print);
   // Two pictures of one subject: the captain chooses which stays in the notebook.
   const swap = make("section", "sheet today-swap"), swapOld = new Image(), swapNew = new Image();
   swap.id = "today-swap";
@@ -150,10 +146,10 @@ export function createToday() {
   $("rest").after(swap);
 
   let lens = null, palms = null;
-  // `aim`: the camera is up. age: for how long. mute: seconds the button is put away after a press.
+  // `aim`: the camera is up. age: for how long.
   //   path, pace: the way to where he takes the picture from; settled: he is there.
   // `dwell`, `stay`: how long the captain has been stopped beside the subject. `cool`: seconds the camera stays down.
-  let aim = null, dwell = 0, stay = null, said = "", saidUntil = -Infinity, clock = 0, printLeft = 0, subject = null, beside = false, cool = 0;
+  let aim = null, dwell = 0, stay = null, clock = 0, printLeft = 0, subject = null, beside = false, cool = 0;
   // The fish this request has taken over: the lionfish and its show, the grouper and its den.
   // `counted`: shows and faces already counted as misses. `enter`, `leave`: the grouper on its way in, and out again.
   let lionFish = null, show = null, counted = 0;
@@ -161,6 +157,7 @@ export function createToday() {
   // `framed`: the fish the riddle's frame is on. `passed`: one photographed that was not the answer; the camera
   // leaves it alone until the captain has swum off.
   let framed = null, passed = null;
+  const borrower = Symbol("today's sea");
   const world = () => sea.world;
   const flat = p => world().onRadarPlane(p, sea.player.y);
   const inSea = () => sea.stage === "diving" && !sea.locked && !hunt.opponent;
@@ -172,25 +169,12 @@ export function createToday() {
     return palms[0].add(palms[1]).multiplyScalar(.5);
   }
   function lower() {
+    if (aim) chapters.compare?.cancelPhoto(borrower);
     aim = null;
     dwell = 0;
     stay = null;
     framed = null;
-    finder.hidden = true;
     if (lens) lens.visible = false;
-  }
-  function tellLine(text, seconds = 2.4) {
-    said = text;
-    saidUntil = clock + seconds;
-  }
-  const saidNow = () => clock < saidUntil ? said : "";
-  // The frame the camera lays over the sea, `size` metres across on the sea's own scale.
-  function frameAt(spot, size, ready) {
-    const at = world().project(spot), scale = Math.abs(world().project({ ...spot, x: spot.x + 1 }).x - at.x);
-    finder.hidden = false;
-    finder.classList.toggle("ready", ready);
-    finder.style.width = finder.style.height = Math.min(hud.clientWidth - 24, size * scale) + "px";
-    finder.style.transform = `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`;
   }
   // The picture holds the fish of the request and no other; `opening` as in reef-world.mjs (compareFrame).
   const picture = (spot, halfWidth, fish, opening = 0) => {
@@ -234,19 +218,17 @@ export function createToday() {
     swapNo.onclick = choose(true);
     swapYes.focus({ preventScroll: true, focusVisible: false });
   }
-  function miss(line) {
+  function miss() {
     save(missed(store.read()));
-    if (line) tellLine(line);
   }
-  const soft = () => audio.tone?.(300, 260, .12, .05);
-  // One press of the one button, or nothing. The button is the camera of chapter three, lent as to chapter four.
-  // A thumb is heard twice, going down and coming up: after a press the button is put away for a moment.
-  function pressed(spot, dt) {
-    if (aim.mute > 0) return void (aim.mute -= dt);
-    const met = chapters.compare.borrow(world(), sea.player, dt, [spot], "", SHOT.frame, 0, clearInput, { edge: false, tag: 0, near: 14, leave: 14 });
-    if (!met.turning && !met.taken) return false;
-    aim.mute = .45;
-    return true;
+  function shutter(spot, size, ready, dt, targetPoint = spot) {
+    const at = world().project(targetPoint);
+    const scale = Math.abs(world().project({ ...targetPoint, x: targetPoint.x + 1 }).x - at.x);
+    const met = chapters.compare.borrow(world(), sea.player, dt, [spot], "", SHOT.frame, 0, clearInput, {
+      edge: false, tag: 0, near: 14, leave: 14, gesture: true, ready: ready && aim.settled, photoSubject: subject, borrower,
+      targetPoint, frameSize: size * scale, cameraPose: false,
+    });
+    return !!met.taken;
   }
   const rockAt = spot => {
     const p = { x: spot.x, z: spot.z, y: sea.player.y };
@@ -261,7 +243,7 @@ export function createToday() {
       const px = x + dx * half, py = y + dy * half;
       if (px < 4 || py < 4 || px > wide - 4 || py > tall - 4) return true;
       const stack = document.elementsFromPoint(px, py), water = stack.findIndex(node => node.tagName === "CANVAS");
-      if (stack.slice(0, Math.max(water, 0)).some(node => node !== finder)) return true;
+      if (water > 0) return true;
     }
     return false;
   }
@@ -292,7 +274,7 @@ export function createToday() {
       if (dwell >= DWELL || stay?.t >= HELD) {
         clearInput();
         const path = side ? standAt(spot, fish, reach, most, size) : null;
-        aim = { age: 0, mute: 0, path, pace: { v: 0, age: 0 }, settled: !path };
+        aim = { age: 0, path, pace: { v: 0, age: 0 }, settled: !path };
         dwell = 0;
         stay = null;
       }
@@ -318,7 +300,8 @@ export function createToday() {
   }
   function driveLion(f, dt) {
     const lion = f.lionfish, player = sea.player, here = inSea() && sameWater(f.node.position);
-    show = stepShow(show, here ? { x: player.x, z: player.z, pace: player.pace ?? 0, settled: !aim || aim.settled } : null, dt, working(state)?.misses ?? 0);
+    show = stepShow(show, here ? { x: player.x, z: player.z, pace: player.pace ?? 0,
+      settled: !aim || aim.settled, watching: !!aim } : null, dt, working(state)?.misses ?? 0);
     const { position, ...drawn } = showDrawn(show);
     Object.assign(lion.position, position);
     Object.assign(lion, drawn);
@@ -333,23 +316,18 @@ export function createToday() {
     // Fans that opened and folded again with no picture: the next ones stay open longer.
     if (show.shows > counted) {
       counted = show.shows;
-      miss(aim ? words.folded : "");
+      miss();
     }
     const kind = showShot(show.amount), hidden = show.mode === "hide" || show.mode === "back";
     const up = raise(spot, LION_SHOW.near, LION_SHOW.leave, dt, { reach: LION_SHOW.stand[0], most: LION_SHOW.stand[1] + .5, size: LION_SHOW.frame });
-    const line = hidden ? (show.mode === "hide" ? words.hide : words.back) : kind === "hit" ? (up ? words.open : words.stop)
+    const line = hidden ? (show.mode === "hide" ? words.hide : words.back) : kind === "hit" ? (up ? "" : words.stop)
       : kind === "half" ? words.half : words.calm;
     const away = dist(sea.player, spot);
-    status.textContent = (hidden ? "" : saidNow()) || (up || away < LION_SHOW.seen + 1 ? line : away < 16 ? words.far : "");
+    status.textContent = show.repeat ? "" : up || away < LION_SHOW.seen + 1 ? line : away < 16 ? words.far : "";
     if (!up) return;
-    frameAt({ x: spot.x, y: spot.y + .15, z: spot.z }, LION_SHOW.frame, kind === "hit" && !hidden);
-    if (!pressed(spot, dt)) return;
-    if (kind === "hit" && !hidden) return taken(picture(spot, 1.9, lionFish));
-    soft();
-    if (kind === "half" && !hidden) {
-      // The framing hint stays beside the camera after a near miss.
-      miss(words.half);
-    } else tellLine(hidden ? words.hide : words.folded);
+    if (shutter(spot, LION_SHOW.frame, kind === "hit" && !hidden, dt, { ...spot, y: spot.y + .15 })) {
+      return taken(picture(spot, 1.9, lionFish));
+    }
   }
 
   // ---- The grouper ----
@@ -398,22 +376,17 @@ export function createToday() {
     // A face that went in again with no picture: the next one stays out longer.
     if (den.lost > counted) {
       counted = den.lost;
-      miss(words.gone);
+      miss();
     }
     const band = away >= DEN_SHOT.close && away <= DEN_SHOT.far;
     const up = raise(spot, DEN_SHOT.far, DEN_SHOT.far + .4, dt, { may: away >= DEN_SHOT.close, side: false });
     const shot = denShot(den);
-    status.textContent = away < DEN_SHOT.close ? words.close : saidNow() || (!band ? (away < 18 ? words.far : "") : !up ? words.still
-      : shot === "hit" ? words.out : shot === "nose" ? words.nose : words.wait);
+    status.textContent = away < DEN_SHOT.close ? words.close : !band ? (away < 18 ? words.far : "") : !up ? words.still : "";
     if (!up) return;
-    frameAt({ x: spot.x, y: spot.y + .1, z: spot.z }, DEN_SHOT.frame, shot === "hit");
-    if (!pressed(spot, dt)) return;
-    if (shot === "hit") return taken(picture({ x: spot.x, y: spot.y + .2, z: spot.z }, 2.1, denFish));
-    soft();
-    // Too soon: it heard the shutter. The wait begins again.
-    den = denHeard(den);
-    if (shot === "nose") miss(words.nose);
-    else if (den.mode !== "out") tellLine(words.early);
+    const face = den.out > 0 ? denFish.node.position : spot;
+    if (shutter(spot, DEN_SHOT.frame, band && shot === "hit", dt, { ...face, y: face.y + .1 })) {
+      return taken(picture({ ...spot, y: spot.y + .2 }, 2.1, denFish));
+    }
   }
 
   // ---- The riddle ----
@@ -437,20 +410,19 @@ export function createToday() {
     if (!framed) {
       lower();
       beside = false;
-      status.textContent = saidNow();
+      status.textContent = "";
       return;
     }
     const fish = framed, spot = fish.node.position;
     const up = raise(spot, RIDDLE_SHOT.near, RIDDLE_SHOT.leave, dt, { reach: SHOT.near, most: RIDDLE_SHOT.near, size: RIDDLE_SHOT.frame });
-    status.textContent = saidNow() || (up ? words.aim : cool > 0 ? "" : words.stop);
+    status.textContent = up || cool > 0 ? "" : words.stop;
     if (!up) {
       // Not held yet: the nearest fish may be another one in a moment.
       framed = null;
       return;
     }
     framed = fish;
-    frameAt({ x: spot.x, y: spot.y + .1, z: spot.z }, RIDDLE_SHOT.frame, true);
-    if (!pressed(spot, dt)) return;
+    if (!shutter(spot, RIDDLE_SHOT.frame, true, dt, { ...spot, y: spot.y + .1 })) return;
     const riddle = riddles[riddleOf(now.subject)];
     if (riddleShot(now.subject, fish.s) === "hit") return taken(picture(spot, 1.9, fish, faceSides(fish.heading)));
     // Another fish: no harm done, and grandpa says the clue once more.
@@ -506,7 +478,7 @@ export function createToday() {
       }
     }
     const quiet = sea.time < Math.max(tips.edgeUntil, tips.noticeUntil);
-    status.hidden = !status.textContent || (quiet && !aim && !saidNow());
+    status.hidden = !status.textContent || (quiet && !aim);
   }
 
   // ---- The notebook's page ----

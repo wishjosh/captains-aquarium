@@ -1,8 +1,8 @@
-import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid53";
-import { deltaAngle, fishBodyClear, rockBlocksTrack } from "./reef-motion.mjs?v=kid53";
-import { reefSizes } from "./reef-size.mjs?v=kid53";
-import { edgeMark } from "./reef-compare.mjs?v=kid53";
-import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid53";
+import { bottom, DEN, HALF_WIDTH, LIMIT_Z, routeDepth } from "./reef-sea.mjs?v=kid54";
+import { deltaAngle, fishBodyClear, rockBlocksTrack } from "./reef-motion.mjs?v=kid54";
+import { reefSizes } from "./reef-size.mjs?v=kid54";
+import { edgeMark } from "./reef-compare.mjs?v=kid54";
+import { fishBlow, layBlow, part, touch } from "./kid-brace.mjs?v=kid54";
 
 export const GROUPER = 8;
 export const CHASE = Object.freeze({
@@ -21,7 +21,7 @@ const words = {
   dash: "앞질러 길을 막아요!",
   block: "막았어요!",
   miss: "바위 그늘로 숨었어요. 다시 가 봐요.",
-  pose: "지금이에요! 사진을 찍어요.",
+  pose: "자바리가 자세를 잡았어요.",
   radio: "자바리는 달아나기 전에 고개를 먼저 돌린단다. 그쪽 길에 먼저 가서 막아 보렴.",
 };
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

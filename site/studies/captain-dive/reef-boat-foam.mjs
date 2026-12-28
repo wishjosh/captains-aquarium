@@ -1,7 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid53";
-import { DINGHY, dinghyWaterline } from "./reef-dinghy.mjs?v=kid53";
-import { reducedWaterMotion } from "./reef-boat-light.mjs?v=kid53";
+import { paint } from "./palette.mjs?v=kid54";
+import { DINGHY, dinghyWaterline } from "./reef-dinghy.mjs?v=kid54";
+import { reducedWaterMotion } from "./reef-boat-light.mjs?v=kid54";
 
 const TRAIL_LIFE = 1.75, TRAIL_STEP = 0.12;
 const mix = T.MathUtils.lerp;

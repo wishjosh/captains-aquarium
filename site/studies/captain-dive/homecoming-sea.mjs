@@ -1,16 +1,17 @@
-import { createWorld } from "./reef-world.mjs?v=kid53";
-import { bareRocks } from "./reef-compare.mjs?v=kid53";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid53";
-import { boatPlace, newPatrol, newSwimmer } from "./reef-motion.mjs?v=kid53";
-import { outcrops, restoreSites } from "./reef-restore-state.mjs?v=kid53";
-import { restoreScenery } from "./reef-robot.mjs?v=kid53";
-import { floorOf, makeCove } from "./reef-homecoming.mjs?v=kid53";
-import { route } from "./homecoming-rules.mjs?v=kid53";
-import { paint } from "./palette.mjs?v=kid53";
+import { createWorld } from "./reef-world.mjs?v=kid54";
+import { bareRocks } from "./reef-compare.mjs?v=kid54";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid54";
+import { boatPlace, newPatrol, newSwimmer } from "./reef-motion.mjs?v=kid54";
+import { outcrops, restoreSites } from "./reef-restore-state.mjs?v=kid54";
+import { restoreScenery } from "./reef-robot.mjs?v=kid54";
+import { floorOf, makeCove } from "./reef-homecoming.mjs?v=kid54";
+import { route } from "./homecoming-rules.mjs?v=kid54";
+import { paint } from "./palette.mjs?v=kid54";
 
 const ease = v => { const u = Math.min(1, Math.max(0, v)); return u * u * (3 - 2 * u); };
 const lerp = (a,b,t) => a + (b-a)*t;
-const swimSpeed = .64;
+// About two thirds of the dive's own pace: unhurried with the bubble beside him, and at the cove in some twelve seconds.
+export const swimSpeed = 2.4;
 
 // The mark stands at the captain's own height: where the two meet on the screen, the captain has arrived.
 const SWIM_HEIGHT = 1.45, ARRIVE = 1.9;
@@ -76,11 +77,11 @@ export async function homeSea(canvas, checkpoint) {
       const wanted = Math.atan2(dx, -dz), gap = wanted - player.heading;
       player.heading += Math.atan2(Math.sin(gap),Math.cos(gap))*mix;
     }
-    player.cruise = lerp(player.cruise, speed*.77,mix);
+    player.cruise = lerp(player.cruise, speed,mix);
   }
 
   function putFish(dt) {
-    const to=1-Math.exp(-dt*4.2);
+    const to=1-Math.exp(-dt*9);
     for(const [i,node] of fish.entries()){
       const bob=.055*Math.sin(time*2.2+i*2);
       const pos=new T.Vector3(bubble.x+[-.33,.37,0][i],bubble.y+[.05,.38,-.35][i]+bob,bubble.z+[.22,-.08,-.28][i]);
@@ -99,7 +100,7 @@ export async function homeSea(canvas, checkpoint) {
       if (waypoint===route.length-1) ready=true;
       else waypoint++;
     }
-    bubble.lerp(new T.Vector3(player.x+1.30,player.y+.32,player.z+.53),1-Math.exp(-dt*3));
+    bubble.lerp(new T.Vector3(player.x+1.30,player.y+.32,player.z+.53),1-Math.exp(-dt*6));
     shell.position.copy(bubble);
     rim.position.copy(bubble);
     putFish(dt);

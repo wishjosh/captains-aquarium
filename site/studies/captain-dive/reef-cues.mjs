@@ -1,19 +1,19 @@
 // What the dive says and shows while swimming: lessons, tips, the radio, the chart's marks and the name tags.
-import { SEASON } from "./reef-season.mjs?v=kid53";
-import { journeyKey as key } from "./reef-settings.mjs?v=kid53";
-import { lessons, remember } from "./reef-talk.mjs?v=kid53";
-import { noticeSlots } from "./reef-habit-cues.mjs?v=kid53";
-import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid53";
-import { LION, lionWords } from "./reef-lionfish.mjs?v=kid53";
-import { clamp } from "./rules.mjs?v=kid53";
-import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid53";
-import { underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid53";
-import { FOREST_EDGE, story, GOAL, edgeWarning } from "./reef-story.mjs?v=kid53";
-import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid53";
-import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid53";
-import { dist, entryTip, chart, boatRoute, card, calls, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid53";
-import { nearestFish, sameWater, runsFast, isHoldDuel } from "./reef-collect.mjs?v=kid53";
-import { guideCues } from "./reef-task.mjs?v=kid53";
+import { SEASON } from "./reef-season.mjs?v=kid54";
+import { journeyKey as key } from "./reef-settings.mjs?v=kid54";
+import { lessons, remember } from "./reef-talk.mjs?v=kid54";
+import { habitRoom, noticeSlots } from "./reef-habit-cues.mjs?v=kid54";
+import { GURNARD } from "./reef-gurnard.mjs?v=kid54";
+import { LION } from "./reef-lionfish.mjs?v=kid54";
+import { clamp } from "./rules.mjs?v=kid54";
+import { reefSpecies as species, tells } from "./reef-species.mjs?v=kid54";
+import { CAPTAIN, underwater, RANGE, FOLLOW_TRACK, FOLLOW_SWIM } from "./reef-motion.mjs?v=kid54";
+import { FOREST_EDGE, story, GOAL, edgeWarning } from "./reef-story.mjs?v=kid54";
+import { tips, sea, hunt, chapters } from "./reef-state.mjs?v=kid54";
+import { recordStorage, saveRecord } from "./reef-record.mjs?v=kid54";
+import { dist, entryTip, chart, boatRoute, card, calls, $, pendingHints, hinted, guideBuoy, canvas, ui } from "./reef-page.mjs?v=kid54";
+import { nearestFish, sameWater, runsFast, isHoldDuel, gurnardBeside, lionBeside } from "./reef-collect.mjs?v=kid54";
+import { guideCues } from "./reef-task.mjs?v=kid54";
 
 const idleTip = () => "물고기가 부채꼴 안에 들도록 몸을 돌려요.";
 export function firstTurnTip() {
@@ -36,7 +36,7 @@ function divingLesson() {
   if (!sea.record.tutorial?.near && nearestFish(RANGE + .5, p => dist(sea.player,p))) return "near";
   return null;
 }
-function guidance(homeDistance) {
+function guidance(homeDistance, readingHabit) {
   if (sea.stage === "transfer" || sea.stage === "choice" || sea.stage === "redive") return "";
   if (sea.stage === "deck") return entryTip;
   if (sea.stage === "jumping") return "";
@@ -58,7 +58,7 @@ function guidance(homeDistance) {
     return (sea.outing.full || chart.count >= GOAL) ? edge.split("\n").slice(0, 2).join("\n") : edge;
   }
   if (sea.time - sea.lastJoined < 3.5 && sea.time < tips.tipUntil) return tips.lastTip;
-  if (boatRoute.moving && sea.time < tips.followTipUntil) return "배가 가까운 부표로 와요.";
+  if (!readingHabit && boatRoute.moving && sea.time < tips.followTipUntil) return "배가 가까운 부표로 와요.";
   if (sea.time < tips.turnTipUntil) return "살짝 밀면 돌고, 더 밀면 헤엄쳐요.";
   if (sea.time < tips.tipUntil) return tips.lastTip;
   if (SEASON.id === "summer" && !tips.routeShown && cliffGuidance()) return "↑ 섬 바위턱　·　↓ 감태숲";
@@ -93,6 +93,9 @@ export function chapterPriority() {
 }
 export function cues() {
   const diving = sea.stage === "diving";
+  const gurnard = gurnardBeside(), lion = lionBeside();
+  const readingHabit = !tips.routeShown &&
+    (!!gurnard?.gurnard.attempts || lion && !lion.lionBusy && lion.lionfish.phase !== "rest");
   chart.update(sea.player,boatRoute,!hunt.duel && (sea.stage === "deck" || sea.stage === "diving"),sea.time,whereIs,guideCues(diving));
   if (SEASON.id === "summer" && diving) {
     for (const id of pendingHints) fishRadio(id);
@@ -101,7 +104,7 @@ export function cues() {
   const home = guideBuoy(),
     homeDistance = dist(sea.player, home),
     step = divingLesson(),
-    note = step ? lessons[step] : guidance(homeDistance);
+    note = step ? lessons[step] : guidance(homeDistance, readingHabit);
   const chapterField = chapters.compare?.memo >= 0;
   const chapterMemo = (chapters.compare?.observing || chapterField || chapters.compare?.awaitingBoat) && diving && !chapterPriority();
   const chapterStatus = chapters.chapterChase?.status || (chapterMemo ? chapters.compare.status(true) : "");
@@ -203,7 +206,7 @@ export function cues() {
     const top = Math.max(286, clearBelow(width / 2, width / 2) + 33);
     const scale = Math.min(1, (width / 2 - 78) / Math.max(1, Math.abs(dx)),
       Math.max(42, height / 2 - (dy < 0 ? top : 170)) / Math.max(1, Math.abs(dy)));
-    m.hidden = tips.routeShown || (dy < 0 && height / 2 < top + 42) || !!sea.shoal?.near || !!sea.drive?.near || !!sea.yellowtail?.near;
+    m.hidden = readingHabit || tips.routeShown || (dy < 0 && height / 2 < top + 42) || !!sea.shoal?.near || !!sea.drive?.near || !!sea.yellowtail?.near;
     m.classList.add("sailing");
     m.textContent = arrow + " 배가 갈 부표 · " + homeDistance.toFixed(0) + " m";
     boatTag = { x: width / 2 + dx * scale, y: height / 2 + dy * scale };
@@ -223,11 +226,14 @@ export function cues() {
   // With many residents nearby, each species shows one name: the engaged
   // fish, or else the nearest of its kind.
   const named = new Map();
+  const habits = (gurnard || lion) && habitRoom(sea.world, sea.player, CAPTAIN.radius + .07);
   for (const f of sea.world.animals) {
+    f.habitTag = null;
     if (f.caught || f.away) continue;
     const best = named.get(f.s);
-    if (f === hunt.tracked || f === hunt.opponent || !best ||
-      (best !== hunt.tracked && best !== hunt.opponent && dist(sea.player, f.node.position) < dist(sea.player, best.node.position)))
+    if (f === hunt.tracked || f === hunt.opponent || f === lion || f === gurnard || !best ||
+      (best !== hunt.tracked && best !== hunt.opponent && best !== lion && best !== gurnard &&
+        dist(sea.player, f.node.position) < dist(sea.player, best.node.position)))
       named.set(f.s, f);
   }
   for (const f of sea.world.animals) {
@@ -237,7 +243,7 @@ export function cues() {
     const labelReach = f === hunt.tracked && runsFast(f) ? FOLLOW_TRACK.lost :
       FOLLOW_SWIM[f.s] && f.patrol?.rest ? FOLLOW_TRACK.wait + .5 :
       // A swimmer on guard at the den has to read what the grouper is about to do.
-      f.grouper && f.den?.elapsed ? 8 : f.lionfish ? LION.seen : 5;
+      f.grouper && f.den?.elapsed ? 8 : f.lionfish ? LION.seen : f.gurnard?.attempts ? GURNARD.far : 5;
     const visible =
       sea.stage === "diving" && !f.caught && !f.away && !f.den?.hidden && !f.den?.waiting &&
       !chapters.chapterChase?.controls(f) && (!sea.locked || p.z > FOREST_EDGE) && sameWater(p) &&
@@ -250,25 +256,52 @@ export function cues() {
       q.y < height - 90;
     label.hidden = !visible;
     if (!visible) continue;
+    const fin = f.lionfish;
+    // The first turn, and again after two that brought no drop.
+    const lionLesson = f === lion && (fin.laps === 0 && fin.progress === 0 || fin.idle >= 2);
+    const gurnardLesson = f.gurnard && (f.gurnard.attempts === 0 || f.gurnard.attempts === 1 && f.gurnard.plan);
     const action = sea.outing.has(f.s) ? "이미 함께 있어요" : sea.outing.full ? "물방울 가득" : isHoldDuel(f) ? "꾹 누르기"
-      : f.lionfish ? (f.lionfish.fill > 0 ? lionWords.calm : lionWords.label) : "따라붙기";
+      : f.gurnard ? (!gurnardLesson ? "" : f.gurnard.phase === "glide" || f.gurnard.phase === "land" ? "앉을 자리로 가요" : "기우는 쪽으로 먼저 가요")
+      : fin ? (lionLesson && fin.phase === "approach" ? "지느러미를 접으면 다가가요" : "") : "따라붙기";
     const cue = f.patrol.winding ? "곧 빨라져요" : f.patrol.darting ? "쏜살같이!" :
       f.den?.turning ? "굴로 숨어요" : f.den?.blocked ? "막았어요!" : f.den?.emerging ? "다시 나와요" :
       f.den?.elapsed ? "굴로 숨는 중" :
-      f.lionfish?.startled && !sea.outing.has(f.s) && !sea.outing.full ? lionWords.fast :
+      lionLesson && (fin.phase === "warning" || fin.phase === "open") && fin.alarm >= .38 ? "지느러미가 서면 멈춰요" :
       f === hunt.opponent && species[f.s].tell === "shake" && hunt.duel.phase !== "calm"
         ? (hunt.duel.phase === "warning" ? "곧 흔들어요" : "흔드는 중") : "";
     label.classList.toggle("warning", !!cue && !f.lionBusy);
-    const title = (chapters.today?.tag(f.s) ?? species[f.s].name) + (gurnardCanTrack(f.gurnard) && !f.lionBusy ? " · " + (cue || action) : "");
+    const instruction = !f.gurnardBusy && !f.lionBusy && (cue || action);
+    const title = (chapters.today?.tag(f.s) ?? species[f.s].name) + (instruction ? " · " + instruction : "");
     if (label.textContent !== title) {
       label.textContent = title;
       f.labelInset = null;
     }
     label.classList.toggle("engaged", f === hunt.tracked || f === hunt.opponent);
     f.labelInset ??= label.offsetWidth / 2;
+    if (habits && (f === gurnard || f === lion) && !f.lionBusy && !f.gurnardBusy) {
+      const half = f.labelInset + 27;
+      const side = q.x < habits.head.x ? -1 : 1;
+      const tagHeight = label.offsetHeight;
+      const above = q.y - (fin ? 62 : 45);
+      const outside = q.x + side * (half + 28);
+      const span = fin ? Math.abs(sea.world.project({ x: p.x + 1.04, y: p.y, z: p.z }).x - q.x) : 0;
+      const positions = [[q.x, above], [outside, above], [outside, q.y - 17], [q.x, above - 25]];
+      if (fin) positions.push([outside, q.y + span * .7], [q.x, q.y + span + tagHeight]);
+      for (const [rawX, y] of positions) {
+        const x = clamp(rawX, half + 2, width - half - 2);
+        if (y < clearBelow(x, half) + 11 || !habits.labelClear(x, y, 2 * half, tagHeight)) continue;
+        if (fin && Math.hypot(Math.max(0, Math.abs(x - q.x) - half), Math.max(0, Math.abs(y - q.y) - tagHeight / 2)) < span + 4)
+          continue;
+        ui(label, x - side * 27, y + tagHeight / 2);
+        f.habitTag = { x: x + side * (f.labelInset + 2), y };
+        break;
+      }
+      if (!f.habitTag) label.hidden = true;
+      continue;
+    }
     const labelX = clamp(q.x, f.labelInset, width - f.labelInset);
     // The lionfish is the show: its name floats clear above the raised fans.
-    let labelY = q.y - (f === hunt.opponent ? 42 : f.lionfish ? 62 : f.e.lap || f.den ? 36 : focus && f === runner ? 29 : 18);
+    let labelY = q.y - (f === hunt.opponent ? 42 : f.lionfish ? 62 : f.gurnard || f.e.lap || f.den ? 36 : focus && f === runner ? 29 : 18);
     // Leave both the den mouth and the moving boat's marker legible.
     if ((f.e.lap || f.den) && boatTag && !m.hidden &&
         Math.abs(labelX - boatTag.x) < f.labelInset + 80 && Math.abs(labelY - boatTag.y) < 36)

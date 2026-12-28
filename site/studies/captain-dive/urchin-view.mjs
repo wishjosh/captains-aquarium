@@ -1,7 +1,7 @@
-import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid53";
-import { restorationKelp } from "./reef-robot.mjs?v=kid53";
-import { growth, patches } from "./urchin-rules.mjs?v=kid53";
-import { paint } from "./palette.mjs?v=kid53";
+import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid54";
+import { restorationKelp } from "./reef-robot.mjs?v=kid54";
+import { growth, patches } from "./urchin-rules.mjs?v=kid54";
+import { paint } from "./palette.mjs?v=kid54";
 
 const flat = (T, color, more) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .8, ...more });
 function part(T, root, geometry, material, [x, y, z], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0]) {
@@ -59,24 +59,33 @@ export function urchinField({ scene, T }) {
     root.add(one);
     return one;
   });
-  // One soft light under what the button would take. It says "this one", not "take it".
+  // Keyboard focus gets a soft light. Each touch order gets a small floating ring.
   const light = new T.Mesh(new T.CircleGeometry(.62, 24).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ color: paint.urchinWork.glow, transparent: true, opacity: 0, depthWrite: false }));
   root.add(light);
+  const marks = new T.InstancedMesh(new T.RingGeometry(.115, .177, 16).rotateX(-Math.PI / 3),
+    new T.MeshBasicMaterial({ color: paint.urchinWork.glow, side: T.DoubleSide }), 100);
+  marks.count = 0;
+  marks.frustumCulled = false;
+  root.add(marks);
   const flights = [];
-  let shake = 0;
+  const shaking = new Map();
   return {
     root,
     fly(thing, kind = "mine") { flights.push({ thing, kind, age: 0 }); },
-    refuse() { shake = .5; },
+    refuse(thing) { shaking.set(thing, .4); },
     draw(round, dt, time, mine, theirs) {
-      shake = Math.max(0, shake - dt);
+      for (const [thing, left] of shaking) {
+        if (left <= dt) shaking.delete(thing);
+        else shaking.set(thing, left - dt);
+      }
       const counts = { big: 0, small: 0, abalone: 0 };
       for (const t of round.things) {
         const flight = flights.find(f => f.thing === t);
         if (t.gone && !flight) continue;
         const aimed = t === round.target, lift = aimed ? .06 + .035 * Math.sin(time * 9) : 0;
-        const wobble = aimed && shake ? Math.sin(shake * 40) * .24 * shake * 2 : 0;
+        const shake = shaking.get(t) ?? 0;
+        const wobble = Math.sin(shake * 45) * .24 * shake * 2;
         if (t.kind === "abalone") {
           const one = abalones[counts.abalone++];
           one.visible = true;
@@ -109,6 +118,16 @@ export function urchinField({ scene, T }) {
       const aim = round.target;
       light.material.opacity += ((aim ? .78 : 0) - light.material.opacity) * (1 - Math.exp(-14 * dt));
       if (aim) light.position.set(aim.x, aim.y + .05, aim.z);
+      const queue = round.queue ?? [];
+      queue.forEach((t, i) => {
+        pose.position.set(t.x, t.y + .55, t.z);
+        pose.rotation.set(0, 0, 0);
+        pose.scale.setScalar(i ? .82 : 1);
+        pose.updateMatrix();
+        marks.setMatrixAt(i, pose.matrix);
+      });
+      marks.count = queue.length;
+      marks.instanceMatrix.needsUpdate = true;
     },
   };
 }

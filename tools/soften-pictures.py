@@ -24,26 +24,15 @@ TEXT = (0x5a, 0x4a, 0x42)  # --text
 # below lightness `dark`.  skin: how much of their own colour faces keep.
 PLAIN = dict(lift=.10, gamma=.90, sat=.88, blue=.45, ink=.55, dark=.30, skin=.75)
 PICTURES = {
-    # The cover: the deep sea at the foot was the darkest part of the whole game.
-    "entry-sea.webp": dict(PLAIN, lift=.12, gamma=.84, blue=.62),
     # The name of the game: only the outline leans to brown; letters and bubbles stay as bright as they were.
     "entry-title.webp": dict(PLAIN, lift=.04, gamma=1, sat=.94, blue=.25, ink=.7, dark=.36),
     "world-map.webp": dict(PLAIN, lift=.14, gamma=.82, blue=.6),
-    "harbor-repair.webp": dict(PLAIN, lift=.12, gamma=.86, blue=.55),
-    "haenyeo-work.webp": dict(PLAIN, lift=.12, gamma=.86, blue=.55),
     # Grandpa's notebook: a navy cover becomes a soft blue one, half way to the sea's blue;
     # the leather corners keep their brown and the fish and waves stay clear.
     "note-cover.webp": dict(PLAIN, lift=.14, gamma=.84, sat=.92, blue=.40, ink=.10),
-    "talk-curious.webp": dict(PLAIN),
-    "talk-smile.webp": dict(PLAIN),
-    # Grandpa's window: the black stone frame comes up to a grey stone.
-    "talk-grandpa.webp": dict(PLAIN, lift=.20, gamma=.80, ink=.5),
-    "talk-haenyeo.webp": dict(PLAIN, lift=.16, gamma=.84),
-    "talk-harbor.webp": dict(PLAIN),
-    "talk-morgan.webp": dict(PLAIN, lift=.14, gamma=.86),
-    "captain-icon-192.png": dict(PLAIN, lift=.08, sat=.86, blue=.5),
-    "captain-icon-512.png": dict(PLAIN, lift=.08, sat=.86, blue=.5),
-    "captain-apple-touch-icon.png": dict(PLAIN, lift=.08, sat=.86, blue=.5),
+    # Not here: every picture with a person in it (talk-*, entry-sea, haenyeo-work, harbor-repair, the icons).
+    # They were drawn again after BASE as faceted figures, already in these colours; reading them from BASE
+    # would bring the outlined ones back.
 }
 
 def to_hsl(rgb):

@@ -1,7 +1,7 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid53";
-import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid53";
-import { HORSE_MACKEREL_ID, YELLOWTAIL_ID } from "./reef-species.mjs?v=kid53";
-import { careKey, normalizeCare } from "./care-rules.mjs?v=kid53";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid54";
+import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid54";
+import { HORSE_MACKEREL_ID, YELLOWTAIL_ID } from "./reef-species.mjs?v=kid54";
+import { careKey, normalizeCare } from "./care-rules.mjs?v=kid54";
 
 export const yearKey = journeyKey + "-year";
 export const yearSeasons = Object.freeze([
@@ -12,8 +12,8 @@ export const yearSeasons = Object.freeze([
   { id: "winter", name: "겨울", day: 3, task: "길목에서 방어 기다리기",
     line: "겨울 바다는 조용하단다. 그래도 방어가 오지. 길목에서 기다려 보렴.",
     note: "길목에 나타난 방어가 선장 곁을 한 바퀴 돌았어요.", done: "길목에서 방어를 만났어요!" },
-  { id: "spring", name: "봄", day: 4, task: "멜 떼를 원담에 들이기",
-    line: "봄이 오면 멜 떼가 바닷가로 온단다. 원담으로 살살 들여 보렴.",
+  { id: "spring", name: "봄", day: 4, task: "멜 떼를 원담에 들여요",
+    line: "봄이 오면 멜 떼가 바닷가로 온단다. 떼 뒤로 돌아가 원담 쪽으로 살살 밀어 보렴.",
     note: "멜 떼가 돌담 안으로 들어왔어요.", done: "멜 떼가 원담에 들어갔어요!" },
   { id: "homecoming", name: "다시 여름",
     line: "다시 여름이구나. 우리 노트를 펴 보자. 그 녀석들도 보내 줄 때가 됐지." },
@@ -167,6 +167,6 @@ export function yearPages(records) {
   return seas.map(({ id, name, note }) => ({
     id, name,
     note: (id === "summer" ? records.farDone : open.includes(id) && records.year.sea[id]?.done) ? note : "",
-    photo: id === "summer" && records.farDone ? (records.summerPhoto ?? "home-note-young.webp?v=kid53") : open.includes(id) ? records.year.sea[id]?.photo : null,
+    photo: id === "summer" && records.farDone ? (records.summerPhoto ?? "home-note-young.webp?v=kid54") : open.includes(id) ? records.year.sea[id]?.photo : null,
   }));
 }

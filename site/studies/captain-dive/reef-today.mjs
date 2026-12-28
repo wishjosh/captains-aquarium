@@ -1,12 +1,12 @@
 // Today's sea: one small request from grandpa a day, for a captain whose story is told.
-// The rules only: which request comes, what is kept, when a press takes the picture.
+// The rules only: which request comes, what is kept, and when the frame lights up.
 // Plain values in and out; the page is in reef-today-view.mjs.
-import { journeyKey, journeyGeneration } from "./reef-settings.mjs?v=kid53";
-import { reefSpecies as species, LIONFISH_ID, storyCollected, asObject } from "./reef-species.mjs?v=kid53";
-import { LION, lionfishResidents, lionfishClear } from "./reef-lionfish.mjs?v=kid53";
-import { phase } from "./reef-restore-state.mjs?v=kid53";
-import { HIDE } from "./reef-motion.mjs?v=kid53";
-import { routeDepth, rocks, bottom } from "./reef-sea.mjs?v=kid53";
+import { journeyKey, journeyGeneration } from "./reef-settings.mjs?v=kid54";
+import { reefSpecies as species, LIONFISH_ID, storyCollected, asObject } from "./reef-species.mjs?v=kid54";
+import { LION, lionfishResidents, lionfishClear } from "./reef-lionfish.mjs?v=kid54";
+import { phase } from "./reef-restore-state.mjs?v=kid54";
+import { HIDE } from "./reef-motion.mjs?v=kid54";
+import { routeDepth, rocks, bottom } from "./reef-sea.mjs?v=kid54";
 
 export const todayKey = journeyKey + "-today";
 export const GROUPER = 8, PUFFER = 1;
@@ -54,18 +54,16 @@ export const todayWords = {
     lionfish: "쏠배감펭 지느러미 찍기", grouper: "굴 속 자바리 얼굴 찍기", riddle: "수수께끼 물고기 찍기",
   },
   tips: {
-    lionfish: "빠르게 다가가 놀라게 하고, 멈춰서 찰칵 찍어요.",
-    grouper: "굴에서 떨어져 가만히 기다리다가, 얼굴을 내밀면 찰칵 찍어요.",
-    riddle: "누구인지 맞혀서 찾아가, 곁에 멈춰 찰칵 찍어요.",
+    lionfish: "빠르게 다가갔다가 멈춰요.",
+    grouper: "굴 앞에서 조금 떨어져 멈춰요.",
+    riddle: "누구인지 맞혀서 곁에 멈춰요.",
   },
   // What the line under the strip says while the camera is up or nearly so.
   lion: { far: "멀리서 빠르게 다가가요.", calm: "지느러미를 접고 있어요. 멀리서 빠르게 다가가요.", stop: "멈추면 사진기를 들어요.",
-    open: "활짝 폈어요! 지금 찰칵!", half: "반쯤 폈어요. 더 멀리서 빠르게 다가가요.", folded: "지느러미를 접었어요. 물러났다가 다시 다가가요.",
+    half: "반쯤 폈어요. 더 멀리서 빠르게 다가가요.",
     hide: "너무 가까워요. 바위 그늘로 숨었어요.", back: "조금 물러나서 기다려요." },
-  den: { far: "굴 앞에서 조금 떨어져 멈춰요.", close: "너무 가까워요. 조금 물러나요.", still: "멈춰서 가만히 기다려요.", wait: "가만히 기다려요…",
-    out: "얼굴을 내밀었어요! 지금 찰칵!", nose: "코만 내밀었어요. 조금 더 기다려요.", early: "아직 굴 속에 있어요. 다시 기다려요.",
-    gone: "굴로 들어갔어요. 다시 기다려요." },
-  riddle: { stop: "곁에 멈추면 사진기를 들어요.", aim: "이 물고기일까요? 찰칵!" },
+  den: { far: "굴 앞에서 조금 떨어져 멈춰요.", close: "너무 가까워요. 조금 물러나요.", still: "멈춰서 가만히 기다려요." },
+  riddle: { stop: "곁에 멈추면 사진기를 들어요." },
   pasted: "노트의 ‘오늘의 바다’에 붙였어요.",
   swap: { ask: "새 사진으로 바꿔 붙일까요?", old: "붙여 둔 사진", fresh: "새 사진", yes: "새 사진으로", no: "그대로 두기", kept: "붙여 둔 사진을 그대로 뒀어요." },
   empty: "아직 붙인 사진이 없어요.",
@@ -234,10 +232,11 @@ export function todayGuide(state, day, s) {
 // gentle metre worth `kinder` more, up to `kindest`. They stay as they are while he swims and for `hold` seconds once he has
 // stopped (longer after every miss, up to `most`), then fold. Nearer than `tight` it backs into the
 // shade of its rock, folded, and comes out again `hide` seconds after he has drawn off.
-// A press takes the picture with the fans `wide` open. Half open costs nothing: grandpa says why.
+// The frame lights with the fans `wide` open. If the captain stays watching after
+// a full spread, the fish folds and opens its fins again.
 export const LION_SHOW = Object.freeze({
   seen: 7, tight: 1.7, full: 2.2, fast: .75, slow: .35, part: .3, kinder: .09, kindest: .7,
-  open: .3, fold: 1.1, hold: 2.2, more: .8, most: 5,
+  open: .3, fold: 1.1, hold: 2.2, more: .8, most: 5, rest: .7,
   wide: .85, half: .4,
   shade: 1.7, hide: 2.4, back: 1.2, clear: .9, turn: 1.9, front: .45, drift: .9,
   near: 5.2, leave: 6.4, stand: [3.05, 3.3], frame: 2.4,
@@ -270,7 +269,7 @@ const turnTo = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from)
 export function newShow(turn = 0, from = null) {
   const place = lionPlace(turn), shade = lionShade(place);
   return { place, shade, x: from?.x ?? place.x, z: from?.z ?? place.z, heading: from?.heading ?? place.heading,
-    mode: "rest", age: 0, run: 0, earned: 0, amount: 0, held: 0, last: Infinity, shows: 0, shown: false, clock: 0, moving: 0, turn: 0 };
+    mode: "rest", age: 0, run: 0, earned: 0, amount: 0, held: 0, last: Infinity, shows: 0, shown: false, repeat: 0, clock: 0, moving: 0, turn: 0 };
 }
 // `captain`: { x, z, pace, settled } in the same water, or null. `pace` is the share of full thrust
 // the stick asks for; `settled` false while he is being moved to where he takes the picture from.
@@ -281,6 +280,8 @@ export function stepShow(show, captain, dt, misses = 0) {
   s.last = d;
   const pace = captain?.pace ?? 0;
   let goal = s.place, speed = LION_SHOW.drift, face = s.place.heading;
+  const watching = captain?.watching && captain.settled && pace === 0 && d >= LION_SHOW.tight && d < LION_SHOW.seen;
+  if (!watching) s.repeat = 0;
   // Folded before a captain who stood and watched, the show is one he missed; swum past, it is not.
   const fold = watched => { if (s.shown && watched) s.shows++; Object.assign(s, { earned: 0, run: 0, held: 0, shown: false }); };
   if (s.mode === "hide") {
@@ -300,7 +301,13 @@ export function stepShow(show, captain, dt, misses = 0) {
     s.run = Math.min(LION_SHOW.full, s.run + closing * worth);
     s.earned = Math.max(s.earned, s.run / LION_SHOW.full);
     s.held = pace > 0 || captain.settled === false ? 0 : s.held + dt;
-    if (s.earned > 0 && s.held >= lionHold(misses)) fold(true);
+    if (s.earned > 0 && s.held >= lionHold(misses)) {
+      if (watching && s.amount >= LION_SHOW.wide) s.repeat = LION_SHOW.fold + LION_SHOW.rest;
+      fold(true);
+    } else if (s.repeat > 0) {
+      s.repeat = Math.max(0, s.repeat - dt);
+      if (!s.repeat) Object.assign(s, { earned: 1, run: LION_SHOW.full, held: 0 });
+    }
     // Open, it turns its face to the shore side and to the captain.
     if (s.earned > .2) face = Math.max(-LION_SHOW.front, Math.min(LION_SHOW.front, Math.atan2(captain.x - s.x, captain.z - s.z)));
   } else if (s.earned > 0) fold(false);
@@ -340,7 +347,7 @@ export const denPeek = (misses = 0) => Math.min(DEN_SHOT.most, DEN_SHOT.peek + D
 export const denTeases = turn => turn % 2 === 1;
 // mode: "in" the den, "nose" only, "out" with its whole face. `out` runs 0 (inside) to 1 (the face at the mouth).
 // `peeks`: faces shown so far. `lost`: faces that went in unphotographed. `teased`: the nose has been shown.
-export const newDen = () => ({ mode: "in", age: 0, out: 0, peeks: 0, lost: 0, teased: false, heard: false });
+export const newDen = () => ({ mode: "in", age: 0, out: 0, peeks: 0, lost: 0, teased: false });
 // `distance`: the captain from the mouth, or Infinity when he is not there. `still`: he is not swimming.
 export function stepDen(den, distance, still, dt, turn = 0, misses = 0) {
   const next = { ...den, age: den.age + dt };
@@ -351,7 +358,7 @@ export function stepDen(den, distance, still, dt, turn = 0, misses = 0) {
     next.out = Math.max(0, next.out - dt / DEN_SHOT.back);
     if (!waiting) next.age = 0;
     else if (next.age >= denWait(turn, next.peeks + (next.teased ? 1 : 0))) {
-      Object.assign(next, { mode: denTeases(turn) && !next.teased ? "nose" : "out", age: 0, teased: true, heard: false });
+      Object.assign(next, { mode: denTeases(turn) && !next.teased ? "nose" : "out", age: 0, teased: true });
     }
   } else if (next.mode === "nose") {
     next.out = Math.min(DEN_SHOT.nose, next.out + dt / DEN_SHOT.out);
@@ -365,10 +372,6 @@ export function stepDen(den, distance, still, dt, turn = 0, misses = 0) {
   return next;
 }
 export const denShot = den => den.out >= DEN_SHOT.shown ? "hit" : den.mode === "nose" ? "nose" : "early";
-// A press that came too soon is heard in the den: the wait begins again, and a nose goes back in. Only the
-// first press of a wait costs anything, and a face already on its way out keeps coming, so a small hand
-// that keeps pressing still sees it.
-export const denHeard = den => den.mode === "out" || den.mode === "in" && den.heard ? den : { ...den, mode: "in", age: 0, heard: true };
 // Where the fish is drawn: under the roof, or its face at the mouth, on the side this telling has.
 // The same places the grouper's own hiding and looking out use (reef-grouper.mjs).
 export function denFace(out, clock = 0, turn = 0) {

@@ -1,4 +1,4 @@
-import { portraits } from "./reef-lines.mjs?v=kid53";
+import { portraits } from "./reef-lines.mjs?v=kid54";
 const morgan = { name: "감태 박사님", radio: "talk-morgan.webp" };
 const haenyeo = { name: "해녀 삼촌", radio: "talk-haenyeo.webp" };
 const scene = (right, lines) => ({ left: portraits.kid, right, lines });
@@ -43,7 +43,9 @@ export const restoreTalk = {
   ]),
 };
 export const restoreWords = {
-  find: "빛나는 자리로 가서 깃발을 꽂아요.",
+  find: "빛나는 자리로 헤엄쳐요.",
+  pushFlag: "깃발을 잡고 아래로 밀어요.",
+  flagTip: "아래로 밀어요.",
   found: "다섯 자리를 찾았어요! 배로 돌아가요.",
   work: "해녀 삼촌들이 다섯 자리의 성게를 거두었어요.",
   grow: "꾹 눌러 물살을 알맞게 맞춰요.",
@@ -51,9 +53,6 @@ export const restoreWords = {
   grown: "여러 달이 지나 어린 감태가 바다로 갈 만큼 자랐어요.",
   fish: "작은 물고기가 찾아왔어요!",
   stay: "곁에서 멈추면 사진기를 들어요.",
-  apart: "물고기가 모이면 사진을 찍어요.",
-  together: "모였어요. 지금 찍어요!",
-  early: "흩어져 있어요. 모이면 눌러요.",
   planting: "깃발로 가서 감태를 심어요.",
   press: "물살이 오면 꾹 눌러요.",
   helping: "부이가 같이 눌러 줘요.",

@@ -1,4 +1,4 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid53";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid54";
 
 export const chapter4Key = journeyKey + "-chapter-4";
 export const chapter5Key = journeyKey + "-chapter-5";

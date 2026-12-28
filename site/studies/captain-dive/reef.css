@@ -309,6 +309,47 @@ header {
   mask: radial-gradient(circle, transparent 56%, #000 59%);
   -webkit-mask: radial-gradient(circle, transparent 56%, #000 59%);
 }
+#fish-habit-meter,
+#gurnard-flight-cue {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+#fish-habit-meter {
+  display: flex;
+  gap: 5px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+#fish-habit-meter i {
+  width: 9px;
+  height: 9px;
+  transform: rotate(-45deg);
+  border: 1px solid var(--text);
+  border-radius: 65% 0 65% 65%;
+}
+#fish-habit-meter i.filled {
+  background: var(--butter);
+  box-shadow: inset 0 0 0 1px var(--butter-edge);
+}
+#gurnard-flight-cue {
+  width: 31px;
+  height: 15px;
+  border: 2px dashed var(--butter);
+  border-radius: 50%;
+  filter: drop-shadow(0 1px 2px var(--text));
+}
+#gurnard-flight-cue.lean {
+  width: 19px;
+  height: 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--butter);
+  clip-path: polygon(0 25%, 51% 25%, 51% 0, 100% 50%, 51% 100%, 51% 75%, 0 75%);
+  transform: translate(-50%, -50%) rotate(var(--direction));
+}
 #home-text {
   border: 0;
   color: var(--text);
@@ -362,7 +403,7 @@ header {
   width: 140px;
   height: 140px;
   border: 0;
-  background: url("reef-stick.svg?v=kid53") center / contain no-repeat;
+  background: url("reef-stick.svg?v=kid54") center / contain no-repeat;
   filter: drop-shadow(0 2px 3px var(--cast));
 }
 .duel-study #stick i {
@@ -383,20 +424,6 @@ header {
   inset: 17px;
   border: 2px solid var(--text);
   border-radius: 50%;
-}
-/* Beside a lionfish: the knob's middle inside this disc is a slow push. */
-.duel-study #stick.sneak::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(2 * var(--calm, 37px));
-  height: calc(2 * var(--calm, 37px));
-  transform: translate(-50%, -50%);
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: var(--paper-glass);
-  box-shadow: 0 0 8px var(--paper);
 }
 .duel-study #stick.swimming i::after {
   inset: 15px;
@@ -923,6 +950,15 @@ header {
   }
 }
 @media (orientation: landscape) and (min-aspect-ratio: 101/100) {
+  /* Beside the title the picture is a round view of the sea: its empty sky and depths fade into the page. */
+  #entry-sea {
+    --across: linear-gradient(90deg, transparent, black 16%, black 84%, transparent);
+    --down: linear-gradient(transparent 21%, black 31%, black 66%, transparent 77%);
+    -webkit-mask-image: var(--across), var(--down);
+    mask-image: var(--across), var(--down);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
   #entry-title, #entry-action { left: 73%; }
   #entry-title { width: min(42%, 115dvh); top: 15%; }
   #entry-action { width: min(36%, 302px); bottom: 19%; }

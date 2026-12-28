@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { GLTFLoader } from '../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid53';
-import { createSnapperClay } from '../site/studies/faceted-habitat/snapper-clay-model.mjs?v=kid53';
-import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid53';
-import { createGardenResident } from '../site/studies/faceted-habitat/garden-resident.mjs?v=kid53';
-import { prepareSpeciesAsset } from '../site/studies/faceted-habitat/runtime/species-fish.js?v=kid53';
-import { SPECIES_INFO } from '../site/studies/faceted-habitat/runtime/species.js?v=kid53';
-import { reefSizes } from '../site/studies/captain-dive/reef-size.mjs?v=kid53';
+import { GLTFLoader } from '../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid54';
+import { createSnapperClay } from '../site/studies/faceted-habitat/snapper-clay-model.mjs?v=kid54';
+import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid54';
+import { createGardenResident } from '../site/studies/faceted-habitat/garden-resident.mjs?v=kid54';
+import { prepareSpeciesAsset } from '../site/studies/faceted-habitat/runtime/species-fish.js?v=kid54';
+import { SPECIES_INFO } from '../site/studies/faceted-habitat/runtime/species.js?v=kid54';
+import { reefSizes } from '../site/studies/captain-dive/reef-size.mjs?v=kid54';
 
 const read = path => { const f = readFileSync(new URL(path, import.meta.url)); return f.buffer.slice(f.byteOffset, f.byteOffset + f.length); };
 const snapper = await new GLTFLoader().parseAsync(read('../site/studies/faceted-habitat/assets/RedSnapper-source.glb'), '');

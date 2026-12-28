@@ -1,27 +1,15 @@
-// The luna lionfish hovers before a rock below the coral wall and is never chased.
-// A captain who comes fast makes it open its fans and back away a little; a slow
-// one leaves the fins at rest, and a short stay beside it fills the bubble while
-// the fins fold all the way and the fish turns to the captain.
-// Everything here is plain numbers: the dive and the tests step the same rules.
-import { LIONFISH_ID, contains, homeOf, storyCollected } from "./reef-species.mjs?v=kid53";
-import { bottom, zAt, rocks, swimFoot, plungeAt, cliffPitch } from "./reef-sea.mjs?v=kid53";
+// The luna lionfish hovers before a rock below the coral wall. The irregular
+// approach, warning and stop rhythm is play choreography for collection.
+import { LIONFISH_ID, contains, homeOf, storyCollected } from "./reef-species.mjs?v=kid54";
+import { bottom, zAt, rocks, swimFoot, plungeAt, cliffPitch } from "./reef-sea.mjs?v=kid54";
 
-// `pace` is the share of full thrust the stick asks for: 0 at rest, .4 where the
-// swim begins (22 px) and 1 at the rim (48 px).
 export const LION = Object.freeze({
-  seen: 6,        // inside this the fish minds how fast the captain swims
-  near: 2.8,      // inside this, with calm fins, the bubble fills
-  slow: .74,      // pace it takes calmly at first: the stick up to 37 px of 48
-  any: 1.05,      // pace it takes once it has grown used to the captain
-  patience: 30,   // seconds of startle that bring it from `slow` to `any`
-  bump: 3,        // seconds of patience a new startle is worth
-  hold: 1.5,      // seconds the fans stay open after the captain slows down
-  open: .25,      // seconds to snap the fans open
-  fold: 1.3,      // seconds to fold them again
-  rest: .22,      // how far the fans stand open at rest; a full bubble folds them flat
+  seen: 6,
+  steps: 3,
+  near: 3.4,
+  rest: .22,      // at rest the fans stand a little open; a full bubble folds them flat
   lean: .5,       // radians the open fish tips its back to the camera, to show the fans
   front: .45,     // open, it turns its face to the shore side within this many radians
-  dwell: 1.2,     // seconds beside it to collect
   aside: 1.6,     // where it joins a captain who waits: this far to the left or right
   // On the screen the fish keeps clear of the captain's helmet and body. Metres as the screen shows them:
   helmet: .65,    // the helmet's radius (CAPTAIN.radius in reef-motion.mjs)
@@ -34,10 +22,11 @@ export const LION = Object.freeze({
   yield: 1.6,     // and never faster than this, about a slow captain's own speed
   dart: 2.4,      // startled, with the fans open, it may step aside this fast
   room: 4.2,      // giving way it may leave the leash this far from its place; then it drifts home
-  drain: 2.4,     // seconds for a full bubble to empty when the captain leaves
-  startleDrain: .7,
   retreat: 1.25,  // stepping away, metres a second: well under half the captain's speed
-  flinch: 1.5,    // how far from its place a startle takes it
+  flinch: .76,    // a single short step
+  patience: .9,   // seconds it looks for clear water beside the captain before it raises its fins all the same
+  beside: 1.7,    // with a captain this close and still, it eases off to `apart`, so there is water to cross again
+  apart: 2.3,
   leash: 3,       // never farther than this from its place
   drift: .5,      // back to its place, or toward a captain who waits
   wait: 1.2,      // seconds of a still captain before it drifts closer
@@ -72,64 +61,189 @@ export function lionfishClear(x, z) {
 
 const height = (x, z, clock, sway) => bottom(x, z) + LION.hover + .07 * Math.sin(clock * .9 + sway);
 
-export function newLionfish(entry) {
+export function newLionfish(entry, random = Math.random) {
   const { x, z, heading, sway = 0 } = entry;
   return {
     entry, clock: 0, remainder: 0,
     position: { x, z, y: height(x, z, 0, sway), heading },
-    alarm: 0, startled: false, hold: 0, patience: 0, startles: 0,
-    fill: 0, still: 0, turn: 0, moving: 0, caught: false,
+    alarm: 0, startled: false, startles: 0, hurried: 0, bold: false, idle: 0, rush: 0, ease: null, flinch: null,
+    phase: "rest", elapsed: 0, laps: 0, duration: 0, random,
+    previous: null, advance: 0, progress: 0, fill: 0, still: 0, side: 0, rise: 0, turn: 0, moving: 0, caught: false,
   };
 }
 
-// How fast it lets the captain come, after `patience` seconds of having been startled.
-export const lionfishCalmPace = patience => LION.slow + (LION.any - LION.slow) * ease(patience / LION.patience);
-// 0 folded, 1 fully open. At rest the fans stand a little open; they fold flat as the bubble fills.
+// Today's Sea also renders its photo actor with this pose.
 export function lionfishSpread(state) {
   const calm = LION.rest * (1 - ease(state.fill));
   return calm + (1 - calm) * ease(state.alarm);
 }
+// Only the collection encounter separates the crest from the fans. The
+// photo actor and tank keep the shared opening they have always supplied.
+export function lionfishReadingPose(state) {
+  if (!state.phase) {
+    const opened = lionfishSpread(state);
+    return { fans: opened, dorsal: opened };
+  }
+  const t = state.elapsed, folded = .04 * (1 - state.fill);
+  if (state.phase === "warning") {
+    const fans = folded + .41 * ease((t - .1) / .38);
+    return { fans: fans + .022 * ease(t / .28) * Math.sin(t * 34), dorsal: .92 * ease(t / .27) };
+  }
+  if (state.phase === "open") {
+    const opening = ease(t / .25);
+    return { fans: .45 + .55 * opening, dorsal: .92 + .08 * opening };
+  }
+  if (state.phase === "fold" || state.phase === "yield") {
+    const closure = ease(state.alarm);
+    return { fans: folded + (state.phase === "yield" ? .45 : .96) * closure, dorsal: closure };
+  }
+  return { fans: folded, dorsal: folded };
+}
 // Radians the back tips toward the shore-side camera while the fans are open.
 export const lionfishLean = state => LION.lean * ease(state.alarm);
-// Pixels of the stick's travel inside which this fish stays calm (the stick: reef-aim.mjs).
-export function lionfishCalmStick(patience, range = 48, swim = 22) {
-  const pace = lionfishCalmPace(patience);
-  return pace >= 1 ? range : swim + (pace - .4) / .6 * (range - swim);
-}
 export const lionfishDistance = (state, captain) =>
   captain ? Math.hypot(captain.x - state.position.x, captain.z - state.position.z) : Infinity;
 
-function tick(state, captain, open, dt) {
+function phase(state, name, duration) {
+  state.phase = name;
+  state.elapsed = 0;
+  state.duration = duration;
+}
+
+function flinch(state, captain, d) {
+  if (state.startled) return;
+  state.startled = true;
+  state.startles++;
+  const p = state.position;
+  const side = state.side || (p.x > captain.x + .15 ? 1 : -1);
+  const dx = (p.x - captain.x) / (d || 1) + side * .8;
+  const dz = (p.z - captain.z) / (d || 1) * .7;
+  const n = Math.hypot(dx, dz) || 1;
+  state.flinch = { x: p.x + dx / n * LION.flinch, z: p.z + dz / n * LION.flinch };
+}
+
+function finRhythm(state, captain, collecting, d, dt) {
+  const { position: p } = state;
+  const pace = captain?.pace ?? 0;
+  const last = state.previous;
+  state.previous = captain ? { x: captain.x, z: captain.z } : null;
+  if (state.progress < LION.steps && (!collecting || d >= LION.seen)) {
+    phase(state, "rest", 0);
+    state.advance = 0;
+    state.startled = false;
+    state.flinch = null;
+    state.side = 0;
+    state.bold = false;
+    state.alarm = Math.max(0, state.alarm - dt * 1.5);
+    return;
+  }
+  // Swimming into the warning is a hurried try just as much as swimming on under the open fins.
+  const help = Math.min(6, Math.floor((state.startles + state.hurried) / 2));
+  // After several startles a short push under the open fins is forgiven. Swimming on all the way never is.
+  const forgiven = help >= 2 ? .14 * help : 0;
+  const warning = () => (state.laps === 0 ? 1.4 : .98) + state.random() * .25 + .18 * Math.min(4, help);
+  // The signal never waits for good: a captain who stays close, or keeps coming, still sees all of it.
+  if ((state.phase === "approach" || state.phase === "yield") && state.elapsed > state.duration + LION.patience) state.bold = true;
+  const plain = state.bold || help >= 2 || !captain?.room;
+  const readable = plain || captain.room.clear(p, 1.03, 18);
+  const stayingClear = plain || captain.room.clear(p, 1.02, 9);
+  if (state.phase === "rest") phase(state, "approach", 2.55 + state.random() * .8);
+  state.elapsed += dt;
+  const t = clamp01(state.elapsed / state.duration);
+  if (!stayingClear && (state.phase === "warning" || state.phase === "open")) {
+    // Fold before the captain passes across the fins. A rush during the
+    // open signal still counts as one startle.
+    if (state.phase === "open" && pace > .12) flinch(state, captain, d);
+    else if (state.phase === "warning") state.hurried++;
+    phase(state, "yield", .36);
+  }
+  if (state.phase === "approach") {
+    if (last && pace > .12) {
+      const gain = Math.hypot(last.x - p.x, last.z - p.z) - d;
+      // A swimming step toward the fish counts. Very close in, a small sideways
+      // step also counts while the fish is making space beside the helmet.
+      const step = Math.hypot(last.x - captain.x, last.z - captain.z);
+      const give = d < LION.beside ? step : d < 2.8 && gain >= -.01 ? step * .52 : 0;
+      if (step < .22) state.advance += Math.max(0, gain, give);
+    }
+    if (t === 1 && readable) phase(state, "warning", warning());
+  } else if (state.phase === "yield") {
+    state.alarm = Math.max(0, state.alarm - dt * 5);
+    if (state.elapsed >= state.duration && readable) {
+      if (state.startled) {
+        state.laps++;
+        state.idle++;
+        state.bold = false;
+        state.advance = 0;
+        state.startled = false;
+        state.flinch = null;
+        phase(state, "rest", 0);
+      } else phase(state, "warning", warning());
+    }
+  } else if (state.phase === "warning") {
+    // Flare quickly enough to read the silhouette, then pause halfway open.
+    state.alarm = (state.laps === 0 ? .8 : .69) * ease(t / .54);
+    if (t === 1) phase(state, "open", 1.42 + state.random() * .53 - .13 * Math.min(4, help));
+    state.rush = 0;
+  } else if (state.phase === "open") {
+    state.alarm = Math.min(1, state.alarm + dt * 4);
+    if (pace > .12) state.rush += dt;
+    if (state.rush > forgiven) flinch(state, captain, d);
+    if (t === 1) {
+      const near = LION.near + (LION.steps - 1 - state.progress) * .42 + .12 * Math.min(4, help);
+      if (!state.startled && d <= near && state.advance >= .62 - .07 * Math.min(4, help)) {
+        state.progress++;
+        state.fill = state.progress / LION.steps;
+        state.idle = -1;
+      }
+      phase(state, "fold", state.progress === LION.steps ? 1.05 : .82);
+    }
+  } else {
+    state.alarm = 1 - ease(t);
+    state.flinch = null;
+    if (t === 1) {
+      state.laps++;
+      state.idle++;
+      state.bold = false;
+      state.advance = 0;
+      state.startled = false;
+      state.caught = state.progress === LION.steps;
+      phase(state, "rest", 0);
+    }
+  }
+}
+
+// Too close to come any nearer: with the captain still, the folded fish eases off to clear water, straight
+// away if it can, else round the captain. The place is kept until it gets there or the captain swims.
+function easeOff(state, captain, d) {
+  if (state.phase !== "approach" || captain.pace > .12) return null;
+  const { position: p, entry } = state;
+  if (state.ease) return Math.hypot(state.ease.x - p.x, state.ease.z - p.z) > .05 ? state.ease : null;
+  if (state.still <= .5 || d >= LION.beside) return null;
+  const away = Math.atan2(p.z - captain.z, p.x - captain.x);
+  for (const turn of [0, .5, -.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, Math.PI]) {
+    const x = captain.x + Math.cos(away + turn) * LION.apart, z = captain.z + Math.sin(away + turn) * LION.apart;
+    if (Math.hypot(x - entry.x, z - entry.z) <= LION.leash && lionfishClear(x, z)) return { x, z };
+  }
+  return null;
+}
+
+function tick(state, captain, collecting, dt) {
   const { position: p, entry } = state;
   state.clock += dt;
   const d = lionfishDistance(state, captain);
   const minded = d < LION.seen;
-  const pace = minded ? captain.pace ?? 0 : 0;
-  const fast = minded && pace > lionfishCalmPace(state.patience);
-  if (fast) {
-    if (!state.startled) {
-      state.startled = true;
-      state.startles++;
-      state.patience += LION.bump;
-    }
-    state.hold = LION.hold;
-  } else if (state.startled) {
-    state.hold -= dt;
-    if (state.hold <= 0) state.startled = false;
-  }
-  // Every second with the fans open it grows a little more used to this captain.
-  if (state.startled) state.patience += dt;
-  state.alarm = clamp01(state.alarm + (state.startled ? dt / LION.open : -dt / LION.fold));
-  state.still = minded && pace === 0 && !state.startled ? state.still + dt : 0;
+  finRhythm(state, captain, collecting, d, dt);
+  state.still = minded && !(captain.pace > .12) && state.phase === "approach" ? state.still + dt : 0;
+  state.ease = minded ? easeOff(state, captain, d) : null;
 
-  // Where it would like to be: backing off from a fast captain, drifting to one
-  // who waits, else home. Always inside the leash and clear of the rocks.
+  // Move one step if startled and keep the fins beside the helmet throughout.
   let tx = entry.x, tz = entry.z, speed = LION.drift, face = entry.heading, aside = 0, give = 0;
   if (minded) {
     const ux = (p.x - captain.x) / (d || 1), uz = (p.z - captain.z) / (d || 1);
     const toCaptain = Math.atan2(-ux, -uz);
     // Open, it shows both fans to the shore side; calm, it turns to the captain as the bubble fills.
-    face = state.startled || state.alarm > .5
+    face = state.alarm > .5
       ? Math.max(-LION.front, Math.min(LION.front, turnTo(0, toCaptain)))
       : entry.heading + turnTo(entry.heading, toCaptain) * ease(state.fill);
     // Where the fish stands on the screen beside the captain's helmet, in metres across and up.
@@ -140,14 +254,30 @@ function tick(state, captain, open, dt) {
     const girth = LION.girth + LION.fan * lionfishSpread(state);
     // The side it is on already, and the left (-x) when it is straight ahead, for the chart stands
     // on the right. It never crosses behind the captain to the other side.
-    const side = sx > .15 ? 1 : -1;
+    // Keep the chosen side through the approach and the signal. Switching
+    // under an advancing helmet would drag the fins right through it.
+    if (captain.room) {
+      const sameSide = sx > .15 ? 1 : -1;
+      const next = p.x + state.side * .62;
+      const roomLeft = Math.hypot(next - entry.x, p.z - entry.z) <= LION.room && lionfishClear(next, p.z);
+      const folded = state.phase === "approach" || state.phase === "yield";
+      if (!state.side || folded && sameSide !== state.side && (Math.abs(sx) > 1 || !roomLeft))
+        state.side = sameSide;
+    }
+    const side = state.side || (sx > .15 ? 1 : -1);
     // How far the fish reaches under the helmet or the body below it.
-    const overlap = sy < LION.helmet + girth + LION.ahead && sy > -LION.body ? LION.helmet + girth + LION.margin - Math.abs(sx) : 0;
-    if (state.startled) {
-      // A short step away from the captain and out to the side, where the open fans show past the helmet.
-      const rx = ux + side * .8, rz = uz * .7, r = Math.hypot(rx, rz) || 1;
-      tx = entry.x + rx / r * LION.flinch;
-      tz = entry.z + rz / r * LION.flinch;
+    const helmetOverlap = sy < LION.helmet + girth + LION.ahead && sy > -LION.body
+      ? LION.helmet + girth + LION.margin - Math.abs(sx) : 0;
+    // Swimming stretches the body behind the helmet. Keep the warning fin
+    // outside that silhouette too, even when the stick is turning across it.
+    const torsoX = p.x - captain.x;
+    const torsoY = (captain.z - p.z) * Math.sin(pitch) + (p.y - helmet.y + .75) * Math.cos(pitch);
+    const torsoOverlap = captain.pace > .12 && Math.abs(torsoY) < girth + 1.25
+      ? .6 + girth + LION.margin - side * torsoX : 0;
+    const projectedRoom = captain.room?.sidestep(p, .98, side) ?? 0;
+    const overlap = Math.max(helmetOverlap, torsoOverlap, projectedRoom);
+    if (state.flinch) {
+      ({ x: tx, z: tz } = state.flinch);
       speed = LION.retreat * ease(state.alarm * 1.6);
     } else if (state.still > LION.wait && d > LION.near * .8) {
       // A captain who waits is joined: the fish drifts to that place beside, as far as its leash lets it.
@@ -156,15 +286,20 @@ function tick(state, captain, open, dt) {
       const far = Math.min(LION.leash, h);
       tx = entry.x + hx / h * far;
       tz = entry.z + hz / h * far;
+    } else if (state.ease) {
+      ({ x: tx, z: tz } = state.ease);
+      speed = LION.retreat;
     } else if (d < LION.near) {
-      // Beside a captain who moves gently it stays where it is.
+      // It stays where it is while the captain acts.
       tx = p.x;
       tz = p.z;
     }
-    if (overlap > 0) {
-      // It gives way sideways, only as far and as fast as the overlap asks; the bubble goes on filling.
+    if (state.ease) state.side = 0; // it may come out on the captain's other side
+    else if (overlap > 0) {
+      // It gives way sideways, only as far and as fast as the overlap asks.
       aside = side * overlap;
-      give = Math.min(state.startled ? LION.dart : LION.yield, overlap * LION.give);
+      const cap = projectedRoom > .4 ? 3.6 : state.startled && state.phase === "open" ? LION.dart : LION.yield;
+      give = Math.min(cap, overlap * LION.give);
     }
   }
   const gx = tx - p.x, gz = tz - p.z, gap = Math.hypot(gx, gz);
@@ -188,7 +323,11 @@ function tick(state, captain, open, dt) {
     // The step aside, on top of whatever else it does. Stopped by a rock or the end of its room, it
     // backs away from the shore instead.
     const step = Math.min(Math.abs(aside), give * dt), was = Math.hypot(p.x - entry.x, p.z - entry.z);
-    for (const [sx, sz] of [[Math.sign(aside) * step, 0], [0, -step]]) {
+    const down = captain.room?.belowHead(p) ? 1 : -1;
+    const inward = Math.sign(entry.x - p.x);
+    const along = [[0, step * down], [0, -step * down]];
+    if (captain.room) along.push([inward * step * .24, step * down * .95], [inward * step * .24, -step * down * .95]);
+    for (const [sx, sz] of [[Math.sign(aside) * step, 0], [Math.sign(aside) * step * .7, -step * .7], ...along]) {
       const nx = p.x + sx, nz = p.z + sz, out = Math.hypot(nx - entry.x, nz - entry.z);
       if ((out > LION.room + 1e-6 && out > was) || !lionfishClear(nx, nz)) continue;
       p.x = nx;
@@ -201,11 +340,16 @@ function tick(state, captain, open, dt) {
   const swing = turnTo(p.heading, face), rate = Math.sign(swing) * Math.min(Math.abs(swing), LION.turn * dt);
   p.heading += rate;
   state.turn += (Math.max(-1, Math.min(1, swing * 1.4)) - state.turn) * Math.min(1, dt * 6);
-  p.y = height(p.x, p.z, state.clock, entry.sway ?? 0);
+  const base = height(p.x, p.z, state.clock, entry.sway ?? 0);
+  let rise = state.phase === "warning" || state.phase === "open" ? state.rise : 0;
+  if (captain?.room && (state.phase === "yield" || state.phase === "approach" && state.elapsed > state.duration)) {
+    // A rock can stop the sideways step. Find enough room above or below
+    // the helmet while the fins are folded, then keep that height in the cue.
+    rise = [-.47, .55, 1.1, 1.65, 2.2, 2.75].find(dy => captain.room.clear({ ...p, y: base + dy }, 1.04, 23)) ?? state.rise;
+  }
+  state.rise += Math.sign(rise - state.rise) * Math.min(Math.abs(rise - state.rise), .96 * dt);
+  p.y = base + state.rise;
 
-  const filling = open && d < LION.near && !state.startled && state.alarm < .4;
-  state.fill = clamp01(state.fill + (filling ? dt / LION.dwell : -dt / (state.startled ? LION.startleDrain : LION.drain)));
-  if (state.fill >= 1) state.caught = true;
 }
 
 // `captain`: { x, z, pace, helmet: { x, y, z } } in the same water, or null; `helmet` is the middle
@@ -226,9 +370,3 @@ export function stepLionfish(state, captain, dt, open = true) {
 export const newArrival = record =>
   storyCollected(record?.counts) && !(record.counts[LIONFISH_ID] > 0) ? LIONFISH_ID : null;
 export const arrivalLine = "산호 벽에 새 물고기가 왔단다. 쏠배감펭이란다.";
-
-export const lionWords = {
-  fast: "천천히 다가가요",
-  calm: "곁에 가만히 있어요",
-  label: "살금살금",
-};

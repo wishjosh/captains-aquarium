@@ -2,16 +2,17 @@
 // same shapes and places as the camera of chapter three. The captain walks to the rail on the
 // dolphin's side and stops: he turns to that water and raises the camera by himself, the screen
 // goes dark for a moment, and the far sea is there through the lens. That look stays as it is:
-// the dolphin goes by, and one press of the button takes the photograph. The button is up only
+// hold the button and release when the frame lights up on the dolphin. The button is up only
 // through the camera, and it only ever takes a photograph.
-import { TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid53";
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid53";
-import { drawn, newWalker, walkIntent } from "./harbor-rules.mjs?v=kid53";
-import { finCount } from "./far-gate.mjs?v=kid53";
-import { finProfiles } from "./far-dolphin.mjs?v=kid53";
-import { camera } from "./far-turtle-view.mjs?v=kid53";
+import { TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid54";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid54";
+import { drawn, newWalker, walkIntent } from "./harbor-rules.mjs?v=kid54";
+import { finCount } from "./far-gate.mjs?v=kid54";
+import { finProfiles } from "./far-dolphin.mjs?v=kid54";
+import { camera } from "./far-turtle-view.mjs?v=kid54";
+import { handPhoto } from "./hand-photo.mjs?v=kid54";
 import { LEAP, LEAVE, LOOK, NEAR, PASS, RAISE, START, SWIM, deckWalk, deckWords as words, leapAt, leapPlace, nextVisitor,
-  passAt, passOver, placeFor, pressFin, pressLeap, railSpot, raiseDue, raiseStep, recordFin, swimAt, wayTo } from "./far-deck-rules.mjs?v=kid53";
+  passAt, passOver, placeFor, finWindow, leapWindow, railSpot, raiseDue, raiseStep, recordFin, swimAt, wayTo } from "./far-deck-rules.mjs?v=kid54";
 
 export { NEAR, LEAVE };
 const THREE_TIME = 3.2, WHISTLE = 4.5, BADGE_TIME = 2.2;
@@ -35,7 +36,7 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
     hud.append(node);
     return node;
   };
-  const dark = el("div", "deck-shade"), finder = el("div", "deck-finder"), aim = el("div", "deck-aim");
+  const dark = el("div", "deck-shade"), aim = el("div", "deck-aim");
   const button = el("button", "photo-button", "key art-key hand"), tag = el("div", "photo-subject", "tag"), three = el("figure", "deck-three");
   const signal = el("div", "compare-signal"), light = el("div", "photo-flash");
   button.type = "button";
@@ -46,22 +47,16 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
   rowSays.textContent = words.three;
   three.setAttribute("role", "status");
   three.append(row, rowSays);
-  for (const node of [dark, finder, aim, signal, light]) node.setAttribute("aria-hidden", "true");
+  for (const node of [dark, aim, signal, light]) node.setAttribute("aria-hidden", "true");
   dark.hidden = light.hidden = false;
-  button.addEventListener("pointerdown", event => {
-    if (event.button) return;
-    event.preventDefault();
-    asked = true;
-  });
-  button.addEventListener("click", () => { asked = true; });
-  button.addEventListener("contextmenu", event => event.preventDefault());
+  const cameraHand = handPhoto(hud, button, { start() { stop(); return true; } });
 
   const walker = newWalker(START.x, START.z, START.heading), spot = { x: 0, z: 0 }, subject = { x: 0, y: 0, z: 0 };
   // The dolphins photographed, in the order they were taken, and their prints.
   const caught = state.fins.flatMap((value, i) => value === 1 ? [i] : []), photos = new Map();
-  let asked = false, encounter = null, shot = null, lift = 0, threeLeft = 0, threeDue = false, flashLeft = 0, flashSlot = -1;
+  let encounter = null, shot = null, lift = 0, threeLeft = 0, threeDue = false, flashLeft = 0, flashSlot = -1;
   let visit = null, turn = 0, gap = .5, last = -1, againDue = caught.length < 2, heard = -9;
-  let quiet = WHISTLE, said = "", saidLeft = 0, glow = 0;
+  let quiet = WHISTLE, glow = 0;
   // `wait`: how long the captain has stood still at the dolphin's rail. `walked`: he has taken a
   // step since the camera was last down. `pushed`: the thumb pushes the stick now. `ready`: at
   // that rail with the dolphin there. `hold`: how far his hands have brought the camera up.
@@ -102,6 +97,7 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
   }
   // The screen goes dark, `then` changes what is behind it, and it clears again.
   function darken(then) {
+    cameraHand.cancel();
     shade.way = 1;
     shade.then = then;
     button.hidden = true;
@@ -109,13 +105,11 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
   function raise(next) {
     look = { ...next, age: 0, round: -1, attempt: -1, sounded: 0, hit: null };
     lift = 0;
-    saidLeft = 0;
     sea.raise(true);
     sea.lens.look(next.kind === "fin" ? { bearing: LOOK.bearings[next.id], ...LOOK.fin } : LOOK.leap);
     sea.lens.light(next.kind === "fin" ? 0 : .5, next.kind === "fin" ? -.1 : LOOK.leap.bearing - .022);
     sea.lightOn(null, 0, 0);
     tag.hidden = signal.hidden = true;
-    finder.hidden = false;
     point(null);
   }
   function lower() {
@@ -126,7 +120,6 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
     lift = 0;
     sea.raise(false);
     sea.still();
-    finder.hidden = true;
     wait = hold = 0;
     walked = false;
   }
@@ -244,6 +237,21 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
   }
 
   // ---- Through the camera ----
+  function shutter(dt, target, good, enabled, frame) {
+    button.hidden = !enabled;
+    return cameraHand.step(dt, target, { enabled, valid: good, ...frame, subject: look });
+  }
+  const screenPoint = p => ({ x: (p.x + 1) * hud.clientWidth / 2, y: (1 - p.y) * hud.clientHeight / 2 });
+  function leapFrame(jump) {
+    const marks = sea.lens.leapPoints(jump).map(screenPoint);
+    const xs = marks.map(p => p.x), ys = marks.map(p => p.y);
+    const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+    return {
+      target: { x: (left + right) / 2, y: (top + bottom) / 2 },
+      width: Math.max(126, right - left + 48), height: Math.max(82, bottom - top + 54), wide: jump.air,
+      subjectBottom: jump.air ? bottom : undefined,
+    };
+  }
   function take(time) {
     const id = look.id, fresh = recordFin(state, id);
     flash();
@@ -255,6 +263,7 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
     }
     save();
     look.hit = { age: 0, text: fresh ? words.taken[caught.length - 1] : words.again };
+    button.hidden = true;
     flashSlot = caught.indexOf(id);
     flashLeft = BADGE_TIME;
   }
@@ -269,21 +278,13 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
     if (look.hit) {
       look.hit.age += dt;
       if (look.hit.age >= LOOK.hold && !shade.way) darken(lower);
-    } else if (asked && playable) {
-      const result = pressFin(pose.time);
-      if (result === "hit") take(time);
-      else {
-        // Too soon or too late costs nothing: the reason shows, and the dolphin comes by again.
-        said = result === "early" ? words.under : words.dived;
-        saidLeft = LEAP.said;
-      }
     }
     lift = clamp(lift + dt / (look.hit ? .25 : -.5), 0, 1);
     sea.lens.swim(look.id, pose, time, dt, lift);
     sea.lens.light(0, -.1);
-    button.hidden = !playable || !!look.hit || shade.way > 0;
-    // The reason for a press too soon or too late is gone once the fin is out again.
-    line(look.hit ? look.hit.text : saidLeft > 0 && !pose.up ? said : words.lens, true);
+    const target = screenPoint(sea.lens.project(sea.lens.finPoint(look.id, pose)));
+    if (shutter(dt, target, finWindow(pose, cameraHand.help), playable && !look.hit && shade.way <= 0, { width: 126 })) take(time);
+    line(look.hit?.text ?? "", true);
   }
   function leapLook(dt, playable, time) {
     look.age += dt;
@@ -296,23 +297,17 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
     }
     sea.lens.leap(jump, time, dt);
     sea.lens.light(.5 + .32 * smooth(look.age / 2), LOOK.leap.bearing - .022);
-    button.hidden = !playable || shade.way > 0;
-    if (asked && playable) {
-      const result = pressLeap(jump.time);
-      if (result === "hit") {
-        won = { age: 0, after: 0, jump: { ...jump }, time: jump.time };
-        stop();
-        flash();
-        cue("shot");
-        const picture = sea.lens.leapPhoto(jump, time);
-        if (picture) keep(picture);
-        button.hidden = true;
-      } else {
-        said = words[result];
-        saidLeft = LEAP.said;
-      }
+    const { target, ...frame } = leapFrame(jump);
+    if (shutter(dt, target, leapWindow(jump, cameraHand.help), playable && shade.way <= 0, frame)) {
+      won = { age: 0, after: 0, jump: { ...jump }, time: jump.time };
+      stop();
+      flash();
+      cue("shot");
+      const picture = sea.lens.leapPhoto(jump, time);
+      if (picture) keep(picture);
+      button.hidden = true;
     }
-    line(saidLeft > 0 && !jump.air ? said : words.ready, true);
+    line("");
   }
   // The photograph is taken: the leap goes on slowly, and then the whole school leaps.
   function climax(dt, time) {
@@ -346,14 +341,12 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
       } else if (shade.way < 0 && shade.level === 0) shade.way = 0;
       dark.style.opacity = shade.level;
     }
-    if (saidLeft > 0) saidLeft -= dt;
     if (flashLeft > 0) flashLeft -= dt;
     let done = false, place = null;
     if (!look) place = deck(dt, playable && shade.way <= 0, time);
     else if (won) done = climax(dt, time);
     else if (look.kind === "fin") finLook(dt, playable, time);
     else leapLook(dt, playable, time);
-    asked = false;
     // As the camera comes up its frame closes on the dolphin, before the far sea takes the screen.
     aim.hidden = !!look || !shot;
     if (!aim.hidden) {
@@ -361,7 +354,7 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
       aim.style.transform = `translate(-50%, -50%) translate(${at.x}px, ${at.y}px) scale(${close.toFixed(3)})`;
     }
     const pose = drawn(walker);
-    sea.drawCaptain({ ...pose, phase: walker.phase, moving: walker.moving, jog: walker.jog, hold: look ? 0 : hold }, time);
+    sea.drawCaptain({ ...pose, phase: walker.phase, moving: walker.moving, jog: walker.jog, hold: look ? cameraHand.pose : hold }, time);
     sea.follow(pose, dt, place?.sea ?? null);
     badges("fin", [0, 1, 2].map(i => Number(i < caught.length)), flashLeft > 0 ? flashSlot : -1, caught.map(id => profiles[id]));
     if (!done) return false;
@@ -374,11 +367,12 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
     get shutter() { return button.hidden ? null : button; },
     // While the camera is up there is nothing to steer.
     get looking() { return !!look || shade.way > 0; },
-    press() { if (!button.hidden) asked = true; return !button.hidden; },
+    press() { return cameraHand.press(); },
     get view() { return { visit, won, look, near: !!encounter?.near, caught: [...caught], turn, shade: shade.level, through: sea.through,
       wait, raising: !!shot, ready }; },
     dispose() {
-      for (const node of [dark, finder, aim, button, tag, three, signal, light]) node.remove();
+      cameraHand.dispose();
+      for (const node of [dark, aim, button, tag, three, signal, light]) node.remove();
       point(null);
     },
   };

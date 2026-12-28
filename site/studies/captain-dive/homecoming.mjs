@@ -1,11 +1,12 @@
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid53";
-import { readYearRecords, yearProgress, yearSeason } from "./reef-year.mjs?v=kid53";
-import { careStore } from "./care-rules.mjs?v=kid53";
-import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid53";
-import { restoreKey } from "./reef-restore-state.mjs?v=kid53";
-import { afterKeyPress } from "./button.mjs?v=kid53";
-import { edgeMark } from "./reef-compare.mjs?v=kid53";
-import { homeParts, homeRecord, matchNote, notes, route, rubBubble, safePhoto } from "./homecoming-rules.mjs?v=kid53";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid54";
+import { readYearRecords, yearProgress, yearSeason } from "./reef-year.mjs?v=kid54";
+import { careStore } from "./care-rules.mjs?v=kid54";
+import { chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid54";
+import { restoreKey } from "./reef-restore-state.mjs?v=kid54";
+import { afterKeyPress } from "./button.mjs?v=kid54";
+import { edgeMark } from "./reef-compare.mjs?v=kid54";
+import { finger } from "./gesture-finger.mjs?v=kid54";
+import { gestureHint, homeParts, homeRecord, matchNote, notes, route, safePhoto } from "./homecoming-rules.mjs?v=kid54";
 
 const $ = id => document.getElementById("home-" + id);
 const query = new URLSearchParams(location.search);
@@ -21,7 +22,7 @@ const button = (classes,label) => {
   el.setAttribute("aria-label",label);
   return el;
 };
-const art = name => name + "?v=kid53";
+const art = name => name + "?v=kid54";
 const fallback = art("compare-grouper-past.png");
 const records = readYearRecords({ getItem: key => localStorage.getItem(key) });
 const progress = yearProgress(records.farDone, records.year, records.care);
@@ -33,6 +34,9 @@ let switching=false;
 let touch = null, drag = null, selected = null, previous, shotLeft = 0, snapped = false, message = "";
 const keys = new Set();
 const cards = new Map(), slots = new Map();
+const homeFinger = $("finger"), action = $("action"), filmLeft = $("film-left");
+homeFinger.innerHTML = finger;
+let lastAction = -Infinity;
 
 function copyState(apply, released = false) {
   const update = current => {
@@ -179,8 +183,9 @@ function endDrag(e) {
 }
 
 function resetTouch() {
-  if (touch?.surface.hasPointerCapture(touch.id)) touch.surface.releasePointerCapture(touch.id);
+  const held = touch;
   touch=null;
+  if (held?.surface.hasPointerCapture(held.id)) held.surface.releasePointerCapture(held.id);
   keys.clear();
   $("touch").hidden=true;
 }
@@ -203,9 +208,10 @@ function moveSea(e) {
   const p=at(e), last=touch;
   if (sea.close) {
     const delta=Math.min(38,Math.hypot(p.x-last.x,p.y-last.y));
-    const sealed=sea.release.wear<1;
+    const before = sea.release.wear;
     sea.rub(p,last,delta);
-    if(sealed && sea.release.wear>=1) audio.tone(435,270,.14,.075);
+    if (sea.release.wear > before) lastAction = performance.now();
+    if (before < 1 && sea.release.wear >= 1) audio.tone(435,270,.14,.075);
   }
   last.x=p.x;
   last.y=p.y;
@@ -221,6 +227,33 @@ function letSea(e) {
 
 function line(text) {
   if (message!==text) $("sea-line").textContent=message=text;
+}
+
+function showGesture(now) {
+  const close = sea.close, width = $("water").clientWidth, height = $("water").clientHeight;
+  const remaining = close ? 1 - sea.release.wear : 0;
+  action.hidden = false;
+  homeFinger.hidden = (close && remaining <= 0) || !gestureHint(now, lastAction);
+  homeFinger.classList.toggle("rub", !!close);
+  filmLeft.hidden = !close || remaining <= 0;
+  if (close) {
+    const { x, y, ry } = sea.bubbleBox();
+    action.style.left = Math.max(118, Math.min(width - 118, x)) + "px";
+    action.style.top = Math.min(height - 64, y + ry + 14) + "px";
+    homeFinger.style.left = x + "px";
+    homeFinger.style.top = y + "px";
+    filmLeft.value = Math.ceil(remaining * 100);
+    line(remaining <= 0 ? "손을 떼고 기다려 줘요." : "물방울을 살살 문질러요.");
+  } else {
+    action.style.left = homeFinger.style.left = width * .5 + "px";
+    action.style.top = height * .76 + "px";
+    homeFinger.style.top = (height * .76 - 78) + "px";
+    const next = route[sea.waypoint], dx = next.x - sea.player.x, dy = next.z - sea.player.z;
+    const gap = Math.hypot(dx, dy) || 1;
+    homeFinger.style.setProperty("--swim-x", 28 * dx / gap + "px");
+    homeFinger.style.setProperty("--swim-y", 28 * dy / gap + "px");
+    line("손가락을 밀어 함께 헤엄쳐요.");
+  }
 }
 
 function seaMarker() {
@@ -244,10 +277,10 @@ async function beginSea() {
   try {
     if (state.part==="release") await enterClose(false);
     else {
-      const { homeSea }=await import("./homecoming-sea.mjs?v=kid53");
+      const { homeSea }=await import("./homecoming-sea.mjs?v=kid54");
       sea=await homeSea($("canvas"),state.waypoint);
       // Fetch the front view's code while the captain walks through the kelp.
-      import("./homecoming-close.mjs?v=kid53").catch(()=>{});
+      import("./homecoming-close.mjs?v=kid54").catch(()=>{});
     }
     sea.resize();
     sea.draw(0,0,0,false);
@@ -262,10 +295,12 @@ async function beginSea() {
 async function enterClose(wave) {
   switching=true;
   resetTouch();
+  lastAction = -Infinity;
+  action.hidden = homeFinger.hidden = true;
   const curtain=$("wave");
   if(wave&&!motion.matches){curtain.hidden=false;curtain.dataset.flow="in";}
   try {
-    const {openCloseView}=await import("./homecoming-close.mjs?v=kid53");
+    const {openCloseView}=await import("./homecoming-close.mjs?v=kid54");
     const placement=openCloseView($("close"),$("film"));
     if (wave&&!motion.matches) await Promise.all([placement,new Promise(done=>setTimeout(done,425))]);
     sea=await placement;
@@ -274,7 +309,6 @@ async function enterClose(wave) {
     sea.resize();
     sea.draw(0,0,0,false);
     $("bearing").hidden=true;
-    line("물방울을 살살 문질러요.");
     if(wave&&!motion.matches){
       curtain.dataset.flow="out";
       setTimeout(()=>{curtain.hidden=true;},600);
@@ -298,6 +332,7 @@ function frame(now) {
   const dx=(touch?touch.x-touch.ox:0)/32+Number(keys.has("ArrowRight"))-Number(keys.has("ArrowLeft"));
   const dz=(touch?touch.y-touch.oy:0)/32+Number(keys.has("ArrowDown"))-Number(keys.has("ArrowUp"));
   const length=Math.max(1,Math.hypot(dx,dz));
+  if (!sea.close && Math.hypot(dx,dz) >= .18) lastAction = now;
   sea.draw(dx/length,dz/length,dt,!!touch);
   if (sea.waypoint!==state.waypoint && state.part==="sea") copyState(current=>({...current,waypoint:sea.waypoint}));
   if (sea.ready && state.part==="sea") {
@@ -305,7 +340,7 @@ function frame(now) {
     enterClose(true).catch(console.error);
     return;
   }
-  line(sea.close ? sea.release.wear>=1 ? "가만히 기다려 줘요." : "물방울을 살살 문질러요." : "손가락을 밀어 함께 헤엄쳐요.");
+  showGesture(now);
   seaMarker();
   if (!snapped && sea.close && sea.release.done) {
     snapped=true;

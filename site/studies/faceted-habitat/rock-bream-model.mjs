@@ -1,6 +1,6 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {clone} from './runtime/vendor/SkeletonUtils.js?v=kid53';
-import {colourSnapper} from './snapper-appearance.mjs?v=kid53';
+import {clone} from './runtime/vendor/SkeletonUtils.js?v=kid54';
+import {colourSnapper} from './snapper-appearance.mjs?v=kid54';
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
 const vec=(x,y,z)=>new T.Vector3(x,y,z);
 // Native rest axes: X lateral, +Y tail, +Z back. Warp all attached surfaces together.

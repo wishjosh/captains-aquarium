@@ -29,6 +29,7 @@ export const tips = {
 export const hunt = {
   tracked: null, trackingTime: 0, trackingOff: 0, lastTrackPlace: null, duel: null, opponent: null, holdPointer: null,
   baitStock: 0, shownReach: undefined, shownAngle: undefined, station: null, chase: null,
+  lion: null, // the one lionfish that is being read now
 };
 // The task strip and what is open over the sea.
 export const task = {

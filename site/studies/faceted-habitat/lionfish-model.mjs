@@ -1,6 +1,6 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import { clone } from './runtime/vendor/SkeletonUtils.js?v=kid53';
-import { colourSnapper } from './snapper-appearance.mjs?v=kid53';
+import { clone } from './runtime/vendor/SkeletonUtils.js?v=kid54';
+import { colourSnapper } from './snapper-appearance.mjs?v=kid54';
 
 // Luna lionfish (Pterois lunulata) on the Quaternius Lionfish (Poly Pizza, CC0).
 // The source body, rig and swim are kept. The eyes take the breams' eye material, and the
@@ -541,7 +541,7 @@ export function createLionfish(asset, { length = LIONFISH_LENGTH } = {}) {
   eyeMesh.name = 'eyes';
   const triangles = meshes.reduce((n, { geometry: g }) => n + (g.index ? g.index.count : g.attributes.position.count) / 3, 0);
 
-  let time = 0, spread = .6, turn = 0, swim = 0, disposed = false, wave = 0;
+  let time = 0, spread = .6, dorsal = .6, turn = 0, swim = 0, disposed = false, wave = 0;
   // Share of a bend each bone takes, head to tail. TRIM straightens the small lean the source swim has.
   const bend = [0, .06, .10, .12, .12, .10], TRIM = .09, HEAD_TURN = .10;
   const spinePoints = new Float32Array(16 * 3);
@@ -550,7 +550,7 @@ export function createLionfish(asset, { length = LIONFISH_LENGTH } = {}) {
   const out = [0, 0, 0];
 
   function poseSpines() {
-    const p = spines.geometry.attributes.position, open = spread;
+    const p = spines.geometry.attributes.position, open = dorsal;
     for (let i = 0; i < SPINES; i++) {
       const u = i / (SPINES - 1);
       // Folded, the blades lie back and draw in a little, so they stop short of the soft dorsal fin.
@@ -734,7 +734,7 @@ export function createLionfish(asset, { length = LIONFISH_LENGTH } = {}) {
     // 0 folds the fins along the body, 1 opens the fans and raises the spines.
     setSpread(value) {
       if (disposed) return;
-      spread = clamp(finite(value, 'spread'), 0, 1);
+      dorsal = spread = clamp(finite(value, 'spread'), 0, 1);
       applyPose();
     },
     // 0 hovers in place, 1 is the slow cruise.
@@ -743,10 +743,11 @@ export function createLionfish(asset, { length = LIONFISH_LENGTH } = {}) {
       swim = clamp(finite(value, 'swim'), 0, 1);
       applyPose();
     },
-    setPose(seconds, opened = spread, steering = turn, cruising = swim) {
+    setPose(seconds, opened = spread, steering = turn, cruising = swim, crest = opened) {
       if (disposed) return;
       time = finite(seconds, 'time');
       spread = clamp(finite(opened, 'spread'), 0, 1);
+      dorsal = clamp(finite(crest, 'dorsal'), 0, 1);
       turn = clamp(finite(steering, 'turn'), -1, 1);
       swim = clamp(finite(cruising, 'swim'), 0, 1);
       applyPose();

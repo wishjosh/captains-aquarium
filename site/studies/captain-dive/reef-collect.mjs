@@ -1,31 +1,39 @@
 // Collecting: following a fish until it joins, the hold for the strong ones, and photographs.
-import { holdBubbleScale } from "./reef-size.mjs?v=kid53";
-import { gurnardCanTrack } from "./reef-gurnard.mjs?v=kid53";
-import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid53";
-import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid53";
-import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid53";
-import { sameLayer } from "./reef-sea.mjs?v=kid53";
-import { AIM, nudge } from "./reef-aim.mjs?v=kid53";
-import { clamp } from "./rules.mjs?v=kid53";
-import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid53";
+import { holdBubbleScale } from "./reef-size.mjs?v=kid54";
+import { GURNARD } from "./reef-gurnard.mjs?v=kid54";
+import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid54";
+import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid54";
+import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid54";
+import { sameLayer } from "./reef-sea.mjs?v=kid54";
+import { AIM, nudge } from "./reef-aim.mjs?v=kid54";
+import { clamp } from "./rules.mjs?v=kid54";
+import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid54";
 import {
   blend, TRACK_RADIUS, TRACK_SECONDS, FOLLOW_TRACK, FOLLOW_SWIM, followTrackStep, DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES,
   DUEL_SEARCH_ANGLE, duelStation, rockBlocksTrack, newDuel, makeDuelPlan, duelSignal, advanceDuel, baitDuel, duelRefuge,
   grouperRetreat, duelChase, steersAway, inTrackRange, LAP, RANGE,
-} from "./reef-motion.mjs?v=kid53";
-import { FOREST_EDGE } from "./reef-story.mjs?v=kid53";
-import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid53";
-import { readRecord, saveRecord } from "./reef-record.mjs?v=kid53";
-import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid53";
-import { setPick, refreshGuide } from "./reef-task.mjs?v=kid53";
+} from "./reef-motion.mjs?v=kid54";
+import { FOREST_EDGE } from "./reef-story.mjs?v=kid54";
+import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid54";
+import { readRecord, saveRecord } from "./reef-record.mjs?v=kid54";
+import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid54";
+import { setPick, refreshGuide } from "./reef-task.mjs?v=kid54";
 
 // Bait waits for the stage where gear is earned; its rules stay in reef-motion.
 export const baitOn = false;
 // Hold species open a press-and-release duel; the others are caught by following.
 export const isHoldDuel = (fish) => species[fish?.s]?.gesture === "hold";
-// The lionfish the captain is beside, if any. There the sector stays away.
-export const lionBeside = () => (sea.stage === "diving" && !hunt.opponent && sea.world.animals.find(f => f.lionfish && !f.caught &&
-  sameWater(f.node.position) && lionfishDistance(f.lionfish, sea.player) < LION.seen)) || null;
+// Read one lionfish at a time, even when two residents can see the captain.
+export function lionBeside() {
+  if (sea.stage !== "diving" || hunt.opponent || tips.routeShown) return hunt.lion = null;
+  if (hunt.lion && !hunt.lion.caught && canMeet(hunt.lion.s) &&
+      sameWater(hunt.lion.node.position) && lionfishDistance(hunt.lion.lionfish, sea.player) < LION.seen) return hunt.lion;
+  hunt.lion = nearestFish(LION.seen, p => sameWater(p) ? dist(sea.player, p) : Infinity, f => !!f.lionfish);
+  return hunt.lion;
+}
+export const gurnardBeside = () => sea.stage === "diving" && !hunt.opponent &&
+  nearestFish(GURNARD.far, p => sameWater(p) ? dist(sea.player, p) : Infinity,
+    f => f.gurnard && !f.gurnardBusy && (f.gurnard.plan || f.gurnard.attempts > 0 || dist(sea.player, f.node.position) < GURNARD.near)) || null;
 // A protected species already in the aquarium can still be met for a photo,
 // even when the bubble is full.
 export const canMeet = id => photoOnly(sea.record, id) || sea.outing.canJoin(id);
@@ -246,12 +254,14 @@ export const trackThreshold = f => isHoldDuel(f) ? DUEL.hookSeconds
   : f.e.lap ? LAP.seconds : runsFast(f) ? FOLLOW_TRACK.seconds : TRACK_SECONDS;
 export function updateTracking(dt) {
   const active = waterPose(sea.player.x, sea.player.z) > 0.97 && sea.stage === "diving";
+  const gurnard = gurnardBeside(), lion = lionBeside();
+  const habit = gurnard?.gurnard.plan || lion && !lion.lionBusy && lion.lionfish.phase !== "rest";
   // Nothing can be collected on the way down or up the cliff.
   sea.world.radar.visible = active && sameWater(sea.player) && !sea.guard?.busy && !(chapters.restore?.byButton && !hunt.tracked) &&
-    !(!hunt.tracked && lionBeside()) && !chapters.today?.aiming &&
+    !habit && !(!hunt.tracked && (lion || gurnard)) && !chapters.today?.aiming &&
     // Beside spring's school the fan is put away, unless a fish to follow is nearer still.
     !(!hunt.tracked && sea.drive?.near && !nearestFish(Math.min(RANGE + .5, sea.drive.far), p => sameWater(p) ? dist(sea.player, p) : Infinity));
-  if (!active || chapters.chapterChase?.active || chapters.compare?.busy || chapters.restore?.busy || chapters.today?.busy || sea.outing.full) {
+  if (!active || habit || chapters.chapterChase?.active || chapters.compare?.busy || chapters.restore?.busy || chapters.today?.busy || sea.outing.full) {
     if (hunt.tracked?.e.lap) hunt.tracked.patrol.attempt = false;
     hunt.tracked = null;
     hunt.trackingTime = hunt.trackingOff = 0;
@@ -281,8 +291,8 @@ export function updateTracking(dt) {
       return Infinity;
     return rockBlocksTrack(sea.player, p, 0, 0.9, cliffs) ? Infinity : d;
   }
-  // The lionfish is never tracked: no sector, no gauge of pursuit, no button.
-  const canTrack = f => gurnardCanTrack(f.gurnard) && stingrayCanTrack(f.stingray) && !f.lionfish;
+  // Landings and fin cues have their own three-step collection.
+  const canTrack = f => !f.gurnard && !f.lionfish && stingrayCanTrack(f.stingray);
   if (sea.player.aimBase != null && !sea.player.fastTurn && !captureLocked && !sea.player.stroke && !sea.player.reverse) {
     // Respect the same depth, rock, distance and species filters as tracking.
     let best = Infinity, candidate;
@@ -319,7 +329,7 @@ export function updateTracking(dt) {
       missed(hunt.tracked);
       hunt.tracked.patrol.attempt = false;
     }
-    if ((hunt.tracked?.gurnard || hunt.tracked?.catshark) && hunt.trackingTime > 0) missed(hunt.tracked);
+    if (hunt.tracked?.catshark && hunt.trackingTime > 0) missed(hunt.tracked);
     hunt.tracked = switchTo || nearestFish(Infinity, search, canTrack);
     hunt.trackingTime = hunt.trackingOff = 0;
     if (hunt.tracked && !isHoldDuel(hunt.tracked) && sea.time >= tips.noticeUntil)

@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid53";
-import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid53";
-import { nurseryStage, stirGrowth } from "../site/studies/captain-dive/reef-nursery-rules.mjs?v=kid53";
-import { kelpFeedback } from "../site/studies/captain-dive/reef-restore-feedback.mjs?v=kid53";
-import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid53";
+import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid54";
+import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid54";
+import { nurseryStage, stirGrowth } from "../site/studies/captain-dive/reef-nursery-rules.mjs?v=kid54";
+import { kelpFeedback } from "../site/studies/captain-dive/reef-restore-feedback.mjs?v=kid54";
+import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid54";
 import {
   advanceRestore, clearedUrchin, farFromRestoration, GROW_SECONDS, normalizeRestore, outcrops, phase,
   restoreKey, restoreMode, restoreSites, restoreStore, safeRestoreMove,
-} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid53";
-import { DIM, FAINT, FAR, lightAt, steadySite, SWITCH } from "../site/studies/captain-dive/reef-restore-near.mjs?v=kid53";
-import { nearJobs } from "../site/studies/captain-dive/reef-restore-jobs.mjs?v=kid53";
-import { LEAVE, NEAR, nearStep, SHOT_TIME } from "../site/studies/captain-dive/reef-compare.mjs?v=kid53";
-import { jobNames, SECONDS } from "../site/studies/captain-dive/forest-rules.mjs?v=kid53";
-import { restoreWords } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid53";
+} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid54";
+import { DIM, FAINT, FAR, lightAt, revisitShoal, steadySite, SWITCH } from "../site/studies/captain-dive/reef-restore-near.mjs?v=kid54";
+import { nearJobs } from "../site/studies/captain-dive/reef-restore-jobs.mjs?v=kid54";
+import { LEAVE, NEAR, nearStep, SHOT_TIME } from "../site/studies/captain-dive/reef-compare.mjs?v=kid54";
+import { jobNames, SECONDS } from "../site/studies/captain-dive/forest-rules.mjs?v=kid54";
+import { restoreWords } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid54";
 
 class Storage {
   data = new Map();
@@ -24,6 +24,19 @@ class Storage {
   removeItem(key) { this.data.delete(key); }
 }
 const mode = query => restoreMode(new URLSearchParams(query));
+test("a school that was missed gathers for longer on its next pass without jumping", () => {
+  for (const hz of [30, 60]) {
+    let state = { age: 0, help: 0, close: 0 }, start, windows = [];
+    for (let i = 0; i < 14 * hz; i++) {
+      const next = revisitShoal(state, 1 / hz);
+      assert.ok(Math.abs(state.close - next.close) < .13);
+      if (next.together && !state.together) start = i;
+      if (!next.together && state.together) windows.push((i - start) / hz);
+      state = next;
+    }
+    assert.ok(windows[0] > .6 && windows[1] > windows[0] + .8);
+  }
+});
 test("chapter four requires the ordinary sea or its own exact trial query", () => {
   assert.deepEqual(mode(""), { trial: false });
   assert.deepEqual(mode("target=1"), { trial: false });
@@ -131,11 +144,13 @@ test("the arrow keeps to one bed until it is done or another is clearly closer",
     }
   }
 });
-test("one press does each job: the forest's planting, its name and its time", () => {
+test("the flag has a gesture, and planting and photography keep their own controls", () => {
   const jobs = nearJobs();
-  assert.equal(jobs.find.name, jobNames.p.name);
+  assert.equal(jobs.find.button, undefined);
+  assert.match(jobs.find.grip, /restore-flag-finger/);
+  assert.match(jobs.find.grip, /restore-flag-arrow/);
   assert.equal(jobs.plant.name, jobNames.p.name);
-  assert.ok(jobs.find.button.includes("<b>깃발 꽂기</b>"));
+
   assert.ok(jobs.plant.button.includes("<b>" + jobNames.p.press + "</b>"));
   assert.equal(jobs.photo.button, undefined, "the photo keeps chapter three's camera");
   assert.equal(jobs.photo.name, "작은 물고기");

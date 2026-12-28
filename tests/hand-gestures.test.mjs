@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { focusFrame, focusTime, releasePhoto } from "../site/studies/captain-dive/hand-photo-rules.mjs?v=kid53";
-import { measureLine, plantInCurrent, readLeaf } from "../site/studies/captain-dive/forest-hand-rules.mjs?v=kid53";
+import { focusFrame, focusTime, releasePhoto } from "../site/studies/captain-dive/hand-photo-rules.mjs?v=kid54";
+import { measureLine, plantInCurrent, readLeaf } from "../site/studies/captain-dive/forest-hand-rules.mjs?v=kid54";
 
 test("The frame settles on a moving part and keeps its corners within the viewport", () => {
   for (const [w, h] of [[412, 720], [320, 568], [844, 390]]) {
@@ -25,7 +25,17 @@ test("Only a ready release takes a picture and early releases make the next try 
   assert.equal(releasePhoto(true, false), false);
   assert.equal(releasePhoto(true), true);
   assert.ok(focusTime(1) < focusTime(0));
-  assert.ok(focusTime(20) > .2);
+  assert.ok(focusTime(3) > 0);
+  assert.equal(focusTime(4), 0, "after four short releases, a tap can take a ready picture");
+});
+
+test("A wide frame stays within a narrow screen and above the shutter", () => {
+  const point = { x: 135, y: 286 };
+  const frame = focusFrame(point, 320, 568, 1, 400, { top: 122, bottom: 388, subjectHeight: 172 });
+  assert.equal(frame.w, 296);
+  assert.equal(frame.x - frame.w / 2, 12);
+  assert.ok(frame.y - frame.h / 2 >= 122 && frame.y + frame.h / 2 <= 388);
+  assert.ok(frame.fits);
 });
 
 test("Reading a leaf needs a stroke up the length and a shaky hand gets a wider guide", () => {

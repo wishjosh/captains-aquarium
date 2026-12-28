@@ -1,14 +1,14 @@
 // Gathering urchins with the haenyeo: sixty seconds, no way to fail, only a best day.
 // Pure rules. The page draws them and the reef reads the same record for its kelp.
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid53";
-import { bottom, rocks, zAt } from "./reef-sea.mjs?v=kid53";
-import { outcrops, phase, restoreSites } from "./reef-restore-state.mjs?v=kid53";
-import { bareRocks } from "./reef-compare.mjs?v=kid53";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid54";
+import { bottom, rocks, zAt } from "./reef-sea.mjs?v=kid54";
+import { outcrops, phase, restoreSites } from "./reef-restore-state.mjs?v=kid54";
+import { bareRocks } from "./reef-compare.mjs?v=kid54";
 
 export const ROUND = 60, LAST_CALL = 10;
 export const FIELD = { x: 8.6, near: zAt(16.6), far: zAt(34.6) };
 // REACH is measured where a thing appears on screen, like the photo button.
-export const REACH = 1.6, LEAVE = 1.9, PICK = .32, SORRY = .9;
+export const REACH = 1.6, LEAVE = 1.9, PICK = .43;
 export const COUNTS = { big: 88, small: 15, abalone: 8 };
 export const lines = {
   small: "작은 성게는 더 자라게 두어요.",
@@ -26,7 +26,7 @@ export function randomFrom(seed) {
   };
 }
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const solid = [...outcrops, ...rocks, ...bareRocks.map(([x, d, w, , r]) => [x, zAt(d), w, r])];
+export const solid = [...outcrops, ...rocks, ...bareRocks.map(([x, d, w, h, r]) => [x, zAt(d), w, r, h])];
 export const openBed = (p, room = .3) => Math.abs(p.x) < FIELD.x - .4 && p.z < FIELD.near - .4 && p.z > FIELD.far + .4 &&
   solid.every(([x, z, rx, rz]) => ((p.x - x) / (rx + room)) ** 2 + ((p.z - z) / (rz + room)) ** 2 > 1);
 
@@ -64,7 +64,7 @@ export function layout(random) {
 }
 
 export function newRound(random = Math.random) {
-  return { left: ROUND, things: layout(random), mine: 0, theirs: 0, wait: 0, target: null, over: false };
+  return { left: ROUND, things: layout(random), queue: [], mine: 0, theirs: 0, wait: 0, target: null, over: false };
 }
 // The nearest thing within reach. It keeps the choice until another is clearly closer or it is left behind.
 export function reachFor(round, swimmer, onScreen = p => p) {
@@ -88,19 +88,19 @@ export function stepRound(round, dt) {
   round.over = round.left === 0 || !bigLeft(round);
   return round.over;
 }
-// "taken", or what stays on the rock, or null when there is nothing to press for.
+export function queuePick(round, t) {
+  if (round.over || t.kind !== "big" || t.gone || round.queue.includes(t)) return false;
+  round.queue.push(t);
+  return true;
+}
 export function pick(round) {
-  const t = round.target;
+  const t = round.queue[0];
   if (round.over || round.wait > 0 || !t || t.gone) return null;
-  if (t.kind !== "big") {
-    round.wait = SORRY;
-    return t.kind;
-  }
+  round.queue.shift();
   t.gone = true;
   round.mine++;
   round.wait = PICK;
-  round.target = null;
-  return "taken";
+  return t;
 }
 
 // The haenyeo works the far side of the bed from the captain, one urchin at a time.
@@ -109,12 +109,12 @@ export function newPartner(round) {
 }
 export function stepPartner(partner, captain, dt, open = true) {
   const { round } = partner;
-  if (partner.goal?.gone) partner.goal = null;
+  if (partner.goal?.gone || round.queue.includes(partner.goal)) partner.goal = null;
   // The last ones on the rock are the captain's.
   if (open && !partner.goal && bigLeft(round) > 14) {
     let least = Infinity;
     for (const t of round.things) {
-      if (t.gone || t.kind !== "big" || gap(t, captain) < 3.2) continue;
+      if (t.gone || t.kind !== "big" || round.queue.includes(t) || gap(t, captain) < 3.2) continue;
       const cost = gap(t, partner) + Math.max(0, 6 - gap(t, captain)) * .8;
       if (cost < least) { least = cost; partner.goal = t; }
     }

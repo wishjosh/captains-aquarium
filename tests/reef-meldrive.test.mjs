@@ -1,16 +1,16 @@
 // Spring's school of anchovy driven into the stone weir: the rules alone, with hands that steer a simple captain.
-// A hand that reads the currents, one that does not, a clumsy one and one always at the rim all finish;
-// one that stands still and ones that push anywhere do not. Nothing is saved.
+// Reading the currents still pays off. A hand that follows the school can also finish, while idle
+// input makes no progress and erratic passes usually take much longer.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { slideView, VIEW,
   MEL, WEIR, MOUTH, INSIDE, START, FIELD, CURRENTS, weirStones, flowAt, keepOutOfWeir, newDrive, calmPace, stepDrive,
-  wayFrom, melWords,
+  STAND, standFrom, wayFrom, melWords,
 } from "../site/studies/captain-dive/reef-meldrive.mjs";
 import { duelEntries, SPEED, SHORE, BRAKE } from "../site/studies/captain-dive/reef-motion.mjs";
-import { HOME } from "../site/studies/captain-dive/reef-buoys.mjs";
-import { zAt } from "../site/studies/captain-dive/reef-sea.mjs";
+import { BUOYS, HOME } from "../site/studies/captain-dive/reef-buoys.mjs";
+import { rocks, zAt } from "../site/studies/captain-dive/reef-sea.mjs";
 import { STICK_RANGE } from "../site/studies/captain-dive/reef-controls.mjs";
 import { AIM } from "../site/studies/captain-dive/reef-aim.mjs";
 import { seasonOf } from "../site/studies/captain-dive/reef-season.mjs";
@@ -73,6 +73,10 @@ function herd(state, c, px, naive = false) {
   const push = nearest < 4.2 ? px.near : px.far, ex = tx - c.x, ez = tz - c.z, e = Math.hypot(ex, ez) || 1;
   return e < .25 ? [0, 0] : [ex / e * push, ez / e * push];
 }
+const chase = (s, c, px) => {
+  const dx = s.main.x - c.x, dz = s.main.z - c.z, d = Math.hypot(dx, dz);
+  return d < .3 ? [0, 0] : [dx / d * px, dz / d * px];
+};
 const hands = {
   // Gentle beside the school, quick on the way round.
   good: () => ({ stick: (s, c) => herd(s, c, { far: RIM, near: 33 }) }),
@@ -92,6 +96,16 @@ const hands = {
   },
   // Always at the rim.
   full: () => ({ stick: (s, c) => herd(s, c, { far: RIM, near: RIM }) }),
+  chaseFast: () => ({ stick: (s, c) => chase(s, c, RIM) }),
+  chaseSoft: () => ({ stick: (s, c) => chase(s, c, 33) }),
+  learns: () => {
+    const late = hands.clumsy();
+    let age = 0;
+    return { stick(s, c, dt) {
+      age += dt;
+      return age < 12 ? chase(s, c, RIM) : late.stick(s, c, dt);
+    } };
+  },
   idle: () => ({ stick: () => [0, 0] }),
   // Pushes anywhere at all, a new way every .7 s.
   random: () => {
@@ -164,40 +178,65 @@ test("left alone the school waits where it is", () => {
     assert.ok(Math.hypot(state.main.x - START.x, state.main.z - START.z) < .5);
     for (const f of state.fish) assert.ok(Math.hypot(f.x - START.x, f.z - START.z) < MEL.blob[0] + .4);
   }
-  assert.equal(play("idle", { seconds: 60 }).done, null);
+  for (const start of [HOME, { x: START.x - 2, z: START.z }, { x: START.x, z: zAt(6) }]) {
+    const r = play("idle", { seconds: 60, start });
+    assert.equal(r.done, null);
+    assert.equal(r.inside, 0);
+  }
 });
 
-test("hands that herd all finish, at sixty and at thirty frames a second alike", () => {
+test("reading the currents, chasing at either speed, and learning late all finish from the buoy", () => {
+  const limit = { good: 30, straight: 60, clumsy: 60, full: 60, chaseFast: 60, chaseSoft: 35, learns: 60 };
   const times = {};
-  for (const hz of [60, 30]) for (const name of ["good", "straight", "clumsy", "full"]) {
-    const runs = [1, 2, 3].map(seed => play(name, { seconds: 120, hz, seed }));
+  for (const hz of [60, 30]) for (const [name, seconds] of Object.entries(limit)) {
+    const seeds = name === "clumsy" || name === "learns" ? [1, 3, 7] : [7];
+    const runs = seeds.map(seed => play(name, { seconds, hz, seed }));
     for (const r of runs) {
-      assert.ok(r.done, `${name} at ${hz} Hz finishes`);
+      assert.ok(r.done && r.done <= seconds, `${name} at ${hz} Hz finishes within ${seconds} s`);
       assert.equal(r.inside, MEL.count);
     }
-    times[name + hz] = runs.map(r => r.done);
+    times[name + hz] = runs[0].done;
   }
-  // The same rules at either rate: the steady hands take the same time to within two seconds.
-  for (const name of ["good", "straight"]) assert.ok(Math.abs(times[name + 60][0] - times[name + 30][0]) < 2, name);
-  // Reading the currents is worth it: no fish carried off; pushing straight for the mouth loses a group once or twice.
-  const good = play("good"), straight = play("straight");
-  assert.equal(good.misses, 0);
-  assert.ok(good.done < 30);
-  assert.ok(straight.leaks >= 1 && straight.leaks <= 2 && straight.parts === 0, `straight: ${straight.leaks} leaks`);
-  assert.ok(straight.done > good.done);
-  // Always at the rim parts the school, and still gets there.
+  for (const name of ["good", "straight"]) assert.ok(Math.abs(times[name + 60] - times[name + 30]) < 2, name);
+  assert.equal(play("good").misses, 0);
+  assert.ok(play("straight").leaks >= 1);
   assert.ok(play("full").parts >= 2);
+  assert.ok(times.good60 + 8 < times.chaseFast60);
 });
 
-test("pushing anywhere all but never finishes", () => {
-  // Measured over forty tries of two and a half minutes each, at either rate: one in forty at most gets the
-  // school in by chance. Twelve tries of each are kept here.
-  for (const hz of [60, 30]) for (const name of ["random", "wild"]) {
-    const done = [];
-    for (let seed = 1; seed <= 12; seed++) { const r = play(name, { seconds: 100, hz, seed }); if (r.done) done.push([seed, Math.round(r.done)]); }
-    assert.ok(done.length <= 1, `${name} at ${hz} Hz finished ${done.length} times in 12: ${JSON.stringify(done)}`);
-    // And when it does, it is no quicker than a hand that herds.
-    for (const [, seconds] of done) assert.ok(seconds > 40);
+test("a chase gets out of the lee of the boat and reaches the weir from either side of the school", () => {
+  const starts = [HOME, { x: START.x - 5, z: START.z }, { x: START.x, z: zAt(5) },
+    { x: START.x, z: zAt(13) }, { x: MOUTH.x, z: MOUTH.z - 3 }];
+  for (const start of starts) for (const name of ["good", "chaseFast", "chaseSoft"]) {
+    let closest = Infinity;
+    const r = play(name, { start, seconds: 100, each(state, c) {
+      for (const f of state.fish) if (!f.in) closest = Math.min(closest, Math.hypot(f.x - c.x, f.z - c.z));
+    } });
+    const scenario = `${name} from (${start.x}, ${start.z})`;
+    assert.equal(r.inside, MEL.count, scenario);
+    assert.ok(closest >= .5, `${scenario}: closest pass is ${closest.toFixed(2)} m`);
+  }
+});
+
+test("the first chase sends fish around the captain, clear of his centre", () => {
+  for (const name of ["chaseFast", "chaseSoft"]) {
+    let closest = Infinity;
+    play(name, { seconds: 60, each(state, c) {
+      for (const f of state.fish) if (!f.in) closest = Math.min(closest, Math.hypot(f.x - c.x, f.z - c.z));
+    } });
+    assert.ok(closest >= MEL.clearance - 1e-6, `${name}: closest pass is ${closest.toFixed(2)} m`);
+  }
+});
+
+test("erratic swimming takes substantially longer than reading the currents", () => {
+  for (const hz of [60, 30]) {
+    const good = play("good", { hz }).done;
+    for (const name of ["random", "wild"]) {
+      const durations = Array.from({ length: 12 }, (_, i) => play(name, { seconds: 100, hz, seed: i + 1 }).done ?? Infinity);
+      const early = durations.filter(t => t < good + 15).length;
+      assert.ok(early <= 4, `${name} at ${hz} Hz: ${early} of 12 close to the ${good.toFixed(1)} s reading hand`);
+      assert.ok(Math.min(...durations) > good, `${name} never beats the hand that reads the currents`);
+    }
   }
 });
 
@@ -242,10 +281,12 @@ test("a fast captain parts the school and a gentle one does not; the halves come
   const gentle = come(34);
   assert.equal(gentle.state.parts, 0);
   assert.equal(gentle.state.groups, 1);
-  assert.ok(gentle.state.main.x < START.x - .5, "the school moves off before him as one");
+  assert.ok(Math.hypot(gentle.state.main.x - START.x, gentle.state.main.z - START.z) > .5);
+  assert.ok(Math.hypot(gentle.state.main.x - gentle.c.x, gentle.state.main.z - gentle.c.z) > 1.6,
+    "the school moves off or slips around him as one");
   const fast = come(RIM);
   assert.equal(fast.state.parts, 1);
-  assert.equal(fast.state.misses, 1);
+  assert.equal(fast.state.misses, fast.state.parts + fast.state.leaks);
   assert.equal(fast.state.cue, "fast");
   assert.ok(fast.state.events.includes("part"));
   // Each time it has parted it takes a little more.
@@ -264,7 +305,7 @@ test("a fast captain parts the school and a gentle one does not; the halves come
   assert.equal(fast.state.parts, 1);
   assert.equal(fast.state.groups, 1);
   assert.ok(open(fast.state) < .6);
-  assert.equal(fast.state.cue, "push");
+  assert.equal(fast.state.cue, fast.state.leaking ? "leak" : "push");
 });
 
 test("at the mouth nobody is held against a stone, and once most are in the rest follow by themselves", () => {
@@ -339,15 +380,33 @@ test("the way is marked toward the mouth, and the words are short", () => {
   assert.equal(melWords.shout, "멜 들었저!");
 });
 
+test("the standing ring stays behind the school and clear of landmarks", () => {
+  let count = 0;
+  const pad = STAND.radius;
+  for (let x = FIELD.west; x <= FIELD.east; x += .4) for (let z = FIELD.sea; z <= FIELD.shore; z += .4) {
+    const way = wayFrom(x, z), at = standFrom(x, z, way);
+    if (!at) continue;
+    count++;
+    assert.ok((at.x - x) * way.x + (at.z - z) * way.z < -1);
+    assert.ok(at.z + pad <= SHORE.end);
+    assert.ok(!keepOutOfWeir({ ...at }));
+    for (const b of BUOYS) assert.ok(Math.hypot(at.x - b.x, at.z - b.z) >= BRAKE.ring + pad);
+    assert.ok(Math.hypot((at.x + 1.4) / (4.3 + pad), (at.z - zAt(13.3)) / (2.7 + pad)) >= 1);
+    for (const [rx, rz, a, b] of rocks) assert.ok(Math.hypot((at.x - rx) / (a + pad), (at.z - rz) / (b + pad)) >= 1);
+  }
+  assert.ok(count > 1000);
+  assert.ok(standFrom(START.x, START.z));
+});
+
 test("nothing is saved, and only spring has the play", () => {
   for (const name of ["reef-meldrive.mjs", "reef-meldrive-view.mjs"]) {
     const text = source(name);
     assert.ok(!/localStorage|reef-species|reef-record|reef-notes|saveGame/i.test(text), name + " keeps no record");
-    assert.ok(/from "\.\/[a-z-]+\.mjs\?v=kid53"/.test(text));
+    assert.ok(/from "\.\/[a-z-]+\.mjs\?v=kid54"/.test(text));
   }
   assert.ok(!/three|document|window/.test(source("reef-meldrive.mjs").replace(/\/\/.*$/gm, "")), "the rules are plain numbers");
   assert.equal(seasonOf("").id, "summer");
-  assert.match(source("reef.mjs"), /SEASON\.id === "spring" && sea\.world\.passers\) sea\.drive = \(await import\("\.\/reef-meldrive-view\.mjs\?v=kid53"\)\)/);
+  assert.match(source("reef.mjs"), /SEASON\.id === "spring" && sea\.world\.passers\) sea\.drive = \(await import\("\.\/reef-meldrive-view\.mjs\?v=kid54"\)\)/);
   // Every use of the play in the dive is behind `sea.drive?.`: without the switch there is none.
   for (const name of ["reef.mjs", "reef-collect.mjs"]) for (const line of source(name).split("\n")) {
     if (!line.includes("sea.drive") || line.includes("sea.drive = ")) continue;

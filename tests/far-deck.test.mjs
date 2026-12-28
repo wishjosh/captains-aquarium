@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { drawn, newWalker, walkIntent } from "../site/studies/captain-dive/harbor-rules.mjs";
 import { normalizeFar, stage, finCount } from "../site/studies/captain-dive/far-gate.mjs";
 import { AWAY, BODY, CABIN, LEAP, LEAVE, LOOK, NEAR, PACE, PASS, SHIP, START, SWIM, VIEW, beamAt, deckEdge, deckWalk, deckWords,
-  keepOnDeck, leanFor, leapAt, leapPlace, leapPose, nextVisitor, passAt, passOver, pixelsPer, placeFor, places, pressFin, pressLeap,
+  keepOnDeck, leanFor, leapAt, leapPlace, leapPose, nextVisitor, passAt, passOver, pixelsPer, placeFor, places, finWindow, leapWindow,
   railAt, railSpot, raiseDue, raiseStep, RAISE, recordFin, swimAt, things, wayTo } from "../site/studies/captain-dive/far-deck-rules.mjs";
 
 const inside = (p, poly, slack = 1e-6) => poly.every(([ax, az], i) => {
@@ -141,8 +141,8 @@ test("through the camera the fin is out for a generous time, comes again soon, a
   const cycle = SWIM.stir + SWIM.up + SWIM.under;
   assert.equal(swimAt(cycle + SWIM.stir + .5).way, -swimAt(SWIM.stir + .5).way);
   for (let t = 0; t < cycle * 2; t += .05) assert.ok(Math.abs(swimAt(t).x) <= SWIM.travel / 2 + 1e-9);
-  assert.equal(pressFin(swimAt(.3).time), "early");
-  assert.equal(pressFin(swimAt(SWIM.stir + SWIM.up + .6).time), "late");
+  assert.equal(finWindow(swimAt(.3), 10), false);
+  assert.equal(finWindow(swimAt(SWIM.stir + SWIM.up + .6), 10), false);
   let a = 0, b = 0;
   for (let i = 0; i < 180; i++) a += 1 / 60;
   for (let i = 0; i < 90; i++) b += 1 / 30;
@@ -155,8 +155,8 @@ test("the leap gives about two and a half seconds, repeats without end, and the 
   assert.equal(leapAt(0).air, false);
   assert.equal(leapAt(LEAP.cue + .01).air, true);
   assert.equal(leapAt(cycle * 7 + LEAP.cue + 1).attempt, 7);
-  assert.equal(pressLeap(leapAt(.2).time), "early");
-  assert.equal(pressLeap(leapAt(LEAP.cue + LEAP.length + .5).time), "late");
+  assert.equal(leapWindow(leapAt(.2), 10), false);
+  assert.equal(leapWindow(leapAt(LEAP.cue + LEAP.length + .5), 10), false);
   assert.ok(Math.abs(leapAt(LEAP.cue + LEAP.length / 2).height - 1) < 1e-9);
   assert.equal(leapPose(.02), .34);
   assert.equal(leapPose(.5), .5);

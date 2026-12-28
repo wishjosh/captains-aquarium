@@ -103,7 +103,16 @@
   .restore-passage i { display: none; }
   .restore-passage i:first-child { display: block; left: 46%; top: 19%; }
 }
-.restore-picture img { display: block; height: 100%; width: 100%; object-fit: contain; }
+/* Tall screens: the picture fills the width and only its empty sky is cut. Wide screens: its sides fade out. */
+.restore-picture img { display: block; height: 100%; width: 100%; object-fit: cover; object-position: 50% 85%; }
+@media (orientation: landscape) {
+  .restore-picture img {
+    width: auto;
+    margin: 0 auto;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  }
+}
 .restore-picture #restore-picture-line {
   position: absolute;
   bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px));
@@ -214,6 +223,49 @@
 #restore-press { --part: 0; position: absolute; left: 50%; bottom: max(34px, calc(env(safe-area-inset-bottom) + 14px)); z-index: 3; width: 116px; padding: 0; transform: translateX(-50%); pointer-events: auto; animation: restore-press-ready .28s cubic-bezier(.2, 1.6, .4, 1); }
 #restore-press[hidden] { display: none; }
 #hud #restore-press { touch-action: none; }
+/* The visible flag is the control. Only its grip takes input away from the swimming stick. */
+#hud .restore-flag-grip {
+  position: absolute; z-index: 2; width: 92px; height: 96px;
+  transform: translate(-50%, -50%); padding: 0; margin: 0;
+  border: 0; border-radius: 20px; background: none; box-shadow: none;
+  pointer-events: auto; touch-action: none; cursor: grab;
+}
+#hud .restore-flag-grip[hidden] { display: none; }
+#hud .restore-flag-grip:active { cursor: grabbing; }
+.restore-flag-grip :is(.restore-flag-path, .restore-flag-finger, .restore-flag-arrow) {
+  position: absolute; pointer-events: none;
+}
+.restore-flag-path {
+  left: calc(50% + var(--flag-guide-x)); top: calc(50% + var(--flag-path-top));
+  width: 0; height: var(--flag-travel); border-left: 4px dotted var(--text);
+  filter: drop-shadow(0 0 2px var(--paper));
+}
+.restore-flag-grip :is(.restore-flag-finger, .restore-flag-arrow) { display: none; }
+.restore-flag-grip.hint :is(.restore-flag-finger, .restore-flag-arrow) { display: block; }
+.restore-flag-finger {
+  left: calc(50% + var(--flag-gesture-x)); top: calc(50% - 101px);
+  width: 72px; rotate: 174deg; translate: -50% 0;
+}
+.restore-flag-finger svg { display: block; }
+.restore-flag-arrow {
+  left: calc(50% + var(--flag-gesture-x)); top: calc(50% - 23px); width: 48px; translate: -50% 0;
+}
+.restore-flag-tip {
+  position: absolute; z-index: 1; translate: -50% 0; pointer-events: none;
+  width: max-content; padding: 5px 10px; border-radius: 10px;
+  background: var(--paper); color: var(--text); font-size: 16px; font-weight: 800;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .restore-flag-finger { animation: push-flag .95s ease-in-out infinite; }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  .restore-flag-finger { top: calc(50% - 61px); }
+  .restore-flag-arrow { top: calc(50% + 17px); }
+}
+@keyframes push-flag {
+  0%, 100% { translate: -50% -4px; }
+  60% { translate: -50% 13px; }
+}
 #restore-press::before {
   content: "";
   position: absolute;

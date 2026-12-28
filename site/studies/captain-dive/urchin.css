@@ -1,11 +1,12 @@
 body.urchin { overflow: hidden; }
 .urchin [hidden] { display: none !important; }
+.urchin-symbols { position: absolute; width: 0; height: 0; }
 #urchin-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text); background: var(--sky); font-size: 18px; font-weight: 700; }
 #urchin-hud { position: absolute; inset: 0; pointer-events: none; }
 #urchin-hud #pause { position: absolute; top: max(13px, env(safe-area-inset-top)); right: 14px; }
 #urchin-time, #urchin-basket {
   position: absolute; top: max(13px, env(safe-area-inset-top)); height: 48px; border-radius: 15px;
-  color: var(--text); background: var(--paper); border: 1px solid var(--line); font-variant-numeric: tabular-nums;
+  color: var(--text); background: var(--paper); border: 1px solid var(--line); font-variant-numeric: tabular-nums; pointer-events: auto;
 }
 #urchin-time { left: 14px; width: 104px; overflow: hidden; }
 #urchin-time i { position: absolute; inset: 0; background: var(--mint); transform-origin: left; transform: scaleX(var(--left, 1)); }
@@ -22,11 +23,10 @@ body.urchin { overflow: hidden; }
   position: absolute; top: calc(max(13px, env(safe-area-inset-top)) + 62px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px);
   margin: 0; padding: 9px 16px; border-radius: 14px; color: var(--text); background: var(--paper); font-size: 17px; font-weight: 800; text-align: center; word-break: keep-all;
 }
-/* The button never leaves its place in a race; it only wakes and sleeps. */
-.urchin #photo-button { animation: none; transition: opacity .12s; }
-.urchin #photo-button.asleep { opacity: .46; }
-.urchin #photo-button.sorry svg { animation: urchin-no .3s; }
-@keyframes urchin-no { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+#urchin-hint { position: absolute; width: 34px; height: 42px; transform: translate(-37%, 3px); }
+#urchin-hint svg { display: block; width: 100%; height: 100%; animation: urchin-tap .9s ease-in-out 2; }
+.urchin-card-hand { width: 18px; height: 23px; vertical-align: middle; }
+@keyframes urchin-tap { 45% { transform: translateY(7px); } }
 #urchin-veil { position: absolute; inset: 0; display: grid; place-items: center; background: var(--sky); color: var(--text); font-size: 21px; font-weight: 800; animation: urchin-veil 2.2s both; }
 @keyframes urchin-veil { 0%, 100% { opacity: 0; } 25%, 70% { opacity: 1; } }
 #urchin-card, #urchin-rest { width: min(352px, calc(100% - 28px)); padding: 20px 16px 14px; border: 0; border-radius: 22px; color: var(--text); background: var(--paper); text-align: center; box-shadow: var(--lift); }
@@ -46,4 +46,4 @@ body.urchin { overflow: hidden; }
 #urchin-result p { margin: 5px 0 0; font-size: 17px; font-weight: 700; word-break: keep-all; }
 #urchin-best.record { color: var(--coral-text); }
 #urchin-grown { padding-bottom: 4px; color: var(--mint-text); }
-@media (prefers-reduced-motion: reduce) { #urchin-time.last b, #urchin-basket.pop b { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #urchin-time.last b, #urchin-basket.pop b, #urchin-hint svg { animation: none; } }

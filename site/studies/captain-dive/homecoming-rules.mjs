@@ -35,6 +35,9 @@ export function matchNote(record, picture, slot) {
   return { ...record, matched: [...record.matched, slot] };
 }
 
+// The pictured gesture returns when there has been no progress for six seconds.
+export const gestureHint = (now, lastAction) => now - lastAction >= 6000;
+
 export function releaseState() { return { wear: 0, age: 0, wait: 0, done: false }; }
 
 export function rubBubble(state, distance) {
@@ -42,9 +45,11 @@ export function rubBubble(state, distance) {
   if (!state.done) state.wait = 0;
 }
 
+// The shy one comes out while the finger is off. A touch sends it back a little and never starts the wait over.
+export const WAIT = Object.freeze({ pace: 1.25, back: 1.5, done: 8.1 });
 export function waitForFish(state, dt, held) {
   if (state.wear < 1 || state.done) return;
   state.age += dt;
-  state.wait = held ? 0 : state.wait + dt;
-  state.done = state.wait >= 8.1;
+  state.wait = held ? Math.max(0, state.wait - dt * WAIT.back) : state.wait + dt * WAIT.pace;
+  state.done = state.wait >= WAIT.done;
 }

@@ -1,8 +1,22 @@
 // Chapter four at arm's length: which bed the arrow keeps to and the light that shows a bed
 // from far off. The name, the glow and the button are chapter three's.
-import { paint as tone } from "./palette.mjs?v=kid53";
+import { paint as tone } from "./palette.mjs?v=kid54";
+import { SHOAL, shoalAt } from "./reef-restore-hands.mjs?v=kid54";
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+// Widen the next opportunity at the end of a cycle, when the fish are apart.
+// Changing the cycle sooner would snap the fish into a different formation.
+export function revisitShoal(previous, dt) {
+  let { age, help } = previous;
+  age += dt;
+  const cycle = SHOAL.apart + SHOAL.together + SHOAL.more * help;
+  if (age >= cycle + SHOAL.first - SHOAL.apart) {
+    age -= cycle;
+    help = Math.min(SHOAL.easy, help + 1);
+  }
+  return { age, help, ...shoalAt(age, help) };
+}
 // A bed's light is full beyond FAR and thins to FAINT at DIM, on the way in. With the button up it goes out.
 export const FAR = 6.5, DIM = 3.5, FAINT = .3;
 export const lightAt = (gap, buttonUp) => buttonUp ? 0 : Math.max(FAINT, Math.min(1, FAINT + (1 - FAINT) * (gap - DIM) / (FAR - DIM)));

@@ -1,13 +1,13 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid53";
-import { portraits } from "./reef-lines.mjs?v=kid53";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid53";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid54";
+import { portraits } from "./reef-lines.mjs?v=kid54";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid54";
 
-import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid53";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid53";
-import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid53";
-import { storyCollected } from "./reef-species.mjs?v=kid53";
-import { handPhoto } from "./hand-photo.mjs?v=kid53";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid53";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid54";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid54";
+import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid54";
+import { storyCollected } from "./reef-species.mjs?v=kid54";
+import { handPhoto } from "./hand-photo.mjs?v=kid54";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid54";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -23,19 +23,19 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid53";
-import { paint } from "./palette.mjs?v=kid53";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid54";
+import { paint } from "./palette.mjs?v=kid54";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
 export const cameraWords = {
   shoot: "사진 찍기",
-  here: "옛 그림의 그 자리예요. 사진을 찍어요!",
-  hole: "바위틈이에요. 사진을 찍어 안을 봐요.",
+  here: "옛 그림의 그 자리예요.",
+  hole: "바위틈이에요.",
   empty: "비어 있어요.",
-  school: "어린 물고기 떼예요. 사진을 찍어요!",
+  school: "어린 물고기 떼예요.",
   scattered: "놀라서 흩어졌어요. 가만히 있으면 다시 모여요.",
-  coral: "메모에 없는 산호예요. 사진을 찍어요!",
+  coral: "메모에 없는 산호예요.",
 };
 export const words = {
   look: "메모에 적힌 자리를 찾아봐요.",
@@ -51,7 +51,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid53` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid54` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -214,7 +214,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid53";
+  css.href = "reef-compare.css?v=kid54";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -381,7 +381,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
     node.textContent = text;
     return node;
   };
-  // The one action of this chapter: come close, press, and the picture is taken.
+  // Come close, hold the camera and let go when the frame lights up.
   const shutter = el("button", "photo-button");
   shutter.className = "key art-key hand";
   shutter.type = "button";
@@ -401,7 +401,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   hud.append(shutter, subject, print);
   // The button shows the camera unless another chapter's work is on it.
   const cameraFace = shutter.innerHTML;
-  let face = cameraFace, lent = false;
+  let face = cameraFace, lent = false, borrowedBy;
   // The crevice dots sit in their own row under the memo, apart from the photo count.
   const checksRow = document.createElement("div");
   checksRow.id = "crevice-row";
@@ -411,7 +411,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid53");
+  picturesToLoad.push(morgan.right.radio + "?v=kid54");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -466,7 +466,8 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   // `tag`: how far off its name shows. `edge`: an arrow points to it from further away.
   // `ready`: the subject is in position (the young fish can still scatter).
   function approach(world, player, dt, spots, name, size, light, stop, onScreen,
-    { tag = TAG, edge = true, ready = true, near: reach, leave, button = cameraFace, gesture = false } = {}) {
+    { tag = TAG, edge = true, ready = true, near: reach, leave, button = cameraFace, gesture = false,
+      photoSubject = name, targetPoint, frameSize, wide = false, cameraPose = true } = {}) {
     if (!gesture && manual) { aim.cancel(); releaseArms(); }
     manual = gesture;
     steady = stop;
@@ -497,10 +498,11 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       glow.material.opacity = Math.max(0, Math.min(1, (tag - away) / 3 + (tag < TAG ? .4 : 0))) * (near ? .62 + .16 * Math.sin(performance.now() / 260) : .34) * light;
     }
     if (gesture) {
-      const target = world.project({ ...spot, y: spot.y + size * .13 });
-      if (aim.held) player.heading = faceSubject(player.heading, player, onScreen(spot), 1 - Math.exp(-dt * 11));
-      const taken = aim.step(dt, target, { enabled: !!near, valid: !!near && ready, width: size * 28 });
-      if (aim.pose) {
+      const target = world.project(targetPoint ?? { ...spot, y: spot.y + size * .13 });
+      if (aim.held && cameraPose) player.heading = faceSubject(player.heading, player, onScreen(spot), 1 - Math.exp(-dt * 11));
+      const taken = aim.step(dt, target, { enabled: !!near, valid: !!near && ready,
+        width: frameSize ?? size * 28, wide, subject: photoSubject });
+      if (cameraPose && aim.pose) {
         posedPlayer = player;
         posedCaptain = world;
         player.bend = .001;
@@ -639,6 +641,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       if (index >= 0 && index < 3 && !scenery) scenery = fieldScenery(world);
       scenery?.show(index);
       if (lent) return void (lent = false);
+      borrowedBy = undefined;
       const onScreen = p => world.onRadarPlane(p, player.y);
       if (index === 0) {
         scenery.abalone(abaloneIn(field.seen));
@@ -668,7 +671,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
         if (index === 3) {
           // Three blocks tire it. Then it holds still for the same camera, from any side.
           if (chase?.posing) {
-            if (!approach(world, player, dt, [chase.posing], "자바리", 4.6, .5, stop, onScreen, { near: 7, leave: 8 })) return;
+            if (!approach(world, player, dt, [chase.posing], "자바리", 4.6, .5, stop, onScreen, { near: 7, leave: 8, gesture: true })) return;
             flash();
             chase.taken(photograph(world, chase.posing));
           } else if (!chase?.active && distance(player, denSite) < 22) showSignal(world, denSite);
@@ -695,11 +698,13 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
     // Chapter four's beds wear the same name, light and button. `taken` comes once the captain has turned.
     borrow(world, player, dt, spots, name, size, light, stop, options) {
       lent = true;
+      borrowedBy = options?.borrower;
       const taken = approach(world, player, dt, spots, name, size, light, stop, p => world.onRadarPlane(p, player.y), options);
-      const met = { taken, spot: encounter?.spot ?? null, near: !!encounter?.near, turning: shot?.spot ?? null };
+      const met = { taken, spot: encounter?.spot ?? null, near: !!encounter?.near, turning: shot?.spot ?? null, held: aim.held };
       if (taken) encounter = null;
       return met;
     },
+    cancelPhoto(borrower) { if (manual && borrowedBy === borrower) rest(); },
     captureGrouper(photo, stop, sound) {
       if (activeMemo() === 3) capture(fieldMemos[3], photo, stop, sound, true);
     },

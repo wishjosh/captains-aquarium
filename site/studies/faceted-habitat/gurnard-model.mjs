@@ -1,5 +1,5 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import { seaEyeGeometry, seaEyeMaterial } from './sea-eye.mjs?v=kid53';
+import { seaEyeGeometry, seaEyeMaterial } from './sea-eye.mjs?v=kid54';
 
 const TAU = Math.PI * 2;
 const CYCLE = 1.24;
@@ -167,7 +167,7 @@ function makeFan() {
   return geometry(p, indices, null, uv);
 }
 
-function poseFan(g, side, spread, t) {
+function poseFan(g, side, spread, t, lift = 0) {
   const p = g.attributes.position;
   FAN_RIM.forEach(([x,z], j) => {
     FAN_RADIAL.forEach((q,i) => {
@@ -176,7 +176,7 @@ function poseFan(g, side, spread, t) {
       const flex = Math.sin(t*4.2 - q*1.6 + side*.27) * .018 * spread;
       const rise = mix(-.105*x+.22*z, .03*x+.08*z, spread);
       p.setXYZ(j*FAN_RADIAL.length+i, side*(.095+lateral*q),
-        -.043 + rise*q + flex*q*q, -.270+swept*q);
+        -.043 + rise*q + flex*q*q + lift*q*q, -.270+swept*q);
     });
   });
   p.needsUpdate = true;
@@ -315,17 +315,21 @@ export function createGurnard({ length = 1.36, bodyColor = 'redder' } = {}) {
   const finMaterial = new T.MeshStandardMaterial({
     map, flatShading:true, roughness:.76, side:T.DoubleSide,
   });
-  const opening = { value:1 };
-  finMaterial.onBeforeCompile = shader => {
-    shader.uniforms.gurnardOpening = opening;
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>','#include <common>\nuniform float gurnardOpening;')
-      .replace('#include <map_fragment>',`
-        #include <map_fragment>
-        vec3 outer = vec3(.31,.093,.051);
-        diffuseColor.rgb = mix(outer, diffuseColor.rgb, smoothstep(.06,.8,gurnardOpening));
-      `);
-  };
+  const finMaterials = [finMaterial, finMaterial.clone()];
+  const openings = finMaterials.map(mat => {
+    const opening = { value: 1 };
+    mat.onBeforeCompile = shader => {
+      shader.uniforms.gurnardOpening = opening;
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>','#include <common>\nuniform float gurnardOpening;')
+        .replace('#include <map_fragment>',`
+          #include <map_fragment>
+          vec3 outer = vec3(.31,.093,.051);
+          diffuseColor.rgb = mix(outer, diffuseColor.rgb, smoothstep(.06,.8,gurnardOpening));
+        `);
+    };
+    return opening;
+  });
   const meshes = [];
   function mesh(name, g, mat = material) {
     const item = new T.Mesh(g, mat);
@@ -345,13 +349,13 @@ export function createGurnard({ length = 1.36, bodyColor = 'redder' } = {}) {
   const tailHeights = [-.095,-.073,-.046,-.022,.009,.041,.07];
   const tail = mesh('tail', membrane(tailHeights.map(y => [0,-.023+y*.169,.345]),
     tailHeights.map((y,i) => [0,y,[.50,.485,.466,.458,.463,.481,.496][i]]),base,rim));
-  const fans = [-1,1].map(side => mesh('pectoral-' + side, makeFan(), finMaterial));
+  const fans = [-1,1].map((side, i) => mesh('pectoral-' + side, makeFan(), finMaterials[i]));
   const feet = mesh('walking-rays', makeFeet());
   const footState = Array.from({length:6}, () => ({}));
   const bodyRest = body.geometry.attributes.position.array.slice();
   const tailRest = tail.geometry.attributes.position.array.slice();
   const triangles = meshes.reduce((n,{geometry:g}) => n+g.index.count/3,0);
-  let time, spread = 1, disposed = false;
+  let time, spread = 1, lead = 0, disposed = false;
   function deformTail(g, rest) {
     const p = g.attributes.position;
     for (let i=0; i<p.count; i++) {
@@ -362,18 +366,24 @@ export function createGurnard({ length = 1.36, bodyColor = 'redder' } = {}) {
     p.needsUpdate = true;
     g.computeVertexNormals();
   }
-  function setTime(t, value = spread) {
+  function setTime(t, value = spread, fanLead = 0) {
     if (disposed) return;
     if (!Number.isFinite(t)) throw new RangeError('time must be finite');
     if (!Number.isFinite(value)) throw new RangeError('spread must be finite');
     const next = T.MathUtils.clamp(value,0,1);
-    if (time === t && spread === next) return;
+    if (time === t && spread === next && lead === fanLead) return;
     time = t;
     spread = next;
-    opening.value = spread;
+    lead = fanLead;
     deformTail(body.geometry,bodyRest);
     deformTail(tail.geometry,tailRest);
-    fans.forEach((item,i) => poseFan(item.geometry, i ? 1 : -1, spread,time));
+    fans.forEach((item, i) => {
+      const side = i ? 1 : -1;
+      const flare = T.MathUtils.clamp(side * lead, 0, 1);
+      const opening = spread + (1 - spread) * flare;
+      openings[i].value = opening;
+      poseFan(item.geometry, side, opening, time, .18 * flare);
+    });
     poseFeet(feet.geometry,spread,time,footState);
   }
   root.userData = {
@@ -403,7 +413,7 @@ export function createGurnard({ length = 1.36, bodyColor = 'redder' } = {}) {
       material.dispose();
       eyeMaterial.dispose();
       bodyMaterial.dispose();
-      finMaterial.dispose();
+      finMaterials.forEach(mat => mat.dispose());
       map.dispose();
       meshes.length = 0;
       model.clear();

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { stage, farMode, farStore, normalizeFar, advanceFar, chapter4Finished, chapter4Key, finCount } from "../site/studies/captain-dive/far-gate.mjs";
 import { blocksAscent, turtleAvoids, turtleClearance, TURTLE_RANGE } from "../site/studies/captain-dive/far-film.mjs";
-import { LEAP, SWIM, leapAt, pressFin, pressLeap, recordFin, swimAt } from "../site/studies/captain-dive/far-deck-rules.mjs";
+import { LEAP, SWIM, leapAt, finWindow, leapWindow, recordFin, swimAt } from "../site/studies/captain-dive/far-deck-rules.mjs";
 import { dialogue } from "../site/studies/captain-dive/far-dialogue.mjs";
 
 function memory() {
@@ -82,21 +82,21 @@ test("a swimmer ahead of the rising turtle blocks its way up; one to the side do
   assert.equal(blocksAscent({x:1,y:-3,z:2},{x:0,y:-4,z:0},0),false);
 });
 
-test("each dorsal fin counts once, and one press takes the fin while it is out and the leap while it is in the air", () => {
+test("each dorsal fin counts once, and both release windows allow 0.6 seconds to react", () => {
   const state=normalizeFar(null,stage.dolphin);
   assert.equal(recordFin(state,2),true);
   assert.equal(recordFin(state,2),false);
   assert.equal(finCount(state.fins),1);
   assert.equal(state.found,true);
-  // The whole time the fin is out counts, with a little to spare on both sides; so does the whole leap.
-  for (const t of [-SWIM.early,0,SWIM.up/2,SWIM.up,SWIM.up+SWIM.late]) assert.equal(pressFin(t),"hit");
-  assert.equal(pressFin(-SWIM.early-.01),"early");
-  assert.equal(pressFin(SWIM.up+SWIM.late+.01),"late");
-  assert.equal(pressFin(swimAt(SWIM.stir+SWIM.up/2).time),"hit");
-  for (const t of [-LEAP.early,0,LEAP.length/2,LEAP.length,LEAP.length+LEAP.late]) assert.equal(pressLeap(t),"hit");
-  assert.equal(pressLeap(-LEAP.early-.01),"early");
-  assert.equal(pressLeap(LEAP.length+LEAP.late+.01),"late");
-  assert.equal(pressLeap(leapAt(LEAP.cue+LEAP.length/2).time),"hit");
+  for (const hz of [30, 60]) for (const [poseAt, window, duration] of [
+    [swimAt, finWindow, SWIM.up + SWIM.stir + SWIM.under], [leapAt, leapWindow, LEAP.length + LEAP.cue + LEAP.wait],
+  ]) {
+    const eligible = help => Array.from({ length: Math.floor(duration * hz) }, (_, i) => window(poseAt(i / hz), help));
+    const first = eligible(0), wider = eligible(3), start = first.indexOf(true);
+    assert.ok(start > 0);
+    assert.equal(first[start + Math.ceil(.6 * hz)], true);
+    assert.ok(wider.filter(Boolean).length > first.filter(Boolean).length);
+  }
 });
 
 test("dialogue retains the authorized speaker, look and research correction", () => {

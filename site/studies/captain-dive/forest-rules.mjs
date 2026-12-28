@@ -1,12 +1,12 @@
 // Looking after the kelp on the white rock: three small jobs a visit, and the forest
 // is wider every time. Nothing is lost by staying away and nothing can go wrong.
 // Pure rules. The page draws them; the reef and the urchin game read the same record.
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid53";
-import { bottom, rocks, zAt } from "./reef-sea.mjs?v=kid53";
-import { outcrops, phase, restoreSites } from "./reef-restore-state.mjs?v=kid53";
-import { bareRocks } from "./reef-compare.mjs?v=kid53";
-import { reefSpecies } from "./reef-species.mjs?v=kid53";
-import { patches, randomFrom } from "./urchin-rules.mjs?v=kid53";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid54";
+import { bottom, rocks, zAt } from "./reef-sea.mjs?v=kid54";
+import { outcrops, phase, restoreSites } from "./reef-restore-state.mjs?v=kid54";
+import { bareRocks } from "./reef-compare.mjs?v=kid54";
+import { reefSpecies } from "./reef-species.mjs?v=kid54";
+import { patches, randomFrom } from "./urchin-rules.mjs?v=kid54";
 
 export const forestKey = journeyKey + "-forest";
 export const photoKey = id => forestKey + "-photo-" + id;
@@ -18,10 +18,10 @@ export const APART = 4.2, RANGE = 6.5, ROOM = 1.7, LINK = 2.05, NEARBY = 3.4;
 // How long each job takes once the button is pressed.
 export const SECONDS = { p: 1.7, c: 1.5, m: 1.6, s: .45 };
 export const jobNames = {
-  p: { name: "심을 자리", press: "심기", said: "어린 감태를 심었어요!" },
-  c: { name: "걸린 그물", press: "걷어 내기", said: "그물을 걷어 냈어요!" },
-  m: { name: "자란 감태", press: "재어 보기" },
-  s: { press: "사진 찍기" },
+  p: { label: "심기", name: "심을 자리", press: "심기", said: "어린 감태를 심었어요!" },
+  c: { label: "그물", name: "걸린 그물", press: "걷어 내기", said: "그물을 걷어 냈어요!" },
+  m: { label: "길이", name: "자란 감태", press: "재어 보기" },
+  s: { label: "사진", press: "사진 찍기" },
 };
 
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -274,7 +274,7 @@ export function radioLine(record) {
 }
 const lastSound = word => (word.charCodeAt(word.length - 1) - 0xac00) % 28 !== 0;
 export const words = {
-  start: "가까이 가서 단추를 눌러요.",
+  start: "그물은 당기고, 잎은 올리고, 모종은 꾹 눌러요.",
   months: "바다에서는 여러 달이 지났어요.",
   done: "다 했어요!",
   wider: "숲이 넓어졌어요!",

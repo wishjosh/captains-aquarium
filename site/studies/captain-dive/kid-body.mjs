@@ -1,8 +1,8 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CAPTAIN, rocks, bottom, deltaAngle } from "./reef-motion.mjs?v=kid53";
-import { forests, corals, sargassum, zAt, offshore, GROTTO, EAVE, DEN, jambs } from "./reef-sea.mjs?v=kid53";
-import { sandPatch } from "./reef-gurnard.mjs?v=kid53";
-import { stingraySand } from "./reef-stingray.mjs?v=kid53";
+import { CAPTAIN, rocks, bottom, deltaAngle } from "./reef-motion.mjs?v=kid54";
+import { forests, corals, sargassum, zAt, offshore, GROTTO, EAVE, DEN, jambs } from "./reef-sea.mjs?v=kid54";
+import { sandPatch } from "./reef-gurnard.mjs?v=kid54";
+import { stingraySand } from "./reef-stingray.mjs?v=kid54";
 
 // A layer over the sampled clip. It moves only what is drawn: the simulated
 // place, depth, heading and stroke clock are read and never written.

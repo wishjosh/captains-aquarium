@@ -1,5 +1,5 @@
-import { blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid53";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid53";
+import { blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid54";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid54";
 
 const assets = new WeakMap();
 // The trailing edge runs from tip to the aft attachment at negative X.
@@ -172,6 +172,17 @@ export function createDolphin(T, { fin = 0, tone = .5, scale = 1 } = {}) {
   const points = Object.fromEntries(["head","fin","tail"].map((name, i) =>
     [name, marker(T, root, name, ...base[i])]));
   const targets = Object.values(points).map((point, i) => [point, base[i][1], bendWeights(base[i][0])]);
+  // Match the limits of the visible silhouette, including the nose and both flukes.
+  const outline = [[1.31, .010, 0], [-1.318, .105, .425], [-1.318, -.031, -.425], [-.072, -.28, .443]]
+    .map(([x, y, z]) => {
+      const point = marker(T, root, "camera outline", x, y, z);
+      targets.push([point, y, bendWeights(x)]);
+      return point;
+    });
+  const [tipX, tipY] = finProfiles[finIndex].reduce((highest, point) => point[1] > highest[1] ? point : highest);
+  const finTip = marker(T, root, "fin tip", tipX, tipY, 0);
+  targets.push([finTip, tipY, bendWeights(tipX)]);
+  outline.push(finTip);
 
   // `roll` leans the back toward the eye in a view from the side, so that both flukes show.
   function update(time, dt, { speed = 1, turn = 0, pitch = 0, leap = 0, roll = 0 } = {}) {
@@ -188,5 +199,5 @@ export function createDolphin(T, { fin = 0, tone = .5, scale = 1 } = {}) {
     for (const [point, y, [tail, curve]] of targets) point.position.y = y + tail*stroke - curve*arch;
   }
   update(0,0);
-  return { root, update, points };
+  return { root, update, points, finTip, outline };
 }

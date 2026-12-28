@@ -5,15 +5,15 @@ import {
   todayKey, todayPhotoKey, subjects, MAX_PHOTOS, RIDDLES, ORDER, GROUPER, PUFFER, dayOf, dayWords, riddles, todayWords, todayTalk, riddleHint,
   captionOf, riddleOf, kindOf, fishOf, normalizeToday, todayStore, todayOpen, canAsk, nextSubject, offer, hear, putAway, missed, guessedWrong,
   finish, working, todayGuide, LION_SHOW, lionHold, lionGentle, lionPlaces, lionPlace, lionShade, newShow, stepShow, showShot, showDrawn,
-  DEN_SHOT, denMouth, denWait, denPeek, denTeases, newDen, stepDen, denShot, denHeard, denFace, riddleShot, faceSides, tagFor, doneLine,
-} from "../site/studies/captain-dive/reef-today.mjs?v=kid53";
-import { carries, collect, pack, unpack, snapshot, replace } from "../site/studies/captain-dive/reef-keep.mjs?v=kid53";
-import { clearJourney, journeyKey as K, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid53";
-import { reefSpecies as species, LIONFISH_ID } from "../site/studies/captain-dive/reef-species.mjs?v=kid53";
-import { LION, lionfishClear, lionfishSpread, lionfishResidents } from "../site/studies/captain-dive/reef-lionfish.mjs?v=kid53";
-import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid53";
-import { phase } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid53";
-import { guideFor } from "../site/studies/captain-dive/reef-guide.mjs?v=kid53";
+  DEN_SHOT, denMouth, denWait, denPeek, denTeases, newDen, stepDen, denShot, denFace, riddleShot, faceSides, tagFor, doneLine,
+} from "../site/studies/captain-dive/reef-today.mjs?v=kid54";
+import { carries, collect, pack, unpack, snapshot, replace } from "../site/studies/captain-dive/reef-keep.mjs?v=kid54";
+import { clearJourney, journeyKey as K, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid54";
+import { reefSpecies as species, LIONFISH_ID } from "../site/studies/captain-dive/reef-species.mjs?v=kid54";
+import { LION, lionfishClear, lionfishSpread, lionfishResidents } from "../site/studies/captain-dive/reef-lionfish.mjs?v=kid54";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid54";
+import { phase } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid54";
+import { guideFor } from "../site/studies/captain-dive/reef-guide.mjs?v=kid54";
 
 const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBw==";
 function storage() {
@@ -361,7 +361,7 @@ test("the fans stay open for a while once he has stopped, longer after every mis
   assert.ok(first >= LION_SHOW.hold && first < LION_SHOW.hold + 1.2, `open for ${first} s`);
   assert.ok(third > first + 1.4 && most > third, "longer after misses");
   assert.ok(most < LION_SHOW.most + 1.5);
-  // Watched to the end with no picture: one show missed. He must swim out and come again.
+  // Without the camera up, a full spread ends as before.
   const watched = approach();
   assert.equal(watched.at(-1).shows, 1);
   assert.equal(watched.at(-1).amount, 0);
@@ -375,6 +375,22 @@ test("the fans stay open for a while once he has stopped, longer after every mis
   state = approach({ seconds: 1.9 }).at(-1);
   for (let t = 0; t < 6; t += 1 / 60) state = stepShow(state, { x: place.x, z: place.z + 3.4, pace: 0, settled: false }, 1 / 60, 0);
   assert.equal(showShot(state.amount), "hit");
+});
+
+test("the lionfish folds and reopens its fins while the camera stays up", () => {
+  for (const hz of [30, 60]) {
+    let show = approach({ seconds: 2 }).find(step => step.away === 3.4);
+    const captain = { x: show.place.x, z: show.place.z + 3.4, pace: 0, settled: true, watching: true };
+    let folded = false, second = 0;
+    for (let t = 0; t < 7; t += 1 / hz) {
+      const next = stepShow(show, captain, 1 / hz, show.shows);
+      assert.ok(Math.abs(show.amount - next.amount) <= 1 / (hz * LION_SHOW.open) + 1e-9);
+      show = next;
+      folded ||= show.amount < .05;
+      if (folded && showShot(show.amount) === "hit") second += 1 / hz;
+    }
+    assert.ok(folded && second > .6);
+  }
 });
 
 test("too near, the lionfish backs into the shade of its rock and comes out again when he has drawn off", () => {
@@ -463,12 +479,9 @@ test("the face stays out a short while, longer after every one lost, and startle
     assert.equal(after.lost, 0);
     assert.equal(after.peeks, 1);
   }
-  // A press that came too soon is heard: the wait begins again.
   const waiting = wait({ seconds: 3 }).at(-1);
   assert.equal(denShot(waiting), "early");
-  const heard = denHeard(waiting);
-  assert.equal(heard.age, 0);
-  assert.equal(firstFace(wait({ den: heard, seconds: denWait(0) - .1 })), undefined);
+  assert.ok(firstFace(wait({ den: waiting, seconds: .8 })));
 });
 
 test("every other telling the grouper shows only its nose first, and the wait changes from one to the next", () => {
@@ -482,8 +495,7 @@ test("every other telling the grouper shows only its nose first, and the wait ch
   assert.ok(face.t > nose.t + DEN_SHOT.tease, "the face comes after the nose has gone in");
   assert.equal(teased.filter(step => step.mode === "nose" && step.age === 0).length, 1, "the nose is shown once");
   assert.equal(wait({ turn: 0 }).some(step => step.mode === "nose"), false);
-  // A press at the nose sends it in, and the face still comes.
-  assert.ok(firstFace(wait({ den: denHeard(nose), turn: 1 })));
+  assert.ok(firstFace(wait({ den: nose, turn: 1 })));
   // Four tellings, four waits; and a side of the mouth of its own.
   assert.equal(new Set([0, 1, 2, 3].map(turn => denWait(turn))).size, 4);
   assert.equal(new Set([0, 1, 2].map(turn => denFace(1, 0, turn).x.toFixed(2))).size, 3);
@@ -505,7 +517,7 @@ test("the grouper shows its face even to a hand that presses all the while", () 
     for (let i = 0; i < 30 * 60 && hit < 0; i++) {
       den = stepDen(den, 5, true, 1 / 60, turn);
       if (i % 20) continue; // three presses a second
-      if (denShot(den) === "hit") hit = i / 60; else den = denHeard(den);
+      if (denShot(den) === "hit") hit = i / 60;
     }
     assert.ok(hit > denWait(turn) && hit < 16, `telling ${turn}: ${hit}`);
   }

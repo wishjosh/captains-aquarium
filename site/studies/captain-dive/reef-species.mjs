@@ -1,4 +1,4 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid53";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid54";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const YELLOWTAIL_ID = 9;
@@ -166,8 +166,8 @@ export const reefSpecies = [
     why: "지느러미로 바닥을 짚고 다니는 모습을 보여 주고 싶어요.",
     livesIn: "모래나 펄이 깔린 바다 바닥.",
     trait: "가슴지느러미를 펴면 파란색이 보여요. 새우와 게, 작은 물고기를 먹어요.",
-    tip: "다가가면 떠올라요. 그때 뒤를 따라가요.",
-    hint: "성대는 다가가면 지느러미를 펴고 떠오른단다. 그때 뒤를 따라가 보렴.",
+    tip: "기우는 쪽으로 먼저 가서 앉을 때 곁에 있어요.",
+    hint: "성대가 몸을 기울인 쪽으로 먼저 가 보렴. 앉을 때 세 번 곁에 있으면 된단다.",
   },
   {
     name: "두툽상어",
@@ -208,8 +208,8 @@ export const reefSpecies = [
     size: "보통 25cm쯤이고, 크면 35cm까지 자라요.",
     livesIn: "바위와 해조류가 있는 바다 바닥.",
     trait: "연한 붉은 몸에 어두운 띠가 있어요. 등과 배의 가시에 독이 있으니 만지지 않고 떨어져서 봐요.",
-    tip: "천천히 다가가서 곁에 가만히 머물러요.",
-    hint: "쏠배감펭은 놀라면 지느러미를 펼친단다. 살금살금 다가가 보렴.",
+    tip: "지느러미를 접으면 다가가고, 세우면 멈춰요.",
+    hint: "지느러미가 접힐 때 다가가고 펴기 시작하면 멈추렴. 세 번이면 된단다.",
   },
   {
     name: "잿방어",
@@ -323,5 +323,6 @@ export const methodText = (species) =>
   species.gesture === "season" ? "떼와 나란히 헤엄치기"
     : species.gesture === "hold"
     ? "꾹 누르기 · " + tells[species.tell].method
-    : species.gesture === "sneak" ? "살금살금 · 천천히 다가가 곁에 머물기"
+    : species.gesture === "sneak" ? "살금살금 · 다가가고 멈추기를 세 번"
+    : species === reefSpecies[GURNARD_ID] ? "먼저 가기 · 앉을 때 세 번 곁에 있기"
     : "따라붙기 · 앞쪽 부채꼴 안에 두기";

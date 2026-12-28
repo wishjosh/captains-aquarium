@@ -1,13 +1,13 @@
 // Through the camera, from the rail: the far sea as the long lens shows it, with the horizon,
 // the land far off, the late light, one dolphin's back and fin going by, and the leap.
 // The camera is set once for each look. After that it neither turns nor moves nor zooms.
-import { T } from "./reef-world.mjs?v=kid53";
-import { createDolphin } from "./far-dolphin.mjs?v=kid53";
-import { coast, foam as makeFoam, light, surface, vec } from "./far-sea.mjs?v=kid53";
-import { afternoonSky } from "./far-light.mjs?v=kid53";
-import { jumpSpray } from "./far-splash.mjs?v=kid53";
-import { paint } from "./palette.mjs?v=kid53";
-import { LEAP, LOOK, leapPose } from "./far-deck-rules.mjs?v=kid53";
+import { T } from "./reef-world.mjs?v=kid54";
+import { createDolphin } from "./far-dolphin.mjs?v=kid54";
+import { coast, foam as makeFoam, light, surface, vec } from "./far-sea.mjs?v=kid54";
+import { afternoonSky } from "./far-light.mjs?v=kid54";
+import { jumpSpray } from "./far-splash.mjs?v=kid54";
+import { paint } from "./palette.mjs?v=kid54";
+import { LEAP, LOOK, leapPose } from "./far-deck-rules.mjs?v=kid54";
 
 const RANGE = 64, EYE = [0, 3.13, -2.72], DEPTH = -.66;
 const FIN_PHOTO = [420, 252], LEAP_WIDE = 420;
@@ -145,7 +145,6 @@ export function lensSea({ renderer, keep }) {
     spray.fixed(1, spot.x, spot.z, jump.time - LEAP.length, 1.22);
     const body = first.root.position;
     spray.dripping(body.x, body.y, body.z, jump.u, sign);
-    return body;
   }
   function school(after, sign, dt) {
     spray.dripping(0, 0, 0, 0, sign);
@@ -239,6 +238,25 @@ export function lensSea({ renderer, keep }) {
     const p = point.copy(pos).project(screen);
     return { x: p.x, y: p.y };
   }
+  function finPoint(id, pose) {
+    if (!pose.up) return place(pose.x, 0, 0);
+    const fin = dolphins[id].finTip.getWorldPosition(spot);
+    fin.y = Math.max(0, fin.y);
+    return fin;
+  }
 
-  return { scene, screen, clock, dolphins, fit, look, light: light_, still, swim, leap, school, finPhoto, leapPhoto, project };
+  function leapPoints(jump) {
+    if (!jump.air) {
+      const sign = jump.attempt % 2 ? -1 : 1, half = LEAP.travel / 2;
+      const along = jump.time < 0 ? (-half - .1 + jump.time * .2) * sign : half * sign;
+      return [project(place(along, 0))];
+    }
+    return dolphins[0].outline.map(mark => {
+      const at = mark.getWorldPosition(spot);
+      at.y = Math.max(0, at.y);
+      return project(at);
+    });
+  }
+
+  return { scene, screen, clock, dolphins, fit, look, light: light_, still, swim, leap, school, finPhoto, leapPhoto, project, finPoint, leapPoints };
 }

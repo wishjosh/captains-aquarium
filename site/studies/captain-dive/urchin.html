@@ -5,19 +5,24 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#6dd3ea">
   <title>성게 거두기 · 캡틴 아쿠아리움</title>
-  <link rel="icon" href="captain-icon-192.png?v=kid53">
-  <script src="screen-fit.mjs?v=kid53"></script>
-  <link rel="stylesheet" href="palette.css?v=kid53">
-  <link rel="stylesheet" href="button.css?v=kid53">
-  <link rel="stylesheet" href="reef.css?v=kid53">
-  <link rel="stylesheet" href="reef-talk.css?v=kid53">
-  <link rel="stylesheet" href="reef-compare.css?v=kid53">
-  <link rel="stylesheet" href="urchin.css?v=kid53">
-  <script type="module" src="urchin.mjs?v=kid53"></script>
+  <link rel="icon" href="captain-icon-192.png?v=kid54">
+  <script src="screen-fit.mjs?v=kid54"></script>
+  <link rel="stylesheet" href="palette.css?v=kid54">
+  <link rel="stylesheet" href="button.css?v=kid54">
+  <link rel="stylesheet" href="reef.css?v=kid54">
+  <link rel="stylesheet" href="reef-talk.css?v=kid54">
+  <link rel="stylesheet" href="reef-compare.css?v=kid54">
+  <link rel="stylesheet" href="urchin.css?v=kid54">
+  <script type="module" src="urchin.mjs?v=kid54"></script>
 </head>
 <body class="urchin">
+  <svg class="urchin-symbols" aria-hidden="true">
+    <symbol id="urchin-hand" viewBox="0 0 48 60">
+      <path d="M15 58V29l-6 5c-3 2-6-1-4-4l9-13V7c0-7 10-7 10 0v15l11 3c4 1 6 4 5 8l-3 17c-1 4-3 8-8 8z" fill="var(--paper)" stroke="var(--text)" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
   <main id="reef">
-    <canvas id="water" aria-label="하얀 바위에서 성게 거두기"></canvas>
+    <canvas id="water" tabindex="0" aria-label="하얀 바위에서 성게 거두기. 방향키로 헤엄치고 스페이스바로 성게를 담아요."></canvas>
     <div class="waterlight" aria-hidden="true"></div>
     <div id="urchin-loading" role="status">바다를 불러오는 중…</div>
     <div id="urchin-hud" hidden>
@@ -25,8 +30,7 @@
       <div id="urchin-basket" aria-live="off"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15h26l-4 20H11z" fill="var(--mint)" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 15l3 20M20 15v20M28 15l-3 20M8 22h24M10 29h20" stroke="var(--mint-text)" stroke-width="1.4"/><ellipse cx="20" cy="15" rx="14" ry="4.6" fill="var(--plum)" stroke="var(--text)" stroke-width="1.6"/></svg><b>0</b></div>
       <button id="pause" type="button" aria-label="잠깐 쉬기" class="key round compact">Ⅱ</button>
       <p id="urchin-line" role="status" hidden></p>
-      <div id="stick" hidden aria-hidden="true"><i></i></div>
-      <button id="photo-button" type="button" class="key art-key hand urchin-pick"><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/><path d="M-27 -6h54l-8 33h-38z" fill="var(--mint)" stroke="var(--text)" stroke-width="2.4" stroke-linejoin="round"/><path d="M-15 -6l5 33M0 -6v33M15 -6l-5 33M-25 6h50M-22 17h44" stroke="var(--mint-text)" stroke-width="2.4"/><ellipse cy="-6" rx="28" ry="8" fill="var(--plum)" stroke="var(--text)" stroke-width="2.4"/><path d="M0 -38v18m-8 -8l8 9 8 -9" fill="none" stroke="var(--coral-text)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>담기</b></button>
+      <span id="urchin-hint" aria-hidden="true" hidden><svg viewBox="0 0 48 60"><use href="#urchin-hand"/></svg></span>
     </div>
     <div id="urchin-veil" hidden><p>시간이 흘렀어요.</p></div>
   </main>
@@ -37,7 +41,7 @@
       <li><canvas width="168" height="132"></canvas><b>작은 성게</b><span>남겨요</span></li>
       <li><canvas width="168" height="132"></canvas><b>전복</b><span>남겨요</span></li>
     </ul>
-    <p>1분 동안 헤엄쳐 다니며 담아요.</p>
+    <p><svg class="urchin-card-hand" viewBox="0 0 48 60" aria-hidden="true"><use href="#urchin-hand"/></svg> 1분 동안 큰 성게를 눌러 담아요.</p>
     <button id="urchin-start" class="key primary" type="button">시작하기</button>
     <a class="key quiet-key quiet" data-boat href="reef.html">배로 돌아가기</a>
   </dialog>
@@ -64,6 +68,6 @@
     <button type="button" id="talk-next" aria-describedby="talk-speaker talk-line" autofocus class="key hit"><span class="key next-key"><span class="next-word">다음</span></span></button>
     <button type="button" id="talk-skip" class="key quiet-key compact">건너뛰기 <span aria-hidden="true">››</span></button>
   </dialog>
-  <script type="module" src="button.mjs?v=kid53"></script>
+  <script type="module" src="button.mjs?v=kid54"></script>
 </body>
 </html>

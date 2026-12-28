@@ -1,16 +1,18 @@
 // Spring's school of anchovy and the stone weir as the dive draws them. The rules are in reef-meldrive.mjs.
 // The weir: low piled basalt, two faces with a cap, gentle to the sea and upright to the shore (as recorded).
 // The mouth, the streaks of the currents and the mark that shows the way are staging for the play.
-import { bottom, zAt } from "./reef-sea.mjs?v=kid53";
-import { paint } from "./palette.mjs?v=kid53";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid54";
+import { paint } from "./palette.mjs?v=kid54";
 import {
-  MEL, WEIR, MOUTH, INSIDE, CURRENTS, newDrive, stepDrive, keepOutOfWeir, weirStones, flowAt, wayFrom, melWords, slideView,
-} from "./reef-meldrive.mjs?v=kid53";
+  MEL, WEIR, MOUTH, INSIDE, CURRENTS, newDrive, stepDrive, keepOutOfWeir, weirStones, flowAt, wayFrom, melWords, slideView, STAND, standFrom, VIEW,
+} from "./reef-meldrive.mjs?v=kid54";
 
 const seed = i => { const x = Math.sin(i * 78.233 + 19.31) * 43758.5453; return x - Math.floor(x); };
 const ease = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 // The open sand the dive begins over reaches this far offshore.
 const LANE = zAt(17);
+// Keep the first look within a short, level slide. A distant weir gets a named pointer.
+const FIRST_LOOK = { seconds: 2.6, reach: 6.4, out: .95, hold: 1.25 };
 
 // A stone shaded darker toward its foot, as the sea's other loose stones are.
 function stoneGeometry(T) {
@@ -103,13 +105,15 @@ function buildWay(T, scene) {
   const geometry = new T.ShapeGeometry(shape).rotateX(Math.PI / 2);
   const marks = [0, 1, 2].map(() => {
     const m = new T.Mesh(geometry, new T.MeshBasicMaterial({ color: paint.signal, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, fog: false }));
+    m.name = "mel-way";
     m.renderOrder = 2;
     m.visible = false;
     scene.add(m);
     return m;
   });
   let shown = 0;
-  return (from, way, on, t, dt, lead = 2.7) => {
+  return (from, way, on, t, dt, lead = 2.7, instant = false) => {
+    if (instant && !on) shown = 0;
     shown += ((on ? 1 : 0) - shown) * Math.min(1, dt * 4);
     marks.forEach((m, i) => {
       m.visible = shown > .03;
@@ -128,6 +132,14 @@ export function createDrive({ world, tags, radio, audio }) {
   const { T, scene } = world, state = newDrive(), tide = { value: 0 };
   buildWeir(T, scene);
   const streaks = buildStreaks(T, scene), way = buildWay(T, scene);
+  const stand = new T.Mesh(new T.RingGeometry(STAND.radius * .76, STAND.radius, 32).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({ color: paint.signal, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  stand.name = "mel-stand";
+  stand.visible = false;
+  stand.renderOrder = 2;
+  scene.add(stand);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const stick = document.getElementById("stick");
   const fish = world.passers("anchovy", MEL.count, tide);
   for (const m of fish.meshes) m.name = "mel";
   scene.add(fish.group);
@@ -157,17 +169,22 @@ export function createDrive({ world, tags, radio, audio }) {
   rim.quaternion.copy(o.quaternion);
   let told = 0, near = false, reach = Infinity, grip = null, clock = 0;
   const head = { x: 0, y: 0 }, slide = { x: 0, z: 0 };
+  let firstLook, pushing = false, standRound = -1;
+  const toward = (a, b) => {
+    const far = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    return { x: (b.x - a.x) / far, z: (b.z - a.z) / far };
+  };
   // A tag keeps whole on the screen and clear of the buttons down its right side.
-  // `avoid`: the captain's head on the screen; a tag that would cover it moves to the side the school is on.
+  // Move a label to the nearest clear space around the captain, school and thumb.
   const widths = new Map(), side = { left: Infinity, bottom: 0, read: -9 };
-  const place = (label, at, lift = 0, avoid = null) => {
-    const q = world.project(at), width = tags.clientWidth || innerWidth, height = tags.clientHeight || innerHeight;
+  const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  const around = (p, x, y) => ({ left: p.x - x, right: p.x + x, top: p.y - y, bottom: p.y + y });
+  const place = (label, at, lift = 0, avoid = [], frame = tags.getBoundingClientRect()) => {
+    const q = world.project(at), { width, height } = frame;
     const text = label.textContent;
     if (!widths.get(text)) widths.set(text, label.offsetWidth);
     const half = (widths.get(text) || 20 + 13 * text.length) / 2 + 6;
     if (clock - side.read > 1) {
-      // The chart and the tank and notebook buttons under it.
-      const frame = tags.getBoundingClientRect();
       Object.assign(side, { left: Infinity, bottom: 0, read: clock });
       for (const item of document.querySelectorAll("#open-map, .guide-tool")) {
         const box = item.getBoundingClientRect();
@@ -176,22 +193,30 @@ export function createDrive({ world, tags, radio, audio }) {
         side.bottom = Math.max(side.bottom, box.bottom - frame.top);
       }
     }
-    const y = Math.max(120, Math.min(height - 96, q.y - lift)), right = y - 30 < side.bottom ? Math.min(width, side.left) : width;
-    const keep = x => Math.max(half, Math.min(right - half, x));
-    let x = keep(q.x);
-    if (avoid && Math.abs(x - avoid.x) < half + 22 && Math.abs(y - 13 - avoid.y) < 36) {
-      const to = keep(avoid.x + (q.x < avoid.x ? -1 : 1) * (half + 22));
-      x = Math.abs(to - avoid.x) < half + 22 ? keep(avoid.x - (q.x < avoid.x ? -1 : 1) * (half + 22)) : to;
+    const low = 112, high = height - 56, line = Math.max(low, Math.min(high, q.y - lift));
+    const rows = [line, ...avoid.flatMap(box => [box.top - 6, box.bottom + 30])]
+      .filter(y => y >= low && y <= high).sort((a, b) => Math.abs(a - line) - Math.abs(b - line));
+    let best, nearest = Infinity;
+    for (const y of rows) {
+      const right = y - 30 < side.bottom ? Math.min(width, side.left) : width;
+      const keep = x => Math.max(half, Math.min(right - half, x));
+      const columns = [q.x, ...avoid.flatMap(box => [box.left - half, box.right + half])];
+      for (const column of columns) {
+        const x = keep(column), box = { left: x - half, right: x + half, top: y - 28, bottom: y };
+        if (avoid.some(item => overlaps(box, item))) continue;
+        const gap = Math.hypot(x - keep(q.x), y - line);
+        if (gap < nearest) { best = { x, y }; nearest = gap; }
+      }
     }
+    const { x, y } = best ?? { x: Math.max(half, Math.min(width - half, q.x)), y: line };
     label.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
-    return q.x > -40 && q.x < width + 40 && q.y > 40 && q.y < height + 40;
   };
   const say = (label, text, warning = false) => {
     if (label.textContent !== text) label.textContent = text;
     label.classList.toggle("warning", warning);
     label.hidden = false;
   };
-  const height = (f, x, z, t, i) => {
+  const fishHeight = (f, x, z, t, i) => {
     const floor = bottom(x, z);
     // Inside the weir the school keeps low, so that it is seen within the wall and not over it.
     return floor + Math.min(f.in ? .5 + .25 * f.lift : .95 + .55 * f.lift, -floor * .62) + .07 * Math.sin(t * 1.3 + i * 2.1);
@@ -205,8 +230,26 @@ export function createDrive({ world, tags, radio, audio }) {
     get far() { return reach; },
     keepOut: keepOutOfWeir,
     // Where the camera looks: at the captain, but toward the weir while the school goes in.
-    view(player, dt, diving) {
-      slideView(slide, state, diving ? player : null, dt);
+    view(player, dt, diving, steering) {
+      if (diving && !firstLook) {
+        const dx = MOUTH.x - player.x, dz = MOUTH.z - player.z;
+        const x = Math.sign(dx) * Math.min(VIEW.mostX, Math.max(0, Math.abs(dx) - VIEW.keepX));
+        const z = Math.sign(dz) * Math.min(VIEW.mostZ, Math.max(0, Math.abs(dz) - VIEW.keepZ));
+        const scale = Math.min(1, VIEW.speed * FIRST_LOOK.out / (1.5 * (Math.hypot(x, z) || 1)));
+        firstLook = { age: 0, x: x * scale, z: z * scale, named: motion.matches || Math.hypot(dx, dz) > FIRST_LOOK.reach };
+      }
+      if (firstLook?.age < FIRST_LOOK.seconds) {
+        if (!diving || steering) firstLook.age = FIRST_LOOK.seconds;
+        else {
+          firstLook.age += dt;
+          if (!firstLook.named && !motion.matches) {
+            const { age, x, z } = firstLook;
+            const amount = ease(age / FIRST_LOOK.out) * ease((FIRST_LOOK.seconds - age) / (FIRST_LOOK.seconds - FIRST_LOOK.hold));
+            return { ...player, x: player.x + x * amount, z: player.z + z * amount };
+          }
+        }
+      }
+      slideView(slide, state, diving && !motion.matches ? player : null, dt);
       return Math.abs(slide.x) + Math.abs(slide.z) < .01 ? player : { ...player, x: player.x + slide.x, z: player.z + slide.z };
     },
     // `captain`: the swimmer while he is free in this water, or null.
@@ -255,7 +298,7 @@ export function createDrive({ world, tags, radio, audio }) {
           o.rotation.set(0, -a, 0);
           o.scale.setScalar(scale * .52 * bubble.scale.x / .58);
         } else {
-          o.position.set(f.x, height(f, f.x, f.z, t, i), f.z);
+          o.position.set(f.x, fishHeight(f, f.x, f.z, t, i), f.z);
           o.rotation.set(0, f.heading + .05 * Math.sin(t * 1.1 + i), .05 * Math.sin(t * .7 + i));
           o.scale.setScalar(Math.max(.001, scale));
         }
@@ -273,42 +316,82 @@ export function createDrive({ world, tags, radio, audio }) {
       // The fan stays away while the school is herded and while it turns in the weir beside the captain.
       near = herding || diving && held && rest < 7.5;
       reach = held ? rest : Math.min(far, nearest + 1.5);
-      const width = tags.clientWidth || innerWidth, tall = tags.clientHeight || innerHeight;
-      const onScreen = q => q.x > 24 && q.x < width - 24 && q.y > 110 && q.y < tall - 60;
+      const frame = tags.getBoundingClientRect(), { width, height } = frame;
+      const onScreen = q => q.x > 24 && q.x < width - 24 && q.y > 102 && q.y < height - 40;
+      const thumb = [];
+      if (stick && !stick.hidden) {
+        const { left, top, right, bottom } = stick.getBoundingClientRect();
+        thumb.push({ left: left - frame.left, top: top - frame.top, right: right - frame.left, bottom: bottom - frame.top });
+      }
       const mouthSeen = onScreen(world.project(spot.set(MOUTH.x, bottom(MOUTH.x, MOUTH.z) + .5, MOUTH.z)));
-      const schoolSeen = onScreen(world.project(spot.set(main.x, bottom(main.x, main.z) + .6, main.z)));
+      const school = world.project(spot.set(main.x, bottom(main.x, main.z) + .6, main.z)), schoolSeen = onScreen(school);
       // A school off the screen is pointed to from the captain: beside it, or anywhere on the open sand between the
       // two rocky sides, where the dive begins. Otherwise the way to the weir's mouth is marked while that is off the screen.
       const lane = Math.abs(player.x) < 9.5 && player.z > LANE;
       const seek = diving && outside && !schoolSeen && (herding || lane && far < 18);
       // And once the school is in, the weir, when it is off the screen.
       const look = diving && done && rest < 12 && !onScreen(world.project(spot.set(INSIDE.x, bottom(INSIDE.x, INSIDE.z) + .5, INSIDE.z)));
-      if (seek) way(player, { x: (main.x - player.x) / (far || 1), z: (main.z - player.z) / (far || 1) }, true, t, dt, 1.5);
-      else if (look) way(player, { x: (INSIDE.x - player.x) / rest, z: (INSIDE.z - player.z) / rest }, true, t, dt, 1.5);
-      else way(main, wayFrom(main.x, main.z), herding && !state.gather && !mouthSeen && state.parted <= 0, t, dt);
+      const heading = wayFrom(main.x, main.z);
+      const clearRing = (x, z) => {
+        const point = world.project(spot.set(x, bottom(x, z) + .12, z));
+        return onScreen(point) && !thumb.some(box => overlaps(around(point, 18, 12), box));
+      };
+      const footing = herding && standFrom(main.x, main.z, heading);
+      const shownFooting = footing && (clearRing(footing.x, footing.z) ? footing : standFrom(main.x, main.z, heading, clearRing));
+      if (standRound !== state.round) {
+        standRound = state.round;
+        pushing = false;
+      }
+      if (herding) {
+        const dx = main.x - player.x, dz = main.z - player.z;
+        const behind = (dx * heading.x + dz * heading.z) / (far || 1);
+        if (behind < .25 && (dx * player.vx + dz * player.vz) / (far || 1) > .3) pushing = false;
+        const point = shownFooting || footing;
+        const onFooting = point && Math.hypot(player.x - point.x, player.z - point.z) < 1.15;
+        if ((onFooting || behind > .72 && far < 3.7) && player.vx * heading.x + player.vz * heading.z > .3) pushing = true;
+      }
+      const showingWeir = diving && firstLook?.named && firstLook.age < FIRST_LOOK.seconds;
+      const cue = state.cue, warning = cue === "fast" || cue === "leak";
+      const showFooting = herding && !state.gather && !warning && !pushing && footing;
+      const ringSeen = showFooting && shownFooting;
+      stand.visible = !showingWeir && !seek && !!ringSeen;
+      stand.material.opacity += ((stand.visible ? .87 : 0) - stand.material.opacity) * Math.min(1, dt * 8);
+      if (stand.visible) stand.position.set(shownFooting.x, bottom(shownFooting.x, shownFooting.z) + .12, shownFooting.z);
+      const markTime = motion.matches ? 0 : t;
+      if (showingWeir) way(player, toward(player, MOUTH), true, markTime, dt, 1.5);
+      else if (seek) way(player, toward(player, main), true, markTime, dt, 1.5);
+      else if (look) way(player, toward(player, INSIDE), true, markTime, dt, 1.5);
+      else if (showFooting && !ringSeen) way(player, toward(player, footing), true, markTime, dt, 1.5);
+      else way(main, heading, !stand.visible && herding && !state.gather && !warning && !mouthSeen, markTime, dt, 2.7, stand.visible || warning);
 
       name.hidden = shout.hidden = words.hidden = true;
-      if (herding || done) {
+      if (herding || done || showingWeir) {
         const q = world.project(spot.set(player.x, player.y + .9, player.z));
         head.x = q.x;
         head.y = q.y;
       }
-      if (seek) {
-        say(name, melWords.name);
-        place(name, spot.set(main.x, bottom(main.x, main.z) + 2.1, main.z), 8);
+      const avoid = herding || done || showingWeir ? [...thumb, around(head, 38, 43)] : thumb;
+      if (herding && schoolSeen) avoid.push(around(school, 38, 22));
+      if (showingWeir) {
+        const direction = toward(player, MOUTH), x = player.x + direction.x * 3.3, z = player.z + direction.z * 3.3;
+        say(name, melWords.weir);
+        place(name, spot.set(x, bottom(x, z) + 1.25, z), 8, avoid, frame);
+      } else if (seek) {
+        say(name, warning ? melWords[cue] : melWords.name, warning);
+        place(name, spot.set(main.x, bottom(main.x, main.z) + 2.1, main.z), 8, avoid, frame);
       } else if (herding) {
-        const cue = state.cue, warning = cue === "fast" || cue === "leak";
-        say(name, warning || cue === "gather" || cue === "mouth" ? melWords[cue] : melWords.name + " · " + melWords.push, warning);
-        place(name, spot.set(main.x, bottom(main.x, main.z) + 2.1, main.z), 8, head);
+        const word = warning || cue === "gather" ? cue : showFooting ? "behind" : cue;
+        say(name, melWords[word], warning);
+        place(name, spot.set(main.x, bottom(main.x, main.z) + 2.1, main.z), 8, avoid, frame);
       } else if (done && diving) {
         // Someone on the shore calls out first; then the captain's handful, and whose the rest are.
         if (since < 3.6) {
           say(shout, melWords.shout);
-          place(shout, spot.set(INSIDE.x, 0, WEIR.z + 2.6));
+          place(shout, spot.set(INSIDE.x, 0, WEIR.z + 2.6), 0, avoid, frame);
         } else if (since < MEL.rest - .5 && grip) {
           spot.set(grip.x, grip.y + .8, grip.z);
           say(words, since < 7.6 ? melWords.handful : melWords.share);
-          place(words, spot, 0, head);
+          place(words, spot, 0, avoid, frame);
         }
       }
     },

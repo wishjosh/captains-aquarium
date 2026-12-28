@@ -35,6 +35,8 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: var(--text); ba
 #far-picture { display: grid; place-items: center; background: radial-gradient(ellipse, var(--paper), var(--sky)); }
 #far-art { position: relative; height: 100%; max-width: 100%; display: grid; place-items: center; }
 #far-art img { max-width: 100vw; max-height: var(--tall, 100dvh); display: block; }
+/* The harbour fills tall screens, losing only empty sky; on wide screens its sides fade out. */
+#far-picture[data-art="harbor"] img { width: 100vw; height: var(--tall, 100dvh); object-fit: cover; object-position: 50% 85%; }
 #far-picture[data-art="cover"] #far-art { height: auto; }
 #far-picture[data-art="cover"] img { max-height: 84dvh; max-width: 90vw; }
 #far-jeju { position: absolute; left: 81.3%; top: 47.9%; width: 10px; height: 10px; transform: translate(-50%,-50%); border-radius: 50%; background: var(--butter); box-shadow: 0 0 16px 8px var(--butter); }
@@ -53,6 +55,11 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: var(--text); ba
 @media (orientation: landscape) {
   #far-progress { margin-top: -40px; }
   #far-art { height: var(--tall, 100dvh); }
+  #far-picture[data-art="harbor"] img {
+    width: auto;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  }
   #far-picture[data-art="cover"] img { max-height: 93dvh; }
   #far-title { font-size: 4.2vh; }
 }

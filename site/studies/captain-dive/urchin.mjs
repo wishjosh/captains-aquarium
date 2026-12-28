@@ -1,25 +1,26 @@
-import { createWorld } from "./reef-world.mjs?v=kid53";
-import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid53";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid53";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid53";
-import { zAt } from "./reef-sea.mjs?v=kid53";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid53";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid53";
-import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid53";
-import { restoreScenery } from "./reef-robot.mjs?v=kid53";
-import { portraits } from "./reef-lines.mjs?v=kid53";
-import { talkBox } from "./reef-talk.mjs?v=kid53";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid53";
-import { FIELD, growth, LAST_CALL, lines, newPartner, newRound, patches, pick, reachFor, ROUND, stepPartner, stepRound,
-  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid53";
-import { kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid53";
-import { haenyeo } from "./haenyeo.mjs?v=kid53";
-import { forestStore } from "./forest-rules.mjs?v=kid53";
-import { kelpForest } from "./forest-view.mjs?v=kid53";
-import { visit } from "./jeju-visit.mjs?v=kid53";
-import { paint } from "./palette.mjs?v=kid53";
+import { createWorld } from "./reef-world.mjs?v=kid54";
+import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid54";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid54";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid54";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid54";
+import { steerFine } from "./reef-aim.mjs?v=kid54";
+import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid54";
+import { restoreScenery } from "./reef-robot.mjs?v=kid54";
+import { portraits } from "./reef-lines.mjs?v=kid54";
+import { talkBox } from "./reef-talk.mjs?v=kid54";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid54";
+import { FIELD, growth, LAST_CALL, lines, newPartner, newRound, patches, pick, queuePick, reachFor, ROUND, solid, stepPartner, stepRound,
+  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid54";
+import { clearPassage, nearestTouch, swimRoute } from "./urchin-touch.mjs?v=kid54";
+import { kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid54";
+import { haenyeo } from "./haenyeo.mjs?v=kid54";
+import { forestStore } from "./forest-rules.mjs?v=kid54";
+import { kelpForest } from "./forest-view.mjs?v=kid54";
+import { visit } from "./jeju-visit.mjs?v=kid54";
+import { paint } from "./palette.mjs?v=kid54";
 
 const $ = id => document.getElementById(id);
+const GUIDE = "큰 성게를 눌러 담아요.";
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
 const storage = () => trial ? sessionStorage : localStorage;
 const restored = trial ? null : restoreStore(storage).read();
@@ -42,8 +43,9 @@ const call = {
 };
 
 async function open() {
-  const canvas = $("water"), hud = $("urchin-hud"), stick = $("stick"), button = $("photo-button");
+  const canvas = $("water"), hud = $("urchin-hud");
   const card = $("urchin-card"), rest = $("urchin-rest"), result = $("urchin-result"), veil = $("urchin-veil"), said = $("urchin-line");
+  const hint = $("urchin-hint");
   const world = await createWorld(canvas, false, true, bareRocks);
   const store = urchinStore(storage), audio = new CaptureAudio(), talk = talkBox($("talk"));
   let record = store.read();
@@ -84,9 +86,9 @@ async function open() {
     }
   }
 
-  let stage = "ready", time = 0, last = performance.now(), round, player, mate, touch = null, x = 0, z = 0, turn = null;
+  let stage = "ready", time = 0, last = performance.now(), round, player, mate, touch = null, turn = null;
   let saidUntil = 0, endAge = 0, view = null, grownFrom = null, grownTo = null, wake = 0;
-  let gathering = null;
+  let gathering = null, waypoint = null, routeGoal = null, legs = [], spots = [], keyboard = false, suggested = null;
   const handTarget = new world.T.Vector3(), handPole = new world.T.Vector3();
   const keys = new Set();
   const onScreen = p => world.onRadarPlane(p, player.y);
@@ -97,6 +99,10 @@ async function open() {
     player.y = depth(player);
     mate = newPartner(round);
     view = null;
+    waypoint = routeGoal = null;
+    legs = spots = [];
+    keyboard = false;
+    suggested = null;
     world.follow(player, 0, true);
   }
   function say(text, seconds = 1.6) {
@@ -104,12 +110,14 @@ async function open() {
     said.hidden = !text;
     saidUntil = time + seconds;
   }
-  function letGo() {
-    if (touch && canvas.hasPointerCapture(touch.id)) canvas.releasePointerCapture(touch.id);
+  function releaseTouch() {
+    const id = touch?.id;
     touch = null;
-    x = z = 0;
+    if (id !== undefined && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  }
+  function letGo() {
+    releaseTouch();
     keys.clear();
-    stick.hidden = true;
     if (player) { player.rearTime = 0; player.driving = false; }
   }
   function show() {
@@ -117,7 +125,6 @@ async function open() {
     $("urchin-time").lastElementChild.textContent = Math.ceil(round.left);
     $("urchin-time").classList.toggle("last", round.left <= LAST_CALL && round.left > 0);
     $("urchin-basket").lastElementChild.textContent = round.mine;
-    button.classList.toggle("asleep", !round.target || round.wait > .3);
   }
   function begin() {
     gathering = null;
@@ -129,35 +136,39 @@ async function open() {
     hud.hidden = false;
     audio.unlock();
     audio.cue("dock");
-    say("큰 성게에 다가가서 ‘담기’를 눌러요.", 3.4);
+    say(GUIDE, Infinity);
+    canvas.focus({ preventScroll: true });
     show();
   }
-  function press() {
-    if (stage !== "play") return;
-    const target = round.target, got = pick(round);
-    if (!got) return;
-    // The captain looks at what the hand reaches for.
-    turn = { from: player.heading, spot: onScreen(target), age: 0 };
-    if (got === "taken") {
-      gathering = { target, age: 0 };
-      field.fly(target);
-      audio.tone(420 + Math.min(round.mine, 40) * 9, 760 + Math.min(round.mine, 40) * 9, .1, .13);
-      const chip = $("urchin-basket");
-      chip.classList.remove("pop");
-      void chip.offsetWidth;
-      chip.classList.add("pop");
-    } else {
-      field.refuse();
-      audio.cue("miss");
-      say(lines[got]);
-      button.classList.remove("sorry");
-      void button.offsetWidth;
-      button.classList.add("sorry");
-    }
+  function gather() {
+    const target = pick(round);
+    if (!target) return;
+    hint.hidden = true;
+    if (said.textContent === GUIDE) say("");
+    turn = { spot: onScreen(target), age: 0 };
+    gathering = { target, age: 0 };
+    field.fly(target);
+    audio.tone(420 + Math.min(round.mine, 40) * 9, 760 + Math.min(round.mine, 40) * 9, .1, .13);
+    const chip = $("urchin-basket");
+    chip.classList.remove("pop");
+    void chip.offsetWidth;
+    chip.classList.add("pop");
     show();
+  }
+  function select(target) {
+    if (target.gone) return;
+    if (target.kind === "big") {
+      if (queuePick(round, target)) waypoint = null;
+    } else {
+      field.refuse(target);
+      say(lines[target.kind]);
+    }
   }
   function finish() {
     letGo();
+    hint.hidden = true;
+    round.queue.length = 0;
+    round.target = null;
     stage = "end";
     endAge = 0;
     audio.cue("recovered");
@@ -175,6 +186,22 @@ async function open() {
     $("urchin-grown").textContent = grownTo.every(v => v === 1) && grownFrom.every(v => v === 1) ? "거둔 자리에 감태가 무성해요." :
       round.mine ? "거둔 자리에 감태가 자라났어요." : "";
   }
+  function showHint() {
+    if (round.mine) return;
+    const captainOnScreen = world.project(player);
+    const screenGap = p => Math.hypot(p.x - captainOnScreen.x, p.y - captainOnScreen.y);
+    const score = p => screenGap(p) + (p.y > captainOnScreen.y ? 45 : 0);
+    const candidates = spots.filter(p => p.thing.kind === "big" && p.x > 24 && p.x < canvas.clientWidth - 28 &&
+      p.y > 126 && p.y < canvas.clientHeight - 51 && screenGap(p) > 46);
+    const point = candidates.find(p => p.thing === suggested) ??
+      candidates.reduce((best, p) => !best || score(p) < score(best) ? p : best, null);
+    suggested = point?.thing ?? null;
+    hint.hidden = !point;
+    if (point) {
+      hint.style.left = point.x + "px";
+      hint.style.top = point.y + "px";
+    }
+  }
   // Time passes under the veil. Then the two look over the patches that grew most.
   function visit() {
     const best = grownTo.reduce((k, v, i) => v - grownFrom[i] > grownTo[k] - grownFrom[k] + 1e-9 ? i : k, 0), p = patches[best];
@@ -190,27 +217,54 @@ async function open() {
     world.follow(view, 0, true);
     garden.show(grownFrom);
   }
-  function step(dt) {
-    let ax = x + Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"));
-    let az = z + Number(keys.has("ArrowDown")) - Number(keys.has("ArrowUp"));
-    if (stage !== "play") ax = az = 0;
-    if (steerFine(player, ax, az, dt)) ax = az = 0;
-    else if (player.driving && Math.hypot(ax, az) < 1) {
-      const gain = swimGain(Math.hypot(ax, az));
-      ax *= gain;
-      az *= gain;
+  const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  function destination() {
+    const target = round.queue[0], goal = target ?? waypoint;
+    if (!goal || gathering) return null;
+    if (target && gap(player, target) <= 1.05 && clearPassage(player, target, .25)) {
+      gather();
+      return null;
     }
-    if (touch) stick.classList.toggle("swimming", !!player.driving);
-    swim(player, ax, az, dt, undefined, rocks, FIELD.far - .8, FIELD.near + 1.2);
-    slideRocks(player, CAPTAIN.padding, outcrops);
+    if (goal !== routeGoal) {
+      routeGoal = goal;
+      legs = swimRoute(player, goal);
+    }
+    while (legs.length && gap(player, legs[0]) < .16) legs.shift();
+    if (legs.length) return legs[0];
+    if (target) round.queue.shift();
+    else waypoint = null;
+    routeGoal = null;
+    return null;
+  }
+  function step(dt) {
+    if (!dt) return;
+    const playing = stage === "play", seen = Math.ceil(round.left);
+    if (playing && stepRound(round, dt)) { finish(); return; }
+    let ax = Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"));
+    let az = Number(keys.has("ArrowDown")) - Number(keys.has("ArrowUp"));
+    let heading = player.heading;
+    if (playing && keys.size) {
+      routeGoal = waypoint = null;
+      heading = undefined;
+      if (steerFine(player, ax, az, dt)) ax = az = 0;
+    } else {
+      const next = playing && destination();
+      if (next) {
+        const distance = gap(next, player);
+        const thrust = Math.min(1, 2.6 * distance) / distance;
+        ax = (next.x - player.x) * thrust;
+        az = (next.z - player.z) * thrust;
+        heading = Math.atan2(ax, -az);
+      }
+    }
+    swim(player, ax, az, dt, heading, rocks, FIELD.far - .8, FIELD.near + 1.2);
+    slideRocks(player, CAPTAIN.padding, solid);
     player.x = Math.max(-FIELD.x - .6, Math.min(FIELD.x + .6, player.x));
-    if (turn && (turn.age += dt) < .2 && !player.driving) player.heading = faceSubject(player.heading, player, turn.spot, 1 - Math.exp(-16 * dt));
+    if (turn && (turn.age += dt) < .2 && !keys.size) player.heading = faceSubject(player.heading, player, turn.spot, 1 - Math.exp(-16 * dt));
     else turn = null;
-    const seen = Math.ceil(round.left);
-    if (stage === "play") {
-      reachFor(round, player, onScreen);
-      if (stepRound(round, dt)) finish();
-      else if (round.left < 5 && Math.ceil(round.left) !== seen) audio.tone(700, 700, .07, .09);
+    if (playing) {
+      if (keyboard) reachFor(round, player, onScreen);
+      if (round.left < 5 && Math.ceil(round.left) !== seen) audio.tone(700, 700, .07, .09);
     }
     const taken = stepPartner(mate, player, dt, stage === "play");
     if (taken) field.fly(taken, "theirs");
@@ -240,7 +294,10 @@ async function open() {
       const u = Math.max(0, Math.min(1, (wake - .2) / 2.2)), k = u * u * (3 - 2 * u);
       garden.show(grownFrom.map((v, i) => v + (grownTo[i] - v) * k));
     }
-    if (!said.hidden && time > saidUntil) said.hidden = true;
+    if (!said.hidden && time > saidUntil) {
+      if (stage === "play" && !round.mine) say(GUIDE, Infinity);
+      else say("");
+    }
     fish(dt);
     beds.sway(time);
     garden.sway(time);
@@ -253,6 +310,14 @@ async function open() {
     const pose = gathering ? { ...player, bend: .17 * Math.sin(Math.PI * gathering.age / .43), hands: reachUrchin } : player;
     world.draw(pose, time, dt, false, 1, 0, boat);
     world.radar.visible = false;
+    if (stage === "play") {
+      // Keep the positions from the frame that is actually on the glass.
+      spots = round.things.filter(t => !t.gone).map(thing => ({
+        thing, ...world.project({ ...thing, y: thing.y + (thing.kind === "big" ? .23 : .15) }),
+      })).filter(p => p.depth >= -1 && p.depth <= 1 &&
+        p.x >= 0 && p.x <= canvas.clientWidth && p.y >= 0 && p.y <= canvas.clientHeight);
+      showHint();
+    }
   }
   function reachUrchin(captain) {
     const { target, age } = gathering, rightX = Math.cos(player.heading), rightZ = Math.sin(player.heading);
@@ -285,39 +350,72 @@ async function open() {
     renderer.forceContextLoss();
   }
 
-  function move(e) {
-    if (e.pointerId !== touch?.id) return;
-    const a = stickAxes(e.clientX - touch.x, e.clientY - touch.y);
-    stick.firstElementChild.style.transform = `translate(${a.x * STICK_RANGE}px,${a.z * STICK_RANGE}px)`;
-    const idle = stickMode(a.length, player.driving) === "idle" || a.length < AIM.deadPixels;
-    x = idle ? 0 : a.x;
-    z = idle ? 0 : a.z;
+  function finger(e) {
+    const box = canvas.getBoundingClientRect();
+    return { x: e.clientX - box.left, y: e.clientY - box.top };
+  }
+  function seaPoint({ x, y }) {
+    let at = world.aimAt(x, y, player.y);
+    for (let i = 0; at && i < 3; i++) at = world.aimAt(x, y, bottom(at.x, at.z));
+    return at;
   }
   canvas.addEventListener("pointerdown", e => {
-    if (stage !== "play" || touch || e.button !== 0) return;
-    const pad = button.getBoundingClientRect();
-    if (nearWand(e.clientX, e.clientY, pad)) return;
+    if (stage !== "play" || rest.open || touch || !e.isPrimary || e.button !== 0) return;
     e.preventDefault();
     audio.unlock();
-    touch = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    keyboard = false;
+    round.target = null;
+    const at = finger(e);
+    const target = nearestTouch(spots, at.x, at.y);
+    touch = { id: e.pointerId, ...at, target, sea: target ? null : seaPoint(at), at: e.timeStamp, visited: new Set(), moved: false };
     canvas.setPointerCapture(e.pointerId);
-    const at = stickCenter(e.clientX, e.clientY, canvas.clientWidth, canvas.clientHeight, { wand: pad });
-    stick.style.left = at.x + "px";
-    stick.style.top = at.y + "px";
-    stick.hidden = false;
-    move(e);
   });
-  canvas.addEventListener("pointermove", move);
-  for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(name, e => {
-    if (e.pointerId === touch?.id) letGo();
+  canvas.addEventListener("pointermove", e => {
+    if (e.pointerId !== touch?.id) return;
+    const at = finger(e), dx = at.x - touch.x, dy = at.y - touch.y, distance = Math.hypot(dx, dy);
+    if (distance < (touch.moved ? 4 : 9)) return;
+    const brush = thing => {
+      if (!thing || touch.visited.has(thing)) return;
+      touch.visited.add(thing);
+      select(thing);
+    };
+    const quick = e.timeStamp - touch.at < 450;
+    if (!touch.moved && quick) brush(touch.target);
+    // Only deliberate finger travel can brush new targets. The camera may move
+    // underneath a finger that is still, so never sample a sweep in frame().
+    const samples = Math.ceil(distance / 6);
+    for (let i = 1; i <= samples; i++) {
+      brush(nearestTouch(spots, touch.x + dx * i / samples, touch.y + dy * i / samples, 14));
+    }
+    touch.x = at.x;
+    touch.y = at.y;
+    touch.moved = true;
+  });
+  canvas.addEventListener("pointerup", e => {
+    if (e.pointerId !== touch?.id) return;
+    // A long press on an urchin picks it up just as a tap does; only the open sea wants a quick tap.
+    if (!touch.moved) {
+      if (touch.target) select(touch.target);
+      else if (e.timeStamp - touch.at < 450) waypoint = touch.sea;
+    }
+    releaseTouch();
+  });
+  for (const name of ["pointercancel", "lostpointercapture"]) canvas.addEventListener(name, e => {
+    if (e.pointerId === touch?.id) releaseTouch();
   });
   canvas.addEventListener("contextmenu", e => e.preventDefault());
-  // Act as the finger lands: a race should not wait for the finger to leave.
-  button.addEventListener("pointerdown", e => { e.preventDefault(); press(); });
   document.addEventListener("keydown", e => {
     if (stage !== "play" || rest.open) return;
-    if (e.key.startsWith("Arrow")) { e.preventDefault(); keys.add(e.key); }
-    if (e.code === "Space" && !e.repeat) { e.preventDefault(); press(); }
+    if (e.key.startsWith("Arrow")) { e.preventDefault(); keyboard = true; keys.add(e.key); }
+    if (e.code === "Space" && !e.repeat && !e.target.closest?.("button, a")) {
+      e.preventDefault();
+      keyboard = true;
+      const target = reachFor(round, player, onScreen);
+      if (target) {
+        select(target);
+        if (round.queue[0] === target && clearPassage(player, target, .25)) gather();
+      }
+    }
   });
   document.addEventListener("keyup", e => keys.delete(e.key));
   const pause = () => {
@@ -328,7 +426,11 @@ async function open() {
   };
   $("pause").onclick = pause;
   $("urchin-resume").onclick = () => rest.close();
-  rest.addEventListener("close", () => { last = performance.now(); audio.ctx?.resume().catch(() => {}); });
+  rest.addEventListener("close", () => {
+    last = performance.now();
+    canvas.focus({ preventScroll: true });
+    audio.ctx?.resume().catch(() => {});
+  });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
   card.addEventListener("cancel", e => e.preventDefault());
   for (const link of document.querySelectorAll("[data-boat]")) link.href = boatAddress;

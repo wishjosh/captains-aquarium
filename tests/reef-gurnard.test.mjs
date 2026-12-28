@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid53";
-import { GURNARD_ID, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid53";
-import { initialRecord, inTrackRange, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS } from "../site/studies/captain-dive/reef-motion.mjs?v=kid53";
-import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid53";
-import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid53";
-import { GURNARD, gurnardCanTrack, gurnardClear, gurnardResidents, gurnardSpread, newGurnard, stepGurnard } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid53";
-import { bottom, corals, offshore, rocks, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid53";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid53";
-import { Outing } from "../site/studies/captain-dive/reef-companions.mjs?v=kid53";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid54";
+import { GURNARD_ID, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid54";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid54";
+import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid54";
+import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid54";
+import { GURNARD, gurnardClear, gurnardLanding, gurnardResidents, gurnardSpread, newGurnard, stepGurnard } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid54";
+import { bottom, corals, offshore, rocks, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid54";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid54";
+import { Outing } from "../site/studies/captain-dive/reef-companions.mjs?v=kid54";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("the 11th notebook slot accepts exactly species ID 10 from a return address", () => {
@@ -44,51 +44,83 @@ test("gurnard belongs beyond the unchanged seven-species gate", () => {
   assert.equal(seaOpen({counts, giftSeen:true}),true);
 });
 
-test("a seabed resident pauses, rises before tracking can begin, swims and lands", () => {
+test("a gurnard walks at first, shows the direction with one fin, then crosses the sand", () => {
   const fish = createGurnard({ length: reefSizes[GURNARD_ID].length });
   const model = fish.userData, entry = gurnardResidents[0];
-  const state = newGurnard(entry,model.footY), start = state.position;
+  const state = newGurnard(entry, model.footY, () => .37), start = { ...state.position };
   const dt = 1 / 60;
   for (let i=0; i<60; i++) stepGurnard(state,entry,model,null,dt);
-  const walk = model.strideLength/model.strideDuration;
-  assert.ok(Math.abs(Math.abs(state.angle-entry.angle)*entry.radius-walk)<1e-9);
+  assert.ok(Math.hypot(state.position.x - start.x, state.position.z - start.z) > 0);
   assert.equal(state.position.y,start.y);
-  assert.ok(!gurnardCanTrack(state));
   for (let i=0; i<270; i++) stepGurnard(state,entry,model,null,dt);
   const paused = state.clock;
   stepGurnard(state,entry,model,null,dt);
   assert.equal(state.clock,paused);
-  const approach = () => ({ ...state.position, y:state.position.y+1.8, z:state.position.z+2.3 });
-  for (let i=0; i<64; i++) stepGurnard(state,entry,model,approach(),dt);
-  assert.ok(state.position.y>start.y && state.position.y<start.y+GURNARD.rise);
-  assert.ok(!gurnardCanTrack(state));
-  const outing = new Outing();
-  let followed = 0;
-  for (let i=0; i<120; i++) {
-    const captain = approach();
-    stepGurnard(state,entry,model,captain,dt);
-    const dx = state.position.x-captain.x, dz = state.position.z-captain.z;
-    if (gurnardCanTrack(state) && inTrackRange("duel",dx,dz,Math.atan2(dx,-dz),DUEL_REACH,DUEL_HALF_ANGLES[GURNARD_ID]))
-      followed += dt;
+  const captain = { ...state.position, z: state.position.z + 2.3 };
+  for (let i = 0; i < 45; i++) stepGurnard(state, entry, model, captain, dt);
+  assert.equal(state.phase, "lean");
+  assert.equal(Math.abs(state.fanLead), 1);
+  assert.ok(Math.abs(state.bank) > .7);
+  assert.equal(state.plan.guide, true);
+  const { from, to, dx, dz } = state.plan;
+  assert.ok(gurnardLanding(from, to));
+  assert.equal(state.position.x, from.x);
+  assert.equal(state.position.z, from.z);
+  let glide = false;
+  while (state.plan) {
+    const prev = { ...state.position };
+    stepGurnard(state, entry, model, captain, dt);
+    if (state.phase !== "glide") continue;
+    glide = true;
+    const forward = (state.position.x - prev.x) * Math.sin(state.position.heading) +
+      (state.position.z - prev.z) * Math.cos(state.position.heading);
+    assert.ok(forward > 0);
   }
-  assert.ok(followed >= TRACK_SECONDS);
-  assert.ok(outing.join({s:GURNARD_ID, node:{position:state.position}},0));
-  assert.ok(Math.abs(state.position.y-start.y-GURNARD.rise)<1e-9);
-  stepGurnard(state,entry,model,null,dt);
-  assert.ok(!gurnardCanTrack(state));
-  for (let i=0; i<90; i++) stepGurnard(state,entry,model,null,dt);
-  assert.equal(state.position.y,start.y);
-  assert.equal(gurnardSpread(state),0);
+  assert.ok(glide);
+  assert.equal(state.position.x, to.x);
+  assert.equal(state.position.z, to.z);
+  assert.ok(dx || dz);
+  assert.equal(state.progress, 0);
+  assert.equal(gurnardSpread(state), 0);
   fish.userData.dispose();
+});
+
+test("three active landings collect, a miss keeps the drops, and two misses restore the next guide", () => {
+  const model = { footY: -.14, strideLength: .38, strideDuration: .8 };
+  const entry = gurnardResidents[0], state = newGurnard(entry, model.footY, () => .71);
+  const dt = 1 / 60;
+  function attempt(read) {
+    let captain = { x: state.position.x, z: state.position.z + 2 };
+    for (let i = 0; !state.plan && i < 300; i++) stepGurnard(state, entry, model, captain, dt);
+    const { guide, warn, to, dx, dz } = state.plan;
+    while (state.plan) {
+      if (read && state.elapsed > .45) captain = { x: to.x + .25 * dx, z: to.z + .25 * dz };
+      stepGurnard(state, entry, model, captain, dt);
+    }
+    return { guide, warn };
+  }
+  assert.equal(attempt(true).guide, true);
+  assert.equal(state.progress, 1);
+  const miss = attempt(false);
+  assert.equal(miss.guide, false);
+  assert.equal(attempt(false).guide, false);
+  assert.equal(state.progress, 1);
+  const help = attempt(true);
+  assert.equal(help.guide, true);
+  assert.ok(help.warn > miss.warn);
+  assert.equal(attempt(true).guide, false);
+  assert.equal(state.progress, GURNARD.steps);
+  assert.equal(state.caught, true);
+  assert.ok(new Outing().join({ s: GURNARD_ID, node: { position: state.position } }, 0));
 });
 
 test("both resident paths and their posed vertices stay clear of the bed, rocks and coral", () => {
   const fish = createGurnard({ length: reefSizes[GURNARD_ID].length });
   const model = fish.userData, v = new T.Vector3();
   for (const entry of gurnardResidents) {
-    const state = newGurnard(entry,model.footY);
+    const state = newGurnard(entry, model.footY, () => .46);
     for (let i=0; i<1350; i++) {
-      const from = state.position;
+      const from = { ...state.position };
       const captain = i>360 && i<830 ? {...from,y:from.y+1} : null;
       stepGurnard(state,entry,model,captain,1/30);
       assert.ok(gurnardClear(from,state.position));
@@ -96,8 +128,8 @@ test("both resident paths and their posed vertices stay clear of the bed, rocks 
       const {x,y,z,heading} = state.position;
       assert.equal(bottom(x,z),-24.7);
       fish.position.set(x,y,z);
-      fish.rotation.y = heading;
-      model.setTime(state.clock,gurnardSpread(state));
+      fish.rotation.set(0, heading, state.bank, "YXZ");
+      model.setTime(state.clock,gurnardSpread(state),state.fanLead);
       fish.updateMatrixWorld(true);
       fish.traverse(node => {
         if (!node.isMesh) return;
@@ -106,7 +138,8 @@ test("both resident paths and their posed vertices stay clear of the bed, rocks 
           v.fromBufferAttribute(vertices,j).applyMatrix4(node.matrixWorld);
           assert.ok(v.y>=bottom(v.x,v.z)-.012, node.name);
           assert.ok(rocks.every(([rx,rz,w,r])=>Math.hypot((v.x-rx)/w,(v.z-rz)/r)>1));
-          assert.ok(corals.every(([cx,d,w,r])=>Math.hypot((v.x-cx)/(w+.32),(offshore(v.z)-d)/(r+.32))>1));
+          assert.ok(corals.every(([cx,d,w,r])=>Math.hypot((v.x-cx)/(w+.32),(offshore(v.z)-d)/(r+.32))>1),
+            `${i}, ${state.phase}, ${node.name}, center ${x},${offshore(z)}, vertex ${v.x},${offshore(v.z)}`);
         }
       });
     }
@@ -117,3 +150,36 @@ test("both resident paths and their posed vertices stay clear of the bed, rocks 
   fish.userData.dispose();
 });
 
+
+test("a captain who only swims after the gurnard still collects it, after `patience` misses", () => {
+  let seed = 7;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const entry = gurnardResidents[0], state = newGurnard(entry, -.14, random);
+  const captain = { x: state.position.x, z: state.position.z + 4.8 };
+  let t = 0;
+  for (; t < 90 && !state.caught; t += 1 / 60) {
+    const dx = state.position.x - captain.x, dz = state.position.z - captain.z, gap = Math.hypot(dx, dz);
+    const step = Math.min(3.5 / 60, Math.max(0, gap - .4));
+    if (gap) { captain.x += dx / gap * step; captain.z += dz / gap * step; }
+    stepGurnard(state, entry, { strideLength: .38, strideDuration: .8 }, captain, 1 / 60);
+  }
+  assert.ok(state.caught, "still not collected after 90 s");
+  assert.ok(state.misses >= GURNARD.patience, "chasing should not be as good as reading");
+});
+
+test("a captain who stays right on top of the gurnard cannot hold it down", () => {
+  const entry = gurnardResidents[0], state = newGurnard(entry, .5, () => .5);
+  const model = { strideDuration: 1, strideLength: .4 };
+  const captain = { x: state.position.x, z: state.position.z };
+  // The game's own test is made in the picture: the helmet hides a fish this close.
+  const clear = p => Math.hypot(p.x - captain.x, p.z - captain.z) > 1.2;
+  let time = 0;
+  while (!state.caught && time < 90) {
+    const dx = state.position.x - captain.x, dz = state.position.z - captain.z, d = Math.hypot(dx, dz);
+    const step = Math.min(d, 3.4 / 60);
+    if (d > .01) { captain.x += dx / d * step; captain.z += dz / d * step; }
+    stepGurnard(state, entry, model, captain, 1 / 60, { clear });
+    time += 1 / 60;
+  }
+  assert.ok(state.caught, `still ${state.progress} after ${time.toFixed(0)} s and ${state.attempts} flights`);
+});

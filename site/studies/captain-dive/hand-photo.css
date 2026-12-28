@@ -4,6 +4,8 @@
   transform-origin: top left;
 }
 .hand-photo-frame[hidden], .hand-photo-tip[hidden] { display: none; }
+/* The camera cue takes over the swim and collection labels while aiming. */
+#hud:has(.hand-photo-frame:not([hidden])) :is(#name-tags, #home-marker) { visibility: hidden; }
 .hand-photo-frame i {
   position: absolute; width: 22%; height: 29%; border: 6px solid currentColor;
 }

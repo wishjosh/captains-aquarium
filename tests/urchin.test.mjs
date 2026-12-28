@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addRound, bigLeft, COUNTS, growth, layout, newPartner, newRound, normalizeUrchin, openBed, patches, pick, randomFrom,
-  reachFor, ROUND, SORRY, stepPartner, stepRound, urchinKey, urchinOpen, urchinStore } from "../site/studies/captain-dive/urchin-rules.mjs";
+import { addRound, bigLeft, COUNTS, growth, layout, newPartner, newRound, normalizeUrchin, openBed, patches, pick, PICK,
+  queuePick, randomFrom, reachFor, ROUND, stepPartner, stepRound, urchinKey, urchinOpen, urchinStore } from "../site/studies/captain-dive/urchin-rules.mjs";
+import { clearPassage, nearestTouch, swimRoute } from "../site/studies/captain-dive/urchin-touch.mjs";
 import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs";
 import { phase, restoreSites } from "../site/studies/captain-dive/reef-restore-state.mjs";
 
@@ -24,29 +25,70 @@ test("every layout is full, on open rock, and clear of the planted beds", () => 
   }
 });
 
-test("what stays behind costs a moment, never a count", () => {
+test("only large urchins take a place in the queue, and each is taken once in touch order", () => {
   const round = newRound(randomFrom(3));
   for (const kind of ["small", "abalone"]) {
     const t = round.things.find(t => t.kind === kind);
-    assert.equal(reachFor(round, t), t);
-    assert.equal(pick(round), kind);
+    assert.equal(queuePick(round, t), false);
     assert.equal(t.gone, false);
     assert.equal(round.mine, 0);
-    assert.equal(pick(round), null);
-    stepRound(round, SORRY + .01);
+    assert.equal(round.wait, 0);
   }
-  const big = round.things.find(t => t.kind === "big");
-  reachFor(round, big);
-  assert.equal(pick(round), "taken");
-  assert.equal(round.mine, 1);
-  assert(big.gone);
+  const [a, b] = round.things.filter(t => t.kind === "big");
+  assert(queuePick(round, b));
+  assert(queuePick(round, a));
+  assert.equal(queuePick(round, b), false);
+  assert.deepEqual(round.queue, [b, a]);
+  assert.equal(pick(round), b);
+  assert.equal(pick(round), null);
+  stepRound(round, PICK + .01);
+  assert.equal(pick(round), a);
+  assert.equal(round.mine, 2);
+  assert(a.gone && b.gone);
+  assert.equal(queuePick(round, b), false);
   assert.equal(pick(round), null);
 });
 
-test("facing never matters and out of reach means nothing to take", () => {
+test("keyboard reach never depends on facing or takes items on its own", () => {
   const round = newRound(randomFrom(5));
-  assert.equal(reachFor(round, { x: 40, z: 40 }), null);
+  const target = round.things.find(t => t.kind === "big");
+  assert.equal(reachFor(round, { ...target, heading: Math.PI }), target);
   assert.equal(pick(round), null);
+  assert.equal(reachFor(round, { x: 40, z: 40 }), null);
+});
+
+test("a 44px tap area chooses the nearer visible animal even when it stays behind", () => {
+  const big = { kind: "big" }, abalone = { kind: "abalone" };
+  const spots = [{ thing: big, x: 100, y: 100 }, { thing: abalone, x: 127, y: 100 }];
+  assert.equal(nearestTouch(spots, 78, 100), big);
+  assert.equal(nearestTouch(spots, 77, 100), null);
+  assert.equal(nearestTouch(spots, 110, 100), big);
+  assert.equal(nearestTouch(spots, 117, 100), abalone);
+  big.gone = true;
+  assert.equal(nearestTouch(spots, 102, 100), null);
+});
+
+test("the swim takes clear legs around an outcrop and stops beside a tapped rock", () => {
+  const from = { x: -7.7, z: -6.9 }, to = { x: -3, z: -6.9 };
+  assert.equal(clearPassage(from, to), false);
+  const route = swimRoute(from, to);
+  assert(route.length > 1);
+  assert.deepEqual(route.at(-1), to);
+  assert(route.every((point, i) => clearPassage(route[i - 1] ?? from, point)));
+  const rock = { x: -5.25, z: -6.9 }, aroundRock = swimRoute(from, rock);
+  assert(aroundRock.length);
+  assert(gap(aroundRock.at(-1), rock) > .9);
+  assert(aroundRock.every((point, i) => clearPassage(aroundRock[i - 1] ?? from, point)));
+});
+
+test("the haenyeo gives up a goal when the captain has already selected it", () => {
+  const round = newRound(randomFrom(10)), partner = newPartner(round), captain = { x: -4, z: -4 };
+  stepPartner(partner, captain, .016);
+  const first = partner.goal;
+  assert(queuePick(round, first));
+  for (let i = 0; i < 60 * 30; i++) stepPartner(partner, captain, 1 / 60);
+  assert(!first.gone);
+  assert(round.theirs > 0);
 });
 
 test("a round lasts sixty seconds at 60 and 30 frames, or until the rock is clear", () => {
