@@ -1,24 +1,24 @@
 // The Yaeyama trial page: one piece of the lagoon behind the weir at low tide, to look at and
 // to go about in. The captain walks where the water is shallow and swims where it is deep.
 // Nothing is collected, said or saved, and Jeju's records are not touched.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid54";
-import { createView, T, LOOK } from "./yaeyama-view.mjs?v=kid54";
-import { makeBreath } from "./reef-world.mjs?v=kid54";
-import { KidCaptain, Carry } from "./kid-captain.mjs?v=kid54";
-import { dropBrace } from "./kid-brace.mjs?v=kid54";
-import { dropGuard } from "./kid-guard.mjs?v=kid54";
-import { GLIDE, strokeLead } from "./kid-stroke.mjs?v=kid54";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid54";
-import { walk, drawn, newWalker, walkIntent, WALK } from "./harbor-rules.mjs?v=kid54";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid54";
-import { loadReefModels } from "./reef-fish.mjs?v=kid54";
-import { reefSizes } from "./reef-size.mjs?v=kid54";
-import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid54";
-import { START, FISH, SWIM, bottom, depthAt, keepClear, afloat, newFloater, swim, swum, fishAt, blocked } from "./yaeyama-sea.mjs?v=kid54";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid55";
+import { createView, T, LOOK } from "./yaeyama-view.mjs?v=kid55";
+import { makeBreath } from "./reef-world.mjs?v=kid55";
+import { KidCaptain, Carry } from "./kid-captain.mjs?v=kid55";
+import { dropBrace } from "./kid-brace.mjs?v=kid55";
+import { dropGuard } from "./kid-guard.mjs?v=kid55";
+import { GLIDE, strokeLead } from "./kid-stroke.mjs?v=kid55";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid55";
+import { walk, drawn, newWalker, walkIntent, WALK } from "./harbor-rules.mjs?v=kid55";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid55";
+import { loadReefModels } from "./reef-fish.mjs?v=kid55";
+import { reefSizes } from "./reef-size.mjs?v=kid55";
+import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid55";
+import { START, FISH, SWIM, bottom, depthAt, keepClear, afloat, newFloater, swim, swum, fishAt, blocked } from "./yaeyama-sea.mjs?v=kid55";
 
 const $ = id => document.getElementById(id);
 const canvas = $("water"), stick = $("stick");
-const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid54";
+const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid55";
 const query = new URLSearchParams(location.search);
 const smooth = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 

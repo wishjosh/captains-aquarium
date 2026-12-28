@@ -1,10 +1,10 @@
 // The grown-up's way to carry the record to another phone: a small door in the settings of the
 // captain's own boat. Nothing changes until "바꾸기" is pressed, and the file goes nowhere but
 // where the grown-up sends it.
-import { visitedSeason } from "./reef-season.mjs?v=kid54";
-import { plainJourney } from "./jeju-rules.mjs?v=kid54";
-import { saveBerth } from "./reef-settings.mjs?v=kid54";
-import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid54";
+import { visitedSeason } from "./reef-season.mjs?v=kid55";
+import { plainJourney } from "./jeju-rules.mjs?v=kid55";
+import { saveBerth } from "./reef-settings.mjs?v=kid55";
+import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid55";
 
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -34,7 +34,7 @@ async function hand(entries) {
 }
 
 function bind(settings, menu) {
-  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid54" }));
+  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid55" }));
   const door = button("keep-door", words.door);
   const status = make("p", { id: "keep-status" });
   status.setAttribute("role", "status");
@@ -164,4 +164,4 @@ function bind(settings, menu) {
 
 const settings = document.getElementById("settings"), menu = document.getElementById("settings-menu");
 // Only the captain's own game has a record to carry. A visit and a trial live in the tab alone.
-if (settings && menu && window.parent === window && !visitedSeason.trial && plainJourney(new URLSearchParams(location.search))) bind(settings, menu);
+if (settings && menu && (window.parent === window || window.captainPractice) && !visitedSeason.trial && plainJourney(new URLSearchParams(location.search))) bind(settings, menu);

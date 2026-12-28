@@ -1,12 +1,12 @@
-import { createWorld } from "./reef-world.mjs?v=kid54";
-import { bareRocks } from "./reef-compare.mjs?v=kid54";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid54";
-import { boatPlace, newPatrol, newSwimmer } from "./reef-motion.mjs?v=kid54";
-import { outcrops, restoreSites } from "./reef-restore-state.mjs?v=kid54";
-import { restoreScenery } from "./reef-robot.mjs?v=kid54";
-import { floorOf, makeCove } from "./reef-homecoming.mjs?v=kid54";
-import { route } from "./homecoming-rules.mjs?v=kid54";
-import { paint } from "./palette.mjs?v=kid54";
+import { createWorld } from "./reef-world.mjs?v=kid55";
+import { bareRocks } from "./reef-compare.mjs?v=kid55";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid55";
+import { boatPlace, newPatrol, newSwimmer } from "./reef-motion.mjs?v=kid55";
+import { outcrops, restoreSites } from "./reef-restore-state.mjs?v=kid55";
+import { restoreScenery } from "./reef-robot.mjs?v=kid55";
+import { floorOf, makeCove } from "./reef-homecoming.mjs?v=kid55";
+import { route } from "./homecoming-rules.mjs?v=kid55";
+import { paint } from "./palette.mjs?v=kid55";
 
 const ease = v => { const u = Math.min(1, Math.max(0, v)); return u * u * (3 - 2 * u); };
 const lerp = (a,b,t) => a + (b-a)*t;

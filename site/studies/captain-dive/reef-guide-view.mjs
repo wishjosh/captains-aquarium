@@ -1,6 +1,6 @@
 // The strip, its opened card, the two round-trip buttons and the notebook.
 // All of them draw what reef-guide.mjs decided; none of them decides anything.
-import { faces, words } from "./reef-guide.mjs?v=kid54";
+import { faces, words } from "./reef-guide.mjs?v=kid55";
 
 const svg = {
   tank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15v9.5a2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5Z" fill="var(--cloud)" stroke="var(--text)" stroke-width="1.6"/><path d="M3 7.6h18" stroke="var(--text)" stroke-width="1.6" stroke-linecap="round"/><path d="M8.6 14c1.9-2.3 4.4-2.3 6.3 0-1.9 2.3-4.4 2.3-6.3 0Zm6.3 0 2.1-1.7v3.4Z" fill="var(--coral)" stroke="var(--text)" stroke-width=".8" stroke-linejoin="round"/></svg>',
@@ -34,7 +34,7 @@ function picture(guide, portrait) {
     frame.classList.add("face");
     const img = new Image();
     img.alt = "";
-    img.src = faces[guide.speaker] + "?v=kid54";
+    img.src = faces[guide.speaker] + "?v=kid55";
     frame.append(img);
   } else if (guide.icon === "fish" && portrait) {
     const canvas = make("canvas");
@@ -222,7 +222,7 @@ export function seasonNotebook(seasons) {
       const image = make("img");
       image.alt = "";
       image.addEventListener("error", () => {
-        if (season.id === "summer") image.src = "home-note-young.webp?v=kid54";
+        if (season.id === "summer") image.src = "home-note-young.webp?v=kid55";
         else image.remove();
       }, { once: true });
       image.src = season.photo;
@@ -340,7 +340,7 @@ export function pageOver({ enableTap = () => {}, onClose, onMessage }) {
     show(address, label) {
       frame = make("iframe");
       frame.title = label;
-      frame.src = address;
+      frame.src = window.captainPractice?.fresh(address) ?? address;
       dialog.setAttribute("aria-label", label);
       dialog.replaceChildren(close, frame);
       dialog.showModal();
@@ -367,7 +367,9 @@ export function backCloses(host = window) {
         leaving = 0;
         return;
       }
-      try { host.history.pushState({ ...host.history.state, guideOver: true }, ""); } catch { top = null; }
+      if (!host.captainPractice) {
+        try { host.history.pushState({ ...host.history.state, guideOver: true }, ""); } catch { top = null; }
+      }
     },
     closed() {
       if (!top) return;
@@ -380,6 +382,15 @@ export function backCloses(host = window) {
         skip++;
         host.history.back();
       }, 0);
+    },
+    // Off to another page straight from an overlay. Going back for the overlay's entry would call the
+    // new page off, so the page takes that entry's place: the back key then returns to the game.
+    go(address) {
+      top = null;
+      host.clearTimeout(leaving);
+      leaving = 0;
+      if (host.history.state?.guideOver) host.location.replace(address);
+      else host.location.href = address;
     },
   };
 }

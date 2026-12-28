@@ -1,10 +1,10 @@
 // The Jeju map: pick a chapter on grandpa's chart, then one of its steps.
 // The captain's own records are read here and never written; a step that is done again runs in the tab's own store.
-import "./button.mjs?v=kid54";
+import "./button.mjs?v=kid55";
 import { chapters, chapterOf, hidden, jejuProgress, journeyAddress, keys, lockLine, mapAddress, readRecords, stepOf, visitKey,
-  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid54";
-import { portrait, wide } from "./jeju-art.mjs?v=kid54";
-import { paint } from "./palette.mjs?v=kid54";
+  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid55";
+import { portrait, wide } from "./jeju-art.mjs?v=kid55";
+import { paint } from "./palette.mjs?v=kid55";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -60,7 +60,7 @@ const wideMap = matchMedia("(orientation: landscape) and (max-height: 560px) and
 const quietMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const cloudWidths = [1.20, 1.30, 1.22, 1.25, 1.13];
 const cloudKey = keys.journey + "-map-clouds";
-const art = name => new URL("./jeju-art/" + name + ".webp?v=kid54", import.meta.url).href;
+const art = name => new URL("./jeju-art/" + name + ".webp?v=kid55", import.meta.url).href;
 const percent = value => (value * 100) + "%";
 let chartLayout, boatChapter, distances = [];
 
@@ -310,7 +310,7 @@ function press(item) {
   visit(item.id);
 }
 
-import { readYearRecords, seasonAddress, yearProgress, yearSeasons } from "./reef-year.mjs?v=kid54";
+import { readYearRecords, seasonAddress, yearProgress, yearSeasons } from "./reef-year.mjs?v=kid55";
 
 function showSeasons() {
   const years = readYearRecords({ getItem: local });

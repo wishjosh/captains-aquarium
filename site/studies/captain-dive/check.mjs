@@ -1,0 +1,282 @@
+import { items, groups, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid55";
+
+const $ = id => document.getElementById(id);
+const markKey = "captain-check-marks";
+const kinds = { talk: "대화", play: "동작", scene: "장면" };
+const filters = { all: "모두", ...kinds, changed: "이번에 바뀐 것" };
+const word = { good: "좋음", fix: "고치기" };
+const hash = name => "#" + encodeURIComponent(name);
+const linkTo = name => "check.html" + hash(name);
+let group = "1", filter = "all", last, active, frame, records, watcher, completed, prepared, seenTalk;
+let marks = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(markKey));
+  if (saved?.edition === edition && saved.marks) {
+    marks = Object.fromEntries(items.filter(it => Object.hasOwn(word, saved.marks[it.name])).map(it => [it.name, saved.marks[it.name]]));
+  }
+} catch { /* Marks still work for the current visit. */ }
+
+window.captainCheckRecords = owner => owner === frame ? records : undefined;
+const visible = it => filter === "all" || (filter === "changed" ? it.changed === changedEdition : it.kind === filter);
+function tabs(parent, options, selected, select) {
+  $(parent).replaceChildren(...options.map(([id, label]) => {
+    const tab = Object.assign(document.createElement("button"), { type: "button", className: "key compact sky", textContent: label });
+    tab.setAttribute("aria-pressed", String(id === selected));
+    tab.onclick = () => {
+      select(id);
+      list();
+      $(parent).querySelector('[aria-pressed="true"]')?.focus();
+    };
+    return tab;
+  }));
+}
+function clearFrame() {
+  clearInterval(watcher);
+  frame?.remove();
+  $("game").replaceChildren();
+  frame = records = null;
+}
+function list(restoreFocus = false) {
+  if (active) group = active.group;
+  active = null;
+  clearFrame();
+  $("practice").hidden = true;
+  $("handle").hidden = true;
+  $("bar").hidden = false;
+  $("list").hidden = false;
+  tabs("groups", groups.map(({ id, label }) => [id, label]), group, id => { group = id; });
+  tabs("filters", Object.entries(filters), filter, id => { filter = id; });
+  $("group-title").textContent = groups.find(it => it.id === group).title;
+  const rows = items.filter(it => it.group === group && visible(it));
+  $("empty").hidden = rows.length > 0;
+  $("items").replaceChildren(...rows.map(it => {
+    const row = document.createElement("li"), anchor = document.createElement("a"), kind = document.createElement("span");
+    anchor.href = linkTo(it.name);
+    anchor.className = "row key card compact";
+    anchor.dataset.item = it.name;
+    if (it === last) anchor.setAttribute("aria-current", "true");
+    kind.className = "kind " + it.kind;
+    kind.textContent = kinds[it.kind];
+    anchor.append(kind, it.name);
+    if (marks[it.name]) {
+      const badge = document.createElement("span");
+      badge.className = "mark " + marks[it.name];
+      badge.textContent = word[marks[it.name]];
+      anchor.append(badge);
+    }
+    anchor.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button) return;
+      event.preventDefault();
+      choose(it);
+    };
+    row.append(anchor);
+    return row;
+  }));
+  $("copy").disabled = !Object.values(marks).includes("fix");
+  $("copy-status").textContent = "";
+  $("copy-text").hidden = true;
+  if (restoreFocus) $("items").querySelector('[aria-current="true"]')?.focus();
+}
+
+let pictures;
+function photos() {
+  pictures ??= Promise.all(photoFiles.map(async name => {
+    const image = new Image();
+    image.src = name + "?v=kid55";
+    await image.decode();
+    const scale = Math.min(1, 384 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(scale * image.naturalWidth);
+    canvas.height = Math.round(scale * image.naturalHeight);
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    return [name, canvas.toDataURL("image/jpeg", .8)];
+  })).then(Object.fromEntries);
+  return pictures;
+}
+function routeItem() {
+  try { return byName(decodeURIComponent(location.hash.slice(1))); }
+  catch { return null; }
+}
+function choose(it) {
+  history[active ? "replaceState" : "pushState"]({ practice: true }, "", hash(it.name));
+  open(it);
+}
+function exit() {
+  if (history.state?.practice) history.back();
+  else {
+    history.replaceState(null, "", location.pathname + location.search);
+    list(true);
+  }
+}
+function refreshBar() {
+  const rowGroup = groups.find(it => it.id === active.group);
+  // The same number the list and the copied text use, whatever is filtered.
+  $("position").textContent = rowGroup.label + " " + active.order + "/" + items.filter(it => it.group === active.group).length;
+  $("step-name").textContent = active.name;
+  $("finished").hidden = !completed;
+  $("next").classList.toggle("finished", completed && !$("next").disabled);
+  for (const action of ["good", "fix"]) $(action).setAttribute("aria-pressed", String(marks[active.name] === action));
+}
+function updateMark(mark) {
+  if (marks[active.name] === mark) delete marks[active.name];
+  else marks[active.name] = mark;
+  try { localStorage.setItem(markKey, JSON.stringify({ edition, marks })); }
+  catch { /* The current marks still work until the room closes. */ }
+  refreshBar();
+}
+function shown(node) {
+  return !!node?.getClientRects().length && !node.closest("[hidden]") && !node.disabled;
+}
+function talkLine(doc) {
+  return doc.querySelector("#talk[open] #talk-line")?.textContent?.trim();
+}
+function entryStep(doc, it) {
+  const line = talkLine(doc);
+  if ((it.enter === "#deck-note" || it.replay) && !shown(doc.querySelector("#start"))) return;
+  if (it.afterTalk && line === pastEntry(it.afterTalk).first) {
+    const skip = doc.querySelector("#talk-skip");
+    if (shown(skip)) {
+      skip.click();
+      prepared = true;
+    }
+  } else if (it.replay && doc.querySelector("#guide-note[open]")) {
+    const label = pastEntry(it.talk).first;
+    const row = [...doc.querySelectorAll(".guide-past li")].find(el => el.firstElementChild.textContent.endsWith(" · " + label));
+    if (row) {
+      row.querySelector("button").click();
+      prepared = true;
+    }
+  } else if (!line && !doc.querySelector("dialog[open]")) {
+    const control = doc.querySelector(it.replay ? "#deck-note" : it.enter ?? ":not(*)");
+    if (shown(control)) {
+      control.click();
+      if (!it.replay) prepared = true;
+    }
+  }
+}
+function positionHandle(doc) {
+  const handle = $("handle");
+  if (handle.hidden || !doc?.body) return;
+  const width = frame.clientWidth, height = frame.clientHeight;
+  const w = handle.offsetWidth, h = handle.offsetHeight;
+  const controls = [...doc.querySelectorAll('button, a[href], input, [role="button"], [role="slider"], iframe, #far-progress > *, #forest-jobs')]
+    .filter(shown).map(el => (el.querySelector(".next-key") ?? el).getBoundingClientRect())
+    .filter(box => box.width < width * .9 || box.height < height * .75);
+  // Move the handle when a game control needs that space.
+  for (const top of [4, 36, height - h - 4]) {
+    for (const left of [(width - w) / 2, 6, width - w - 6, width * .25 - w / 2, width * .75 - w / 2]) {
+      if (controls.some(box => box.left < left + w + 4 && box.right > left - 4 && box.top < top + h + 4 && box.bottom > top - 4)) continue;
+      handle.style.left = left + "px";
+      handle.style.top = top + "px";
+      return;
+    }
+  }
+}
+// A page here, or one laid over it, that runs without the practice records.
+function exposed(view) {
+  const doc = view.contentDocument;
+  if (!doc || doc.URL === "about:blank") return false;
+  if (doc.readyState !== "loading" && !view.contentWindow.captainPractice) return true;
+  return [...doc.querySelectorAll("iframe")].some(exposed);
+}
+function watch(it, owner) {
+  if (owner !== frame) return;
+  const doc = frame.contentDocument;
+  if (!doc || doc.URL === "about:blank") return;
+  if (exposed(frame)) {
+    // Without the practice records the game would write in the child's own: it is closed at once.
+    clearFrame();
+    $("game").replaceChildren(Object.assign(document.createElement("p"), {
+      id: "blocked", textContent: "연습용 기록장을 열지 못해 게임을 멈췄어요. ‘처음부터’를 눌러 다시 열어 주세요.",
+    }));
+    return;
+  }
+  if (!prepared) entryStep(doc, it);
+  positionHandle(doc);
+  if (completed) return;
+  const line = talkLine(doc);
+  if (it.talk && line === pastEntry(it.talk).first) seenTalk = true;
+  const nextTalk = it.talk === "dolphinGrandpa" && line === pastEntry("dolphinMorgan").first;
+  const finishedTalk = it.endOnTalk && seenTalk && (!line || nextTalk);
+  if (finishedTalk || it.done?.(records)) {
+    completed = true;
+    refreshBar();
+  }
+}
+
+async function open(it) {
+  if (!visible(it)) filter = "all";
+  active = last = it;
+  clearFrame();
+  $("list").hidden = true;
+  $("practice").hidden = false;
+  prepared = completed = seenTalk = false;
+  const ordered = items.filter(visible), index = ordered.indexOf(it);
+  $("previous").disabled = index === 0;
+  $("next").disabled = index === ordered.length - 1;
+  $("previous").onclick = () => choose(ordered[index - 1]);
+  $("next").onclick = () => choose(ordered[index + 1]);
+  refreshBar();
+
+  const owner = document.createElement("iframe");
+  frame = owner;
+  owner.name = "captain-check";
+  owner.title = it.name;
+  if (it.farPicture) owner.dataset.farPicture = "1";
+  if (it.enter === "#start") owner.dataset.dive = "1";
+  const assets = it.seed ? await photos().catch(() => ({})) : {};
+  if (owner !== frame) return;
+  records = makeRecords(it, assets);
+  const address = new URL(it.address, location.href);
+  address.searchParams.set("v", edition);
+  owner.src = address.href;
+  $("game").append(owner);
+  watcher = setInterval(() => watch(it, owner), 100);
+}
+
+$("to-list").onclick = exit;
+$("restart").onclick = () => open(active);
+$("good").onclick = () => updateMark("good");
+$("fix").onclick = () => updateMark("fix");
+$("hide-bar").onclick = () => {
+  $("bar").hidden = true;
+  $("handle").hidden = false;
+  positionHandle(frame?.contentDocument);
+  $("handle").focus({ preventScroll: true });
+};
+$("handle").onclick = () => {
+  $("bar").hidden = false;
+  $("handle").hidden = true;
+  $("hide-bar").focus({ preventScroll: true });
+};
+$("copy").onclick = async () => {
+  const needs = items.filter(it => marks[it.name] === "fix");
+  const summary = ["점검실 " + edition, ...needs.map(it => {
+    const label = groups.find(group => group.id === it.group).label;
+    return [label, it.order + "번", it.name, new URL(linkTo(it.name), location.href).href].join(" · ");
+  })].join("\n");
+  try {
+    await navigator.clipboard.writeText(summary);
+    $("copy-status").textContent = "고칠 항목을 복사했어요.";
+  } catch {
+    const box = $("copy-text");
+    box.hidden = false;
+    box.value = summary;
+    box.focus();
+    box.select();
+    $("copy-status").textContent = "글을 골라 복사해 주세요.";
+  }
+};
+function sync() {
+  const it = routeItem();
+  if (it && active !== it) open(it);
+  else if (!it && (active || !$("items").childElementCount)) list(true);
+}
+if (routeItem() && !history.state?.practice) {
+  const target = location.hash;
+  history.replaceState(null, "", location.pathname + location.search);
+  history.pushState({ practice: true }, "", target);
+}
+addEventListener("popstate", sync);
+addEventListener("hashchange", sync);
+sync();

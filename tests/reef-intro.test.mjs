@@ -51,7 +51,7 @@ test("첫 대화는 부이가 배를 몬다고 소개하고 앞바다 물고기�
 });
 
 test("수집 알림은 데려오는 이유를 함께 말하고, 지키는 물고기는 자바리부터 표시한다", async () => {
-  const { reefSpecies, caughtText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid54");
+  const { reefSpecies, caughtText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid55");
   const byName = name => reefSpecies.find(s => s.name === name);
   assert.equal(caughtText(byName("자리돔")), "자리돔을 수집했어요! 제주 바다를 알리러 함께 가요.");
   assert.equal(caughtText(byName("자바리")), "자바리를 수집했어요! 귀한 물고기라 한 마리만 데려가 사람들에게 보여 줘요.");
@@ -60,8 +60,8 @@ test("수집 알림은 데려오는 이유를 함께 말하고, 지키는 물고
 
 test("데려온 종마다 노트에 데려온 이유 한 줄이 있고, 지키는 물고기는 지키는 이유를 말한다", async () => {
   const { readFile } = await import("node:fs/promises");
-  const { reefSpecies } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid54");
-  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid54");
+  const { reefSpecies } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid55");
+  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid55");
   const cards = tankCollection(null);
   for (const [i, s] of reefSpecies.entries()) {
     assert.match(s.why, s.reason === "protect" ? /지켜 주고 싶어요\.$/ : /(알리고|보여 주고) 싶어요\.$/);
@@ -75,9 +75,9 @@ test("데려온 종마다 노트에 데려온 이유 한 줄이 있고, 지키�
 });
 
 test("노트의 빈칸에는 종마다 할아버지 메모가 있고, 대화와 메모는 물고기 수를 말하지 않는다", async () => {
-  const { reefSpecies } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid54");
-  const { giftCall } = await import("../site/studies/captain-dive/reef-lines.mjs?v=kid54");
-  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid54");
+  const { reefSpecies } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid55");
+  const { giftCall } = await import("../site/studies/captain-dive/reef-lines.mjs?v=kid55");
+  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid55");
   const cards = tankCollection(null);
   for (const [i, s] of reefSpecies.entries()) {
     assert.match(s.memo, /다\.$/);
@@ -88,9 +88,9 @@ test("노트의 빈칸에는 종마다 할아버지 메모가 있고, 대화와 
 });
 
 test("자바리는 한 번 데려온 뒤로 사진만 찍고, 사진 수는 기록과 수조 카드에 남는다", async () => {
-  const { reefSpecies, photoOnly, photoText, countText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid54");
-  const { initialRecord } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid54");
-  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid54");
+  const { reefSpecies, photoOnly, photoText, countText } = await import("../site/studies/captain-dive/reef-species.mjs?v=kid55");
+  const { initialRecord } = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid55");
+  const { tankCollection } = await import("../site/studies/captain-dive/tank-rules.mjs?v=kid55");
   const jabari = reefSpecies.findIndex(s => s.name === "자바리");
   const damsel = reefSpecies.findIndex(s => s.name === "자리돔");
   const fresh = initialRecord(null);

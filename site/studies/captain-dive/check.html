@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <script src="check-store.mjs?v=kid55" onerror="try{for(let w=self;w!==w.parent;w=w.parent)if(w.name==='captain-check'){stop();document.documentElement.replaceChildren()}}catch{}"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="captain-icon-192.png?v=kid55">
+  <title>점검실 · 꼬마 선장의 수족관</title>
+  <script src="screen-fit.mjs?v=kid55"></script>
+  <link rel="stylesheet" href="palette.css?v=kid55">
+  <link rel="stylesheet" href="button.css?v=kid55">
+  <link rel="stylesheet" href="check.css?v=kid55">
+  <script type="module" src="button.mjs?v=kid55"></script>
+  <script type="module" src="check.mjs?v=kid55"></script>
+</head>
+<body>
+  <main id="list">
+    <header class="list-head">
+      <div class="list-title">
+        <h1>점검실</h1>
+        <a class="key compact quiet-key" href="reef.html">게임으로 돌아가기</a>
+      </div>
+      <nav id="groups" aria-label="이야기 묶음"></nav>
+      <div id="filters" role="group" aria-label="항목 거르기"></div>
+    </header>
+    <section class="group">
+      <h2 id="group-title"></h2>
+      <ul id="items"></ul>
+      <p id="empty" hidden>이 묶음에는 해당하는 항목이 없어요.</p>
+    </section>
+    <footer class="list-foot">
+      <button type="button" id="copy" class="key quiet-key compact">고칠 것 복사</button>
+      <p id="copy-status" role="status"></p>
+      <textarea id="copy-text" aria-label="고칠 항목" readonly hidden></textarea>
+    </footer>
+  </main>
+  <main id="practice" hidden>
+    <header id="bar" aria-label="점검 도구">
+      <button type="button" id="previous" class="key quiet-key compact">◀ 이전</button>
+      <div class="step-title">
+        <span id="position"></span>
+        <strong id="step-name"></strong>
+        <span id="finished" role="status" hidden>이 부분은 끝났어요</span>
+      </div>
+      <button type="button" id="next" class="key quiet-key compact">다음 ▶</button>
+      <div class="actions">
+        <button type="button" id="to-list" class="key quiet-key compact">목록</button>
+        <button type="button" id="restart" class="key quiet-key compact">처음부터</button>
+        <button type="button" id="good" class="key quiet-key compact" aria-pressed="false">좋음</button>
+        <button type="button" id="fix" class="key quiet-key compact" aria-pressed="false">고치기</button>
+        <button type="button" id="hide-bar" class="key quiet-key compact">줄 숨기기</button>
+      </div>
+    </header>
+    <button type="button" id="handle" class="key quiet-key compact" aria-label="점검 줄 보이기" hidden>⌄ 점검</button>
+    <div id="game"></div>
+  </main>
+</body>
+</html>

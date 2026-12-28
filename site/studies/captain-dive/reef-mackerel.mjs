@@ -7,8 +7,8 @@
 // That horse mackerel go about in shoals is from the sources of the season notes. The lean, the glint and
 // the ring are staging for the game, not a description of the animal.
 // Everything here is plain numbers: the dive and the tests step the same rules. Nothing is saved.
-import { zAt } from "./reef-sea.mjs?v=kid54";
-import { MIDDLE_BUOY } from "./reef-buoys.mjs?v=kid54";
+import { zAt } from "./reef-sea.mjs?v=kid55";
+import { MIDDLE_BUOY } from "./reef-buoys.mjs?v=kid55";
 
 const RAD = Math.PI / 180;
 // Headings are the captain's: 0 swims away from the shore (up the screen) and a larger heading turns clockwise.

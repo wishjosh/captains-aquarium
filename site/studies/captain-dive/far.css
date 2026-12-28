@@ -34,6 +34,7 @@ body.far { margin: 0; font-family: system-ui, sans-serif; color: var(--text); ba
 #far-back { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); white-space: nowrap; }
 #far-picture { display: grid; place-items: center; background: radial-gradient(ellipse, var(--paper), var(--sky)); }
 #far-art { position: relative; height: 100%; max-width: 100%; display: grid; place-items: center; }
+#far-picture-next { position: absolute; right: 14px; bottom: 12px; }
 #far-art img { max-width: 100vw; max-height: var(--tall, 100dvh); display: block; }
 /* The harbour fills tall screens, losing only empty sky; on wide screens its sides fade out. */
 #far-picture[data-art="harbor"] img { width: 100vw; height: var(--tall, 100dvh); object-fit: cover; object-position: 50% 85%; }

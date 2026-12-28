@@ -1,0 +1,270 @@
+// The order here is also the order of Previous and Next.
+import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid55";
+import { initialRecord } from "./reef-motion.mjs?v=kid55";
+import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid55";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid55";
+import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid55";
+import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid55";
+import { normalizeFar, stage } from "./far-gate.mjs?v=kid55";
+import { normalizeCare, careKey } from "./care-rules.mjs?v=kid55";
+import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid55";
+import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid55";
+import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid55";
+import { guideStore } from "./reef-guide.mjs?v=kid55";
+import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid55";
+import { pastEntry } from "./reef-past.mjs?v=kid55";
+
+export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid55";
+export const changedEdition = "kid54";
+const changes = [
+  "첫 화면", "할아버지와 첫 이야기", "큰 물방울 이야기", "감태 박사님의 사진 부탁", "사진을 보여 드려요",
+  "노트를 걸어요", "박사님과 하얀 바위 이야기", "해녀 삼촌과 만남", "깃발 꽂을 자리 찾기", "자리를 다 찾았어요",
+  "해녀들이 성게를 거두는 그림", "할아버지와 어린 감태 이야기", "다시 가서 사진 찍기", "감태가 자랐어요",
+  "해녀 삼촌의 약속", "이야기가 멀리 알려져요", "포구에 사람들이 모여요", "성게 거두기",
+  "포구의 큰 배", "할아버지와 큰 배 이야기", "포구에 모인 사람들과 이야기", "큰 배를 고쳤어요",
+  "바다거북을 찾으러 가요", "바다거북 사진 찍기", "할아버지와 돌고래 이야기", "박사님과 돌고래 이야기",
+  "등지느러미 이야기", "돌고래 사진 찍기", "할아버지와 돌고래를 본 이야기", "노트 표지 이야기",
+  "감태숲 사진 찍기", "바위틈 사진 찍기", "어린 물고기 사진 찍기", "산호 사진 찍기", "자바리 사진 찍기",
+  "오늘의 바다 · 쏠배감펭", "오늘의 바다 · 자바리", "오늘의 바다 · 수수께끼", "봄 · 멜 몰기",
+  "자바리 바다로 돌려보내기", "성대", "쏠배감펭",
+];
+
+export const groups = Object.freeze([
+  ...chapters.map(({ n, name }) => ({ id: String(n), label: n + "장", title: n + "장 · " + name })),
+  { id: "year", label: "사계절", title: "사계절" }, { id: "fish", label: "물고기", title: "물고기" },
+]);
+
+const reef = "reef.html?deck=1", far = "far.html";
+const defs = [];
+function add(group, kind, name, address, options = {}) {
+  const order = defs.filter(it => it.group === group).length + 1;
+  defs.push({ group, kind, name, address, order, ...(changes.includes(name) && { changed: changedEdition }), ...options });
+}
+const talk = (group, name, scene, address, options) => add(group, "talk", name, address, { ...options, talk: scene });
+const play = (group, name, address, options) => add(group, "play", name, address, options);
+const scene = (group, name, address, options) => add(group, "scene", name, address, options);
+const stepAddress = id => { const { page, query } = stepOf(id); return page + "?" + query; };
+const over = (key, test, area = "localStorage") => records => test(JSON.parse(records[area].get(key) ?? "null"));
+const mapStep = id => records => stepDone(id, readRecords(key => records.localStorage.get(key)));
+const over4 = at => over(keys.chapter4, value => value?.phase > at);
+const over5 = at => over(keys.chapter5, value => value?.stage > at);
+const overNote = test => over(keys.notebook, test);
+const notePhotos = [...places, ...fieldMemos].map(({ id }) => id);
+
+scene("1", "첫 화면", "reef.html", { verify: { image: "#entry-sea", file: "entry-sea.webp" }, done: over(keys.journey, value => value?.tutorial?.opening) });
+talk("1", "할아버지와 첫 이야기", "opening", "reef.html", { enter: "#embark", done: over(keys.journey, value => value?.tutorial?.opening) });
+play("1", "앞바다에서 수집하기", reef, { seed: { shore: true }, enter: "#start", verify: { sea: true }, done: over(keys.journey, value => value?.counts.some(Boolean)) });
+talk("1", "큰 물방울 이야기", "gift", reef, { seed: { gift: true }, done: over(keys.journey, value => value?.giftSeen) });
+
+play("2", "감태숲 너머", reef, { seed: { beyond: true }, enter: "#start", verify: { sea: true }, done: mapStep("c2-beyond") });
+talk("3", "감태 박사님의 사진 부탁", "request", reef, { seed: { note: 0 }, done: overNote(value => value?.asked) });
+play("3", "감태숲 사진 찍기", reef, { seed: { note: 1 }, enter: "#start", verify: { sea: true }, done: overNote(value => places.every(({ id }) => value?.seen?.[id])) });
+talk("3", "사진을 보여 드려요", "debrief", reef, { seed: { note: 2 }, done: overNote(value => value?.reported) });
+for (const [index, [id, name]] of [["holes", "바위틈"], ["young", "어린 물고기"], ["coral", "산호"], ["grouper", "자바리"]].entries()) {
+  const { id: memo } = fieldMemos[index], memoKey = keys.notebook + "-memo-" + (index + 1);
+  play("3", name + " 사진 찍기", stepAddress("c3-" + id), {
+    seed: { memo: index + 1 }, verify: { sea: true, memo },
+    done: over(memoKey, value => value?.seen?.[memo], "sessionStorage"),
+  });
+}
+talk("3", "노트를 걸어요", "finale", reef, { seed: { note: 3 }, done: overNote(value => value?.ending >= 1) });
+for (const [index, name] of ["수족관에 기록을 걸어요", "손님들이 기록을 보러 와요"].entries()) {
+  scene("3", name, reef, { seed: { note: 3, ending: index + 1 },
+    verify: { selector: "#compare-exhibit-line", text: exhibition[index] },
+    done: overNote(value => value?.ending > index + 1) });
+}
+talk("3", "박사님과 하얀 바위 이야기", "morgan", reef, { seed: { note: 3, ending: 3 }, done: overNote(value => value?.ending === 4) });
+
+const part4 = [
+  ["talk", "감태 박사님의 부탁", "restoreMorgan", phase.morgan],
+  ["talk", "해녀 삼촌과 만남", "haenyeo", phase.haenyeo],
+  ["play", "깃발 꽂을 자리 찾기", null, phase.find, { sea: true }],
+  ["talk", "자리를 다 찾았어요", "found", phase.found],
+  ["scene", "해녀들이 성게를 거두는 그림", null, phase.work, { image: ".restore-picture img", file: "haenyeo-work.webp" }],
+  ["talk", "할아버지와 어린 감태 이야기", "restoreGrandpa", phase.grandpa],
+  ["play", "어린 감태 기르기", null, phase.grow, { selector: ".restore-scene[open]" }],
+  ["play", "감태 심기", null, phase.plant, { sea: true }],
+  ["scene", "시간이 흘러요", null, phase.interlude, { selector: ".restore-interlude[open] .restore-passage" }],
+  ["play", "다시 가서 사진 찍기", null, phase.revisit, { sea: true }],
+  ["talk", "감태가 자랐어요", "report", phase.report],
+  ["talk", "해녀 삼촌의 약속", "promise", phase.promise],
+  ["scene", "이야기가 멀리 알려져요", null, phase.news, { image: ".restore-picture img", file: "harbor-repair.webp" }],
+  ["scene", "포구에 사람들이 모여요", null, phase.harbor, { image: ".restore-picture img", file: "harbor-repair.webp" }],
+];
+for (const [kind, name, speech, at, verify] of part4) {
+  add("4", kind, name, reef, { seed: { restore: at }, talk: speech, verify, enter: verify?.sea ? "#start" : undefined, done: over4(at) });
+}
+play("4", "성게 거두기", stepAddress("c4-urchin"), { verify: { selector: "#water" },
+  done: over(keys.urchin, value => value?.rounds > 0, "sessionStorage") });
+play("4", "감태숲 돌보기", stepAddress("c4-forest"), { verify: { selector: "#water" },
+  done: over(keys.forest, value => value?.jobs >= forestJobs, "sessionStorage") });
+for (const [subject, name] of [["lionfish", "쏠배감펭"], ["grouper", "자바리"], ["riddle-0", "수수께끼"]]) {
+  play("4", "오늘의 바다 · " + name, reef, { seed: { today: subject }, enter: "#start", verify: { sea: true, today: subject },
+    done: over(todayKey, value => value?.count > 0) });
+}
+
+const farScene = (name, at, verify, extra) =>
+  scene("5", name, far, { seed: { far: at }, verify, done: over5(at), ...extra });
+const farPlay = (name, at, swim) =>
+  play("5", name, far, { seed: { far: at }, verify: { swim }, done: over5(at) });
+const farTalk = (name, speech, at, extra) =>
+  talk("5", name, speech, far, { seed: { far: at }, done: over5(at), ...extra });
+farScene("포구의 큰 배", stage.harbor, { image: "#far-art img", file: "harbor-repair.webp" });
+farTalk("할아버지와 큰 배 이야기", "harborGrandpa", stage.harbor, { endOnTalk: true });
+farTalk("포구에 모인 사람들과 이야기", "harborCrew", stage.harbor, { afterTalk: "harborGrandpa" });
+farPlay("큰 배 고치기", stage.ship, "ship");
+farTalk("큰 배를 고쳤어요", "repair", stage.repair);
+farScene("배가 먼 바다로 나가요", stage.departure, { selector: "#far-water" });
+farTalk("바다거북을 찾으러 가요", "turtle", stage.turtleTalk);
+farPlay("바다거북 사진 찍기", stage.turtle, "turtle");
+farTalk("할아버지와 돌고래 이야기", "dolphinGrandpa", stage.dolphinTalk, { endOnTalk: true });
+farTalk("박사님과 돌고래 이야기", "dolphinMorgan", stage.dolphinTalk, { afterTalk: "dolphinGrandpa" });
+farPlay("돌고래 사진 찍기", stage.dolphin, "deck");
+farTalk("등지느러미 이야기", "finRadio", stage.dolphin, {
+  seed: { far: stage.dolphin, fins: true }, done: over(keys.chapter5, value => value?.finRadio),
+});
+farScene("부이와 돌고래", stage.buoy, { selector: "#far-water" });
+farTalk("할아버지와 돌고래를 본 이야기", "farGrandpa", stage.grandpa);
+farScene("디지털 수조 전시", stage.exhibit, { selector: "#far-gallery canvas" });
+talk("5", "노트 표지 이야기", "cover", reef, { seed: { year: true }, replay: true, endOnTalk: true });
+farScene("바다 생물 노트 표지", stage.cover, { image: "#far-art img", file: "note-cover.webp" }, { farPicture: true });
+farScene("세계 지도", stage.map, { image: "#far-art img", file: "world-map.webp" }, { farPicture: true });
+scene("5", "수조", "tank.html", { seed: { year: true }, verify: { selector: "#catalog" } });
+scene("5", "노트", reef, { seed: { year: true, albums: true }, enter: "#deck-note", verify: { selector: "#guide-note[open] .guide-pages img" } });
+scene("5", "야에야마 첫 풍경", "yaeyama.html", { verify: { selector: "canvas" } });
+scene("5", "모두 열린 제주도 지도", "jeju.html?check=1", { verify: { selector: "#jeju" } });
+
+for (const season of yearSeasons) {
+  if (season.day > 1) {
+    play("year", ({ autumn: "가을 · 전갱이 떼", winter: "겨울 · 방어 기다리기", spring: "봄 · 멜 몰기" })[season.id],
+      seasonAddress(season.id), { seed: { year: true, day: season.day }, verify: { season: season.id, talk: season.line },
+        done: over(yearKey, value => value?.sea?.[season.id]?.done) });
+  }
+  if (season.day) {
+    const { day } = season;
+    play("year", "돌보기 " + day + "일", "care.html?day=" + day, {
+      seed: { year: true, day, shoreDone: true }, verify: { day },
+      done: over(careKey, value => value?.cared[day - 1]),
+    });
+  }
+}
+play("year", "다시 여름 · 사진을 놓아요", seasonAddress("homecoming"), {
+  seed: { year: true, day: 5 }, verify: { selector: "#home-note" }, done: over(careKey, value => ["sea", "release", "cover"].includes(value?.homecoming?.part)),
+});
+play("year", "자바리를 데리고 잠수해요", seasonAddress("homecoming"), {
+  seed: { year: true, day: 5, home: "sea" }, verify: { selector: "#home-water" },
+  done: over(careKey, value => ["release", "cover"].includes(value?.homecoming?.part)),
+});
+play("year", "자바리 바다로 돌려보내기", seasonAddress("homecoming"), {
+  seed: { year: true, day: 5, home: "release" }, verify: { selector: "#home-water" }, done: over(careKey, value => value?.released),
+});
+scene("year", "다시 여름 · 마지막 사진", seasonAddress("homecoming"), {
+  seed: { year: true, day: 5, home: "cover" }, verify: { selector: "#home-ending" },
+  done: over(careKey, value => value?.homecoming?.finished),
+});
+
+for (const [id, fish] of reefSpecies.entries()) {
+  const season = id === YELLOWTAIL_ID ? "winter" : id === HORSE_MACKEREL_ID ? "autumn" : null;
+  const address = "reef.html?target=" + id + (season ? "&season=" + season : "");
+  play("fish", fish.name, address, {
+    seed: season ? { year: true, day: season === "winter" ? 3 : 2, fish: id, heard: true } : { beyond: true, fish: id },
+    enter: "#start", verify: { sea: true, target: id, ...(season && { season }) },
+    done: season ? over(yearKey, value => value?.sea?.[season]?.done)
+      : over(keys.journey, value => value?.counts[id] > 0 || value?.photos?.[id] > 0),
+  });
+}
+export const items = Object.freeze(defs);
+export const byName = name => items.find(item => item.name === name);
+export { pastEntry };
+
+const pictures = {
+  forest: "compare-forest-past.png", white: "compare-white-past.png", abalone: "home-note-abalone.webp",
+  young: "home-note-young.webp", coral: "compare-forest-past.png", grouper: "home-note-grouper.webp",
+  before: "home-note-white.webp", after: "compare-forest-past.png", fish: "home-note-young.webp",
+  ship: "harbor-repair.webp", turtle: "world-map.webp", dolphin: "world-map.webp",
+  lionfish: "home-note-grouper.webp", "riddle-0": "home-note-young.webp",
+};
+export const photoFiles = Object.freeze([...new Set(Object.values(pictures))]);
+
+export function makeRecords(item, photos = {}) {
+  const options = item.seed ?? {};
+  const { shore, gift, beyond, note, memo, ending, restore, far: farAt, fins, year, day = 1, heard, home, today, albums, fish } = options;
+  const localStorage = new Map(), sessionStorage = new Map();
+  const put = (key, value, store = localStorage) => store.set(key, JSON.stringify(value));
+  const jpeg = id => photos[pictures[id]];
+  const putPhotos = (key, ids) => {
+    for (const id of ids) if (jpeg(id)) localStorage.set(key + "-" + id, jpeg(id));
+  };
+  const start = beyondRecord();
+  const later = note !== undefined || restore !== undefined || farAt !== undefined || year || today;
+  const counts = reefSpecies.map((_, i) => Number(storyIds.includes(i) || today && i < 15));
+  if (fish !== undefined) {
+    counts[fish] = 0;
+    if (collectionSlot(fish) !== fish) counts[collectionSlot(fish)] = 0;
+  }
+  const base = later ? { ...start, counts } : beyond || gift ? { ...start } : {};
+  if (beyond && fish !== undefined) base.counts[fish] = 0;
+  if (shore) base.tutorial = { opening: true };
+  if (gift) base.giftSeen = false;
+  if (fish !== undefined) {
+    base.target = fish;
+    const guide = guideStore(() => ({
+      getItem: key => localStorage.get(key) ?? null,
+      setItem: (key, value) => localStorage.set(key, value),
+    }));
+    guide.save({ pick: fish });
+  }
+  if (Object.keys(base).length) put(keys.journey, initialRecord(base));
+
+  function seedNote(level, end, area = localStorage, key = keys.notebook, ids = notePhotos) {
+    const value = {
+      asked: level > 0, reported: level >= 3, ending: end,
+      seen: Object.fromEntries(ids.map(id => [id, jpeg(id) || true])),
+    };
+    const rules = storedProgress(() => ({
+      getItem: name => name === key ? JSON.stringify(value) : null,
+    }), key);
+    put(key, rules.read(), area);
+  }
+  if (later) seedNote(note ?? 3, ending ?? (note === undefined ? 4 : 0), localStorage, keys.notebook,
+    note === 0 || note === 1 ? [] : note === 2 ? places.map(({ id }) => id) : notePhotos);
+  if (memo) seedNote(3, 0, sessionStorage, keys.notebook + "-memo-" + memo, notePhotos.slice(0, places.length + memo - 1));
+
+  if (restore !== undefined || farAt !== undefined || year || today) {
+    const at = restore ?? phase.done;
+    const value = [phase.found, phase.work, phase.grandpa].includes(at)
+      ? normalizeRestore({ ...normalizeRestore(null, phase.grow), phase: at })
+      : at === phase.interlude ? normalizeRestore({ ...normalizeRestore(null, phase.revisit), phase: at })
+      : normalizeRestore(null, at);
+    put(keys.chapter4, value);
+    if (at >= phase.found) putPhotos(keys.chapter4, ["before"]);
+    if (at >= phase.interlude) putPhotos(keys.chapter4, ["after"]);
+    if (at >= phase.report) putPhotos(keys.chapter4, ["fish"]);
+  }
+  if (farAt !== undefined || year) {
+    const at = farAt ?? stage.done;
+    const value = fins ? normalizeFar({ ...normalizeFar(null, stage.buoy), stage: at, leap: false }) : normalizeFar(null, at);
+    put(keys.chapter5, value);
+    if (at >= stage.repair) putPhotos(keys.chapter5, ["ship"]);
+    if (at >= stage.dolphinTalk) putPhotos(keys.chapter5, ["turtle"]);
+    if (at >= stage.buoy) putPhotos(keys.chapter5, ["dolphin"]);
+  }
+  if (year) {
+    const sea = Object.fromEntries(yearSeasons.filter(season => season.day < day || options.shoreDone && season.day === day)
+      .map(({ id }) => [id, { done: true, photo: jpeg("young") }]));
+    const known = Object.fromEntries(yearSeasons.filter(season => season.day < day || heard && season.day === day)
+      .map(({ id }) => [id, true]));
+    put(yearKey, normalizeYear({ sea, heard: { summer: true, ...known } }));
+    put(careKey, normalizeCare({
+      cared: Array.from({ length: day - 1 }, () => true), released: home === "cover",
+      homecoming: homeRecord({ part: home, matched: home ? notes.map(n => n.id) : [], photo: jpeg("grouper") }),
+    }));
+  }
+  if (today || albums) {
+    const date = dayOf(), subjects = today ? [today] : ["lionfish", "grouper", "riddle-0"];
+    put(todayKey, normalizeToday({ day: date, open: today ? { subject: today, heard: true } : null,
+      pages: subjects.map(subject => ({ subject, day: date })) }));
+    for (const subject of subjects) if (jpeg(subject)) localStorage.set(todayPhotoKey(subject), jpeg(subject));
+  }
+  return { localStorage, sessionStorage };
+}
