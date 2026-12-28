@@ -1,12 +1,12 @@
 // Looking after the kelp on the white rock: three small jobs a visit, and the forest
 // is wider every time. Nothing is lost by staying away and nothing can go wrong.
 // Pure rules. The page draws them; the reef and the urchin game read the same record.
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid55";
-import { bottom, rocks, zAt } from "./reef-sea.mjs?v=kid55";
-import { outcrops, phase, restoreSites } from "./reef-restore-state.mjs?v=kid55";
-import { bareRocks } from "./reef-compare.mjs?v=kid55";
-import { reefSpecies } from "./reef-species.mjs?v=kid55";
-import { patches, randomFrom } from "./urchin-rules.mjs?v=kid55";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid56";
+import { bottom, rocks, zAt } from "./reef-sea.mjs?v=kid56";
+import { outcrops, phase, restoreSites } from "./reef-restore-state.mjs?v=kid56";
+import { bareRocks } from "./reef-compare.mjs?v=kid56";
+import { reefSpecies } from "./reef-species.mjs?v=kid56";
+import { patches, randomFrom } from "./urchin-rules.mjs?v=kid56";
 
 export const forestKey = journeyKey + "-forest";
 export const photoKey = id => forestKey + "-photo-" + id;

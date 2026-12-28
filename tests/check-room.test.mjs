@@ -1,16 +1,19 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid55";
-import { keys, readRecords } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid55";
-import { talkScenes } from "../site/studies/captain-dive/reef-past.mjs?v=kid55";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid55";
-import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid55";
-import { collect, snapshot } from "../site/studies/captain-dive/reef-keep.mjs?v=kid55";
-import { readYearRecords, openedCareDay } from "../site/studies/captain-dive/reef-year.mjs?v=kid55";
-import { backCloses } from "../site/studies/captain-dive/reef-guide-view.mjs?v=kid55";
-import { homeParts } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid55";
+import { fixText, noteLength, readMarks } from "../site/studies/captain-dive/check-marks.mjs?v=kid56";
+import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid56";
+import { keys, readRecords } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid56";
+import { talkScenes } from "../site/studies/captain-dive/reef-past.mjs?v=kid56";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid56";
+import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid56";
+import { collect, snapshot } from "../site/studies/captain-dive/reef-keep.mjs?v=kid56";
+import { readYearRecords, openedCareDay } from "../site/studies/captain-dive/reef-year.mjs?v=kid56";
+import { backCloses } from "../site/studies/captain-dive/reef-guide-view.mjs?v=kid56";
+import { homeParts } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid56";
 
 const game = new URL("../site/studies/captain-dive/", import.meta.url);
 const start = readFileSync(new URL("check-store.mjs", game), "utf8");
@@ -28,12 +31,16 @@ function bootstrap({ name = "", parent, records } = {}) {
 }
 
 test("each game page installs practice storage before other scripts", () => {
-  for (const page of readdirSync(game).filter(name => name.endsWith(".html"))) {
+  // Pages kept out of the repository are never published, so they are not looked at.
+  const pages = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "--", "*.html"], { cwd: fileURLToPath(game), encoding: "utf8" })
+    .split("\n").filter(name => name && !name.includes("/"));
+  assert.ok(pages.includes("reef.html") && pages.includes("check.html"));
+  for (const page of pages) {
     const html = readFileSync(new URL(page, game), "utf8");
-    assert.match(html.match(/<script\b[^>]*>/u)?.[0] ?? "", /src="check-store\.mjs\?v=kid55"/u, page);
+    assert.match(html.match(/<script\b[^>]*>/u)?.[0] ?? "", /src="check-store\.mjs\?v=kid56"/u, page);
     assert.doesNotMatch(html.match(/<script\b[^>]*>/u)?.[0] ?? "", /type="module"/u, page);
     // Should it fail to arrive, a practice page stops there instead of playing on the child's record.
-    assert.match(html, /check-store\.mjs\?v=kid55" onerror="[^"]*captain-check[^"]*stop\(\)/u, page);
+    assert.match(html, /check-store\.mjs\?v=kid56" onerror="[^"]*captain-check[^"]*stop\(\)/u, page);
   }
 });
 
@@ -105,18 +112,18 @@ test("the game's own rules read the intended starting records", () => {
 });
 
 test("a practice page is asked for under its edition, and the game never sees that word", () => {
-  const seen = [];
+  const seen = [], tag = "kid1";
   const frame = {
     name: "captain-check", frameElement: {}, URL, addEventListener() {},
-    location: { href: "https://game.test/dive/reef.html?deck=1&v=kid55", origin: "https://game.test" },
+    location: { href: "https://game.test/dive/reef.html?deck=1&v=" + tag, origin: "https://game.test" },
     history: { state: null, replaceState: (state, title, address) => seen.push(address) },
-    document: { currentScript: { src: "https://game.test/dive/check-store.mjs?v=kid55" } },
+    document: { currentScript: { src: "https://game.test/dive/check-store.mjs?v=" + tag } },
     parent: { captainCheckRecords: () => ({ localStorage: new Map(), sessionStorage: new Map() }) },
   };
   frame.window = frame;
   runInNewContext(start, frame);
   assert.deepEqual(seen, ["https://game.test/dive/reef.html?deck=1"]);
-  assert.equal(frame.captainPractice.fresh("tank.html?embed=1&card=3"), "https://game.test/dive/tank.html?embed=1&card=3&v=kid55");
+  assert.equal(frame.captainPractice.fresh("tank.html?embed=1&card=3"), "https://game.test/dive/tank.html?embed=1&card=3&v=" + tag);
   assert.equal(frame.captainPractice.fresh("https://elsewhere.test/a"), "https://elsewhere.test/a");
 });
 
@@ -136,4 +143,18 @@ test("leaving for another page from an overlay takes the overlay's entry and is 
   host.history.state = null;
   back.go("tank.html");
   assert.deepEqual(calls.slice(1), ["go tank.html"]);
+});
+
+test("words on what to fix are copied under their place and outlive a new edition until copied", () => {
+  const [a, b, c] = items, names = items.map(it => it.name);
+  const saved = JSON.stringify({ edition: "kid1", marks: { [a.name]: "fix", [b.name]: "good", [c.name]: "fix", gone: "fix" }, notes: { [a.name]: "길어요\n\n작아요 ", [b.name]: "실수" }, sent: [c.name] });
+  const same = readMarks(saved, "kid1", names);
+  assert.deepEqual(same.marks, { [a.name]: "fix", [b.name]: "good", [c.name]: "fix" });
+  assert.equal(fixText(same, items, "kid1", it => it.name), `점검실 kid1\n${a.name}\n→ 길어요\n   작아요\n${c.name}\n→ `);
+  assert.deepEqual(readMarks(saved, "kid2", names), { marks: { [a.name]: "fix" }, notes: { [a.name]: "길어요\n\n작아요 " }, sent: [] });
+  // Marks kept by the first edition of the room have no words yet.
+  assert.deepEqual(readMarks(JSON.stringify({ edition: "kid55", marks: { [a.name]: "fix" } }), "kid55", names), { marks: { [a.name]: "fix" }, notes: {}, sent: [] });
+  for (const broken of [null, "", "{", "[]", "3", '{"marks":{"x":1},"notes":5,"sent":7}']) assert.deepEqual(readMarks(broken, "kid1", names), { marks: {}, notes: {}, sent: [] });
+  const long = readMarks(JSON.stringify({ edition: "kid1", marks: { [a.name]: "fix" }, notes: { [a.name]: "가".repeat(900) } }), "kid1", names);
+  assert.equal(long.notes[a.name].length, noteLength);
 });

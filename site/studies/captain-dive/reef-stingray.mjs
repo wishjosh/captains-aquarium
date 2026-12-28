@@ -1,5 +1,5 @@
-import { STINGRAY_ID, homeOf, contains } from "./reef-species.mjs?v=kid55";
-import { bottom, zAt, offshore, rocks, corals } from "./reef-sea.mjs?v=kid55";
+import { STINGRAY_ID, homeOf, contains } from "./reef-species.mjs?v=kid56";
+import { bottom, zAt, offshore, rocks, corals } from "./reef-sea.mjs?v=kid56";
 
 export const stingrayResidents = [{ s: STINGRAY_ID, x: -23.6, z: zAt(121), heading: .42 }];
 const habitat = homeOf(STINGRAY_ID);

@@ -1,4 +1,4 @@
-import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid55";
+import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid56";
 
 export const GROWTH_PER_STAGE = GROW_SECONDS / 3;
 export const nurseryStage = grow => Math.min(3, Math.floor(grow / GROWTH_PER_STAGE));

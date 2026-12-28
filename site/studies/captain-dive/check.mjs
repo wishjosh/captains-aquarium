@@ -1,20 +1,21 @@
-import { items, groups, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid55";
+import { items, groups, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid56";
+import { words, noteLength, readMarks, toFix, fixText } from "./check-marks.mjs?v=kid56";
 
 const $ = id => document.getElementById(id);
 const markKey = "captain-check-marks";
 const kinds = { talk: "대화", play: "동작", scene: "장면" };
 const filters = { all: "모두", ...kinds, changed: "이번에 바뀐 것" };
-const word = { good: "좋음", fix: "고치기" };
 const hash = name => "#" + encodeURIComponent(name);
 const linkTo = name => "check.html" + hash(name);
 let group = "1", filter = "all", last, active, frame, records, watcher, completed, prepared, seenTalk;
-let marks = {};
-try {
-  const saved = JSON.parse(localStorage.getItem(markKey));
-  if (saved?.edition === edition && saved.marks) {
-    marks = Object.fromEntries(items.filter(it => Object.hasOwn(word, saved.marks[it.name])).map(it => [it.name, saved.marks[it.name]]));
-  }
-} catch { /* Marks still work for the current visit. */ }
+let kept = readMarks(null, edition, []);
+try { kept = readMarks(localStorage.getItem(markKey), edition, items.map(it => it.name)); }
+catch { /* Marks still work for the current visit. */ }
+const { marks, notes } = kept;
+function keepMarks() {
+  try { localStorage.setItem(markKey, JSON.stringify({ edition, ...kept })); }
+  catch { /* The current marks still work until the room closes. */ }
+}
 
 window.captainCheckRecords = owner => owner === frame ? records : undefined;
 const visible = it => filter === "all" || (filter === "changed" ? it.changed === changedEdition : it.kind === filter);
@@ -57,11 +58,16 @@ function list(restoreFocus = false) {
     if (it === last) anchor.setAttribute("aria-current", "true");
     kind.className = "kind " + it.kind;
     kind.textContent = kinds[it.kind];
-    anchor.append(kind, it.name);
+    const title = document.createElement("span");
+    title.textContent = it.name;
+    if (marks[it.name] === "fix" && notes[it.name]) {
+      title.append(Object.assign(document.createElement("span"), { className: "note-line", textContent: notes[it.name].trim() }));
+    }
+    anchor.append(kind, title);
     if (marks[it.name]) {
       const badge = document.createElement("span");
       badge.className = "mark " + marks[it.name];
-      badge.textContent = word[marks[it.name]];
+      badge.textContent = words[marks[it.name]];
       anchor.append(badge);
     }
     anchor.onclick = event => {
@@ -72,7 +78,7 @@ function list(restoreFocus = false) {
     row.append(anchor);
     return row;
   }));
-  $("copy").disabled = !Object.values(marks).includes("fix");
+  $("copy").disabled = !toFix(kept, items).length;
   $("copy-status").textContent = "";
   $("copy-text").hidden = true;
   if (restoreFocus) $("items").querySelector('[aria-current="true"]')?.focus();
@@ -82,7 +88,7 @@ let pictures;
 function photos() {
   pictures ??= Promise.all(photoFiles.map(async name => {
     const image = new Image();
-    image.src = name + "?v=kid55";
+    image.src = name + "?v=kid56";
     await image.decode();
     const scale = Math.min(1, 384 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -117,12 +123,24 @@ function refreshBar() {
   $("next").classList.toggle("finished", completed && !$("next").disabled);
   for (const action of ["good", "fix"]) $(action).setAttribute("aria-pressed", String(marks[active.name] === action));
 }
+// The words stay when the mark turns to good, in case that was a slip; only 표시와 글 지우기 drops them.
 function updateMark(mark) {
-  if (marks[active.name] === mark) delete marks[active.name];
-  else marks[active.name] = mark;
-  try { localStorage.setItem(markKey, JSON.stringify({ edition, marks })); }
-  catch { /* The current marks still work until the room closes. */ }
+  if (mark) marks[active.name] = mark;
+  else delete marks[active.name];
+  kept.sent = kept.sent.filter(name => name !== active.name);
+  keepMarks();
   refreshBar();
+}
+function openNote() {
+  if (marks[active.name] !== "fix") updateMark("fix");
+  $("note-text").value = notes[active.name] ?? "";
+  $("note").hidden = false;
+  $("fix").setAttribute("aria-expanded", "true");
+  $("note-text").focus({ preventScroll: true });
+}
+function closeNote() {
+  $("note").hidden = true;
+  $("fix").setAttribute("aria-expanded", "false");
 }
 function shown(node) {
   return !!node?.getClientRects().length && !node.closest("[hidden]") && !node.disabled;
@@ -208,6 +226,7 @@ async function open(it) {
   if (!visible(it)) filter = "all";
   active = last = it;
   clearFrame();
+  closeNote();
   $("list").hidden = true;
   $("practice").hidden = false;
   prepared = completed = seenTalk = false;
@@ -236,9 +255,28 @@ async function open(it) {
 
 $("to-list").onclick = exit;
 $("restart").onclick = () => open(active);
-$("good").onclick = () => updateMark("good");
-$("fix").onclick = () => updateMark("fix");
+$("good").onclick = () => {
+  closeNote();
+  updateMark(marks[active.name] === "good" ? null : "good");
+};
+$("fix").onclick = () => $("note").hidden ? openNote() : closeNote();
+$("note-text").maxLength = noteLength;
+$("note-text").oninput = () => {
+  if ($("note-text").value.trim()) notes[active.name] = $("note-text").value;
+  else delete notes[active.name];
+  updateMark("fix");
+};
+$("note-done").onclick = () => {
+  closeNote();
+  $("fix").focus({ preventScroll: true });
+};
+$("unmark").onclick = () => {
+  delete notes[active.name];
+  updateMark(null);
+  $("note-done").onclick();
+};
 $("hide-bar").onclick = () => {
+  closeNote();
   $("bar").hidden = true;
   $("handle").hidden = false;
   positionHandle(frame?.contentDocument);
@@ -250,14 +288,15 @@ $("handle").onclick = () => {
   $("hide-bar").focus({ preventScroll: true });
 };
 $("copy").onclick = async () => {
-  const needs = items.filter(it => marks[it.name] === "fix");
-  const summary = ["점검실 " + edition, ...needs.map(it => {
+  const summary = fixText(kept, items, edition, it => {
     const label = groups.find(group => group.id === it.group).label;
     return [label, it.order + "번", it.name, new URL(linkTo(it.name), location.href).href].join(" · ");
-  })].join("\n");
+  });
   try {
     await navigator.clipboard.writeText(summary);
-    $("copy-status").textContent = "고칠 항목을 복사했어요.";
+    kept.sent = toFix(kept, items).map(it => it.name);
+    keepMarks();
+    $("copy-status").textContent = "고칠 것을 적은 글과 함께 복사했어요. 채팅에 붙여 넣어 주세요.";
   } catch {
     const box = $("copy-text");
     box.hidden = false;

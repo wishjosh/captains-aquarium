@@ -1,4 +1,4 @@
-import { paint } from "./palette.mjs?v=kid55";
+import { paint } from "./palette.mjs?v=kid56";
 
 const LIFE = .72;
 const stones = [1, .84, 1.15, .91, 1.03];

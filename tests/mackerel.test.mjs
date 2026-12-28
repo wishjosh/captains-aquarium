@@ -508,11 +508,11 @@ test("only the year integration keeps the new card, and only autumn loads the vi
   }
   // The rules are plain numbers: no page, no drawing.
   assert.doesNotMatch(rules, /document|window|from "three|reef-page|reef-state/);
-  assert.deepEqual([...rules.matchAll(/from "([^"]+)"/g)].map(m => m[1]), ["./reef-sea.mjs?v=kid55", "./reef-buoys.mjs?v=kid55"]);
+  assert.deepEqual([...rules.matchAll(/from "([^"]+)"/g)].map(m => m[1]), ["./reef-sea.mjs?v=kid56", "./reef-buoys.mjs?v=kid56"]);
   assert.equal(reefSpecies[15].name, "전갱이");
   // The dive names the game once, behind the season, and loads it only then; no other file names it.
   assert.equal(reef.match(/reef-mackerel/g).length, 1);
-  assert.match(reef, /if \(SEASON\.id === "autumn"\) sea\.shoal = \(await import\("\.\/reef-mackerel-view\.mjs\?v=kid55"\)\)\.createShoalPlay\(sea\.world\);/);
+  assert.match(reef, /if \(SEASON\.id === "autumn"\) sea\.shoal = \(await import\("\.\/reef-mackerel-view\.mjs\?v=kid56"\)\)\.createShoalPlay\(sea\.world\);/);
   assert.match(reef, /sea\.shoal\?\.frame\(dt\);/);
   const others = fs.readdirSync(new URL(dive, import.meta.url)).filter(f => /\.(mjs|html|js)$/.test(f) && !["reef.mjs", "reef-year-play.mjs", "reef-mackerel.mjs", "reef-mackerel-view.mjs"].includes(f));
   for (const file of others) assert.doesNotMatch(read(file), /["'`]\.\/reef-mackerel/, file);
