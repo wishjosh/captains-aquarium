@@ -1,0 +1,19 @@
+/* The picture of the skeleton pandas: the frame of the camera, its ring, and the print. */
+.kume-finder { position: absolute; left: 50%; translate: -50% 0; box-sizing: border-box; border-radius: 22px; opacity: 0; transition: opacity .35s; }
+.kume-finder.on { opacity: 1; }
+.kume-finder i { position: absolute; width: 44px; height: 44px; box-sizing: border-box; border: 6px solid var(--paper); filter: drop-shadow(0 2px 2px var(--cast)); transition: border-color .2s; }
+.kume-finder i:nth-child(1) { left: 0; top: 0; border-width: 6px 0 0 6px; border-radius: 20px 0 0 0; }
+.kume-finder i:nth-child(2) { right: 0; top: 0; border-width: 6px 6px 0 0; border-radius: 0 20px 0 0; }
+.kume-finder i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 6px 6px; border-radius: 0 0 0 20px; }
+.kume-finder i:nth-child(4) { right: 0; bottom: 0; border-width: 0 6px 6px 0; border-radius: 0 0 20px 0; }
+.kume-finder.sharp i { border-color: var(--mint); }
+.kume-ring { position: absolute; left: 50%; translate: -50% 0; height: 74px; box-sizing: border-box; border-radius: 26px; overflow: hidden; background: var(--paper); box-shadow: 0 6px 0 var(--paper-side), 0 10px 12px var(--cast); opacity: 0; transition: opacity .35s; }
+.kume-ring.on { opacity: 1; }
+.kume-ring::before { content: ""; position: absolute; inset: 14px 0; background: repeating-linear-gradient(90deg, var(--cloud-edge) 0 5px, var(--cloud) 5px 18px); background-position-x: var(--by, 0px); }
+.kume-ring::after { content: ""; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 8px; margin-left: -4px; border-radius: 4px; background: var(--butter); border: 2px solid var(--butter-edge); box-sizing: border-box; }
+.kume-ring.sharp::after { background: var(--mint); border-color: var(--mint-text); }
+.kume-print { position: absolute; left: 50%; margin: 0; padding: 12px 12px 8px; box-sizing: border-box; border-radius: 8px; background: var(--paper); box-shadow: var(--lift); translate: -50% 0; rotate: -2.5deg; animation: kume-print .55s cubic-bezier(.2, 1.2, .4, 1); }
+.kume-print canvas { display: block; width: 100%; border-radius: 4px; }
+.kume-print figcaption { padding-top: 6px; font-size: 18px; font-weight: 800; line-height: 1.4; text-align: center; color: var(--text); }
+@keyframes kume-print { from { translate: -50% 60px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kume-print { animation: none; } .kume-finder, .kume-ring { transition: none; } }

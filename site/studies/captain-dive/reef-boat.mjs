@@ -1,11 +1,11 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { offshore } from "./reef-sea.mjs?v=kid58";
-import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashAt, reef } from "./reef-motion.mjs?v=kid58";
-import { settleSway } from "./reef-buoys.mjs?v=kid58";
-import { paint } from "./palette.mjs?v=kid58";
-import { DINGHY, dinghyHull, dinghyShadow, fitDinghy } from "./reef-dinghy.mjs?v=kid58";
-import { makeBoatFoam } from "./reef-boat-foam.mjs?v=kid58";
-import { reducedWaterMotion } from "./reef-boat-light.mjs?v=kid58";
+import { offshore } from "./reef-sea.mjs?v=kid59";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashAt, reef } from "./reef-motion.mjs?v=kid59";
+import { settleSway } from "./reef-buoys.mjs?v=kid59";
+import { paint } from "./palette.mjs?v=kid59";
+import { DINGHY, dinghyHull, dinghyShadow, fitDinghy } from "./reef-dinghy.mjs?v=kid59";
+import { makeBoatFoam } from "./reef-boat-foam.mjs?v=kid59";
+import { reducedWaterMotion } from "./reef-boat-light.mjs?v=kid59";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
 function builder() {

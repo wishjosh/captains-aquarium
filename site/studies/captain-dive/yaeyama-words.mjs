@@ -82,7 +82,7 @@ export const words = Object.freeze({
   place: "야에야마", home: "제주도로", note: "노트", write: "노트에 적기", look: "살펴보기", later: "다음에 하기", go: "계속하기",
   met: "만난 생물", unmet: "아직", carried: "함께 가는 물고기", noCarried: "마을이 맡긴 물고기가 여기에 모여요.",
   corals: "초여름의 산호", noCorals: "산호 색을 적으면 여기에 남아요.", clams: "어린 대왕조개", scenes: "장면 골라 다시 하기", around: "바다 둘러보기",
-  season: "한 달쯤 지난 한여름", heat: "바닷물 30℃", over: "1장을 마쳤어요", next: "2장은 준비하고 있어요.",
+  season: "한 달쯤 지난 한여름", heat: "바닷물 30℃", over: "1장을 마쳤어요", next: "이제 유난히 뜨거운 한여름 이야기, 2장을 할 수 있어요.",
   againOver: "다시 해 봤어요", againNote: "먼저 적은 기록은 그대로 있어요.", lost: "이 휴대폰에 기록을 남기지 못했어요. 놀이는 이어서 할 수 있어요.",
   stale: "다른 화면에서 기록이 바뀌었어요. 게임을 새로 열어 주세요.",
   shoot: "사진 찍기", print: "푸른바다거북",

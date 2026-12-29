@@ -4,7 +4,7 @@
 // North (-z) is out to sea and up the screen; the beach lies south (+z).
 // `level` is how high the water stands: 0 at spring low tide, the height everything is measured
 // from. Every rule that asks about the water takes it, and none keeps a height of its own.
-import { strokeStep } from "./kid-stroke.mjs?v=kid58";
+import { strokeStep } from "./kid-stroke.mjs?v=kid59";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 // 0 at `a`, 1 at `b`, eased; `a` may be the larger.
@@ -18,7 +18,7 @@ export const seed = i => { const x = Math.sin(i * 78.233 + 19.31) * 43758.5453; 
 // low place in it, where the pool inside runs out to the lagoon.
 export const WEIR = Object.freeze({ x: 0, z: 14, r: 11.5, half: .62, reach: Math.PI / 2 + .12, gap: { at: .42, half: .112 } });
 // Where the captain may go, and where the far reef breaks.
-export const FIELD = Object.freeze({ west: -13.5, east: 13.5, north: -13.6, south: 14.4, crest: -17.6, surf: -19.9 });
+export const FIELD = Object.freeze({ west: -13.5, east: 13.5, north: -13.6, south: 14.4, shore: 16.6, crest: -17.6, surf: -19.9 });
 export const POOL = Object.freeze({ x: 2.9, z: 7.9, rx: 3.5, rz: 2.6, depth: 1.55 });
 export const START = Object.freeze({ x: -2.2, z: 8.9, heading: 0 });
 // The water of chapter one: low tide, and the evening's flood that comes up to the knee.
@@ -32,6 +32,13 @@ export function weirAt(x, z) {
 const inGap = along => Math.abs(along - WEIR.gap.at) < WEIR.gap.half;
 // The two runs of stone either side of the gap, as spans along the weir.
 export const WALLS = Object.freeze([[-WEIR.reach, WEIR.gap.at - WEIR.gap.half], [WEIR.gap.at + WEIR.gap.half, WEIR.reach]]);
+// After the typhoon of chapter two one place of the wall lies open, until it is built up again.
+export const BREACH = Object.freeze({ at: -.92, half: .125 });
+const BROKEN = Object.freeze([[-WEIR.reach, BREACH.at - BREACH.half], [BREACH.at + BREACH.half, WALLS[0][1]], WALLS[1]]);
+let runs = WALLS, rubble = [];
+export const wallRuns = () => runs;
+// `fallen`: the stones too large to step over, { x, z, r }, which lie about while it is open.
+export function setBreach(open, fallen = []) { runs = open ? BROKEN : WALLS; rubble = open ? fallen : []; }
 
 // Height of the sea floor. Above zero is dry.
 export function bottom(x, z) {
@@ -137,9 +144,10 @@ export const STONES = Object.freeze(pile());
 
 // ---- Where the captain may go ----
 export const BODY = .5; // the captain's own half width against things
-// How high the wall stands, and the water that lets a swimmer over it.
+// How high the wall stands, and the water that lets a swimmer over it. That water also carries him farther up the beach (`FIELD.shore`).
 export const WALL = Object.freeze({ top: .57, over: 1.0 });
 const wallShut = level => level < WALL.over;
+const southEnd = level => wallShut(level) ? FIELD.south : FIELD.shore;
 // Things put on the sand that he goes round: the flat rock of the young clams, and Nagi, who moves.
 export const ROCK = Object.freeze({ x: 6.7, z: .6, r: 1.05, top: .34 });
 // Rounded rocks out on the sand: the blue damselfish with the yellow under them (파랑돔) keep to rock.
@@ -158,7 +166,7 @@ export function keepClear(p, level = 0) {
       p.x += dx / d * (reach - d);
       p.z += dz / d * (reach - d);
     }
-    for (const o of solids) {
+    for (const o of rubble.length ? [...solids, ...rubble] : solids) {
       const dx = p.x - o.x, dz = p.z - o.z, reach = o.r + BODY, d = Math.hypot(dx, dz);
       if (d >= reach) continue;
       p.x = o.x + (d > 1e-4 ? dx / d : 1) * reach;
@@ -166,10 +174,10 @@ export function keepClear(p, level = 0) {
     }
     // At high water he swims over the wall.
     if (p.z < WEIR.z + 3 && wallShut(level)) {
-      // The wall is two runs of stone with the gap between them: he is kept off the
+      // The wall is runs of stone with a gap between them: he is kept off the
       // nearest point of each run's middle line, so its ends are round.
       const { along } = weirAt(p.x, p.z), reach = WEIR.half + BODY * .7;
-      for (const [from, to] of WALLS) {
+      for (const [from, to] of runs) {
         const a = clamp(along, from, to);
         const cx = WEIR.x + Math.sin(a) * WEIR.r, cz = WEIR.z - Math.cos(a) * WEIR.r;
         const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
@@ -180,7 +188,7 @@ export function keepClear(p, level = 0) {
       }
     }
     p.x = clamp(p.x, FIELD.west, FIELD.east);
-    p.z = clamp(p.z, FIELD.north, FIELD.south);
+    p.z = clamp(p.z, FIELD.north, southEnd(level));
   }
   return Math.abs(p.x - fromX) + Math.abs(p.z - fromZ) > 1e-6;
 }
@@ -189,7 +197,7 @@ export function blocked(x, z, body = 0, level = 0) {
   if (CORALS.some(c => Math.hypot(x - c.x, z - c.z) < c.r + body - 1e-3)) return "coral";
   if (!wallShut(level)) return null;
   const { along } = weirAt(x, z);
-  for (const [from, to] of WALLS) {
+  for (const [from, to] of runs) {
     const a = clamp(along, from, to);
     if (Math.hypot(x - WEIR.x - Math.sin(a) * WEIR.r, z - WEIR.z + Math.cos(a) * WEIR.r) < WEIR.half + body * .7 - 1e-3) return "wall";
   }
@@ -200,10 +208,17 @@ export function blocked(x, z, body = 0, level = 0) {
 // The weir may stand between the captain and the place he is sent to. The arrow then shows the next open place on
 // the way: along the outside of the wall, through the gap, and only then the place itself.
 const onRing = (along, off) => ({ x: WEIR.x + Math.sin(along) * (WEIR.r + off), z: WEIR.z - Math.cos(along) * (WEIR.r + off) });
-export const GATES = Object.freeze({ out: Object.freeze(onRing(WEIR.gap.at, 1.7)), in: Object.freeze(onRing(WEIR.gap.at, -1.7)) });
+const gate = at => Object.freeze({ at, out: Object.freeze(onRing(at, 1.7)), in: Object.freeze(onRing(at, -1.7)) });
+export const GATES = gate(WEIR.gap.at), BREACH_GATES = gate(BREACH.at);
+// The opening that is the shorter way round, when there are two.
+function gatesFor(from, to) {
+  if (runs === WALLS) return GATES;
+  const a = weirAt(from.x, from.z).along, b = weirAt(to.x, to.z).along, far = g => Math.abs(a - g.at) + Math.abs(b - g.at);
+  return far(BREACH_GATES) < far(GATES) ? BREACH_GATES : GATES;
+}
 const wallGap = (x, z) => {
   const { along } = weirAt(x, z);
-  return Math.min(...WALLS.map(([from, to]) => { const p = onRing(clamp(along, from, to), 0); return Math.hypot(x - p.x, z - p.z); }));
+  return Math.min(...runs.map(([from, to]) => { const p = onRing(clamp(along, from, to), 0); return Math.hypot(x - p.x, z - p.z); }));
 };
 function open(from, to) {
   const n = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / .2);
@@ -213,9 +228,9 @@ function open(from, to) {
 // Returns `to` itself when the way is clear.
 export function nextOnWay(from, to, level = 0) {
   if (!wallShut(level) || open(from, to)) return to;
-  const outside = p => weirAt(p.x, p.z).off > 0, here = outside(from), across = here !== outside(to);
-  if (across && open(from, here ? GATES.in : GATES.out)) return here ? GATES.in : GATES.out;
-  const goal = across ? here ? GATES.out : GATES.in : to;
+  const outside = p => weirAt(p.x, p.z).off > 0, here = outside(from), across = here !== outside(to), gates = gatesFor(from, to);
+  if (across && open(from, here ? gates.in : gates.out)) return here ? gates.in : gates.out;
+  const goal = across ? here ? gates.out : gates.in : to;
   if (open(from, goal)) return goal;
   const a = weirAt(from.x, from.z).along, way = Math.sign(weirAt(goal.x, goal.z).along - a), off = here ? 1.7 : -1.7;
   for (const step of [.6, .4, .2]) { const p = onRing(a + way * step, off); if (open(from, p)) return p; }
@@ -246,6 +261,13 @@ export function swimHeight(x, z, level = 0) {
   let y = Math.max(level - SWIM.level, bottom(x, z) + SWIM.clear);
   if (!wallShut(level) && z < WEIR.z + 3 && !inGap(along)) y = Math.max(y, mix(y, WALL.top + .4, ease(1.5, .7, Math.abs(off))));
   return y;
+}
+// What lies under him at high water: the floor, or the top of the wall while he passes over it.
+export function groundUnder(x, z, level = 0) {
+  const floor = bottom(x, z);
+  if (wallShut(level) || z > WEIR.z + 1) return floor;
+  const { along, off } = weirAt(x, z);
+  return inGap(along) ? floor : Math.max(floor, mix(floor, WALL.top + .06, ease(.95, .55, Math.abs(off))));
 }
 export const newFloater = (x, z, heading, vx = 0, vz = 0, level = 0) => ({
   x, z, y: swimHeight(x, z, level), heading, vx, vz, vy: 0, driveX: vx, driveZ: vz, stroke: null, cruise: 0,

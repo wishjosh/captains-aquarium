@@ -1,14 +1,14 @@
 // Who and what is about in the weir besides the captain: the animals drawn from the rules of yaeyama-habits.mjs,
 // Nagi, and the few things a scene needs (the mark on the floor, the wrapping bubble, the sand a goatfish stirs up, the bowl).
-import { T, LOOK } from "./yaeyama-view.mjs?v=kid58";
-import { loadReefModels } from "./reef-fish.mjs?v=kid58";
-import { reefSizes } from "./reef-size.mjs?v=kid58";
-import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid58";
-import { createTurtle } from "./far-turtle.mjs?v=kid58";
-import { paint } from "./palette.mjs?v=kid58";
-import { loadLife } from "./yaeyama-life.mjs?v=kid58";
-import { bottom, depthAt, solids, FISH, NOOKS, PLACES, POOL, POSTS, fishAt, seed } from "./yaeyama-sea.mjs?v=kid58";
-import * as H from "./yaeyama-habits.mjs?v=kid58";
+import { T, LOOK } from "./yaeyama-view.mjs?v=kid59";
+import { loadReefModels } from "./reef-fish.mjs?v=kid59";
+import { reefSizes } from "./reef-size.mjs?v=kid59";
+import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid59";
+import { createTurtle } from "./far-turtle.mjs?v=kid59";
+import { paint } from "./palette.mjs?v=kid59";
+import { loadLife } from "./yaeyama-life.mjs?v=kid59";
+import { bottom, depthAt, solids, FISH, NOOKS, PLACES, POOL, POSTS, TIDE, fishAt, seed } from "./yaeyama-sea.mjs?v=kid59";
+import * as H from "./yaeyama-habits.mjs?v=kid59";
 
 export const SHOAL_COUNT = 20;
 const TURTLE = 1.55, SHADE = .2;
@@ -33,7 +33,7 @@ export async function createCast(view, snapper) {
 
   // ---- Shadows: one draw for all of them ----
   const shades = new T.InstancedMesh(new T.CircleGeometry(.5, 14).rotateX(-Math.PI / 2),
-    new T.MeshBasicMaterial({ color: LOOK.shade, transparent: true, opacity: SHADE, depthWrite: false }), 24);
+    new T.MeshBasicMaterial({ color: LOOK.shade, transparent: true, opacity: SHADE, depthWrite: false }), 40);
   shades.renderOrder = 1;
   shades.frustumCulled = false;
   add(shades);
@@ -76,14 +76,20 @@ export async function createCast(view, snapper) {
   // ---- Nagi ----
   const nagi = { node: add(makeLife("nagi")), x: 0, z: 0, heading: 0, home: 0, pose: "stand", body: { x: 0, z: 0, r: .4 } };
   solids.push(nagi.body);
+  nagi.node.traverse(o => { if (o.isMesh) view.wade(o.material); });
+  // `step`: a step of chapter one, or a place of its own.
   function post(step) {
-    const at = POSTS[step] ?? POSTS.pool;
+    const at = step.heading === undefined ? POSTS[step] ?? POSTS.pool : step;
     Object.assign(nagi, { x: at.x, z: at.z, heading: at.heading, home: at.heading });
     nagi.body.x = at.x;
     nagi.body.z = at.z;
   }
 
   // ---- Things ----
+  // Where Nagi stands in high water, the water's face closes round in a ring.
+  const lap = add(new T.Mesh(new T.RingGeometry(.9, 1, 30).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: LOOK.foam, transparent: true, opacity: .6, depthWrite: false })));
+  lap.renderOrder = 3;
+  lap.visible = false;
   const ring = add(new T.Mesh(new T.RingGeometry(.62, .78, 32).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ color: LOOK.mark, transparent: true, opacity: .9, depthTest: false, depthWrite: false })));
   ring.renderOrder = 4;
@@ -91,6 +97,7 @@ export async function createCast(view, snapper) {
   const arrow = add(new T.Mesh(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute([0, -.26, 0, .3, .2, 0, -.3, .2, 0], 3)),
     new T.MeshBasicMaterial({ color: LOOK.mark, depthTest: false, depthWrite: false })));
   arrow.renderOrder = 4;
+  ring.material.userData.shines = arrow.material.userData.shines = true; // the mark keeps its own light at night
   const film = new T.MeshPhongMaterial({ color: LOOK.bubble, emissive: LOOK.water, emissiveIntensity: .25, shininess: 90, transparent: true, opacity: .32, depthWrite: false });
   const bubble = add(new T.Mesh(new T.SphereGeometry(1, 20, 14), film));
   const rim = new T.Mesh(new T.TorusGeometry(.96, .035, 5, 36), new T.MeshBasicMaterial({ color: LOOK.foam, transparent: true, opacity: .9 }));
@@ -213,6 +220,8 @@ export async function createCast(view, snapper) {
     goat, puffer, turtle, nooks, nagi, post, damselAt, nodes, turtleNode, ring, bowl, bubble, held, makeLife,
     get shoal() { return shoal; }, set shoal(value) { shoal = value; },
     onScreen,
+    // What chapter two adds is drawn along with the rest: `more(shade, time, dt)`.
+    more: null,
     // The mark on the floor where the next thing is, with a small arrow over it. `null` puts it away.
     mark(at, time) {
       ring.visible = arrow.visible = !!at;
@@ -269,7 +278,16 @@ export async function createCast(view, snapper) {
         nagi.node.rotation.y = face(nagi.heading);
         nagi.node.userData.update(dt, { pose: nagi.pose, look: -gap * .6, nod: .12 });
         shade(nagi.x, nagi.z, bottom(nagi.x, nagi.z), .7, .7);
+        view.stands(1, { x: nagi.x, z: nagi.z, r: .42, h: 1.8 });
       }
+      lap.visible = nagi.node.visible && view.level > TIDE.evening && depthAt(nagi.x, nagi.z, view.level) > .3;
+      if (lap.visible) {
+        const t = time * .45 % 1;
+        lap.position.set(nagi.x, view.level + .03, nagi.z);
+        lap.scale.setScalar(.45 + .5 * t);
+        lap.material.opacity = .75 * (1 - t);
+      }
+      this.more?.(shade, time, dt);
       shades.count = shaded;
       shades.instanceMatrix.needsUpdate = true;
     },

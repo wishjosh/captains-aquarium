@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { focusFrame, focusTime, releasePhoto } from "../site/studies/captain-dive/hand-photo-rules.mjs?v=kid58";
-import { measureLine, plantInCurrent, readLeaf } from "../site/studies/captain-dive/forest-hand-rules.mjs?v=kid58";
+import { focusFrame, focusTime, releasePhoto } from "../site/studies/captain-dive/hand-photo-rules.mjs?v=kid59";
+import { measureLine, plantInCurrent, readLeaf } from "../site/studies/captain-dive/forest-hand-rules.mjs?v=kid59";
 
 test("The frame settles on a moving part and keeps its corners within the viewport", () => {
   for (const [w, h] of [[412, 720], [320, 568], [844, 390]]) {

@@ -2,9 +2,9 @@
 // late, one that only taps, one that chases, one that flails and one that does nothing.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid58";
-import * as H from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid58";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid58";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid59";
+import * as H from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid59";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid59";
 
 const FULL = 1, SOFT = .42;
 // Goes about as the page does, at any height of the water.

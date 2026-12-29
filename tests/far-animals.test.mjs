@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filmed } from "../site/studies/captain-dive/far-animals.mjs?v=kid58";
+import { filmed } from "../site/studies/captain-dive/far-animals.mjs?v=kid59";
 
 test("every filmed animal has a full card and a photograph's place", () => {
   assert.deepEqual(Object.keys(filmed), ["turtle", "dolphin"]);

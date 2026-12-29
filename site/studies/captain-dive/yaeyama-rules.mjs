@@ -1,9 +1,20 @@
-import { journeyGeneration } from "./reef-settings.mjs?v=kid58";
+import { journeyGeneration } from "./reef-settings.mjs?v=kid59";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid59";
+import { againThree, isStep3, readThree, stepOver3, togetherThree } from "./yaeyama3-rules.mjs?v=kid59";
+import { ALIVE as springClams, againFour, isStep4, readFour, stepOver4, togetherFour } from "./yaeyama4-rules.mjs?v=kid59";
+import { againKume, isStep5, readKume, togetherKume } from "./yaeyama5-rules.mjs?v=kid59";
+import { againTwo, isStep2, readTwo, stepOver2, togetherTwo } from "./yaeyama2-rules.mjs?v=kid59";
 
 // Chapter one of Yaeyama, "the weir at low tide": its nine steps in order, what each one leaves in the
 // record, and what to do now. No page and no drawing.
 // The record has one key of its own. Jeju's records are never opened here.
 export const yaeyamaKey = "captain-yaeyama-v1";
+
+// The rock shows the season's surviving clams before they are measured.
+export function rockClams(record) {
+  const left = record.four ? springClams : record.three?.clams ?? record.two?.clams;
+  return { count: left ?? CLAMS, underNet: left === undefined };
+}
 
 // `short`: the name in the list of scenes. `skip`: a challenge that may be left for later.
 export const steps = Object.freeze([
@@ -30,10 +41,6 @@ export const species = Object.freeze({
 export const speciesIds = Object.freeze(Object.keys(species));
 export const poolGuests = Object.freeze(["goatfish", "porcupine", "linckia"]);
 export const CLAMS = 10, GETTO = 3, BANDS = 6;
-
-const plain = value => !!value && typeof value === "object" && !Array.isArray(value);
-const whole = (value, low, high) => Number.isFinite(value) ? Math.max(low, Math.min(high, Math.round(value))) : null;
-const own = (value, key) => plain(value) && Object.hasOwn(value, key) ? value[key] : undefined;
 
 function readMet(value) {
   const met = {};
@@ -74,7 +81,7 @@ function stepFrom(record) {
 // Any value in, a whole record out. Names this chapter does not know are kept as they are: a later chapter's
 // part of the record passes through an older page unharmed.
 export function normalize(value) {
-  const known = ["v", "chapter", "step", "met", "carried", "corals", "clams", "getto", "blue"];
+  const known = ["v", "chapter", "step", "met", "carried", "corals", "clams", "getto", "blue", "two", "three", "four", "kume"];
   const later = plain(value) ? Object.fromEntries(Object.entries(value).filter(([key]) => !known.includes(key))) : {};
   const chapter = whole(own(value, "chapter"), 1, 9) ?? 1;
   const met = readMet(own(value, "met")), carried = own(value, "carried");
@@ -86,8 +93,18 @@ export function normalize(value) {
     getto: whole(own(value, "getto"), 0, GETTO) ?? 0,
     blue: ["found", "skipped"].includes(own(value, "blue")) ? value.blue : null,
   };
-  const step = own(value, "step");
-  record.step = chapter > 1 ? "done" : step === "done" || ids.includes(step) ? step : stepFrom(record);
+  // Chapter two keeps a part of its own (yaeyama2-rules.mjs); a record it was never begun in has none.
+  const step = own(value, "step"), two = readTwo(own(value, "two"), record.corals);
+  // A later checkpoint proves the earlier chapter was over even if its step was lost.
+  const kume = readKume(own(value, "kume")), four4 = own(value, "four");
+  const three = readThree(own(value, "three")), four = readFour(kume ? { ...four4, step: "done" } : four4, record.corals);
+  if (kume) record.kume = kume;
+  if (four) record.four = four;
+  if (three || four) record.three = four ? { ...three, step: "done", part: 0 } : three;
+  if (two || record.three) record.two = record.three ? { temp: null, ...two, step: "done", part: 0 } : two;
+  record.step = chapter > 1 || record.three ? "done" : step === "done" || ids.includes(step) ? step : two ? "done" : stepFrom(record);
+  // Two pages can each meet the last guest of the pool that the other was missing.
+  if (record.step === "pool" && poolGuests.every(id => met[id])) record.step = "coral";
   return record;
 }
 
@@ -97,11 +114,33 @@ const widest = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...O
 export function together(stored, next) {
   const further = stored.chapter !== next.chapter ? stored.chapter > next.chapter : orderOf(stored.step) > orderOf(next.step);
   return normalize({
-    ...next, ...stored, chapter: Math.max(stored.chapter, next.chapter), step: (further ? stored : next).step,
+    ...next, ...stored, two: togetherTwo(stored.two, next.two), chapter: Math.max(stored.chapter, next.chapter), step: (further ? stored : next).step,
+    three: togetherThree(stored.three, next.three), four: togetherFour(stored.four, next.four), kume: togetherKume(stored.kume, next.kume),
     met: widest(stored.met, next.met), carried: [...stored.carried, ...next.carried], corals: { ...next.corals, ...stored.corals },
     clams: { placed: Math.max(stored.clams.placed, next.clams.placed), net: stored.clams.net || next.clams.net },
     getto: Math.max(stored.getto, next.getto), blue: [stored.blue, next.blue].includes("found") ? "found" : stored.blue ?? next.blue,
   });
+}
+
+const replayParts = [[null, null], ["two", stepOver2], ["three", stepOver3], ["four", stepOver4]];
+// Compare with the replay's starting sightings: earlier scenes are populated for play.
+function replaySightings(saved, before, after) {
+  if (!plain(saved)) return saved;
+  const known = normalize(saved);
+  if (known.step !== "done") return saved;
+  let result = saved;
+  for (const [chapter, over] of replayParts) {
+    const part = chapter ? own(saved, chapter) : saved;
+    const earlier = chapter ? before[chapter] : before, played = chapter ? after[chapter] : after;
+    if (!plain(part) || !earlier || (over && !over(known, earlier.step))) continue;
+    const original = chapter ? known[chapter] : known;
+    const added = Object.entries(played?.met ?? {}).filter(([id]) => !earlier?.met?.[id] && !original?.met?.[id]);
+    if (!added.length) continue;
+    const old = own(part, "met");
+    const met = Array.isArray(old) ? [...old, ...added.map(([id]) => id)] : { ...(plain(old) ? old : {}), ...Object.fromEntries(added) };
+    result = chapter ? { ...result, [chapter]: { ...part, met } } : { ...result, met };
+  }
+  return result;
 }
 
 // ---- Keeping it ----
@@ -111,6 +150,14 @@ export function together(stored, next) {
 export function yaeyamaStore(storage = () => localStorage) {
   let record = null, kept = true, stale = false, began;
   const generation = () => { try { return journeyGeneration(storage()); } catch { return null; } };
+  function put(value) {
+    const text = JSON.stringify(value);
+    try {
+      const store = storage();
+      store.setItem(yaeyamaKey, text);
+      kept = store.getItem(yaeyamaKey) === text;
+    } catch { kept = false; }
+  }
   return {
     read() {
       if (record) return record;
@@ -127,21 +174,39 @@ export function yaeyamaStore(storage = () => localStorage) {
         const there = JSON.parse(storage().getItem(yaeyamaKey));
         if (there) record = together(normalize(there), record);
       } catch { /* Nothing there that can be read: this page's own record is written. */ }
-      const text = JSON.stringify(record);
-      try {
-        const store = storage();
-        store.setItem(yaeyamaKey, text);
-        kept = store.getItem(yaeyamaKey) === text;
-      } catch { kept = false; }
+      put(record);
       return record;
+    },
+    writeReplaySightings(before, after) {
+      if (!record) this.read();
+      if (generation() !== began) { kept = false; stale = true; return false; }
+      try {
+        const saved = JSON.parse(storage().getItem(yaeyamaKey));
+        const next = replaySightings(saved, before, after);
+        if (next === saved) return false;
+        put(next);
+        return kept;
+      } catch { kept = false; return false; }
     },
     get kept() { return kept; },
     get stale() { return stale; },
   };
 }
-// Doing a scene again: a record of its own that is never written. It opens at the scene and holds what was
+// Doing a scene again: its starting record is made for play. It opens at the scene and holds what was
 // true before it, so that the scene plays as it did the first time.
 export function againRecord(step) {
+  // The dive off Kume comes after everything else.
+  if (isStep5(step)) {
+    const last = againRecord("summer");
+    return normalize({ ...last, four: { ...last.four, step: "done" }, kume: againKume(step) });
+  }
+  if (isStep3(step) || isStep4(step)) {
+    const first = againRecord("done"), second = againTwo("done"), fourth = isStep4(step) ? againFour(step) : null;
+    return normalize({ ...first, two: second.two, three: againThree(fourth ? "done" : step), four: fourth?.four,
+      corals: { ...first.corals, ...second.corals, ...fourth?.corals } });
+  }
+  // A scene of chapter two begins where all of chapter one is done.
+  if (isStep2(step)) { const first = againRecord("done"), { two, corals } = againTwo(step); return normalize({ ...first, two, corals: { ...first.corals, ...corals } }); }
   const at = orderOf(step), before = id => orderOf(id) < at, met = {};
   if (before("pool")) for (const id of poolGuests) met[id] = {};
   if (before("clam")) met.clam = {};
@@ -201,7 +266,7 @@ const tasks = {
   turtle: { line: "거북 사진 찍기", why: "떨어져서 멈추면 거북이 앞을 지나가요.", place: "turtle" },
   tide: { line: "돌담 안으로 돌아가요", why: "물이 돌아오면 작은 물고기 떼가 들어와요.", place: "tide" },
   end: { line: "나기에게 가 봐요", why: "한 달이 지나 물이 뜨거워졌어요.", place: "nagi" },
-  done: { line: "야에야마 바다 둘러보기", why: "장면을 골라 다시 할 수 있어요.", place: null },
+  done: { line: "2장을 시작해요", why: "유난히 뜨거운 한여름이 왔어요.", place: null },
 };
 export const poolLines = Object.freeze({ goatfish: "수염촉수에게 다가가요", porcupine: "가시복에게 다가가요", linckia: "푸른불가사리를 살펴봐요" });
 export function taskOf(record, near = {}) {

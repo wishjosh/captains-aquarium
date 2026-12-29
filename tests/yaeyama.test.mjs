@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid58";
-import { steps, taskOf, againRecord, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid58";
-import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid58";
-import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid58";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid58";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid59";
+import { steps, taskOf, againRecord, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid59";
+import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid59";
+import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid59";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid59";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url);
 const LEVELS = [S.TIDE.low, S.TIDE.evening, S.TIDE.full];
@@ -86,7 +86,7 @@ test("he never stands on a coral or in the wall, at any tide, at 60 and at 30 pi
         const p = g.at;
         assert.ok(Number.isFinite(p.x + p.z + (p.y ?? 0)));
         assert.equal(S.blocked(p.x, p.z, 0, level), null, `at ${p.x.toFixed(2)},${p.z.toFixed(2)} (${rate}, tide ${level})`);
-        assert.ok(p.x >= S.FIELD.west - 1e-6 && p.x <= S.FIELD.east + 1e-6 && p.z >= S.FIELD.north - 1e-6 && p.z <= S.FIELD.south + 1e-6, "inside the field");
+        assert.ok(p.x >= S.FIELD.west - 1e-6 && p.x <= S.FIELD.east + 1e-6 && p.z >= S.FIELD.north - 1e-6 && p.z <= (level < S.WALL.over ? S.FIELD.south : S.FIELD.shore) + 1e-6, "inside the field");
         far = Math.max(far, Math.hypot(p.x - S.START.x, p.z - S.START.z));
         swum += g.swimming ? 1 : 0;
       }

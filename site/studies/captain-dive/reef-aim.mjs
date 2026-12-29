@@ -1,5 +1,5 @@
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid58";
-import { deltaAngle, STEERING, smooth, blend } from "./reef-motion.mjs?v=kid58";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid59";
+import { deltaAngle, STEERING, smooth, blend } from "./reef-motion.mjs?v=kid59";
 
 const rad = Math.PI / 180;
 export const AIM = Object.freeze({

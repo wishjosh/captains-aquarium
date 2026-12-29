@@ -1,9 +1,9 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT } from "./reef-motion.mjs?v=kid58";
-import { paint } from "./palette.mjs?v=kid58";
-import { makeRobot } from "./reef-robot.mjs?v=kid58";
-import { DINGHY_LAYOUT, hullStations as stations, nearGunwale, railHeight } from "./reef-dinghy-layout.mjs?v=kid58";
-import { reducedWaterMotion, sailingSignal } from "./reef-boat-light.mjs?v=kid58";
+import { BOAT } from "./reef-motion.mjs?v=kid59";
+import { paint } from "./palette.mjs?v=kid59";
+import { makeRobot } from "./reef-robot.mjs?v=kid59";
+import { DINGHY_LAYOUT, hullStations as stations, nearGunwale, railHeight } from "./reef-dinghy-layout.mjs?v=kid59";
+import { reducedWaterMotion, sailingSignal } from "./reef-boat-light.mjs?v=kid59";
 
 const point = (x, y, z) => Object.freeze([x, y, z]);
 const seat = DINGHY_LAYOUT.deck + BOAT.seat / BOAT.scale;

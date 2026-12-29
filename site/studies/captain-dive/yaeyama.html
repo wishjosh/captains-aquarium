@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <script src="check-store.mjs?v=kid58" onerror="try{for(let w=self;w!==w.parent;w=w.parent)if(w.name==='captain-check'){stop();document.documentElement.replaceChildren()}}catch{}"></script>
+  <script src="check-store.mjs?v=kid59" onerror="try{for(let w=self;w!==w.parent;w=w.parent)if(w.name==='captain-check'){stop();document.documentElement.replaceChildren()}}catch{}"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#c4ebf7">
   <meta name="robots" content="noindex">
   <title>야에야마 · 물 빠진 돌담 · 캡틴 아쿠아리움</title>
-  <link rel="icon" href="captain-icon-192.png?v=kid58">
-  <script src="screen-fit.mjs?v=kid58"></script>
-  <link rel="stylesheet" href="palette.css?v=kid58">
-  <link rel="stylesheet" href="button.css?v=kid58">
-  <link rel="stylesheet" href="reef.css?v=kid58">
-  <link rel="stylesheet" href="reef-talk.css?v=kid58">
-  <link rel="stylesheet" href="reef-compare.css?v=kid58">
-  <link rel="stylesheet" href="reef-guide.css?v=kid58">
-  <link rel="stylesheet" href="yaeyama.css?v=kid58">
-  <script type="module" src="yaeyama-play.mjs?v=kid58"></script>
+  <link rel="icon" href="captain-icon-192.png?v=kid59">
+  <script src="screen-fit.mjs?v=kid59"></script>
+  <link rel="stylesheet" href="palette.css?v=kid59">
+  <link rel="stylesheet" href="button.css?v=kid59">
+  <link rel="stylesheet" href="reef.css?v=kid59">
+  <link rel="stylesheet" href="reef-talk.css?v=kid59">
+  <link rel="stylesheet" href="reef-compare.css?v=kid59">
+  <link rel="stylesheet" href="reef-guide.css?v=kid59">
+  <link rel="stylesheet" href="yaeyama.css?v=kid59">
+  <script type="module" src="yaeyama-play.mjs?v=kid59"></script>
 </head>
 <body class="yaeyama">
   <main id="yaeyama">
@@ -24,13 +24,14 @@
     <div id="hud" class="sea-hud">
       <div class="sea-header"><a id="to-jeju" href="jeju.html" class="key quiet-key compact">제주도로</a><span id="sea-tools"></span></div>
       <p id="call" role="status" hidden></p>
+      <p id="sea-network" role="status" hidden>인터넷 연결을 기다리고 있어요</p>
       <div id="stick" hidden aria-hidden="true"><i></i></div>
       <div id="track-meter" hidden aria-hidden="true"></div>
       <button id="grip" type="button" class="key art-key hand" hidden></button>
       <div id="sea-guide"><button id="later" type="button" class="key quiet-key compact" hidden>다음에 하기</button></div>
     </div>
     <div id="cut" aria-hidden="true"></div>
-    <section id="season" hidden><div><p id="season-name"></p><b id="season-heat"></b><button id="season-next" type="button" class="key">다음</button></div></section>
+    <section id="season" hidden><div><p id="season-name"></p><b id="season-heat"></b><button id="season-next" type="button" class="key">다음</button><p id="season-network" role="status" hidden>인터넷 연결을 기다리고 있어요</p></div></section>
     <div id="hands" hidden></div>
     <div id="loading" role="status">산호 바다를 불러오는 중…</div>
   </main>
@@ -46,6 +47,6 @@
     <button type="button" id="talk-skip" class="key quiet-key compact">건너뛰기 <span aria-hidden="true">››</span></button>
   </dialog>
   <dialog id="sheet"></dialog>
-  <script type="module" src="button.mjs?v=kid58"></script>
+  <script type="module" src="button.mjs?v=kid59"></script>
 </body>
 </html>

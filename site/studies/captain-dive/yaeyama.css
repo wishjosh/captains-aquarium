@@ -19,15 +19,21 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 .yaeyama .guide-ico { overflow: visible; }
 .yaeyama .guide.now .guide-strip { background: var(--butter); }
 #later { font-size: .875rem; }
+.yaeyama .guide-head { word-break: keep-all; text-wrap: balance; }
+.yaeyama #guide-card .guide-actions { flex-wrap: wrap; }
+.yaeyama #guide-card .guide-actions .key { flex: 1 1 auto; white-space: nowrap; }
 .yaeyama #guide-card { inset: auto auto max(76px, calc(env(safe-area-inset-bottom) + 58px)) 50%; transform: translateX(-50%); }
 
 /* A line called over the sea by Nagi. */
 #call { position: absolute; z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) + 56px); left: 50%; transform: translateX(-50%); margin: 0; box-sizing: border-box;
   width: max-content; max-width: min(440px, calc(100% - 28px)); padding: 9px 14px; border-radius: 18px; background: var(--paper); box-shadow: var(--lift); font-size: 1rem; font-weight: 700; line-height: 1.4; word-break: keep-all; text-align: center; }
+#sea-network { position: absolute; z-index: 7; top: calc(max(12px, env(safe-area-inset-top)) + 56px); left: 50%; transform: translateX(-50%);
+  margin: 0; padding: 9px 14px; width: max-content; max-width: calc(100% - 28px); box-sizing: border-box;
+  border-radius: 18px; background: var(--paper); box-shadow: var(--lift); font-weight: 700; }
 #call b { margin-right: 6px; color: var(--coral-text); }
 
 .yaeyama #stick { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; pointer-events: none; border: 0; border-radius: 0; box-shadow: none;
-  background: url("reef-stick.svg?v=kid58") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
+  background: url("reef-stick.svg?v=kid59") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
 .yaeyama #stick i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box;
   border: 2px solid var(--text); border-radius: 50%; background: radial-gradient(circle at 35% 25%, var(--paper), var(--cloud) 62%, var(--cloud-edge));
   box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }
@@ -43,7 +49,7 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 @keyframes grip-up { 50% { transform: translateY(-9px); } }
 
 /* The camera stands over the strip, and its cue over the camera. */
-.yaeyama { --strip-top: calc(max(18px, env(safe-area-inset-bottom)) + 52px); }
+.yaeyama #hud { --strip-top: calc(max(18px, env(safe-area-inset-bottom)) + max(52px, var(--guide-height, 0px) + 8px)); }
 .yaeyama #photo-button { bottom: var(--strip-top); }
 .yaeyama .hand-photo-tip { bottom: calc(var(--strip-top) + 98px); }
 @media (orientation: landscape) and (max-height: 480px) {
@@ -56,10 +62,13 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 #cut, #season { position: absolute; inset: 0; z-index: 6; }
 #cut { background: var(--paper); opacity: 0; pointer-events: none; transition: opacity .28s; }
 #cut.on { opacity: 1; }
-#season { display: grid; place-items: center; background: linear-gradient(var(--sky), var(--butter)); text-align: center; }
+#season { display: grid; place-items: center; background: linear-gradient(var(--sky), var(--butter)); text-align: center; padding-inline: 16px; word-break: keep-all; text-wrap: balance; }
 #season p { margin: 0; font-size: 1.5rem; font-weight: 800; }
+#season #season-network { margin-top: 12px; font-size: 1rem; }
 #season b { display: block; margin: 12px 0 22px; font-size: 1.15rem; color: var(--coral-text); }
 #hands { position: absolute; inset: 0; z-index: 8; background: var(--sky); }
+/* While someone talks over a hand scene, its line leaves the place to the words. */
+body:has(#talk[open]) #hands .hands-line { visibility: hidden; }
 .yaeyama #loading { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: linear-gradient(var(--sky), var(--water)); font-weight: 800; }
 
 /* Nagi stands in the sea and shows in a round picture; no radio mark by the name. */
@@ -67,8 +76,13 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 #talk.with-nagi[data-who="grandpa"] #talk-right { display: block; }
 #talk-nagi { right: 6%; bottom: 0; width: min(25%, 14.6dvh); transform: translateY(12%); }
 #talk:not(.with-nagi) #talk-nagi, #talk[data-who="grandpa"] #talk-nagi { display: none; }
+#talk.with-nagi[data-other="morgan"] #talk-right { display: block; }
+#talk.with-nagi[data-other="morgan"] #talk-nagi { display: none; }
 #talk[data-who="kid"] #talk-nagi { filter: brightness(.81) saturate(.84) drop-shadow(0 5px 6px var(--cast)); opacity: .94; }
 #talk.with-nagi[data-who="nagi"] .talk-wave, #talk.with-nagi[data-who="kid"] .talk-wave { display: none; }
+@media (max-height: 460px) {
+  .yaeyama .talk-panel { padding-bottom: 76px; }
+}
 
 /* The sheet for an animal just seen, and the one at the end. */
 #sheet { width: min(92vw, 380px); max-width: none; max-height: calc(var(--tall, 100dvh) - 20px); box-sizing: border-box; margin: auto; padding: 14px; overflow-y: auto;
@@ -77,8 +91,12 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 #sheet h2 { margin: 0 0 8px; font-size: 1.2rem; text-align: center; word-break: keep-all; text-wrap: balance; }
 #sheet > p { margin: 6px 0; text-align: center; word-break: keep-all; text-wrap: balance; line-height: 1.45; }
 .sheet-keys { display: grid; gap: 8px; margin-top: 12px; }
-.sheet-keys > * { display: grid; place-items: center; min-height: 48px; box-sizing: border-box; text-align: center; }
+.sheet-keys > * { display: grid; place-items: center; min-width: 0; min-height: 48px; box-sizing: border-box; text-align: center; white-space: normal; word-break: keep-all; text-wrap: balance; }
 .sea-card { display: grid; gap: 8px; }
+/* Keep the heading and action in view without letting the card scroll behind them. */
+#sheet[open]:has(> .sea-card) { display: flex; flex-direction: column; overflow: hidden; }
+#sheet > .sea-card { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#sheet > .sea-card ~ .sheet-keys, #sheet:has(> .sea-card) > h2 { flex-shrink: 0; }
 .sea-card canvas { display: block; width: 100%; max-height: 34dvh; object-fit: cover; aspect-ratio: 8 / 5; border-radius: 12px; }
 #guide-note .sea-card h3, .sea-card h3 { display: flex; flex-wrap: wrap; justify-content: space-between; margin: 0; padding: 0; border: 0; font-size: 1.1rem; }
 .sea-size { color: var(--coral-text); }
@@ -86,8 +104,10 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 .sea-card p { margin: 4px 0 0; line-height: 1.5; word-break: keep-all; }
 
 .yaeyama-note .guide-grid { grid-template-columns: repeat(auto-fill, minmax(max(4.6rem, 22%), 1fr)); }
-.yaeyama-note .guide-grid .key.card { aspect-ratio: auto; height: auto; min-height: 4.7rem; padding: 6px 2px 7px; }
-.yaeyama-note .guide-grid .key.card span { text-wrap: balance; }
+.yaeyama-note .guide-grid .key.card { aspect-ratio: auto; height: auto; min-height: 4.7rem; padding: 6px 2px 7px; font-size: clamp(.6875rem, 3vw, .75rem); }
+.yaeyama-note .guide-grid .key.card span { text-wrap: balance; word-break: keep-all; }
+.yaeyama-note .along figcaption { text-wrap: balance; word-break: keep-all; }
+.yaeyama-note .replay-hint { font-size: .72rem; text-wrap: balance; word-break: keep-all; max-width: 100%; }
 .yaeyama-note .guide-grid canvas { width: 64px; max-width: 92%; height: auto; border-radius: 6px; }
 .yaeyama-note .guide-grid .key.card:disabled { opacity: .7; }
 .yaeyama-note .guide-grid .key.card.now { background: var(--butter); }
@@ -97,6 +117,27 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 .along canvas { width: 100%; height: auto; border-radius: 10px; }
 .coral-cell i { display: grid; place-items: center; height: 54px; margin-bottom: 4px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line); font-style: normal; }
 .coral-cell i b { min-width: 26px; padding: 2px 4px; border-radius: 9px; background: var(--paper); font-size: .95rem; }
+.coral-times { width: 100%; border-spacing: 6px; table-layout: fixed; text-align: center; font-size: .875rem; font-weight: 700; word-break: keep-all; line-height: 1.25; }
+.coral-times th[scope="row"] { width: 4.6em; text-align: left; font-weight: 700; }
+.coral-times i { display: grid; place-items: center; height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--line); font-style: normal; }
+.coral-times i b { min-width: 24px; padding: 1px 4px; border-radius: 8px; background: var(--paper); font-size: .9rem; }
+#start-two, #start-three, #start-four, #pick-season { width: 100%; margin-top: 10px; }
+.long-note .guide-note-top { position: sticky; top: -12px; z-index: 2; background: var(--paper); padding-block: 6px; margin-top: -6px; }
+.long-note .scene-list, .long-note .sea-open { scroll-margin-top: 60px; }
+.note-chapter summary { min-height: 46px; padding: 12px 4px; cursor: pointer; font-weight: 750; line-height: 1.5; touch-action: manipulation; }
+.note-chapter summary b { float: right; font-weight: 600; color: var(--text-soft); }
+.note-chapter + .note-chapter { border-top: 1px solid var(--line); }
+.note-chapter[open] { padding-bottom: 10px; }
+.coral-page { display: grid; justify-items: center; background: var(--paper-deep); border-radius: 14px; padding: 8px; margin: 8px 0; }
+.coral-page canvas { width: min(88%, 220px); border-radius: 10px; }
+.coral-page figcaption { margin-top: 6px; font-weight: 600; }
+@media (max-width: 359px) {
+  .long-note .coral-times { font-size: .8rem; border-spacing: 3px 5px; }
+  .long-note .coral-times th[scope="row"] { width: 3.1em; }
+  .long-note .coral-times th[scope="col"] { padding-inline: 0; font-size: .75rem; }
+  .long-note .coral-times i b { min-width: 20px; }
+}
+.scene-list .note-line { margin-top: 10px; font-weight: 700; }
 .note-line, .note-empty { margin: 6px 0; line-height: 1.45; word-break: keep-all; }
 .note-empty { color: var(--text-soft); }
 .scene-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -105,7 +146,7 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 @media (orientation: landscape) and (max-height: 480px) {
   #sheet { width: min(92vw, 560px); }
   #sheet .sea-card { grid-template-columns: 200px 1fr; align-items: center; }
-  .sheet-keys { grid-auto-flow: column; }
+  .sheet-keys { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
   #call { top: max(12px, env(safe-area-inset-top)); max-width: calc(100% - 260px); }
 }
 @media (prefers-reduced-motion: reduce) { #grip::after { animation: none; } #cut { transition: none; } }

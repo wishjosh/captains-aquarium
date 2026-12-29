@@ -73,6 +73,56 @@ export const paint = Object.freeze({
     water: "#ffe3d0", sea: "#8fbce6", mist: "#fbe3d6", foam: "#fff8ef", sky: "#fff0e2", bounce: "#d6cde8", sun: "#ffd3a6",
     // The young spinefoot from above, blue silver so that they stand out from the warm sand; the bowl of water under them.
     shoal: { back: "#5f9fd0", side: "#cfeafa", ink: "#6d93ad", tail: "#a9d3ea", fin: "#c3e2f0" }, bowl: "#5db4dc" },
+  // The same water at noon in an unusually hot midsummer, full to the brim: a hard yellow sun and a clear warm green blue. Only the roles that change.
+  okinawaSummer: { sand: "#fff1c9", wet: "#fde6b8",
+    depths: [[0, "#fff0cc"], [.2, "#fdf6dc"], [.55, "#d3f7f0"], [1.2, "#8feaf0"], [2.4, "#4fd2ec"], [4.5, "#3fb0e4"], [8, "#3a8fd6"]],
+    water: "#d9fbfb", sea: "#5fd6ec", mist: "#e2f8f6", sky: "#fffaf0", bounce: "#d3f0f0", sun: "#ffedc6" },
+  // The days of the typhoon: a grey sky over dull green water.
+  okinawaStorm: { sand: "#dcd9cb", wet: "#cbc8ba",
+    depths: [[0, "#d3d2c6"], [.2, "#c3cfc9"], [.55, "#a9c3c2"], [1.2, "#8bb0b6"], [2.4, "#7199a7"], [4.5, "#5c8298"], [8, "#4c6f88"]],
+    water: "#b9cbcd", sea: "#7da5af", mist: "#c3cdce", foam: "#eef3f2", sky: "#dfe6e8", bounce: "#a9bcbf", sun: "#dde2e0" },
+  // The autumn after it, at low water: a lower, softer sun with a little gold in it, and water a shade deeper than in early summer.
+  okinawaAutumn: { sand: "#fff2d4", wet: "#f8e4bd",
+    depths: [[0, "#f9ebcb"], [.2, "#eaf3e2"], [.55, "#bde8e6"], [1.2, "#83d2e2"], [2.4, "#58bcde"], [4.5, "#4d98d2"], [8, "#4080c6"]],
+    water: "#bfeaf0", sea: "#58bcde", mist: "#e3f2ee", sky: "#fff4e2", bounce: "#d3e6df", sun: "#ffe0a8" },
+  // The late autumn: the gold is clearer and the far water bluer.
+  okinawaLate: { sand: "#ffeec6", wet: "#f7dfb0",
+    depths: [[0, "#f8e6c0"], [.2, "#e8f0e0"], [.55, "#b9e0e4"], [1.2, "#7fc6e0"], [2.4, "#57afdb"], [4.5, "#4d8dcd"], [8, "#4176bf"]],
+    water: "#c9ecf4", sea: "#5cb8e0", mist: "#e8f0ec", sky: "#fff6e8", bounce: "#d6e6ea", sun: "#ffe4b8" },
+  // Spring: a mild clear light and fresh green shallows.
+  okinawaSpring: { sand: "#fff7e4", wet: "#f9edd2",
+    depths: [[0, "#fbf2de"], [.2, "#eefaec"], [.55, "#c4f1e4"], [1.2, "#8ce0de"], [2.4, "#62cadf"], [4.5, "#55a6da"], [8, "#4589cf"]],
+    water: "#c6f3ee", sea: "#62cadf", mist: "#e2f8f0", sky: "#fffcf0", bounce: "#d0efe2", sun: "#fff0d0" },
+  // An early morning in spring at high water: the sun is low and rosy, the deep still lilac blue.
+  okinawaMorning: { sand: "#ffeedd", wet: "#fbdfcb",
+    depths: [[0, "#ffe6d2"], [.2, "#ffeee2"], [.55, "#e2f0f2"], [1.2, "#abe2f4"], [2.4, "#7cc8f2"], [4.5, "#66a8ea"], [8, "#5a8fe0"]],
+    water: "#ffeef0", sea: "#7cc8f2", mist: "#ffece6", foam: "#fffaf4", sky: "#fff5ee", bounce: "#dbe2fb", sun: "#ffe2c4" },
+  // Off the next island, over the mantas' rock, in early winter: clear deep blue. sand: under him, far: where the sand goes out of sight, ray: the light from
+  // above, crust: what grows flat on the rock, up: the water's face seen from below, in the picture.
+  okinawaManta: { sand: "#c4e6f6", sandLow: "#8fcaec", far: "#3a86d0", deep: "#2a66b8", shade: "#1f5a9c", ray: "#f2fdff", rock: "#8b90b4", rockLow: "#5f6a9c", crust: ["#c99ac4", "#e3a7a4", "#8fc4b4", "#a9a5dc"],
+    corals: ["#dd9f86", "#c6c98a", "#84b7ea", "#c3a0e2"], tip: "#fdf0e2", up: "#c9f1fb", upFar: "#3f9ade", rope: "#f3e2b8", block: "#a9b0c4", sky: "#eaf7ff", bounce: "#a4cdf2", sun: "#fdf6ea" },
+  // Off Kume Island in winter: a great rock in deep blue water, grown over in reds and pinks. far, deep: where the rock goes out of sight; hollow: inside the
+  // cleft; crust: what grows flat on it; frond: what stands in the current, dark at the foot; dot: the white dots in the cleft.
+  okinawaKume: { sand: "#7fb2e2", far: "#3473c4", deep: "#1f509f", floor: "#2b62b2", ray: "#fff1f4", rose: "#bf5276", mauve: "#8a5080", coral: "#e5606f", brick: "#a94b5a", pale: "#e592a3", seam: "#5b3459", rockLow: "#54488c", hollow: "#3a274a",
+    crust: ["#dc8496", "#e79aa2", "#cf7189"], mound: ["#f3a3ac", "#eeb0b0", "#e78c9c"], grain: ["#ffdcae", "#fbe3bd"], fan: ["#ffa070", "#ffc08c"], fanTip: "#ffe9cf",
+    frond: ["#7fc09a", "#9ccf9d", "#6bb09a"], frondTip: "#dff0b8", dot: "#ffffff", sky: "#e9ecff", bounce: "#a283c4", sun: "#fff4ec",
+    // The skeleton panda sea squirt. shade: the dim inside it, veil: its clear coat, rim: where the coat turns away from the eye, sheath: the skin inside it,
+    // bone: the pale vessels, face: the white mark, faceLow: the same in shade, ink: the dark marks.
+    panda: { shade: "#4a2f57", veil: "#f0eaff", rim: "#ffffff", rimLow: "#cfc6f4", sheath: "#ddd2ff", bone: "#ffffff", face: "#ffffff", faceLow: "#e4e2f6", ink: "#1d1829", foot: "#d9cbea" },
+    // The same rock from close by. niche: the cleft they stand in, ledge: what is under them, deep: the rock far out from the middle.
+    near: { niche: "#5d3c63", nicheLight: "#74496f", ledge: "#8d5275", deep: "#3f2c56", sky: "#fff4f2", bounce: "#b991b8", sun: "#fff3dd" } },
+  // Moonlight on the sand, in the deep water and along the crests. lamp: its light over sand, and under water; lampEdge: where it ends; shade: the shadows it throws.
+  okinawaNight: {
+    sand: "#598fe5", deep: "#1c699e", silver: "#cefbff", beam: "#6cedff", blue: "#271c63",
+    lamp: "#ffdca6", lampInWater: "#ffe9d2", lampEdge: "#ffb27c", shade: "#22397e",
+    grandfather: { skin: "#f7b577", beard: "#fff6ec", cap: "#52afa9", band: "#424576", boots: "#734537",
+      shirt: "#fff4dc", vest: "#ff9c2f", pocket: "#ffcb57", iris: "#402a2b" },
+  },
+  // The hand lamp: a brass frame round clear yellow glass, as in Grandfather's picture, with a cloth cap to draw down over it.
+  lantern: { brass: "#b98436", brassLight: "#e8bb62", brassDark: "#7d5528", glass: "#ffdc7a", core: "#fffadc", halo: "#ffcf7d", cloth: "#4c62b4", clothFold: "#6f86d4", trim: "#f4a08c" },
+  // A coral that lost its colour is clean white with cool lilac shade, never the cream of sand or the grey of stone;
+  // one that did not come back is a bare cool grey: neither the brown of a living one nor the warm grey of a stone.
+  okinawaCoral: { white: "#ffffff", whiteShade: "#bccbf2", lost: "#a3a8a8", lostShade: "#687074" },
   // What lives about the weir, and the child of the village. The fish: back, side, belly, dark marks, light marks, tail, other fins.
   okinawaLife: {
     goatfish: { back: "#f0c766", side: "#fbeadb", belly: "#fffaf1", ink: "#43324a", accent: "#ffdf8a", tail: "#f2b8a0", fin: "#f4cdb4", barbel: "#ffc83d" },
@@ -84,6 +134,25 @@ export const paint = Object.freeze({
     // The clam's lips come in three colours. deep: toward the slit, edge: the bright border.
     clam: { shell: "#fff3df", shellShade: "#d9bfa4", band: "#f3cfae", rim: "#fffaf0", inside: "#fdf1ea",
       lips: [{ main: "#3f7df0", deep: "#2747a8", edge: "#8fe3f2" }, { main: "#2fb7b0", deep: "#1c6f86", edge: "#c8f2a8" }, { main: "#8a6be0", deep: "#4c3a9c", edge: "#f2c3ee" }] },
+    // The second chapter. The anemonefish: back, side, belly, dark marks, the white bands, face, tail.
+    ocellaris: { back: "#f9742b", side: "#ff8d3a", belly: "#ffb068", ink: "#46303c", light: "#fffdf8" },
+    clarkii: { back: "#3a3047", side: "#4a3d56", belly: "#ffa646", ink: "#3a3047", light: "#fffdf8", accent: "#ffa83c", tail: "#ffd84a" },
+    // The three of the coral thicket. accent: the idol's saddle on the snout, the butterflyfish's fine lines.
+    idol: { side: "#fffdf4", ink: "#352c40", light: "#fffdf4", accent: "#ff9d42", tail: "#ffdc4e" },
+    butterfly: { back: "#f6b730", side: "#ffce45", belly: "#ffe28a", ink: "#3b2f42", light: "#fffdf4", accent: "#d98a2b" },
+    cleaner: { back: "#2f8df5", side: "#74c8fc", belly: "#a5dcff", ink: "#2b2a45", light: "#fffdf2" },
+    // The manta of chapter three. patch: its pale shoulders. edge: the hind edge of the wings from above. bellyShade: the same from below. sea: the water between it and the eye.
+    manta: { back: "#3f4f86", light: "#5c74ad", patch: "#e4eefb", edge: "#8aa4d6", belly: "#fbfdff", bellyShade: "#a9bce0", spot: "#4a5a8f", gill: "#93a6cf", mouth: "#e9d9e4", sea: "#4a9fdc" },
+    // The anemone with long arms: cream arms with violet ends. The carpet: a warm sand-coloured heart and a blue folded edge.
+    anemoneLong: { low: "#dba98f", arm: "#f7d5b4", pale: "#fff0da", near: "#dcb8f2", tip: "#a873ea", disc: "#e0ac90", mouth: "#f6cf9a", foot: "#c98f86" },
+    anemoneCarpet: { heart: "#b98f8d", stub: "#e3c0b0", stubTip: "#f7e0cd", rimLow: "#4c6fc9", rim: "#6f92ee", rimTip: "#a9c3ff", under: "#6c7fc4", mouth: "#ffdf8c", skirt: "#d9d3ea" },
+    // The third chapter. The parrotfish: the bright one (rose: its fins, scale: the rims of its scales, edge: the blue border of its fins, wing: its breast fin) and the plain ones.
+    parrot: { bright: { back: "#1f9fb4", side: "#3cc9b4", belly: "#a6efcd", rose: "#ff9db4", scale: "#ffc2dc", cheek: "#ff9340", face: "#cfa3dc", wing: "#cfe08f", edge: "#3b86f4", beak: "#fff6df" },
+      plain: { back: "#85796f", side: "#aa9d8f", belly: "#efe6d6", face: "#d49a78", fin: "#cbbca9", edge: "#f4ecdf" } },
+    // The spotted lionfish: wine-dark stripes of two depths on rosy white, clear hind fins, banded feathers.
+    lionfish2: { dark: "#7a2f42", dark2: "#b4596a", light: "#fff4ee", light2: "#ffd9d2", fin: "#fff0d8", finLow: "#f2b9a8", feather: "#93384a", web: "#e79a94" },
+    // The small octopus awake; as a stone it takes the colour of the stones about it.
+    octopus: { skin: "#d98a55", deep: "#8d4c3c", pale: "#ffe9cf", tip: "#f4bd8a", flush: "#7d4a45", crust: "#e2b3c4", weed: "#93b077", weed2: "#c9b06a", weedTip: "#e3e6b0", rubble: "#fbf1e4" },
     linckia: { top: "#3f86f2", side: "#3473e4", under: "#8fb8f4", tip: "#6aa5fa", grain: "#9fccff" },
     getto: { leaf: ["#4fae6a", "#5dba70", "#45a267"], light: "#a6dc8a", rib: "#d3efae", stem: "#8cc66e", stemLow: "#b5875f", stalk: "#c9d98a", flower: "#fffaf2", blush: "#f59aa6", lip: "#ffd04a", lipRed: "#ee6a4a", soil: "#c97550", soilDark: "#ae5f3e" },
     field: { soil: "#d8875e", soilDark: "#c4714b", earth: "#d07c54", grass: ["#8fcb74", "#7dbf6c", "#a6d67f"], sand: "#fff3d8", stem: "#c9c077", cane: ["#8ecb6b", "#a5d678", "#79ba66"] },
@@ -101,6 +170,28 @@ export const paint = Object.freeze({
     hill: { grass: ["#9fd08c", "#b4dba0", "#8cc484"], crop: "#79bf7c", sand: "#fff6e2", far: "#a9d3cf" },
     can: { body: "#8fd0e6", side: "#6cb4d2", spout: "#b9e4f2" }, drop: "#bfeaf8", rain: "#dff4fb", tray: "#e0b27c",
     rock: { top: "#d8cbb0", side: "#a99a82", hole: "#6f6352", moss: "#b5c08e", basket: "#e7c48f", peg: "#ff9f7a", net: "#f6fffb" },
+    // The second chapter's: a wall being mended on a mild autumn day with the tide out, a little gold in its light.
+    wall: { sky: "#fff6e4", skyHigh: "#bfe4f0", light: "#fffaf0", sun: "#ffedcc", bounce: "#d9e6e4", sand: "#fbf2e0", wet: "#efe3cc", shine: "#c6ebea", sea: ["#c4efe9", "#7fd6e0", "#4fa6dc"],
+      stones: ["#ddd2b9", "#c8bba0", "#ebe2cd", "#b9ac90"], far: "#d2cbb6", shade: "#a58f6e", gap: "#8c7a5e", ring: "#ffffff", right: "#ffb648", dust: "#fff4d8" },
+    // A glass tank by the window on the day of the storm: hot water over cold, and what the two make together.
+    storm: { wall: "#faecd6", wallLow: "#f1dcc0", frame: "#c99a70", frameLight: "#e3bb90", table: "#e6bd8e", tableEdge: "#c79a6b", grain: "#d9ab7a",
+      sky: ["#8fa6bd", "#b7c9d3"], wave: ["#7d9fb3", "#6890a8", "#527e99"], crest: "#e9f3f4", rain: "#e6f1f5", palm: "#5f7f78",
+      hot: "#ff8d78", warm: "#f7a6b8", mixed: "#b79be0", cool: "#86aef0", cold: "#4f9be8", light: "#fff4e4", bounce: "#d9d4e6", sun: "#ffe6c4",
+      glass: "#ffffff", rim: "#e9f7f8", stick: "#e6bd84", stickEnd: "#c4925a" },
+    // Three pages of the notebook side by side; the band of each is its season's.
+    sheet: { desk: "#dff1ee", paper: "#fffdf6", edge: "#dcc79a", bands: ["#bfe9c9", "#ffd98a", "#f6b98a", "#f9c6d2"], water: "#a9e4ea", bed: "#fbf1d9", shade: "#7cc7c9", fur: ["#8d9270", "#6d7457", "#a6a98a"], furDark: "#4f563f" },
+  },
+  // The handwork of Yaeyama's fourth chapter. wash: a child's hands in clear shallow water. plate: the small ceramic rests young corals settle on,
+  // and the frame they are stacked in. dive: the water under the boat, cut open. lens: one rest after three months, and the glass over it.
+  okinawaHands4: {
+    wash: { sand: "#fff8e8", sandLow: "#f3e4c8", jade: "#c2f1f3", deep: "#74d8e6", net: "#fffef4", ring: "#ffffff", shade: "#5fb6bb", skin: "#fc9f5e", skinPale: "#ffb983", skinTip: "#ff9a6a", grain: "#f4e2b8", shell: ["#ffd9c9", "#fff1dc", "#f5bfb4"] },
+    plate: { clay: "#fbf0dc", side: "#e6d5b8", groove: "#cdb992", knob: "#fff8ea", used: ["#f4e6cc", "#f8ecd8", "#efe0c4"], frame: "#5d7fa3", frameLight: "#7ea1c2", tie: "#f4c95d", ring: "#ffffff", right: "#ffb648" },
+    dive: { sky: "#fff8e8", skyHigh: "#c9ebf5", seaFar: "#7fd6e0", seaNear: "#a5e9e8", top: "#a5ecec", middle: "#5fcfe2", low: "#4bb4dc", bed: "#f7eccb", puff: "#ead9ae", bedFar: "#7fd2dc", line: "#ffffff", shade: "#4d9fb4", good: "#8ff0cc", living: "#ff9f8a", ray: "#ffffff", rock: ["#cbbf9f", "#b8ac8e", "#ddd1b4"], rope: "#e9c98f" },
+    lens: { table: "#f5e8d0", tableLine: "#dfc8a2", page: "#fffdf4", cover: "#7fc4c4", pencil: "#8a9a94", leaf: "#f2ead6", bowl: "#c9eef0", bowlLow: "#8fd3dc", bowlRim: "#fffaf0", bowlBand: "#7fb9d6", clay: "#f3e6cd", claySide: "#dcc9a6", groove: "#c9b48e", knob: "#f8eed9", algae: ["#f3aebd", "#eb9bb0", "#f7bfc8"], algaeRim: "#fde3e4", shell: ["#fff4e2", "#f3cfa8", "#d99a7c", "#f7dfe2"], grain: ["#fff7e4", "#e9cf9c", "#d9b98a", "#f8d9c8"],
+      young: [{ cup: "#e9def2", flesh: "#b79ddb", arm: "#dccbf3", tip: "#fffaff", mouth: "#8a6db5" }, { cup: "#dcf0d6", flesh: "#86cfa6", arm: "#bdecc8", tip: "#fbfff4", mouth: "#4fa184" }, { cup: "#fae0cb", flesh: "#e9a583", arm: "#fbcdb0", tip: "#fffaf2", mouth: "#b96f52" }],
+      rim: "#f2b75c", rimLight: "#ffd68c", grip: "#b9774a", gripLight: "#d9975f", edge: "#6fb7bd", found: "#9ff0d0", halo: "#fff6c8", shade: "#7d8f80" },
+    swap: { table: "#f5e8d0", tableLine: "#dfc8a2", shade: "#d3b98f", covers: ["#f2a07c", "#7fc4c4"], page: "#fffdf4", leaf: "#efe4cc", sheet: "#fffaf0", pencil: "#cfd3c8", ink: "#5a4a42", notes: ["#8fc3e6", "#ffc77d"], fish: ["#6d9fcb", "#3f8fe0"], tape: "#ffe08a",
+      kelp: ["#6f8f55", "#8fb36a", "#c4d58a"], kelpWater: ["#bfe6ef", "#e2e3cf"], coralWater: ["#c2f1ec", "#fbf0d6"] },
   },
   // The seasons of Jeju's sea. Summer is the set above; each other season names only the roles it changes.
   // The water over the floor from the shore outward (shelf, beds, bedsDeep), pale streaks and shade in it, sand, the water far off

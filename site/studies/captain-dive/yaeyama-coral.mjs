@@ -1,11 +1,14 @@
 // Writing down the colour of the corals: the thermometer goes into the water, then the colour card is slid
 // along under each of three corals until its cell and the coral are the same. The glass shows the two side by
 // side: on the right cell the seam between them is gone. Used again when the corals have paled.
+// In the second chapter the water has been measured already (`skipDip`), and what was written before (`before`, each with
+// its name and steps) is marked under the card's cells; one earlier picture alone is laid over the corals of now at the end.
+// The thermometer can also be dipped by itself (`dipOnly`): then nothing else is there, and what it says is the whole result.
 // A step is kept as 0 (deepest) to 5 (white); the card is numbered as divers number it, 6 deepest and 1 white.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid58";
-import { LOOK, bits, closeCoral, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid58";
-import { CARD, cardCell, cardMove, cardStep, carryStep, carryTake, carryTo, clamp, closeness, mix, newCard, newCarry, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid58";
-import { paint } from "./palette.mjs?v=kid58";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid59";
+import { LOOK, bits, closeCoral, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid59";
+import { CARD, cardCell, cardMove, cardStep, carryStep, carryTake, carryTo, clamp, closeness, mix, newCard, newCarry, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid59";
+import { paint } from "./palette.mjs?v=kid59";
 
 const KINDS = ["branch", "table", "mound"];
 const names = { branch: "가지 산호", table: "탁자 산호", mound: "둥근 산호" };
@@ -13,19 +16,21 @@ const words = {
   dip: "온도계를 물에 담가요.", warm: temp => `바닷물이 ${temp}℃예요.`, other: o => `${o.place}의 ${o.month}월 바다는 ${o.temp}℃쯤이에요.`,
   slide: "돋보기를 밀어 산호와 같은 색을 찾아요.", dark: "조금 더 짙은 칸이에요.", pale: "조금 더 옅은 칸이에요.",
   same: "색이 똑같아요!", tips: "가지 끝이 하얀 것은 자라는 중이라 그래요.", done: "산호 색을 다 적었어요.",
+  now: "지금", paler: name => `${name}보다 색이 옅어졌어요.`, deeper: name => `${name}보다 색이 짙어졌어요.`, alike: name => `${name}과 색이 같아요.`,
 };
 // Corals stand this far apart; the thermometer goes in beside the first.
 // Where on each coral the glass looks.
 const SEEN = { branch: [0, .42], table: [-.1, .5], mound: [0, .62] };
 const APART = 4.6, DEEP = -1.62, COLD = 15, HOT = 35;
 
-export async function open(host, { reduced = false, again = false, onDone, onLeave, drawing = 1, truth = { branch: 1, table: 0, mound: 1 }, temp = 28, compare = null, audio } = {}) {
-  const stage = await handStage(host, { name: "산호 색 적기", reduced, onLeave, audio, pitch: .16, fov: 24 });
+export async function open(host, { reduced = false, again = false, onDone, onLeave, drawing = 1, truth = { branch: 1, table: 0, mound: 1 }, temp = 28, compare = null, audio, dipOnly = false, skipDip = false, before = [], name = "산호 색 적기" } = {}) {
+  const stage = await handStage(host, { name, reduced, onLeave, audio, pitch: .16, fov: 24 });
   const { scene, over } = stage, sea = paint.okinawa, look = LOOK.under;
   if (stage.closed) return { close() {} };
   scene.background = colour(paint.sky);
   stage.light(sea.sky, sea.bounce, sea.sun, [-3, 7, 6]);
-  const steps = Object.fromEntries(KINDS.map(kind => [kind, clamp(Math.round(truth[kind]) || 0, 0, CARD.cells - 1)]));
+  const cellOf = value => clamp(Math.round(value) || 0, 0, CARD.cells - 1), steps = Object.fromEntries(KINDS.map(kind => [kind, cellOf(truth[kind])]));
+  const past = (before ?? []).map(one => ({ name: one.name, ...Object.fromEntries(KINDS.map(kind => [kind, cellOf(one[kind])])) }));
 
   // ---- The sea cut open: its face going away to the weir above, the corals below ----
   const plain = (geometry, tint, matrix, z = 0) => {
@@ -41,7 +46,8 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
   // The front of the sand, down to the foot of the screen.
   plain(new T.PlaneGeometry(60, 6), look.bed, put(4, DEEP - 3, 3.9));
   const weir = pieces();
-  for (let i = 0; i < 60; i++) stone(weir, -9 + i * .46, .1 + .12 * seed(i), -19 - 2.5 * Math.cos((i - 30) / 18), .7 + .25 * seed(i * 3), sea.stones, i, .8);
+  // By itself the thermometer is dipped at high water, and the second drawing is made then: the wall is under the sea's face.
+  if (!dipOnly && drawing !== 2) for (let i = 0; i < 60; i++) stone(weir, -9 + i * .46, .1 + .12 * seed(i), -19 - 2.5 * Math.cos((i - 30) / 18), .7 + .25 * seed(i * 3), sea.stones, i, .8);
   for (let i = 0; i < 16; i++) stone(weir, -4 + i * 1.06 + .5 * seed(i), DEEP + .06, -1.2 - 2.6 * seed(i * 2.9), .2 + .26 * seed(i * 1.7), sea.stones, i);
   // Small corals behind, so that each stands among others.
   scene.add(weir.mesh());
@@ -54,7 +60,7 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
   film.renderOrder = 3;
   scene.add(film);
 
-  const corals = KINDS.map((kind, i) => {
+  const corals = dipOnly ? [] : KINDS.map((kind, i) => {
     const mesh = closeCoral(kind, LOOK.ramps[kind][steps[kind]]);
     mesh.position.set((i + 1) * APART - 2, DEEP, -.7);
     mesh.scale.setScalar(kind === "table" ? .86 : .92);
@@ -63,6 +69,7 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
     shade.rotation.x = -Math.PI / 2;
     shade.position.set(mesh.position.x + .18, DEEP + .015, -.72);
     scene.add(shade);
+    mesh.userData.shade = shade;
     return mesh;
   });
   const sparks = bits(scene, paint.foam, 24, .045), bubbles = bits(scene, look.line, 20, .035, new T.IcosahedronGeometry(1, 0));
@@ -89,6 +96,17 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
   const card = stage.el("div", "hands-card"), glass = stage.el("div", "hands-glass"), rim = stage.el("div", "hands-rim");
   const cells = Array.from({ length: CARD.cells }, (_, i) => { const cell = stage.el("i", "", card); cell.append(Object.assign(document.createElement("b"), { textContent: CARD.cells - i })); return cell; });
   card.hidden = glass.hidden = rim.hidden = true;
+  // What was written before hangs under its cell as a small tag; two on one cell hang one under the other.
+  const tags = past.map(one => {
+    const tag = stage.el("span", "", card);
+    tag.style.cssText = "position:absolute;left:50%;top:0;transform:translateX(-50%);padding:1px 5px;border-radius:9px;border:2px solid var(--butter-edge);background:var(--paper);font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap";
+    const point = stage.el("i", "", tag);
+    point.style.cssText = "position:absolute;left:50%;top:-8px;width:0;height:0;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom:7px solid var(--butter-edge)";
+    tag.append(one.name);
+    return tag;
+  });
+  const deepest = Math.max(0, ...KINDS.map(kind => Math.max(0, ...past.map((one, i) => past.slice(0, i + 1).filter(other => other[kind] === one[kind]).length))));
+  const hang = (one, i, kind) => { const cell = cells[one[kind]]; cell.append(tags[i]); tags[i].style.top = `calc(100% + ${15 + 23 * past.slice(0, i).filter(other => other[kind] === one[kind]).length}px)`; };
   const threads = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   threads.classList.add("hands-thread");
   threads.innerHTML = "<path/><circle r='11'/>";
@@ -104,7 +122,7 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
     over.style.setProperty("--cell", cell + "px");
     over.style.setProperty("--tallness", tall + "px");
     over.style.setProperty("--glass", ring + "px");
-    const foot = 22;
+    const foot = 22 + 25 * deepest;
     cardTop = height - foot - tall - 14;
     card.style.bottom = foot + "px";
     // Its flat side lies on the card's top edge: the coral above, the cell below.
@@ -124,8 +142,11 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
       step = "done";
       card.hidden = glass.hidden = rim.hidden = true;
       stage.foot = 12;
-      stage.look(APART * 2 - 2, -.7, -.6, 6.4, 3.3);
-      stage.say(words.done, true);
+      if (past.length === 1) beside();
+      else {
+        stage.look(APART * 2 - 2, -.7, -.6, 6.4, 3.3);
+        stage.say(words.done, true);
+      }
       stage.cue("free", .5);
       stage.hint(null);
       return;
@@ -136,6 +157,7 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
     shown = match.at;
     rim.classList.remove("same");
     cells.forEach((node, i) => { node.style.background = ramp[i]; });
+    past.forEach((one, i) => hang(one, i, kind));
     glass.style.background = ramp[steps[kind]];
     card.setAttribute("aria-label", names[kind]);
     stage.look(corals[turn].position.x, DEEP + .72, -.6, 2.42, 1.9);
@@ -145,6 +167,33 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
     stage.say(words.slide);
     if (turn === 0) { const from = lens(), way = match.at > 2 ? -1 : 1; stage.hint(() => ({ x: from.x, y: lens().y + 34 }), () => ({ x: from.x + way * 1.5 * cell, y: lens().y + 34 })); }
     else stage.hint(null);
+  }
+  // The earlier picture is held up over the corals of now, each over its own, with their numbers.
+  const names2 = [];
+  function beside() {
+    const [one] = past, middle = APART * 2 - 2, sheet = pieces(), high = .22, wide = 5.9;
+    // Closer together than they stood, so that both rows fill the screen.
+    corals.forEach((mesh, i) => { const x = middle + (i - 1) * 1.98; mesh.userData.shade.position.x += x - mesh.position.x; mesh.position.x = x; });
+    sheet.add(new T.PlaneGeometry(wide + .14, 2.24), LOOK.ruler.edge, put(middle, high + 1.02, -1.72)).add(new T.PlaneGeometry(wide, 2.1), LOOK.meter.back, put(middle, high + 1.02, -1.7)).add(new T.PlaneGeometry(wide - .24, 1.55), look.near, put(middle, high + .86, -1.68)).add(new T.PlaneGeometry(wide - .24, .4), look.bed, put(middle, high + .28, -1.67));
+    const page = new T.Mesh(sheet.geometry(), new T.MeshBasicMaterial({ vertexColors: true }));
+    scene.add(page);
+    let paler = 0;
+    KINDS.forEach((kind, i) => {
+      const twin = closeCoral(kind, LOOK.ramps[kind][one[kind]]), x = corals[i].position.x;
+      // A round one is drawn whole: in the sea it stands half in the sand.
+      const round = kind === "mound";
+      twin.position.set(x, high + (round ? .46 : .22), -.95);
+      twin.scale.setScalar(corals[i].scale.x * (round ? .8 : .88));
+      twin.rotation.y = corals[i].rotation.y;
+      scene.add(twin);
+      paler += steps[kind] - one[kind];
+      names2.push([CARD.cells - one[kind], x + .72, high + .3, -.3], [CARD.cells - steps[kind], x + .72, DEEP + .1, .1]);
+    });
+    names2.push([one.name, middle - 2.2, high + 1.86, -1.6], [words.now, middle - 2.2, DEEP + 1.42, -.6]);
+    for (const spot of names2) { const node = stage.el("b", "hands-number quiet"); node.textContent = spot[0]; spot.node = node; }
+    stage.low = .1;
+    stage.look(middle - .05, .32, -.8, 6.35, 4.5);
+    stage.say((paler > 0 ? words.paler : paler < 0 ? words.deeper : words.alike)(one.name), true);
   }
   const game = {
     take(hand) {
@@ -162,7 +211,7 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
         stage.cue("grab");
       }
       else if (step === "match" && match.done && age > 1.2) age = 9;
-      else if (step === "done") age = Math.max(age, 1.3);
+      else if (step === "done") { if (past.length !== 1) age = Math.max(age, 1.3); else if (age > 1.4) age = Math.max(age, 9); }
     },
     move(hand, dx) {
       if (!held) return;
@@ -196,8 +245,8 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
         if (Math.floor(warmth) !== before) stage.audio.tone(300 + 20 * warmth, 320 + 20 * warmth, .05, .05);
         // The words come once the red has stopped rising, and the other sea after they have been read.
         if (age >= 1.5 && age - dt < 1.5) stage.say(words.warm(temp));
-        if (age > 3.1 && compare && other.hidden) { other.hidden = false; other.textContent = `${compare.place} ${compare.month}월 ${compare.temp}℃`; stage.say(words.other(compare)); }
-        if (age > (compare ? 5.5 : 3.3)) next();
+        if (age > 3.1 && compare && other.hidden) { other.hidden = false; other.textContent = compare.label ?? `${compare.place} ${compare.month}월 ${compare.temp}℃`; stage.say(compare.line ?? words.other(compare)); }
+        if (age > (compare ? 5.5 : 3.3)) { if (!dipOnly) next(); else if (!sent) { sent = true; onDone?.({ temp }); } }
       } else if (step === "match") {
         // A tap on a cell brings that cell to the glass.
         const tapped = hand.tapAt && hand.tapAt.y > cardTop - 6 ? clamp(Math.round(along(hand.tapAt.x)), 0, CARD.cells - 1) : null;
@@ -216,9 +265,9 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
           sparks.throw({ x: corals[turn].position.x, y: DEEP + .9, z: .2 }, { n: 14, out: 1, up: .9, fall: .6, life: .9, spread: .6 });
         } else if (event) { stage.say(words[event]); said = time; }
         else if (said && time - said > 2.4 && !match.done) { said = 0; stage.say(words.slide); }
-        if (match.done && KINDS[turn] === "branch" && age > 1.2 && age - dt <= 1.2) stage.say(words.tips);
+        if (drawing === 1 && match.done && KINDS[turn] === "branch" && age > 1.2 && age - dt <= 1.2) stage.say(words.tips);
         if (match.done && age > (KINDS[turn] === "branch" ? 3.4 : 1.15)) next();
-      } else if (!sent && age > 1.7) { sent = true; onDone?.({ ...chosen, temp }); }
+      } else if (!sent && age > (past.length === 1 ? 5.4 : 1.7)) { sent = true; onDone?.({ ...chosen, temp }); }
       if (stage.closed) return;
       meter.position.x = carry.x;
       meter.position.y = carry.y;
@@ -230,6 +279,7 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
         number.style.transform = `translate(${p.x}px, ${p.y - 18}px)`;
         if (!other.hidden) { const o = stage.project(meter.position.x + .34, meter.position.y + heightOf(compare.temp), .3); other.style.transform = `translate(${o.x}px, ${Math.max(o.y - 14, p.y + 24)}px)`; }
       }
+      for (const { 1: x, 2: y, 3: z, node } of names2) { const p = stage.project(x, y, z); node.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`; }
       threads.style.display = card.hidden ? "none" : "";
       if (!card.hidden) {
         // Which place of the coral the glass shows.
@@ -243,10 +293,18 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
     },
   };
   stage.onSize = sizes;
-  stage.look(.55, .42, 0, 2.9, 4.7, true);
-  stage.play(game);
-  stage.say(words.dip);
-  stage.hint(() => spot(), () => stage.project(goal.x, goal.y + 1.4, .3));
+  if (skipDip) {
+    // The water is measured: straight to the first coral.
+    meter.visible = false;
+    stage.look(corals[0].position.x, DEEP + .72, -.6, 2.42, 1.9, true);
+    stage.play(game);
+    next();
+  } else {
+    stage.look(.55, .42, 0, 2.9, 4.7, true);
+    stage.play(game);
+    stage.say(words.dip);
+    stage.hint(() => spot(), () => stage.project(goal.x, goal.y + 1.4, .3));
+  }
   if (again) stage.hint(null);
   return { close: stage.close, stage, get state() {
     const p = lens(), way = match ? match.truth - match.at : 0;

@@ -2,14 +2,31 @@
 // wall, the corals and the reef's far edge. Every kind of thing is one mesh drawn in one call.
 // The height of the water and the light are two numbers of the view: everything here follows them.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { bottom, CORALS, STONES, THICKETS, WEIR, WALLS, FIELD, PLACES, ROCK, BOULDERS, NOOKS, MEADOWS, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid58";
-import { paint as tones } from "./palette.mjs?v=kid58";
+import { bottom, CORALS, STONES, THICKETS, WEIR, wallRuns, FIELD, PLACES, ROCK, BOULDERS, NOOKS, MEADOWS, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid59";
+import { paint as tones } from "./palette.mjs?v=kid59";
+import { moonlight } from "./yaeyama3-night.mjs?v=kid59";
 
 export { T };
 // The colours of this sea. Jeju is soda blue over dark rock; this is pale jade over white sand,
 // in warm morning light. Corals keep to the browns, greens, blues and purples of living coral.
 export const LOOK = tones.okinawa;
 const EVENING = tones.okinawaEvening;
+// The light of a chapter: the roles it changes by day, how strong the sun and the sky are, how much of the sun's net lies on
+// stones and corals, how far the water covers what stands in it, and whether corals show their pale tips. In chapter one they
+// never have: stones and corals shared one compiled program, the stones' own (see `customProgramCacheKey`), and it is left as it looked.
+const SEASONS = Object.freeze({
+  first: { set: LOOK, sun: 1.95, sky: 1.7, net: 0, veil: .3, tips: 0 },
+  summer: { set: { ...LOOK, ...tones.okinawaSummer }, sun: 2.3, sky: 1.7, net: .32, veil: .42, tips: .45 },
+  storm: { set: { ...LOOK, ...tones.okinawaStorm }, sun: .9, sky: 1.75, net: 0, veil: .5, tips: .45 },
+  autumn: { set: { ...LOOK, ...tones.okinawaAutumn }, sun: 2.0, sky: 1.65, net: .14, veil: .32, tips: .45 },
+  late: { set: { ...LOOK, ...tones.okinawaLate }, sun: 2.1, sky: 1.75, net: .1, veil: .24, tips: .45 },
+  spring: { set: { ...LOOK, ...tones.okinawaSpring }, sun: 2.05, sky: 1.75, net: .12, veil: .26, tips: .5 },
+  morning: { set: { ...LOOK, ...tones.okinawaMorning }, sun: 1.95, sky: 1.7, net: .1, veil: .3, tips: .5 },
+  rock: { set: { ...LOOK, ...tones.okinawaLate, ...tones.okinawaManta }, sun: 1.75, sky: 1.75, net: .1, veil: .24, tips: .45 },
+  kume: { set: { ...LOOK, ...tones.okinawaLate, ...tones.okinawaKume }, sun: 1.7, sky: 1.8, net: .1, veil: .24, tips: .45 },
+  night: { set: LOOK, sun: 1.95, sky: 1.7, net: .1, veil: .15, tips: .45 },
+  moon: { set: LOOK, sun: 1.95, sky: 1.7, net: .22, veil: .18, tips: .64 },
+});
 // The look down of the Jeju chapters: the same slant, distance and width.
 const SLANT = [13.6, 13];
 export const VIEW = Object.freeze({ pitch: Math.atan2(...SLANT), back: Math.hypot(...SLANT), width: 9.65, ahead: 3, ease: 8 });
@@ -21,20 +38,33 @@ const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const colour = c => new T.Color(c);
 
 // Lambert with the sea added: what lies under water takes the water's colour by its depth,
-// and a coral's growing tips are pale.
+// and a coral's growing tips are pale. Each coral has a state of its own, `health`: how far it has whitened, and whether it was lost.
 function seaMaterial(water, { tips = false } = {}) {
   const material = new T.MeshLambertMaterial({ vertexColors: true });
   material.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { seaColour: water.sea, level: water.level, pale: water.pale, tipColour: { value: colour(LOOK.tip) } });
-    s.vertexShader = (tips ? "attribute float tip;\n" : "") + "uniform vec3 seaColour, tipColour; uniform float level, pale;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+    Object.assign(s.uniforms, { seaColour: water.sea, level: water.level, tipColour: { value: colour(LOOK.tip) }, beat: water.beat, net: water.net, veil: water.veil, tips: water.tips,
+      ...(tips ? Object.fromEntries(Object.entries(tones.okinawaCoral).map(([role, hex]) => [role + "Tone", { value: colour(hex) }])) : {}) });
+    s.vertexShader = (tips ? "attribute float tip; attribute vec2 health; uniform vec3 whiteTone, whiteShadeTone, lostTone, lostShadeTone;\n" : "") + "uniform vec3 seaColour, tipColour; uniform float level, beat, net, veil, tips;\n" + s.vertexShader.replace("#include <project_vertex>", `${tips ? "transformed.y *= 1. - .45 * health.y; // a lost coral has crumbled lower\n      " : ""}#include <project_vertex>
       #ifdef USE_INSTANCING
         vec4 seaAt = modelMatrix * instanceMatrix * vec4(transformed, 1.);
       #else
         vec4 seaAt = modelMatrix * vec4(transformed, 1.);
       #endif
-      ${tips ? "vColor.rgb = mix(vColor.rgb, tipColour, max(tip, pale));" : ""}
-      vColor.rgb = mix(vColor.rgb * mix(1., .93, step(seaAt.y, level)), seaColour, clamp((level - seaAt.y) / 2.8, 0., 1.) * .3);`);
+      float cover = clamp((level - seaAt.y) / 2.8, 0., 1.) * veil, under = step(seaAt.y, level);
+      ${tips ? `vColor.rgb = mix(vColor.rgb, tipColour, tip * tips);
+      float lit = smoothstep(.45, 1.05, color.r);
+      // Paling, a coral keeps its own hue and only grows lighter; white, it has its own cool shade.
+      float whitened = smoothstep(.6, 1., health.x), clear = step(.01, tips);
+      vColor.rgb = mix(vColor.rgb * (1. + .16 * clear), vec3(1.), health.x * .95 * (1. - whitened));
+      vColor.rgb = mix(vColor.rgb, mix(whiteShadeTone, whiteTone, lit * (.56 + .44 * tip)), whitened);
+      vColor.rgb = mix(vColor.rgb, mix(lostShadeTone, lostTone, lit * .8 + .2 * tip), health.y);
+      cover *= 1. - clear * (.5 + .3 * whitened);` : ""}
+      vColor.rgb = mix(vColor.rgb * mix(1., .93, under), seaColour, cover);${tips ? `
+      vColor.rgb *= 1. + .17 * whitened + .08 * (clear - whitened);` : ""}
+      vColor.rgb *= 1. + net * under * smoothstep(.7, 1.9, sin(seaAt.x * 2.3 + sin(seaAt.z * 1.9 + beat * .5)) + sin(seaAt.z * 2.05 + sin(seaAt.x * 2.4 - beat * .33)));`);
   };
+  // Two kinds from one function: without a name of its own the second would be drawn by the first one's program.
+  material.customProgramCacheKey = () => "sea" + tips;
   return material;
 }
 
@@ -155,7 +185,7 @@ function seaFloor(scene, tide, water) {
     list.push(to);
     return list;
   };
-  const xs = line(-36, 36, -16, 16, .5, 2.5), zs = line(-46, 28.5, -24, 18, .5, 2.75);
+  const xs = line(-36, 36, -16, 16, .5, 2.5), zs = [...line(-46, 28.5, -24, 18, .5, 2.75), 34]; // the last row is seen only from the shore at high water
   // What does not change with the water is kept at each corner: its grain, how much coral ground or bared reef it is, and the red earth.
   const position = [], mark = [], soil = [], index = [];
   for (const [j, z] of zs.entries()) for (const [i, x] of xs.entries()) {
@@ -185,7 +215,7 @@ function seaFloor(scene, tide, water) {
   g.computeVertexNormals();
   const material = new T.MeshLambertMaterial(), fixed = Object.fromEntries(["reefRock", "crest", "crestDark", "soil"].map(role => [role + "Tone", { value: colour(LOOK[role]) }]));
   material.onBeforeCompile = s => {
-    Object.assign(s.uniforms, fixed, { tide, level: water.level, stops: water.stops, sandTone: water.sand, wetTone: water.wet });
+    Object.assign(s.uniforms, fixed, { tide, level: water.level, net: water.net, stops: water.stops, sandTone: water.sand, wetTone: water.wet });
     s.vertexShader = `attribute vec4 mark; attribute float soil; uniform float level; uniform vec4 stops[7];
       uniform vec3 sandTone, wetTone, reefRockTone, crestTone, crestDarkTone, soilTone; varying vec3 bed, ground;
 ` + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
@@ -197,11 +227,11 @@ function seaFloor(scene, tide, water) {
       ground = mix(ground, mix(soilTone, through, min(depth / 1.6, .5)), soil) * (.955 + .06 * mark.x);
       bed = vec3(position.x, over, position.z);`);
     // Sunlight netted on the floor, brighter as the water deepens; fine ripples in the sand of the shallows.
-    s.fragmentShader = "uniform float tide; varying vec3 bed, ground;\n" + s.fragmentShader.replace("#include <color_fragment>", `
-      float net = sin(bed.x * 2.3 + sin(bed.z * 1.9 + tide * .5)) + sin(bed.z * 2.05 + sin(bed.x * 2.4 - tide * .33));
+    s.fragmentShader = "uniform float tide, net; varying vec3 bed, ground;\n" + s.fragmentShader.replace("#include <color_fragment>", `
+      float lines = sin(bed.x * 2.3 + sin(bed.z * 1.9 + tide * .5)) + sin(bed.z * 2.05 + sin(bed.x * 2.4 - tide * .33));
       float wetness = smoothstep(.02, -.1, bed.y), deep = smoothstep(0., 1.5, -bed.y);
       float ripple = sin(bed.z * 9. + 1.2 * sin(bed.x * 1.6) + .5 * sin(bed.x * 4.));
-      diffuseColor.rgb = ground * (1. + wetness * (.05 + .17 * deep) * (smoothstep(1.3, 1.86, net) - .18)) * (1. + .04 * ripple * (1. - deep));`);
+      diffuseColor.rgb = ground * (1. + wetness * (.05 + .17 * deep + .3 * net) * (smoothstep(1.3, 1.86, lines) - .18)) * (1. + .04 * ripple * (1. - deep));`);
   };
   const floor = new T.Mesh(g, material);
   floor.name = "floor";
@@ -281,6 +311,11 @@ function corals(scene, water) {
   const material = seaMaterial(water, { tips: true });
   const shapes = [branchingCoral(), tableCoral(), moundCoral()], names = ["coral-branching", "coral-table", "coral-mound"];
   const rise = [.66, .6, .62]; // how tall a kind stands for its width
+  const health = shapes.map((shape, kind) => {
+    const list = new T.InstancedBufferAttribute(new Float32Array(2 * CORALS.filter(c => c.kind === kind).length), 2);
+    shape.setAttribute("health", list);
+    return list;
+  });
   shapes.forEach((shape, kind) => instances(scene, names[kind], shape, material, CORALS.filter(c => c.kind === kind), (c, o, i) => {
     o.position.set(c.x, c.y - .04, c.z);
     o.rotation.set(kind === 1 ? .1 * Math.sin(c.turn * 3) : 0, c.turn, kind === 1 ? .1 * Math.cos(c.turn * 5) : 0);
@@ -297,6 +332,15 @@ function corals(scene, water) {
     o.scale.set(c.size * (c.kind === 1 ? 1.12 : 1.05) + reach * .5, 1, c.size * (c.kind === 0 ? .86 : .96));
   });
   shadows.renderOrder = 1;
+  // `states`: one of STATE for each of CORALS, in their order; without it all are as they were in chapter one, or have paled by `pale`.
+  return (states, pale = 0) => {
+    const next = [0, 0, 0];
+    CORALS.forEach((c, i) => {
+      const state = states?.[i] ?? 0;
+      health[c.kind].setXY(next[c.kind]++, state === 1 ? .2 + .2 * seed(i * 5.9) : state === 2 ? 1 : states ? 0 : pale * (.8 + .4 * seed(i * 5.9)), +(state === 3));
+    });
+    for (const list of health) list.needsUpdate = true;
+  };
 }
 
 function weir(scene, water) {
@@ -321,32 +365,46 @@ function weir(scene, water) {
     loose.push({ x: b.x, z: b.z, y: y + tall * .32, s: b.r * 1.9, wide: 1, flat: tall * 1.35 / (b.r * 1.9), turn: k * 1.9, tip: .06, shade: 1 });
     loose.push({ x: b.x + b.r * .8, z: b.z + b.r * .45, y: y + .12, s: b.r * .8, wide: 1.1, flat: .8, turn: k + 2.3, tip: .1, shade: 3 });
   }
-  instances(scene, "weir-stones", wallStone(), seaMaterial(water), [...STONES, ...loose], (s, o, i) => {
+  const lay = (s, o) => {
     o.position.set(s.x, s.y, s.z);
     o.rotation.set(s.tip, s.turn, s.tip * .7);
     o.scale.set(s.s * s.wide, s.s * s.flat, s.s);
+  };
+  const stones = instances(scene, "weir-stones", wallStone(), seaMaterial(water), [...STONES, ...loose], (s, o, i) => {
+    lay(s, o);
     return [LOOK.stones[s.shade], .95 + .1 * seed(i * 5.3)];
   });
   // The wall's shadow: a band along its sunless side.
-  const position = [], index = [];
-  let n = 0;
-  for (const [from, to] of WALLS) {
-    const start = n;
-    for (let a = from; a <= to + 1e-6; a += .05, n++) {
-      for (const r of [WEIR.r - .78, WEIR.r + .78]) {
-        const x = WEIR.x + Math.sin(a) * r + CAST[0] * .34, z = WEIR.z - Math.cos(a) * r + CAST[1] * .34;
-        position.push(x, Math.max(bottom(x, z), -.4) + .03, z);
+  const shadow = () => {
+    const position = [], index = [], g = new T.BufferGeometry();
+    let n = 0;
+    for (const [from, to] of wallRuns()) {
+      const start = n;
+      for (let a = from; a <= to + 1e-6; a += .05, n++) {
+        for (const r of [WEIR.r - .78, WEIR.r + .78]) {
+          const x = WEIR.x + Math.sin(a) * r + CAST[0] * .34, z = WEIR.z - Math.cos(a) * r + CAST[1] * .34;
+          position.push(x, Math.max(bottom(x, z), -.4) + .03, z);
+        }
+        if (n > start) index.push(n * 2 - 2, n * 2 - 1, n * 2, n * 2, n * 2 - 1, n * 2 + 1);
       }
-      if (n > start) index.push(n * 2 - 2, n * 2 - 1, n * 2, n * 2, n * 2 - 1, n * 2 + 1);
     }
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
-  g.setIndex(index);
-  const band = new T.Mesh(g, new T.MeshBasicMaterial({ color: LOOK.shade, transparent: true, opacity: .2, depthWrite: false, side: T.DoubleSide }));
+    g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
+    g.setIndex(index);
+    return g;
+  };
+  const band = new T.Mesh(shadow(), new T.MeshBasicMaterial({ color: LOOK.shade, transparent: true, opacity: .2, depthWrite: false, side: T.DoubleSide }));
   band.renderOrder = 1;
   band.name = "weir-shadow";
   scene.add(band);
+  // Lays some of the stones elsewhere: { i, … } by their number in STONES. The shadow follows the runs of the wall as they are now.
+  const o = new T.Object3D();
+  return list => {
+    for (const s of list) { lay(s, o); o.updateMatrix(); stones.setMatrixAt(s.i, o.matrix); }
+    stones.instanceMatrix.needsUpdate = true;
+    stones.computeBoundingSphere();
+    band.geometry.dispose();
+    band.geometry = shadow();
+  };
 }
 
 // Far out, the swell breaks white on the reef's edge: one thin line, with pieces of foam about it.
@@ -414,6 +472,7 @@ function seagrass(scene, water, tide) {
   g.setAttribute("normal", new T.Float32BufferAttribute(position.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
   const material = seaMaterial(water);
   material.side = T.DoubleSide;
+  material.customProgramCacheKey = () => "seagrass";
   const sway = material.onBeforeCompile;
   material.onBeforeCompile = s => {
     sway(s);
@@ -462,10 +521,14 @@ function clamRock(scene, water) {
   scene.add(net);
   // With the clams in, each hole shows the bright lips of a small shell under the net.
   const lips = tones.okinawaLife.clam.lips.map(lip => lip.main), tint = new T.Color();
+  // Which holes are empty first: those that lie where EMPTY of yaeyama2-net.mjs lies on the rock as it is seen close.
+  const EMPTIED = [8, 0, 5, 3, 6, 1, 9, 2, 4, 7];
   return {
-    set planted(value) {
-      net.visible = value;
-      spots.forEach((_, i) => holes.setColorAt(i, value ? tint.set(lips[i % lips.length]) : tint.set(LOOK.hole)));
+    set planted(value) { this.show(value ? 10 : 0, value); },
+    // `alive`: how many of the holes hold a clam.
+    show(alive, covered) {
+      net.visible = covered;
+      spots.forEach((_, i) => holes.setColorAt(i, EMPTIED.indexOf(i) >= spots.length - alive ? tint.set(lips[i % lips.length]) : tint.set(LOOK.hole)));
       holes.instanceColor.needsUpdate = true;
     },
   };
@@ -485,21 +548,38 @@ export function createView(canvas) {
   scene.add(sun);
   // Every colour the light changes, by day and in the evening.
   const change = role => ({ now: colour(LOOK[role]), day: colour(LOOK[role]), evening: colour(EVENING[role]) });
-  const light = Object.fromEntries(["sand", "wet", "sea", "water", "foam", "mist", "sky", "bounce", "sun"].map(role => [role, change(role)]));
+  const roles = ["sand", "wet", "sea", "water", "foam", "mist", "sky", "bounce", "sun"], light = Object.fromEntries(roles.map(role => [role, change(role)]));
   const depths = LOOK.depths.map(([depth, hex], i) => ({ depth, day: colour(hex), evening: colour(EVENING.depths[i][1]) }));
-  const water = { level: { value: 0 }, pale: { value: 0 }, sea: { value: light.sea.now }, sand: { value: light.sand.now }, wet: { value: light.wet.now },
+  const tide = { value: 0 }, mixed = new T.Color(), first = SEASONS.first;
+  const water = { level: { value: 0 }, beat: tide, net: { value: first.net }, veil: { value: first.veil }, tips: { value: first.tips }, sea: { value: light.sea.now }, sand: { value: light.sand.now }, wet: { value: light.wet.now },
     stops: { value: depths.map(d => new T.Vector4(d.day.r, d.day.g, d.day.b, d.depth)) } };
-  const tide = { value: 0 }, mixed = new T.Color();
   seaFloor(scene, tide, water);
   const face = waterFace(scene, tide, water);
-  weir(scene, water);
-  corals(scene, water);
+  const layStones = weir(scene, water), setCorals = corals(scene, water);
   seagrass(scene, water, tide);
   const breakers = surf(scene, tide), rock = clamRock(scene, water);
-  let dusk = 0, laid = 0;
+  const night = moonlight(scene, tide);
+  let dusk = 0, laid = 0, season = "first", pale = 0, making = 0;
   function setDusk(value) {
     if (value === dusk) return;
     dusk = value;
+    relight();
+  }
+  function setSeason(name) {
+    if (name === season) return;
+    season = name;
+    night.season(name);
+    const now = SEASONS[name];
+    for (const role of roles) light[role].day.set(now.set[role]);
+    depths.forEach((d, i) => d.day.set(now.set.depths[i][1]));
+    water.net.value = now.net;
+    water.veil.value = now.veil;
+    water.tips.value = now.tips;
+    daylight.intensity = now.sky;
+    sun.intensity = now.sun;
+    relight();
+  }
+  function relight() {
     for (const c of Object.values(light)) c.now.copy(c.day).lerp(c.evening, dusk);
     depths.forEach((d, i) => { mixed.copy(d.day).lerp(d.evening, dusk); water.stops.value[i].set(mixed.r, mixed.g, mixed.b, d.depth); });
     scene.background.copy(mixed);
@@ -540,10 +620,23 @@ export function createView(canvas) {
   resize();
   return {
     T, scene, camera, renderer, tide, rock,
+    // Someone who stands in the high water of a later chapter: what is under it takes some of its colour. At low water nothing is changed.
+    wade(material) {
+      material.onBeforeCompile = s => {
+        Object.assign(s.uniforms, { level: water.level, net: water.net, seaColour: water.sea });
+        s.vertexShader = "uniform float level; varying float sunk;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nsunk = level - (modelMatrix * vec4(transformed, 1.)).y;");
+        s.fragmentShader = "uniform float net; uniform vec3 seaColour; varying float sunk;\n" + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, seaColour, step(.01, net) * step(0., sunk) * (.3 + .16 * clamp(sunk, 0., 1.6)));");
+      };
+    },
     // The height of the water in metres over the low tide, the light from day (0) to evening (1), and how far the corals have paled.
     get level() { return water.level.value; }, set level(value) { setLevel(value); },
+    // At night: the lamp in the captain's hand, { x, z, y, reach, warm } (0 is out), and who stands in its light: 0 the captain, 1 Nagi, { x, z, r, h }.
+    get lamp() { return night.lamp; }, set lamp(value) { night.lamp = value; }, stands(i, at) { night.stands(i, at); },
+    moonWalkers: night.walkers, set dayShare(value) { night.dayShare = value; },
     get dusk() { return dusk; }, set dusk(value) { setDusk(value); },
-    get pale() { return water.pale.value; }, set pale(value) { water.pale.value = value; },
+    // The light of the time (a name of SEASONS), and how each coral does (see STATE in yaeyama2-sea.mjs). `stones`: stones of the wall that lie elsewhere now.
+    get season() { return season; }, set season(name) { setSeason(name); }, set corals(states) { setCorals(states); }, set stones(list) { layStones(list); },
+    get pale() { return pale; }, set pale(value) { if (value === pale) return; pale = value; setCorals(null, value); },
     get size() { return { width, height }; },
     // The view goes along with the captain over the ground and does nothing else: it does not
     // turn, tilt, rise or sink, whether he walks or swims.
@@ -560,8 +653,35 @@ export function createView(canvas) {
       point.set(p.x, p.y ?? 0, p.z).project(camera);
       return { x: (point.x + 1) / 2 * width, y: (1 - point.y) / 2 * height };
     },
+    // Whether the light of now is a night's.
+    get dark() { return night.active; },
+    // A night makes every material anew, and so does the first day after a page was opened by night. That is done here, behind a curtain:
+    // the programs beside the page, then one picture with all that will come into it later, and the page waits till that is done.
+    async ready() {
+      const wait = ms => new Promise(done => setTimeout(done, ms)), gl = renderer.getContext(), late = performance.now() + 9000, hidden = [], culled = [];
+      const until = async done => { while (!done() && performance.now() < late) await wait(8); };
+      making++;
+      try {
+        if (night.active) night.prepare();
+        renderer.compile(scene, camera);
+        await until(() => renderer.info.programs.every(program => program.isReady()));
+        scene.traverse(o => {
+          if (!o.visible) { o.visible = true; hidden.push(o); }
+          if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
+        });
+        renderer.render(scene, camera);
+        for (const o of hidden) o.visible = false;
+        for (const o of culled) o.frustumCulled = true;
+        const drawn = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        await until(() => gl.clientWaitSync(drawn, 0, 0) !== gl.TIMEOUT_EXPIRED);
+        gl.deleteSync(drawn);
+      } finally { making--; }
+    },
     draw(time) {
+      if (making) return; // the last picture stands behind the curtain
       tide.value = time;
+      if (night.active) night.prepare();
       renderer.render(scene, camera);
     },
     // One still picture in the shape of `canvas`, drawn by `eye`, of this sea or of a scene of its own. The page's own picture
@@ -572,7 +692,7 @@ export function createView(canvas) {
       renderer.setViewport(0, 0, w / ratio, h / ratio);
       renderer.setScissor(0, 0, w / ratio, h / ratio);
       renderer.setScissorTest(true);
-      renderer.render(from, eye);
+      if (from === scene || !night.active) renderer.render(from, eye); else night.byDay(() => renderer.render(from, eye));
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, width, height);
       canvas.getContext("2d").drawImage(renderer.domElement, 0, tall - h, w, h, 0, 0, canvas.width, canvas.height);
