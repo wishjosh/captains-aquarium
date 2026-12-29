@@ -2,10 +2,10 @@
 // along under each of three corals until its cell and the coral are the same. The glass shows the two side by
 // side: on the right cell the seam between them is gone. Used again when the corals have paled.
 // A step is kept as 0 (deepest) to 5 (white); the card is numbered as divers number it, 6 deepest and 1 white.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid57";
-import { LOOK, bits, closeCoral, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid57";
-import { CARD, cardCell, cardMove, cardStep, carryStep, carryTake, carryTo, clamp, closeness, mix, newCard, newCarry, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid57";
-import { paint } from "./palette.mjs?v=kid57";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid58";
+import { LOOK, bits, closeCoral, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid58";
+import { CARD, cardCell, cardMove, cardStep, carryStep, carryTake, carryTo, clamp, closeness, mix, newCard, newCarry, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid58";
+import { paint } from "./palette.mjs?v=kid58";
 
 const KINDS = ["branch", "table", "mound"];
 const names = { branch: "가지 산호", table: "탁자 산호", mound: "둥근 산호" };

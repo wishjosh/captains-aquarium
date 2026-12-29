@@ -1,24 +1,24 @@
 // Chapters 3 and 4 on this sea: their helpers, loaded when needed, and their buttons on the deck.
-import { SEASON } from "./reef-season.mjs?v=kid57";
-import { farAddress } from "./far-gate.mjs?v=kid57";
-import { urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid57";
-import { kelpGarden } from "./urchin-view.mjs?v=kid57";
-import { forestOpen, forestStore, grownCount } from "./forest-rules.mjs?v=kid57";
-import { kelpForest } from "./forest-view.mjs?v=kid57";
-import { forestNotePage } from "./forest-note.mjs?v=kid57";
-import { farNotePage } from "./far-notebook.mjs?v=kid57";
-import { createRestore } from "./reef-restore.mjs?v=kid57";
-import { nearJobs } from "./reef-restore-jobs.mjs?v=kid57";
-import { restoreStore } from "./reef-restore-state.mjs?v=kid57";
-import { collectedAll, createCompare } from "./reef-compare.mjs?v=kid57";
-import { createToday } from "./reef-today-view.mjs?v=kid57";
-import { sea, chapters, hand, task } from "./reef-state.mjs?v=kid57";
-import { restorePlan, recordStorage, sessionOnly, chapterMode, chapter, startMemo, restoreTrial } from "./reef-record.mjs?v=kid57";
-import { talk, enableTap, $, audio, stick } from "./reef-page.mjs?v=kid57";
-import { clearInput, placeStick } from "./reef-screen.mjs?v=kid57";
-import { flashPhoto } from "./reef-collect.mjs?v=kid57";
-import { refreshGuide } from "./reef-task.mjs?v=kid57";
-import { resultActions } from "./reef-trip.mjs?v=kid57";
+import { SEASON } from "./reef-season.mjs?v=kid58";
+import { farAddress } from "./far-gate.mjs?v=kid58";
+import { urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid58";
+import { kelpGarden } from "./urchin-view.mjs?v=kid58";
+import { forestOpen, forestStore, grownCount } from "./forest-rules.mjs?v=kid58";
+import { kelpForest } from "./forest-view.mjs?v=kid58";
+import { forestNotePage } from "./forest-note.mjs?v=kid58";
+import { farNotePage } from "./far-notebook.mjs?v=kid58";
+import { createRestore } from "./reef-restore.mjs?v=kid58";
+import { nearJobs } from "./reef-restore-jobs.mjs?v=kid58";
+import { restoreStore } from "./reef-restore-state.mjs?v=kid58";
+import { collectedAll, createCompare } from "./reef-compare.mjs?v=kid58";
+import { createToday } from "./reef-today-view.mjs?v=kid58";
+import { sea, chapters, hand, task } from "./reef-state.mjs?v=kid58";
+import { restorePlan, recordStorage, sessionOnly, chapterMode, chapter, startMemo, restoreTrial } from "./reef-record.mjs?v=kid58";
+import { talk, enableTap, $, audio, stick } from "./reef-page.mjs?v=kid58";
+import { clearInput, placeStick } from "./reef-screen.mjs?v=kid58";
+import { flashPhoto } from "./reef-collect.mjs?v=kid58";
+import { refreshGuide } from "./reef-task.mjs?v=kid58";
+import { resultActions } from "./reef-trip.mjs?v=kid58";
 
 export function readyRestoration() {
   if (!sea.world || !restorePlan || !chapters.compare?.ended) return;

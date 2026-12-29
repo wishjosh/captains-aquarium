@@ -1,9 +1,9 @@
 // Chapter one of Yaeyama: the order of its steps, its record, and what to do now.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid57";
-import { clearJourney } from "../site/studies/captain-dive/reef-settings.mjs?v=kid57";
-import { collect, keepWords, replace, snapshot, summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid57";
+import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid58";
+import { clearJourney } from "../site/studies/captain-dive/reef-settings.mjs?v=kid58";
+import { collect, keepWords, replace, snapshot, summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid58";
 
 const SHEET = { branch: 2, table: 1, mound: 3, temp: 28 };
 // The whole chapter by its rules, as a list of [step while doing it, what was done].
@@ -176,4 +176,13 @@ test("of two pages open on one record, the one behind takes nothing away from th
   const mixed = R.together(R.normalize({ step: "getto", met: { linckia: {} }, blue: "skipped" }), R.normalize({ step: "pool", met: { goatfish: { cm: 15 }, linckia: {} }, blue: "found" }));
   assert.deepEqual([mixed.step, mixed.met, mixed.blue], ["getto", { goatfish: { cm: 15 }, linckia: {} }, "found"]);
   for (const step of R.steps) { const one = R.againRecord(step.id); assert.deepEqual(R.together(one, one), one); }
+});
+
+test("a line's face is one Nagi has, and only Nagi's lines carry one", async () => {
+  const { talks } = await import("../site/studies/captain-dive/yaeyama-words.mjs?v=kid58"), { nagiFaces } = await import("../site/studies/captain-dive/yaeyama-talk.mjs?v=kid58");
+  const { existsSync } = await import("node:fs");
+  for (const name of Object.values(nagiFaces)) assert.ok(existsSync(new URL("../site/studies/captain-dive/" + name, import.meta.url)), name);
+  const faced = Object.values(talks).flat().filter(line => line.length > 2);
+  assert.ok(faced.length > 0);
+  for (const [who, , face] of faced) { assert.equal(who, "nagi"); assert.ok(nagiFaces[face], face); }
 });

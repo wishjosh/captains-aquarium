@@ -4,16 +4,16 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { fixText, noteLength, readMarks } from "../site/studies/captain-dive/check-marks.mjs?v=kid57";
-import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid57";
-import { keys, readRecords } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid57";
-import { talkScenes } from "../site/studies/captain-dive/reef-past.mjs?v=kid57";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid57";
-import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid57";
-import { collect, snapshot } from "../site/studies/captain-dive/reef-keep.mjs?v=kid57";
-import { readYearRecords, openedCareDay } from "../site/studies/captain-dive/reef-year.mjs?v=kid57";
-import { backCloses } from "../site/studies/captain-dive/reef-guide-view.mjs?v=kid57";
-import { homeParts } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid57";
+import { fixText, noteLength, readMarks } from "../site/studies/captain-dive/check-marks.mjs?v=kid58";
+import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid58";
+import { keys, readRecords } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid58";
+import { talkScenes } from "../site/studies/captain-dive/reef-past.mjs?v=kid58";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid58";
+import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid58";
+import { collect, snapshot } from "../site/studies/captain-dive/reef-keep.mjs?v=kid58";
+import { readYearRecords, openedCareDay } from "../site/studies/captain-dive/reef-year.mjs?v=kid58";
+import { backCloses } from "../site/studies/captain-dive/reef-guide-view.mjs?v=kid58";
+import { homeParts } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid58";
 
 const game = new URL("../site/studies/captain-dive/", import.meta.url);
 const start = readFileSync(new URL("check-store.mjs", game), "utf8");
@@ -37,10 +37,10 @@ test("each game page installs practice storage before other scripts", () => {
   assert.ok(pages.includes("reef.html") && pages.includes("check.html"));
   for (const page of pages) {
     const html = readFileSync(new URL(page, game), "utf8");
-    assert.match(html.match(/<script\b[^>]*>/u)?.[0] ?? "", /src="check-store\.mjs\?v=kid57"/u, page);
+    assert.match(html.match(/<script\b[^>]*>/u)?.[0] ?? "", /src="check-store\.mjs\?v=kid58"/u, page);
     assert.doesNotMatch(html.match(/<script\b[^>]*>/u)?.[0] ?? "", /type="module"/u, page);
     // Should it fail to arrive, a practice page stops there instead of playing on the child's record.
-    assert.match(html, /check-store\.mjs\?v=kid57" onerror="[^"]*captain-check[^"]*stop\(\)/u, page);
+    assert.match(html, /check-store\.mjs\?v=kid58" onerror="[^"]*captain-check[^"]*stop\(\)/u, page);
   }
 });
 

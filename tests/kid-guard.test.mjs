@@ -4,12 +4,12 @@ import { Bone, Object3D, Quaternion, Vector3 } from "../site/studies/faceted-hab
 
 globalThis.location = { search: "?who=kid" };
 const site = "../site/studies/captain-dive/";
-const m = await import(site + "reef-motion.mjs?v=kid57");
-const G = await import(site + "reef-grouper.mjs?v=kid57");
-const B = await import(site + "kid-brace.mjs?v=kid57");
-const K = await import(site + "kid-guard.mjs?v=kid57");
-const { laneAhead, guardWords } = await import(site + "reef-guard.mjs?v=kid57");
-const { reefSizes } = await import(site + "reef-size.mjs?v=kid57");
+const m = await import(site + "reef-motion.mjs?v=kid58");
+const G = await import(site + "reef-grouper.mjs?v=kid58");
+const B = await import(site + "kid-brace.mjs?v=kid58");
+const K = await import(site + "kid-guard.mjs?v=kid58");
+const { laneAhead, guardWords } = await import(site + "reef-guard.mjs?v=kid58");
+const { reefSizes } = await import(site + "reef-size.mjs?v=kid58");
 delete globalThis.location;
 
 const { GUARD } = K, body = reefSizes[8], entry = m.duelEntries.find(e => e.s === 8);

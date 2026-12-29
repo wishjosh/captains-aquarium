@@ -1,10 +1,10 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid57";
-import { LONG, GLIDE } from "./kid-stroke.mjs?v=kid57";
-import { KidBody } from "./kid-body.mjs?v=kid57";
-import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid57";
-import { dropGuard, poseGuard } from "./kid-guard.mjs?v=kid57";
-import { nearGunwale } from "./reef-dinghy-layout.mjs?v=kid57";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid58";
+import { LONG, GLIDE } from "./kid-stroke.mjs?v=kid58";
+import { KidBody } from "./kid-body.mjs?v=kid58";
+import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid58";
+import { dropGuard, poseGuard } from "./kid-guard.mjs?v=kid58";
+import { nearGunwale } from "./reef-dinghy-layout.mjs?v=kid58";
 
 const { smoothstep, lerp } = T.MathUtils;
 const vec = () => new T.Vector3();

@@ -1,12 +1,12 @@
 // The Yaeyama part of the sea-life notebook: the same book and buttons as in Jeju, with pages of its own.
 // It draws what the record holds and decides nothing. Jeju's notebook is neither read nor changed.
-import { T } from "./yaeyama-view.mjs?v=kid57";
-import { createTurtle } from "./far-turtle.mjs?v=kid57";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid57";
-import { loadReefModels } from "./reef-fish.mjs?v=kid57";
-import { species, speciesIds, steps, CLAMS, GETTO } from "./yaeyama-rules.mjs?v=kid57";
-import { cards, words } from "./yaeyama-words.mjs?v=kid57";
-import { paint } from "./palette.mjs?v=kid57";
+import { T } from "./yaeyama-view.mjs?v=kid58";
+import { createTurtle } from "./far-turtle.mjs?v=kid58";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid58";
+import { loadReefModels } from "./reef-fish.mjs?v=kid58";
+import { species, speciesIds, steps, CLAMS, GETTO } from "./yaeyama-rules.mjs?v=kid58";
+import { cards, words } from "./yaeyama-words.mjs?v=kid58";
+import { paint } from "./palette.mjs?v=kid58";
 
 const make = (tag, name, text) => {
   const node = document.createElement(tag);
@@ -58,25 +58,6 @@ export function portraits(view, cast, snapper, reefFish) {
     } catch { /* Without a picture the name still reads. */ }
     return canvas;
   };
-}
-// Nagi's face for the talk window, taken from the model that stands in the sea.
-export function nagiFace(view, cast) {
-  const canvas = make("canvas"), lens = new T.PerspectiveCamera(20, 1, .05, 30), studio = new T.Scene(), sun = new T.DirectionalLight(paint.card.sun, 2.1), node = cast.makeLife("nagi");
-  canvas.width = canvas.height = 260;
-  sun.position.set(-2.5, 4, 5);
-  studio.background = new T.Color(paint.okinawa.water);
-  studio.add(new T.HemisphereLight(paint.card.sky, paint.card.ground, 2.1), sun, node);
-  node.userData.update(0, { pose: "stand" });
-  // A little to the captain's side, from the hat to the chest.
-  node.rotation.y = -.42;
-  node.updateMatrixWorld(true);
-  node.traverse(o => o.skeleton?.update());
-  const box = new T.Box3().setFromObject(node, true), tall = box.max.y - box.min.y, middle = box.max.y - tall * .27;
-  lens.position.set(0, middle + tall * .06, tall * 1.62);
-  lens.lookAt(0, middle, 0);
-  lens.updateMatrixWorld();
-  view.still(canvas, lens, studio);
-  return canvas;
 }
 export function pictureOf(portrait, id) {
   const from = portrait(id), canvas = make("canvas");

@@ -1,4 +1,4 @@
-import { journeyGeneration } from "./reef-settings.mjs?v=kid57";
+import { journeyGeneration } from "./reef-settings.mjs?v=kid58";
 
 // Chapter one of Yaeyama, "the weir at low tide": its nine steps in order, what each one leaves in the
 // record, and what to do now. No page and no drawing.

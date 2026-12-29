@@ -1,8 +1,8 @@
-import { bubbleBodyRadius, bubbleFishScale } from "./reef-size.mjs?v=kid57";
-import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid57";
-import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid57";
-import { seaOpen, GOAL } from "./reef-story.mjs?v=kid57";
-import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid57";
+import { bubbleBodyRadius, bubbleFishScale } from "./reef-size.mjs?v=kid58";
+import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid58";
+import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid58";
+import { seaOpen, GOAL } from "./reef-story.mjs?v=kid58";
+import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid58";
 
 export const FULL = "물방울이 가득 찼어요. 가까운 부표에서 큰 어항으로 옮겨요.";
 export const JOIN_SECONDS = .42;

@@ -1,11 +1,11 @@
 // Measuring a fish and writing it down: the ruler is brought to it so that 0 lies at its nose, then the
 // slide is drawn along to the end of its tail. The fish glides a little in its tub, and rests.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid57";
-import { LOOK, colour, pieces, put, bits, stone } from "./yaeyama-hands-shapes.mjs?v=kid57";
-import { RULER, carryStep, carryTake, carryTo, closeness, mix, newCarry, seed, sizeOfDay, smooth, sway, toward } from "./yaeyama-hands-rules.mjs?v=kid57";
-import { loadReefModels } from "./reef-fish.mjs?v=kid57";
-import { loadLife } from "./yaeyama-life.mjs?v=kid57";
-import { paint } from "./palette.mjs?v=kid57";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid58";
+import { LOOK, colour, pieces, put, bits, stone } from "./yaeyama-hands-shapes.mjs?v=kid58";
+import { RULER, carryStep, carryTake, carryTo, closeness, mix, newCarry, seed, sizeOfDay, smooth, sway, toward } from "./yaeyama-hands-rules.mjs?v=kid58";
+import { loadReefModels } from "./reef-fish.mjs?v=kid58";
+import { loadLife } from "./yaeyama-life.mjs?v=kid58";
+import { paint } from "./palette.mjs?v=kid58";
 
 const names = { goatfish: "수염촉수", porcupine: "가시복" };
 const words = { nose: "자의 0을 코끝에 맞춰요.", tail: "표시를 꼬리 끝까지 밀어요.", done: (name, cm) => `${name}, ${cm}cm예요.` };

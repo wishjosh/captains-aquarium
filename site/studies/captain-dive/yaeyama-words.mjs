@@ -1,6 +1,6 @@
 // What is said and written in the first chapter of Yaeyama. Only what the survey of the species confirmed is written as
 // a fact; what an animal does only for the sake of the game (a goatfish that looks about) is told nowhere.
-// A line of talk: who says it, and what. The captain and his grandfather speak by radio, Nagi stands before him.
+// A line of talk: who says it, what, and for Nagi the face when it is not the calm one. The captain and his grandfather speak by radio, Nagi stands before him.
 export const talks = Object.freeze({
   radio: [
     ["grandpa", "꼬마 선장, 여기가 야에야마란다. 제주보다 한참 남쪽에 있는 산호 바다지."],
@@ -8,7 +8,8 @@ export const talks = Object.freeze({
     ["grandpa", "여름에는 이른 오후에 물이 크게 빠진단다. 걸어서 바다를 볼 수 있지. 산호는 살아 있으니 밟지 말고 돌아가렴."],
   ],
   arrive: [
-    ["nagi", "안녕! 나는 나기야. 이 돌담 안에 물고기가 남아 있어. 같이 볼래?"],
+    ["nagi", "안녕! 나는 나기야. 잔잔한 바다라는 뜻이야."],
+    ["nagi", "이 돌담 안에 물고기가 남아 있어. 같이 볼래?"],
     ["kid", "응! 나는 바다 생물 노트를 채우고 있어."],
     ["nagi", "그럼 한 마리씩 재고 적자. 우리도 그렇게 해."],
   ],
@@ -17,7 +18,7 @@ export const talks = Object.freeze({
     ["nagi", "지금 색을 적어 놓으면 다음에 와서 견줄 수 있어."],
   ],
   getto: [
-    ["nagi", "여기 좀 봐. 바닥이 붉지? 비가 많이 오면 밭의 흙이 바다로 흘러와."],
+    ["nagi", "여기 좀 봐. 바닥이 붉지? 비가 많이 오면 밭의 흙이 바다로 흘러와.", "worried"],
     ["kid", "산호 위에도 쌓여?"],
     ["nagi", "응. 그래서 우리가 밭 둘레에 월도를 심어. 월도 줄이 빗물을 천천히 흐르게 하고 흙을 걸러 줘."],
     ["nagi", "구멍은 조그맣게 파. 많이 파면 흙이 흘러가거든."],
@@ -32,7 +33,7 @@ export const talks = Object.freeze({
   turtle: [["grandpa", "이 바다에는 어린 푸른바다거북이 살고 있단다. 쫓지 말고 멈춰서 기다려 보렴."]],
   tide: [["nagi", "물이 돌아온다! 움직이지 말고 가만히 서 봐. 달이 안 보이는 이맘때면 어린 독가시치 떼가 얕은 바다로 들어와."]],
   end: [
-    ["nagi", "요즘 물이 유난히 뜨거워. 산호 색이 조금 옅어진 것 같아."],
+    ["nagi", "요즘 물이 유난히 뜨거워. 산호 색이 조금 옅어진 것 같아.", "worried"],
     ["kid", "초여름에 적은 그림이랑 견줘 볼까?"],
     ["grandpa", "꼬마 선장, 그 그림을 잘 두렴. 이제 그 그림이 필요하겠구나."],
   ],

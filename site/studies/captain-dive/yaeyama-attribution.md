@@ -1,6 +1,6 @@
 # 야에야마 · 1장 ‘물 빠진 돌담’: 출처와 사용 조건
 
-2026-12-29. `yaeyama.html`과 `yaeyama-*.mjs`가 쓰는 자산을 적는다. 새로 넣은 모형 파일은 이 게임을 위해 만든 나기 하나이고, 새로 넣은 사진·텍스처·소리 파일은 없다.
+2026-12-29. `yaeyama.html`과 `yaeyama-*.mjs`가 쓰는 자산을 적는다. 새로 넣은 모형 파일은 이 게임을 위해 만든 나기 하나이고, 새로 넣은 그림은 나기의 대화 그림 둘이다. 사진·텍스처·소리 파일은 새로 넣지 않았다.
 
 ## 이 화면에서 새로 만든 것
 
@@ -39,6 +39,7 @@
 | 수염촉수(*Parupeneus barberinus*), 파랑점자돔(*Chrysiptera cyanea*) | `../faceted-habitat/yaeyama-fish.mjs`, `../faceted-habitat/assets/RedSnapper-source.glb` | Quaternius / Poly Pizza의 [RedSnapper](https://poly.pizza/m/BRKfDKwPTv), CC0. 이미 게임에 있는 파일이며 몸의 선, 지느러미, 무늬를 코드로 바꾸었다. 수염은 코드로 만들었다. |
 | 독가시치 어린 떼(*Siganus fuscescens*) | `../faceted-habitat/yaeyama-shoal.mjs`, `../faceted-habitat/seasonal-fish-models.mjs` | 같은 RedSnapper(CC0)로 만든 게임의 독가시치에 어린 물고기의 은빛을 입혔다. |
 | 나기 | `yaeyama-nagi.mjs`, `../faceted-habitat/assets/nagi-rigged.glb` | 이 게임을 위해 블렌더에서 만든 사람. 선장과 같은 뼈대와 만드는 법을 쓴다. 뼈대의 출처는 `../faceted-habitat/ATTRIBUTION.md`의 선장 기록을 따른다. |
+| 나기의 대화 그림 | `talk-nagi.webp`, `talk-nagi-worried.webp` | 이 게임을 위해 Codex 내장 이미지 생성으로 만든 그림(2026-12-29). 게임의 선장 그림과 나기 모형을 참고로 넣었다. |
 | 대왕조개 무리(*Tridacna crocea*), 푸른불가사리(*Linckia laevigata*), 월도(*Alpinia zerumbet*), 밭 가장자리 | `../faceted-habitat/yaeyama-shore.mjs` | 코드로 만든 도형. 외부 파일을 옮겨 쓰지 않았다. |
 
 ### 무료 모형을 찾아본 기록

@@ -1,23 +1,23 @@
 // The order here is also the order of Previous and Next.
-import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid57";
-import { initialRecord } from "./reef-motion.mjs?v=kid57";
-import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid57";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid57";
-import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid57";
-import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid57";
-import { normalizeFar, stage } from "./far-gate.mjs?v=kid57";
-import { normalizeCare, careKey } from "./care-rules.mjs?v=kid57";
-import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid57";
-import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid57";
-import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid57";
-import { guideStore } from "./reef-guide.mjs?v=kid57";
-import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid57";
-import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid57";
-import { pastEntry } from "./reef-past.mjs?v=kid57";
+import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid58";
+import { initialRecord } from "./reef-motion.mjs?v=kid58";
+import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid58";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid58";
+import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid58";
+import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid58";
+import { normalizeFar, stage } from "./far-gate.mjs?v=kid58";
+import { normalizeCare, careKey } from "./care-rules.mjs?v=kid58";
+import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid58";
+import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid58";
+import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid58";
+import { guideStore } from "./reef-guide.mjs?v=kid58";
+import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid58";
+import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid58";
+import { pastEntry } from "./reef-past.mjs?v=kid58";
 
-export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid57";
+export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid58";
 // The newest edition with changes to look at; `changes` are those of the one before, kept with its name.
-export const changedEdition = "kid57";
+export const changedEdition = "kid58";
 const changes = [
   "첫 화면", "할아버지와 첫 이야기", "큰 물방울 이야기", "감태 박사님의 사진 부탁", "사진을 보여 드려요",
   "노트를 걸어요", "박사님과 하얀 바위 이야기", "해녀 삼촌과 만남", "깃발 꽂을 자리 찾기", "자리를 다 찾았어요",

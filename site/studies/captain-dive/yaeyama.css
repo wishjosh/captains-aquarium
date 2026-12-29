@@ -27,7 +27,7 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 #call b { margin-right: 6px; color: var(--coral-text); }
 
 .yaeyama #stick { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; pointer-events: none; border: 0; border-radius: 0; box-shadow: none;
-  background: url("reef-stick.svg?v=kid57") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
+  background: url("reef-stick.svg?v=kid58") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
 .yaeyama #stick i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box;
   border: 2px solid var(--text); border-radius: 50%; background: radial-gradient(circle at 35% 25%, var(--paper), var(--cloud) 62%, var(--cloud-edge));
   box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }
@@ -65,9 +65,9 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 /* Nagi stands in the sea and shows in a round picture; no radio mark by the name. */
 #talk.with-nagi #talk-right { display: none; }
 #talk.with-nagi[data-who="grandpa"] #talk-right { display: block; }
-#talk-nagi { position: absolute; right: 7%; bottom: 40px; width: min(23%, 13.4dvh); height: auto; border: 3px solid var(--paper); border-radius: 50%; }
+#talk-nagi { right: 6%; bottom: 0; width: min(25%, 14.6dvh); transform: translateY(12%); }
 #talk:not(.with-nagi) #talk-nagi, #talk[data-who="grandpa"] #talk-nagi { display: none; }
-#talk[data-who="kid"] #talk-nagi { opacity: .72; }
+#talk[data-who="kid"] #talk-nagi { filter: brightness(.81) saturate(.84) drop-shadow(0 5px 6px var(--cast)); opacity: .94; }
 #talk.with-nagi[data-who="nagi"] .talk-wave, #talk.with-nagi[data-who="kid"] .talk-wave { display: none; }
 
 /* The sheet for an animal just seen, and the one at the end. */
