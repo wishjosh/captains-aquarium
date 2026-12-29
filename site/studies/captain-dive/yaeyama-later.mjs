@@ -1,6 +1,6 @@
 // The later chapters each keep their own meetings and checkpoints. Only the book knows how
 // a chapter fits into the whole record. Keep unknown fields for the next edition.
-import { own, plain, whole } from "./yaeyama-values.mjs?v=kid60";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid61";
 
 export function sequence(key, steps, species, challenge, repair) {
   const order = step => step === "done" ? steps.length : steps.findIndex(s => s.id === step);

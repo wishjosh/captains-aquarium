@@ -4,16 +4,16 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { fixText, noteLength, readMarks } from "../site/studies/captain-dive/check-marks.mjs?v=kid60";
-import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid60";
-import { keys, readRecords } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid60";
-import { talkScenes } from "../site/studies/captain-dive/reef-past.mjs?v=kid60";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid60";
-import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid60";
-import { collect, snapshot } from "../site/studies/captain-dive/reef-keep.mjs?v=kid60";
-import { readYearRecords, openedCareDay } from "../site/studies/captain-dive/reef-year.mjs?v=kid60";
-import { backCloses } from "../site/studies/captain-dive/reef-guide-view.mjs?v=kid60";
-import { homeParts } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid60";
+import { fixText, noteLength, readMarks, readPlace } from "../site/studies/captain-dive/check-marks.mjs?v=kid61";
+import { groupOf, groups, items, makeRecords, placeName, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid61";
+import { keys, readRecords } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid61";
+import { talkScenes } from "../site/studies/captain-dive/reef-past.mjs?v=kid61";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid61";
+import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid61";
+import { collect, snapshot } from "../site/studies/captain-dive/reef-keep.mjs?v=kid61";
+import { readYearRecords, openedCareDay } from "../site/studies/captain-dive/reef-year.mjs?v=kid61";
+import { backCloses } from "../site/studies/captain-dive/reef-guide-view.mjs?v=kid61";
+import { homeParts } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid61";
 
 const game = new URL("../site/studies/captain-dive/", import.meta.url);
 const start = readFileSync(new URL("check-store.mjs", game), "utf8");
@@ -37,10 +37,10 @@ test("each game page installs practice storage before other scripts", () => {
   assert.ok(pages.includes("reef.html") && pages.includes("check.html"));
   for (const page of pages) {
     const html = readFileSync(new URL(page, game), "utf8");
-    assert.match(html.match(/<script\b[^>]*>/u)?.[0] ?? "", /src="check-store\.mjs\?v=kid60"/u, page);
+    assert.match(html.match(/<script\b[^>]*>/u)?.[0] ?? "", /src="check-store\.mjs\?v=kid61"/u, page);
     assert.doesNotMatch(html.match(/<script\b[^>]*>/u)?.[0] ?? "", /type="module"/u, page);
     // Should it fail to arrive, a practice page stops there instead of playing on the child's record.
-    assert.match(html, /check-store\.mjs\?v=kid60" onerror="[^"]*captain-check[^"]*stop\(\)/u, page);
+    assert.match(html, /check-store\.mjs\?v=kid61" onerror="[^"]*captain-check[^"]*stop\(\)/u, page);
   }
 });
 
@@ -157,4 +157,23 @@ test("words on what to fix are copied under their place and outlive a new editio
   for (const broken of [null, "", "{", "[]", "3", '{"marks":{"x":1},"notes":5,"sent":7}']) assert.deepEqual(readMarks(broken, "kid1", names), { marks: {}, notes: {}, sent: [] });
   const long = readMarks(JSON.stringify({ edition: "kid1", marks: { [a.name]: "fix" }, notes: { [a.name]: "가".repeat(900) } }), "kid1", names);
   assert.equal(long.notes[a.name].length, noteLength);
+});
+
+test("every item has its own place, and each stage lists only its own chapters", () => {
+  assert.equal(new Set(groups.map(it => it.id)).size, groups.length);
+  for (const { id } of stages) assert(groups.some(it => it.stage === id), id);
+  for (const group of groups) assert(items.some(it => groupOf(it) === group), group.id);
+  assert.equal(new Set(groups.map(it => placeName({ group: it.id }))).size, groups.length);
+  assert.equal(placeName({ group: "4" }), "제주 4장");
+  assert.equal(placeName({ group: "yaeyama4" }), "오키나와 4장");
+});
+
+test("the list comes back where it was left, each stage with its own chapter", () => {
+  const names = items.map(it => it.name), read = text => readPlace(text, stages, groups, ["all", "talk"], names);
+  const first = { stage: "jeju", chapter: { jeju: "1", okinawa: "yaeyama" }, filter: "all", last: null };
+  for (const broken of [null, "", "{", "3", "null", '{"stage":"moon","chapter":7,"filter":"x","last":"gone"}']) assert.deepEqual(read(broken), first);
+  const left = { stage: "okinawa", chapter: { jeju: "4", okinawa: "kume" }, filter: "talk", last: names[5] };
+  assert.deepEqual(read(JSON.stringify(left)), left);
+  // A chapter of another stage is not taken.
+  assert.equal(read('{"stage":"okinawa","chapter":{"okinawa":"4"}}').chapter.okinawa, "yaeyama");
 });

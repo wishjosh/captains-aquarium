@@ -2,12 +2,12 @@
 // slide is drawn along to the end of its tail. The fish glides a little in its tub, and rests.
 // A young giant clam (chapter four) is measured where it sits in its rock, along the longest way of its shell, by a ruler
 // seen five times as large; a mark under the ruler keeps how long it was in early summer.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid60";
-import { LOOK, colour, pieces, put, bits, rough, stone } from "./yaeyama-hands-shapes.mjs?v=kid60";
-import { RULER, carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, seed, sizeOfDay, smooth, sway, toward } from "./yaeyama-hands-rules.mjs?v=kid60";
-import { loadReefModels } from "./reef-fish.mjs?v=kid60";
-import { loadLife } from "./yaeyama-life.mjs?v=kid60";
-import { paint } from "./palette.mjs?v=kid60";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid61";
+import { LOOK, colour, pieces, put, bits, rough, stone } from "./yaeyama-hands-shapes.mjs?v=kid61";
+import { RULER, carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, seed, sizeOfDay, smooth, sway, toward } from "./yaeyama-hands-rules.mjs?v=kid61";
+import { loadReefModels } from "./reef-fish.mjs?v=kid61";
+import { loadLife } from "./yaeyama-life.mjs?v=kid61";
+import { paint } from "./palette.mjs?v=kid61";
 
 const names = { goatfish: "수염촉수", porcupine: "가시복", clam: "어린 대왕조개" };
 const words = { nose: "자의 0을 코끝에 맞춰요.", tail: "표시를 꼬리 끝까지 밀어요.", done: (name, cm) => `${name}, ${cm}cm예요.` };

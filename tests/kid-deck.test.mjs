@@ -1,10 +1,10 @@
-import { BUOYS } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid60";
-import { DINGHY_LAYOUT, nearGunwale } from "../site/studies/captain-dive/reef-dinghy-layout.mjs?v=kid60";
+import { BUOYS } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid61";
+import { DINGHY_LAYOUT, nearGunwale } from "../site/studies/captain-dive/reef-dinghy-layout.mjs?v=kid61";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid60";
+import { makeKidHelmet } from "../site/studies/captain-dive/kid-helmet.mjs?v=kid61";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js";
 
@@ -12,10 +12,10 @@ const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const { KidCaptain } = await import("../site/studies/captain-dive/kid-captain.mjs");
 const { Parrot, FLIGHT } = await import("../site/studies/captain-dive/kid-parrot.mjs");
-const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid60");
-const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid60");
+const m = await import("../site/studies/captain-dive/reef-motion.mjs?v=kid61");
+const { LARGE } = await import("../site/studies/captain-dive/reef-story.mjs?v=kid61");
 const { makeBuoy } = await import("../site/studies/captain-dive/reef-world.mjs");
-const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid60");
+const { makeBoat } = await import("../site/studies/captain-dive/reef-boat.mjs?v=kid61");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 const { BOAT, HOME, DEEP_BUOY, CAPTAIN, KID_UNIT } = m;
@@ -38,7 +38,7 @@ test("kid42 ships the Blender 14 diver with the rigid neck ring and all 19 clips
   assert.equal(kid.mesh.skeleton.bones.length, 65);
   assert.equal(Object.keys(kid.clips).length, 19);
   const world = await readFile(new URL("../site/studies/captain-dive/reef-world.mjs", import.meta.url), "utf8");
-  assert.ok(world.includes("kid-captain-rigged.glb?v=kid60"));
+  assert.ok(world.includes("kid-captain-rigged.glb?v=kid61"));
 });
 
 test("the moving film starts on all 24 skinned band vertices at both sizes", async t => {

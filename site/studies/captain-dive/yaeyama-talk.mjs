@@ -1,11 +1,11 @@
 // The talks of Yaeyama in the game's own talk window: the captain on the left, on the right his grandfather, Nagi or, by radio, the kelp doctor.
-import { conversation } from "./reef-talk.mjs?v=kid60";
-import { portraits } from "./reef-lines.mjs?v=kid60";
-import { afterKeyPress } from "./button.mjs?v=kid60";
+import { conversation } from "./reef-talk.mjs?v=kid61";
+import { portraits } from "./reef-lines.mjs?v=kid61";
+import { afterKeyPress } from "./button.mjs?v=kid61";
 
 const names = { kid: portraits.kid.name, grandpa: portraits.grandpa.name, nagi: "나기", morgan: "감태 박사님" };
 const radio = { grandpa: portraits.grandpa.radio, morgan: "talk-morgan.webp" };
-const art = name => name + "?v=kid60";
+const art = name => name + "?v=kid61";
 export const nagiFaces = { calm: "talk-nagi.webp", worried: "talk-nagi-worried.webp" };
 
 export function yaeyamaTalk(dialog) {

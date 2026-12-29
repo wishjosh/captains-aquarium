@@ -1,7 +1,7 @@
 // Low, broad-faced shapes for the handwork's scenes. Many pieces are put into one mesh, drawn in one call.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid60";
-import { clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid60";
+import { paint } from "./palette.mjs?v=kid61";
+import { clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid61";
 
 export const LOOK = paint.okinawaHands;
 export const colour = c => new T.Color(c);

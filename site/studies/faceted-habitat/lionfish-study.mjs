@@ -1,12 +1,12 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
 import { GLTFLoader } from './runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1';
 import { createLionfish, LIONFISH_LENGTH } from './lionfish-model.mjs';
-import { createGurnard } from './gurnard-model.mjs?v=kid60';
-import { createCatshark } from './catshark-model.mjs?v=kid60';
-import { createStingray } from './stingray-model.mjs?v=kid60';
-import { loadReefModels } from '../captain-dive/reef-fish.mjs?v=kid60';
-import { createTurtle } from '../captain-dive/far-turtle.mjs?v=kid60';
-import { TURTLE_SIZE } from '../captain-dive/far-turtle-sea.mjs?v=kid60';
+import { createGurnard } from './gurnard-model.mjs?v=kid61';
+import { createCatshark } from './catshark-model.mjs?v=kid61';
+import { createStingray } from './stingray-model.mjs?v=kid61';
+import { loadReefModels } from '../captain-dive/reef-fish.mjs?v=kid61';
+import { createTurtle } from '../captain-dive/far-turtle.mjs?v=kid61';
+import { TURTLE_SIZE } from '../captain-dive/far-turtle-sea.mjs?v=kid61';
 
 // Query: capture=1 hides the controls; view, mode, motion, spread, turn, t, yaw and span fix one picture.
 // line=6,4,L,3,1,10 lays creatures side by side at one scale; scene=phone shows the game's own size.

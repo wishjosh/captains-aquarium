@@ -1,6 +1,6 @@
 // Chapter 3's talks, kept apart from the dive so the notebook of any page can replay them.
-import { portraits } from "./reef-lines.mjs?v=kid60";
-import { journeyKey } from "./reef-settings.mjs?v=kid60";
+import { portraits } from "./reef-lines.mjs?v=kid61";
+import { journeyKey } from "./reef-settings.mjs?v=kid61";
 
 export const chapterNotebookKey = journeyKey + "-chapter-3-notebook";
 

@@ -27,3 +27,19 @@ export function fixText(kept, items, edition, place) {
   return ["점검실 " + edition, ...toFix(kept, items).map(it =>
     place(it) + "\n→ " + (kept.notes[it.name] ?? "").trim().replace(/\s*\n\s*/gu, "\n   "))].join("\n");
 }
+
+/** Where the list was left: the stage, the chapter last seen in each stage, the filter and the last item. */
+export function readPlace(text, stages, groups, filters, names) {
+  let kept;
+  try { kept = JSON.parse(text); } catch { /* Start at the first chapter. */ }
+  const known = (list, value, first) => list.includes(value) ? value : first;
+  return {
+    stage: known(stages.map(it => it.id), kept?.stage, stages[0].id),
+    chapter: Object.fromEntries(stages.map(({ id }) => {
+      const own = groups.filter(it => it.stage === id).map(it => it.id);
+      return [id, known(own, kept?.chapter?.[id], own[0])];
+    })),
+    filter: known(filters, kept?.filter, filters[0]),
+    last: known(names, kept?.last, null),
+  };
+}

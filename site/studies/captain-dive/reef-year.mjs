@@ -1,7 +1,7 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid60";
-import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid60";
-import { HORSE_MACKEREL_ID, YELLOWTAIL_ID } from "./reef-species.mjs?v=kid60";
-import { careKey, normalizeCare } from "./care-rules.mjs?v=kid60";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid61";
+import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid61";
+import { HORSE_MACKEREL_ID, YELLOWTAIL_ID } from "./reef-species.mjs?v=kid61";
+import { careKey, normalizeCare } from "./care-rules.mjs?v=kid61";
 
 export const yearKey = journeyKey + "-year";
 export const yearSeasons = Object.freeze([
@@ -167,6 +167,6 @@ export function yearPages(records) {
   return seas.map(({ id, name, note }) => ({
     id, name,
     note: (id === "summer" ? records.farDone : open.includes(id) && records.year.sea[id]?.done) ? note : "",
-    photo: id === "summer" && records.farDone ? (records.summerPhoto ?? "home-note-young.webp?v=kid60") : open.includes(id) ? records.year.sea[id]?.photo : null,
+    photo: id === "summer" && records.farDone ? (records.summerPhoto ?? "home-note-young.webp?v=kid61") : open.includes(id) ? records.year.sea[id]?.photo : null,
   }));
 }

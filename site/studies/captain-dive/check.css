@@ -6,11 +6,14 @@ body { margin: 0; font: 15px/1.4 system-ui, sans-serif; }
 .list-head { background: var(--paper); border-bottom: 1px solid var(--cloud-edge); padding: 12px 14px 10px; }
 .list-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 h1 { margin: 0; font-size: 1.35rem; }
-#groups, #filters { display: flex; flex-wrap: wrap; gap: 6px; }
+#stages, #groups, #filters { display: flex; flex-wrap: wrap; gap: 6px; }
+#stages .key { flex: 1; min-height: 42px; }
+#list #stages .key { font-size: 1rem; }
+#groups { margin-top: 10px; }
 #filters { margin-top: 8px; }
 #list .key { font-size: .83rem; }
 #groups .key, #filters .key, .list-title .key { min-height: 32px; --key-depth: 2px; }
-#groups .key[aria-pressed=true], #filters .key[aria-pressed=true] {
+#stages .key[aria-pressed=true], #groups .key[aria-pressed=true], #filters .key[aria-pressed=true] {
   --key-face: var(--butter);
   --key-side: var(--butter-edge);
   border-color: var(--paper);

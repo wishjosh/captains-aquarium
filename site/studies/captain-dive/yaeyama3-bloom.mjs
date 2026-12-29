@@ -1,9 +1,9 @@
 // Five branches, then five living clams on the same rock as in the summer.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid60";
-import { clamp, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid60";
-import { crossing, distance, HOLES, LIVING } from "./yaeyama3-hands-rules.mjs?v=kid60";
-import { bottom, clamRock, garden, night } from "./yaeyama3-bloom-art.mjs?v=kid60";
-import { loadLife } from "./yaeyama-life.mjs?v=kid60";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid61";
+import { clamp, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid61";
+import { crossing, distance, HOLES, LIVING } from "./yaeyama3-hands-rules.mjs?v=kid61";
+import { bottom, clamRock, garden, night } from "./yaeyama3-bloom-art.mjs?v=kid61";
+import { loadLife } from "./yaeyama-life.mjs?v=kid61";
 
 const words = {
   coral: n => "산호를 살짝 비춰요. " + n + " / 5",

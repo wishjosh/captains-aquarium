@@ -1,13 +1,13 @@
-import { items, groups, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid60";
-import { words, noteLength, readMarks, toFix, fixText } from "./check-marks.mjs?v=kid60";
+import { items, stages, groups, stageOf, placeName, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid61";
+import { words, noteLength, readMarks, readPlace, toFix, fixText } from "./check-marks.mjs?v=kid61";
 
 const $ = id => document.getElementById(id);
-const markKey = "captain-check-marks";
+const markKey = "captain-check-marks", placeKey = "captain-check-place";
 const kinds = { talk: "대화", play: "동작", scene: "장면" };
 const filters = { all: "모두", ...kinds, changed: "이번에 바뀐 것" };
 const hash = name => "#" + encodeURIComponent(name);
 const linkTo = name => "check.html" + hash(name);
-let group = "1", filter = "all", last, active, frame, records, watcher, completed, prepared, seenTalk;
+let last, active, frame, records, watcher, completed, prepared, seenTalk;
 let kept = readMarks(null, edition, []);
 try { kept = readMarks(localStorage.getItem(markKey), edition, items.map(it => it.name)); }
 catch { /* Marks still work for the current visit. */ }
@@ -16,15 +16,32 @@ function keepMarks() {
   try { localStorage.setItem(markKey, JSON.stringify({ edition, ...kept })); }
   catch { /* The current marks still work until the room closes. */ }
 }
+// The list stays where it was left, a closed page included. Only a tab here, or Previous and Next, moves it.
+let place = null, scrolled = null;
+try { place = localStorage.getItem(placeKey); } catch { /* It starts at the first chapter. */ }
+place = readPlace(place, stages, groups, Object.keys(filters), items.map(it => it.name));
+last = byName(place.last);
+function keepPlace() {
+  try { localStorage.setItem(placeKey, JSON.stringify(place)); }
+  catch { /* The place still holds until the room closes. */ }
+}
+function moveTo(it) {
+  place.stage = stageOf(it);
+  place.chapter[place.stage] = it.group;
+  place.last = it.name;
+  if (!visible(it)) place.filter = "all";
+  keepPlace();
+}
 
 window.captainCheckRecords = owner => owner === frame ? records : undefined;
-const visible = it => filter === "all" || (filter === "changed" ? it.changed === changedEdition : it.kind === filter);
+const visible = ({ kind, changed }) => place.filter === "all" || (place.filter === "changed" ? changed === changedEdition : kind === place.filter);
 function tabs(parent, options, selected, select) {
   $(parent).replaceChildren(...options.map(([id, label]) => {
     const tab = Object.assign(document.createElement("button"), { type: "button", className: "key compact sky", textContent: label });
     tab.setAttribute("aria-pressed", String(id === selected));
     tab.onclick = () => {
       select(id);
+      keepPlace();
       list();
       $(parent).querySelector('[aria-pressed="true"]')?.focus();
     };
@@ -38,16 +55,17 @@ function clearFrame() {
   frame = records = null;
 }
 function list(restoreFocus = false) {
-  if (active) group = active.group;
   active = null;
   clearFrame();
   $("practice").hidden = true;
   $("handle").hidden = true;
   $("bar").hidden = false;
   $("list").hidden = false;
-  tabs("groups", groups.map(({ id, label }) => [id, label]), group, id => { group = id; });
-  tabs("filters", Object.entries(filters), filter, id => { filter = id; });
-  $("group-title").textContent = groups.find(it => it.id === group).title;
+  const { stage, chapter, filter } = place, group = chapter[stage];
+  tabs("stages", stages.map(({ id, label }) => [id, label]), stage, id => { place.stage = id; });
+  tabs("groups", groups.filter(it => it.stage === stage).map(({ id, label }) => [id, label]), group, id => { chapter[stage] = id; });
+  tabs("filters", Object.entries(filters), filter, id => { place.filter = id; });
+  $("group-title").textContent = placeName({ group }, "title");
   const rows = items.filter(it => it.group === group && visible(it));
   $("empty").hidden = rows.length > 0;
   $("items").replaceChildren(...rows.map(it => {
@@ -81,14 +99,18 @@ function list(restoreFocus = false) {
   $("copy").disabled = !toFix(kept, items).length;
   $("copy-status").textContent = "";
   $("copy-text").hidden = true;
-  if (restoreFocus) $("items").querySelector('[aria-current="true"]')?.focus();
+  if (!restoreFocus) return;
+  const current = $("items").querySelector('[aria-current="true"]');
+  current?.focus({ preventScroll: true });
+  if (scrolled?.name === last?.name) scrollTo(0, scrolled?.top ?? 0);
+  else current?.scrollIntoView({ block: "center" });
 }
 
 let pictures;
 function photos() {
   pictures ??= Promise.all(photoFiles.map(async name => {
     const image = new Image();
-    image.src = name + "?v=kid60";
+    image.src = name + "?v=kid61";
     await image.decode();
     const scale = Math.min(1, 384 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -104,6 +126,7 @@ function routeItem() {
   catch { return null; }
 }
 function choose(it) {
+  if (!active) scrolled = { name: it.name, top: scrollY };
   history[active ? "replaceState" : "pushState"]({ practice: true }, "", hash(it.name));
   open(it);
 }
@@ -115,9 +138,8 @@ function exit() {
   }
 }
 function refreshBar() {
-  const rowGroup = groups.find(it => it.id === active.group);
   // The same number the list and the copied text use, whatever is filtered.
-  $("position").textContent = rowGroup.label + " " + active.order + "/" + items.filter(it => it.group === active.group).length;
+  $("position").textContent = placeName(active) + " " + active.order + "/" + items.filter(it => it.group === active.group).length;
   $("step-name").textContent = active.name;
   $("finished").hidden = !completed;
   $("next").classList.toggle("finished", completed && !$("next").disabled);
@@ -223,14 +245,15 @@ function watch(it, owner) {
 }
 
 async function open(it) {
-  if (!visible(it)) filter = "all";
   active = last = it;
+  moveTo(it);
   clearFrame();
   closeNote();
   $("list").hidden = true;
   $("practice").hidden = false;
   prepared = completed = seenTalk = false;
-  const ordered = items.filter(visible), index = ordered.indexOf(it);
+  // Previous and Next stay in the stage.
+  const ordered = items.filter(other => stageOf(other) === place.stage && visible(other)), index = ordered.indexOf(it);
   $("previous").disabled = index === 0;
   $("next").disabled = index === ordered.length - 1;
   $("previous").onclick = () => choose(ordered[index - 1]);
@@ -289,8 +312,7 @@ $("handle").onclick = () => {
 };
 $("copy").onclick = async () => {
   const summary = fixText(kept, items, edition, it => {
-    const label = groups.find(group => group.id === it.group).label;
-    return [label, it.order + "번", it.name, new URL(linkTo(it.name), location.href).href].join(" · ");
+    return [placeName(it), it.order + "번", it.name, new URL(linkTo(it.name), location.href).href].join(" · ");
   });
   try {
     await navigator.clipboard.writeText(summary);

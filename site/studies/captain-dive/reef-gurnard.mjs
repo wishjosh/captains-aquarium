@@ -1,7 +1,7 @@
-import { GURNARD_ID, contains, homeOf } from "./reef-species.mjs?v=kid60";
-import { LIMIT_Z, bottom, corals, rocks, zAt } from "./reef-sea.mjs?v=kid60";
-import { BUOYS } from "./reef-buoys.mjs?v=kid60";
-import { stingrayResidents } from "./reef-stingray.mjs?v=kid60";
+import { GURNARD_ID, contains, homeOf } from "./reef-species.mjs?v=kid61";
+import { LIMIT_Z, bottom, corals, rocks, zAt } from "./reef-sea.mjs?v=kid61";
+import { BUOYS } from "./reef-buoys.mjs?v=kid61";
+import { stingrayResidents } from "./reef-stingray.mjs?v=kid61";
 
 export const GURNARD = Object.freeze({ near: 4.95, far: 8.4, steps: 3, patience: 4, crowd: 2, walkSeconds: 5.1, pauseSeconds: 1.1 });
 export const gurnardResidents = [

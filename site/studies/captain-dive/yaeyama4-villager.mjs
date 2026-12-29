@@ -1,10 +1,10 @@
 // The village goes down to the water. Nagi's single skin and the captain's bones, dressed for a day out.
-import { T } from "./yaeyama-view.mjs?v=kid60";
-import { clone } from "../faceted-habitat/runtime/vendor/SkeletonUtils.js?v=kid60";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid60";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid60";
+import { T } from "./yaeyama-view.mjs?v=kid61";
+import { clone } from "../faceted-habitat/runtime/vendor/SkeletonUtils.js?v=kid61";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid61";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid61";
 
-const { dress, wardrobe } = await sceneModule(new URL("./yaeyama4-wardrobe.mjs?v=kid60", import.meta.url));
+const { dress, wardrobe } = await sceneModule(new URL("./yaeyama4-wardrobe.mjs?v=kid61", import.meta.url));
 
 const { sin, cos, max, min } = Math;
 
