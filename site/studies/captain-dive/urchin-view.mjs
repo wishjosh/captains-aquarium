@@ -1,7 +1,7 @@
-import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid59";
-import { restorationKelp } from "./reef-robot.mjs?v=kid59";
-import { growth, patches } from "./urchin-rules.mjs?v=kid59";
-import { paint } from "./palette.mjs?v=kid59";
+import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid60";
+import { restorationKelp } from "./reef-robot.mjs?v=kid60";
+import { growth, patches } from "./urchin-rules.mjs?v=kid60";
+import { paint } from "./palette.mjs?v=kid60";
 
 const flat = (T, color, more) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .8, ...more });
 function part(T, root, geometry, material, [x, y, z], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0]) {

@@ -2,13 +2,13 @@
 // stacks the middle column, each leg into the hole below; then the frame goes over the side on its rope. The boat is drawn
 // along until nothing alive lies under it, and while the hand presses the frame goes down; let go near the bottom, it sits
 // down softly. The sea is cut open under the boat, one scene from the deck to the sand.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid59";
-import { LOOK, bits, closeCoral, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid59";
-import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid59";
-import { BED, LOWER, STACK, lowerStep, newLower, newPick, onCoral, pickStep, placeAt, sail } from "./yaeyama4-hands-rules.mjs?v=kid59";
-import { LOOK4, REST, reacher, restShape } from "./yaeyama4-hands-shapes.mjs?v=kid59";
-import { loadLife } from "./yaeyama-life.mjs?v=kid59";
-import { paint } from "./palette.mjs?v=kid59";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid60";
+import { LOOK, bits, closeCoral, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid60";
+import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid60";
+import { BED, LOWER, STACK, lowerStep, newLower, newPick, onCoral, pickStep, placeAt, sail } from "./yaeyama4-hands-rules.mjs?v=kid60";
+import { LOOK4, REST, reacher, restShape } from "./yaeyama4-hands-shapes.mjs?v=kid60";
+import { loadLife } from "./yaeyama-life.mjs?v=kid60";
+import { paint } from "./palette.mjs?v=kid60";
 
 const words = {
   stack: "받침의 다리를 구멍에 끼워요.", swing: "틀을 줄에 매달아요.", pick: "좌우로 끌어 빈 자리를 찾아요.", coral: "여기는 산호가 살아요.",

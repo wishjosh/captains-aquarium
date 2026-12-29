@@ -1,5 +1,5 @@
-import { items, groups, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid59";
-import { words, noteLength, readMarks, toFix, fixText } from "./check-marks.mjs?v=kid59";
+import { items, groups, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid60";
+import { words, noteLength, readMarks, toFix, fixText } from "./check-marks.mjs?v=kid60";
 
 const $ = id => document.getElementById(id);
 const markKey = "captain-check-marks";
@@ -88,7 +88,7 @@ let pictures;
 function photos() {
   pictures ??= Promise.all(photoFiles.map(async name => {
     const image = new Image();
-    image.src = name + "?v=kid59";
+    image.src = name + "?v=kid60";
     await image.decode();
     const scale = Math.min(1, 384 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");

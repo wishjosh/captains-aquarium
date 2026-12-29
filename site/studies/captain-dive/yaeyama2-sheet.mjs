@@ -2,10 +2,10 @@
 // each coral with its number, and under them ten corals of the thicket as they were in summer and as they are now.
 // One that did not come back is another shape: broken stubs under dull green fur. A touch ends it.
 // The fourth chapter ends with four pages, a year of them, and no tens: the pages are taller then, and lie in the middle.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid59";
-import { LOOK, closeCoral, colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid59";
-import { CARD, clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid59";
-import { paint } from "./palette.mjs?v=kid59";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid60";
+import { LOOK, closeCoral, colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid60";
+import { CARD, clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid60";
+import { paint } from "./palette.mjs?v=kid60";
 
 const KINDS = ["branch", "table", "mound"], STATES = ["well", "pale", "white", "lost"];
 const words = { laid: "세 장을 나란히 놓았어요.", year: "네 계절을 나란히 놓았어요.", both: "돌아오지 못한 산호도 있어요.", thicket: name => `${name} 덤불`, lost: "돌아오지 못한 산호 ▾" };

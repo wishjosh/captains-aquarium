@@ -1,9 +1,9 @@
-import { journeyGeneration } from "./reef-settings.mjs?v=kid59";
-import { own, plain, whole } from "./yaeyama-values.mjs?v=kid59";
-import { againThree, isStep3, readThree, stepOver3, togetherThree } from "./yaeyama3-rules.mjs?v=kid59";
-import { ALIVE as springClams, againFour, isStep4, readFour, stepOver4, togetherFour } from "./yaeyama4-rules.mjs?v=kid59";
-import { againKume, isStep5, readKume, togetherKume } from "./yaeyama5-rules.mjs?v=kid59";
-import { againTwo, isStep2, readTwo, stepOver2, togetherTwo } from "./yaeyama2-rules.mjs?v=kid59";
+import { journeyGeneration } from "./reef-settings.mjs?v=kid60";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid60";
+import { againThree, isStep3, readThree, stepOver3, togetherThree } from "./yaeyama3-rules.mjs?v=kid60";
+import { ALIVE as springClams, againFour, isStep4, readFour, stepOver4, togetherFour } from "./yaeyama4-rules.mjs?v=kid60";
+import { againKume, isStep5, readKume, togetherKume } from "./yaeyama5-rules.mjs?v=kid60";
+import { againTwo, isStep2, readTwo, stepOver2, togetherTwo } from "./yaeyama2-rules.mjs?v=kid60";
 
 // Chapter one of Yaeyama, "the weir at low tide": its nine steps in order, what each one leaves in the
 // record, and what to do now. No page and no drawing.

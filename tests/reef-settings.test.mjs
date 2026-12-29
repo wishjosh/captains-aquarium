@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid59";
-import { needsOpening } from "../site/studies/captain-dive/reef-talk.mjs?v=kid59";
-import { bindSettings, clearJourney, journeyKey as key, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid59";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid60";
+import { needsOpening } from "../site/studies/captain-dive/reef-talk.mjs?v=kid60";
+import { bindSettings, clearJourney, journeyKey as key, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid60";
 
 function storage() {
   const data = new Map([

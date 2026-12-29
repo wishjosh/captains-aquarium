@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { moonlight } from "../site/studies/captain-dive/yaeyama3-night.mjs?v=kid59";
+import { moonlight } from "../site/studies/captain-dive/yaeyama3-night.mjs?v=kid60";
 
 // What the renderer does (three.js r180, getProgram): one program for each key, made once, and one set of values for the
 // material, that of the program which was made last.

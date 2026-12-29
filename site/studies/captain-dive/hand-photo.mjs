@@ -1,11 +1,11 @@
-import { focusFrame, focusTime, photoInstructions, releasePhoto } from "./hand-photo-rules.mjs?v=kid59";
+import { focusFrame, focusTime, photoInstructions, releasePhoto } from "./hand-photo-rules.mjs?v=kid60";
 
 export function handPhoto(hud, button, { start = () => true, accepts = () => true, guide = () => true } = {}) {
   if (!document.getElementById("hand-photo-style")) {
     const css = document.createElement("link");
     css.id = "hand-photo-style";
     css.rel = "stylesheet";
-    css.href = new URL("./hand-photo.css?v=kid59", import.meta.url);
+    css.href = new URL("./hand-photo.css?v=kid60", import.meta.url);
     document.head.append(css);
   }
   const frame = document.createElement("div"), tip = document.createElement("span");

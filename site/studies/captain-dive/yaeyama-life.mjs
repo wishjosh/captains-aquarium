@@ -1,13 +1,13 @@
 // The living things about the weir and the child of the village: loadLife(ids) opens only what is asked for,
 // and make(id, options) gives one THREE.Object3D whose node.userData.update(dt, state) moves it.
 // Everything faces +Z with +Y up, like the game's fish.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid59";
-import { paint } from "./palette.mjs?v=kid59";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid60";
+import { paint } from "./palette.mjs?v=kid60";
 
 const LOOK = paint.okinawaLife;
 const here = path => new URL(path, import.meta.url).href;
 const RIG = "../faceted-habitat/assets/RedSnapper-source.glb";
-const fish = () => import("../faceted-habitat/yaeyama-fish.mjs?v=kid59");
+const fish = () => import("../faceted-habitat/yaeyama-fish.mjs?v=kid60");
 const load = path => new GLTFLoader().loadAsync(here(path));
 
 export async function loadLife(ids) {
@@ -15,10 +15,10 @@ export async function loadLife(ids) {
   const [school, rig, person, kid, shore, bunch] = await Promise.all([
     want("goatfish", "cyanea") ? fish() : null,
     want("goatfish", "cyanea", "rabbitfishShoal") ? load(RIG) : null,
-    want("nagi") ? import("./yaeyama-nagi.mjs?v=kid59") : null,
-    want("nagi") ? load("../faceted-habitat/assets/nagi-rigged.glb?v=kid59") : null,
-    want("clam", "linckia", "getto", "field") ? import("../faceted-habitat/yaeyama-shore.mjs?v=kid59") : null,
-    want("cyanea", "rabbitfishShoal") ? import("../faceted-habitat/yaeyama-shoal.mjs?v=kid59") : null,
+    want("nagi") ? import("./yaeyama-nagi.mjs?v=kid60") : null,
+    want("nagi") ? load("../faceted-habitat/assets/nagi-rigged.glb?v=kid60") : null,
+    want("clam", "linckia", "getto", "field") ? import("../faceted-habitat/yaeyama-shore.mjs?v=kid60") : null,
+    want("cyanea", "rabbitfishShoal") ? import("../faceted-habitat/yaeyama-shoal.mjs?v=kid60") : null,
   ]);
   const makers = {
     goatfish: options => school.createYaeyamaFish(rig, { kind: "goatfish", colours: LOOK.goatfish, ...options }),

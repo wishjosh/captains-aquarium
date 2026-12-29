@@ -1,6 +1,6 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {createRockBream} from './rock-bream-model.mjs?v=kid59';
-import {colourSnapper} from './snapper-appearance.mjs?v=kid59';
+import {createRockBream} from './rock-bream-model.mjs?v=kid60';
+import {colourSnapper} from './snapper-appearance.mjs?v=kid60';
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
 export const COASTAL_ART_VERSION='2026-12-11-fish-2';
 export const COASTAL_FORMS={
