@@ -1,13 +1,15 @@
 // What the lagoon behind the weir looks like: the sand seen through clear water, the piled
 // wall, the corals and the reef's far edge. Every kind of thing is one mesh drawn in one call.
+// The height of the water and the light are two numbers of the view: everything here follows them.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { bottom, CORALS, STONES, THICKETS, WEIR, WALLS, FIELD, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid56";
-import { paint as tones } from "./palette.mjs?v=kid56";
+import { bottom, CORALS, STONES, THICKETS, WEIR, WALLS, FIELD, PLACES, ROCK, BOULDERS, NOOKS, MEADOWS, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid57";
+import { paint as tones } from "./palette.mjs?v=kid57";
 
 export { T };
 // The colours of this sea. Jeju is soda blue over dark rock; this is pale jade over white sand,
 // in warm morning light. Corals keep to the browns, greens, blues and purples of living coral.
 export const LOOK = tones.okinawa;
+const EVENING = tones.okinawaEvening;
 // The look down of the Jeju chapters: the same slant, distance and width.
 const SLANT = [13.6, 13];
 export const VIEW = Object.freeze({ pitch: Math.atan2(...SLANT), back: Math.hypot(...SLANT), width: 9.65, ahead: 3, ease: 8 });
@@ -20,19 +22,18 @@ const colour = c => new T.Color(c);
 
 // Lambert with the sea added: what lies under water takes the water's colour by its depth,
 // and a coral's growing tips are pale.
-function seaMaterial({ tips = false } = {}) {
+function seaMaterial(water, { tips = false } = {}) {
   const material = new T.MeshLambertMaterial({ vertexColors: true });
   material.onBeforeCompile = s => {
-    s.uniforms.seaColour = { value: colour(LOOK.sea) };
-    s.uniforms.tipColour = { value: colour(LOOK.tip) };
-    s.vertexShader = (tips ? "attribute float tip;\n" : "") + "uniform vec3 seaColour, tipColour;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+    Object.assign(s.uniforms, { seaColour: water.sea, level: water.level, pale: water.pale, tipColour: { value: colour(LOOK.tip) } });
+    s.vertexShader = (tips ? "attribute float tip;\n" : "") + "uniform vec3 seaColour, tipColour; uniform float level, pale;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
       #ifdef USE_INSTANCING
         vec4 seaAt = modelMatrix * instanceMatrix * vec4(transformed, 1.);
       #else
         vec4 seaAt = modelMatrix * vec4(transformed, 1.);
       #endif
-      ${tips ? "vColor.rgb = mix(vColor.rgb, tipColour, tip);" : ""}
-      vColor.rgb = mix(vColor.rgb * mix(1., .93, step(seaAt.y, 0.)), seaColour, clamp(-seaAt.y / 2.8, 0., 1.) * .3);`);
+      ${tips ? "vColor.rgb = mix(vColor.rgb, tipColour, max(tip, pale));" : ""}
+      vColor.rgb = mix(vColor.rgb * mix(1., .93, step(seaAt.y, level)), seaColour, clamp((level - seaAt.y) / 2.8, 0., 1.) * .3);`);
   };
   return material;
 }
@@ -147,7 +148,7 @@ function wallStone() {
 }
 
 // The floor: fine where the captain goes, coarse out to where the screen ends.
-function seaFloor(scene, tide) {
+function seaFloor(scene, tide, water) {
   const line = (from, to, fineFrom, fineTo, fine, coarse) => {
     const list = [];
     for (let v = from; v < to - 1e-6; v += v >= fineFrom - 1e-6 && v < fineTo - 1e-6 ? fine : coarse) list.push(v);
@@ -155,37 +156,22 @@ function seaFloor(scene, tide) {
     return list;
   };
   const xs = line(-36, 36, -16, 16, .5, 2.5), zs = line(-46, 28.5, -24, 18, .5, 2.75);
-  const position = [], colours = [], index = [], c = new T.Color(), rock = new T.Color();
-  const stops = LOOK.depths.map(([d, hex]) => [d, colour(hex)]);
-  const sand = colour(LOOK.sand), wet = colour(LOOK.wet), reefRock = colour(LOOK.reefRock), crest = colour(LOOK.crest), crestDark = colour(LOOK.crestDark);
-  const through = (base, depth) => {
-    let i = 1;
-    while (i < stops.length - 1 && stops[i][0] < depth) i++;
-    return base.copy(stops[i - 1][1]).lerp(stops[i][1], clamp((depth - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]), 0, 1));
-  };
+  // What does not change with the water is kept at each corner: its grain, how much coral ground or bared reef it is, and the red earth.
+  const position = [], mark = [], soil = [], index = [];
   for (const [j, z] of zs.entries()) for (const [i, x] of xs.entries()) {
-    const y = bottom(x, z), n = i * 131 + j * 977, grain = seed(n);
-    position.push(x, y, z);
-    if (y > 0) c.copy(wet).lerp(sand, ease(.01, .24, y));
-    else {
-      through(c, -y);
-      // Reef rock and rubble under a thicket: the dark ground that says "coral here".
-      let stand = 0;
-      for (const t of THICKETS) stand = Math.max(stand, ease(t.r * 1.12, t.r * .6, Math.hypot(x - t.x, z - t.z)));
-      const { off } = weirAt(x, z);
-      if (z < WEIR.z + 1) stand = Math.max(stand, .5 * ease(1.7, .5, Math.abs(off)) * (grain > .45 ? 1 : .35));
-      rock.copy(reefRock).lerp(c, clamp(-y / 3.4, 0, .6));
-      c.lerp(rock, stand * (.5 + .22 * grain));
-    }
+    const grain = seed(i * 131 + j * 977);
+    position.push(x, bottom(x, z), z);
+    // Reef rock and rubble under a thicket: the dark ground that says "coral here".
+    let stand = 0;
+    for (const t of THICKETS) stand = Math.max(stand, ease(t.r * 1.12, t.r * .6, Math.hypot(x - t.x, z - t.z)));
+    if (z < WEIR.z + 1) stand = Math.max(stand, .5 * ease(1.7, .5, Math.abs(weirAt(x, z).off)) * (grain > .45 ? 1 : .35));
     // The reef's edge, bared by the low tide: brown coral rock in broad patches, darker where it is wet.
-    const bare = ease(-14.8, -16.2, z) * ease(1.1, .25, Math.max(0, -y)) * ease(FIELD.surf - 1.6, FIELD.surf + .3, z);
-    if (bare > 0) {
-      const patch = .5 + .5 * Math.sin(x * .9 + 1.7 * Math.sin(z * 1.1)) * Math.sin(z * 1.3 + 1.2 * Math.sin(x * .7));
-      rock.copy(crest).lerp(crestDark, patch).multiplyScalar(.9 + .2 * grain);
-      c.lerp(rock, bare * (.82 + .18 * patch));
-    }
-    c.multiplyScalar(.955 + .06 * grain);
-    colours.push(c.r, c.g, c.b);
+    const bare = ease(-14.8, -16.2, z) * ease(FIELD.surf - 1.6, FIELD.surf + .3, z);
+    const patch = .5 + .5 * Math.sin(x * .9 + 1.7 * Math.sin(z * 1.1)) * Math.sin(z * 1.3 + 1.2 * Math.sin(x * .7));
+    mark.push(grain, stand * (.5 + .22 * grain), bare * (.82 + .18 * patch), patch);
+    // Earth washed down from the fields has settled in the corner of the wall, thickest by the beach.
+    const far = Math.hypot((x - PLACES.soil.x) * .8, z - PLACES.soil.z - .2 * Math.sin(x * 2.3));
+    soil.push(ease(1.9, .5, far) * (.6 + .25 * grain));
     if (i && j) {
       const a = (j - 1) * xs.length + i - 1, b = a + 1, d = j * xs.length + i - 1, e = d + 1;
       index.push(a, d, b, b, d, e);
@@ -193,19 +179,29 @@ function seaFloor(scene, tide) {
   }
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
-  g.setAttribute("color", new T.Float32BufferAttribute(colours, 3));
+  g.setAttribute("mark", new T.Float32BufferAttribute(mark, 4));
+  g.setAttribute("soil", new T.Float32BufferAttribute(soil, 1));
   g.setIndex(index);
   g.computeVertexNormals();
-  const material = new T.MeshLambertMaterial({ vertexColors: true });
+  const material = new T.MeshLambertMaterial(), fixed = Object.fromEntries(["reefRock", "crest", "crestDark", "soil"].map(role => [role + "Tone", { value: colour(LOOK[role]) }]));
   material.onBeforeCompile = s => {
-    s.uniforms.tide = tide;
-    s.vertexShader = "varying vec3 bed;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nbed = position;");
+    Object.assign(s.uniforms, fixed, { tide, level: water.level, stops: water.stops, sandTone: water.sand, wetTone: water.wet });
+    s.vertexShader = `attribute vec4 mark; attribute float soil; uniform float level; uniform vec4 stops[7];
+      uniform vec3 sandTone, wetTone, reefRockTone, crestTone, crestDarkTone, soilTone; varying vec3 bed, ground;
+` + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+      float over = position.y - level, depth = max(0., -over);
+      vec3 through = stops[0].rgb;
+      for (int i = 1; i < 7; i++) through = mix(through, stops[i].rgb, clamp((depth - stops[i - 1].a) / (stops[i].a - stops[i - 1].a), 0., 1.));
+      ground = over > 0. ? mix(wetTone, sandTone, smoothstep(.01, .24, over)) : mix(through, mix(reefRockTone, through, min(depth / 3.4, .6)), mark.y);
+      ground = mix(ground, mix(crestTone, crestDarkTone, mark.w) * (.9 + .2 * mark.x), mark.z * (1. - smoothstep(.25, 1.1, depth)));
+      ground = mix(ground, mix(soilTone, through, min(depth / 1.6, .5)), soil) * (.955 + .06 * mark.x);
+      bed = vec3(position.x, over, position.z);`);
     // Sunlight netted on the floor, brighter as the water deepens; fine ripples in the sand of the shallows.
-    s.fragmentShader = "uniform float tide; varying vec3 bed;\n" + s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+    s.fragmentShader = "uniform float tide; varying vec3 bed, ground;\n" + s.fragmentShader.replace("#include <color_fragment>", `
       float net = sin(bed.x * 2.3 + sin(bed.z * 1.9 + tide * .5)) + sin(bed.z * 2.05 + sin(bed.x * 2.4 - tide * .33));
       float wetness = smoothstep(.02, -.1, bed.y), deep = smoothstep(0., 1.5, -bed.y);
       float ripple = sin(bed.z * 9. + 1.2 * sin(bed.x * 1.6) + .5 * sin(bed.x * 4.));
-      diffuseColor.rgb *= (1. + wetness * (.05 + .17 * deep) * (smoothstep(1.3, 1.86, net) - .18)) * (1. + .04 * ripple * (1. - deep));`);
+      diffuseColor.rgb = ground * (1. + wetness * (.05 + .17 * deep) * (smoothstep(1.3, 1.86, net) - .18)) * (1. + .04 * ripple * (1. - deep));`);
   };
   const floor = new T.Mesh(g, material);
   floor.name = "floor";
@@ -214,7 +210,7 @@ function seaFloor(scene, tide) {
 }
 
 // The water's own face: a thin pale film with glints, and white where it meets the beach.
-function waterFace(scene, tide) {
+function waterFace(scene, tide, water) {
   const material = new T.MeshBasicMaterial({ color: LOOK.water, transparent: true, opacity: .15, depthWrite: false });
   material.onBeforeCompile = s => {
     s.uniforms.tide = tide;
@@ -226,22 +222,30 @@ function waterFace(scene, tide) {
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), glint);
       diffuseColor.a = mix(diffuseColor.a, .8, glint);`);
   };
-  const water = new T.Mesh(new T.PlaneGeometry(74, 80), material);
-  water.rotation.x = -Math.PI / 2;
-  water.position.set(0, 0, -9);
-  water.renderOrder = 2;
-  water.name = "water";
-  scene.add(water);
+  const face = new T.Mesh(new T.PlaneGeometry(74, 80), material);
+  face.rotation.x = -Math.PI / 2;
+  face.position.set(0, 0, -9);
+  face.renderOrder = 2;
+  face.name = "water";
+  scene.add(face);
   // The wash on the beach, lapping in and out a hand's width.
-  const strip = [], ids = [];
-  for (let x = -36, n = 0; x <= 36; x += .75, n++) {
-    let low = 11, high = 21;
-    for (let i = 0; i < 18; i++) { const mid = (low + high) / 2; if (bottom(x, mid) < 0) low = mid; else high = mid; }
-    strip.push(x, .025, low - .16 - .07 * seed(n), x, .03, low + .05);
-    if (n) ids.push(n * 2 - 2, n * 2 - 1, n * 2, n * 2, n * 2 - 1, n * 2 + 1);
+  const ids = [], strip = new T.Float32BufferAttribute(new Float32Array(97 * 6), 3);
+  const lay = level => {
+    for (let n = 0; n < 97; n++) {
+      const x = -36 + n * .75;
+      let low = 11, high = 27;
+      for (let i = 0; i < 16; i++) { const mid = (low + high) / 2; if (bottom(x, mid) < level) low = mid; else high = mid; }
+      strip.setXYZ(n * 2, x, level + .025, low - .16 - .07 * seed(n));
+      strip.setXYZ(n * 2 + 1, x, level + .03, low + .05);
+    }
+    strip.needsUpdate = true;
+  };
+  lay(0);
+  for (let n = 1; n < 97; n++) {
+    ids.push(n * 2 - 2, n * 2 - 1, n * 2, n * 2, n * 2 - 1, n * 2 + 1);
   }
   const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(strip, 3));
+  g.setAttribute("position", strip);
   g.setIndex(ids);
   const foam = new T.MeshBasicMaterial({ color: LOOK.foam, transparent: true, opacity: .8, depthWrite: false });
   foam.onBeforeCompile = s => {
@@ -251,7 +255,9 @@ function waterFace(scene, tide) {
   const wash = new T.Mesh(g, foam);
   wash.renderOrder = 3;
   wash.name = "wash";
+  wash.frustumCulled = false;
   scene.add(wash);
+  return { face, material, foam, lay };
 }
 
 function instances(scene, name, geometry, material, list, place) {
@@ -271,8 +277,8 @@ function instances(scene, name, geometry, material, list, place) {
   return mesh;
 }
 
-function corals(scene) {
-  const material = seaMaterial({ tips: true });
+function corals(scene, water) {
+  const material = seaMaterial(water, { tips: true });
   const shapes = [branchingCoral(), tableCoral(), moundCoral()], names = ["coral-branching", "coral-table", "coral-mound"];
   const rise = [.66, .6, .62]; // how tall a kind stands for its width
   shapes.forEach((shape, kind) => instances(scene, names[kind], shape, material, CORALS.filter(c => c.kind === kind), (c, o, i) => {
@@ -293,7 +299,7 @@ function corals(scene) {
   shadows.renderOrder = 1;
 }
 
-function weir(scene) {
+function weir(scene, water) {
   const loose = [];
   // Rubble that fell from the wall and coral gravel thrown up on the beach.
   for (let i = 0; i < 150; i++) {
@@ -304,7 +310,18 @@ function weir(scene) {
     const s = .1 + .17 * seed(i * 10.9);
     loose.push({ x, z, y: bottom(x, z) + s * .2, s, wide: 1 + .6 * seed(i * 12.7), flat: .5 + .2 * seed(i * 14.3), turn: seed(i * 16.1) * 6.28, tip: 0, shade: i % 4 });
   }
-  instances(scene, "weir-stones", wallStone(), seaMaterial(), [...STONES, ...loose], (s, o, i) => {
+  // Rubble of dead coral where the all-blue damselfish live.
+  for (const [k, home] of NOOKS.entries()) for (let i = 0; i < 9; i++) {
+    const n = k * 23 + i, a = i * 2.4 + k, far = .12 + .5 * seed(n * 3.1), s = .1 + .12 * seed(n * 4.7), x = home.x + Math.cos(a) * far, z = home.z + Math.sin(a) * far;
+    loose.push({ x, z, y: bottom(x, z) + s * .25, s, wide: 1.2 + .8 * seed(n * 6.3), flat: .55, turn: seed(n * 8.9) * 6.28, tip: .2, shade: i % 3 });
+  }
+  // The rounded rocks out on the sand.
+  for (const [k, b] of BOULDERS.entries()) {
+    const y = bottom(b.x, b.z), tall = b.top - y;
+    loose.push({ x: b.x, z: b.z, y: y + tall * .32, s: b.r * 1.9, wide: 1, flat: tall * 1.35 / (b.r * 1.9), turn: k * 1.9, tip: .06, shade: 1 });
+    loose.push({ x: b.x + b.r * .8, z: b.z + b.r * .45, y: y + .12, s: b.r * .8, wide: 1.1, flat: .8, turn: k + 2.3, tip: .1, shade: 3 });
+  }
+  instances(scene, "weir-stones", wallStone(), seaMaterial(water), [...STONES, ...loose], (s, o, i) => {
     o.position.set(s.x, s.y, s.z);
     o.rotation.set(s.tip, s.turn, s.tip * .7);
     o.scale.set(s.s * s.wide, s.s * s.flat, s.s);
@@ -371,6 +388,87 @@ function surf(scene, tide) {
     o.scale.set(f.wide, 1, f.deep);
   });
   mesh.renderOrder = 3;
+  return [line, mesh];
+}
+
+// Seagrass: narrow blades in tufts, bent over by the water.
+function seagrass(scene, water, tide) {
+  const position = [], shade = [], blade = new T.Color();
+  const tufts = MEADOWS.flatMap((m, patch) => {
+    const many = Math.round(m.rx * m.rz * 68);
+    return Array.from({ length: many }, (_, i) => ({ x: m.x + Math.cos(i * 2.4 + patch) * Math.sqrt((i + .5) / many) * m.rx, z: m.z + Math.sin(i * 2.4 + patch) * Math.sqrt((i + .5) / many) * m.rz }));
+  });
+  for (const [i, { x: cx, z: cz }] of tufts.entries()) {
+    const y = bottom(cx, cz) - .01;
+    for (let k = 0; k < 4; k++) {
+      const n = i * 4 + k, turn = seed(n * 2.3) * 6.28, long = .2 + .16 * seed(n * 3.7), wide = .02, sx = Math.cos(turn) * wide, sz = Math.sin(turn) * wide;
+      const lean = -.5 + seed(n * 5.1) * 1.4, tx = cx + Math.cos(turn + 1.6) * long * .5 * lean + .1, tz = cz + Math.sin(turn + 1.6) * long * .5 * lean;
+      position.push(cx - sx, y, cz - sz, cx + sx, y, cz + sz, tx, y + long, tz);
+      blade.set(LOOK.grass[n % 3]);
+      for (const dark of [.72, .72, 1.06]) shade.push(blade.r * dark, blade.g * dark, blade.b * dark);
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
+  g.setAttribute("color", new T.Float32BufferAttribute(shade, 3));
+  g.setAttribute("normal", new T.Float32BufferAttribute(position.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+  const material = seaMaterial(water);
+  material.side = T.DoubleSide;
+  const sway = material.onBeforeCompile;
+  material.onBeforeCompile = s => {
+    sway(s);
+    s.uniforms.tide = tide;
+    s.vertexShader = "uniform float tide;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+      transformed.x += float(gl_VertexID % 3 == 2) * .05 * sin(tide * 1.4 + position.x * 3. + position.z * 2.);`);
+  };
+  const grass = new T.Mesh(g, material);
+  grass.name = "seagrass";
+  scene.add(grass);
+}
+
+// The flat rock outside the gap, with the ten holes the grown-ups cut for the young clams, and the net over it.
+function clamRock(scene, water) {
+  const top = new T.CylinderGeometry(ROCK.r * .86, ROCK.r, .62, 10, 1).toNonIndexed(), p = top.attributes.position, shade = [];
+  for (let i = 0; i < p.count; i++) {
+    const a = Math.atan2(p.getZ(i), p.getX(i)), far = Math.hypot(p.getX(i), p.getZ(i)), k = far > .1 ? .9 + .2 * seed(Math.round((a + 9) * 10 / 6.2832) * 3.7) : 1;
+    p.setX(i, p.getX(i) * k);
+    p.setZ(i, p.getZ(i) * k);
+    const s = p.getY(i) > 0 ? 1 : .74;
+    shade.push(s, s, s);
+  }
+  top.setAttribute("color", new T.Float32BufferAttribute(shade, 3));
+  top.computeVertexNormals();
+  const material = seaMaterial(water);
+  material.color.set(LOOK.stones[0]);
+  const rock = new T.Mesh(top, material);
+  rock.position.set(ROCK.x, ROCK.top - .31, ROCK.z);
+  rock.name = "clam-rock";
+  scene.add(rock);
+  const spots = Array.from({ length: 10 }, (_, i) => {
+    const inner = i > 6, a = inner ? (i - 7) * 2.094 + .5 : i * .8976;
+    return { x: ROCK.x + Math.cos(a) * ROCK.r * (inner ? .24 : .58), z: ROCK.z + Math.sin(a) * ROCK.r * (inner ? .24 : .58) };
+  });
+  const holes = instances(scene, "clam-holes", new T.CircleGeometry(.075, 9).rotateX(-Math.PI / 2), new T.MeshBasicMaterial(), spots, (h, o) => { o.position.set(h.x, ROCK.top + .012, h.z); return [LOOK.hole]; });
+  const lines = [], half = ROCK.r * .74;
+  for (let i = -4; i <= 4; i++) {
+    const at = i / 4 * half, reach = Math.sqrt(Math.max(0, (half * 1.12) ** 2 - at * at));
+    lines.push(-reach, 0, at, reach, 0, at, at, 0, -reach, at, 0, reach);
+  }
+  const net = new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(lines, 3)),
+    new T.LineBasicMaterial({ color: LOOK.net, transparent: true, opacity: .85 }));
+  net.position.set(ROCK.x, ROCK.top + .1, ROCK.z);
+  net.visible = false;
+  net.name = "clam-net";
+  scene.add(net);
+  // With the clams in, each hole shows the bright lips of a small shell under the net.
+  const lips = tones.okinawaLife.clam.lips.map(lip => lip.main), tint = new T.Color();
+  return {
+    set planted(value) {
+      net.visible = value;
+      spots.forEach((_, i) => holes.setColorAt(i, value ? tint.set(lips[i % lips.length]) : tint.set(LOOK.hole)));
+      holes.instanceColor.needsUpdate = true;
+    },
+  };
 }
 
 export function createView(canvas) {
@@ -380,16 +478,44 @@ export function createView(canvas) {
   const scene = new T.Scene();
   scene.background = colour(LOOK.depths.at(-1)[1]);
   scene.fog = new T.Fog(LOOK.mist, 30, 120);
-  scene.add(new T.HemisphereLight(LOOK.sky, LOOK.bounce, 1.7));
+  const daylight = new T.HemisphereLight(LOOK.sky, LOOK.bounce, 1.7);
+  scene.add(daylight);
   const sun = new T.DirectionalLight(LOOK.sun, 1.95);
   sun.position.set(...SUN);
   scene.add(sun);
-  const tide = { value: 0 };
-  seaFloor(scene, tide);
-  waterFace(scene, tide);
-  weir(scene);
-  corals(scene);
-  surf(scene, tide);
+  // Every colour the light changes, by day and in the evening.
+  const change = role => ({ now: colour(LOOK[role]), day: colour(LOOK[role]), evening: colour(EVENING[role]) });
+  const light = Object.fromEntries(["sand", "wet", "sea", "water", "foam", "mist", "sky", "bounce", "sun"].map(role => [role, change(role)]));
+  const depths = LOOK.depths.map(([depth, hex], i) => ({ depth, day: colour(hex), evening: colour(EVENING.depths[i][1]) }));
+  const water = { level: { value: 0 }, pale: { value: 0 }, sea: { value: light.sea.now }, sand: { value: light.sand.now }, wet: { value: light.wet.now },
+    stops: { value: depths.map(d => new T.Vector4(d.day.r, d.day.g, d.day.b, d.depth)) } };
+  const tide = { value: 0 }, mixed = new T.Color();
+  seaFloor(scene, tide, water);
+  const face = waterFace(scene, tide, water);
+  weir(scene, water);
+  corals(scene, water);
+  seagrass(scene, water, tide);
+  const breakers = surf(scene, tide), rock = clamRock(scene, water);
+  let dusk = 0, laid = 0;
+  function setDusk(value) {
+    if (value === dusk) return;
+    dusk = value;
+    for (const c of Object.values(light)) c.now.copy(c.day).lerp(c.evening, dusk);
+    depths.forEach((d, i) => { mixed.copy(d.day).lerp(d.evening, dusk); water.stops.value[i].set(mixed.r, mixed.g, mixed.b, d.depth); });
+    scene.background.copy(mixed);
+    scene.fog.color.copy(light.mist.now);
+    daylight.color.copy(light.sky.now);
+    daylight.groundColor.copy(light.bounce.now);
+    sun.color.copy(light.sun.now);
+    face.material.color.copy(light.water.now);
+    for (const m of [face.foam, ...breakers.map(b => b.material)]) m.color.copy(light.foam.now);
+  }
+  function setLevel(value) {
+    if (value === water.level.value) return;
+    water.level.value = value;
+    for (const o of [face.face, ...breakers]) { o.position.y = value; o.updateMatrix(); }
+    if (Math.abs(value - laid) > .004) face.lay(laid = value);
+  }
   // Nothing in the sea moves by itself: its matrices are set once.
   scene.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); });
   scene.matrixAutoUpdate = true;
@@ -413,12 +539,17 @@ export function createView(canvas) {
   new ResizeObserver(resize).observe(canvas);
   resize();
   return {
-    T, scene, camera, renderer, tide,
+    T, scene, camera, renderer, tide, rock,
+    // The height of the water in metres over the low tide, the light from day (0) to evening (1), and how far the corals have paled.
+    get level() { return water.level.value; }, set level(value) { setLevel(value); },
+    get dusk() { return dusk; }, set dusk(value) { setDusk(value); },
+    get pale() { return water.pale.value; }, set pale(value) { water.pale.value = value; },
     get size() { return { width, height }; },
     // The view goes along with the captain over the ground and does nothing else: it does not
     // turn, tilt, rise or sink, whether he walks or swims.
-    follow(p, dt, snap = false) {
-      aim.set(p.x, 0, p.z - VIEW.ahead);
+    // `ahead`: a little less while a talk covers the lower part of the picture.
+    follow(p, dt, snap = false, ahead = VIEW.ahead) {
+      aim.set(p.x, 0, p.z - ahead);
       if (snap) centre.copy(aim); else centre.lerp(aim, 1 - Math.exp(-VIEW.ease * dt));
       camera.position.copy(centre).add(offset);
       camera.lookAt(centre);
@@ -431,6 +562,20 @@ export function createView(canvas) {
     },
     draw(time) {
       tide.value = time;
+      renderer.render(scene, camera);
+    },
+    // One still picture in the shape of `canvas`, drawn by `eye`, of this sea or of a scene of its own. The page's own picture
+    // is drawn again at once, so nobody sees it change.
+    still(canvas, eye, from = scene) {
+      const wide = renderer.domElement.width, tall = renderer.domElement.height, k = Math.min(wide / canvas.width, tall / canvas.height, 2);
+      const w = Math.floor(canvas.width * k), h = Math.floor(canvas.height * k), ratio = renderer.getPixelRatio();
+      renderer.setViewport(0, 0, w / ratio, h / ratio);
+      renderer.setScissor(0, 0, w / ratio, h / ratio);
+      renderer.setScissorTest(true);
+      renderer.render(from, eye);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, width, height);
+      canvas.getContext("2d").drawImage(renderer.domElement, 0, tall - h, w, h, 0, 0, canvas.width, canvas.height);
       renderer.render(scene, camera);
     },
   };

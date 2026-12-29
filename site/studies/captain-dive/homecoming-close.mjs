@@ -1,14 +1,14 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid56";
-import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid56";
-import { boulder, brightenEyesAndHead, fishWidth } from "./care-view.mjs?v=kid56";
-import { loadReefModels } from "./reef-fish.mjs?v=kid56";
-import { KidCaptain } from "./kid-captain.mjs?v=kid56";
-import { makeBreath } from "./reef-world.mjs?v=kid56";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid56";
-import { makeRobot, restorationKelp } from "./reef-robot.mjs?v=kid56";
-import { releaseState, rubBubble, waitForFish } from "./homecoming-rules.mjs?v=kid56";
-import { paint } from "./palette.mjs?v=kid56";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid57";
+import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid57";
+import { boulder, brightenEyesAndHead, fishWidth } from "./care-view.mjs?v=kid57";
+import { loadReefModels } from "./reef-fish.mjs?v=kid57";
+import { KidCaptain } from "./kid-captain.mjs?v=kid57";
+import { makeBreath } from "./reef-world.mjs?v=kid57";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid57";
+import { makeRobot, restorationKelp } from "./reef-robot.mjs?v=kid57";
+import { releaseState, rubBubble, waitForFish } from "./homecoming-rules.mjs?v=kid57";
+import { paint } from "./palette.mjs?v=kid57";
 
 const smooth = t => { const x = Math.min(1, Math.max(0,t)); return x*x*(3-2*x); };
 const mix = T.MathUtils.lerp;
@@ -64,7 +64,7 @@ function peekMaterial(model) {
   };
 }
 
-const bodyPath = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid56";
+const bodyPath = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid57";
 const stonePath = "../../assets/nature/rock_largeA.glb";
 
 export async function openCloseView(canvas, glass) {

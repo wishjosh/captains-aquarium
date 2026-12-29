@@ -6,10 +6,10 @@
 // Everything here is plain numbers: the dive and the tests step the same rules.
 // What is drawn from records and what is staging: the weir is a low wall of piled basalt that fish enter with the
 // tide (records); the mouth in the wall, the currents and how the school parts are staging for the play.
-import { zAt, offshore, rocks, seaweedRocks } from "./reef-sea.mjs?v=kid56";
+import { zAt, offshore, rocks, seaweedRocks } from "./reef-sea.mjs?v=kid57";
 
-import { BUOYS } from "./reef-buoys.mjs?v=kid56";
-import { BRAKE, SHORE } from "./reef-motion.mjs?v=kid56";
+import { BUOYS } from "./reef-buoys.mjs?v=kid57";
+import { BRAKE, SHORE } from "./reef-motion.mjs?v=kid57";
 
 export const MEL = Object.freeze({
   count: 40,

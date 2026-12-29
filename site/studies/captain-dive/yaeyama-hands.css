@@ -1,0 +1,52 @@
+/* The handwork of Yaeyama's first chapter: one small scene over the whole of its host. */
+.hands-play { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: linear-gradient(var(--sky), var(--water)); color: var(--text);
+  font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.hands-play [hidden] { display: none !important; }
+.hands-play > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .25s; }
+.hands-play.ready > canvas { opacity: 1; }
+.hands-top { position: absolute; z-index: 3; inset: 0 0 auto; padding: max(12px, env(safe-area-inset-top)) 12px 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hands-top .key { pointer-events: auto; }
+.hands-line { align-self: center; box-sizing: border-box; margin: 0; max-width: 100%; padding: 8px 16px; border-radius: 18px; background: var(--paper); box-shadow: var(--lift);
+  font-size: 17px; font-weight: 750; line-height: 1.3; text-align: center; text-wrap: balance; }
+.hands-line.good { background: var(--mint); color: var(--mint-text); }
+.hands-over { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.hands-finger { position: absolute; z-index: 2; left: 0; top: 0; width: 46px; height: 58px; margin: -4px 0 0 -18px; pointer-events: none; opacity: 0; filter: drop-shadow(0 2px 3px var(--cast)); }
+.hands-finger svg { display: block; width: 100%; height: 100%; }
+@media (min-aspect-ratio: 1/1) {
+  .hands-top { flex-direction: row; align-items: center; }
+  .hands-line { margin-inline: auto; }
+  /* The writing stays in the middle of the screen beside the button. */
+  .hands-top::after { content: ""; flex: 0 1 84px; }
+}
+
+/* A number that goes with a thing: the ruler's, the thermometer's. */
+.hands-number { position: absolute; left: 0; top: 0; padding: 3px 10px; border: 2px solid var(--butter-edge); border-radius: 14px; background: var(--paper);
+  font-size: 20px; font-weight: 850; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hands-number small { display: block; font-size: 12px; font-weight: 700; color: var(--text-soft); }
+.hands-number.good { border-color: var(--mint-text); background: var(--mint); color: var(--mint-text); animation: hands-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.hands-number.quiet { border-color: var(--cloud-edge); font-size: 14px; }
+@keyframes hands-pop { 0% { scale: .7; } 60% { scale: 1.18; } 100% { scale: 1; } }
+
+/* The colour card and the glass that shows the coral beside it. */
+.hands-card { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1; display: flex; box-sizing: border-box; padding: 7px; border-radius: 16px;
+  background: var(--paper); box-shadow: 0 6px 0 var(--paper-side), 0 10px 12px var(--cast); pointer-events: none; transform: translateX(-50%); }
+.hands-card i { position: relative; width: var(--cell); height: var(--tallness); box-sizing: border-box; font-style: normal; }
+.hands-card i:first-child { border-radius: 10px 0 0 10px; }
+.hands-card i:last-child { border-radius: 0 10px 10px 0; }
+.hands-card i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--polyps); opacity: .55; }
+.hands-card b { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); min-width: 24px; padding: 1px 4px; box-sizing: border-box; border-radius: 9px; background: var(--paper);
+  font-size: 15px; font-weight: 850; line-height: 1.3; text-align: center; }
+.hands-card i.now b { background: var(--butter); }
+.hands-glass { position: absolute; left: 50%; z-index: 2; width: var(--glass); height: calc(var(--glass) / 2); margin-left: calc(var(--glass) / -2); overflow: hidden;
+  border-radius: 999px 999px 0 0; box-sizing: border-box; border: 5px solid var(--paper); border-bottom: 0; pointer-events: none; }
+.hands-glass::before { content: ""; position: absolute; inset: 0; background: var(--polyps); opacity: .55; }
+.hands-rim { position: absolute; left: 50%; z-index: 3; width: var(--glass); height: var(--glass); margin-left: calc(var(--glass) / -2); box-sizing: border-box; border: 5px solid var(--paper); border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper-side), inset 0 0 0 1px var(--paper-side), 0 4px 8px var(--cast); pointer-events: none; transition: border-color .2s, scale .2s; }
+.hands-rim::after { content: ""; position: absolute; inset: 9% 52% 58% 14%; border-radius: 50%; background: linear-gradient(135deg, var(--shine), var(--gloss-end)); }
+.hands-rim.same { border-color: var(--mint); scale: 1.06; }
+.hands-thread { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hands-thread path { fill: none; stroke: var(--paper); stroke-width: 4; stroke-linecap: round; }
+.hands-thread circle { fill: none; stroke: var(--paper); stroke-width: 4; }
+@media (prefers-reduced-motion: reduce) { .hands-number.good { animation: none; } .hands-play > canvas, .hands-rim { transition: none; } }

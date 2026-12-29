@@ -1,10 +1,10 @@
 // The grown-up's way to carry the record to another phone: a small door in the settings of the
 // captain's own boat. Nothing changes until "바꾸기" is pressed, and the file goes nowhere but
 // where the grown-up sends it.
-import { visitedSeason } from "./reef-season.mjs?v=kid56";
-import { plainJourney } from "./jeju-rules.mjs?v=kid56";
-import { saveBerth } from "./reef-settings.mjs?v=kid56";
-import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid56";
+import { visitedSeason } from "./reef-season.mjs?v=kid57";
+import { plainJourney } from "./jeju-rules.mjs?v=kid57";
+import { saveBerth } from "./reef-settings.mjs?v=kid57";
+import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid57";
 
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -34,7 +34,7 @@ async function hand(entries) {
 }
 
 function bind(settings, menu) {
-  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid56" }));
+  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid57" }));
   const door = button("keep-door", words.door);
   const status = make("p", { id: "keep-status" });
   status.setAttribute("role", "status");
@@ -108,9 +108,11 @@ function bind(settings, menu) {
     let now;
     try { now = summary(snapshot(localStorage)); } catch { return say(words.store); }
     const next = summary(pending);
-    const cells = s => [words.species(s.species), words.story(s), words.photos(s.photos)];
+    // The next sea has its line once either record has been there: a file without it takes it away.
+    const later = !!(now.yaeyama || next.yaeyama), rows = later ? [...words.rows, words.yaeyama] : words.rows;
+    const cells = s => [words.species(s.species), words.story(s), words.photos(s.photos), words.yaeyamaStory(s.yaeyama)];
     const mine = cells(now), theirs = cells(next);
-    body.replaceChildren(...words.rows.map((name, i) => make("tr", {},
+    body.replaceChildren(...rows.map((name, i) => make("tr", {},
       make("th", { scope: "row", textContent: name }), make("td", { textContent: mine[i] }), make("td", { textContent: theirs[i] }))));
     made.textContent = words.made(got.made);
     left.textContent = got.left ? words.left(got.left) : "";

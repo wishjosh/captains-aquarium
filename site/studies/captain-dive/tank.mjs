@@ -1,20 +1,20 @@
-import { readRestoreNote } from "./reef-restore.mjs?v=kid56";
-import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid56";
-import { forestNotePage } from "./forest-note.mjs?v=kid56";
-import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid56";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid56";
-import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid56";
-import { initialRecord } from "./reef-motion.mjs?v=kid56";
-import { tankCollection, openingTank, tanks, tankSummary } from "./tank-rules.mjs?v=kid56";
-import { countText, reefSpecies, speciesIdFrom, notebookCollection, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid56";
-import { berthFor, guideStore } from "./reef-guide.mjs?v=kid56";
-import { BUOYS } from "./reef-buoys.mjs?v=kid56";
-import { saveBerth } from "./reef-settings.mjs?v=kid56";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid56";
+import { readRestoreNote } from "./reef-restore.mjs?v=kid57";
+import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid57";
+import { forestNotePage } from "./forest-note.mjs?v=kid57";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid57";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid57";
+import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid57";
+import { initialRecord } from "./reef-motion.mjs?v=kid57";
+import { tankCollection, openingTank, tanks, tankSummary } from "./tank-rules.mjs?v=kid57";
+import { countText, reefSpecies, speciesIdFrom, notebookCollection, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid57";
+import { berthFor, guideStore } from "./reef-guide.mjs?v=kid57";
+import { BUOYS } from "./reef-buoys.mjs?v=kid57";
+import { saveBerth } from "./reef-settings.mjs?v=kid57";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid57";
 
-import { seasonNotebook } from "./reef-guide-view.mjs?v=kid56";
-import { careExhibit, readYearRecords, seasonAddress, withYearCollection, yearPages, yearProgress } from "./reef-year.mjs?v=kid56";
-import { SEASON, seasonalVisit, visitedSeason } from "./reef-season.mjs?v=kid56";
+import { seasonNotebook } from "./reef-guide-view.mjs?v=kid57";
+import { careExhibit, readYearRecords, seasonAddress, withYearCollection, yearPages, yearProgress } from "./reef-year.mjs?v=kid57";
+import { SEASON, seasonalVisit, visitedSeason } from "./reef-season.mjs?v=kid57";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -289,7 +289,7 @@ if (exhibit) {
   care.href = "care.html?day=" + exhibit.day;
   const preview = element("img", "care-preview");
   preview.alt = "";
-  preview.src = "care-preview-" + (exhibit.released ? 5 : exhibit.grown) + ".webp?v=kid56";
+  preview.src = "care-preview-" + (exhibit.released ? 5 : exhibit.grown) + ".webp?v=kid57";
   const caption = element("span", "care-caption");
   caption.append(element("b", "", exhibit.title), element("span", "", exhibit.season + " · " + exhibit.status));
   care.append(preview, caption);
@@ -453,7 +453,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid56");
+    const { createTank } = await import("./tank-scene.mjs?v=kid57");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

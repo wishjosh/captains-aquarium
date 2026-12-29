@@ -1,20 +1,21 @@
 // Carrying the captain's record to another phone: one file out, one file in.
-// Only the Jeju journey's own keys travel, and every value passes the reader the game itself uses.
+// Only the journey's own keys travel, Jeju's and Yaeyama's, and every value passes the reader the game itself uses.
 // Nothing here touches the page. A store is handed in; the file never leaves the phone by itself.
-import { journeyKey, journeyResetKey } from "./reef-settings.mjs?v=kid56";
-import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid56";
-import { initialRecord } from "./reef-motion.mjs?v=kid56";
-import { normalizeGuide } from "./reef-guide.mjs?v=kid56";
-import { storedProgress } from "./reef-compare.mjs?v=kid56";
-import { normalizeRestore } from "./reef-restore-state.mjs?v=kid56";
-import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid56";
-import { normalizeUrchin } from "./urchin-rules.mjs?v=kid56";
-import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid56";
-import { collectionProgress } from "./reef-species.mjs?v=kid56";
-import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid56";
+import { isRecordName, journeyResetKey } from "./reef-settings.mjs?v=kid57";
+import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid57";
+import { initialRecord } from "./reef-motion.mjs?v=kid57";
+import { normalizeGuide } from "./reef-guide.mjs?v=kid57";
+import { storedProgress } from "./reef-compare.mjs?v=kid57";
+import { normalizeRestore } from "./reef-restore-state.mjs?v=kid57";
+import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid57";
+import { normalizeUrchin } from "./urchin-rules.mjs?v=kid57";
+import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid57";
+import { collectionProgress } from "./reef-species.mjs?v=kid57";
+import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid57";
 
-import { yearKey, normalizeYear, isYearPhoto } from "./reef-year.mjs?v=kid56";
-import { careKey, normalizeCare } from "./care-rules.mjs?v=kid56";
+import { yearKey, normalizeYear, isYearPhoto } from "./reef-year.mjs?v=kid57";
+import { careKey, normalizeCare } from "./care-rules.mjs?v=kid57";
+import { yaeyamaKey, normalize as normalizeYaeyama, finished as yaeyamaOver } from "./yaeyama-rules.mjs?v=kid57";
 
 export const fileApp = "captain-aquarium-jeju-record";
 export const fileVersion = 1;
@@ -79,6 +80,7 @@ const carried = [
   record(todayKey, normalizeToday),
   record(yearKey, normalizeYear),
   record(careKey, normalizeCare),
+  record(yaeyamaKey, normalizeYaeyama),
   pictures(todayPhotoKey(""), rest => subjects.includes(rest)),
 ];
 // Left out on purpose: the count of fresh starts (each phone keeps its own), and what lives for one tab only
@@ -130,7 +132,10 @@ export function summary(saved) {
   const yearPhotos = Object.values(year.sea).filter(entry => isYearPhoto(entry.photo)).length;
   const inNote = Object.values(records.note.seen).filter(isPhoto).length;
   const { total } = collectionProgress(records.record.counts);
+  let yaeyama = null;
+  try { if (saved[yaeyamaKey]) { const sea = normalizeYaeyama(JSON.parse(saved[yaeyamaKey])); yaeyama = { chapter: sea.chapter, finished: yaeyamaOver(sea) }; } } catch { /* Nothing that can be read. */ }
   return {
+    ...(yaeyama ? { yaeyama } : {}),
     species: records.record.counts.filter(Boolean).length, total,
     started: progress.started, finished: progress.finished,
     chapter: progress.now ? chapterOf(progress.now).n : chapters.length,
@@ -143,7 +148,7 @@ export function summary(saved) {
 export function snapshot(store) {
   const names = Array.from({ length: store.length }, (_, i) => store.key(i));
   const kept = {};
-  for (const name of names) if (name?.startsWith(journeyKey)) kept[name] = store.getItem(name);
+  for (const name of names) if (isRecordName(name)) kept[name] = store.getItem(name);
   return kept;
 }
 const full = error => error?.name === "QuotaExceededError" || error?.code === 22 || error?.name === "NS_ERROR_DOM_QUOTA_REACHED";
@@ -201,6 +206,8 @@ export const keepWords = {
   species: n => `${n}종`,
   story: ({ started, finished, chapter }) => finished ? `${chapter}장까지 마침` : started ? `${chapter}장 하는 중` : "시작 전",
   photos: n => `${n}장`,
+  yaeyama: "야에야마",
+  yaeyamaStory: sea => sea ? sea.finished ? `${sea.chapter}장까지 마침` : `${sea.chapter}장 하는 중` : "없음",
   left: n => `이 판이 읽지 못하는 기록 ${n}개는 빼고 되살려요.`,
   ask: "지금 기록을 파일 기록으로 바꿀까요?",
   no: "그만두기", yes: "바꾸기",

@@ -1,21 +1,23 @@
 // The order here is also the order of Previous and Next.
-import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid56";
-import { initialRecord } from "./reef-motion.mjs?v=kid56";
-import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid56";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid56";
-import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid56";
-import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid56";
-import { normalizeFar, stage } from "./far-gate.mjs?v=kid56";
-import { normalizeCare, careKey } from "./care-rules.mjs?v=kid56";
-import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid56";
-import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid56";
-import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid56";
-import { guideStore } from "./reef-guide.mjs?v=kid56";
-import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid56";
-import { pastEntry } from "./reef-past.mjs?v=kid56";
+import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid57";
+import { initialRecord } from "./reef-motion.mjs?v=kid57";
+import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid57";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid57";
+import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid57";
+import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid57";
+import { normalizeFar, stage } from "./far-gate.mjs?v=kid57";
+import { normalizeCare, careKey } from "./care-rules.mjs?v=kid57";
+import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid57";
+import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid57";
+import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid57";
+import { guideStore } from "./reef-guide.mjs?v=kid57";
+import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid57";
+import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid57";
+import { pastEntry } from "./reef-past.mjs?v=kid57";
 
-export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid56";
-export const changedEdition = "kid54";
+export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid57";
+// The newest edition with changes to look at; `changes` are those of the one before, kept with its name.
+export const changedEdition = "kid57";
 const changes = [
   "첫 화면", "할아버지와 첫 이야기", "큰 물방울 이야기", "감태 박사님의 사진 부탁", "사진을 보여 드려요",
   "노트를 걸어요", "박사님과 하얀 바위 이야기", "해녀 삼촌과 만남", "깃발 꽂을 자리 찾기", "자리를 다 찾았어요",
@@ -31,14 +33,14 @@ const changes = [
 
 export const groups = Object.freeze([
   ...chapters.map(({ n, name }) => ({ id: String(n), label: n + "장", title: n + "장 · " + name })),
-  { id: "year", label: "사계절", title: "사계절" }, { id: "fish", label: "물고기", title: "물고기" },
+  { id: "year", label: "사계절", title: "사계절" }, { id: "yaeyama", label: "야에야마", title: "야에야마 1장 · 물 빠진 돌담" }, { id: "fish", label: "물고기", title: "물고기" },
 ]);
 
 const reef = "reef.html?deck=1", far = "far.html";
 const defs = [];
 function add(group, kind, name, address, options = {}) {
   const order = defs.filter(it => it.group === group).length + 1;
-  defs.push({ group, kind, name, address, order, ...(changes.includes(name) && { changed: changedEdition }), ...options });
+  defs.push({ group, kind, name, address, order, ...(changes.includes(name) && { changed: "kid54" }), ...options });
 }
 const talk = (group, name, scene, address, options) => add(group, "talk", name, address, { ...options, talk: scene });
 const play = (group, name, address, options) => add(group, "play", name, address, options);
@@ -131,7 +133,6 @@ farScene("바다 생물 노트 표지", stage.cover, { image: "#far-art img", fi
 farScene("세계 지도", stage.map, { image: "#far-art img", file: "world-map.webp" }, { farPicture: true });
 scene("5", "수조", "tank.html", { seed: { year: true }, verify: { selector: "#catalog" } });
 scene("5", "노트", reef, { seed: { year: true, albums: true }, enter: "#deck-note", verify: { selector: "#guide-note[open] .guide-pages img" } });
-scene("5", "야에야마 첫 풍경", "yaeyama.html", { verify: { selector: "canvas" } });
 scene("5", "모두 열린 제주도 지도", "jeju.html?check=1", { verify: { selector: "#jeju" } });
 
 for (const season of yearSeasons) {
@@ -163,6 +164,16 @@ scene("year", "다시 여름 · 마지막 사진", seasonAddress("homecoming"), 
   done: over(careKey, value => value?.homecoming?.finished),
 });
 
+// The first chapter of Yaeyama. Each scene opens in a record that stands at its step.
+for (const [kind, step, name] of [
+  ["scene", "arrive", "야에야마 첫 풍경"], ["play", "pool", "웅덩이의 손님"], ["play", "coral", "산호 색 첫 그림"], ["play", "getto", "월도 심기"],
+  ["play", "clam", "어린 대왕조개"], ["play", "blue", "닮은 파란 물고기 둘"], ["play", "turtle", "푸른바다거북 사진 찍기"],
+  ["play", "tide", "물이 돌아오는 저녁"], ["scene", "end", "뜨거워진 한여름"],
+]) add("yaeyama", kind, name, "yaeyama.html", {
+  changed: changedEdition,
+  seed: { yaeyama: step }, verify: { selector: "#yaeyama canvas" }, done: over(yaeyamaKey, value => orderOf(value?.step) > orderOf(step)),
+});
+
 for (const [id, fish] of reefSpecies.entries()) {
   const season = id === YELLOWTAIL_ID ? "winter" : id === HORSE_MACKEREL_ID ? "autumn" : null;
   const address = "reef.html?target=" + id + (season ? "&season=" + season : "");
@@ -188,7 +199,7 @@ export const photoFiles = Object.freeze([...new Set(Object.values(pictures))]);
 
 export function makeRecords(item, photos = {}) {
   const options = item.seed ?? {};
-  const { shore, gift, beyond, note, memo, ending, restore, far: farAt, fins, year, day = 1, heard, home, today, albums, fish } = options;
+  const { shore, gift, beyond, note, memo, ending, restore, far: farAt, fins, year, day = 1, heard, home, today, albums, fish, yaeyama } = options;
   const localStorage = new Map(), sessionStorage = new Map();
   const put = (key, value, store = localStorage) => store.set(key, JSON.stringify(value));
   const jpeg = id => photos[pictures[id]];
@@ -266,5 +277,6 @@ export function makeRecords(item, photos = {}) {
       pages: subjects.map(subject => ({ subject, day: date })) }));
     for (const subject of subjects) if (jpeg(subject)) localStorage.set(todayPhotoKey(subject), jpeg(subject));
   }
+  if (yaeyama) put(yaeyamaKey, againRecord(yaeyama));
   return { localStorage, sessionStorage };
 }

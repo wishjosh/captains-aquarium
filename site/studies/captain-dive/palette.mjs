@@ -65,7 +65,43 @@ export const paint = Object.freeze({
     depths: [[0, "#f8f2e2"], [.2, "#e9f8f2"], [.55, "#bdf0ee"], [1.2, "#82e0ea"], [2.4, "#58cde4"], [4.5, "#4fa6dc"], [8, "#3f8dd2"]],
     reefRock: "#b9ab8b", crest: "#b59a76", crestDark: "#9c8a6e", water: "#aeeef6", sea: "#58cde4", mist: "#d8f5f8", foam: "#ffffff",
     sky: "#fffaf0", bounce: "#c8ecea", sun: "#fff0d4", corals: ["#c9966a", "#c3c873", "#7fb0e0", "#b490d4"], tip: "#fbf1d8",
-    stones: ["#e2dbc8", "#cdc5b0", "#f0ebdb", "#bcb4a1"], shade: "#2f6c8c" },
+    stones: ["#e2dbc8", "#cdc5b0", "#f0ebdb", "#bcb4a1"], shade: "#2f6c8c",
+    soil: "#c9704e", hole: "#8d8068", grass: ["#8fbf7a", "#a7cf86", "#7db07c"], bubble: "#f4fffe", mark: "#ffd97a", net: "#f6fffb", bowl: "#8fd0e6", bowlRim: "#f4fffe" },
+  // The same water in the evening, when it comes back over the sand: apricot light and a quiet lilac blue. Only the roles that change.
+  okinawaEvening: { sand: "#fff0dc", wet: "#fde3cd",
+    depths: [[0, "#ffe6d2"], [.2, "#fbe3d8"], [.55, "#e3dfe6"], [1.2, "#b3d2ea"], [2.4, "#8fbce6"], [4.5, "#789fd8"], [8, "#6288c8"]],
+    water: "#ffe3d0", sea: "#8fbce6", mist: "#fbe3d6", foam: "#fff8ef", sky: "#fff0e2", bounce: "#d6cde8", sun: "#ffd3a6",
+    // The young spinefoot from above, blue silver so that they stand out from the warm sand; the bowl of water under them.
+    shoal: { back: "#5f9fd0", side: "#cfeafa", ink: "#6d93ad", tail: "#a9d3ea", fin: "#c3e2f0" }, bowl: "#5db4dc" },
+  // What lives about the weir, and the child of the village. The fish: back, side, belly, dark marks, light marks, tail, other fins.
+  okinawaLife: {
+    goatfish: { back: "#f0c766", side: "#fbeadb", belly: "#fffaf1", ink: "#43324a", accent: "#ffdf8a", tail: "#f2b8a0", fin: "#f4cdb4", barbel: "#ffc83d" },
+    // The tail of the blue damselfish, all that is yellow on it seen from above.
+    coelestisTail: "#ffd23c",
+    cyanea: { back: "#2a45cf", side: "#3563f2", belly: "#4a80f8", ink: "#141d56", accent: "#6fa6ff", tail: "#2f58ee", fin: "#3155e2", clear: "#cfe9fb" },
+    // The young spinefoot of the evening tide: silver, nearly clear.
+    rabbitfish: { back: "#a9bcc4", side: "#e3edf2", belly: "#ffffff", ink: "#bccad2", accent: "#dfeaec", tail: "#dfe6e2", fin: "#e4ebe6" },
+    // The clam's lips come in three colours. deep: toward the slit, edge: the bright border.
+    clam: { shell: "#fff3df", shellShade: "#d9bfa4", band: "#f3cfae", rim: "#fffaf0", inside: "#fdf1ea",
+      lips: [{ main: "#3f7df0", deep: "#2747a8", edge: "#8fe3f2" }, { main: "#2fb7b0", deep: "#1c6f86", edge: "#c8f2a8" }, { main: "#8a6be0", deep: "#4c3a9c", edge: "#f2c3ee" }] },
+    linckia: { top: "#3f86f2", side: "#3473e4", under: "#8fb8f4", tip: "#6aa5fa", grain: "#9fccff" },
+    getto: { leaf: ["#4fae6a", "#5dba70", "#45a267"], light: "#a6dc8a", rib: "#d3efae", stem: "#8cc66e", stemLow: "#b5875f", stalk: "#c9d98a", flower: "#fffaf2", blush: "#f59aa6", lip: "#ffd04a", lipRed: "#ee6a4a", soil: "#c97550", soilDark: "#ae5f3e" },
+    field: { soil: "#d8875e", soilDark: "#c4714b", earth: "#d07c54", grass: ["#8fcb74", "#7dbf6c", "#a6d67f"], sand: "#fff3d8", stem: "#c9c077", cane: ["#8ecb6b", "#a5d678", "#79ba66"] },
+  },
+  // The handwork of Yaeyama's first chapter: a clear tub and a ruler, the colour card (six steps from deep to white for each coral,
+  // far apart in lightness), the red earth of a field's edge with its getto plants, and the young giant clams in their rock.
+  okinawaHands: {
+    tub: { glass: "#e6fbf8", rim: "#ffffff", water: "#9fe6e6", back: "#c6f3ee", floor: "#fbf0d6", shade: "#7cc7c9" },
+    ruler: { face: "#fffaf0", edge: "#dcb65a", ink: "#5a4a42", zero: "#5fb7a4", slide: "#ffe08a", slideEdge: "#dcb65a" },
+    ramps: { branch: ["#7a4526", "#9b6440", "#ba8a66", "#d4b08f", "#ead6c1", "#fffaf2"], table: ["#6b5a22", "#8a7a3b", "#aa9c62", "#c8bd8d", "#e3dcc0", "#fefbf0"],
+      mound: ["#4b7030", "#6c9049", "#93b16f", "#b9cf9a", "#dbe7c8", "#fbfdf4"] },
+    meter: { back: "#fffaf0", tube: "#e4f3f3", red: "#ea6a55", ink: "#5a4a42", other: "#4fa6dc" },
+    under: { near: "#a9ebe8", far: "#5cc9df", bed: "#fbf1d9", bedFar: "#a3e4e2", line: "#ffffff" },
+    soil: { top: "#c9704e", dark: "#9c4c36", wet: "#87402f", clod: "#d98561", furrow: "#b25f42", run: "#9c4228", thin: "#efc3a6" },
+    hill: { grass: ["#9fd08c", "#b4dba0", "#8cc484"], crop: "#79bf7c", sand: "#fff6e2", far: "#a9d3cf" },
+    can: { body: "#8fd0e6", side: "#6cb4d2", spout: "#b9e4f2" }, drop: "#bfeaf8", rain: "#dff4fb", tray: "#e0b27c",
+    rock: { top: "#d8cbb0", side: "#a99a82", hole: "#6f6352", moss: "#b5c08e", basket: "#e7c48f", peg: "#ff9f7a", net: "#f6fffb" },
+  },
   // The seasons of Jeju's sea. Summer is the set above; each other season names only the roles it changes.
   // The water over the floor from the shore outward (shelf, beds, bedsDeep), pale streaks and shade in it, sand, the water far off
   // (mist, deep, abyss), the light from above, off the floor and from the sun, the sun's net on the floor where it is not white (net),

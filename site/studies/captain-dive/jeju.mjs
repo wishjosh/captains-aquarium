@@ -1,10 +1,10 @@
 // The Jeju map: pick a chapter on grandpa's chart, then one of its steps.
 // The captain's own records are read here and never written; a step that is done again runs in the tab's own store.
-import "./button.mjs?v=kid56";
+import "./button.mjs?v=kid57";
 import { chapters, chapterOf, hidden, jejuProgress, journeyAddress, keys, lockLine, mapAddress, readRecords, stepOf, visitKey,
-  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid56";
-import { portrait, wide } from "./jeju-art.mjs?v=kid56";
-import { paint } from "./palette.mjs?v=kid56";
+  visitNote, visitPlan } from "./jeju-rules.mjs?v=kid57";
+import { portrait, wide } from "./jeju-art.mjs?v=kid57";
+import { paint } from "./palette.mjs?v=kid57";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -60,7 +60,7 @@ const wideMap = matchMedia("(orientation: landscape) and (max-height: 560px) and
 const quietMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const cloudWidths = [1.20, 1.30, 1.22, 1.25, 1.13];
 const cloudKey = keys.journey + "-map-clouds";
-const art = name => new URL("./jeju-art/" + name + ".webp?v=kid56", import.meta.url).href;
+const art = name => new URL("./jeju-art/" + name + ".webp?v=kid57", import.meta.url).href;
 const percent = value => (value * 100) + "%";
 let chartLayout, boatChapter, distances = [];
 
@@ -310,12 +310,14 @@ function press(item) {
   visit(item.id);
 }
 
-import { readYearRecords, seasonAddress, yearProgress, yearSeasons } from "./reef-year.mjs?v=kid56";
+import { readYearRecords, seasonAddress, yearProgress, yearSeasons } from "./reef-year.mjs?v=kid57";
 
 function showSeasons() {
   const years = readYearRecords({ getItem: local });
   const { open } = yearProgress(years.farDone, years.year, years.care);
   $("map-seasons").hidden = !check && !years.farDone;
+  // The way on to the next sea, for a captain who has finished chapter five.
+  $("to-yaeyama").hidden = check || !years.farDone;
   const choices = $("map-year").querySelector(".year-choices");
   choices.replaceChildren(...yearSeasons.slice(1).map(season => {
     const button = document.createElement("button");
@@ -331,6 +333,10 @@ function showSeasons() {
   }));
 }
 $("map-seasons").onclick = () => { showSeasons(); $("map-year").showModal(); };
+$("to-yaeyama").onclick = () => {
+  forget();
+  location.href = "yaeyama.html";
+};
 $("map-year-close").onclick = () => $("map-year").close();
 
 function render() {

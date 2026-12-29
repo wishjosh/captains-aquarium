@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { callPressAllowed, callQueue } from "../site/studies/captain-dive/reef-call.mjs?v=kid56";
+import { callPressAllowed, callQueue } from "../site/studies/captain-dive/reef-call.mjs?v=kid57";
 
 const idle = () => true;
 

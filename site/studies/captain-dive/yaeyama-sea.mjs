@@ -1,8 +1,10 @@
-// The sea of the first Yaeyama trial: one piece of the shallow lagoon behind a stone weir at
-// spring low tide. Only the lie of the land lives here: how deep it is, where the wall, the
-// corals and the fish are, and where the captain may go. No page, no drawing.
-// North (-z) is out to sea and up the screen; the beach lies south (+z). The water stands at y = 0.
-import { strokeStep } from "./kid-stroke.mjs?v=kid56";
+// The sea of Yaeyama: one piece of the shallow lagoon behind a stone weir. Only the lie of the
+// land lives here: how deep it is, where the wall, the corals and the fish are, and where the
+// captain may go. No page, no drawing.
+// North (-z) is out to sea and up the screen; the beach lies south (+z).
+// `level` is how high the water stands: 0 at spring low tide, the height everything is measured
+// from. Every rule that asks about the water takes it, and none keeps a height of its own.
+import { strokeStep } from "./kid-stroke.mjs?v=kid57";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 // 0 at `a`, 1 at `b`, eased; `a` may be the larger.
@@ -19,6 +21,8 @@ export const WEIR = Object.freeze({ x: 0, z: 14, r: 11.5, half: .62, reach: Math
 export const FIELD = Object.freeze({ west: -13.5, east: 13.5, north: -13.6, south: 14.4, crest: -17.6, surf: -19.9 });
 export const POOL = Object.freeze({ x: 2.9, z: 7.9, rx: 3.5, rz: 2.6, depth: 1.55 });
 export const START = Object.freeze({ x: -2.2, z: 8.9, heading: 0 });
+// The water of chapter one: low tide, and the evening's flood that comes up to the knee.
+export const TIDE = Object.freeze({ low: 0, evening: .35, full: 1.2 });
 
 // How far along the weir a place is (0 at its northmost stone, radians east) and how far from its line.
 export function weirAt(x, z) {
@@ -54,7 +58,7 @@ export function bottom(x, z) {
   y = mix(y, -9, ease(FIELD.surf + .2, FIELD.surf - 3.4, z));
   return y;
 }
-export const depthAt = (x, z) => Math.max(0, -bottom(x, z));
+export const depthAt = (x, z, level = 0) => Math.max(0, level - bottom(x, z));
 
 // ---- The corals: thickets with open sand between them ----
 // kind: 0 branching, 1 table, 2 mound. colour: 0 brown, 1 yellow green, 2 blue, 3 purple.
@@ -133,8 +137,16 @@ export const STONES = Object.freeze(pile());
 
 // ---- Where the captain may go ----
 export const BODY = .5; // the captain's own half width against things
+// How high the wall stands, and the water that lets a swimmer over it.
+export const WALL = Object.freeze({ top: .57, over: 1.0 });
+const wallShut = level => level < WALL.over;
+// Things put on the sand that he goes round: the flat rock of the young clams, and Nagi, who moves.
+export const ROCK = Object.freeze({ x: 6.7, z: .6, r: 1.05, top: .34 });
+// Rounded rocks out on the sand: the blue damselfish with the yellow under them (파랑돔) keep to rock.
+export const BOULDERS = Object.freeze([{ x: 1.2, z: -.75, r: .8, top: -.45 }, { x: -9.2, z: -2.8, r: .9, top: -.6 }, { x: 11.1, z: -5.6, r: .95, top: -.7 }].map(Object.freeze));
+export const solids = [{ x: ROCK.x, z: ROCK.z, r: ROCK.r - .15 }, ...BOULDERS.map(b => ({ x: b.x, z: b.z, r: b.r - .15 }))];
 // Moves `p` out of the wall, off the corals and back inside the field. Returns true if it moved.
-export function keepClear(p) {
+export function keepClear(p, level = 0) {
   const fromX = p.x, fromZ = p.z;
   for (let pass = 0; pass < 2; pass++) {
     for (const c of CORALS) {
@@ -146,7 +158,14 @@ export function keepClear(p) {
       p.x += dx / d * (reach - d);
       p.z += dz / d * (reach - d);
     }
-    if (p.z < WEIR.z + 3) {
+    for (const o of solids) {
+      const dx = p.x - o.x, dz = p.z - o.z, reach = o.r + BODY, d = Math.hypot(dx, dz);
+      if (d >= reach) continue;
+      p.x = o.x + (d > 1e-4 ? dx / d : 1) * reach;
+      p.z = o.z + (d > 1e-4 ? dz / d : 0) * reach;
+    }
+    // At high water he swims over the wall.
+    if (p.z < WEIR.z + 3 && wallShut(level)) {
       // The wall is two runs of stone with the gap between them: he is kept off the
       // nearest point of each run's middle line, so its ends are round.
       const { along } = weirAt(p.x, p.z), reach = WEIR.half + BODY * .7;
@@ -166,14 +185,51 @@ export function keepClear(p) {
   return Math.abs(p.x - fromX) + Math.abs(p.z - fromZ) > 1e-6;
 }
 // Whether a place is on a coral or in the wall (for the checks).
-export function blocked(x, z, body = 0) {
+export function blocked(x, z, body = 0, level = 0) {
   if (CORALS.some(c => Math.hypot(x - c.x, z - c.z) < c.r + body - 1e-3)) return "coral";
+  if (!wallShut(level)) return null;
   const { along } = weirAt(x, z);
   for (const [from, to] of WALLS) {
     const a = clamp(along, from, to);
     if (Math.hypot(x - WEIR.x - Math.sin(a) * WEIR.r, z - WEIR.z + Math.cos(a) * WEIR.r) < WEIR.half + body * .7 - 1e-3) return "wall";
   }
   return null;
+}
+
+// ---- The way there ----
+// The weir may stand between the captain and the place he is sent to. The arrow then shows the next open place on
+// the way: along the outside of the wall, through the gap, and only then the place itself.
+const onRing = (along, off) => ({ x: WEIR.x + Math.sin(along) * (WEIR.r + off), z: WEIR.z - Math.cos(along) * (WEIR.r + off) });
+export const GATES = Object.freeze({ out: Object.freeze(onRing(WEIR.gap.at, 1.7)), in: Object.freeze(onRing(WEIR.gap.at, -1.7)) });
+const wallGap = (x, z) => {
+  const { along } = weirAt(x, z);
+  return Math.min(...WALLS.map(([from, to]) => { const p = onRing(clamp(along, from, to), 0); return Math.hypot(x - p.x, z - p.z); }));
+};
+function open(from, to) {
+  const n = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / .2);
+  for (let i = 1; i <= n; i++) if (wallGap(mix(from.x, to.x, i / n), mix(from.z, to.z, i / n)) < WEIR.half + .15) return false;
+  return true;
+}
+// Returns `to` itself when the way is clear.
+export function nextOnWay(from, to, level = 0) {
+  if (!wallShut(level) || open(from, to)) return to;
+  const outside = p => weirAt(p.x, p.z).off > 0, here = outside(from), across = here !== outside(to);
+  if (across && open(from, here ? GATES.in : GATES.out)) return here ? GATES.in : GATES.out;
+  const goal = across ? here ? GATES.out : GATES.in : to;
+  if (open(from, goal)) return goal;
+  const a = weirAt(from.x, from.z).along, way = Math.sign(weirAt(goal.x, goal.z).along - a), off = here ? 1.7 : -1.7;
+  for (const step of [.6, .4, .2]) { const p = onRing(a + way * step, off); if (open(from, p)) return p; }
+  return onRing(a, off);
+}
+export function wayLength(from, to, level = 0) {
+  let at = from, sum = 0;
+  for (let i = 0; i < 12; i++) {
+    const next = nextOnWay(at, to, level);
+    sum += Math.hypot(next.x - at.x, next.z - at.z);
+    if (next === to) return sum;
+    at = next;
+  }
+  return sum;
 }
 
 // ---- Walking and swimming ----
@@ -184,14 +240,19 @@ export const afloat = (was, depth) => was ? depth > WADE.walk : depth > WADE.swi
 // Swimming: the same strokes as in the Jeju sea, at a child's pace. `level` is how far below the
 // water his middle rides; `turn` how quickly he comes round to where the thumb points.
 export const SWIM = Object.freeze({ speed: 3.3, level: .5, clear: .62, turn: 7, gather: 10.8, halt: 15, step: 1 / 120, change: .36 });
-// The height his middle swims at: just under the water, and clear of the floor.
-export const swimHeight = (x, z) => Math.max(-SWIM.level, bottom(x, z) + SWIM.clear);
-export const newFloater = (x, z, heading, vx = 0, vz = 0) => ({
-  x, z, y: swimHeight(x, z), heading, vx, vz, vy: 0, driveX: vx, driveZ: vz, stroke: null, cruise: 0,
+// The height his middle swims at: just under the water, and clear of the floor and of the wall below him.
+export function swimHeight(x, z, level = 0) {
+  const { along, off } = weirAt(x, z);
+  let y = Math.max(level - SWIM.level, bottom(x, z) + SWIM.clear);
+  if (!wallShut(level) && z < WEIR.z + 3 && !inGap(along)) y = Math.max(y, mix(y, WALL.top + .4, ease(1.5, .7, Math.abs(off))));
+  return y;
+}
+export const newFloater = (x, z, heading, vx = 0, vz = 0, level = 0) => ({
+  x, z, y: swimHeight(x, z, level), heading, vx, vz, vy: 0, driveX: vx, driveZ: vz, stroke: null, cruise: 0,
   turn: 0, offset: 0, verticalTime: 0, carry: 0, fromX: x, fromZ: z, fromHeading: heading,
 });
 // One step of swimming. `intent` is the walker's: the way the thumb points and how hard.
-function swimStep(p, intent, dt) {
+function swimStep(p, intent, dt, level) {
   const push = intent.mode === "walk" ? intent.speed : 0;
   if (intent.mode !== "idle") p.heading += turnTo(p.heading, Math.atan2(intent.x, -intent.z)) * blend(SWIM.turn, dt);
   // He goes the way he faces, so a turn is an arc and not a slide.
@@ -207,17 +268,17 @@ function swimStep(p, intent, dt) {
   const fromX = p.x, fromZ = p.z;
   p.x += p.vx * dt;
   p.z += p.vz * dt;
-  if (keepClear(p)) { p.vx = (p.x - fromX) / dt; p.vz = (p.z - fromZ) / dt; }
+  if (keepClear(p, level)) { p.vx = (p.x - fromX) / dt; p.vz = (p.z - fromZ) / dt; }
   p.cruise = Math.min(1, Math.hypot(p.vx, p.vz) / SWIM.speed);
-  p.y += (swimHeight(p.x, p.z) - p.y) * blend(6, dt);
+  p.y += (swimHeight(p.x, p.z, level) - p.y) * blend(6, dt);
 }
 // Advances the swimmer by whole steps, like the walker, and keeps the last one for the drawing.
-export function swim(p, intent, dt) {
+export function swim(p, intent, dt, level = 0) {
   p.carry += dt;
   let steps = 0;
   while (p.carry >= SWIM.step - 1e-9) {
     p.fromX = p.x; p.fromZ = p.z; p.fromHeading = p.heading;
-    swimStep(p, intent, SWIM.step);
+    swimStep(p, intent, SWIM.step, level);
     p.carry -= SWIM.step;
     steps++;
   }
@@ -228,20 +289,57 @@ export function swum(p) {
   return { x: mix(p.fromX, p.x, t), z: mix(p.fromZ, p.z, t), heading: p.fromHeading + turnTo(p.fromHeading, p.heading) * t };
 }
 
-// ---- The fish that are about: only to look at ----
-// Each goes round its own small loop: the damselfish over the coral, the porcupinefish in the pool.
-const shoal = (x, z, count, way, level) => Array.from({ length: count }, (_, i) => ({
-  id: 5, x: x + 1.3 * Math.cos(i * 1.9), z: z + 1.0 * Math.sin(i * 2.3), rx: .8 + .22 * (i % 3), rz: .55 + .18 * (i % 2),
-  y: level - .06 * (i % 3), speed: way * (.48 + .06 * (i % 4)), phase: i * 1.7, size: .9 + .05 * (i % 4),
+// ---- Where the scenes of chapter one are ----
+// Places on the sand, by the step that happens there. `reach` is how near counts as there.
+export const PLACES = Object.freeze({
+  puffer: { x: -6.6, z: 10.8, r: .95 },     // the knee-deep hollow in the west
+  star: { x: 2.35, z: 4.1 },                // at the foot of the wall, beside the gap
+  coral: { x: -2.3, z: 7.5, reach: 1.1 }, // before the low heads inside the wall
+  soil: { x: 6.1, z: 12.7, reach: 1.3 },    // the red earth in the corner
+  clam: { x: 5.35, z: 1.45, reach: 1.1 },   // before the flat rock outside the gap
+  blue: { x: 1.2, z: -3.4, reach: 2.2 },    // between the two thickets of the blue fish
+  turtle: { x: .4, z: -4.9, reach: 1.7 },  // south of the way the turtle takes
+  tide: { x: -1.9, z: 9.3, reach: .9 },     // the sand where the shoal comes to his feet
+});
+// Coral rubble at the foot of the thickets, where the all-blue damselfish (파랑점자돔) live: one male and five females,
+// two to each heap. `out` is the way they face from it.
+export const NOOKS = Object.freeze([{ x: -3.5, z: -6.5, out: 2.2, male: true }, { x: -2.95, z: -6.95, out: 1.6 }, { x: -.85, z: -2.75, out: 1.4 },
+  { x: -.7, z: -3.4, out: 1.8 }, { x: 1.3, z: -5.6, out: -1.5 }, { x: 1.05, z: -5.05, out: -1.1 }].map(Object.freeze));
+// A little seagrass inside the wall: beside the sand where the shoal comes, and at the edge of the goatfish's pool.
+export const MEADOWS = Object.freeze([{ x: -4.3, z: 9.0, rx: 1.15, rz: .9 }, { x: 5.55, z: 8.5, rx: .7, rz: 1.1 }, { x: .5, z: 6.3, rx: .75, rz: .4 }].map(Object.freeze));
+// Where Nagi stands for each step, always on the shallow sand.
+export const POSTS = Object.freeze({
+  arrive: { x: .1, z: 11.3, heading: -.7 }, pool: { x: .1, z: 11.3, heading: .5 },
+  coral: { x: -2.6, z: 5.35, heading: -1.9 }, getto: { x: 7.0, z: 11.35, heading: 2.4 },
+  clam: { x: 8.2, z: 1.9, heading: -1.9 }, blue: { x: 6.0, z: 2.3, heading: -.9 }, turtle: { x: 6.0, z: 2.3, heading: -.9 },
+  tide: { x: .2, z: 7.4, heading: -2.4 }, end: { x: -.5, z: 7.0, heading: -2.2 },
+});
+// Where the captain stands when a step is opened by itself.
+export const STARTS = Object.freeze({
+  arrive: START, pool: { x: -1.3, z: 9.6, heading: .8 }, coral: { x: -.4, z: 8.6, heading: -.9 }, getto: { x: 3.4, z: 11.9, heading: 1.6 },
+  clam: { x: 4.6, z: 3.6, heading: .5 }, blue: { x: 3.4, z: .3, heading: -.6 }, turtle: { x: 2.4, z: -2.3, heading: 0 },
+  tide: { x: 1.5, z: 10.9, heading: -1.2 }, end: { x: -1.9, z: 8.6, heading: .5 },
+});
+
+// ---- The fish that are about ----
+// The blue damselfish with the yellow under them (파랑돔) go about in three small shoals, each round its own rock.
+// The middle of a shoal travels round the rock over the open sand, where the captain can go along with it.
+const shoal = ({ x, z }, count, way, level, rx = 1.75, rz = 1.6) => Array.from({ length: count }, (_, i) => ({
+  id: 5, x: x + .6 * Math.cos(i * 1.9), z: z + .5 * Math.sin(i * 2.3), rx: .22, rz: .18, y: level - .06 * (i % 3), speed: way * (.48 + .06 * (i % 4)),
+  phase: i * 1.7, size: .9 + .05 * (i % 4), tour: { rx, rz, speed: way * .26 },
 }));
-export const FISH = Object.freeze([
-  ...shoal(THICKETS[0].x, THICKETS[0].z, 6, 1, -.3), ...shoal(THICKETS[1].x - .4, THICKETS[1].z + .6, 5, -1, -.32), ...shoal(THICKETS[2].x + 1.6, THICKETS[2].z + 1.9, 3, 1, -.35),
-  { id: 1, x: POOL.x - .2, z: POOL.z + .1, rx: 1.5, rz: .9, y: -.85, speed: .2, phase: .4 },
-  { id: 1, x: -.5, z: -6, rx: 1.3, rz: .8, y: -1.2, speed: -.17, phase: 2.1 },
-]);
+export const FISH = Object.freeze([...shoal(BOULDERS[0], 6, 1, -.42, 1.7, 1.15), ...shoal(BOULDERS[1], 5, -1, -.34), ...shoal(BOULDERS[2], 3, 1, -.35)]);
 // Where a fish is at a time, and the way it heads (0 is north, like the captain's).
 export function fishAt(f, time) {
-  const a = f.phase + time * f.speed, way = Math.sign(f.speed);
-  const vx = -Math.sin(a) * f.rx * way, vz = Math.cos(a) * f.rz * way;
-  return { x: f.x + Math.cos(a) * f.rx, y: f.y + .06 * Math.sin(time * 1.3 + f.phase), z: f.z + Math.sin(a) * f.rz, heading: Math.atan2(vx, -vz) };
+  const a = f.phase + time * f.speed;
+  let vx = -Math.sin(a) * f.rx * f.speed, vz = Math.cos(a) * f.rz * f.speed, x = f.x + Math.cos(a) * f.rx, z = f.z + Math.sin(a) * f.rz;
+  {
+    const b = time * f.tour.speed;
+    x += Math.cos(b) * f.tour.rx;
+    z += Math.sin(b) * f.tour.rz;
+    vx -= Math.sin(b) * f.tour.rx * f.tour.speed;
+    vz += Math.cos(b) * f.tour.rz * f.tour.speed;
+  }
+  // Over a rise of the sand they come up with it.
+  return { x, y: Math.max(f.y + .06 * Math.sin(time * 1.3 + f.phase), bottom(x, z) + .2), z, heading: Math.atan2(vx, -vz) };
 }

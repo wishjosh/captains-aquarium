@@ -2,9 +2,9 @@
 // chase of the third chapter, and the way it is about to run, shown as light
 // in the water. The stance and what it stops are in kid-guard.mjs and kid-brace.mjs;
 // here are only the button, the light and who is asking.
-import { GUARD, beginGuard, guarding, stepGuard } from "./kid-guard.mjs?v=kid56";
-import { createLane } from "./reef-lane.mjs?v=kid56";
-import { bottom, smooth } from "./reef-motion.mjs?v=kid56";
+import { GUARD, beginGuard, guarding, stepGuard } from "./kid-guard.mjs?v=kid57";
+import { createLane } from "./reef-lane.mjs?v=kid57";
+import { bottom, smooth } from "./reef-motion.mjs?v=kid57";
 
 export const guardWords = { press: "막기" };
 
@@ -25,7 +25,7 @@ export function laneAhead(points, place) {
 export function createGuard({ hud, world }) {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-guard.css?v=kid56";
+  css.href = "reef-guard.css?v=kid57";
   document.head.append(css);
   const button = document.createElement("button");
   button.id = "guard-button";

@@ -1,4 +1,7 @@
 export const journeyKey = "captain-dive-jeju-journey-v1";
+// The seas after Jeju keep records of their own. A fresh start and a carried file take them along.
+const laterSeas = ["captain-yaeyama-v1"];
+export const isRecordName = name => !!name && (name.startsWith(journeyKey) || laterSeas.includes(name));
 const berthKey = journeyKey + "-berth";
 export const journeyResetKey = "reset-" + journeyKey;
 export const journeyGeneration = store => store.getItem(journeyResetKey);
@@ -35,7 +38,7 @@ export function clearJourney(sessionOnly, host = window) {
     try { store.setItem(journeyResetKey, reset); } catch { /* Free reserved space below. */ }
     // Snapshot before removing anything: storage indices can change on deletion.
     const keys = Array.from({ length: store.length }, (_, i) => store.key(i));
-    for (const key of keys) if (key?.startsWith(journeyKey)) store.removeItem(key);
+    for (const key of keys) if (isRecordName(key)) store.removeItem(key);
     if (journeyGeneration(store) !== reset) store.setItem(journeyResetKey, reset);
   }
 }

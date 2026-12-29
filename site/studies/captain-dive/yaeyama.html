@@ -1,45 +1,51 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <script src="check-store.mjs?v=kid56" onerror="try{for(let w=self;w!==w.parent;w=w.parent)if(w.name==='captain-check'){stop();document.documentElement.replaceChildren()}}catch{}"></script>
+  <script src="check-store.mjs?v=kid57" onerror="try{for(let w=self;w!==w.parent;w=w.parent)if(w.name==='captain-check'){stop();document.documentElement.replaceChildren()}}catch{}"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#c4ebf7">
   <meta name="robots" content="noindex">
-  <title>야에야마 썰물의 돌담 시험 · 캡틴 아쿠아리움</title>
-  <link rel="icon" href="captain-icon-192.png?v=kid56">
-  <script src="screen-fit.mjs?v=kid56"></script>
-  <link rel="stylesheet" href="palette.css?v=kid56">
-  <link rel="stylesheet" href="button.css?v=kid56">
-  <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sky); overscroll-behavior: none; }
-    body { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-    #yaeyama { position: relative; width: 100%; height: 100%; height: var(--tall, 100dvh); overflow: hidden; isolation: isolate; }
-    #water { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; }
-    #place { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; margin: 0; padding: 6px 12px; border-radius: 14px;
-      background: var(--paper); color: var(--text); font-size: 14px; font-weight: 800; line-height: 1.25; pointer-events: none; }
-    #place small { display: block; font-size: 11px; font-weight: 600; color: var(--text-soft); }
-    #stick { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; pointer-events: none;
-      background: url("reef-stick.svg?v=kid56") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
-    #stick i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box;
-      border: 2px solid var(--text); border-radius: 50%; background: radial-gradient(circle at 35% 25%, var(--paper), var(--cloud) 62%, var(--cloud-edge));
-      box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }
-    #stick.swimming i { background: radial-gradient(circle at 35% 25%, var(--paper), var(--butter) 58%, var(--butter-edge)); }
-    #line { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0;
-      width: max-content; max-width: calc(100% - 32px); padding: 9px 16px; border-radius: 18px; background: var(--paper); color: var(--text); box-shadow: var(--lift);
-      font-size: 16px; font-weight: 700; word-break: keep-all; text-align: center; pointer-events: none; }
-    #loading { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(var(--sky), var(--water)); color: var(--text); font-weight: 800; }
-    [hidden] { display: none !important; }
-  </style>
-  <script type="module" src="yaeyama-play.mjs?v=kid56"></script>
+  <title>야에야마 · 물 빠진 돌담 · 캡틴 아쿠아리움</title>
+  <link rel="icon" href="captain-icon-192.png?v=kid57">
+  <script src="screen-fit.mjs?v=kid57"></script>
+  <link rel="stylesheet" href="palette.css?v=kid57">
+  <link rel="stylesheet" href="button.css?v=kid57">
+  <link rel="stylesheet" href="reef.css?v=kid57">
+  <link rel="stylesheet" href="reef-talk.css?v=kid57">
+  <link rel="stylesheet" href="reef-compare.css?v=kid57">
+  <link rel="stylesheet" href="reef-guide.css?v=kid57">
+  <link rel="stylesheet" href="yaeyama.css?v=kid57">
+  <script type="module" src="yaeyama-play.mjs?v=kid57"></script>
 </head>
-<body>
+<body class="yaeyama">
   <main id="yaeyama">
-    <canvas id="water" tabindex="0" aria-label="화면을 밀어 썰물의 바다를 걸어 다녀요."></canvas>
-    <p id="place">야에야마 · 썰물의 돌담<small>풍경 시험 화면</small></p>
-    <div id="stick" hidden aria-hidden="true"><i></i></div>
-    <p id="line" role="status" hidden></p>
+    <canvas id="water" tabindex="0" aria-label="화면을 밀어 돌담 안팎의 바다를 다녀요."></canvas>
+    <div id="hud" class="sea-hud">
+      <div class="sea-header"><a id="to-jeju" href="jeju.html" class="key quiet-key compact">제주도로</a><span id="sea-tools"></span></div>
+      <p id="call" role="status" hidden></p>
+      <div id="stick" hidden aria-hidden="true"><i></i></div>
+      <div id="track-meter" hidden aria-hidden="true"></div>
+      <button id="grip" type="button" class="key art-key hand" hidden></button>
+      <div id="sea-guide"><button id="later" type="button" class="key quiet-key compact" hidden>다음에 하기</button></div>
+    </div>
+    <div id="cut" aria-hidden="true"></div>
+    <section id="season" hidden><div><p id="season-name"></p><b id="season-heat"></b><button id="season-next" type="button" class="key">다음</button></div></section>
+    <div id="hands" hidden></div>
     <div id="loading" role="status">산호 바다를 불러오는 중…</div>
   </main>
+  <dialog id="talk" aria-label="이야기" aria-describedby="talk-line">
+    <div class="talk-panel">
+      <div class="talk-art" aria-hidden="true"><img id="talk-left" alt=""><img id="talk-right" alt=""></div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <div class="talk-label"><span class="talk-wave" aria-hidden="true">◖◗</span><span id="talk-speaker"></span></div>
+        <p id="talk-line"></p>
+      </div>
+    </div>
+    <button type="button" id="talk-next" aria-describedby="talk-speaker talk-line" autofocus class="key hit"><span class="key next-key"><span class="next-word">다음</span></span></button>
+    <button type="button" id="talk-skip" class="key quiet-key compact">건너뛰기 <span aria-hidden="true">››</span></button>
+  </dialog>
+  <dialog id="sheet"></dialog>
+  <script type="module" src="button.mjs?v=kid57"></script>
 </body>
 </html>

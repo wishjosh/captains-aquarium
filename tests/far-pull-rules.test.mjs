@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ENGINE, engineAt, forestPullStep, helpPull, newForestPull, newPullHelp, pullBeatAt, releaseTime } from "../site/studies/captain-dive/far-pull-rules.mjs?v=kid56";
+import { ENGINE, engineAt, forestPullStep, helpPull, newForestPull, newPullHelp, pullBeatAt, releaseTime } from "../site/studies/captain-dive/far-pull-rules.mjs?v=kid57";
 
 test("부이가 자리 잡고 신호를 보낸 뒤 추진기는 4초대에 힘차게 돈다", () => {
   assert.equal(engineAt(0).travel, 0);
