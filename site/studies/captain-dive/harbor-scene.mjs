@@ -1,15 +1,15 @@
 // A small Jeju harbour seen from one fixed side: the yard, the sea beyond the quay,
 // basalt walls, and grandpa's boat standing on blocks.
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=2026-10-20-jeju-rov-v1";
-import { T, makeBreath } from "./reef-world.mjs?v=kid62";
-import { makeLighthouse } from "./reef-boat.mjs?v=kid62";
-import { surface } from "./far-sea.mjs?v=kid62";
-import { createShip } from "./far-ship.mjs?v=kid62";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid62";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid62";
-import { ladder, SHIP, YARD, things, footprint, spots, hullPoint, hullNormal } from "./harbor-rules.mjs?v=kid62";
+import { T, makeBreath } from "./reef-world.mjs?v=kid63";
+import { makeLighthouse } from "./reef-boat.mjs?v=kid63";
+import { surface } from "./far-sea.mjs?v=kid63";
+import { createShip } from "./far-ship.mjs?v=kid63";
+import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid63";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid63";
+import { ladder, SHIP, YARD, things, footprint, spots, hullPoint, hullNormal } from "./harbor-rules.mjs?v=kid63";
 
-const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid62";
+const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid63";
 const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const { clamp, lerp, smoothstep } = T.MathUtils;
 // The same look down as in the near sea; the view never turns and never tilts.

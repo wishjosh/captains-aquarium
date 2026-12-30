@@ -1,6 +1,6 @@
 // The later chapters each keep their own meetings and checkpoints. Only the book knows how
 // a chapter fits into the whole record. Keep unknown fields for the next edition.
-import { own, plain, whole } from "./yaeyama-values.mjs?v=kid62";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid63";
 
 // `challenge`: the name, or the names, of what may be left for later.
 export function sequence(key, steps, species, challenge, repair) {

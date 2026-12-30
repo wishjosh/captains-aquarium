@@ -4,9 +4,9 @@
 // water's face, and in May bands of light down into the water. A lamp: round it a thing has its own colours, warm, and is lighter on
 // the side turned to the lamp; the piled wall keeps the light in, and who stands in it lays a soft shadow. Nothing is drawn twice.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { bottom, CORALS, BOULDERS, ROCK, WEIR, WALL } from "./yaeyama-sea.mjs?v=kid62";
-import { paint } from "./palette.mjs?v=kid62";
-import { GRANDFATHER, shoreLamp } from "./yaeyama3-lantern.mjs?v=kid62";
+import { bottom, CORALS, BOULDERS, ROCK, WEIR, WALL } from "./yaeyama-sea.mjs?v=kid63";
+import { paint } from "./palette.mjs?v=kid63";
+import { GRANDFATHER, shoreLamp } from "./yaeyama3-lantern.mjs?v=kid63";
 
 const ink = paint.okinawaNight;
 const f = v => v.toFixed(3);

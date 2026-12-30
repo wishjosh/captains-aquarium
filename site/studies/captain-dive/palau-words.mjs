@@ -1,6 +1,6 @@
 // All that is said and written in Palau, but for the lines of the hand scenes themselves. Jin asks; Sils says a word or two and points; the grandmother
 // speaks softly to the children; everyone else is polite. The lines name what is to be reached, never the answer first.
-import { COUNTED } from "./palau-rules.mjs?v=kid62";
+import { COUNTED } from "./palau-rules.mjs?v=kid63";
 
 export const names = Object.freeze({ kid: "진", sils: "실스", grandma: "할머니", ranger: "레인저", researcher: "호수 연구자", fisher: "어부", morgan: "감태 박사님" });
 const count = n => ["영", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"][n] ?? n;
@@ -174,11 +174,14 @@ export const last = Object.freeze({
   open: [["morgan", "진, 잘 잤어요? 사진 한 장을 보낼게요."]],
   done: [
     ["kid", "어젯밤 하늘이랑 똑같네요!"],
-    ["morgan", "하늘이 아니에요. 누군가의 옆구리랍니다."],
-    ["kid", "누구요?"],
-    ["morgan", "만나러 가려면 조금 기다려야 해요. 그동안 노트를 잘 챙겨 둬요."],
+    ["morgan", "하늘이 아니에요. 누군가의 옆구리랍니다. 만나러 가려면 3월까지 기다려야 해요."],
+    ["morgan", "그동안 별이 하나도 없는 바다에 가 볼래요?"],
+    ["kid", "별이 없으면 깜깜하잖아요."],
+    ["morgan", "거기서는 생물이 빛나요."],
   ],
   photo: "하얀 점무늬",
+  // The deepest sea waits between Palau and the one of March. Whoever goes on without it finds it among the seas at any time.
+  offer: "별이 하나도 없는 바다에 갈까요?", go: "가 볼래요", march: "3월로 가요", later: "나중에 갈래요",
 });
 
 // What to do now: [before the opening talk, after it].
@@ -196,7 +199,7 @@ export const tasks = Object.freeze({
   again: ["할머니에게 가요", "새벽에 놓은 해삼을 찾아요", "새벽에 모래로 숨은 해삼들이에요."],
   swap: ["실스에게 가요", "실스와 노트 한 쪽을 바꿔요", "실스는 해를 읽고, 진은 물때를 읽어요."],
   dawn: ["배 앞쪽으로 가요", "쉬는 바다를 바라봐요", "해가 뜨면 하루가 한 바퀴를 다 돌아요."],
-  done: ["다음 바다를 기다려요", "다음 바다를 기다려요", "노트에서 하고 싶은 장면을 다시 할 수 있어요."],
+  done: ["다른 바다에도 가 봐요", "다른 바다에도 가 봐요", "노트에서 하고 싶은 장면을 다시 할 수 있어요."],
 });
 // A challenge is offered once, and may be done later from the notebook.
 export const offers = Object.freeze({
@@ -229,7 +232,7 @@ export const words = Object.freeze({
   stirred: "물결이 크면 해파리들이 밀려나요", calm: "손을 떼면 물이 잔잔해져요", crossed: "호수를 건넜어요", pushed: "물결에 밀린 해파리가 있었어요. 다시 해 볼까요?", retry: "다시 해 볼래요",
   shut: "이 도전은 하루를 마친 뒤 노트에서 할 수 있어요.",
   lost: "이 휴대폰에 기록을 남기지 못했어요. 놀이는 이어서 할 수 있어요.", stale: "다른 화면에서 기록이 바뀌었어요. 게임을 새로 열어 주세요.",
-  over: "팔라우의 하루", next: "다음 바다는 준비하고 있어요. 노트에서 하루를 다시 볼 수 있어요.", around: "바다 둘러보기", home: "제주도로", back: "오키나와로",
+  over: "팔라우의 하루", next: "‘다른 바다’에서 가고 싶은 바다를 고를 수 있어요. 노트에서 하루를 다시 볼 수도 있어요.", around: "바다 둘러보기", home: "제주도로", back: "오키나와로",
   againOver: "다시 해 봤어요", againNote: "먼저 적은 기록은 그대로 있어요.", filled: "노트의 빈칸을 채웠어요.", resume: "여기를 눌러 이어 해요",
   ask: "이름을 적을까요?",
   placed: n => `어린 해삼 ${animals(n)}를 바다풀밭에 놓았어요.`,

@@ -402,11 +402,11 @@ test("nothing is saved, and only spring has the play", () => {
   for (const name of ["reef-meldrive.mjs", "reef-meldrive-view.mjs"]) {
     const text = source(name);
     assert.ok(!/localStorage|reef-species|reef-record|reef-notes|saveGame/i.test(text), name + " keeps no record");
-    assert.ok(/from "\.\/[a-z-]+\.mjs\?v=kid62"/.test(text));
+    assert.ok(/from "\.\/[a-z-]+\.mjs\?v=kid63"/.test(text));
   }
   assert.ok(!/three|document|window/.test(source("reef-meldrive.mjs").replace(/\/\/.*$/gm, "")), "the rules are plain numbers");
   assert.equal(seasonOf("").id, "summer");
-  assert.match(source("reef.mjs"), /SEASON\.id === "spring" && sea\.world\.passers\) sea\.drive = \(await import\("\.\/reef-meldrive-view\.mjs\?v=kid62"\)\)/);
+  assert.match(source("reef.mjs"), /SEASON\.id === "spring" && sea\.world\.passers\) sea\.drive = \(await import\("\.\/reef-meldrive-view\.mjs\?v=kid63"\)\)/);
   // Every use of the play in the dive is behind `sea.drive?.`: without the switch there is none.
   for (const name of ["reef.mjs", "reef-collect.mjs"]) for (const line of source(name).split("\n")) {
     if (!line.includes("sea.drive") || line.includes("sea.drive = ")) continue;

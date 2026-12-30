@@ -1,28 +1,29 @@
 // The order here is also the order of Previous and Next.
-import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid62";
-import { initialRecord } from "./reef-motion.mjs?v=kid62";
-import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid62";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid62";
-import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid62";
-import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid62";
-import { normalizeFar, stage } from "./far-gate.mjs?v=kid62";
-import { normalizeCare, careKey } from "./care-rules.mjs?v=kid62";
-import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid62";
-import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid62";
-import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid62";
-import { guideStore } from "./reef-guide.mjs?v=kid62";
-import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid62";
-import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid62";
-import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid62";
-import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid62";
-import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid62";
-import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid62";
-import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid62";
-import { pastEntry } from "./reef-past.mjs?v=kid62";
+import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid63";
+import { initialRecord } from "./reef-motion.mjs?v=kid63";
+import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid63";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid63";
+import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid63";
+import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid63";
+import { normalizeFar, stage } from "./far-gate.mjs?v=kid63";
+import { normalizeCare, careKey } from "./care-rules.mjs?v=kid63";
+import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid63";
+import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid63";
+import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid63";
+import { guideStore } from "./reef-guide.mjs?v=kid63";
+import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid63";
+import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid63";
+import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid63";
+import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid63";
+import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid63";
+import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid63";
+import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid63";
+import { againRecord as marianaAgain, depthOver, marianaKey, upRecord, wholeRecord } from "./mariana-record.mjs?v=kid63";
+import { pastEntry } from "./reef-past.mjs?v=kid63";
 
-export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid62";
+export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid63";
 // The newest edition with changes to look at; `changes` are those of the one before, kept with its name.
-export const changedEdition = "kid62";
+export const changedEdition = "kid63";
 const changes = [
   "첫 화면", "할아버지와 첫 이야기", "큰 물방울 이야기", "감태 박사님의 사진 부탁", "사진을 보여 드려요",
   "노트를 걸어요", "박사님과 하얀 바위 이야기", "해녀 삼촌과 만남", "깃발 꽂을 자리 찾기", "자리를 다 찾았어요",
@@ -37,7 +38,7 @@ const changes = [
 ];
 
 // A new stage is one entry here, and one more for each of its chapters below.
-export const stages = Object.freeze([{ id: "jeju", label: "제주" }, { id: "okinawa", label: "오키나와" }, { id: "palau", label: "팔라우" }]);
+export const stages = Object.freeze([{ id: "jeju", label: "제주" }, { id: "okinawa", label: "오키나와" }, { id: "palau", label: "팔라우" }, { id: "mariana", label: "마리아나 해구" }]);
 export const groups = Object.freeze([
   ...chapters.map(({ n, name }) => ({ stage: "jeju", id: String(n), label: n + "장", title: n + "장 · " + name })),
   { stage: "jeju", id: "year", label: "사계절", title: "사계절" },
@@ -48,6 +49,7 @@ export const groups = Object.freeze([
   { stage: "okinawa", id: "yaeyama4", label: "4장", title: "4장 · 보름밤" },
   { stage: "okinawa", id: "kume", label: "구메섬", title: "보너스 · 구메섬의 겨울 바다" },
   ...palauChapters.map(({ chapter, name }) => ({ stage: "palau", id: "palau" + chapter, label: chapter + "장", title: chapter + "장 · " + name })),
+  { stage: "mariana", id: "trench", label: "잠수", title: "잠수 · 가장 깊은 바다로" },
 ]);
 export const groupOf = it => groups.find(({ id }) => id === it.group);
 export const stageOf = it => groupOf(it).stage;
@@ -212,10 +214,16 @@ for (const [group, steps, done] of [["yaeyama3", steps3, stepOver3], ["yaeyama4"
 }
 // The day in Palau: every scene from its curtain, in a record of the day up to there. The lake has a page of its own.
 for (const { id, chapter, short, page } of palauScenes) add("palau" + chapter, "play", short, page ? "palau-lake.html" : "palau.html", {
-  changed: changedEdition,
+  changed: "kid62",
   seed: { palau: id }, verify: { selector: "#yaeyama canvas" }, done: over(palauKey, value => !!value && palauStepOver(value, id)),
 });
-scene("palau5", "수족관 · 빛의 방", "palau-light.html", { changed: changedEdition, seed: { palau: "done" }, verify: { selector: "#light" } });
+scene("palau5", "수족관 · 빛의 방", "palau-light.html", { changed: "kid62", seed: { palau: "done" }, verify: { selector: "#light" } });
+
+// The dive into the Mariana Trench, and each of its depths by itself, in a record of a dive that stands there. Two places inside a depth have an address of their own.
+for (const [name, at, from] of [["물 위에서 바닥까지", "top"], ["빛이 사라지는 곳", "blue"], ["어스름의 빛 무늬", "dusk"], ["한밤의 작은 빛", "night"], ["눈처럼 내리는 가루", "quiet"], ["해구의 비탈", "slope"], ["꼼치를 만나는 곳", "slope", "meet"], ["물고기가 없는 깊이", "below"], ["가장 깊은 바닥", "floor"], ["비닐봉지 담기", "floor", "bag"]])
+  play("trench", "마리아나 해구 · " + name, "mariana.html" + (from ? "?from=" + from : ""), { changed: changedEdition, seed: { mariana: at }, verify: { selector: "#mariana canvas" }, done: over(marianaKey, value => !!value && depthOver(value, at)) });
+for (const [name, at, address, selector] of [["다시 물 위로", "up", "mariana.html", "#mariana canvas"], ["노트의 세로 그림", "done", "mariana.html?note", "#mariana canvas"], ["수족관의 어두운 창", "done", "mariana-window.html", "#film"]])
+  scene("trench", "마리아나 해구 · " + name, address, { changed: changedEdition, seed: { mariana: at }, verify: { selector } });
 
 for (const [id, fish] of reefSpecies.entries()) {
   const season = id === YELLOWTAIL_ID ? "winter" : id === HORSE_MACKEREL_ID ? "autumn" : null;
@@ -242,7 +250,7 @@ export const photoFiles = Object.freeze([...new Set(Object.values(pictures))]);
 
 export function makeRecords(item, photos = {}) {
   const options = item.seed ?? {};
-  const { shore, gift, beyond, note, memo, ending, restore, far: farAt, fins, year, day = 1, heard, home, today, albums, fish, yaeyama, palau } = options;
+  const { shore, gift, beyond, note, memo, ending, restore, far: farAt, fins, year, day = 1, heard, home, today, albums, fish, yaeyama, palau, mariana } = options;
   const localStorage = new Map(), sessionStorage = new Map();
   const put = (key, value, store = localStorage) => store.set(key, JSON.stringify(value));
   const jpeg = id => photos[pictures[id]];
@@ -322,5 +330,10 @@ export function makeRecords(item, photos = {}) {
   }
   if (yaeyama) put(yaeyamaKey, againRecord(yaeyama));
   if (palau) put(palauKey, palauAgain(palau));
+  // Whoever dives has had the day in Palau.
+  if (mariana) {
+    put(palauKey, palauAgain("done"));
+    if (mariana !== "top") put(marianaKey, mariana === "up" ? upRecord() : mariana === "done" ? wholeRecord() : marianaAgain(mariana));
+  }
   return { localStorage, sessionStorage };
 }

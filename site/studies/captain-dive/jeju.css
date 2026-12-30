@@ -341,10 +341,9 @@ h1 {
 }
 
 #map-seasons { pointer-events: auto; margin-inline-start: auto; min-width: 6em; padding-inline: 8px; font-size: .78rem; white-space: normal; word-break: keep-all; }
-#to-yaeyama, #to-palau { pointer-events: auto; min-width: 6em; padding-inline: 8px; font-size: .78rem; white-space: normal; word-break: keep-all; }
+#to-seas { pointer-events: auto; min-width: 6em; padding-inline: 8px; font-size: .78rem; white-space: normal; word-break: keep-all; }
 /* Upright, the title needs the row: the button hangs under the seasons. */
 @media (max-width: 619px) {
-  #to-yaeyama { position: absolute; top: 58px; right: max(10px, env(safe-area-inset-right)); }
-  #to-palau { position: absolute; top: 106px; right: max(10px, env(safe-area-inset-right)); }
+  #to-seas { position: absolute; top: 58px; right: max(10px, env(safe-area-inset-right)); }
 }
 #map-year p { margin: 0 0 12px; font-size: .88rem; }

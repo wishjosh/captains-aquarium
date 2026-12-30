@@ -1,8 +1,8 @@
 // Dress a private copy of Yaeyama's short-haired villager. Keep Nagi's joint weights,
 // sleeves, water shoes and face. The hair, sun hat and nose join the same skin.
-import { T } from "./yaeyama-view.mjs?v=kid62";
-import { paint as P } from "./palette.mjs?v=kid62";
-import { meshBuilder } from "./far-mesh.mjs?v=kid62";
+import { T } from "./yaeyama-view.mjs?v=kid63";
+import { paint as P } from "./palette.mjs?v=kid63";
+import { meshBuilder } from "./far-mesh.mjs?v=kid63";
 
 const color = tint => new T.Color(tint);
 const fabric = P.okinawaLife;

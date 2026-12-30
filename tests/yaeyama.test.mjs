@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid62";
-import { steps, taskOf, againRecord, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid62";
-import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid62";
-import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid62";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid62";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid63";
+import { steps, taskOf, againRecord, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid63";
+import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid63";
+import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid63";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid63";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url);
 const LEVELS = [S.TIDE.low, S.TIDE.evening, S.TIDE.full];
@@ -153,7 +153,7 @@ test("the damselfish stay in the water, above the floor, off their rock, and fac
   }
 });
 
-test("only the chapter's own record is written, from one file; Jeju's pages lead here from one hidden button", async () => {
+test("only the chapter's own record is written, from one file; Jeju's pages lead here from one hidden key", async () => {
   const names = (await readdir(dir)).filter(name => /^yaeyama.*\.(mjs|html|css)$/u.test(name));
   for (const name of names) {
     const text = await readFile(new URL(name, dir), "utf8");
@@ -163,9 +163,8 @@ test("only the chapter's own record is written, from one file; Jeju's pages lead
   const rules = await readFile(new URL("yaeyama-rules.mjs", dir), "utf8");
   assert.equal(rules.match(/setItem/gu).length, 1);
   assert.ok(!Object.values(keys).includes(yaeyamaKey));
-  const page = await readFile(new URL("jeju.html", dir), "utf8"), map = await readFile(new URL("jeju.mjs", dir), "utf8");
-  assert.match(page, /<button id="to-yaeyama"[^>]* hidden>/u, "hidden until the map has read the record");
-  assert.match(map, /\$\("to-yaeyama"\)\.hidden = check \|\| !years\.farDone;/u);
+  const page = await readFile(new URL("jeju.html", dir), "utf8");
+  assert.match(page, /<button id="to-seas"[^>]* hidden>/u, "hidden until the map has read the record; tests/seas.test.mjs says when it opens");
   for (const name of ["reef.html", "index.html", "far.html"]) {
     const text = await readFile(new URL(name, dir), "utf8").catch(() => "");
     assert.ok(!text.includes("yaeyama"), name + " does not lead here");

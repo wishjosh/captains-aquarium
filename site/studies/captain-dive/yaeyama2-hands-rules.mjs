@@ -1,6 +1,6 @@
 // The handwork of Yaeyama's second chapter, as rules only: no page, no drawing.
 // Carrying, tapping and rubbing are the first chapter's (yaeyama-hands-rules.mjs).
-import { clamp, mix, newCarry, seed } from "./yaeyama-hands-rules.mjs?v=kid62";
+import { clamp, mix, newCarry, seed } from "./yaeyama-hands-rules.mjs?v=kid63";
 
 // ---- The wall ----
 // The wall cut across, broad below and narrow above, as stones that fill it: each corner is shared by its neighbours.

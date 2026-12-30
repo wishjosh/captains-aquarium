@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <script src="check-store.mjs?v=kid63" onerror="try{for(let w=self;w!==w.parent;w=w.parent)if(w.name==='captain-check'){stop();document.documentElement.replaceChildren()}}catch{}"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#4fa6dc">
+  <meta name="robots" content="noindex">
+  <title>마리아나 해구 · 캡틴 아쿠아리움</title>
+  <link rel="icon" href="captain-icon-192.png?v=kid63">
+  <script src="screen-fit.mjs?v=kid63"></script>
+  <link rel="stylesheet" href="palette.css?v=kid63">
+  <link rel="stylesheet" href="button.css?v=kid63">
+  <link rel="stylesheet" href="reef-talk.css?v=kid63">
+  <link rel="stylesheet" href="reef-guide.css?v=kid63">
+  <link rel="stylesheet" href="sea-pick.css?v=kid63">
+  <link rel="stylesheet" href="mariana.css?v=kid63">
+  <link rel="stylesheet" href="mariana-frame.css?v=kid63">
+  <script type="module" src="mariana-frame.mjs?v=kid63"></script>
+</head>
+<body class="mariana">
+  <main id="mariana">
+    <canvas id="sea" tabindex="0" aria-label="화면을 밀면 잠수정이 비켜 가고, 잠수정을 꾹 누르면 등불이 켜져요."></canvas>
+    <div id="hud">
+      <a id="home" href="jeju.html" class="key quiet-key compact">제주도로</a>
+      <button id="up" type="button" class="key quiet-key compact" hidden>물 위로</button>
+      <div id="cards"></div>
+      <div id="pips" hidden aria-hidden="true"><i></i><i></i></div>
+      <p id="line" role="status" hidden></p>
+      <p id="call" role="status" hidden></p>
+      <div id="stick" hidden aria-hidden="true"><i></i></div>
+    </div>
+    <section id="over" hidden>
+      <div class="over-panel">
+        <h1 id="over-line"></h1>
+        <p id="over-feat" hidden></p>
+        <div id="over-cards"></div>
+        <div class="over-keys">
+          <button id="again-on" type="button" class="key">이어서 내려가기</button>
+          <button id="again-slope" type="button" class="key">해구부터 다시</button>
+          <button id="again-all" type="button" class="key sky">처음부터 다시</button>
+        </div>
+      </div>
+    </section>
+    <div id="loading" role="status" data-text="잠수정을 준비하는 중…">잠수정을 준비하는 중…</div>
+  </main>
+  <dialog id="talk" aria-label="이야기" aria-describedby="talk-line">
+    <div class="talk-panel">
+      <div class="talk-art" aria-hidden="true"><img id="talk-left" alt=""><img id="talk-right" alt=""></div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <div class="talk-label"><span class="talk-wave" aria-hidden="true">◖◗</span><span id="talk-speaker"></span></div>
+        <p id="talk-line"></p>
+      </div>
+    </div>
+    <button type="button" id="talk-next" aria-describedby="talk-speaker talk-line" autofocus class="key hit"><span class="key next-key"><span class="next-word">다음</span></span></button>
+    <button type="button" id="talk-skip" class="key quiet-key compact">건너뛰기 <span aria-hidden="true">››</span></button>
+  </dialog>
+  <dialog id="sheet"></dialog>
+  <script type="module" src="button.mjs?v=kid63"></script>
+</body>
+</html>

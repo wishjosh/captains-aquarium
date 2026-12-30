@@ -228,6 +228,33 @@ export const paint = Object.freeze({
   palauPhoto: { high: "#2f4f7c", low: "#16284c", dot: "#e6f1fa" },
   // The promise, and what is shaken out of the pocket into a tin: deck, leaf: the paper, ink, stamp, cloth: the pocket, tin, grain: the sand of Yaeyama with its small stars.
   palauPromise: { deck: ["#d29356", "#c58a53", "#d8a066"], seam: "#a8713f", leaf: "#fffaf0", leafEdge: "#ecdcc0", ink: "#4a5f8f", stamp: "#4fa79a", cloth: ["#3f6f86", "#355f75", "#4f8299"], tin: "#c9d3d8", tinDark: "#8fa0aa", grain: ["#fff1d6", "#f3dcb2", "#ffe3c4", "#e9cfa2"] },
+  // The dive into the Mariana Trench, seen from the side. water: [metres, the top of the picture, its foot], navy at the last and never black.
+  // light: what falls on the submersible at that depth. lamp: its own light; lampWater: the water that light stands in; answer: the sea's blue answer.
+  mariana: {
+    water: [[0, "#8fdcea", "#3f8dd2"], [60, "#4fb0d8", "#2f7fc0"], [200, "#1d6690", "#1b3f78"], [480, "#19517f", "#142a58"], [1000, "#152450", "#0f1a3c"], [4000, "#141f49", "#0f1838"], [6000, "#161e4c", "#10173a"], [8200, "#1a1f50", "#12173c"], [11000, "#1a2152", "#141a42"]],
+    light: [[0, "#ffffff"], [60, "#b4dcff"], [200, "#7d9fe6"], [1000, "#6f86d8"], [1300, "#6f86d8"]],
+    ray: "#e6fbff", snow: "#cfe0ff", snowLit: "#fff6e2", lamp: "#fff0cf", lampWater: "#dfe0f4", lampHeart: "#ffdca6", cardLit: "#a9b9e6", answer: "#6cedff", far: ["#8fc7ff", "#9af0e2", "#c9b8ff"],
+    // Over the face of the sea: by day when he sets out, by night when he comes back. `water`: the sea near the top at night.
+    sky: { top: "#86cbf0", low: "#e4f7fb", nightTop: "#141c4c", nightLow: "#40549e", star: "#fff3cf", water: ["#2a4390", "#18265e"], light: "#8b9cdc" },
+    // The slope of the trench and the mud of its floor.
+    ground: { rock: "#9aa3cf", rockDeep: "#6f78ad", silt: "#cdc6d6", mud: "#c8b3a4", mudDeep: "#a39396", mudTop: "#dccbbd", mudShade: "#85708a", cloud: "#cfc0b2", food: "#f3e3d0" },
+    // The submersible of the research station.
+    sub: { body: "#ffa765", bodyLow: "#f58e50", band: "#fff1d6", ring: "#ffd36b", steel: "#5f86ad", dark: "#3f6388", seat: "#8fd3c8", inside: "#d3efea", board: "#fff1d6", dial: "#9af0da",
+      glassRim: "#cfe6ff", glass: "#a9c8ff", rim: "#8fb0f2", lens: "#fff3c9", lensOff: "#e3cf9c", lensDark: "#6f7fae", edge: "#7f9fe8", cabin: "#d9ecff", buoy: "#ffd97a", line: "#ffe9c4", drop: "#e3f6ff", dropDay: "#5fa9dc" },
+    // Each with its light (glow, core) and its body.
+    comb: { glow: "#5fa8ff", core: "#d9efff", body: "#dfe6ff", rim: "#ffffff", heart: "#f7c6d8", rainbow: ["#ff9fb4", "#ffd98a", "#a6f0b4", "#8fd8ff", "#c9a8ff"], thread: "#f6d3e0" },
+    chain: { glow: "#4fd6d0", core: "#e0fff6", float: "#f58a78", bell: "#ffe3da", bellRim: "#fffaf4", bead: "#f79a7c", beadDeep: "#e9705f", leaf: "#ffe4d4", stem: "#f9b49a", thread: "#ffd9c9" },
+    angler: { glow: "#7ff0c4", core: "#f6fff0", back: "#6f8fe2", side: "#a8b0ee", belly: "#ffdcd6", ring: "#c9cdf6", fin: "#c3a2ea", finTip: "#ffc9b4", rod: "#9fb4f0", bulb: "#d6fff0", knob: "#f7a58f", cheek: "#ff9d92", spot: "#cfeaff", mouth: "#5b4a78", eye: "#ffffff", ink: "#241c3a" },
+    // The animals farther down, and what lies on the floor. Only the first three have a glow: the others make no light.
+    hatchet: { glow: "#74bdff", silver: "#d9e5f8", shine: "#ffffff", back: "#8295cf", belly: "#b3c8ee", fin: "#eef4ff", organ: "#a5e2ff", eye: "#ffffff", ink: "#241c3a" },
+    lantern: { glow: "#8fb4ff", back: "#6f8fd6", side: "#b9ccf2", belly: "#eaf0fc", fin: "#d5e0fa", organ: "#b8e6ff", eye: "#ffffff", ink: "#241c3a" },
+    atolla: { glow: "#58a6ff", bell: "#ee3f4c", crown: "#c9253f", groove: "#9c1a3a", lappet: "#ff6a62", heart: "#a11c3c", thread: "#ff9484" },
+    amphipod: { shell: "#ffe9c2", back: "#fff7e4", seam: "#f3c48f", leg: "#ffdcaa", eye: "#ffffff", ink: "#241c3a" },
+    snail: { body: "#fdebe8", pink: "#f8c6cc", rim: "#fffaf7", fin: "#ffe9e8", ray: "#f6b6c0", muscle: "#f6cdd0", gill: "#f2899a", liver: "#ee9a86", caeca: "#ffb052", stomach: "#c092b4", mouth: "#b8607a", eye: "#ffffff", ink: "#241c3a" },
+    holothurian: { body: "#f4e6f2", back: "#dcc3e2", rim: "#fffaff", leg: "#f9eef8", tip: "#e3b4d2", gut: "#c9a58e", mouth: "#e8b48f" },
+    xeno: { fold: "#d3bda6", ridge: "#f0e2ce", deep: "#a18a88", mud: "#c5b096" },
+    bag: { film: "#cfe4ff", fold: "#ffffff", edge: "#86b2f2" },
+  },
   // The seasons of Jeju's sea. Summer is the set above; each other season names only the roles it changes.
   // The water over the floor from the shore outward (shelf, beds, bedsDeep), pale streaks and shade in it, sand, the water far off
   // (mist, deep, abyss), the light from above, off the floor and from the sun, the sun's net on the floor where it is not white (net),

@@ -1,7 +1,7 @@
 // The golden jellyfish: a clear round bell with a thick golden edge and pale dots, and under it eight short thick legs. No eyes: it has none.
 // One shape, drawn for the whole flock in one call. Its beat, its turn and its place are worked out where it is drawn.
-import { T } from "./yaeyama-view.mjs?v=kid62";
-import { paint } from "./palette.mjs?v=kid62";
+import { T } from "./yaeyama-view.mjs?v=kid63";
+import { paint } from "./palette.mjs?v=kid63";
 
 const tones = paint.goldenJelly;
 

@@ -1,10 +1,10 @@
 // The talks of Palau: Jin on the left; on the right whoever speaks with him. Sils and the grandmother stand beside him and show whole;
 // Dr Morgan is heard by radio; the ranger, the researcher and the fisherman have a name and no picture, and nobody else is shown in their place.
-import { seaTalk } from "./sea-talk.mjs?v=kid62";
-import { portraits } from "./reef-lines.mjs?v=kid62";
-import { names } from "./palau-words.mjs?v=kid62";
+import { seaTalk } from "./sea-talk.mjs?v=kid63";
+import { portraits } from "./reef-lines.mjs?v=kid63";
+import { names } from "./palau-words.mjs?v=kid63";
 
-const art = name => name + "?v=kid62";
+const art = name => name + "?v=kid63";
 const near = { sils: { calm: "talk-sils.webp", smile: "talk-sils-smile.webp" }, grandma: { calm: "talk-palau-grandma.webp" } };
 const radio = { morgan: "talk-morgan.webp" };
 

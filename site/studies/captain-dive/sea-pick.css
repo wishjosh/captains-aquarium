@@ -1,0 +1,29 @@
+/* The sheet with a picture of each sea he can go to. Colours come from palette.css by role, buttons from button.css. */
+.sea-pick { box-sizing: border-box; width: min(27rem, calc(100% - 20px)); max-height: calc(var(--tall, 100dvh) - 16px); margin: auto; padding: 12px 12px 8px; overflow-y: auto; overscroll-behavior: contain;
+  border: 2px solid var(--line); border-radius: 20px; background: var(--paper); color: var(--text); box-shadow: var(--lift); text-align: center; word-break: keep-all; }
+.sea-pick:focus { outline: none; }
+.sea-pick::backdrop { background: var(--veil); }
+.sea-pick h2 { margin: 2px 0 10px; font-size: 1.15rem; }
+.sea-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin-bottom: 8px; }
+.sea-choice.key.card { min-width: 0; padding: 5px 5px 8px; gap: 2px; border-radius: 17px; white-space: normal; }
+.sea-choice img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; margin-bottom: 4px; border-radius: 11px; background: var(--water); }
+.sea-choice b { font-size: 1rem; line-height: 1.2; }
+.sea-choice span { color: var(--text-soft); font-size: .8125rem; font-weight: 700; line-height: 1.2; }
+.sea-choice.key[data-state="new"] { --key-face: var(--butter); --key-side: var(--butter-edge); }
+.sea-choice[data-state="new"] span, .sea-choice[data-state="on"] span { color: var(--coral-text); }
+/* Where he is now lies flat. */
+.sea-choice.key[data-state="here"] { --key-face: var(--paper-deep); --key-side: transparent; border-color: var(--line); box-shadow: none; }
+/* An odd one at the end stands in the middle. */
+.sea-choices > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+@media (max-width: 359px) {
+  .sea-pick { padding: 9px 9px 6px; }
+  .sea-pick h2 { margin-bottom: 7px; }
+  .sea-choices { gap: 3px 8px; margin-bottom: 5px; }
+  .sea-choice.key.card { padding-bottom: 6px; }
+  .sea-choice img { aspect-ratio: 9 / 5; object-fit: cover; margin-bottom: 2px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .sea-pick { width: min(50rem, calc(100% - 24px)); }
+  .sea-choices { grid-template-columns: repeat(auto-fit, minmax(0, 150px)); justify-content: center; }
+  .sea-choices > :last-child:nth-child(odd) { grid-column: auto; justify-self: auto; width: auto; }
+}

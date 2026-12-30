@@ -1,7 +1,7 @@
 // The shore of the lake: a low undercut wall of pale limestone with a wood standing on it, and a small pier at either end.
-import { T } from "./yaeyama-view.mjs?v=kid62";
-import { seed } from "./yaeyama-sea.mjs?v=kid62";
-import { LAKE, middle, halfWidth, NOOK, PIERS, DAPPLED } from "./palau-lake.mjs?v=kid62";
+import { T } from "./yaeyama-view.mjs?v=kid63";
+import { seed } from "./yaeyama-sea.mjs?v=kid63";
+import { LAKE, middle, halfWidth, NOOK, PIERS, DAPPLED } from "./palau-lake.mjs?v=kid63";
 
 const mix = (a, b, t) => a + (b - a) * t;
 // Points round the lake, from the west end along the south shore to the east and back along the north.

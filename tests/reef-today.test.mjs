@@ -6,14 +6,14 @@ import {
   captionOf, riddleOf, kindOf, fishOf, normalizeToday, todayStore, todayOpen, canAsk, nextSubject, offer, hear, putAway, missed, guessedWrong,
   finish, working, todayGuide, LION_SHOW, lionHold, lionGentle, lionPlaces, lionPlace, lionShade, newShow, stepShow, showShot, showDrawn,
   DEN_SHOT, denMouth, denWait, denPeek, denTeases, newDen, stepDen, denShot, denFace, riddleShot, faceSides, tagFor, doneLine,
-} from "../site/studies/captain-dive/reef-today.mjs?v=kid62";
-import { carries, collect, pack, unpack, snapshot, replace } from "../site/studies/captain-dive/reef-keep.mjs?v=kid62";
-import { clearJourney, journeyKey as K, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid62";
-import { reefSpecies as species, LIONFISH_ID } from "../site/studies/captain-dive/reef-species.mjs?v=kid62";
-import { LION, lionfishClear, lionfishSpread, lionfishResidents } from "../site/studies/captain-dive/reef-lionfish.mjs?v=kid62";
-import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid62";
-import { phase } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid62";
-import { guideFor } from "../site/studies/captain-dive/reef-guide.mjs?v=kid62";
+} from "../site/studies/captain-dive/reef-today.mjs?v=kid63";
+import { carries, collect, pack, unpack, snapshot, replace } from "../site/studies/captain-dive/reef-keep.mjs?v=kid63";
+import { clearJourney, journeyKey as K, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid63";
+import { reefSpecies as species, LIONFISH_ID } from "../site/studies/captain-dive/reef-species.mjs?v=kid63";
+import { LION, lionfishClear, lionfishSpread, lionfishResidents } from "../site/studies/captain-dive/reef-lionfish.mjs?v=kid63";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid63";
+import { phase } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid63";
+import { guideFor } from "../site/studies/captain-dive/reef-guide.mjs?v=kid63";
 
 const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBw==";
 function storage() {

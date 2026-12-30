@@ -1,11 +1,11 @@
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid62";
-import { brightenEyesAndHead } from "./care-view.mjs?v=kid62";
-import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid62";
-import { loadReefModels } from "./reef-fish.mjs?v=kid62";
-import { routeDepth } from "./reef-sea.mjs?v=kid62";
-import { careKey } from "./care-rules.mjs?v=kid62";
-import { paint } from "./palette.mjs?v=kid62";
-import { cove } from "./homecoming-rules.mjs?v=kid62";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid63";
+import { brightenEyesAndHead } from "./care-view.mjs?v=kid63";
+import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid63";
+import { loadReefModels } from "./reef-fish.mjs?v=kid63";
+import { routeDepth } from "./reef-sea.mjs?v=kid63";
+import { careKey } from "./care-rules.mjs?v=kid63";
+import { paint } from "./palette.mjs?v=kid63";
+import { cove } from "./homecoming-rules.mjs?v=kid63";
 
 export const floorOf = (x, z) => -routeDepth(z, x);
 export const mouthOf = () => ({ x: cove.x, y: floorOf(cove.x, cove.z) + .67, z: cove.z + .48 });

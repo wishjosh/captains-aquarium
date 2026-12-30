@@ -2,10 +2,10 @@
 // 0.9 seconds late, one that only taps, one that chases, one that flails and one that does nothing.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid62";
-import * as Sea from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid62";
-import * as H from "../site/studies/captain-dive/yaeyama2-habits.mjs?v=kid62";
-import { newRing, stepRing } from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid62";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid63";
+import * as Sea from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid63";
+import * as H from "../site/studies/captain-dive/yaeyama2-habits.mjs?v=kid63";
+import { newRing, stepRing } from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid63";
 
 const LEVEL = S.TIDE.full, DT = 1 / 60, LIMIT = 90, FULL = 1, SOFT = .4;
 function goer(at) {

@@ -11,21 +11,23 @@
 //   target()            { x, z, y?, reach, wide }: where to go, for the mark and the arrow.
 //   line()              another line than that of palau-words.mjs, or null. aside, below, quiet: as in the later chapters of Yaeyama
 // It ends with page.done(result), once; palau-rules.mjs says what of `result` is kept. A challenge is left with page.skip().
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid62";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid62";
-import { createPalauView } from "./palau-frame-view.mjs?v=kid62";
-import { palauMark } from "./palau-frame-mark.mjs?v=kid62";
-import { pageOf, palauShell } from "./palau-frame-shell.mjs?v=kid62";
-import { palauScenes } from "./palau-frame-chapters.mjs?v=kid62";
-import { makeGrandma, makeSils } from "./palau-people.mjs?v=kid62";
-import { seaCaptain } from "./sea-captain.mjs?v=kid62";
-import { seaStick } from "./sea-stick.mjs?v=kid62";
-import { seaRing } from "./sea-ring.mjs?v=kid62";
-import { enableTap, seaCut, seaHands } from "./sea-cover.mjs?v=kid62";
-import { otherGround } from "./yaeyama-ground.mjs?v=kid62";
-import { paint } from "./palette.mjs?v=kid62";
-import { last, words } from "./palau-words.mjs?v=kid62";
-import * as R from "./palau-rules.mjs?v=kid62";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid63";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid63";
+import { createPalauView } from "./palau-frame-view.mjs?v=kid63";
+import { palauMark } from "./palau-frame-mark.mjs?v=kid63";
+import { pageOf, palauShell } from "./palau-frame-shell.mjs?v=kid63";
+import { palauScenes } from "./palau-frame-chapters.mjs?v=kid63";
+import { makeGrandma, makeSils } from "./palau-people.mjs?v=kid63";
+import { seaCaptain } from "./sea-captain.mjs?v=kid63";
+import { seaStick } from "./sea-stick.mjs?v=kid63";
+import { seaRing } from "./sea-ring.mjs?v=kid63";
+import { enableTap, seaCut, seaHands } from "./sea-cover.mjs?v=kid63";
+import { otherGround } from "./yaeyama-ground.mjs?v=kid63";
+import { paint } from "./palette.mjs?v=kid63";
+import { last, words } from "./palau-words.mjs?v=kid63";
+import * as R from "./palau-rules.mjs?v=kid63";
+import { spotsPhoto } from "./palau-photo.mjs?v=kid63";
+import { seaOf } from "./seas.mjs?v=kid63";
 
 const $ = id => document.getElementById(id);
 const canvas = $("water"), later = $("later"), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,7 +45,7 @@ if (shell.elsewhere("palau.html")) await new Promise(() => {});
 // ---- The captain on the land of now ----
 const nowhere = otherGround({ bottom: () => 0, keepClear: () => false });
 let ground = nowhere, land = null;
-const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid62", import.meta.url).href);
+const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid63", import.meta.url).href);
 const body = seaCaptain(asset, view, { terrain: () => ground, shade: paint.okinawa.shade }), { captain, rig, place } = body;
 const people = { sils: makeSils(), grandma: makeGrandma() }, mark = palauMark(view.scene);
 const gapTo = p => Math.hypot(captain.x - p.x, captain.z - p.z);
@@ -146,26 +148,12 @@ function steps(dt) {
 function ending() {
   mine = { id: "done" };
   over = true;
-  tell(last.open, () => showSheet(last.photo, [spots()], [["다음", () => tell(last.done, theEnd), ""]]));
+  tell(last.open, () => showSheet(last.photo, [spotsPhoto()], [["다음", () => tell(last.done, offer), ""]]));
 }
-function spots() {
-  const picture = document.createElement("canvas"), pen = picture.getContext("2d"), look = paint.palauPhoto;
-  picture.className = "far-photo";
-  picture.width = 600;
-  picture.height = 380;
-  const sky = pen.createLinearGradient(0, 0, 600, 380);
-  sky.addColorStop(0, look.high);
-  sky.addColorStop(1, look.low);
-  pen.fillStyle = sky;
-  pen.fillRect(0, 0, 600, 380);
-  pen.fillStyle = look.dot;
-  for (let row = 0; row < 7; row++) for (let i = 0; i < 11; i++) {
-    const wave = Math.sin(row * 2.1 + i * 1.7), size = 5.5 + 3.5 * Math.abs(Math.sin(i * 3.3 + row * 1.9));
-    pen.beginPath();
-    pen.ellipse(28 + i * 56 + (row % 2) * 26 + 6 * wave, 34 + row * 53 + 7 * Math.cos(i * 1.3 + row), size * 1.15, size, .3 * wave, 0, 7);
-    pen.fill();
-  }
-  return picture;
+// Two ways on: down into the sea without a star, or past it. The sea of March is not made yet, and until then the second way leads back to this day.
+function offer() {
+  const march = seaOf("ningaloo");
+  showSheet(last.offer, [], [[last.go, () => goTo("mariana.html"), ""], march.coming ? [last.later, theEnd, "quiet-key"] : [last.march, () => goTo(march.page), "quiet-key"]]);
 }
 function theEnd() {
   audio.cue("recovered");

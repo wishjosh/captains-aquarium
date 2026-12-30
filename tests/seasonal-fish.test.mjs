@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import * as T from '../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
 import { GLTFLoader } from '../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js';
 import { createSeasonalFish, createSeasonalSchool, SEASONAL_FORMS, SEASONAL_LENGTHS } from '../site/studies/faceted-habitat/seasonal-fish-models.mjs';
-import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid62';
-import { createCoastalSchool } from '../site/studies/faceted-habitat/coastal-fish-school.mjs?v=kid62';
+import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid63';
+import { createCoastalSchool } from '../site/studies/faceted-habitat/coastal-fish-school.mjs?v=kid63';
 
 const here = path => new URL(path, import.meta.url);
 const glb = readFileSync(here('../site/studies/faceted-habitat/assets/RedSnapper-source.glb'));
@@ -187,5 +187,5 @@ test('the game loads seasonal models for the summer resident, passing shoals and
   // The scene also loads the module for passing shoals and for winter play.
   const world = readFileSync(new URL('reef-world.mjs', dive), 'utf8');
   assert.equal(world.split('seasonal-fish-models').length, 2);
-  assert.match(world, /const winter = SEASON\.id === "winter";\s*const passers = \(SEASON\.fish\.passing\.length \|\| winter\) \? await Promise\.all\(\[[^\]]*import\("\.\.\/faceted-habitat\/seasonal-fish-models\.mjs\?v=kid62"\)/);
+  assert.match(world, /const winter = SEASON\.id === "winter";\s*const passers = \(SEASON\.fish\.passing\.length \|\| winter\) \? await Promise\.all\(\[[^\]]*import\("\.\.\/faceted-habitat\/seasonal-fish-models\.mjs\?v=kid63"\)/);
 });

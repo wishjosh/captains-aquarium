@@ -1,0 +1,75 @@
+/* The page of the dive into the Mariana Trench. Colours come from palette.css by role, buttons from button.css. */
+html, body.mariana { width: 100%; height: 100%; min-height: 0; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--water-deep); }
+body.mariana { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--text); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mariana [hidden] { display: none !important; }
+#mariana { position: relative; width: 100%; height: 100%; height: var(--tall, 100dvh); overflow: hidden; isolation: isolate; }
+#sea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; }
+#hud { --edge: 12px; position: absolute; inset: 0; pointer-events: none; }
+#hud > .key { position: absolute; left: max(var(--edge), env(safe-area-inset-left)); top: max(var(--edge), env(safe-area-inset-top)); pointer-events: auto; font-size: .875rem; padding-inline: 12px; }
+.ended #hud > :not(#home) { visibility: hidden; }
+/* While the snailfish is there, nothing else asks for a look. */
+#hud > * { transition: opacity .9s; }
+.hush #hud > * { opacity: 0; }
+
+/* The small cards of those who live at this depth: the dark over the light. */
+#cards { position: absolute; right: max(var(--edge), env(safe-area-inset-right)); top: max(var(--edge), env(safe-area-inset-top)); display: flex; gap: 6px; }
+.sea-card { box-sizing: border-box; display: grid; padding: 3px; border-radius: 11px; background: var(--paper); box-shadow: var(--lift); }
+.sea-card canvas { display: block; width: 48px; height: 31px; }
+.sea-card canvas:first-child { border-radius: 8px 8px 0 0; }
+.sea-card canvas + canvas { border-radius: 0 0 8px 8px; }
+.sea-card.full { background: var(--butter); }
+#cards .sea-card b { display: none; }
+.sea-card.news { animation: card-news .5s ease-out; }
+@keyframes card-news { 40% { transform: scale(1.14); } }
+.sea-fly { position: absolute; z-index: 3; border-radius: 8px; box-shadow: 0 0 0 3px var(--paper); pointer-events: none; }
+
+/* Two lamps for the one who wants to find the way with two looks. */
+#pips { position: absolute; right: calc(max(var(--edge), env(safe-area-inset-right)) + 4px); top: calc(max(var(--edge), env(safe-area-inset-top)) + 82px); display: flex; gap: 7px; }
+#pips i { width: 17px; height: 17px; border-radius: 50%; background: var(--butter); box-shadow: 0 0 0 3px var(--paper), 0 0 14px 4px var(--butter); transition: background .5s, box-shadow .5s; }
+#pips i.used { background: var(--steel); box-shadow: 0 0 0 3px var(--paper); }
+
+#line { position: absolute; z-index: 2; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; box-sizing: border-box;
+  width: max-content; max-width: min(440px, calc(100% - 28px)); padding: 10px 16px; border-radius: 18px; background: var(--paper); box-shadow: var(--lift);
+  font-size: 1.05rem; font-weight: 700; line-height: 1.4; word-break: keep-all; text-align: center; text-wrap: balance; }
+
+#stick { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: .82; transform: translate(50vw, 50vh); }
+#stick::before { content: ""; position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; background: url("reef-stick.svg?v=kid63") center / contain no-repeat; }
+#stick i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; box-sizing: border-box; border: 2px solid var(--text); border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, var(--paper), var(--cloud) 62%, var(--cloud-edge)); box-shadow: inset 0 0 0 2px var(--paper); }
+
+#over { position: absolute; inset: 0; z-index: 5; display: grid; place-items: end center; padding: 64px 12px max(20px, env(safe-area-inset-bottom)); box-sizing: border-box; animation: over-in .6s ease-out; }
+@keyframes over-in { from { opacity: 0; } }
+.over-panel { box-sizing: border-box; display: grid; justify-items: center; gap: 14px; max-width: 100%; padding: 18px 16px 14px; border-radius: 24px; background: var(--paper); box-shadow: var(--lift); }
+#over h1 { margin: 0; font-size: 1.25rem; line-height: 1.3; word-break: keep-all; text-align: center; }
+#over-feat { margin: -6px 0 0; font-size: .9375rem; font-weight: 700; word-break: keep-all; text-align: center; }
+#over-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: min(400px, 100%); }
+#over .sea-card { background: var(--paper-deep); box-shadow: none; padding: 4px; border-radius: 14px; }
+#over .sea-card.full { background: var(--butter); }
+#over .sea-card { min-width: 0; align-content: start; }
+#over .sea-card canvas { width: 100%; height: auto; }
+#over .sea-card b { display: grid; place-items: center; min-height: 2.5em; padding-top: 3px; font-size: .8125rem; line-height: 1.22; text-align: center; word-break: keep-all; }
+.over-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+@media (max-width: 359px) {
+  #line { padding-inline: 12px; font-size: .9375rem; }
+  .over-panel { padding-inline: 11px; }
+  #over-cards { gap: 4px; }
+  #over .sea-card { padding: 3px; border-radius: 11px; }
+  #over .sea-card b { font-size: .75rem; letter-spacing: -.03em; }
+  .sea-card canvas { width: 42px; height: 27px; }
+  #cards { gap: 5px; }
+  #pips { top: calc(max(var(--edge), env(safe-area-inset-top)) + 74px); }
+  .over-keys { flex-wrap: nowrap; gap: 6px; }
+  .over-keys .key { padding-inline: 8px; font-size: .9375rem; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #over { padding: 12px max(20px, env(safe-area-inset-right)) 12px 12px; place-items: center end; }
+  .over-panel { padding: 12px 18px 8px; gap: 8px; }
+  .over-panel { width: min(390px, 50vw); }
+  #over h1 { font-size: 1.125rem; }
+  #over-cards { gap: 5px; }
+  #over .sea-card { padding: 3px; border-radius: 11px; }
+  #over .sea-card b { min-height: 2.3em; padding-top: 2px; font-size: .75rem; line-height: 1.12; }
+}
+
+#loading { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: linear-gradient(var(--sky), var(--water-deep)); font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .sea-card.news, #over { animation: none; } #hud > * { transition: none; } }

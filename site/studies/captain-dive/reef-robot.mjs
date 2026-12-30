@@ -1,6 +1,6 @@
-import { bottom } from "./reef-sea.mjs?v=kid62";
-import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid62";
-import { paint } from "./palette.mjs?v=kid62";
+import { bottom } from "./reef-sea.mjs?v=kid63";
+import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid63";
+import { paint } from "./palette.mjs?v=kid63";
 
 const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {
   const item = new T.Mesh(geometry, material);

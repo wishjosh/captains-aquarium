@@ -1,12 +1,12 @@
 // The Palau part of the sea-life notebook: the same book, buttons and folding pages as in Yaeyama. It draws what the record holds and decides nothing.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { chapterPages, heading, key, make, pause, pictureOf, pictureTurns } from "./sea-note.mjs?v=kid62";
-import { lakeCell, markPicture } from "./palau-frame-lake.mjs?v=kid62";
-import { signature } from "./palau-frame-name.mjs?v=kid62";
-import { CELLS, PLACED, challenges, chapters, scenes, species, speciesIds, stepOver } from "./palau-rules.mjs?v=kid62";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid62";
-import { cards, words } from "./palau-words.mjs?v=kid62";
-import { paint } from "./palette.mjs?v=kid62";
+import { chapterPages, heading, key, make, pause, pictureOf, pictureTurns } from "./sea-note.mjs?v=kid63";
+import { lakeCell, markPicture } from "./palau-frame-lake.mjs?v=kid63";
+import { signature } from "./palau-frame-name.mjs?v=kid63";
+import { CELLS, PLACED, challenges, chapters, scenes, species, speciesIds, stepOver } from "./palau-rules.mjs?v=kid63";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid63";
+import { cards, words } from "./palau-words.mjs?v=kid63";
+import { paint } from "./palette.mjs?v=kid63";
 
 export { key };
 // Pictures of what was met, taken from the models of the scenes. The dugong was not met: its card shows the way it left.
@@ -14,8 +14,8 @@ const bodies = { golden: "golden", dugong: "dugong" };
 const schools = { snapper: { count: 7 }, bumphead: { count: 3 } };
 export function palauPortraits(view) {
   const makers = {};
-  const own = async id => (await sceneModule(new URL("./palau-frame-cards.mjs?v=kid62", import.meta.url))).makeCard(id);
-  const life = async id => { const make = await (await sceneModule(new URL("./palau-life.mjs?v=kid62", import.meta.url))).loadPalauLife([id]); return () => make(id, schools[id]); };
+  const own = async id => (await sceneModule(new URL("./palau-frame-cards.mjs?v=kid63", import.meta.url))).makeCard(id);
+  const life = async id => { const make = await (await sceneModule(new URL("./palau-life.mjs?v=kid63", import.meta.url))).loadPalauLife([id]); return () => make(id, schools[id]); };
   return pictureTurns({
     has: id => !!makers[id],
     async load(id) { makers[id] = bodies[id] ? await own(bodies[id]) : await life(id); },

@@ -13,7 +13,7 @@ globalThis.fetch = async request => {
   opened.push(url);
   return new Response(readFileSync(fileURLToPath(url.split('?')[0])));
 };
-const { loadLife2 } = await import('../site/studies/captain-dive/yaeyama2-life.mjs?v=kid62');
+const { loadLife2 } = await import('../site/studies/captain-dive/yaeyama2-life.mjs?v=kid63');
 const FISH = ['ocellaris', 'clarkii', 'idol', 'butterfly', 'cleaner'], BEDS = ['anemoneLong', 'anemoneCarpet'];
 const make = await loadLife2([...FISH, ...BEDS]), firstRead = opened.length;
 

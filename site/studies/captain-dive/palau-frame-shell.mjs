@@ -1,12 +1,13 @@
 // What the two pages of Palau share, its own and that of the lake: the record and how a scene done again is kept, the curtain with the sun's way
 // over it, the talks, the sheets, the notebook with its new pages, and the offer of a challenge. Each page brings its sea and says what waits.
-import { palauTalk } from "./palau-frame-talk.mjs?v=kid62";
-import { enableTap, seaCurtain, seaSheet } from "./sea-cover.mjs?v=kid62";
-import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid62";
-import { palauNote, palauPortraits, cardOf, key as makeKey } from "./palau-note.mjs?v=kid62";
-import { lakeCell, markPicture } from "./palau-frame-lake.mjs?v=kid62";
-import { offers, places, talks, tasks, times, words } from "./palau-words.mjs?v=kid62";
-import * as R from "./palau-rules.mjs?v=kid62";
+import { palauTalk } from "./palau-frame-talk.mjs?v=kid63";
+import { enableTap, seaCurtain, seaSheet } from "./sea-cover.mjs?v=kid63";
+import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid63";
+import { palauNote, palauPortraits, cardOf, key as makeKey } from "./palau-note.mjs?v=kid63";
+import { lakeCell, markPicture } from "./palau-frame-lake.mjs?v=kid63";
+import { offers, places, talks, tasks, times, words } from "./palau-words.mjs?v=kid63";
+import * as R from "./palau-rules.mjs?v=kid63";
+import { seaPick } from "./sea-pick.mjs?v=kid63";
 
 const $ = id => document.getElementById(id);
 export const pageOf = id => R.sceneOf(id)?.page ? "palau-lake.html" : "palau.html";
@@ -38,8 +39,9 @@ export function palauShell({ pictures, audio, letGo, waits = () => false, line =
   enableTap(noteKey);
   enableTap($("later"));
   new ResizeObserver(([entry]) => { hud.style.setProperty("--guide-height", entry.contentRect.height + "px"); }).observe($("sea-guide"));
-  const covered = () => talk.open || note.open || card.open || sheet.open || veil.up || waits();
+  const covered = () => talk.open || note.open || card.open || sheet.open || veil.up || waits() || !!ways?.open;
   const goTo = address => back.go(address), done = () => R.finished(record) && !again;
+  const ways = again ? null : seaPick({ key: $("to-jeju"), here: "palau", letGo, go: goTo });
 
   function say(who, text, seconds = 6) {
     call.replaceChildren();
