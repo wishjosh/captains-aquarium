@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readdir, readFile } from "node:fs/promises";
-import * as M from "../site/studies/captain-dive/mariana-record.mjs?v=kid64";
-import * as W from "../site/studies/captain-dive/mariana-words.mjs?v=kid64";
-import { KINDS, ZONES, dropAt, ids, idsOf, keepDive, newDive } from "../site/studies/captain-dive/mariana-rules.mjs?v=kid64";
-import { MOMENTS, lateAt } from "../site/studies/captain-dive/mariana-moments.mjs?v=kid64";
-import { last as palauLast } from "../site/studies/captain-dive/palau-words.mjs?v=kid64";
-import { collect, keepWords, pack, replace, snapshot, summary, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid64";
-import { clearJourney, isRecordName } from "../site/studies/captain-dive/reef-settings.mjs?v=kid64";
-import { palauKey } from "../site/studies/captain-dive/palau-rules.mjs?v=kid64";
-import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid64";
+import * as M from "../site/studies/captain-dive/mariana-record.mjs?v=kid66";
+import * as W from "../site/studies/captain-dive/mariana-words.mjs?v=kid66";
+import { KINDS, ZONES, dropAt, ids, idsOf, keepDive, newDive } from "../site/studies/captain-dive/mariana-rules.mjs?v=kid66";
+import { MOMENTS, lateAt } from "../site/studies/captain-dive/mariana-moments.mjs?v=kid66";
+import { last as palauLast } from "../site/studies/captain-dive/palau-words.mjs?v=kid66";
+import { collect, keepWords, pack, replace, snapshot, summary, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid66";
+import { clearJourney, isRecordName } from "../site/studies/captain-dive/reef-settings.mjs?v=kid66";
+import { palauKey } from "../site/studies/captain-dive/palau-rules.mjs?v=kid66";
+import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid66";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url), text = name => readFile(new URL(name, dir), "utf8"), json = value => JSON.parse(JSON.stringify(value));
 function store(entries = {}) {

@@ -1,7 +1,7 @@
 // The young of the green turtle on the night beach: up to forty of them in one draw. Seen from above and small, front and back must be told
 // apart at a glance: a broad head with two eyes, long front flippers that reach ahead, a dark shell that narrows to the tail, and a white border.
-import { T, sculpt, skinMaterial, crowd, costOf, disposer, clamp } from "./ningaloo-life-shape.mjs?v=kid64";
-import { paint } from "./palette.mjs?v=kid64";
+import { T, sculpt, skinMaterial, crowd, costOf, disposer, clamp } from "./ningaloo-life-shape.mjs?v=kid66";
+import { paint } from "./palette.mjs?v=kid66";
 
 const LOOK = paint.ningalooLife.hatchling;
 // One long from beak to tail, nose +Z, its belly on the ground at y 0.

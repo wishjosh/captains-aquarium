@@ -1,11 +1,11 @@
 // March, before dawn: somewhere in the dark a turtle throws sand. Then it is day, and what is written on the beach can be read: by a finger along each
 // track, a foot drawn over what has been read, and a marker for the one place where eggs lie.
-import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid64";
-import { reader } from "./ningaloo-shore-read.mjs?v=kid64";
-import { stakeTray } from "./ningaloo-shore-tray.mjs?v=kid64";
-import { company } from "./ningaloo-shore-company.mjs?v=kid64";
-import { NEST, placeAt } from "./ningaloo-shore-tracks.mjs?v=kid64";
-import { DARK, helpAt, listen, morningTracks, newDark, READ, READ_FOR, SAY, WRONG } from "./ningaloo1-tracks-rules.mjs?v=kid64";
+import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid66";
+import { reader } from "./ningaloo-shore-read.mjs?v=kid66";
+import { stakeTray } from "./ningaloo-shore-tray.mjs?v=kid66";
+import { company } from "./ningaloo-shore-company.mjs?v=kid66";
+import { NEST, placeAt } from "./ningaloo-shore-tracks.mjs?v=kid66";
+import { DARK, helpAt, listen, morningTracks, newDark, READ, READ_FOR, SAY, WRONG } from "./ningaloo1-tracks-rules.mjs?v=kid66";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 

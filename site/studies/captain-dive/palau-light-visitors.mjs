@@ -1,12 +1,12 @@
 // A visitor or two in the room of light. They stand with their backs half turned to us, look up at the picture and follow the sun with their heads.
 // When the lights come out into the room, or go round, the child reaches up to them.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid64";
-import { createVillager } from "./yaeyama4-villager.mjs?v=kid64";
-import { T } from "./yaeyama-view.mjs?v=kid64";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
+import { createVillager } from "./yaeyama4-villager.mjs?v=kid66";
+import { T } from "./yaeyama-view.mjs?v=kid66";
 
 const WHO = [{ who: 2, facing: Math.PI - .75 }, { who: 5, facing: Math.PI + .75, reaches: [[.82, .55, .2], [.5, .9, .3]] }];
 export async function lightVisitors() {
-  const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid64", import.meta.url).href);
+  const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid66", import.meta.url).href);
   const list = WHO.map(({ who, ...more }) => { const node = createVillager(asset, { who }); return { node, height: node.userData.height, ...more }; });
   const from = new T.Vector3(), to = new T.Vector3(), way = new T.Vector3(), by = new T.Quaternion(), own = new T.Quaternion(), whole = new T.Quaternion();
   // Turns the bone `a` so that `b` lies the way `[x, y, z]` of the body from it.

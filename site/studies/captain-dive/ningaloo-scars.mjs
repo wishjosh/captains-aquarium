@@ -1,7 +1,7 @@
 // The scars by which a whale shark is known beside its spots, and who wears which this year. The living one, the photo Morgan sent and the photographs on Joey's wall
 // (ningaloo3-calendar-photo.mjs) have them in the same places: the numbers here are the numbers there, and tests/ningaloo-whale.test.mjs holds the two together.
 // Not among them: the healed piece out of the tail, which every whale shark of this game has in its shape (ningaloo-shark-view.mjs).
-import { VISITOR, PHOTO, LEFT } from "./ningaloo-cast.mjs?v=kid64";
+import { VISITOR, PHOTO, LEFT } from "./ningaloo-cast.mjs?v=kid66";
 
 // On the left flank: places { u, v } as in ningaloo-spots.mjs, and half the width at each, in body lengths. `fin`: where the tip of the fin on its back is gone:
 // u, and how high over the spine at `from`.

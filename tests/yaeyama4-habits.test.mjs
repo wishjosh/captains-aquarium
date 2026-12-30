@@ -2,12 +2,12 @@
 // one that only taps, one that chases, one that flails and one that does nothing. Then the lamp, the eggs and the water of the night.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid64";
-import * as Sea from "../site/studies/captain-dive/yaeyama4-sea.mjs?v=kid64";
-import * as H from "../site/studies/captain-dive/yaeyama4-habits.mjs?v=kid64";
-import { STATE } from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid64";
-import { newRing, stepRing } from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid64";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid64";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid66";
+import * as Sea from "../site/studies/captain-dive/yaeyama4-sea.mjs?v=kid66";
+import * as H from "../site/studies/captain-dive/yaeyama4-habits.mjs?v=kid66";
+import { STATE } from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid66";
+import { newRing, stepRing } from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid66";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid66";
 
 const DT = 1 / 60, FULL = 1, gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // Goes about as the page does, at any height of the water.

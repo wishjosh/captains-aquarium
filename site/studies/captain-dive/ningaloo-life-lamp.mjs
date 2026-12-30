@@ -1,7 +1,7 @@
 // The lamp of the camp behind the beach: a round enamel lamp on a wooden post, with a cloth shade that is drawn down over its glass, and a glass
 // that can be put out. The light it throws on the sand belongs to the scene; `userData.shine` says how much of it gets out.
-import { T, sculpt, skinMaterial, costOf, disposer, clamp } from "./ningaloo-life-shape.mjs?v=kid64";
-import { paint } from "./palette.mjs?v=kid64";
+import { T, sculpt, skinMaterial, costOf, disposer, clamp } from "./ningaloo-life-shape.mjs?v=kid66";
+import { paint } from "./palette.mjs?v=kid66";
 
 const LOOK = paint.ningalooLife.lamp, GLASS = 1.03;
 const turned = (profile, sides) => new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), sides);

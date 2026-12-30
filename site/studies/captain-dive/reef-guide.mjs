@@ -1,11 +1,11 @@
 // One rule for "what to do now", from the first deck to the last revisit.
 // Every screen shows the value this module returns and writes no sentence of its own.
-import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected, collectionProgress } from "./reef-species.mjs?v=kid64";
-import { SEASON } from "./reef-season.mjs?v=kid64";
-import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid64";
-import { phase } from "./reef-restore-state.mjs?v=kid64";
-import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid64";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid64";
+import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected, collectionProgress } from "./reef-species.mjs?v=kid66";
+import { SEASON } from "./reef-season.mjs?v=kid66";
+import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid66";
+import { phase } from "./reef-restore-state.mjs?v=kid66";
+import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid66";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid66";
 
 export const guideKey = journeyKey + "-guide";
 // Buoy returns that come before the shortcut back to the boat is offered.
@@ -179,6 +179,8 @@ export function guideFor(s = {}) {
   if (!everything && !missing.length && carried) return withBoat(item(open ? "all-13" : "all-7", words.buoy, {
     icon: "buoy", count: [n, total], target: buoy, flash: words.all, next: text[1] }));
   if (s.full) return withBoat(item("full", words.full, { icon: "buoy", target: buoy }));
+  // The fish the scene is about follows in its bubble: it is put down first, and is then met at home.
+  if (s.holds) return withBoat(item("down", words.buoy, { icon: "buoy", target: buoy }));
   if (s.homing) return withBoat(item("homing", words.buoy, { icon: "buoy", target: buoy, cancel: true }));
   if (s.pick != null && species[s.pick] && reachable(record, s.pick) && here(s.pick)) {
     return withBoat(item("pick-" + s.pick, words.find(species[s.pick].name), {

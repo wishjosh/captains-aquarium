@@ -2,8 +2,8 @@
 // go with the water, and three dim clefts with a ledge where the sea squirts stand. No name is given to any of it. About each ledge what grows
 // is as fine as what stands there, so that it holds up under the magnifying glass. The wall faces +Z, up is +Y; 0, 0 is the middle of the search.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid64";
-import { clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid66";
+import { clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid66";
 const NEAR = paint.okinawaKume.near;
 
 const tone = (hex, other, t = 0) => { const c = new T.Color(hex); return other ? c.lerp(new T.Color(other), t) : c; };

@@ -1,11 +1,11 @@
 // The same beach on another morning: five tracks, and one of them was left by another kind of turtle. The finger feels it: a green turtle's marks
 // come both at once, a loggerhead's left and right in turn.
-import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid64";
-import { reader } from "./ningaloo-shore-read.mjs?v=kid64";
-import { stakeTray } from "./ningaloo-shore-tray.mjs?v=kid64";
-import { company } from "./ningaloo-shore-company.mjs?v=kid64";
-import { nearestMark } from "./ningaloo-shore-tracks.mjs?v=kid64";
-import { helpAt, mixedTracks, SAY } from "./ningaloo1-loggerhead-rules.mjs?v=kid64";
+import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid66";
+import { reader } from "./ningaloo-shore-read.mjs?v=kid66";
+import { stakeTray } from "./ningaloo-shore-tray.mjs?v=kid66";
+import { company } from "./ningaloo-shore-company.mjs?v=kid66";
+import { nearestMark } from "./ningaloo-shore-tracks.mjs?v=kid66";
+import { helpAt, mixedTracks, SAY } from "./ningaloo1-loggerhead-rules.mjs?v=kid66";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 

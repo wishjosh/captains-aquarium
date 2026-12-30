@@ -2,9 +2,9 @@
 // where the dolphins pass in the sea beside it, and what one press of the camera does once it
 // is raised at the rail.
 // Everything here is a rule that can be checked without a screen.
-import { stations } from "./far-ship.mjs?v=kid64";
-import { WALK, clearPolygon, walk } from "./harbor-rules.mjs?v=kid64";
-import { viewTall } from "./far-hull-swim.mjs?v=kid64";
+import { stations } from "./far-ship.mjs?v=kid66";
+import { WALK, clearPolygon, walk } from "./harbor-rules.mjs?v=kid66";
+import { viewTall } from "./far-hull-swim.mjs?v=kid66";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };

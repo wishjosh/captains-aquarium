@@ -1,16 +1,16 @@
 // The captain in a shallow sea: he wades where the water is low and swims where it is deep. One body, drawn by the walker's clips on
 // shallow ground and the swimmer's in deep water. The page says what ground he is on and where the thumb is; this moves and draws him
 // and takes the view along.
-import { T, VIEW } from "./yaeyama-view.mjs?v=kid64";
-import { makeBreath } from "./reef-world.mjs?v=kid64";
-import { KidCaptain, Carry } from "./kid-captain.mjs?v=kid64";
-import { dropBrace } from "./kid-brace.mjs?v=kid64";
-import { dropGuard } from "./kid-guard.mjs?v=kid64";
-import { GLIDE, strokeLead } from "./kid-stroke.mjs?v=kid64";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid64";
-import { walk, drawn, newWalker, walkIntent, WALK } from "./harbor-rules.mjs?v=kid64";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid64";
-import { SWIM, afloat, swum } from "./yaeyama-sea.mjs?v=kid64";
+import { T, VIEW } from "./yaeyama-view.mjs?v=kid66";
+import { makeBreath } from "./reef-world.mjs?v=kid66";
+import { KidCaptain, Carry } from "./kid-captain.mjs?v=kid66";
+import { dropBrace } from "./kid-brace.mjs?v=kid66";
+import { dropGuard } from "./kid-guard.mjs?v=kid66";
+import { GLIDE, strokeLead } from "./kid-stroke.mjs?v=kid66";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid66";
+import { walk, drawn, newWalker, walkIntent, WALK } from "./harbor-rules.mjs?v=kid66";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid66";
+import { SWIM, afloat, swum } from "./yaeyama-sea.mjs?v=kid66";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };

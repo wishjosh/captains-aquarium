@@ -1,7 +1,7 @@
 // Joey, the ranger and the turtle volunteer are dressed on the body of Nagi's model, whose joints, hands and shoes they keep. Nagi's hat and hair
 // are left out; the new hats, hair, collars and freckles are cut here in broad flat faces and join the same skin, so a person is one draw.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid66";
 
 const LOOK = paint.ningalooPeople, { PI, sin, cos, abs, hypot, min, max } = Math;
 const mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

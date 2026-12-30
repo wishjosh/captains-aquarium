@@ -2,14 +2,14 @@
 // facing +Z, soles at y 0, node.userData.update(dt, state). Import this with sceneModule when a scene needs people; the makers themselves do not wait.
 //   state: "stand" (default), "walk", "wave", "point", "low" (points down, at the sand), "look" (bends to see), "crouch", "sit", or { pose, look, nod, camera }.
 //   look: the head's turn to its left, nod: down, in radians. camera (Joey only): 0 it hangs on its strap, 1 it is held to the eye.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid64";
-import { createVillager } from "./yaeyama4-villager.mjs?v=kid64";
-import { T } from "./yaeyama-view.mjs?v=kid64";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid64";
-import { dressed, PEOPLE } from "./ningaloo-people-clothes.mjs?v=kid64";
-import { hungCamera } from "./ningaloo-people-camera.mjs?v=kid64";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
+import { createVillager } from "./yaeyama4-villager.mjs?v=kid66";
+import { T } from "./yaeyama-view.mjs?v=kid66";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid66";
+import { dressed, PEOPLE } from "./ningaloo-people-clothes.mjs?v=kid66";
+import { hungCamera } from "./ningaloo-people-camera.mjs?v=kid66";
 
-const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid64", import.meta.url).href);
+const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid66", import.meta.url).href);
 const shapes = new Map();
 function shapeOf(who) {
   if (!shapes.has(who)) { let source; asset.scene.traverse(o => { if (o.isSkinnedMesh) source = o; }); shapes.set(who, dressed(source, who)); }

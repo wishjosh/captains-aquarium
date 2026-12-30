@@ -1,11 +1,11 @@
 // Import this module with sceneModule when the scene needs people. Both factories are synchronous.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid64";
-import { createVillager } from "./yaeyama4-villager.mjs?v=kid64";
-import { T } from "./yaeyama-view.mjs?v=kid64";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid64";
-import { outfit, makeBasket } from "./palau-people-clothes.mjs?v=kid64";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
+import { createVillager } from "./yaeyama4-villager.mjs?v=kid66";
+import { T } from "./yaeyama-view.mjs?v=kid66";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid66";
+import { outfit, makeBasket } from "./palau-people-clothes.mjs?v=kid66";
 
-const asset=await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid64",import.meta.url).href);
+const asset=await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid66",import.meta.url).href);
 const { sin, PI }=Math;
 const gestures={
   shade:[[-.38,.779,.521],[.20,.831,.537],[.96,.072,.18]],

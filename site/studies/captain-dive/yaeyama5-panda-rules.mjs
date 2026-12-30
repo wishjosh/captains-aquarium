@@ -1,8 +1,8 @@
 // The search for the skeleton pandas and the picture of them, as rules only: no page, no drawing. The glass is drawn along the rock; held still
 // it comes into focus; brought up in haste it makes them draw in, and they come out again when it waits. Nothing fails, nothing is
 // timed, nothing ends by itself, and a hand that only taps or rubs about gets there too.
-import { clamp, mix, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid64";
-import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid64";
+import { clamp, mix, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid66";
+import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid66";
 
 // Where they stand, one, two and four of them; `wide`: half the width of what stands there. Far from one another, and inside both an upright and a lying screen.
 export const PLACES = Object.freeze({ 1: Object.freeze({ x: -.94, y: .98, wide: .09 }), 2: Object.freeze({ x: 1.12, y: .1, wide: .17 }), 4: Object.freeze({ x: -.46, y: -1.26, wide: .28 }), 3: Object.freeze({ x: 1, y: -1.3, wide: .22 }) });

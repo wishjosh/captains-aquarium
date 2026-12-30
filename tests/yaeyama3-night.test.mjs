@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { moonlight } from "../site/studies/captain-dive/yaeyama3-night.mjs?v=kid64";
-import { carryLamp, GRANDFATHER, LAMP, lantern, shoreLamp } from "../site/studies/captain-dive/yaeyama3-lantern.mjs?v=kid64";
-import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid64";
+import { moonlight } from "../site/studies/captain-dive/yaeyama3-night.mjs?v=kid66";
+import { carryLamp, GRANDFATHER, LAMP, lantern, shoreLamp } from "../site/studies/captain-dive/yaeyama3-lantern.mjs?v=kid66";
+import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid66";
 
 test("Night keeps the original material hooks, even after a new animal enters, and returns daylight intact", () => {
   const scene = new T.Scene(), tide = { value: 2 }, lights = moonlight(scene, tide);

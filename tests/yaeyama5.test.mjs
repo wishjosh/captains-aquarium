@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid64";
-import * as S from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid64";
-import * as K from "../site/studies/captain-dive/yaeyama5-rules.mjs?v=kid64";
-import * as L from "../site/studies/captain-dive/yaeyama5-land.mjs?v=kid64";
-import { cards5, hints5, seen5, talks5, words5 } from "../site/studies/captain-dive/yaeyama5-words.mjs?v=kid64";
-import { cardOf } from "../site/studies/captain-dive/yaeyama-note.mjs?v=kid64";
-import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid64";
+import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid66";
+import * as S from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid66";
+import * as K from "../site/studies/captain-dive/yaeyama5-rules.mjs?v=kid66";
+import * as L from "../site/studies/captain-dive/yaeyama5-land.mjs?v=kid66";
+import { cards5, hints5, seen5, talks5, words5 } from "../site/studies/captain-dive/yaeyama5-words.mjs?v=kid66";
+import { cardOf } from "../site/studies/captain-dive/yaeyama-note.mjs?v=kid66";
+import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid66";
 
 const whole = S.finish4(S.found(R.againRecord("summer")));
 const round = record => R.normalize(JSON.parse(JSON.stringify(record)));

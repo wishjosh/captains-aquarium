@@ -1,9 +1,9 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid64";
+import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid66";
 
-import { bubbleFishScale } from "./reef-size.mjs?v=kid64";
-import { paint } from "./palette.mjs?v=kid64";
-import { DINGHY_LAYOUT } from "./reef-dinghy-layout.mjs?v=kid64";
+import { bubbleFishScale } from "./reef-size.mjs?v=kid66";
+import { paint } from "./palette.mjs?v=kid66";
+import { DINGHY_LAYOUT } from "./reef-dinghy-layout.mjs?v=kid66";
 
 // One floating tank. Use the actual fish on the surface and one instanced
 // silhouette per arrival in the submerged view.
@@ -111,7 +111,7 @@ export function makeBowl(scene, glass, film, capacity, section = new T.Vector3()
         icon.scale.setScalar(slot.scale * 1.42);
         icon.updateMatrix();
         fish.setMatrixAt(fish.count++, icon.matrix);
-      } else {
+      } else if (!f.again) {
         node.position.set(slot.x, slot.y, slot.z).applyAxisAngle(up, -0.56).multiplyScalar(radius).add(bowl.position);
         const scale = bubbleFishScale(f.s, slot.scale * radius, radius,
           node.position.distanceTo(bowl.position));

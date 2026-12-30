@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { T } from "../site/studies/captain-dive/yaeyama-view.mjs?v=kid64";
-import { loadLife4 } from "../site/studies/captain-dive/yaeyama4-life.mjs?v=kid64";
-import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid64";
+import { T } from "../site/studies/captain-dive/yaeyama-view.mjs?v=kid66";
+import { loadLife4 } from "../site/studies/captain-dive/yaeyama4-life.mjs?v=kid66";
+import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid66";
 
 globalThis.ProgressEvent ??= class extends Event {
   constructor(type, more) { super(type); Object.assign(this, more); }

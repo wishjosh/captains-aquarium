@@ -1,8 +1,8 @@
-import { bubbleBodyRadius, bubbleFishScale } from "./reef-size.mjs?v=kid64";
-import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid64";
-import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid64";
-import { seaOpen, GOAL } from "./reef-story.mjs?v=kid64";
-import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid64";
+import { bubbleBodyRadius, bubbleFishScale } from "./reef-size.mjs?v=kid66";
+import { bowlPlace, bowlRadius } from "./reef-delivery.mjs?v=kid66";
+import { blend, deltaAngle, initialRecord, registerReturn, slideRocks, smooth, rocks } from "./reef-motion.mjs?v=kid66";
+import { seaOpen, GOAL } from "./reef-story.mjs?v=kid66";
+import { HALF_WIDTH, LIMIT_Z, plungeAt } from "./reef-sea.mjs?v=kid66";
 
 export const FULL = "물방울이 가득 찼어요. 가까운 부표에서 큰 어항으로 옮겨요.";
 export const JOIN_SECONDS = .42;
@@ -53,6 +53,29 @@ export class Outing {
     next.counts[f.s] = Math.min(999999,next.counts[f.s]+1);
     if (!seaOpen(record) && seaOpen(next)) next.awaitingBoard = true;
     return next;
+  }
+  // A scene of the story can ask for a species whose every resident came along on this outing.
+  // Another of its kind is then met at home: the first stays on the roster, in the record and,
+  // seen from above, in the bowl. One still following in its bubble is put down before that.
+  comesHome(id, animals) {
+    const kind = animals.filter(f => f.s === id);
+    return kind.every(f => f.caught) && kind.find(f => f.bowlSlot != null && !f.orb) || null;
+  }
+  // The bubble that has to be put down first.
+  holds(id, animals) {
+    const kind = animals.filter(f => f.s === id);
+    return kind.some(f => f.orb) && kind.every(f => f.caught);
+  }
+  meet(f) {
+    f.caught = false;
+    f.again = true;
+  }
+  // At the surface the bowl has all its fish again.
+  gather() {
+    for (const f of this.fish) if (f.again) {
+      f.caught = true;
+      f.again = false;
+    }
   }
   end(record) {
     if (this.count) throw new Error("Wait for the last bubble");

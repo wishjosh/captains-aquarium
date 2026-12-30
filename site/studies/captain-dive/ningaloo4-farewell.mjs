@@ -2,18 +2,18 @@
 // and, when its head goes down, letting it go. What is left at the end are its dots, like stars, and some seconds in which nothing is asked.
 //   open(host, { pattern = PHOTO, reduced, again, quiet, audio, onDone, onLeave, onMoment }) -> { close(), state }
 //   onDone({ seen: [ids], brightened, partings, known: "hand" | "eye", let: "hand" | "itself", own: false when in the evening he never swam himself }). Moments: "start" before he may swim, "known" once it is recognised, "gone" when the stars have had their time, with the result as its second value.
-import { swimStage, T, clamp, smooth, mix, toward } from "./ningaloo-swim.mjs?v=kid64";
-import { SHARK, cruisingShark, reach, needAt } from "./ningaloo-shark.mjs?v=kid64";
-import { drop } from "./ningaloo-meeting.mjs?v=kid64";
-import { WAY, newFarewell, stepFarewell, steerFarewell, recognise, hourAt, figureOf, stepMatch } from "./ningaloo4-farewell-rules.mjs?v=kid64";
-import { put, skin } from "./ningaloo-shark-view.mjs?v=kid64";
-import { createStars } from "./ningaloo-stars.mjs?v=kid64";
-import { passersBy } from "./ningaloo4-far.mjs?v=kid64";
-import { morganPhoto } from "./ningaloo4-photo.mjs?v=kid64";
-import { waySound } from "./ningaloo4-sound.mjs?v=kid64";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid64";
-import { PHOTO, LEFT } from "./ningaloo-cast.mjs?v=kid64";
-import { words } from "./ningaloo-words.mjs?v=kid64";
+import { swimStage, T, clamp, smooth, mix, toward } from "./ningaloo-swim.mjs?v=kid66";
+import { SHARK, cruisingShark, reach, needAt } from "./ningaloo-shark.mjs?v=kid66";
+import { drop } from "./ningaloo-meeting.mjs?v=kid66";
+import { WAY, newFarewell, stepFarewell, steerFarewell, recognise, hourAt, figureOf, stepMatch } from "./ningaloo4-farewell-rules.mjs?v=kid66";
+import { put, skin } from "./ningaloo-shark-view.mjs?v=kid66";
+import { createStars } from "./ningaloo-stars.mjs?v=kid66";
+import { passersBy } from "./ningaloo4-far.mjs?v=kid66";
+import { morganPhoto } from "./ningaloo4-photo.mjs?v=kid66";
+import { waySound } from "./ningaloo4-sound.mjs?v=kid66";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid66";
+import { PHOTO, LEFT } from "./ningaloo-cast.mjs?v=kid66";
+import { words } from "./ningaloo-words.mjs?v=kid66";
 
 const ease = (a, b, x) => smooth((x - a) / (b - a)), DROP = .956;
 
@@ -45,7 +45,7 @@ export async function open(host, { pattern = PHOTO, reduced = false, again = fal
   // ---- Who passes by, and Joey in the boat that waits at the surface ----
   let joey = null, joeyWaits = 0, boatIn = 0, others = null;
   if (!quiet) passersBy(sea.scene).then(made => { if (stage.closed) return; others = made; sea.renderer.compile(sea.scene, sea.camera); }).catch(() => { /* Then the way is a quiet one. */ });
-  sceneModule(new URL("./ningaloo-people.mjs?v=kid64", import.meta.url)).then(({ makeJoey }) => {
+  sceneModule(new URL("./ningaloo-people.mjs?v=kid66", import.meta.url)).then(({ makeJoey }) => {
     if (stage.closed) return;
     joey = makeJoey();
     joey.scale.multiplyScalar(1 / sea.boat.scale.x);

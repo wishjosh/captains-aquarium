@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readdir, readFile } from "node:fs/promises";
-import * as R from "../site/studies/captain-dive/palau-rules.mjs?v=kid64";
-import { cards, last, offers, places, talks, tasks, times, words } from "../site/studies/captain-dive/palau-words.mjs?v=kid64";
-import { collect, keepWords, pack, replace, snapshot, summary, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid64";
-import { clearJourney, isRecordName } from "../site/studies/captain-dive/reef-settings.mjs?v=kid64";
-import { againRecord as okinawa, okinawaOver, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid64";
-import { finish4, found } from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid64";
-import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid64";
+import * as R from "../site/studies/captain-dive/palau-rules.mjs?v=kid66";
+import { cards, last, offers, places, talks, tasks, times, words } from "../site/studies/captain-dive/palau-words.mjs?v=kid66";
+import { collect, keepWords, pack, replace, snapshot, summary, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid66";
+import { clearJourney, isRecordName } from "../site/studies/captain-dive/reef-settings.mjs?v=kid66";
+import { againRecord as okinawa, okinawaOver, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid66";
+import { finish4, found } from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid66";
+import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid66";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url), text = name => readFile(new URL(name, dir), "utf8");
 function store(entries = {}) {
@@ -95,7 +95,7 @@ test("a talk is five lines at the most, and every line fits its window", () => {
   }
 });
 test("who has no picture says who that is, and a count short of the fisherman's is not called all of them", async () => {
-  const { COUNT } = await import("../site/studies/captain-dive/palau2-rules.mjs?v=kid64"), first = who => said.flatMap(([, lines]) => lines).find(([one]) => one === who)[1];
+  const { COUNT } = await import("../site/studies/captain-dive/palau2-rules.mjs?v=kid66"), first = who => said.flatMap(([, lines]) => lines).find(([one]) => one === who)[1];
   assert.match(first("fisher"), /어부예요/u);
   assert.match(first("ranger"), /레인저예요/u);
   assert.match(first("researcher"), /연구자예요/u);

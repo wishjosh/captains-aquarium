@@ -1,7 +1,7 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {createRockBream} from './rock-bream-model.mjs?v=kid64';
-import {colourSnapper} from './snapper-appearance.mjs?v=kid64';
-import {createCoastalSchool} from './coastal-fish-school.mjs?v=kid64';
+import {createRockBream} from './rock-bream-model.mjs?v=kid66';
+import {colourSnapper} from './snapper-appearance.mjs?v=kid66';
+import {createCoastalSchool} from './coastal-fish-school.mjs?v=kid66';
 
 // Eight fish of Jeju's four seasons, shaped on the same Quaternius RedSnapper (CC0) rig, eyes and
 // native swim as the coastal fish. Each species gives its outline as numbers: the back and belly

@@ -2,10 +2,10 @@
 // What is photographed is said each frame by a subject:
 //   { name, on, ready, at: { x, y, z }, shot() -> { eye, look, fov }, hide: [nodes], taken() }
 //   `on`: a picture could be taken here at all. `ready`: now is the time. `taken` follows once the print has been seen.
-import { T } from "./yaeyama-view.mjs?v=kid64";
-import { handPhoto } from "./hand-photo.mjs?v=kid64";
-import { camera as cameraFace } from "./far-turtle-view.mjs?v=kid64";
-import { words } from "./yaeyama-words.mjs?v=kid64";
+import { T } from "./yaeyama-view.mjs?v=kid66";
+import { handPhoto } from "./hand-photo.mjs?v=kid66";
+import { camera as cameraFace } from "./far-turtle-view.mjs?v=kid66";
+import { words } from "./yaeyama-words.mjs?v=kid66";
 
 export function seaCamera({ hud, view, audio, start, hidden }) {
   const key = document.createElement("button"), print = document.createElement("figure"), flash = document.createElement("div");

@@ -1,4 +1,4 @@
-import { cameraModel } from "./reef-restore-work.mjs?v=kid64";
+import { cameraModel } from "./reef-restore-work.mjs?v=kid66";
 
 const cameras = new WeakMap();
 

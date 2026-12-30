@@ -1,26 +1,26 @@
 // The beach as a place to walk and work in: the picture over the whole of its host, the captain on his feet with the same pad under the thumb as in
 // Okinawa's walks, one line of words, the finger that shows how, and everything given back when it is closed. A scene on it only says what a finger
 // that comes down takes hold of; whatever it does not want walks the captain.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid64";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid64";
-import { createShore, T, LOOK } from "./ningaloo-shore-view.mjs?v=kid64";
-import { SHORE, height, shoreGround, wash } from "./ningaloo-shore.mjs?v=kid64";
-import { shoreSound } from "./ningaloo-shore-sound.mjs?v=kid64";
-import { KidCaptain } from "./kid-captain.mjs?v=kid64";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid64";
-import { WALK, drawn, newWalker, walk, walkIntent } from "./harbor-rules.mjs?v=kid64";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid64";
-import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid64";
-import { pullVibration } from "./far-pull-rules.mjs?v=kid64";
-import "./button.mjs?v=kid64";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid66";
+import { createShore, T, LOOK } from "./ningaloo-shore-view.mjs?v=kid66";
+import { SHORE, height, shoreGround, wash } from "./ningaloo-shore.mjs?v=kid66";
+import { shoreSound } from "./ningaloo-shore-sound.mjs?v=kid66";
+import { KidCaptain } from "./kid-captain.mjs?v=kid66";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid66";
+import { WALK, drawn, newWalker, walk, walkIntent } from "./harbor-rules.mjs?v=kid66";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid66";
+import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid66";
+import { pullVibration } from "./far-pull-rules.mjs?v=kid66";
+import "./button.mjs?v=kid66";
 
 export { T, LOOK };
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
-const rigFile = new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid64", import.meta.url).href;
+const rigFile = new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid66", import.meta.url).href;
 const words = { leave: "돌아가기" };
 
 function sheet() {
-  const href = "ningaloo-shore.css?v=kid64", address = new URL(href, import.meta.url).href;
+  const href = "ningaloo-shore.css?v=kid66", address = new URL(href, import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === address)) return Promise.resolve();
   const link = document.createElement("link");
   link.rel = "stylesheet";

@@ -1,7 +1,7 @@
 // A separate stretch of sea. The weir's swimmer resolves that particular wall and its gap inside
 // every substep. On another ground use the same stroke and timing, against its own edges and floor.
-import { SWIM, newFloater } from "./yaeyama-sea.mjs?v=kid64";
-import { strokeStep } from "./kid-stroke.mjs?v=kid64";
+import { SWIM, newFloater } from "./yaeyama-sea.mjs?v=kid66";
+import { strokeStep } from "./kid-stroke.mjs?v=kid66";
 
 export function otherGround({ bottom, keepClear, blocked = () => null, groundUnder = bottom,
   depthAt = (x, z, level) => level - bottom(x, z),

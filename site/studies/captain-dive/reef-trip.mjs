@@ -1,37 +1,37 @@
 // One outing: leaving the boat, coming back to it, grandpa's gift and the result.
-import { hearSeason, seasonReturned, seasonalBerth, seasonalWater, syncYearDeck, yearOnDeck } from "./reef-year-play.mjs?v=kid64";
-import { SEASON } from "./reef-season.mjs?v=kid64";
-import { words as guideWords } from "./reef-guide.mjs?v=kid64";
-import { saveBerth } from "./reef-settings.mjs?v=kid64";
-import { giftCall } from "./reef-lines.mjs?v=kid64";
-import { lessons, remember } from "./reef-talk.mjs?v=kid64";
-import { trialStarts } from "./reef-field-memos.mjs?v=kid64";
-import { newGurnard } from "./reef-gurnard.mjs?v=kid64";
-import { newStingray } from "./reef-stingray.mjs?v=kid64";
-import { newCatshark } from "./reef-catshark.mjs?v=kid64";
-import { newLionfish } from "./reef-lionfish.mjs?v=kid64";
-import { GROUPER_ID, denView, newGrouper } from "./reef-grouper.mjs?v=kid64";
-import { Outing } from "./reef-companions.mjs?v=kid64";
-import { BUOYS } from "./reef-buoys.mjs?v=kid64";
-import { storyCollected, reefSpecies as species, notebookCollection } from "./reef-species.mjs?v=kid64";
+import { hearSeason, seasonReturned, seasonalBerth, seasonalWater, syncYearDeck, yearOnDeck } from "./reef-year-play.mjs?v=kid66";
+import { SEASON } from "./reef-season.mjs?v=kid66";
+import { words as guideWords } from "./reef-guide.mjs?v=kid66";
+import { saveBerth } from "./reef-settings.mjs?v=kid66";
+import { giftCall } from "./reef-lines.mjs?v=kid66";
+import { lessons, remember } from "./reef-talk.mjs?v=kid66";
+import { trialStarts } from "./reef-field-memos.mjs?v=kid66";
+import { newGurnard } from "./reef-gurnard.mjs?v=kid66";
+import { newStingray } from "./reef-stingray.mjs?v=kid66";
+import { newCatshark } from "./reef-catshark.mjs?v=kid66";
+import { newLionfish } from "./reef-lionfish.mjs?v=kid66";
+import { GROUPER_ID, denView, newGrouper } from "./reef-grouper.mjs?v=kid66";
+import { Outing } from "./reef-companions.mjs?v=kid66";
+import { BUOYS } from "./reef-buoys.mjs?v=kid66";
+import { storyCollected, reefSpecies as species, notebookCollection } from "./reef-species.mjs?v=kid66";
 import {
   HOME, BOAT, RETURN, newSwimmer, onDeck, boardPlace, placeName, DUEL, DUEL_REACH, DUEL_SEARCH_ANGLE, newPatrol, fishPlace,
-} from "./reef-motion.mjs?v=kid64";
-import { story, GOAL, forestCount, seaOpen, tripSize, needsGift, GIFT_HOLD } from "./reef-story.mjs?v=kid64";
-import { sea, hunt, task, tips, chapters, gift } from "./reef-state.mjs?v=kid64";
+} from "./reef-motion.mjs?v=kid66";
+import { story, GOAL, forestCount, seaOpen, tripSize, needsGift, GIFT_HOLD } from "./reef-story.mjs?v=kid66";
+import { sea, hunt, task, tips, chapters, gift } from "./reef-state.mjs?v=kid66";
 import {
   saveRecord, readRecord, resumeBerth, savedBerth, startMemo, storageOK, habitsTrial, restoreTrial, urlQuery, chapter,
-} from "./reef-record.mjs?v=kid64";
+} from "./reef-record.mjs?v=kid66";
 import {
   boatRoute, chart, $, guideBuoy, audio, talk, canvas, guideMemo, berthName, hinted, pendingHints, routeDepth, terrain, say,
   entryTip,
-} from "./reef-page.mjs?v=kid64";
-import { clearInput, showIntro, measureIntro, GIFT_SEAL_SECONDS, SEAL_SECONDS, draw } from "./reef-screen.mjs?v=kid64";
-import { updateCount, isHoldDuel } from "./reef-collect.mjs?v=kid64";
-import { cues } from "./reef-cues.mjs?v=kid64";
-import { leadKey } from "./button.mjs?v=kid64";
-import { greeted, refreshGuide } from "./reef-task.mjs?v=kid64";
-import { loadChapter, syncChapterButtons, readyRestoration } from "./reef-chapters.mjs?v=kid64";
+} from "./reef-page.mjs?v=kid66";
+import { clearInput, showIntro, measureIntro, GIFT_SEAL_SECONDS, SEAL_SECONDS, draw } from "./reef-screen.mjs?v=kid66";
+import { updateCount, isHoldDuel } from "./reef-collect.mjs?v=kid66";
+import { cues } from "./reef-cues.mjs?v=kid66";
+import { leadKey } from "./button.mjs?v=kid66";
+import { greeted, refreshGuide } from "./reef-task.mjs?v=kid66";
+import { loadChapter, syncChapterButtons, readyRestoration } from "./reef-chapters.mjs?v=kid66";
 
 export const giftDue = () => !!sea.record.awaitingBoard || needsGift(sea.record);
 // The sea beyond the kelp opens where the captain is, with whatever the bubble holds.
@@ -170,6 +170,50 @@ function endGift() {
     readyOnDeck();
   }
 }
+// At home, as a dive finds it.
+function settle(f) {
+  if (f.gurnard) f.gurnard = newGurnard(f.e, f.node.userData.footY);
+  if (f.catshark) f.catshark = newCatshark(f.e, f.node.userData.bellyY);
+  if (f.stingray) f.stingray = newStingray(f.e, f.node.userData.bellyY);
+  if (f.lionfish) f.lionfish = newLionfish(f.e);
+  const p = f.gurnard?.position ?? f.catshark?.position ?? f.stingray?.position ?? f.lionfish?.position ?? fishPlace(f.e, 0, terrain);
+  f.node.position.set(p.x, p.y, p.z);
+  f.patrol = newPatrol();
+  f.grouper = f.s === GROUPER_ID && isHoldDuel(f) ? newGrouper(f.e) : null;
+  f.den = f.grouper ? denView(f.grouper) : null;
+  f.chased = false;
+  f.retreatY = 0;
+  f.fleeLeft = 0;
+  f.dodge = { x: 0, z: 0 };
+  f.node.scale.copy(f.baseScale);
+  f.heading = Math.atan2(
+    Math.cos(f.e.phase) * f.e.radiusX,
+    -Math.sin(f.e.phase) * f.e.radiusZ,
+  );
+  if (f.gurnard || f.lionfish) f.heading = p.heading;
+  if (f.grouper) {
+    f.heading = f.grouper.heading;
+    f.node.position.copy(f.grouper);
+  }
+  if (f.catshark) {
+    f.heading = p.heading;
+    f.node.userData.setTurn(f.catshark.turn);
+  }
+  f.node.rotation.set(0, f.heading, 0, "XYZ");
+}
+// What the scene of this dive cannot do without: the grouper of chapter three's last picture, the fish of today's request.
+export const wanted = () => chapters.chapterChase && chapters.compare?.memo === 3 ? GROUPER_ID : chapters.today?.fish ?? null;
+// A fish already brought along is there for its scene all the same (reef-companions.mjs).
+export function meetAgain() {
+  if (sea.stage !== "diving") {
+    if (sea.stage !== "ferrying") sea.outing.gather();
+    return;
+  }
+  const f = sea.outing.stored && sea.outing.comesHome(wanted(), sea.world.animals);
+  if (!f) return;
+  settle(f);
+  sea.outing.meet(f);
+}
 export function start(fromHome = false) {
   if (!sea.world || chapters.restore?.active) return;
   // A fish chosen from its card already has the boat waiting at its own buoy.
@@ -237,36 +281,9 @@ export function start(fromHome = false) {
   }
   sea.world.bubble.visible = false;
   for (const f of sea.world.animals) {
-    if (f.gurnard) f.gurnard = newGurnard(f.e, f.node.userData.footY);
-    if (f.catshark) f.catshark = newCatshark(f.e, f.node.userData.bellyY);
-    if (f.stingray) f.stingray = newStingray(f.e, f.node.userData.bellyY);
-    if (f.lionfish) f.lionfish = newLionfish(f.e);
-    const p = f.gurnard?.position ?? f.catshark?.position ?? f.stingray?.position ?? f.lionfish?.position ?? fishPlace(f.e, 0, terrain);
-    f.node.position.set(p.x, p.y, p.z);
-    f.patrol = newPatrol();
-    f.grouper = f.s === GROUPER_ID && isHoldDuel(f) ? newGrouper(f.e) : null;
-    f.den = f.grouper ? denView(f.grouper) : null;
-    f.chased = false;
-    f.retreatY = 0;
-    f.fleeLeft = 0;
-    f.dodge = { x: 0, z: 0 };
-    f.node.scale.copy(f.baseScale);
-    f.caught = false;
+    settle(f);
+    f.caught = f.again = false;
     f.orb = f.bowlSlot = null;
-    f.heading = Math.atan2(
-      Math.cos(f.e.phase) * f.e.radiusX,
-      -Math.sin(f.e.phase) * f.e.radiusZ,
-    );
-    if (f.gurnard || f.lionfish) f.heading = p.heading;
-    if (f.grouper) {
-      f.heading = f.grouper.heading;
-      f.node.position.copy(f.grouper);
-    }
-    if (f.catshark) {
-      f.heading = p.heading;
-      f.node.userData.setTurn(f.catshark.turn);
-    }
-    f.node.rotation.set(0, f.heading, 0, "XYZ");
   }
   showIntro(false);
   $("rest").hidden = $("result").hidden = true;

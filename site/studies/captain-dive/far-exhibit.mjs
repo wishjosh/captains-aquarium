@@ -1,10 +1,10 @@
-import { T } from "./reef-world.mjs?v=kid64";
-import { createTurtle } from "./far-turtle.mjs?v=kid64";
-import { createDolphin } from "./far-dolphin.mjs?v=kid64";
-import { light } from "./far-sea.mjs?v=kid64";
-import { waterColumn } from "./far-light.mjs?v=kid64";
-import { filmed } from "./far-animals.mjs?v=kid64";
-import { paint } from "./palette.mjs?v=kid64";
+import { T } from "./reef-world.mjs?v=kid66";
+import { createTurtle } from "./far-turtle.mjs?v=kid66";
+import { createDolphin } from "./far-dolphin.mjs?v=kid66";
+import { light } from "./far-sea.mjs?v=kid66";
+import { waterColumn } from "./far-light.mjs?v=kid66";
+import { filmed } from "./far-animals.mjs?v=kid66";
+import { paint } from "./palette.mjs?v=kid66";
 
 const wide = { eye: new T.Vector3(0, -2.8, 14.6), at: new T.Vector3(0, -2.75, -2) };
 // A finger is wider than a thin tail: the touched box reaches this many pixels past the animal.

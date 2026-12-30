@@ -1,7 +1,7 @@
 // Dress the cloned Nagi rig in its bind pose. Keep the hands, sleeves, shoes and joint weights.
 // The replacement faces, hair, hats and clothes go into that same skin, with no extra draw.
-import { T } from "./yaeyama-view.mjs?v=kid64";
-import { paint as P } from "./palette.mjs?v=kid64";
+import { T } from "./yaeyama-view.mjs?v=kid66";
+import { paint as P } from "./palette.mjs?v=kid66";
 
 const L = P.okinawaLife, H = P.okinawaHands;
 const colour = value => new T.Color(value);

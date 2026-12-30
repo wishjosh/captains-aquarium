@@ -2,11 +2,11 @@
 // the rules in ningaloo-shark.mjs. createShark({ pattern }) gives one THREE.Object3D, one body length long inside and scaled; nose +Z, up +Y, as all creatures.
 // Its middle is the middle of its length, on the line of its spine. draw(shark, look, time) puts it where the rules have it.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid64";
-import { paint } from "./palette.mjs?v=kid64";
-import { SHARK, WAVE, TOP, BELLY, along, halfWidth, bend } from "./ningaloo-shark.mjs?v=kid64";
-import { HIDE, SCAR, paintHide } from "./ningaloo-spots.mjs?v=kid64";
-import { SCARS, RIM, wears, flankScars } from "./ningaloo-scars.mjs?v=kid64";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid66";
+import { paint } from "./palette.mjs?v=kid66";
+import { SHARK, WAVE, TOP, BELLY, along, halfWidth, bend } from "./ningaloo-shark.mjs?v=kid66";
+import { HIDE, SCAR, paintHide } from "./ningaloo-spots.mjs?v=kid66";
+import { SCARS, RIM, wears, flankScars } from "./ningaloo-scars.mjs?v=kid66";
 
 const { PI, sin, cos, abs, min, max, hypot, atan } = Math;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

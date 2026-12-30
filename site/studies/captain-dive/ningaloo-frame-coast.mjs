@@ -1,7 +1,7 @@
 // The coast of Ningaloo as one picture: red earth, a thin white beach, the pale lagoon with its corals, the reef, and the deep. It lies under the page
 // while no scene is open: when he has left one, and after the last, when every place of it leads back to what was done there.
 //   ningalooCoast(canvas, places) -> { draw(), at(id): the middle of a place in pixels }
-import { paint } from "./palette.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid66";
 
 const LAND = paint.ningalooShore, SEA = paint.ningalooLagoon, OPEN = paint.ningaloo, { sin, cos, PI, floor, max, min } = Math;
 const seed = n => { const v = sin(n * 12.9898 + 4.1) * 43758.5453; return v - floor(v); };

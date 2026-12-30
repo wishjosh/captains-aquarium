@@ -1,24 +1,24 @@
 // The stage of every scene beside the whale shark of Ningaloo: the picture over the whole of its host, the stick, the swimmer, the shark and those with it,
 // the band of free water, the boat, the one line of words, the sound of the water, the way out, and everything given back when it is closed.
 // What happens there is the scene's own affair: `play({ steer, step, draw, after })` is asked once a frame. The rules draw nothing (ningaloo-shark.mjs, ningaloo-meeting.mjs).
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid64";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid64";
-import { createSea, T } from "./ningaloo-view.mjs?v=kid64";
-import { createShark } from "./ningaloo-shark-view.mjs?v=kid64";
-import { createRemoras, createFry } from "./ningaloo-company.mjs?v=kid64";
-import { SHARK, keepOff } from "./ningaloo-shark.mjs?v=kid64";
-import { putAhead, along, tellsBoat, letDown } from "./ningaloo-meeting.mjs?v=kid64";
-import { waterSound } from "./ningaloo-sound.mjs?v=kid64";
-import { words } from "./ningaloo-words.mjs?v=kid64";
-import { paint } from "./palette.mjs?v=kid64";
-import { makeBreath } from "./reef-world.mjs?v=kid64";
-import { KidCaptain } from "./kid-captain.mjs?v=kid64";
-import { GLIDE, strokeLead } from "./kid-stroke.mjs?v=kid64";
-import { walkIntent } from "./harbor-rules.mjs?v=kid64";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid64";
-import { swum } from "./yaeyama-sea.mjs?v=kid64";
-import { otherGround } from "./yaeyama-ground.mjs?v=kid64";
-import "./button.mjs?v=kid64";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid66";
+import { createSea, T } from "./ningaloo-view.mjs?v=kid66";
+import { createShark } from "./ningaloo-shark-view.mjs?v=kid66";
+import { createRemoras, createFry } from "./ningaloo-company.mjs?v=kid66";
+import { SHARK, keepOff } from "./ningaloo-shark.mjs?v=kid66";
+import { putAhead, along, tellsBoat, letDown } from "./ningaloo-meeting.mjs?v=kid66";
+import { waterSound } from "./ningaloo-sound.mjs?v=kid66";
+import { words } from "./ningaloo-words.mjs?v=kid66";
+import { paint } from "./palette.mjs?v=kid66";
+import { makeBreath } from "./reef-world.mjs?v=kid66";
+import { KidCaptain } from "./kid-captain.mjs?v=kid66";
+import { GLIDE, strokeLead } from "./kid-stroke.mjs?v=kid66";
+import { walkIntent } from "./harbor-rules.mjs?v=kid66";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid66";
+import { swum } from "./yaeyama-sea.mjs?v=kid66";
+import { otherGround } from "./yaeyama-ground.mjs?v=kid66";
+import "./button.mjs?v=kid66";
 
 export { T };
 export const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
@@ -27,7 +27,7 @@ export const mix = (a, b, t) => a + (b - a) * t, toward = (rate, dt) => 1 - Math
 const DROP = .956, LEVEL = 0;
 
 function sheet() {
-  const href = "ningaloo.css?v=kid64", address = new URL(href, import.meta.url).href;
+  const href = "ningaloo.css?v=kid66", address = new URL(href, import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === address)) return Promise.resolve();
   const link = document.createElement("link");
   link.rel = "stylesheet";
@@ -55,7 +55,7 @@ export async function swimStage(host, { name, reduced = false, audio: lent, patt
   host.append(root);
 
   const loader = new GLTFLoader(), file = path => loader.loadAsync(new URL(path, import.meta.url).href);
-  const [asset, snapper] = await Promise.all([file("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid64"), file("../faceted-habitat/assets/RedSnapper-source.glb")]);
+  const [asset, snapper] = await Promise.all([file("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid66"), file("../faceted-habitat/assets/RedSnapper-source.glb")]);
   const sea = createSea(canvas), whale = createShark({ pattern }), remoras = createRemoras(2), fry = createFry(snapper, 6);
   sea.scene.add(whale, remoras, fry);
   // Those that ride along are lost in the blue before the shark is.
