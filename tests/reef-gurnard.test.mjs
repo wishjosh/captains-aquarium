@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid61";
-import { GURNARD_ID, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid61";
-import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid61";
-import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid61";
-import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid61";
-import { GURNARD, gurnardClear, gurnardLanding, gurnardResidents, gurnardSpread, newGurnard, stepGurnard } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid61";
-import { bottom, corals, offshore, rocks, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid61";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid61";
-import { Outing } from "../site/studies/captain-dive/reef-companions.mjs?v=kid61";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid62";
+import { GURNARD_ID, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid62";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid62";
+import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid62";
+import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid62";
+import { GURNARD, gurnardClear, gurnardLanding, gurnardResidents, gurnardSpread, newGurnard, stepGurnard } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid62";
+import { bottom, corals, offshore, rocks, zAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid62";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid62";
+import { Outing } from "../site/studies/captain-dive/reef-companions.mjs?v=kid62";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("the 11th notebook slot accepts exactly species ID 10 from a return address", () => {

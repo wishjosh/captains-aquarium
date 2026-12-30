@@ -2,12 +2,12 @@
 // the way out, the one line of words, the finger that shows how, the child's own finger, the sounds,
 // and everything given back when it is closed.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid61";
-import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid61";
-import { pullVibration } from "./far-pull-rules.mjs?v=kid61";
-import { SOUNDS } from "./far-hull-work.mjs?v=kid61";
-import { smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid61";
-import "./button.mjs?v=kid61";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid62";
+import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid62";
+import { pullVibration } from "./far-pull-rules.mjs?v=kid62";
+import { SOUNDS } from "./far-hull-work.mjs?v=kid62";
+import { smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid62";
+import "./button.mjs?v=kid62";
 
 export { T };
 // A finger's width on the screen: what one unit of the hand's movement is.
@@ -15,7 +15,7 @@ const WIDTH = 40, TAP = 8;
 const words = { leave: "돌아가기" };
 
 function sheet() {
-  const href = "yaeyama-hands.css?v=kid61", address = new URL(href, import.meta.url).href;
+  const href = "yaeyama-hands.css?v=kid62", address = new URL(href, import.meta.url).href;
   const here = [...document.styleSheets].some(css => css.href === address);
   if (here) return Promise.resolve();
   const link = document.createElement("link");
@@ -57,6 +57,7 @@ export async function handStage(host, { name, reduced = false, onLeave, audio: l
   back.addEventListener("click", () => { if (closed) return; close(); onLeave?.(); });
   await sheet();
   host.append(play);
+  host.closeStage = close; // for whoever opened it, when the rest of the scene cannot be fetched
 
   const renderer = new T.WebGLRenderer({ canvas, alpha: false, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
@@ -185,6 +186,9 @@ export async function handStage(host, { name, reduced = false, onLeave, audio: l
     const dt = Math.min(.05, before ? (now - before) / 1000 : 0);
     before = now;
     if (document.hidden) return;
+    step(dt);
+  }
+  function step(dt) {
     time += dt;
     const k = placed && !reduced ? toward(4.2, dt) : 1;
     let moving = 0;
@@ -198,6 +202,28 @@ export async function handStage(host, { name, reduced = false, onLeave, audio: l
     hand.tapAt = null;
     pointHow();
     renderer.render(scene, camera);
+  }
+
+  // A scene that is got ready out of sight (`early` in sea-cover.mjs): its shaders are made in the background, what it draws goes to the
+  // graphics card piece by piece, then its first picture is drawn. Nothing moves in it until it is shown.
+  const breath = ms => new Promise(done => setTimeout(done, ms));
+  async function warm() {
+    await breath(0); // what the scene still says after `play` comes first, as it does before a first frame
+    if (closed) return;
+    measure();
+    const made = [...renderer.compile(scene, camera)], all = [];
+    while (!closed && !made.every(m => renderer.properties.get(m).currentProgram?.isReady() ?? true)) await breath(12);
+    scene.traverse(o => { if (o.geometry) { all.push([o, o.layers.mask]); o.layers.mask = 0; } });
+    for (const [o, mask] of all) {
+      if (closed) return;
+      const since = performance.now();
+      o.layers.mask = mask;
+      renderer.render(scene, camera);
+      o.layers.mask = 0;
+      if (performance.now() - since > 3) await breath(0);
+    }
+    for (const [o, mask] of all) o.layers.mask = mask;
+    if (!closed) step(0);
   }
 
   const watch = new ResizeObserver(() => { if (!closed) measure(); });
@@ -242,7 +268,13 @@ export async function handStage(host, { name, reduced = false, onLeave, audio: l
       for (const [voice, ...values] of SOUNDS[name] ?? [["tone", ...name]]) audio[voice](...values);
       if (shake) pullVibration(audio.enabled && audio.ctx?.state === "running", shake);
     },
-    play(next) { game = next; measure(); watch.observe(play); play.classList.add("ready"); frameId = requestAnimationFrame(frame); },
+    play(next) {
+      if (closed) { next.close?.(); return; } // it was left while the rest of it was still being fetched
+      game = next;
+      const begin = () => { if (closed) return; measure(); watch.observe(play); play.classList.add("ready"); frameId = requestAnimationFrame(frame); };
+      if (host.early) host.early = warm().then(() => { canvas.style.transition = "none"; return begin; });
+      else begin();
+    },
     // Lights of this sea: warm from the upper left, pale jade from below.
     light(sky, bounce, sun, from = [-3, 6, 7]) {
       const direct = new T.DirectionalLight(sun, 1.9);

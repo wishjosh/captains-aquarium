@@ -725,3 +725,4 @@ main:has(#detail:not([hidden])) .far-tank-button { display: none; }
   #choices .caption { padding-inline: 4%; gap: 2px; }
   #choices .tally { font-size: .68rem; padding-inline: 4px; }
 }
+#light-door { padding: 0; gap: 0; overflow: hidden; }

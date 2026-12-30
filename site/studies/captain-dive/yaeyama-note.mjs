@@ -1,36 +1,28 @@
 // The Yaeyama part of the sea-life notebook: the same book and buttons as in Jeju, with pages of its own.
 // It draws what the record holds and decides nothing. Jeju's notebook is neither read nor changed.
-import { closeCoral } from "./yaeyama-hands-shapes.mjs?v=kid61";
-import { T } from "./yaeyama-view.mjs?v=kid61";
-import { createTurtle } from "./far-turtle.mjs?v=kid61";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid61";
-import { loadReefModels } from "./reef-fish.mjs?v=kid61";
-import { species as species1, speciesIds, steps, CLAMS, GETTO } from "./yaeyama-rules.mjs?v=kid61";
-import { orderOf2, species2, speciesIds2, steps2 } from "./yaeyama2-rules.mjs?v=kid61";
-import { orderOf3, species3, speciesIds3, steps3 } from "./yaeyama3-rules.mjs?v=kid61";
-import { POLYPS, orderOf4, species4, speciesIds4, steps4 } from "./yaeyama4-rules.mjs?v=kid61";
-import { cards3, words3 } from "./yaeyama3-words.mjs?v=kid61";
-import { cards4, words4 } from "./yaeyama4-words.mjs?v=kid61";
-import { kumeCard, pandaPrint } from "./yaeyama5-card.mjs?v=kid61";
-import { words5 } from "./yaeyama5-words.mjs?v=kid61";
-import { orderOf5, steps5 } from "./yaeyama5-rules.mjs?v=kid61";
-import { cards2, words2 } from "./yaeyama2-words.mjs?v=kid61";
-import { cards as cards1, words } from "./yaeyama-words.mjs?v=kid61";
-import { paint } from "./palette.mjs?v=kid61";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid61";
+import { closeCoral } from "./yaeyama-hands-shapes.mjs?v=kid62";
+import { T } from "./yaeyama-view.mjs?v=kid62";
+import { createTurtle } from "./far-turtle.mjs?v=kid62";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid62";
+import { loadReefModels } from "./reef-fish.mjs?v=kid62";
+import { species as species1, speciesIds, steps, CLAMS, GETTO } from "./yaeyama-rules.mjs?v=kid62";
+import { orderOf2, species2, speciesIds2, steps2 } from "./yaeyama2-rules.mjs?v=kid62";
+import { orderOf3, species3, speciesIds3, steps3 } from "./yaeyama3-rules.mjs?v=kid62";
+import { POLYPS, orderOf4, species4, speciesIds4, steps4 } from "./yaeyama4-rules.mjs?v=kid62";
+import { cards3, words3 } from "./yaeyama3-words.mjs?v=kid62";
+import { cards4, words4 } from "./yaeyama4-words.mjs?v=kid62";
+import { kumeCard, pandaPrint } from "./yaeyama5-card.mjs?v=kid62";
+import { words5 } from "./yaeyama5-words.mjs?v=kid62";
+import { orderOf5, steps5 } from "./yaeyama5-rules.mjs?v=kid62";
+import { cards2, words2 } from "./yaeyama2-words.mjs?v=kid62";
+import { cards as cards1, words } from "./yaeyama-words.mjs?v=kid62";
+import { paint } from "./palette.mjs?v=kid62";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid62";
+import { chapterPages, heading, key, make, pause, pictureOf, pictureTurns } from "./sea-note.mjs?v=kid62";
+
+export { key, pictureOf };
 
 const species = { ...species1, ...species2, ...species3, ...species4 }, cards = { ...cards1, ...cards2, ...cards3, ...cards4 };
-const make = (tag, name, text) => {
-  const node = document.createElement(tag);
-  if (name) node.className = name;
-  if (text) node.textContent = text;
-  return node;
-};
-export const key = (name, text) => {
-  const node = make("button", "key " + name, text);
-  node.type = "button";
-  return node;
-};
 // Steps of colour are kept from the deepest (0) down; the card's own numbers run from 6 to 1.
 export const bandNumber = band => 6 - band;
 
@@ -56,7 +48,6 @@ export function portraits(view, cast, snapper, reefFish, mantaPattern = () => 0)
     turtle: () => { const root = new T.Group(), body = createTurtle(T).root; body.rotation.y = -Math.PI / 2; root.add(body); return root; },
     rabbitfish: () => cast.makeLife("rabbitfishShoal", { count: 9, spread: [.7, .34, .55] }),
   };
-  const taken = new Map();
   // A later chapter may be opened directly without ever making the earlier cast.
   // Reuse loaded bodies where possible, and only load a missing set on the first card.
   const sets = {};
@@ -64,66 +55,22 @@ export function portraits(view, cast, snapper, reefFish, mantaPattern = () => 0)
   const from = (name, url, get) => sets[name] ??= sceneModule(new URL(url, import.meta.url)).then(get).catch(error => { sets[name] = null; throw error; });
   function load(id) {
     if (id === "panda") return sets.kume ??= pandaPrint().catch(error => { sets.kume = null; throw error; });
-    if (id === "manta") return from("manta", "./yaeyama3-manta.mjs?v=kid61", m => m.loadManta());
-    if (speciesIds3.includes(id)) return from("winter", "./yaeyama3-life.mjs?v=kid61", m => m.loadLife3(["parrot", "lionfish2", "octopus"]));
-    if (speciesIds4.includes(id)) return from("spring", "./yaeyama4-life.mjs?v=kid61", m => m.loadLife4(speciesIds4));
-    return cast.make2 ?? from("summer", "./yaeyama2-life.mjs?v=kid61", m => m.loadLife2(speciesIds2));
-  }
-  // The pictures are taken one after another while the page goes on: the ones on the screen first, then those further down.
-  // A picture on a page that is folded away waits till it is unfolded, and one whose book was closed is let go.
-  const jobs = new Map(), pause = () => new Promise(done => requestAnimationFrame(() => setTimeout(done, 0)));
-  let busy = false;
-  const place = ({ targets }) => Math.min(...targets.map(target => {
-    if (!target.isConnected) return 4;
-    if (target.closest("details:not([open])")) return 3;
-    const { top, bottom } = target.getBoundingClientRect();
-    return bottom > 0 && top < innerHeight ? 1 : 2;
-  }));
-  async function work() {
-    if (busy) return;
-    busy = true;
-    try {
-      for (;;) {
-        await pause();
-        let next = null, first = 3;
-        for (const job of jobs.values()) {
-          const at = place(job);
-          if (at === 4) { jobs.delete(job.key); job.fail(Error("Closed")); }
-          else if (at < 3 && !makers[job.id]) fetchBody(job);
-          else if (at < first) { first = at; next = job; }
-        }
-        if (!next) return;
-        await take(next).then(next.done, next.fail);
-        jobs.delete(next.key);
-      }
-    } finally { busy = false; }
-  }
-  document.addEventListener("toggle", work, true);
-  // A body that is slow to come does not hold up the other pictures.
-  function fetchBody(job) {
-    const { id, key } = job;
-    job.fetching ??= Promise.resolve().then(() => load(id)).then(build => {
-      makers[id] = options => build(id === "lionfish" ? "lionfish2" : id, options);
-      work();
-    }).catch(error => { if (jobs.get(key) === job) jobs.delete(key); job.fail(error); });
+    if (id === "manta") return from("manta", "./yaeyama3-manta.mjs?v=kid62", m => m.loadManta());
+    if (speciesIds3.includes(id)) return from("winter", "./yaeyama3-life.mjs?v=kid62", m => m.loadLife3(["parrot", "lionfish2", "octopus"]));
+    if (speciesIds4.includes(id)) return from("spring", "./yaeyama4-life.mjs?v=kid62", m => m.loadLife4(speciesIds4));
+    return cast.make2 ?? from("summer", "./yaeyama2-life.mjs?v=kid62", m => m.loadLife2(speciesIds2));
   }
   // The picture of an animal: the canvas if it was taken before, or the promise of one. `target`: where it will be shown.
-  function portrait(id, target) {
-    const saved = id === "manta" ? mantaPattern() : undefined;
-    const pattern = [0, 1, 2, 3].includes(saved) ? saved : 0;
-    const key = id === "manta" ? id + "-" + pattern : id;
-    if (taken.has(key)) return taken.get(key);
-    let job = jobs.get(key);
-    if (!job) {
-      job = { id, key, pattern, targets: [] };
-      job.picture = new Promise((done, fail) => Object.assign(job, { done, fail }));
-      jobs.set(key, job);
-      work();
-    }
-    job.targets.push(target);
-    return job.picture;
-  }
-  async function take({ id, key, pattern }) {
+  const portrait = pictureTurns({
+    has: id => !!makers[id], take,
+    load: async id => { const build = await load(id); makers[id] = options => build(id === "lionfish" ? "lionfish2" : id, options); },
+    kind(id) {
+      if (id !== "manta") return { key: id, pattern: 0 };
+      const saved = mantaPattern(), pattern = [0, 1, 2, 3].includes(saved) ? saved : 0;
+      return { key: id + "-" + pattern, pattern };
+    },
+  });
+  async function take({ id, pattern }) {
     const canvas = make("canvas"), lens = new T.PerspectiveCamera(24, 1.6, .05, 60);
     canvas.width = 320;
     canvas.height = 200;
@@ -155,22 +102,10 @@ export function portraits(view, cast, snapper, reefFish, mantaPattern = () => 0)
       await view.warm(studio, lens);
       await pause();
       view.still(canvas, lens, studio);
-      taken.set(key, canvas);
     } finally { node?.userData.dispose?.(); }
     return canvas;
   }
   return portrait;
-}
-export function pictureOf(portrait, id) {
-  const canvas = make("canvas"), from = portrait(id, canvas);
-  canvas.width = 320;
-  canvas.height = 200;
-  canvas.style.background = paint.card.back; // the card before its picture is there
-  const draw = source => canvas.getContext("2d").drawImage(source, 0, 0);
-  if (from.then) from.then(draw).catch(() => { canvas.hidden = true; }); // without a picture the name still reads
-  else draw(from);
-  canvas.setAttribute("aria-hidden", "true");
-  return canvas;
 }
 const sizeText = (id, met) => met?.cm ? met.cm + "cm" : "";
 // The card of one animal: its picture, its names, what was measured and what is known of it.
@@ -183,11 +118,6 @@ export function cardOf(portrait, id, met) {
   says.append(make("p", "", cards[id].text));
   card.append(pictureOf(portrait, id), says);
   return card;
-}
-function heading(text, count) {
-  const h = make("h3", "", text);
-  if (count) h.append(make("b", "", count));
-  return h;
 }
 const coralNames = Object.entries({ branch: "가지 산호", table: "탁자 산호", mound: "둥근 산호" });
 function patchOf(sheet, part) {
@@ -206,13 +136,6 @@ function coralSheet(sheet) {
   return row;
 }
 // The drawings of several times side by side: a column for each time, a row for each coral, so that one coral is read across.
-function chapterPages(section, name, children, count) {
-  const part = make("details", "note-chapter"), heading = make("summary", "", name);
-  if (count) heading.append(make("b", "", count));
-  part.open = !section.querySelector("details");
-  part.append(heading, ...children);
-  section.append(part);
-}
 function coralSheets(sheets) {
   const table = make("table", "coral-times"), row = (tag, name, cells) => {
     const line = make("tr"), head = make("th", "", name);

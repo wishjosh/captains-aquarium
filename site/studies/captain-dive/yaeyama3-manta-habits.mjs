@@ -2,7 +2,7 @@
 // `captain` is { x, z, speed }. Two mantas go round over their rock, one on each side of the ring. While he keeps still the ring
 // comes nearer each time one of them has passed him, and the third to pass goes over his head. While he moves the ring goes
 // back a little: they never leave, nothing is lost, and there is no time limit.
-import { GREAT } from "./yaeyama3-land.mjs?v=kid61";
+import { GREAT } from "./yaeyama3-land.mjs?v=kid62";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const blend = (rate, dt) => 1 - Math.exp(-rate * dt);

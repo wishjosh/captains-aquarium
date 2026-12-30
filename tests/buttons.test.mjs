@@ -26,7 +26,7 @@ test("current game markup uses the shared key or has a documented exception", ()
 });
 
 test("the bright key moves with the next task and leaves sky behind", async () => {
-  const { leadKey } = await import("../site/studies/captain-dive/button.mjs?v=kid61");
+  const { leadKey } = await import("../site/studies/captain-dive/button.mjs?v=kid62");
   const key = () => {
     const held = new Set(["key", "sky"]);
     return { held, classList: { toggle: (name, on) => on ? held.add(name) : held.delete(name) } };

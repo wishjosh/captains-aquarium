@@ -25,6 +25,8 @@
   --water: #6dd3ea;
   --water-deep: #4fa6dc;
   --sand: #fff2d6;
+  --night-top: #1f3568;   /* the curtain before a night */
+  --night-low: #40629c;
   --leaf: #7fbf96;        /* the green of kelp and gulfweed in an icon (palette.mjs kelp, the first) */
   --plum: #7a6296;        /* a sea urchin in an icon */
   --paper-glass: #fffaf0d9; /* a panel the sea shows through */

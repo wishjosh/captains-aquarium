@@ -1,5 +1,5 @@
-import { items, stages, groups, stageOf, placeName, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid61";
-import { words, noteLength, readMarks, readPlace, toFix, fixText } from "./check-marks.mjs?v=kid61";
+import { items, stages, groups, stageOf, placeName, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid62";
+import { words, noteLength, readMarks, readPlace, toFix, fixText } from "./check-marks.mjs?v=kid62";
 
 const $ = id => document.getElementById(id);
 const markKey = "captain-check-marks", placeKey = "captain-check-place";
@@ -110,7 +110,7 @@ let pictures;
 function photos() {
   pictures ??= Promise.all(photoFiles.map(async name => {
     const image = new Image();
-    image.src = name + "?v=kid61";
+    image.src = name + "?v=kid62";
     await image.decode();
     const scale = Math.min(1, 384 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");

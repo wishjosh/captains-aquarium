@@ -1,7 +1,7 @@
 // The same sea in chapter two: the hot midsummer at high water, the autumn after the typhoon, how each coral does at each
 // time, the piece of the wall that fell, and where the scenes are. The lie of the land is yaeyama-sea.mjs's own and nothing of
 // it moves. No page, no drawing.
-import { BREACH, CORALS, STONES, THICKETS, WEIR, bottom, seed, weirAt } from "./yaeyama-sea.mjs?v=kid61";
+import { BREACH, CORALS, STONES, THICKETS, WEIR, bottom, seed, weirAt } from "./yaeyama-sea.mjs?v=kid62";
 
 // How a coral does. `lost`: it did not come back, and stands overgrown.
 export const STATE = Object.freeze({ well: 0, pale: 1, white: 2, lost: 3 });

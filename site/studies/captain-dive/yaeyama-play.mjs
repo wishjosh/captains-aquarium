@@ -1,51 +1,43 @@
 // Yaeyama as it is played. The first chapter, "the weir at low tide": the captain walks where the water is shallow and swims where it is
 // deep, and does the nine steps of yaeyama-rules.mjs one after another. The record has a key of its own; Jeju's are not touched.
 // Each later chapter supplies the same set of scene hooks to this page. See secondChapter.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid61";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid61";
-import { createView, T, LOOK, VIEW } from "./yaeyama-view.mjs?v=kid61";
-import { makeBreath } from "./reef-world.mjs?v=kid61";
-import { KidCaptain, Carry } from "./kid-captain.mjs?v=kid61";
-import { dropBrace } from "./kid-brace.mjs?v=kid61";
-import { dropGuard } from "./kid-guard.mjs?v=kid61";
-import { GLIDE, strokeLead } from "./kid-stroke.mjs?v=kid61";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid61";
-import { walk, drawn, newWalker, walkIntent, WALK } from "./harbor-rules.mjs?v=kid61";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid61";
-import { loadReefModels } from "./reef-fish.mjs?v=kid61";
-import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid61";
-import { retrySceneLoad, sceneModule } from "./yaeyama-load.mjs?v=kid61";
-import { seaCamera } from "./yaeyama-photo.mjs?v=kid61";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid61";
-import { photoView, sideOf } from "./far-turtle-swim.mjs?v=kid61";
-import { STARTS, PLACES, TIDE, SWIM, FISH, bottom, depthAt, groundUnder, keepClear, afloat, newFloater, swim, swum, blocked, weirAt, WEIR, nextOnWay, wayLength } from "./yaeyama-sea.mjs?v=kid61";
-import * as R from "./yaeyama-rules.mjs?v=kid61";
-import * as H from "./yaeyama-habits.mjs?v=kid61";
-import { talks, reasonTalk, calls, hints, seen, words } from "./yaeyama-words.mjs?v=kid61";
-import { yaeyamaTalk } from "./yaeyama-talk.mjs?v=kid61";
-import { yaeyamaNote, portraits, cardOf, key as makeKey } from "./yaeyama-note.mjs?v=kid61";
-import { createCast } from "./yaeyama-cast.mjs?v=kid61";
-import { otherGround } from "./yaeyama-ground.mjs?v=kid61";
-import { canStart2, isStep2, start2 } from "./yaeyama2-rules.mjs?v=kid61";
-import { canStart3, isStep3, start3 } from "./yaeyama3-rules.mjs?v=kid61";
-import { canStart4, isStep4, start4 } from "./yaeyama4-rules.mjs?v=kid61";
-import { canStart5, isStep5, start5 } from "./yaeyama5-rules.mjs?v=kid61";
-import { seen3, words3 } from "./yaeyama3-words.mjs?v=kid61";
-import { seen4, words4 } from "./yaeyama4-words.mjs?v=kid61";
-import { thirdChapter } from "./yaeyama3-play.mjs?v=kid61";
-import { fourthChapter } from "./yaeyama4-play.mjs?v=kid61";
-import { bonusChapter } from "./yaeyama5-play.mjs?v=kid61";
-import { seen5 } from "./yaeyama5-words.mjs?v=kid61";
-import { secondChapter } from "./yaeyama2-play.mjs?v=kid61";
-import { seen2, words2 } from "./yaeyama2-words.mjs?v=kid61";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid62";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid62";
+import { createView, LOOK } from "./yaeyama-view.mjs?v=kid62";
+import { seaCaptain } from "./sea-captain.mjs?v=kid62";
+import { seaStick } from "./sea-stick.mjs?v=kid62";
+import { seaRing } from "./sea-ring.mjs?v=kid62";
+import { enableTap, seaCurtain, seaCut, seaHands, seaSheet } from "./sea-cover.mjs?v=kid62";
+import { loadReefModels } from "./reef-fish.mjs?v=kid62";
+import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid62";
+import { seaCamera } from "./yaeyama-photo.mjs?v=kid62";
+import { photoView, sideOf } from "./far-turtle-swim.mjs?v=kid62";
+import { STARTS, PLACES, TIDE, FISH, bottom, depthAt, groundUnder, keepClear, newFloater, swim, blocked, weirAt, WEIR, nextOnWay, wayLength } from "./yaeyama-sea.mjs?v=kid62";
+import * as R from "./yaeyama-rules.mjs?v=kid62";
+import * as H from "./yaeyama-habits.mjs?v=kid62";
+import { talks, reasonTalk, calls, hints, seen, words } from "./yaeyama-words.mjs?v=kid62";
+import { yaeyamaTalk } from "./yaeyama-talk.mjs?v=kid62";
+import { yaeyamaNote, portraits, cardOf, key as makeKey } from "./yaeyama-note.mjs?v=kid62";
+import { createCast } from "./yaeyama-cast.mjs?v=kid62";
+import { otherGround } from "./yaeyama-ground.mjs?v=kid62";
+import { canStart2, isStep2, start2 } from "./yaeyama2-rules.mjs?v=kid62";
+import { canStart3, isStep3, start3 } from "./yaeyama3-rules.mjs?v=kid62";
+import { canStart4, isStep4, start4 } from "./yaeyama4-rules.mjs?v=kid62";
+import { canStart5, isStep5, start5 } from "./yaeyama5-rules.mjs?v=kid62";
+import { seen3, words3 } from "./yaeyama3-words.mjs?v=kid62";
+import { seen4, words4 } from "./yaeyama4-words.mjs?v=kid62";
+import { thirdChapter } from "./yaeyama3-play.mjs?v=kid62";
+import { fourthChapter } from "./yaeyama4-play.mjs?v=kid62";
+import { bonusChapter } from "./yaeyama5-play.mjs?v=kid62";
+import { seen5 } from "./yaeyama5-words.mjs?v=kid62";
+import { secondChapter } from "./yaeyama2-play.mjs?v=kid62";
+import { seen2, words2 } from "./yaeyama2-words.mjs?v=kid62";
 
 const $ = id => document.getElementById(id);
 const canvas = $("water"), hud = $("hud"), stick = $("stick"), meter = $("track-meter"), grip = $("grip"), later = $("later"), call = $("call"), sheet = $("sheet");
-const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid61";
+const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid62";
 const query = new URLSearchParams(location.search);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
-const smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 const gapTo = p => Math.hypot(captain.x - p.x, captain.z - p.z);
 
 const view = createView(canvas), nightLighting = "lamp" in view;
@@ -71,13 +63,7 @@ function setGround(value = null) {
     showRock();
   }
 }
-// One captain, drawn by the walker's clips on shallow ground and the swimmer's in deep water.
-const rig = new KidCaptain(asset, view.scene), land = new LandCaptain(asset, view.scene, rig);
-const before = view.scene.children.length, helmet = makeBreath(view.scene), helmetParts = view.scene.children.slice(before);
-const blob = new T.Mesh(new T.CircleGeometry(.6, 20).rotateX(-Math.PI / 2),
-  new T.MeshBasicMaterial({ color: LOOK.shade, transparent: true, opacity: .26, depthWrite: false }));
-blob.renderOrder = 1;
-view.scene.add(blob);
+const body = seaCaptain(asset, view, { terrain: () => terrain, shade: LOOK.shade }), { captain, rig, helmetParts, place } = body;
 const audio = new CaptureAudio();
 addEventListener("pointerdown", () => audio.unlock(), { capture: true });
 
@@ -109,108 +95,13 @@ function showRock() {
   view.rock.show(net && terrain === weir ? count : 0, net && underNet);
 }
 
-// ---- Walking or swimming ----
-const captain = { x: 0, z: 0, speed: 0, heading: 0 }; // what the animals see of him
-let walker = newWalker(0, 0, 0), floater = null;
-// The swimmer's clip stopped: the rig then takes its next clip as a change and eases into it.
-const stopped = { getClip: () => ({ name: "Stand" }), stop() {} };
-const held = rig.pose.map(j => ({ bone: j.bone, position: new T.Vector3(), quaternion: new T.Quaternion() }));
-const rootY = new Carry(SWIM.change);
-let changeAge = 9, breath = 0, switched = false;
-function toSwim() {
-  floater = Object.assign(terrain.newFloater(walker.x, walker.z, walker.heading, walker.vx * .6, walker.vz * .6, view.level),
-    { carry: walker.carry, fromX: walker.fromX, fromZ: walker.fromZ, fromHeading: walker.fromHeading });
-  for (const action of Object.values(land.actions)) action.setEffectiveWeight(0);
-  rig.action = stopped;
-  rig.lastName = undefined;
-  changeAge = 0;
-  switched = true;
-}
-function toWalk() {
-  const speed = Math.hypot(floater.vx, floater.vz), k = speed > 2.2 ? 2.2 / speed : 1;
-  walker = Object.assign(newWalker(floater.x, floater.z, floater.heading),
-    { vx: floater.vx * k, vz: floater.vz * k, carry: floater.carry, fromX: floater.fromX, fromZ: floater.fromZ, fromHeading: floater.fromHeading });
-  floater = null;
-  hideHandCamera(rig);
-  // Take the swimmer's layers off and keep the pose he had, to ease out of it into the walk.
-  dropGuard(rig);
-  dropBrace(rig);
-  rig.body.restore();
-  rig.action?.stop();
-  rig.action = stopped;
-  for (const j of held) { j.position.copy(j.bone.position); j.quaternion.copy(j.bone.quaternion); }
-  changeAge = 0;
-  switched = true;
-}
-function place(x, z, heading = 0) {
-  const p = { x, z };
-  terrain.keepClear(p, view.level);
-  if (floater) toWalk();
-  walker = newWalker(p.x, p.z, heading);
-  if (afloat(false, terrain.depthAt(p.x, p.z, view.level))) toSwim();
-  Object.assign(captain, { x: p.x, z: p.z, speed: 0, heading });
-  changeAge = 9;
-  placed = false;
-}
-
-// ---- The stick: the same pad, travel and dead centre as in the Jeju sea ----
-let stickTouch = null;
-const keys = new Set();
-function dropStick() {
-  if (stickTouch && canvas.hasPointerCapture(stickTouch.id)) canvas.releasePointerCapture(stickTouch.id);
-  stickTouch = null;
-  stick.hidden = true;
-  stick.firstElementChild.style.transform = "";
-}
-function moveStick(e) {
-  if (stickTouch?.id !== e.pointerId) return;
-  stickTouch.dx = e.clientX - stickTouch.x;
-  stickTouch.dy = e.clientY - stickTouch.y;
-  const { x, z } = stickAxes(stickTouch.dx, stickTouch.dy);
-  stick.firstElementChild.style.transform = "translate(" + x * STICK_RANGE + "px," + z * STICK_RANGE + "px)";
-}
-canvas.addEventListener("pointerdown", e => {
-  if (stickTouch || e.button !== 0 || !playable()) return;
-  e.preventDefault();
-  stickTouch = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
-  canvas.setPointerCapture(e.pointerId);
-  const inset = 74;
-  stick.style.left = clamp(e.clientX, inset, canvas.clientWidth - inset) + "px";
-  stick.style.top = clamp(e.clientY, inset, canvas.clientHeight - inset) + "px";
-  stick.hidden = false;
-  moveStick(e);
-});
-canvas.addEventListener("pointermove", moveStick);
-for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
-  canvas.addEventListener(event, e => { if (stickTouch?.id === e.pointerId) dropStick(); });
-canvas.addEventListener("contextmenu", e => e.preventDefault());
-const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
-document.addEventListener("keydown", e => { if (arrows[e.code] && playable()) { e.preventDefault(); keys.add(e.code); } });
-document.addEventListener("keyup", e => keys.delete(e.code));
-function letGo() { keys.clear(); if (stickTouch) dropStick(); }
-addEventListener("blur", letGo);
-function pad() {
-  if (!playable() || photo.held) return [0, 0];
-  if (stickTouch) return [stickTouch.dx, stickTouch.dy];
-  let x = 0, z = 0;
-  for (const code of keys) { x += arrows[code][0]; z += arrows[code][1]; }
-  const reach = Math.hypot(x, z) || 1;
-  return [x / reach * STICK_RANGE, z / reach * STICK_RANGE];
-}
-// A touch that ends on a button is a press even while another finger rests on the sea.
-function enableTap(el) {
-  let start;
-  el.addEventListener("touchstart", e => { start = e.changedTouches[0]; }, { passive: true });
-  el.addEventListener("touchend", e => {
-    const end = e.changedTouches[0];
-    if (!e.cancelable || start?.identifier !== end.identifier || Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 10 ||
-      !el.contains(document.elementFromPoint(end.clientX, end.clientY))) return;
-    e.preventDefault();
-    el.click();
-  }, { passive: false });
-}
+// ---- The stick ----
+const thumb = seaStick({ canvas, stick, playable: () => playable() }), { letGo } = thumb;
 
 // ---- What lies over the sea: talk, notebook, sheets, the hand scenes. One at a time; the sea waits. ----
+const showSheet = seaSheet(sheet, { letGo, makeKey });
+const scissors = seaCut($("cut"), { letGo, reduced }), cut = scissors.run;
+const veil = seaCurtain({ get: $, letGo, place }), { draw: drawCurtain, hide: hideCurtain, showWait: showInternetWait, loadScene } = veil;
 const talk = yaeyamaTalk($("talk")), back = backCloses(), strip = guideView({ host: $("sea-guide"), enableTap, onPress: openCard });
 // The just-taken photo has a pattern before its card is written to the book.
 const portrait = portraits(view, cast, snapper, reefFish, () =>
@@ -228,9 +119,9 @@ enableTap(noteKey);
 const skip = () => chapter ? chapter.skip() : save(R.skipBlue(record));
 later.onclick = () => { if (playable() && taskNow().skip) skip(); };
 enableTap(later);
-let hand = null, cutting = false, curtain = false, busy = false;
+let busy = false;
 // `busy`: a small thing plays out by itself (an animal being wrapped) before the next begins.
-const covered = () => talk.open || note.open || card.open || sheet.open || !!hand || cutting || curtain;
+const covered = () => talk.open || note.open || card.open || sheet.open || !!hands.now || scissors.on || veil.up;
 const playable = () => started && !covered() && !busy;
 let started = false;
 
@@ -288,30 +179,6 @@ function openCard() {
   card.show({ line: task.line, count: task.count, why: task.why, icon: "spot" }, actions);
   back.opened(() => card.close());
 }
-// A sheet: a title, some content, and keys. Every key closes it.
-function showSheet(title, content, actions) {
-  letGo();
-  const head = document.createElement("h2"), row = document.createElement("div");
-  head.id = "sheet-title";
-  head.textContent = title;
-  row.className = "sheet-keys";
-  let done = false;
-  const finish = run => { if (done) return; done = true; if (sheet.open) sheet.close(); run?.(); };
-  for (const [label, run, name = "sky"] of actions) {
-    const item = makeKey(name, label);
-    item.onclick = () => finish(run);
-    enableTap(item);
-    row.append(item);
-  }
-  // A dismissal uses the same action whether the back key or the browser closed the sheet.
-  const dismiss = (actions.find(([, run]) => !run) ?? actions[0])[1];
-  sheet.oncancel = event => { event.preventDefault(); finish(dismiss); };
-  sheet.onclose = () => { if (!sheet.open) finish(dismiss); };
-  sheet.setAttribute("aria-labelledby", head.id);
-  sheet.replaceChildren(head, ...content, row);
-  sheet.showModal();
-  row.firstElementChild.focus({ preventScroll: true });
-}
 const seenSheet = (id, then) => {
   audio.cue("recovered");
   showSheet(seen[id] ?? seen2[id] ?? seen3[id] ?? seen4[id] ?? seen5[id], [cardOf(portrait, id, record.met[id] ?? record[chapter?.key]?.met?.[id])], [[words.write, then, ""]]);
@@ -319,71 +186,19 @@ const seenSheet = (id, then) => {
 const seenPhoto = (id, then) => { busy = false; seenSheet(id, then); };
 const paragraph = text => { const p = document.createElement("p"); p.textContent = text; return p; };
 const playAgain = step => back.go("yaeyama.html?again=" + step);
-const wait = ms => new Promise(done => setTimeout(done, ms));
-// The picture goes to paper for a moment, and what must not be seen to jump is moved behind it. It comes back when `change` is done.
-async function cut(change) {
-  cutting = true;
-  letGo();
-  $("cut").classList.add("on");
-  await wait(reduced ? 0 : 300);
-  await change();
-  await wait(80);
-  $("cut").classList.remove("on");
-  cutting = false;
-}
 
 // ---- The hand scenes: another screen each, opened over this one ----
-const handFiles = { measure: "./yaeyama-measure.mjs?v=kid61", coral: "./yaeyama-coral.mjs?v=kid61", getto: "./yaeyama-getto.mjs?v=kid61", clam: "./yaeyama-clam.mjs?v=kid61" };
+const handFiles = { measure: "./yaeyama-measure.mjs?v=kid62", coral: "./yaeyama-coral.mjs?v=kid62", getto: "./yaeyama-getto.mjs?v=kid62", clam: "./yaeyama-clam.mjs?v=kid62" };
 const handsOf = () => Object.keys(chapter?.hands ?? handFiles);
-const handReady = {};
-function loadHand(kind) {
-  const file = chapter?.hands[kind] ?? handFiles[kind];
-  return handReady[file] ??= sceneModule(new URL(file, import.meta.url)).catch(error => { handReady[file] = null; throw error; });
-}
+const hands = seaHands({ host: $("hands"), letGo, file: kind => chapter?.hands[kind] ?? handFiles[kind], options: { reduced, again: !!again, audio },
+  leaving: () => movePost(), gone: () => { last = 0; }, left: () => { left = true; } }), openHand = hands.open;
 // Those of the chapter that is being played by then.
-function handsAhead() { setTimeout(() => { for (const kind of handsOf()) loadHand(kind).catch(() => {}); }, 2500); }
-// `onDone` may give a promise: the scene stays on the screen until it is kept.
-async function openHand(kind, input, onDone) {
-  letGo();
-  const host = $("hands");
-  hand = {}; // the sea waits from now on, also while the scene is being fetched
-  host.hidden = false;
-  let over = false;
-  const close = result => {
-    if (over) return;
-    over = true;
-    const wait = result && onDone(result); // written before the screen changes, so nothing is lost if the page goes away here
-    if (wait?.then) wait.then(() => leave(result)); else leave(result);
-  };
-  const leave = result => {
-    movePost();
-    hand.close?.();
-    hand = null;
-    host.hidden = true;
-    host.replaceChildren();
-    last = 0;
-    if (result) after?.();
-    after = null;
-  };
-  try {
-    const { open } = await loadHand(kind);
-    const scene = await open(host, { reduced, again: !!again, audio, ...input, onDone: result => close(result ?? {}), onLeave: () => { left = true; close(null); } });
-    if (over) scene.close();
-    else hand = scene;
-    return !over;
-  } catch (error) {
-    // The connection failed: back to the sea, and the scene can be tried again from its place.
-    console.error(error);
-    left = true;
-    close(null);
-  }
-}
-let after = null; // what follows a hand scene once its screen is gone
+const handsAhead = () => hands.ahead(handsOf);
 let left = false; // a scene was left unfinished: its place waits until he has stepped away or presses the line
 const waiting = () => left && (chapter ? chapter.waits : ["coral", "getto", "clam"].includes(record.step));
 
 // ---- The steps ----
-const rings = { fill: H.newRing(), who: null };
+const ring = seaRing(meter, view, (x, z) => terrain.bottom(x, z)), fillRing = ring.fill;
 let called = false, stepAge = 0, introDue = false, intro = null, shoalFrom = { x: 4.4, z: 3.7 }, haul = H.newHaul(), missed = 0, wrapped = 0, printLeft = 0;
 function movePost() { if (chapter) chapter.post(); else cast.post(record.step === "done" ? "end" : record.step); }
 // A step has begun, by play or by opening the page at it.
@@ -392,7 +207,7 @@ function entered(fresh = false) {
   strip.root.style.maxWidth = ["three", "four", "kume"].includes(chapter?.key) ? "min(100%, 100vw - 24px)" : "";
   stepAge = 0;
   left = false;
-  if (curtain) hideCurtain();
+  if (veil.up) hideCurtain();
   if (chapter) {
     introDue = false;
     cast.nagi.pose = "stand";
@@ -402,9 +217,9 @@ function entered(fresh = false) {
     return;
   }
   introDue = ["blue", "turtle", "tide", "end"].includes(record.step);
-  Object.assign(rings, { fill: H.newRing(), who: null });
+  ring.clear();
   cast.nagi.pose = record.step === "arrive" ? "wave" : "stand";
-  if (fresh || hand || !cast.onScreen(cast.nagi)) movePost();
+  if (fresh || hands.now || !cast.onScreen(cast.nagi)) movePost();
   else if (!["done", "end", "turtle"].includes(record.step)) cut(movePost);
   if (record.step === "tide") { cast.shoal = null; haul = H.newHaul(); }
   if (again && R.stepOver(record, again)) intro = againOver;
@@ -412,47 +227,6 @@ function entered(fresh = false) {
 function againOver() {
   showSheet(words.againOver, [paragraph(filledNote ? "노트의 빈칸을 채웠어요." : words.againNote)], [
     [words.scenes, () => { back.go("yaeyama.html?note=scenes"); }], [words.around, () => { back.go("yaeyama.html"); }]]);
-}
-// A time has passed: its name over the whole picture, and behind it the captain is put where he begins. `ready`: what is still to be
-// done there, once the curtain is seen; the key waits for it.
-const internetLine = "인터넷 연결을 기다리고 있어요", loadLine = $("loading").textContent;
-const waitingForNet = new Set();
-function showInternetWait() {
-  const waiting = waitingForNet.size > 0, loading = !$("loading").hidden;
-  $("loading").textContent = waiting ? internetLine : loadLine;
-  $("season-network").hidden = !waiting || loading || !curtain;
-  $("sea-network").hidden = !waiting || loading || curtain;
-}
-function loadScene(load, signal) {
-  const pending = {};
-  return retrySceneLoad(load, { signal, onWaiting(waiting) {
-    if (waiting) waitingForNet.add(pending);
-    else waitingForNet.delete(pending);
-    showInternetWait();
-  } });
-}
-
-let curtainId = 0;
-async function drawCurtain(name, heat, at, ready) {
-  const id = ++curtainId;
-  curtain = true;
-  letGo();
-  $("season-name").textContent = name;
-  $("season-heat").textContent = heat;
-  $("season").hidden = false;
-  showInternetWait();
-  place(at.x, at.z, at.heading);
-  const next = $("season-next");
-  next.disabled = !!ready;
-  if (ready) {
-    await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 30)));
-    if (id !== curtainId) return;
-    await ready();
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    if (id !== curtainId) return;
-    next.disabled = false;
-  }
-  next.focus({ preventScroll: true });
 }
 const PALED = .28; // about one step of the colour card, the least that is seen from the sea
 function openSeason() {
@@ -465,13 +239,6 @@ function openSeason() {
   drawCurtain(words.season, words.heat, STARTS.end);
 }
 const beginTwo = () => save(start2(record));
-function hideCurtain() {
-  curtainId++;
-  $("season").hidden = true;
-  curtain = false;
-  showInternetWait();
-}
-$("season-next").onclick = hideCurtain;
 function theEnd() {
   audio.cue("recovered");
   showSheet(words.over, [paragraph(words.next)], [
@@ -483,8 +250,8 @@ const taskNow = () => chapter ? chapter.task() : R.taskOf(record, near);
 // the light, water, ground and opening lines, post() moves Nagi. step() also runs during talk,
 // steps(there, dt) only during play. Return false there to allow encounters from chapter one.
 // draw(time, dt) follows the captain and cast. leave() hides the chapter's own scenery.
-const page = { view, rig, nextChapter, openSeasons, setGround, place, reduced, enableTap, cast, captain, audio, words, again, near, save, say, tell, showSheet, paragraph, openNote, openHand, cut, wrapUp, seenSheet, seenPhoto, letBe, fillRing, loadScene, curtain: drawCurtain,
-  get record() { return record; }, get left() { return left; }, get playable() { return playable(); }, get swims() { return !!floater; }, get busy() { return busy; }, get aiming() { return photo.held; }, get covered() { return covered(); }, rest() { busy = false; }, afterHand(run) { after = run; } };
+const page = { view, rig, nextChapter, openSeasons, setGround, place, reduced, enableTap, cast, captain, audio, words, again, near, save, say, tell, showSheet, paragraph, openNote, openHand, cut, wrapUp, goTo: address => back.go(address), seenSheet, seenPhoto, letBe, fillRing, loadScene, curtain: drawCurtain,
+  get record() { return record; }, get left() { return left; }, get playable() { return playable(); }, get swims() { return body.swims; }, get busy() { return busy; }, get aiming() { return photo.held; }, get covered() { return covered(); }, rest() { busy = false; }, afterHand(run) { hands.after(run); } };
 const starts = {
   two: { can: canStart2, start: start2, label: words2.start },
   three: { can: canStart3, start: start3, label: words3.start },
@@ -510,13 +277,13 @@ const besides = { x: 0, y: 0, z: 0 };
 function bubbleSpot() {
   // Beside him on the side away from the edge of the picture, at the height of his chest.
   const side = captain.x > view.centre.x + 1 ? -1 : 1;
-  Object.assign(besides, { x: captain.x + side * 1.15, y: (floater ? floater.y : terrain.bottom(captain.x, captain.z)) + 1.05, z: captain.z + .1 });
+  Object.assign(besides, { x: captain.x + side * 1.15, y: (body.swims ? body.now.y : terrain.bottom(captain.x, captain.z)) + 1.05, z: captain.z + .1 });
   return besides;
 }
 function measured(id) {
   openHand("measure", { species: id }, ({ cm }) => {
     const first = !record.carried.length;
-    after = () => { cast.drop(); tell(reasonTalk(id, first)); };
+    hands.after(() => { cast.drop(); tell(reasonTalk(id, first)); });
     save(R.carry(R.meet(record, id, cm), id));
   });
 }
@@ -564,19 +331,6 @@ function meeting(dt) {
       seenSheet(id, () => letBe(id, () => save(id !== "cyanea" ? R.meet(record, id) : R.findBlue(record, id))));
     });
   });
-}
-// The ring that fills beside `who`; when it is full, `then` is told who it was and where.
-function fillRing(who, at, dt, seconds, then) {
-  if (rings.who !== who && who) { rings.who = who; rings.fill = H.newRing(); }
-  const full = H.stepRing(rings.fill, !!who, dt, seconds);
-  rings.seconds = seconds ?? H.RING.seconds;
-  if (at) rings.at = { x: at.x, z: at.z, heading: at.heading ?? 0, y: at.y };
-  if (!full) return;
-  const id = rings.who, from = { ...rings.at };
-  rings.fill = H.newRing();
-  rings.who = null;
-  from.y = from.y ?? terrain.bottom(from.x, from.z) + .4;
-  then(id, from);
 }
 // After a close look the bubble is drawn open by hand and the fish goes its way.
 function letBe(id, keep) {
@@ -627,7 +381,7 @@ function steps(dt) {
   if (step === "end" && there) return tell(talks.end, () => { save(R.finish(record)); if (!again) theEnd(); });
   if (step === "coral" && there) return tell(talks.coral, () => openHand("coral",
     { drawing: 1, truth: { branch: 1, table: 0, mound: 1 }, temp: 28, compare: { place: "제주", month: 6, temp: 21 } }, sheet => save(R.drawCorals(record, sheet))));
-  if (step === "getto" && there) return tell(talks.getto, () => openHand("getto", {}, ({ planted }) => { after = () => tell(talks.gettoDone); save(R.plantGetto(record, planted)); }));
+  if (step === "getto" && there) return tell(talks.getto, () => openHand("getto", {}, ({ planted }) => { hands.after(() => tell(talks.gettoDone)); save(R.plantGetto(record, planted)); }));
   if (step === "clam" && there) return tell(talks.clam, () => openHand("clam", {}, result => save(R.placeClams(record, result))));
   if (["pool", "blue", "done"].includes(step)) meeting(dt);
 }
@@ -644,16 +398,13 @@ const turtleShot = { name: words.print, at: cast.turtleNode.position,
 };
 function turtleSubject() {
   if (record.step !== "turtle") return null;
-  const t = cast.turtle, on = playable() && !!floater && !introDue, ready = on && H.turtleNear(t, captain);
+  const t = cast.turtle, on = playable() && body.swims && !introDue, ready = on && H.turtleNear(t, captain);
   if (on) near.hint = t.shy > 0 ? hints.turtleShy : gapTo(t) < 9 && !ready ? hints.turtleWait : null;
   return Object.assign(turtleShot, { on, ready });
 }
 function shooting(dt) {
   const subject = chapter ? chapter.subject() : turtleSubject();
-  if (photo.held && subject) {
-    const who = floater ?? walker, to = Math.atan2(subject.at.x - who.x, -(subject.at.z - who.z)), turn = Math.atan2(Math.sin(to - who.heading), Math.cos(to - who.heading));
-    who.heading += turn * (1 - Math.exp(-11 * dt));
-  }
+  if (photo.held && subject) body.face(subject.at, dt);
   if (photo.step(dt, subject)) busy = true;
 }
 
@@ -662,7 +413,7 @@ function evening(dt) {
   near.there = near.over = false;
   if (record.step !== "tide") return;
   const inside = weirAt(captain.x, captain.z).off < 0 && captain.z > WEIR.z - WEIR.r;
-  if (!introDue && !curtain) {
+  if (!introDue && !veil.up) {
     view.dusk = Math.min(1, view.dusk + dt / 18);
     if (inside || view.level > 0) view.level = Math.min(TIDE.evening, view.level + dt * .02);
   }
@@ -746,71 +497,10 @@ function drawGrip(dt) {
 }
 
 // ---- One frame ----
-let time = 0, last = 0, placed = false, ahead = VIEW.ahead, aside = 0;
-const pose = { x: 0, z: 0, heading: 0, phase: 0, moving: 0, jog: 0 }, actor = {}, lead = { x: 0, z: 0 }, eyeOn = { x: 0, z: 0 };
-const clear = p => terrain.keepClear(p, view.level);
-function move(dt) {
-  const [dx, dy] = pad();
-  if (floater) {
-    terrain.swim(floater, walkIntent(dx, dy, floater.cruise > .05), dt, view.level);
-    if (!afloat(true, terrain.depthAt(floater.x, floater.z, view.level))) toWalk();
-  } else {
-    // Wading slows the legs: ankle deep hardly at all, waist deep to a push.
-    const wade = Math.min(1, terrain.depthAt(walker.x, walker.z, view.level) / .9);
-    walk(walker, walkIntent(dx, dy, walker.walking), dt, { clear, run: WALK.run * (1 - .45 * wade) });
-    if (afloat(false, terrain.depthAt(walker.x, walker.z, view.level))) toSwim();
-  }
-  const p = floater ?? walker;
-  Object.assign(captain, { x: p.x, z: p.z, heading: p.heading, speed: floater ? Math.hypot(floater.driveX, floater.driveZ) : Math.hypot(walker.vx, walker.vz) });
-}
+let time = 0, last = 0;
 function drawCaptain(dt) {
-  changeAge += dt;
-  const at = floater ? swum(floater) : drawn(walker), ground = floater ? terrain.groundUnder(at.x, at.z, view.level) : terrain.bottom(at.x, at.z);
-  let y;
-  lead.x = lead.z = 0;
-  if (floater) {
-    Object.assign(actor, floater, at, { air: 1, pose: 1, deck: false });
-    rig.draw(actor, time, dt, 1, 0);
-    if (changeAge < SWIM.change) rig.duration = Math.max(rig.duration, SWIM.change);
-    y = floater.y;
-    // The view goes at his even pace, not at each stroke's surge.
-    const s = floater.stroke;
-    if (s?.gain > 0) {
-      const glide = 1 - smooth(Math.min(1, s.glide / GLIDE)), far = strokeLead(s) * glide;
-      lead.x = floater.vx / s.gain * glide * far;
-      lead.z = floater.vz / s.gain * glide * far;
-    }
-  } else {
-    Object.assign(pose, at, { phase: walker.phase, moving: walker.moving, jog: walker.jog, snap: !placed });
-    land.draw(pose, time);
-    if (changeAge < SWIM.change) {
-      const keep = 1 - smooth(changeAge / SWIM.change);
-      for (const j of held) { j.bone.position.lerp(j.position, keep); j.bone.quaternion.slerp(j.quaternion, keep); }
-    }
-    y = ground + rig.root.position.y;
-  }
-  // His height changes over a moment when he starts or stops swimming; the view does not rise or sink with it.
-  rig.root.position.y = rootY.step(y, dt, switched && placed);
-  switched = false;
-  rig.root.updateMatrixWorld(true);
-  if (floater || chapter) cameraGesture(T, rig, photo.pose);
-  const lift = Math.max(0, rig.root.position.y - ground);
-  blob.position.set(at.x + .2 + .3 * lift, ground + .03, at.z - .08 - .12 * lift);
-  blob.material.opacity = .26 * (1 - .35 * Math.min(1, lift / 2));
-  aside += ((chapter?.aside ?? 0) - aside) * (1 - Math.exp(-2 * dt));
-  eyeOn.x = at.x - lead.x + aside;
-  eyeOn.z = at.z - lead.z;
-  // While someone talks the captain stands higher in the picture, clear of the words; and so when what he waits for is below him.
-  const below = chapter && !talk.open ? chapter.below ?? null : null;
-  ahead += ((below !== null ? .4 - below : talk.open ? .4 : VIEW.ahead) - ahead) * (1 - Math.exp(-(talk.open ? 4 : 2) * dt));
-  view.follow(eyeOn, dt, !placed, ahead);
-  // The breath bubble is for swimming: with his head in the air there is none.
-  breath += ((floater ? 1 : 0) - breath) * (1 - Math.exp(-(floater ? 9 : 14) * dt));
-  if (breath > .03) {
-    for (const part of helmetParts) part.visible = true;
-    helmet.update(rig, { y: -1, air: 1 }, view.camera, time, breath, 0, 1);
-  } else for (const part of helmetParts) part.visible = false;
-  stick.classList.toggle("swimming", !!floater);
+  body.draw(time, dt, { gesture: photo.pose, onLand: !!chapter, talking: talk.open, below: chapter?.below ?? null, sideways: chapter?.aside ?? 0 });
+  stick.classList.toggle("swimming", body.swims);
 }
 const turn = { x: 0, z: 0, wide: 1, tall: 1.2, reach: 0 }; // the next open place on the way
 function route(goal) {
@@ -819,14 +509,14 @@ function route(goal) {
     : { at: goal, far: gapTo(goal) });
 }
 function drawGuide() {
-  const task = taskNow(), show = started && !curtain && !talk.open, held = release ? hints.release : near.hint, goal = target();
+  const task = taskNow(), show = started && !veil.up && !talk.open, held = release ? hints.release : near.hint, goal = target();
   // With the weir in between, the mark and the arrow lead by way of the gap.
   const way = goal && route(goal), next = way?.at, at = next && next !== goal ? Object.assign(turn, { x: next.x, z: next.z }) : goal;
   hud.classList.toggle("talking", talk.open);
   strip.hidden = !show || busy && !release || !!chapter?.quiet;
   later.hidden = !show || busy || !task.skip || photo.shown;
   // While Nagi speaks of one coral, the mark is on that one.
-  const spoken = started && !curtain && talk.open && chapter ? chapter.spoken : null;
+  const spoken = started && !veil.up && talk.open && chapter ? chapter.spoken : null;
   cast.mark(spoken ? spoken : show && !busy && at && !(photo.shown && chapter) && !(near.who === "goatfish" && gapTo(at) < 2) ? at : null, time);
   if (terrain !== weir && cast.ring.visible) {
     const p = spoken ?? at;
@@ -841,29 +531,21 @@ function drawGuide() {
     strip.point(Math.atan2(to.x - from.x, from.y - to.y), far);
   } else strip.point(null);
 }
-function drawMeter() {
-  const share = rings.fill.fill / (rings.seconds ?? H.RING.seconds), show = share > .03 && !!rings.at && playable();
-  meter.hidden = !show;
-  if (!show) return;
-  const at = view.project({ x: rings.at.x, y: (rings.at.y ?? terrain.bottom(rings.at.x, rings.at.z)) + .9, z: rings.at.z });
-  meter.style.transform = `translate(${at.x - 27}px,${at.y - 27}px)`;
-  meter.style.setProperty("--filled", 100 * Math.min(1, share) + "%");
-}
 function frame(now) {
   requestAnimationFrame(frame);
-  if (hand) return; // the hand scene draws its own screen over this one
+  if (hands.now) return; // the hand scene draws its own screen over this one
   const dt = Math.min(.05, last ? (now - last) / 1000 : 0);
   last = now;
   time += dt;
   near.hint = near.who = null;
   chapter?.beforeMove?.();
-  move(dt);
+  body.move(dt, photo.held ? [0, 0] : thumb.pad());
   if (terrain === weir) cast.step(captain, dt);
   if (chapter) chapter.step(dt);
   evening(dt);
   steps(dt);
   shooting(dt);
-  if (hand) return;
+  if (hands.now) return;
   if (cast.held.id) {
     cast.carryTo(bubbleSpot(), time, dt, cast.held.id === "goatfish" ? .98 : .86);
     if (wrapThen && (wrapped += dt) > .95) {
@@ -878,10 +560,9 @@ function frame(now) {
   chapter?.draw?.(time, dt);
   drawBowl();
   drawGuide();
-  drawMeter();
+  ring.draw(playable());
   drawGrip(dt);
   if (callLeft > 0 && (callLeft -= dt) <= 0) call.hidden = true;
-  placed = true;
   view.draw(time);
 }
 
@@ -911,11 +592,11 @@ handsAhead();
 window.__y = {
   view, rig, place, get blocked() { return terrain.blocked; }, cast, captain, near, FISH, second: chapters[0], get chapter() { return chapter; },
   get record() { return record; }, get playable() { return playable(); }, get covered() { return covered(); }, get busy() { return busy; },
-  get hand() { return !!hand; }, get work() { return hand?.state; }, get ring() { return rings.fill.fill; }, get target() { return target(); }, get way() { const goal = target(); return goal && route(goal).at; }, get task() { return taskNow(); },
-  get player() { return floater ?? walker; },
-  get mode() { return floater ? "swim" : "walk"; },
+  get hand() { return !!hands.now; }, get work() { return hands.now?.state; }, get ring() { return ring.value; }, get target() { return target(); }, get way() { const goal = target(); return goal && route(goal).at; }, get task() { return taskNow(); },
+  get player() { return body.now; },
+  get mode() { return body.swims ? "swim" : "walk"; },
   get time() { return time; },
   get info() { return view.renderer.info.render; },
   get eye() { const q = view.camera.quaternion, c = view.centre; return { x: c.x, y: c.y, z: c.z, q: [q.x, q.y, q.z, q.w], top: view.camera.top, zoom: view.camera.zoom }; },
-  get body() { return { y: rig.root.position.y, heading: (floater ?? walker).heading }; },
+  get body() { return { y: rig.root.position.y, heading: body.now.heading }; },
 };

@@ -1,27 +1,28 @@
 // The order here is also the order of Previous and Next.
-import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid61";
-import { initialRecord } from "./reef-motion.mjs?v=kid61";
-import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid61";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid61";
-import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid61";
-import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid61";
-import { normalizeFar, stage } from "./far-gate.mjs?v=kid61";
-import { normalizeCare, careKey } from "./care-rules.mjs?v=kid61";
-import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid61";
-import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid61";
-import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid61";
-import { guideStore } from "./reef-guide.mjs?v=kid61";
-import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid61";
-import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid61";
-import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid61";
-import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid61";
-import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid61";
-import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid61";
-import { pastEntry } from "./reef-past.mjs?v=kid61";
+import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid62";
+import { initialRecord } from "./reef-motion.mjs?v=kid62";
+import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid62";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid62";
+import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid62";
+import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid62";
+import { normalizeFar, stage } from "./far-gate.mjs?v=kid62";
+import { normalizeCare, careKey } from "./care-rules.mjs?v=kid62";
+import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid62";
+import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid62";
+import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid62";
+import { guideStore } from "./reef-guide.mjs?v=kid62";
+import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid62";
+import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid62";
+import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid62";
+import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid62";
+import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid62";
+import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid62";
+import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid62";
+import { pastEntry } from "./reef-past.mjs?v=kid62";
 
-export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid61";
+export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid62";
 // The newest edition with changes to look at; `changes` are those of the one before, kept with its name.
-export const changedEdition = "kid60";
+export const changedEdition = "kid62";
 const changes = [
   "첫 화면", "할아버지와 첫 이야기", "큰 물방울 이야기", "감태 박사님의 사진 부탁", "사진을 보여 드려요",
   "노트를 걸어요", "박사님과 하얀 바위 이야기", "해녀 삼촌과 만남", "깃발 꽂을 자리 찾기", "자리를 다 찾았어요",
@@ -36,7 +37,7 @@ const changes = [
 ];
 
 // A new stage is one entry here, and one more for each of its chapters below.
-export const stages = Object.freeze([{ id: "jeju", label: "제주" }, { id: "okinawa", label: "오키나와" }]);
+export const stages = Object.freeze([{ id: "jeju", label: "제주" }, { id: "okinawa", label: "오키나와" }, { id: "palau", label: "팔라우" }]);
 export const groups = Object.freeze([
   ...chapters.map(({ n, name }) => ({ stage: "jeju", id: String(n), label: n + "장", title: n + "장 · " + name })),
   { stage: "jeju", id: "year", label: "사계절", title: "사계절" },
@@ -46,6 +47,7 @@ export const groups = Object.freeze([
   { stage: "okinawa", id: "yaeyama3", label: "3장", title: "3장 · 만타와 한밤의 돌담" },
   { stage: "okinawa", id: "yaeyama4", label: "4장", title: "4장 · 보름밤" },
   { stage: "okinawa", id: "kume", label: "구메섬", title: "보너스 · 구메섬의 겨울 바다" },
+  ...palauChapters.map(({ chapter, name }) => ({ stage: "palau", id: "palau" + chapter, label: chapter + "장", title: chapter + "장 · " + name })),
 ]);
 export const groupOf = it => groups.find(({ id }) => id === it.group);
 export const stageOf = it => groupOf(it).stage;
@@ -189,7 +191,7 @@ for (const [kind, step, name] of [
   ["play", "clam", "어린 대왕조개"], ["play", "blue", "닮은 파란 물고기 둘"], ["play", "turtle", "푸른바다거북 사진 찍기"],
   ["play", "tide", "물이 돌아오는 저녁"], ["scene", "end", "뜨거워진 한여름"],
 ]) add("yaeyama", kind, name, "yaeyama.html", {
-  changed: changedEdition,
+  changed: "kid60",
   seed: { yaeyama: step }, verify: { selector: "#yaeyama canvas" }, done: over(yaeyamaKey, value => orderOf(value?.step) > orderOf(step)),
 });
 
@@ -198,16 +200,22 @@ for (const [kind, step, name] of [
   ["play", "over", "물에 잠긴 돌담"], ["play", "net", "어린 조개의 그물 걷기"], ["play", "thicket", "산호 덤불의 물고기"], ["play", "anemone", "말미잘 속 흰동가리"],
   ["play", "white", "하얀 산호"], ["play", "storm", "태풍"], ["play", "wall", "무너진 돌담 쌓기"], ["play", "again", "산호 다시 적기"],
 ]) add("yaeyama2", kind, name, "yaeyama.html", {
-  changed: changedEdition,
+  changed: "kid60",
   seed: { yaeyama: step }, verify: { selector: "#yaeyama canvas" }, done: over(yaeyamaKey, value => orderOf2(value?.two?.step) > orderOf2(step)),
 });
 
 for (const [group, steps, done] of [["yaeyama3", steps3, stepOver3], ["yaeyama4", steps4, stepOver4], ["kume", steps5, stepOver5]]) {
   for (const { id, short } of steps) add(group, "play", short, group === "kume" ? "yaeyama.html?sea=kume" : "yaeyama.html", {
-    changed: changedEdition,
+    changed: "kid60",
     seed: { yaeyama: id }, verify: { selector: "#yaeyama canvas" }, done: over(yaeyamaKey, value => !!value && done(value, id)),
   });
 }
+// The day in Palau: every scene from its curtain, in a record of the day up to there. The lake has a page of its own.
+for (const { id, chapter, short, page } of palauScenes) add("palau" + chapter, "play", short, page ? "palau-lake.html" : "palau.html", {
+  changed: changedEdition,
+  seed: { palau: id }, verify: { selector: "#yaeyama canvas" }, done: over(palauKey, value => !!value && palauStepOver(value, id)),
+});
+scene("palau5", "수족관 · 빛의 방", "palau-light.html", { changed: changedEdition, seed: { palau: "done" }, verify: { selector: "#light" } });
 
 for (const [id, fish] of reefSpecies.entries()) {
   const season = id === YELLOWTAIL_ID ? "winter" : id === HORSE_MACKEREL_ID ? "autumn" : null;
@@ -234,7 +242,7 @@ export const photoFiles = Object.freeze([...new Set(Object.values(pictures))]);
 
 export function makeRecords(item, photos = {}) {
   const options = item.seed ?? {};
-  const { shore, gift, beyond, note, memo, ending, restore, far: farAt, fins, year, day = 1, heard, home, today, albums, fish, yaeyama } = options;
+  const { shore, gift, beyond, note, memo, ending, restore, far: farAt, fins, year, day = 1, heard, home, today, albums, fish, yaeyama, palau } = options;
   const localStorage = new Map(), sessionStorage = new Map();
   const put = (key, value, store = localStorage) => store.set(key, JSON.stringify(value));
   const jpeg = id => photos[pictures[id]];
@@ -313,5 +321,6 @@ export function makeRecords(item, photos = {}) {
     for (const subject of subjects) if (jpeg(subject)) localStorage.set(todayPhotoKey(subject), jpeg(subject));
   }
   if (yaeyama) put(yaeyamaKey, againRecord(yaeyama));
+  if (palau) put(palauKey, palauAgain(palau));
   return { localStorage, sessionStorage };
 }

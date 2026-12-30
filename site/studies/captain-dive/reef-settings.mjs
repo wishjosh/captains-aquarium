@@ -1,6 +1,6 @@
 export const journeyKey = "captain-dive-jeju-journey-v1";
 // The seas after Jeju keep records of their own. A fresh start and a carried file take them along.
-const laterSeas = ["captain-yaeyama-v1"];
+const laterSeas = ["captain-yaeyama-v1", "captain-palau-v1"];
 export const isRecordName = name => !!name && (name.startsWith(journeyKey) || laterSeas.includes(name));
 const berthKey = journeyKey + "-berth";
 export const journeyResetKey = "reset-" + journeyKey;

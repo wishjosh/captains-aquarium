@@ -193,6 +193,41 @@ export const paint = Object.freeze({
     swap: { table: "#f5e8d0", tableLine: "#dfc8a2", shade: "#d3b98f", covers: ["#f2a07c", "#7fc4c4"], page: "#fffdf4", leaf: "#efe4cc", sheet: "#fffaf0", pencil: "#cfd3c8", ink: "#5a4a42", notes: ["#8fc3e6", "#ffc77d"], fish: ["#6d9fcb", "#3f8fe0"], tape: "#ffe08a",
       kelp: ["#6f8f55", "#8fb36a", "#c4d58a"], kelpWater: ["#bfe6ef", "#e2e3cf"], coralWater: ["#c2f1ec", "#fbf0d6"] },
   },
+  // The outer reef of Palau: a pale flat in full noon light that ends at a blue without a floor. shoal: the water over the flat toward the lagoon, far and deep:
+  // the blue below the edge, ground: the flat itself in broad patches, lip and wall: its edge and what is under it, cave: the shade there, net: sunlight on what lies shallow,
+  // beam: the light that goes down into the blue, plate rim and finger tips: tip. corals: five common tones, then those of the three places of the night.
+  palauReef: { shoal: "#7fe0d6", water: "#8fdde6", far: "#2f86d8", deep: "#1d5fc0", abyss: "#174fae", net: "#fffbe2", beam: "#c9f4ff", glint: "#ffffff", cast: "#3f7fa6",
+    ground: ["#f3dfb4", "#eec7a2", "#e6b6b4", "#cfe0b6"], lip: "#ffeccb", wall: "#8f83c4", wallLow: "#4f6cc0", cave: "#2f3f86", tip: "#fff8e6",
+    corals: ["#8fd8bd", "#b9a5e6", "#f7a98f", "#f4d27a", "#8fc3ee", "#5cc99b", "#ffcf52", "#f58fae", "#a57fe0", "#ffa463"], fans: ["#ff9a7a", "#ffc46b", "#e87fb4"], fanTip: "#ffe9cf",
+    sky: "#fffdf4", bounce: "#9fd3e2", sun: "#fff6dc" },
+  // The great wrasses are known one from another by the tint of the skin and the lines about the mouth (`lines`: how close they stand).
+  palauWrasse: { skins: ["#ffffff", "#e6f4d2", "#d4defa", "#f6ddea"], lips: [{ lip: "#ffd9b0", line: "#ffe28a", lines: 13 }, { lip: "#ff9f86", line: "#ff9f86", lines: 8 }, { lip: "#fff4dc", line: "#fff4dc", lines: 19 },
+    { lip: "#7fb6f2", line: "#5b8fe0", lines: 10 }, { lip: "#ffcf52", line: "#ff9a5c", lines: 15 }] },
+  palauMark: { face: "#fffdf2", tick: "#3f9c86" },
+  // The same place by night, under stars and no moon. low: the water, high: what stands up into the starlight, star: its glint on the water.
+  palauReefNight: { low: "#182a5e", high: "#3f5f9e", abyss: "#101c48", star: "#dfeaff", lamp: "#ffdfae", lampEdge: "#ff9f6b" },
+  // And before the sun is up: violet water, then rose, then the first gold.
+  palauReefDawn: { low: "#4a4f9c", high: "#a98fc8", abyss: "#343c86", rose: "#ffb9a6", gold: "#ffdf9a", sky: "#ffe9dc", bounce: "#a58fc6", sun: "#ffd9a0" },
+  // Clear green lake. In the afternoon only the path of the sun turns gold.
+  palauLake: { body: "#8edbb3", deep: "#317f7b", shade: "#214c5d", glint: "#fffef6", sheen: "#dbffd9", ring: "#f3fff0", foam: "#ffffff",
+    sky: "#fffbe9", bounce: "#8fcaa6", sun: "#fff2cc", rock: ["#cfcdb6", "#b9b89f", "#dcd9c4"], rockLow: "#7d8f78", wood: ["#5fae74", "#79c07e", "#4f9d70", "#93cc86"], woodLow: "#2f7560",
+    plank: ["#e0a267", "#d09053", "#ebb879"], post: "#97623f", flag: "#e55238" },
+  palauGold: { body: "#7ec99e", deep: "#276e71", shade: "#23495a", glint: "#fffde8", sheen: "#ffe28a", ring: "#fffbe0",
+    sky: "#fff4dc", bounce: "#aac89e", sun: "#ffe7b4", rock: ["#d8c7a8", "#b7b59e", "#e1d2bc"], rockLow: "#748881", wood: ["#67ae71", "#9bc56a", "#509770", "#b3d478"], woodLow: "#457760" },
+  goldenJelly: { crown: "#fff6c9", bell: "#ffda68", rim: "#ff9937", dot: "#fffce0", inside: "#e78733", arm: "#ffb347", tip: "#ffe49c", lit: "#fff0b8" },
+  // The room of light in the aquarium: a dark round room, and a day of the lake thrown on its wall. Each list is morning, noon, late afternoon, night.
+  // far and near: the water away from the sun and toward it, glow: what the picture throws on the room, air: the light the room keeps, dot and dotRim: the dots of light.
+  palauLight: { far: ["#2c5c86", "#2f7f98", "#5b4f7c", "#1c2b5e"], near: ["#86c9b4", "#93e0c6", "#e59a6c", "#33488c"], shade: ["#1d3a5e", "#2f7f98", "#3a2f5c", "#18244f"],
+    glow: ["#ffdcae", "#cffff0", "#ffb36e", "#8798cc"], air: ["#5a6494", "#5f80aa", "#6b5a8a", "#36456f"], wall: ["#a3a4cf", "#9596c3", "#b4b3d6"], floor: ["#8587b5", "#7f81b0", "#8b8dbb"], foot: "#6d6f9f", body: ["#dcd8ea", "#a7a3c4"], door: ["#5b679e", "#28335f"],
+    dot: "#fff0b0", dotRim: "#ff9d1f", halo: "#ffb347", sun: "#fff6d4", sunRim: "#ffb03a", ember: ["#ffc98f", "#f0935c"], way: "#fff0c4", net: "#e9fff2", lamp: "#dfe4ff", beam: "#fff1cf",
+    frame: "#fff6e2", sea: ["#8fdcd8", "#5fb7d8"], fish: "#4fa79b", fishLow: "#a9d6a0", lip: "#ffd0a0", ink: "#4d4460", sand: ["#51609e", "#e9cf9c"], cucumber: "#8a6a58", spot: "#c9a37f", star: "#fff3c4" },
+  // Sils' drawing of the lake through the day, in crayon colours: paper: the leaf, rim: the woods round it, shade: what they throw on the water, flock: the jellyfish.
+  palauNote: { paper: "#fffaf0", rim: ["#7fbf8f", "#96cf98", "#68ad86"], water: ["#c9f0dc", "#a9e2cc"], noon: ["#d5f4e2", "#b5e8d4"], late: ["#f6ecc4", "#d8e3b8"], dark: ["#4f6fa8", "#3c5590"], shade: "#5fa88f",
+    sun: "#ffc93f", sunRim: "#ff9f45", star: "#fff3c4", flock: "#ffc247", flockRim: "#f0983a", line: "#5a4a42", soft: "#c9b79c", calm: "#4f9fc4", fish: "#e2675a", grass: "#6fae78", tiny: "#3f7fd6", tinyMark: "#ff9a4a" },
+  // The picture that comes at the end: white dots on somebody's side.
+  palauPhoto: { high: "#2f4f7c", low: "#16284c", dot: "#e6f1fa" },
+  // The promise, and what is shaken out of the pocket into a tin: deck, leaf: the paper, ink, stamp, cloth: the pocket, tin, grain: the sand of Yaeyama with its small stars.
+  palauPromise: { deck: ["#d29356", "#c58a53", "#d8a066"], seam: "#a8713f", leaf: "#fffaf0", leafEdge: "#ecdcc0", ink: "#4a5f8f", stamp: "#4fa79a", cloth: ["#3f6f86", "#355f75", "#4f8299"], tin: "#c9d3d8", tinDark: "#8fa0aa", grain: ["#fff1d6", "#f3dcb2", "#ffe3c4", "#e9cfa2"] },
   // The seasons of Jeju's sea. Summer is the set above; each other season names only the roles it changes.
   // The water over the floor from the shore outward (shelf, beds, bedsDeep), pale streaks and shade in it, sand, the water far off
   // (mist, deep, abyss), the light from above, off the floor and from the sun, the sun's net on the floor where it is not white (net),

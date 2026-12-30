@@ -1,9 +1,9 @@
 // Winter-only staging. The same course supplies the wake the captain sees and rides.
-import { paint } from "./palette.mjs?v=kid61";
-import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid61";
-import { $, say, audio, calls, ui, canvas, bottom, waterPose } from "./reef-page.mjs?v=kid61";
-import { CAPTAIN, slideRocks } from "./reef-motion.mjs?v=kid61";
-import { GATES, GATE_ROCKS, WINTER, newYellowtail, stepYellowtail, wakeAt, winterEase, winterWords } from "./reef-yellowtail.mjs?v=kid61";
+import { paint } from "./palette.mjs?v=kid62";
+import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid62";
+import { $, say, audio, calls, ui, canvas, bottom, waterPose } from "./reef-page.mjs?v=kid62";
+import { CAPTAIN, slideRocks } from "./reef-motion.mjs?v=kid62";
+import { GATES, GATE_ROCKS, WINTER, newYellowtail, stepYellowtail, wakeAt, winterEase, winterWords } from "./reef-yellowtail.mjs?v=kid62";
 
 const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 const swimmerLevel = (x, z) => bottom(x, z) + 1.86;

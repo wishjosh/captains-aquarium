@@ -1,8 +1,8 @@
 // Nagi, the child of the village: the captain's skeleton in another body (nagi-rigged.glb, made for this game).
 // Nagi stands on the sand and is posed here by the way each arm points, with no clip: 'stand', 'wave' or 'point'.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { clone } from "../faceted-habitat/runtime/vendor/SkeletonUtils.js?v=kid61";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid61";
+import { clone } from "../faceted-habitat/runtime/vendor/SkeletonUtils.js?v=kid62";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid62";
 
 const { clamp } = T.MathUtils;
 const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1);

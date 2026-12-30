@@ -1,14 +1,14 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { offshore } from "./reef-sea.mjs?v=kid61";
-import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashAt, reef } from "./reef-motion.mjs?v=kid61";
-import { settleSway } from "./reef-buoys.mjs?v=kid61";
-import { paint } from "./palette.mjs?v=kid61";
-import { DINGHY, dinghyHull, dinghyShadow, fitDinghy } from "./reef-dinghy.mjs?v=kid61";
-import { makeBoatFoam } from "./reef-boat-foam.mjs?v=kid61";
-import { reducedWaterMotion } from "./reef-boat-light.mjs?v=kid61";
+import { offshore } from "./reef-sea.mjs?v=kid62";
+import { CAPTAIN, BOAT, boatPlace, nearestBuoy, splashAt, reef } from "./reef-motion.mjs?v=kid62";
+import { settleSway } from "./reef-buoys.mjs?v=kid62";
+import { paint } from "./palette.mjs?v=kid62";
+import { DINGHY, dinghyHull, dinghyShadow, fitDinghy } from "./reef-dinghy.mjs?v=kid62";
+import { makeBoatFoam } from "./reef-boat-foam.mjs?v=kid62";
+import { reducedWaterMotion } from "./reef-boat-light.mjs?v=kid62";
 
 // Bake the fittings into the same vertex-coloured mesh as the planks.
-function builder() {
+export function builder() {
   const points = [], colors = [];
   function triangle(a, b, c, tint) {
     points.push(...a, ...b, ...c);

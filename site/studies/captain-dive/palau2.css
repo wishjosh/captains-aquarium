@@ -1,0 +1,69 @@
+/* What lies over the outer reef of Palau. The way out, the line of words and the finger are those of yaeyama-hands.css, the keys those of button.css. */
+.reef-play { background: linear-gradient(var(--sky), var(--water-deep)); }
+.reef-stick { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; background: url("reef-stick.svg?v=kid62") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
+.reef-stick i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box; border: 2px solid var(--text); border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, var(--paper), var(--butter) 58%, var(--butter-edge)); box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }
+/* What he has counted, and the key that ends it. */
+.reef-foot { position: absolute; z-index: 3; inset: auto 0 max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px; padding-inline: 12px; pointer-events: none; }
+.reef-foot .key { pointer-events: auto; margin-bottom: 6px; }
+.reef-tally { display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 4px 14px 4px 10px; border-radius: 22px; background: var(--paper); box-shadow: var(--lift); font-size: 1.35rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+.reef-tally svg { width: 46px; height: 28px; }
+.reef-tally.up { animation: reef-up .4s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes reef-up { 0% { scale: .9; } 55% { scale: 1.14; } 100% { scale: 1; } }
+/* Where a finger has come down: a ring that opens and is gone. */
+.reef-ring { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; box-sizing: border-box; border: 4px solid var(--paper); border-radius: 50%; animation: reef-ring .55s ease-out both; }
+.reef-ring.new { border-color: var(--butter); width: 84px; height: 84px; margin: -42px 0 0 -42px; }
+.reef-ring:is(.none, .far) { opacity: .5; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-width: 3px; }
+@keyframes reef-ring { 0% { transform: scale(.3); } 100% { transform: scale(1); opacity: 0; } }
+/* The two numbers side by side. */
+.reef-sheet { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; padding: 14px; background: var(--veil); }
+.reef-page { width: min(100%, 372px); max-height: 100%; box-sizing: border-box; overflow-y: auto; padding: 16px 14px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--lift); text-align: center; }
+.reef-page h2 { margin: 0 0 10px; font-size: 1.2rem; word-break: keep-all; text-wrap: balance; }
+.reef-page p { margin: 8px 0 0; line-height: 1.45; word-break: keep-all; text-wrap: balance; }
+.reef-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.reef-pair > div { display: grid; align-content: start; justify-items: center; gap: 6px; padding: 10px 6px; border-radius: 14px; background: var(--paper-deep); }
+.reef-pair b { font-size: 1.7rem; font-weight: 850; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.reef-pair span { font-size: .95rem; font-weight: 700; }
+.reef-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 40px; }
+.reef-marks svg { width: 30px; height: 18px; }
+.reef-keys { display: grid; gap: 8px; margin-top: 14px; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .reef-page { width: min(100%, 520px); }
+  .reef-keys { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+  .reef-foot { justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) { .reef-tally.up { animation: none; } .reef-ring { animation-name: reef-gone; } @keyframes reef-gone { 100% { opacity: 0; } } }
+/* The night: the three pictures of the day at the bottom, and the picture of now laid beside them. */
+.reef-play :is(.reef-card, .reef-day, .reef-print, .reef-both > div) canvas { display: block; width: 100%; height: auto; border-radius: 6px; }
+.reef-cards { gap: 8px; }
+.reef-card { position: relative; width: 88px; margin: 0; box-sizing: border-box; padding: 5px 5px 7px; border-radius: 9px; background: var(--paper); box-shadow: var(--lift); }
+.reef-card.done::after { content: ""; position: absolute; right: -5px; top: -7px; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--paper); border-radius: 50%; background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.4 3.4L15 7' fill='none' stroke='%2320594e' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.reef-print { width: min(100%, 300px); margin: 0 auto 12px; box-sizing: border-box; padding: 7px 7px 9px; border-radius: 10px; background: #fff; box-shadow: var(--lift); }
+.reef-days { display: flex; justify-content: center; gap: 10px; }
+.key.card.reef-day { flex: 0 1 132px; min-width: 0; padding: 5px 5px 7px; }
+.reef-day.no { animation: reef-no .35s; }
+@keyframes reef-no { 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
+.reef-match p { min-height: 1.5em; }
+.reef-both small { font-size: .92rem; font-weight: 700; word-break: keep-all; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .reef-match { width: min(100%, 620px); }
+  .reef-match .reef-print { width: 220px; margin-bottom: 8px; }
+  .reef-match h2 { margin-bottom: 6px; }
+  .reef-both canvas { max-width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) { .reef-day.no { animation: none; border-color: var(--coral); } }
+/* The camera of the other seas, on a stage of its own. */
+.reef-play #photo-button { position: absolute; z-index: 3; left: 50%; right: auto; bottom: max(20px, env(safe-area-inset-bottom)); width: 116px; padding: 0; transform: translateX(-50%); }
+.reef-play #photo-button svg { display: block; width: 92px; height: 92px; margin: 0 auto; }
+.reef-play .hand-photo-tip { left: 50%; right: auto; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 108px); transform: translateX(-50%); }
+.reef-play #photo-print { position: absolute; z-index: 4; left: 50%; right: auto; top: auto; bottom: 16%; width: min(78%, 340px); box-sizing: border-box; margin: 0; padding: 10px 10px 6px; border-radius: 8px; background: #fff; box-shadow: var(--lift); transform: translateX(-50%) rotate(-2deg); pointer-events: none; }
+.reef-play #photo-print figcaption { font-size: 16px; font-weight: 800; line-height: 1.7; text-align: center; color: var(--text); }
+.reef-play #photo-flash { position: absolute; z-index: 4; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
+.reef-play #photo-flash.on { animation: reef-flash .6s ease-out; }
+@keyframes reef-flash { 0% { opacity: .55; } 100% { opacity: 0; } }
+@media (orientation: landscape) and (max-height: 480px) {
+  .reef-play #photo-button { left: auto; right: max(14px, env(safe-area-inset-right)); transform: none; }
+  .reef-play .hand-photo-tip { left: auto; right: max(14px, env(safe-area-inset-right)); transform: none; }
+  .reef-play #photo-print { width: 270px; bottom: 8%; }
+}
+@media (prefers-reduced-motion: reduce) { .reef-play #photo-flash.on { animation: none; } }

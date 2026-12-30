@@ -1,9 +1,9 @@
-import { journeyGeneration } from "./reef-settings.mjs?v=kid61";
-import { own, plain, whole } from "./yaeyama-values.mjs?v=kid61";
-import { againThree, isStep3, readThree, stepOver3, togetherThree } from "./yaeyama3-rules.mjs?v=kid61";
-import { ALIVE as springClams, againFour, isStep4, readFour, stepOver4, togetherFour } from "./yaeyama4-rules.mjs?v=kid61";
-import { againKume, isStep5, readKume, togetherKume } from "./yaeyama5-rules.mjs?v=kid61";
-import { againTwo, isStep2, readTwo, stepOver2, togetherTwo } from "./yaeyama2-rules.mjs?v=kid61";
+import { journeyGeneration } from "./reef-settings.mjs?v=kid62";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid62";
+import { againThree, isStep3, readThree, stepOver3, togetherThree } from "./yaeyama3-rules.mjs?v=kid62";
+import { ALIVE as springClams, againFour, isStep4, readFour, stepOver4, togetherFour } from "./yaeyama4-rules.mjs?v=kid62";
+import { againKume, isStep5, readKume, togetherKume } from "./yaeyama5-rules.mjs?v=kid62";
+import { againTwo, isStep2, readTwo, stepOver2, togetherTwo } from "./yaeyama2-rules.mjs?v=kid62";
 
 // Chapter one of Yaeyama, "the weir at low tide": its nine steps in order, what each one leaves in the
 // record, and what to do now. No page and no drawing.
@@ -147,15 +147,17 @@ function replaySightings(saved, before, after) {
 // `storage` is asked for each time: in some browsers even naming it fails. A record that cannot be written
 // stays in the page, and the game goes on. A page left open while the whole game was begun afresh or replaced from a
 // file elsewhere holds an older record: from then on it writes no more.
-export function yaeyamaStore(storage = () => localStorage) {
+// `replay(saved, before, after)`: what a scene done again adds to the saved record.
+export const yaeyamaStore = storage => recordStore({ key: yaeyamaKey, normalize, together, replay: replaySightings }, storage);
+export function recordStore({ key, normalize, together, replay }, storage = () => localStorage) {
   let record = null, kept = true, stale = false, began;
   const generation = () => { try { return journeyGeneration(storage()); } catch { return null; } };
   function put(value) {
     const text = JSON.stringify(value);
     try {
       const store = storage();
-      store.setItem(yaeyamaKey, text);
-      kept = store.getItem(yaeyamaKey) === text;
+      store.setItem(key, text);
+      kept = store.getItem(key) === text;
     } catch { kept = false; }
   }
   return {
@@ -163,7 +165,7 @@ export function yaeyamaStore(storage = () => localStorage) {
       if (record) return record;
       let value = null;
       began = generation();
-      try { value = JSON.parse(storage().getItem(yaeyamaKey)); } catch { /* A broken record starts from what can be read. */ }
+      try { value = JSON.parse(storage().getItem(key)); } catch { /* A broken record starts from what can be read. */ }
       return record = normalize(value);
     },
     write(next) {
@@ -171,7 +173,7 @@ export function yaeyamaStore(storage = () => localStorage) {
       record = normalize(next);
       if (generation() !== began) { kept = false; stale = true; return record; }
       try {
-        const there = JSON.parse(storage().getItem(yaeyamaKey));
+        const there = JSON.parse(storage().getItem(key));
         if (there) record = together(normalize(there), record);
       } catch { /* Nothing there that can be read: this page's own record is written. */ }
       put(record);
@@ -181,8 +183,8 @@ export function yaeyamaStore(storage = () => localStorage) {
       if (!record) this.read();
       if (generation() !== began) { kept = false; stale = true; return false; }
       try {
-        const saved = JSON.parse(storage().getItem(yaeyamaKey));
-        const next = replaySightings(saved, before, after);
+        const saved = JSON.parse(storage().getItem(key));
+        const next = replay(saved, before, after);
         if (next === saved) return false;
         put(next);
         return kept;
@@ -251,6 +253,8 @@ export const photographTurtle = record => ({ ...meet(record, "turtle"), step: on
 export const liftShoal = record => ({ ...carry(meet(record, "rabbitfish"), "rabbitfish"), step: onTo(record, "tide") });
 export const finish = record => ({ ...record, step: "done" });
 export const finished = record => record.step === "done";
+// Whether this saved text is of one who has seen the fourth chapter to its end: from there the way goes on to Palau.
+export const okinawaOver = text => { try { return normalize(JSON.parse(text)).four?.step === "done"; } catch { return false; } };
 // A step that is over in this record: how a scene done again knows that it has ended.
 export const stepOver = (record, step) => past(record, step);
 

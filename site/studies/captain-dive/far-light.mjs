@@ -1,6 +1,6 @@
-import { T } from "./reef-world.mjs?v=kid61";
-import { paint, glsl } from "./palette.mjs?v=kid61";
-import { mesh, vec } from "./far-sea.mjs?v=kid61";
+import { T } from "./reef-world.mjs?v=kid62";
+import { paint, glsl } from "./palette.mjs?v=kid62";
+import { mesh, vec } from "./far-sea.mjs?v=kid62";
 
 export function waterColumn(scene, exhibit = false) {
   const uniforms = { time: {value:0}, light: {value:exhibit ? .72 : .42} };

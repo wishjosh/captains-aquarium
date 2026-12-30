@@ -1,7 +1,7 @@
 // How the creatures of chapter four behave, how the corals let go of their eggs, and how the water carries them. Rules only: no
 // page, no drawing. `captain` is { x, z, speed, heading }, as in yaeyama-habits.mjs, whose ring fills beside them. Nothing here
 // has a time limit and nothing is lost: what goes wrong only makes the wait longer, and after two times it makes it shorter again.
-import { GROUNDS, HEAP, PLACES4, STREAMS } from "./yaeyama4-sea.mjs?v=kid61";
+import { GROUNDS, HEAP, PLACES4, STREAMS } from "./yaeyama4-sea.mjs?v=kid62";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const mix = (a, b, t) => a + (b - a) * t;

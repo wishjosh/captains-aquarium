@@ -10,10 +10,10 @@ const game = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site
 const read = name => fs.readFileSync(path.join(game, name), "utf8");
 
 // The stylesheets the game itself loads. The older pages (journey, grandpa, index, harbor-try) keep their own.
-const sheets = ["yaeyama.css", "button.css", "reef.css", "reef-guide.css", "reef-talk.css", "reef-today.css", "reef-keep.css", "reef-compare.css",
+const sheets = ["yaeyama.css", "palau.css", "palau-light.css", "button.css", "reef.css", "reef-guide.css", "reef-talk.css", "reef-today.css", "reef-keep.css", "reef-compare.css",
   "reef-restore.css", "reef-guard.css", "jeju.css", "jeju-visit.css", "tank.css", "far.css", "far-tank.css",
   "forest.css", "forest-note.css", "urchin.css"];
-const pages = ["reef.html", "tank.html", "jeju.html", "far.html", "forest.html", "urchin.html", "yaeyama.html"];
+const pages = ["reef.html", "tank.html", "jeju.html", "far.html", "forest.html", "urchin.html", "yaeyama.html", "palau.html", "palau-lake.html", "palau-light.html"];
 
 // What may stand outside the palette, and why.
 const allowed = [

@@ -1,21 +1,22 @@
 // Carrying the captain's record to another phone: one file out, one file in.
-// Only the journey's own keys travel, Jeju's and Yaeyama's, and every value passes the reader the game itself uses.
+// Only the journey's own keys travel, Jeju's, Yaeyama's and Palau's, and every value passes the reader the game itself uses.
 // Nothing here touches the page. A store is handed in; the file never leaves the phone by itself.
-import { isRecordName, journeyResetKey } from "./reef-settings.mjs?v=kid61";
-import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid61";
-import { initialRecord } from "./reef-motion.mjs?v=kid61";
-import { normalizeGuide } from "./reef-guide.mjs?v=kid61";
-import { storedProgress } from "./reef-compare.mjs?v=kid61";
-import { normalizeRestore } from "./reef-restore-state.mjs?v=kid61";
-import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid61";
-import { normalizeUrchin } from "./urchin-rules.mjs?v=kid61";
-import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid61";
-import { collectionProgress } from "./reef-species.mjs?v=kid61";
-import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid61";
+import { isRecordName, journeyResetKey } from "./reef-settings.mjs?v=kid62";
+import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid62";
+import { initialRecord } from "./reef-motion.mjs?v=kid62";
+import { normalizeGuide } from "./reef-guide.mjs?v=kid62";
+import { storedProgress } from "./reef-compare.mjs?v=kid62";
+import { normalizeRestore } from "./reef-restore-state.mjs?v=kid62";
+import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid62";
+import { normalizeUrchin } from "./urchin-rules.mjs?v=kid62";
+import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid62";
+import { collectionProgress } from "./reef-species.mjs?v=kid62";
+import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid62";
 
-import { yearKey, normalizeYear, isYearPhoto } from "./reef-year.mjs?v=kid61";
-import { careKey, normalizeCare } from "./care-rules.mjs?v=kid61";
-import { yaeyamaKey, normalize as normalizeYaeyama, finished as yaeyamaOver } from "./yaeyama-rules.mjs?v=kid61";
+import { yearKey, normalizeYear, isYearPhoto } from "./reef-year.mjs?v=kid62";
+import { careKey, normalizeCare } from "./care-rules.mjs?v=kid62";
+import { yaeyamaKey, normalize as normalizeYaeyama, finished as yaeyamaOver } from "./yaeyama-rules.mjs?v=kid62";
+import { palauKey, normalize as normalizePalau, finished as palauOver, chapters as palauTimes, sceneOf as palauScene } from "./palau-rules.mjs?v=kid62";
 
 export const fileApp = "captain-aquarium-jeju-record";
 export const fileVersion = 1;
@@ -81,6 +82,7 @@ const carried = [
   record(yearKey, normalizeYear),
   record(careKey, normalizeCare),
   record(yaeyamaKey, normalizeYaeyama),
+  record(palauKey, normalizePalau),
   pictures(todayPhotoKey(""), rest => subjects.includes(rest)),
 ];
 // Left out on purpose: the count of fresh starts (each phone keeps its own), and what lives for one tab only
@@ -141,8 +143,15 @@ export function summary(saved) {
         : { chapter: sea.chapter, finished: yaeyamaOver(sea) };
     }
   } catch { /* Nothing that can be read. */ }
+  let palau = null;
+  try {
+    if (saved[palauKey]) {
+      const day = normalizePalau(JSON.parse(saved[palauKey]));
+      palau = palauOver(day) ? { finished: true } : { finished: false, time: palauTimes[palauScene(day.day.step).chapter - 1].name };
+    }
+  } catch { /* Nothing that can be read. */ }
   return {
-    ...(yaeyama ? { yaeyama } : {}),
+    ...(yaeyama ? { yaeyama } : {}), ...(palau ? { palau } : {}),
     species: records.record.counts.filter(Boolean).length, total,
     started: progress.started, finished: progress.finished,
     chapter: progress.now ? chapterOf(progress.now).n : chapters.length,
@@ -215,6 +224,8 @@ export const keepWords = {
   photos: n => `${n}장`,
   yaeyama: "야에야마",
   yaeyamaStory: sea => sea ? sea.finished ? `${sea.chapter}장까지 마침` : `${sea.chapter}장 하는 중` : "없음",
+  palau: "팔라우",
+  palauStory: sea => sea ? sea.finished ? "하루를 다 보냄" : `${sea.time} 하는 중` : "없음",
   left: n => `이 판이 읽지 못하는 기록 ${n}개는 빼고 되살려요.`,
   ask: "지금 기록을 파일 기록으로 바꿀까요?",
   no: "그만두기", yes: "바꾸기",

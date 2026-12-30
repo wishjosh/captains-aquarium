@@ -1,8 +1,10 @@
 // The later chapters each keep their own meetings and checkpoints. Only the book knows how
 // a chapter fits into the whole record. Keep unknown fields for the next edition.
-import { own, plain, whole } from "./yaeyama-values.mjs?v=kid61";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid62";
 
+// `challenge`: the name, or the names, of what may be left for later.
 export function sequence(key, steps, species, challenge, repair) {
+  const challenges = [challenge].flat();
   const order = step => step === "done" ? steps.length : steps.findIndex(s => s.id === step);
   const isStep = step => step !== "done" && order(step) >= 0;
   const next = step => steps[order(step) + 1]?.id ?? "done";
@@ -17,7 +19,7 @@ export function sequence(key, steps, species, challenge, repair) {
     for (const id of Object.keys(species)) if (Array.isArray(seen) ? seen.includes(id) : own(seen, id)) met[id] = {};
     if (Object.keys(met).length) result.met = met; else delete result.met;
     for (const [name, want] of Object.entries(fields)) if (own(value, name) !== want) delete result[name];
-    if (!["found", "skipped"].includes(own(value, challenge))) delete result[challenge];
+    for (const name of challenges) if (!["found", "skipped"].includes(own(value, name))) delete result[name];
     // Evidence can restore a lost checkpoint, but never move an intact one back.
     const checkpoint = repair(result, met, corals);
     if (checkpoint && ahead(checkpoint, result) > 0) Object.assign(result, checkpoint);
@@ -27,7 +29,7 @@ export function sequence(key, steps, species, challenge, repair) {
     if (!a || !b) return a ?? b ?? null;
     const merged = ahead(a, b) >= 0 ? { ...b, ...a } : { ...a, ...b };
     if (a.met || b.met) merged.met = { ...a.met, ...b.met };
-    if ([a[challenge], b[challenge]].includes("found")) merged[challenge] = "found";
+    for (const name of challenges) if ([a[name], b[name]].includes("found")) merged[name] = "found";
     return merged;
   }
   function advance(record, step, fields = {}, part = null) {
