@@ -2,18 +2,19 @@
 // mariana-play.mjs and its rules; this file fills the places that mariana-moments.mjs leaves open, and only then lets the dive begin.
 //   ?again=<depth>  a depth done again from the notebook, on a record of its own; only what is new in it is kept
 //   ?from=<place>   a place opened by itself, for the check room
-import { frame, lateAt, listen } from "./mariana-moments.mjs?v=kid63";
-import { marianaTalk } from "./mariana-talk.mjs?v=kid63";
-import { marianaNote } from "./mariana-note.mjs?v=kid63";
-import { alone, book, last, laterTalks, names, sheets, talks, words } from "./mariana-words.mjs?v=kid63";
-import { key as makeKey, make } from "./sea-note.mjs?v=kid63";
-import { enableTap, seaSheet } from "./sea-cover.mjs?v=kid63";
-import { backCloses, toolButton } from "./reef-guide-view.mjs?v=kid63";
-import { seaPick } from "./sea-pick.mjs?v=kid63";
-import { spotsPhoto } from "./palau-photo.mjs?v=kid63";
-import { seaOf } from "./seas.mjs?v=kid63";
-import { ids, keepDive, rise } from "./mariana-rules.mjs?v=kid63";
-import * as R from "./mariana-record.mjs?v=kid63";
+import { frame, lateAt, listen } from "./mariana-moments.mjs?v=kid64";
+import { marianaTalk } from "./mariana-talk.mjs?v=kid64";
+import { marianaNote } from "./mariana-note.mjs?v=kid64";
+import { alone, book, last, laterTalks, names, sheets, talks, words } from "./mariana-words.mjs?v=kid64";
+import { key as makeKey, make } from "./sea-note.mjs?v=kid64";
+import { enableTap, seaSheet } from "./sea-cover.mjs?v=kid64";
+import { seaCall } from "./sea-call.mjs?v=kid64";
+import { backCloses, toolButton } from "./reef-guide-view.mjs?v=kid64";
+import { seaPick } from "./sea-pick.mjs?v=kid64";
+import { spotsPhoto } from "./palau-photo.mjs?v=kid64";
+import { seaOf } from "./seas.mjs?v=kid64";
+import { ids, keepDive, rise } from "./mariana-rules.mjs?v=kid64";
+import * as R from "./mariana-record.mjs?v=kid64";
 
 const $ = id => document.getElementById(id), asked = new URLSearchParams(location.search);
 const store = R.marianaStore(), again = R.depths.includes(asked.get("again")) ? asked.get("again") : null, start = again && R.againRecord(again);
@@ -23,7 +24,7 @@ function save(next) {
     record = R.normalize(next);
     if (store.writeReplaySightings(start, record)) filled = true;
   } else record = store.write(next);
-  if (!store.kept && !warned) { warned = true; notice = store.stale ? sheets.stale : sheets.lost; }
+  if (!store.kept && !warned) { warned = true; call.notice(store.stale ? sheets.stale : sheets.lost); }
 }
 
 // ---- What lies over the sea ----
@@ -62,25 +63,14 @@ function openNote({ at, then = null } = {}) {
 const line = $("call");
 // It stands clear of what the dive itself says there, however many rows that takes.
 new ResizeObserver(() => line.style.setProperty("--clear", $("line").offsetHeight + 8 + "px")).observe($("line"));
-let callTimer = 0;
-function call(who, text, seconds = 5) {
-  clearTimeout(callTimer);
-  line.replaceChildren(...(who ? [make("b", "", names[who])] : []), text);
-  line.hidden = false;
-  callTimer = setTimeout(() => { line.hidden = true; }, seconds * 1000);
-}
 // What could not be kept is said when nobody speaks, nothing lies over it and the dive itself has nothing to say; and again until it has been there to be read.
-let notice = null, read = 0;
-setInterval(() => {
-  if (!notice) return;
-  if (document.hidden || telling || frame.covered()) read = 0;
-  else if (line.hidden) { read = 0; if ($("line").hidden) call(null, notice); }
-  else if (line.textContent === notice && (read += .15) > 4.5) notice = null;
-}, 150);
+const busy = () => document.hidden || !!telling || frame.covered(), call = seaCall(line, busy, () => !busy() && $("line").hidden);
+let called = performance.now();
+setInterval(() => { const now = performance.now(); call.step((now - called) / 1000); called = now; }, 150);
 let telling = null, soon = null; // the moment whose talk is open; one that waits till the lamp is out
 function tell(lines, late = 0) {
   letGo();
-  line.hidden = true;
+  call.hush();
   return new Promise(done => talk.show(lines, late, done));
 }
 // What is said at a moment: the first time all of it, on a later dive a word or two.
@@ -94,7 +84,7 @@ function linesAt(id) {
 // What the lamp shows is looked at first. The talk comes when the lamp has been let go.
 const looks = new Set(["body", "angler"]), aims = { start: [words.top, 7], slope: [words.slope, 6.5], bag: [words.bag, 5.5] };
 listen((id, { late }) => {
-  if (alone[id] && first) call("kid", alone[id]);
+  if (alone[id] && first) call.say(names.kid, alone[id], 5);
   const lines = linesAt(id);
   if (!lines) return;
   if (looks.has(id)) { soon = { id, late, zone: dive?.s.zone, lit: dive?.s.time ?? 0 }; return; }
@@ -184,7 +174,7 @@ function againOver() {
 // ---- The start ----
 addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 if (again) { $("home").textContent = sheets.around; $("home").href = "mariana.html"; }
-({ dive } = await import("./mariana-play.mjs?v=kid63"));
+({ dive } = await import("./mariana-play.mjs?v=kid64"));
 if (pending) {
   // Near the face of the sea already: what is left of the way is short.
   const { s } = dive, events = [];

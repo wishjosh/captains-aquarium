@@ -1,9 +1,15 @@
-// The hand scenes of the boat are drawn flat, with a pen, on the stage of the others: its way out, its line, its finger and its sounds stay the same.
-import { handStage } from "./yaeyama-hands-stage.mjs?v=kid63";
-import { paint } from "./palette.mjs?v=kid63";
+// Hand scenes with paper are drawn flat, with a pen, on the stage of the others: its way out, its line, its finger and its sounds stay the same.
+import { handStage } from "./yaeyama-hands-stage.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid64";
 
 const LOOK = paint.palauPromise;
-export async function paperStage(host, options, name) {
+// The planks of a boat's deck.
+function deck(pen, w, h) {
+  const wide = 58;
+  for (let i = 0; i * wide < h; i++) { pen.fillStyle = LOOK.deck[(i * 2 + (i >> 1)) % 3]; pen.fillRect(0, i * wide, w, wide); pen.fillStyle = LOOK.seam; pen.globalAlpha = .5; pen.fillRect(0, i * wide - 1, w, 2); pen.globalAlpha = 1; }
+}
+// `ground(pen, w, h)`: what the paper lies on.
+export async function paperStage(host, options, name, ground = deck) {
   const stage = await handStage(host, { ...options, name, flat: true }), sheet = stage.el("canvas"), pen = sheet.getContext("2d");
   sheet.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
   let ratio = 1, w = 1, h = 1;
@@ -24,11 +30,10 @@ export async function paperStage(host, options, name) {
     return button;
   }
   return { stage, pen, action, get w() { return w; }, get h() { return h; },
-    // One picture: the deck of the boat, then `draw`.
+    // One picture: the ground, then `draw`.
     picture(draw) {
       pen.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const wide = 58;
-      for (let i = 0; i * wide < h; i++) { pen.fillStyle = LOOK.deck[(i * 2 + (i >> 1)) % 3]; pen.fillRect(0, i * wide, w, wide); pen.fillStyle = LOOK.seam; pen.globalAlpha = .5; pen.fillRect(0, i * wide - 1, w, 2); pen.globalAlpha = 1; }
+      ground(pen, w, h);
       draw(pen);
     } };
 }

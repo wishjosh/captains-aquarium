@@ -2,10 +2,10 @@
 // wall, the corals and the reef's far edge. Every kind of thing is one mesh drawn in one call.
 // The height of the water and the light are two numbers of the view: everything here follows them.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { bottom, CORALS, STONES, THICKETS, WEIR, wallRuns, FIELD, PLACES, ROCK, BOULDERS, NOOKS, MEADOWS, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid63";
-import { paint as tones } from "./palette.mjs?v=kid63";
-import { moonlight } from "./yaeyama3-night.mjs?v=kid63";
-import { VIEW, seaEye, seaPictures, seaRenderer } from "./sea-eye.mjs?v=kid63";
+import { bottom, CORALS, STONES, THICKETS, WEIR, wallRuns, FIELD, PLACES, ROCK, BOULDERS, NOOKS, MEADOWS, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid64";
+import { paint as tones } from "./palette.mjs?v=kid64";
+import { moonlight } from "./yaeyama3-night.mjs?v=kid64";
+import { VIEW, seaEye, seaPictures, seaRenderer } from "./sea-eye.mjs?v=kid64";
 
 export { T, VIEW };
 // The colours of this sea. Jeju is soda blue over dark rock; this is pale jade over white sand,

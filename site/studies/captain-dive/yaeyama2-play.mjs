@@ -1,16 +1,16 @@
 // The second chapter of Yaeyama as it is played: what the sea is like at each step and what happens there. The captain, the
 // talk, the task line, the camera and the hand scenes are the first chapter's; yaeyama-play.mjs lends them as `page` and asks
 // this file wherever the two chapters differ.
-import { CORALS, PLACES, TIDE, WALL, WEIR, setBreach, weirAt } from "./yaeyama-sea.mjs?v=kid63";
-import { ANEMONES, CORALS_AUTUMN, CORALS_LATE, CORALS_SUMMER, FALLEN, LOST_ONE, MENDED, PLACES2, PUFFER2, POSTS2, RUBBLE, PECKS, STARTS2, STATION } from "./yaeyama2-sea.mjs?v=kid63";
-import * as R from "./yaeyama2-rules.mjs?v=kid63";
-import * as H from "./yaeyama2-habits.mjs?v=kid63";
-import { createCast2 } from "./yaeyama2-cast.mjs?v=kid63";
-import { talks2, calls2, hints2, words2 } from "./yaeyama2-words.mjs?v=kid63";
-import { newWay } from "./yaeyama2-way.mjs?v=kid63";
-import { portraits } from "./reef-lines.mjs?v=kid63";
+import { CORALS, PLACES, TIDE, WALL, WEIR, setBreach, weirAt } from "./yaeyama-sea.mjs?v=kid64";
+import { ANEMONES, CORALS_AUTUMN, CORALS_LATE, CORALS_SUMMER, FALLEN, LOST_ONE, MENDED, PLACES2, PUFFER2, POSTS2, RUBBLE, PECKS, STARTS2, STATION } from "./yaeyama2-sea.mjs?v=kid64";
+import * as R from "./yaeyama2-rules.mjs?v=kid64";
+import * as H from "./yaeyama2-habits.mjs?v=kid64";
+import { createCast2 } from "./yaeyama2-cast.mjs?v=kid64";
+import { talks2, calls2, hints2, words2 } from "./yaeyama2-words.mjs?v=kid64";
+import { newWay } from "./yaeyama2-way.mjs?v=kid64";
+import { portraits } from "./reef-lines.mjs?v=kid64";
 
-export const hands2 = { coral: "./yaeyama-coral.mjs?v=kid63", net: "./yaeyama2-net.mjs?v=kid63", storm: "./yaeyama2-storm.mjs?v=kid63", wall: "./yaeyama2-wall.mjs?v=kid63", sheet: "./yaeyama2-sheet.mjs?v=kid63" };
+export const hands2 = { coral: "./yaeyama-coral.mjs?v=kid64", net: "./yaeyama2-net.mjs?v=kid64", storm: "./yaeyama2-storm.mjs?v=kid64", wall: "./yaeyama2-wall.mjs?v=kid64", sheet: "./yaeyama2-sheet.mjs?v=kid64" };
 // The water, the light and the corals of each time.
 const SPOKEN = Object.freeze({ x: CORALS[LOST_ONE].x, z: CORALS[LOST_ONE].z, wide: 1.1, tall: 1.5 });
 const SUMMER = { season: "summer", level: TIDE.full, corals: CORALS_SUMMER }, STORM = { ...SUMMER, season: "storm" };

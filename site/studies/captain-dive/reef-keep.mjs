@@ -1,23 +1,24 @@
 // Carrying the captain's record to another phone: one file out, one file in.
 // Only the journey's own keys travel, Jeju's and those of the seas after it, and every value passes the reader the game itself uses.
 // Nothing here touches the page. A store is handed in; the file never leaves the phone by itself.
-import { isRecordName, journeyResetKey } from "./reef-settings.mjs?v=kid63";
-import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid63";
-import { initialRecord } from "./reef-motion.mjs?v=kid63";
-import { normalizeGuide } from "./reef-guide.mjs?v=kid63";
-import { storedProgress } from "./reef-compare.mjs?v=kid63";
-import { normalizeRestore } from "./reef-restore-state.mjs?v=kid63";
-import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid63";
-import { normalizeUrchin } from "./urchin-rules.mjs?v=kid63";
-import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid63";
-import { collectionProgress } from "./reef-species.mjs?v=kid63";
-import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid63";
+import { isRecordName, journeyResetKey } from "./reef-settings.mjs?v=kid64";
+import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid64";
+import { initialRecord } from "./reef-motion.mjs?v=kid64";
+import { normalizeGuide } from "./reef-guide.mjs?v=kid64";
+import { storedProgress } from "./reef-compare.mjs?v=kid64";
+import { normalizeRestore } from "./reef-restore-state.mjs?v=kid64";
+import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid64";
+import { normalizeUrchin } from "./urchin-rules.mjs?v=kid64";
+import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid64";
+import { collectionProgress } from "./reef-species.mjs?v=kid64";
+import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid64";
 
-import { yearKey, normalizeYear, isYearPhoto } from "./reef-year.mjs?v=kid63";
-import { careKey, normalizeCare } from "./care-rules.mjs?v=kid63";
-import { yaeyamaKey, normalize as normalizeYaeyama, finished as yaeyamaOver } from "./yaeyama-rules.mjs?v=kid63";
-import { palauKey, normalize as normalizePalau, finished as palauOver, chapters as palauTimes, sceneOf as palauScene } from "./palau-rules.mjs?v=kid63";
-import { marianaKey, normalize as normalizeMariana, finished as marianaOver, begun as marianaBegun } from "./mariana-record.mjs?v=kid63";
+import { yearKey, normalizeYear, isYearPhoto } from "./reef-year.mjs?v=kid64";
+import { careKey, normalizeCare } from "./care-rules.mjs?v=kid64";
+import { yaeyamaKey, normalize as normalizeYaeyama, finished as yaeyamaOver } from "./yaeyama-rules.mjs?v=kid64";
+import { palauKey, normalize as normalizePalau, finished as palauOver, chapters as palauTimes, sceneOf as palauScene } from "./palau-rules.mjs?v=kid64";
+import { ningalooKey, ningalooPhotoKey, normalize as normalizeNingaloo, finished as ningalooOver, sceneOf as ningalooScene } from "./ningaloo-rules.mjs?v=kid64";
+import { marianaKey, normalize as normalizeMariana, finished as marianaOver, begun as marianaBegun } from "./mariana-record.mjs?v=kid64";
 
 export const fileApp = "captain-aquarium-jeju-record";
 export const fileVersion = 1;
@@ -85,6 +86,8 @@ const carried = [
   record(yaeyamaKey, normalizeYaeyama),
   record(palauKey, normalizePalau),
   record(marianaKey, normalizeMariana),
+  record(ningalooKey, normalizeNingaloo),
+  picture(ningalooPhotoKey),
   pictures(todayPhotoKey(""), rest => subjects.includes(rest)),
 ];
 // Left out on purpose: the count of fresh starts (each phone keeps its own), and what lives for one tab only
@@ -159,8 +162,15 @@ export function summary(saved) {
       if (marianaBegun(dive)) mariana = { finished: marianaOver(dive), deepest: dive.deepest };
     }
   } catch { /* Nothing that can be read. */ }
+  let ningaloo = null;
+  try {
+    if (saved[ningalooKey]) {
+      const season = normalizeNingaloo(JSON.parse(saved[ningalooKey]));
+      ningaloo = ningalooOver(season) ? { finished: true } : { finished: false, chapter: ningalooScene(season.season.step).chapter };
+    }
+  } catch { /* Nothing that can be read. */ }
   return {
-    ...(yaeyama ? { yaeyama } : {}), ...(palau ? { palau } : {}), ...(mariana ? { mariana } : {}),
+    ...(yaeyama ? { yaeyama } : {}), ...(palau ? { palau } : {}), ...(mariana ? { mariana } : {}), ...(ningaloo ? { ningaloo } : {}),
     species: records.record.counts.filter(Boolean).length, total,
     started: progress.started, finished: progress.finished,
     chapter: progress.now ? chapterOf(progress.now).n : chapters.length,
@@ -237,6 +247,8 @@ export const keepWords = {
   palauStory: sea => sea ? sea.finished ? "하루를 다 보냄" : `${sea.time} 하는 중` : "없음",
   mariana: "마리아나 해구",
   marianaStory: sea => sea ? sea.finished ? "바닥까지 다녀옴" : sea.deepest < 100 ? "내려가는 중" : `${(Math.floor(sea.deepest / 100) * 100).toLocaleString("ko-KR")}m까지 내려감` : "없음",
+  ningaloo: "닝갈루",
+  ningalooStory: sea => sea ? sea.finished ? "한 철을 다 보냄" : `${sea.chapter}장 하는 중` : "없음",
   left: n => `이 판이 읽지 못하는 기록 ${n}개는 빼고 되살려요.`,
   ask: "지금 기록을 파일 기록으로 바꿀까요?",
   no: "그만두기", yes: "바꾸기",

@@ -1,5 +1,5 @@
-import { blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid63";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid63";
+import { blade, bounded, loft, marker, meshBuilder } from "./far-mesh.mjs?v=kid64";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid64";
 
 const assets = new WeakMap();
 // The trailing edge runs from tip to the aft attachment at negative X.

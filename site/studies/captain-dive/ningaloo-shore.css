@@ -1,0 +1,34 @@
+/* The beach of Ningaloo: one scene over the whole of its host. Colours come from palette.css by role, buttons from button.css. */
+.shore-play { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: linear-gradient(var(--sky), var(--sand)); color: var(--text);
+  font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.shore-play [hidden] { display: none !important; }
+.shore-play > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .3s; }
+.shore-play.ready > canvas { opacity: 1; }
+.shore-top { position: absolute; z-index: 4; inset: 0 0 auto; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); pointer-events: none; min-height: 48px; }
+.shore-top .key { pointer-events: auto; }
+/* One line at a time at the head of the screen, beside the key: a thumb on the sand never covers it. */
+.shore-line { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 104px; right: 12px; margin: 0 auto; box-sizing: border-box; width: fit-content; padding: 9px 15px; border-radius: 18px;
+  background: var(--paper); box-shadow: var(--lift); font-size: 1.0625rem; font-weight: 700; line-height: 1.4; text-align: center; text-wrap: balance; animation: shore-in .3s ease-out; }
+@keyframes shore-in { from { opacity: 0; } }
+.shore-over { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.shore-finger { position: absolute; z-index: 3; left: 0; top: 0; width: 46px; height: 58px; margin: -4px 0 0 -18px; pointer-events: none; opacity: 0; filter: drop-shadow(0 2px 3px var(--cast)); }
+.shore-finger svg { display: block; width: 100%; height: 100%; }
+.shore-stick { position: absolute; z-index: 1; transform: translate(-50%, -50%); width: 140px; height: 140px; background: url("reef-stick.svg?v=kid64") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); transition: opacity .2s; pointer-events: none; }
+.shore-stick.over { opacity: .3; }
+.shore-stick i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box; border: 2px solid var(--text); border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, var(--paper), var(--butter) 58%, var(--butter-edge)); box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }
+/* The marker waits at the foot of the screen; a finger draws it out onto the sand. */
+.shore-tray { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); width: 68px; height: 74px; margin-left: -34px; display: grid; place-items: center; border-radius: 22px; background: var(--paper); box-shadow: var(--lift);
+  pointer-events: auto; animation: shore-up .35s ease-out; }
+.shore-tray svg { width: 44px; height: 60px; transition: opacity .12s, transform .15s; }
+.shore-tray.out svg { opacity: .22; transform: scale(.9); }
+@keyframes shore-up { from { opacity: 0; transform: translateY(18px); } }
+.shore-done { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); pointer-events: auto; animation: shore-up .35s ease-out; }
+.shore-cut { position: absolute; inset: 0; z-index: 6; background: var(--paper); opacity: 0; transition: opacity .28s; }
+.shore-cut.on { opacity: 1; }
+@media (orientation: landscape) and (max-height: 480px) { .shore-line { left: 0; right: 0; } .shore-tray { left: auto; right: max(14px, env(safe-area-inset-right)); margin: 0; } }
+@media (prefers-reduced-motion: reduce) { .shore-line, .shore-tray, .shore-done { animation: none; } .shore-cut, .shore-play > canvas { transition: none; } }
+/* The page that opens one scene by itself. */
+#shore { position: absolute; inset: 0; }
+.shore-again { position: absolute; inset: 0; width: fit-content; height: fit-content; margin: auto; }

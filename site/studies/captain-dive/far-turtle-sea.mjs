@@ -1,14 +1,14 @@
 // The open sea of the turtle, looked down on from a fixed side like chapters one to four:
 // the same slant, height and width, and a view that follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid63";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid63";
-import { SwimCamera } from "./kid-camera.mjs?v=kid63";
-import { createTurtle } from "./far-turtle.mjs?v=kid63";
-import { brighten, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid63";
-import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid63";
-import { paint } from "./palette.mjs?v=kid63";
-import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid63";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid63";
+import { T, makeBreath } from "./reef-world.mjs?v=kid64";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid64";
+import { SwimCamera } from "./kid-camera.mjs?v=kid64";
+import { createTurtle } from "./far-turtle.mjs?v=kid64";
+import { brighten, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid64";
+import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid64";
+import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid64";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid64";
 
 export const TURTLE_SIZE = 1.9;
 const OFFSET = [0, 13.6, 13.6 * SLANT], PHOTO = [480, 288];

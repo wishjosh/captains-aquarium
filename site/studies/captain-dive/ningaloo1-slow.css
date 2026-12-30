@@ -1,0 +1,19 @@
+/* The slow boat: the words beside the way out, who has been met small at the edge, and the pad under the thumb as in the other seas. */
+.hands-play.nin-slow .hands-top { z-index: 4; flex-direction: row; align-items: center; gap: 8px; min-height: 48px; }
+.hands-play.nin-slow .hands-line { margin-inline: auto; padding: 7px 14px; font-size: 16px; }
+.nin-met { position: absolute; left: max(10px, env(safe-area-inset-left)); top: calc(max(12px, env(safe-area-inset-top)) + 60px); margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.nin-met li { position: relative; width: 44px; height: 44px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--paper); background: var(--sky); box-shadow: 0 2px 5px var(--cast); }
+.nin-met img { display: block; width: 100%; height: 100%; border-radius: 50%; filter: brightness(0); opacity: .2; transition: filter .5s, opacity .5s; }
+.nin-met .met img { filter: none; opacity: 1; }
+.nin-met .new { animation: nin-met .6s cubic-bezier(.24, 1.5, .45, 1); }
+@keyframes nin-met { 0% { transform: scale(.6); } 60% { transform: scale(1.22); } }
+.nin-met p { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); display: flex; gap: 2px; margin: 0; padding: 2px 3px; border-radius: 6px; background: var(--paper); }
+.nin-met i { width: 6px; height: 6px; border-radius: 50%; background: var(--cloud-edge); }
+.nin-met i.on { background: var(--coral); }
+.nin-pad { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; background: url("reef-stick.svg?v=kid64") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); transition: opacity .2s; }
+.nin-pad.over { opacity: .35; }
+.nin-pad i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box; border: 2px solid var(--text); border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, var(--paper), var(--butter) 58%, var(--butter-edge)); box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }
+@media (orientation: landscape) and (max-height: 480px) { .nin-met { grid-auto-flow: row; } .nin-met li { width: 40px; height: 40px; } }
+@media (max-width: 359px) { .hands-play.nin-slow .hands-line { padding: 6px 11px; font-size: 15px; } .nin-met li { width: 40px; height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .nin-met .new { animation: none; } .nin-met img { transition: none; } }

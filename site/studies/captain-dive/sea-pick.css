@@ -25,5 +25,6 @@
 @media (orientation: landscape) and (max-height: 480px) {
   .sea-pick { width: min(50rem, calc(100% - 24px)); }
   .sea-choices { grid-template-columns: repeat(auto-fit, minmax(0, 150px)); justify-content: center; }
+  .sea-choices:has(> :nth-child(5)) { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
   .sea-choices > :last-child:nth-child(odd) { grid-column: auto; justify-self: auto; width: auto; }
 }

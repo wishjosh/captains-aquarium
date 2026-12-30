@@ -255,6 +255,27 @@ export const paint = Object.freeze({
     xeno: { fold: "#d3bda6", ridge: "#f0e2ce", deep: "#a18a88", mud: "#c5b096" },
     bag: { film: "#cfe4ff", fold: "#ffffff", edge: "#86b2f2" },
   },
+  // What lives at Ningaloo, and the lamps of its camp. hatchling: the blue black young of the green turtle with their white borders. lamp: an enamel camp lamp on a
+  // post, its glass lit and put out, and the shade that is drawn down over it.
+  ningalooLife: {
+    hatchling: { shell: "#40567f", plate: "#54709d", keel: "#7e9ac4", rim: "#fffaf0", limb: "#4a6189", limbLow: "#3b4f77", head: "#6381b2", belly: "#fff4e2", beak: "#3b4f77" },
+    lamp: { post: "#c69a72", postLow: "#a87d5a", postTop: "#e2bd93", enamel: "#6fc0b8", enamelLow: "#4f9c9a", rim: "#fff3dc", wire: "#6d7f93", glass: "#ffcf6b", core: "#fff6d2", out: "#a9bccb", outLow: "#8399ad",
+      shade: "#f0967f", shadeLow: "#d97a68", shadeTrim: "#fff0d6", halo: "#ffc873" },
+    turtle: { under: "#8a7355", rim: "#b99768", plate: "#a98457", plateTop: "#d2ab72", side: "#997650", sideTop: "#c39c67", skin: "#93a677", skinLight: "#a5b688", limbLine: "#cbd6a5", limbUnder: "#efe5bd", belly: "#fdf0cf", bellyLow: "#f0dfb4", chin: "#fbeecb", mouth: "#5f6a4c" },
+    dugong: { back: "#aba3bb", side: "#c3b8c6", low: "#e0cfcd", belly: "#f7e6d8", head: "#b6adc2", snout: "#dcc0c0", lip: "#f0cfc4", nose: "#66597a", mouth: "#93788a", limb: "#a198b4", limbLow: "#cdbfca" },
+    crab: { shell: "#f2c878", shellTop: "#f8d895", mark: "#d9a860", belly: "#fff0cf", leg: "#f0c27a", legLow: "#ffe3ad", claw: "#fbe0a6", clawTip: "#fff6e2", stalk: "#f6d28d", hole: "#8d6f55", holeDeep: "#5e4a3e", heap: "#ecd5ab" },
+    humpback: { back: "#55688f", side: "#6a7fa6", light: "#8397bb", belly: "#f6f7f4", groove: "#a7b7cf", limb: "#5d719a", limbLow: "#fbfbf7", edge: "#e6ecf2", knob: "#7f93b7" },
+    plane: { body: "#fff3dc", low: "#f0937e", wing: "#fff9ec", wingLow: "#efdfc6", tip: "#f0937e", window: "#79b4d3", strut: "#c9bda9", wheel: "#5b5a66", blade: "#6b6470", spinner: "#f0937e" },
+    krill: { body: "#ffb39c", back: "#f68f7e", light: "#ffd9c6", leg: "#ffc7b2", tail: "#f07f74" },
+  },
+  // The people of Ningaloo, in the colours of their talking pictures (talk-joey-b, talk-ranger, talk-turtle-volunteer).
+  ningalooPeople: {
+    joey: { skin: "#f6b184", ear: "#e08e63", hair: "#a9683c", hairLight: "#c4824f", brow: "#8a5230", ink: "#33261f", mouth: "#8f3a31", tongue: "#ef8a80", freckle: "#c9764c", shorts: "#f2e2bf", cuff: "#fff4dc", waist: "#cdb88f", sock: "#fff6e4", sole: "#fffaf0",
+      hat: "#b5ad76", hatLow: "#989160", band: "#827c50", shirt: "#bb86c6", shirtLow: "#9f6eae", shoe: "#a39c64" },
+    camera: { body: "#584a4c", top: "#dccfc0", ring: "#a9a5ad", lens: "#2f2c38", glass: "#7fc3e0", button: "#f4a08c", strap: "#5b4640" },
+    ranger: { skin: "#b06a3c", ear: "#8d4f2b", hair: "#43302f", hairLight: "#5a4140", brow: "#33231f", ink: "#2a1d19", mouth: "#7a3a26", hat: "#a29d78", hatLow: "#817d5e", band: "#6a6549", shirt: "#f0e4c8", shirtLow: "#d8caa9", trousers: "#8b8a64", belt: "#6b4a35", boot: "#8a5a3a", sole: "#5a4132", button: "#c9b68e" },
+    volunteer: { skin: "#f3b083", ear: "#dd9068", hair: "#ddd2d6", hairLight: "#efe7e8", brow: "#cfc6c9", ink: "#33261f", mouth: "#a34a35", hat: "#7ea3bf", hatLow: "#5f84a2", band: "#567893", jacket: "#e0705c", jacketLow: "#c65947", zip: "#fbe8c8", trousers: "#7f8aa6", shoe: "#d9c7a4", sole: "#fffaf0", sock: "#f6efe0" },
+  },
   // The seasons of Jeju's sea. Summer is the set above; each other season names only the roles it changes.
   // The water over the floor from the shore outward (shelf, beds, bedsDeep), pale streaks and shade in it, sand, the water far off
   // (mist, deep, abyss), the light from above, off the floor and from the sun, the sun's net on the floor where it is not white (net),
@@ -291,6 +312,51 @@ export const paint = Object.freeze({
   // The work under the big boat: barnacles to scrape, the anchor's tip, the net pulled tight and its knots, the whirl of the scraper, the line ready, the robot's load.
   hullWork: { shellPale: "#f1dfb8", shell: "#e0c79d", shellRim: "#fff5d6", shellMouth: "#5f5347", anchorTip: "#e0843f", netTaut: "#ffd666", knot: "#f6e7ae",
     whirl: "#ffd98a", lineReady: "#ffd24a", cargo: "#8f9450" },
+  // Ningaloo: clear deep blue outside the reef. high, mid, low: the water from where the sun stands in it down to the dark foot of the picture; shade: a great body far below; gold, dusk:
+  // what a late sun makes of its beams and of the water. far, deep, abyss: the water below, from near the reef to the open sea; reef: the pale side toward the reef;
+  // band: the free water about the whale shark. Its colours: back, dome (its lighter shoulders), bar (the pale lines), dot, star (a pattern that is being
+  // looked at), belly, gill and gillOpen, mouth, lip, scar. fry: the young golden trevallies before its head. remora: the sucker fish.
+  ningaloo: { far: "#3f97dc", deep: "#2a74c6", abyss: "#1c559f", reef: "#7fd0ee", lump: "#2f7fcb", ray: "#d9f4ff", mote: "#dcf5ff", glint: "#ffffff", band: "#d4f3ff", near: "#ffffff",
+    high: "#4fb0ee", mid: "#2b72c8", low: "#1b3d92", shade: "#17337f", gold: "#ffe2a4", rose: "#ee9fb4", dusk: "#6a5fc4",
+    sky: "#e6f5ff", bounce: "#8fbbe8", sun: "#fff8ec", night: "#0b2a62",
+    shark: { back: "#3f5c8d", dome: "#5b7fb0", bar: "#9dbfe0", dot: "#ffffff", star: "#fff0b0", belly: "#f1f8ff", bellyShade: "#b6d2ee", gill: "#22375f", gillOpen: "#e79a9f", mouth: "#2b3a66", lip: "#c9def2", scar: "#ffd9cf", rim: "#a9d8f7", mark: "#ffc4b2", markEdge: "#b86f7c" },
+    fry: { body: "#ffd84a", belly: "#fff0a0", bar: "#4a4658", fin: "#ffc52e" }, remora: { back: "#c3ae9f", belly: "#fff6ea", stripe: "#5a4a5e" },
+    boat: { hull: "#fff4df", band: "#f4a08c", inside: "#d9b88a", floor: "#c9a274" } },
+  // The beach of Ningaloo, one land under five lights: before dawn, morning, evening, night, sunset. sand, lit, dark: the sand, the side of a mark that takes the
+  // light and the side that does not; damp: sand from below; wet: where a wave has been; shoal, lagoon, reef, deep: the bands of the sea; red, redLit, redDark: the
+  // earth behind it; low, mid, high: the sky from the horizon up; sky, bounce, sun: the light on what stands there; veil: what lies out of sight.
+  ningalooShore: {
+    predawn: { sand: "#8693d6", lit: "#c3ccf6", dark: "#4d5aa6", damp: "#6471b8", wet: "#6677c2", foam: "#d5ddff", shoal: "#6f9ad8", lagoon: "#4f7fcb", reef: "#3a62b4", deep: "#2c479c", red: "#80619f", redLit: "#a684bd", redDark: "#5a4585",
+      low: "#8f8fd0", mid: "#5665b4", high: "#35449a", sky: "#cdd4ff", bounce: "#7d74b8", sun: "#c9cbff", star: "#fffbe8", veil: "#2a3a8a" },
+    morning: { sand: "#ffeed3", lit: "#fffcf2", dark: "#cfa9a6", damp: "#e9c79f", wet: "#f3dcbb", foam: "#ffffff", shoal: "#cbf5ec", lagoon: "#7fdfe2", reef: "#4fb6dd", deep: "#3a86d2", red: "#dd8362", redLit: "#f5aa82", redDark: "#b35f52",
+      low: "#ffeedd", mid: "#cfeaf8", high: "#9fd6f3", sky: "#fff6e8", bounce: "#f0c6a8", sun: "#fff0d0", star: "#ffffff", veil: "#cfc4e4" },
+    evening: { sand: "#ffdfbd", lit: "#fff3d8", dark: "#bf92ab", damp: "#e2b18f", wet: "#f2c5a6", foam: "#fff6ea", shoal: "#c9e4e2", lagoon: "#83c6db", reef: "#5b9ed2", deep: "#4a78c2", red: "#d57458", redLit: "#f79f72", redDark: "#a4535a",
+      low: "#ffe2b0", mid: "#f9c9b4", high: "#b9c0e6", sky: "#ffe9d0", bounce: "#d9a7a8", sun: "#ffd195", star: "#ffffff", veil: "#c79fbe" },
+    night: { sand: "#6b7fcb", lit: "#b0c1f6", dark: "#3a4c9e", damp: "#5063b0", wet: "#5670c4", foam: "#cfdcff", shoal: "#5487d0", lagoon: "#3667ba", reef: "#28509f", deep: "#1d3a85", red: "#5f4c93", redLit: "#8069b2", redDark: "#42357a",
+      low: "#4a66ba", mid: "#2c4295", high: "#1b2a70", sky: "#c3d0ff", bounce: "#6a66b4", sun: "#cbd6ff", star: "#fffce9", veil: "#1c2c74" },
+    sunset: { sand: "#ffc9ad", lit: "#ffe9c4", dark: "#a97aa8", damp: "#dfa08f", wet: "#ffae93", foam: "#fff0dc", shoal: "#f8b9a4", lagoon: "#d99cb8", reef: "#a486c4", deep: "#7a78c0", red: "#c9604f", redLit: "#f58c62", redDark: "#8d4660",
+      low: "#ffd98a", mid: "#ff9f86", high: "#a987cf", sky: "#ffdcc4", bounce: "#b98ab8", sun: "#ffb87a", star: "#fff8e6", veil: "#a884c0" },
+    // One picture for them all. glow: a mark that has been followed; lamp: the light of a lamp on the sand, lampEdge: where it ends.
+    glow: "#ffd978", glowNight: "#ffe9b0", lamp: "#ffdf9c", lampEdge: "#ffab72", lampRed: "#ee9a68", weed: ["#a98b5c", "#8f7850", "#b79a68"], shell: ["#fff3e4", "#ffd2c4", "#f6e3c0"],
+    grass: ["#c9cf94", "#b3c089", "#dcdba6"], grassFoot: "#a3a274", bush: ["#8fae86", "#7a9c80"], stone: ["#e08d6b", "#c9745c", "#f0ab88"], drift: "#c9b49a",
+    stake: "#f6e6c4", stakeBand: "#f4a08c", stakeTop: "#ffd23f" },
+  // Joey's room: a wall in warm morning light with a paper calendar, photographs on a cord and pegs. print, mine, sent: the borders of a photograph, of the
+  // child's own and of the one Morgan sent. days: the water of the day a photograph was taken on. stamps: one for each year. night: the year without a photograph.
+  ningalooRoom: { wall: "#fbe9d6", wallLow: "#f6dcc4", patch: "#fff6e2", leaf: "#efd2b4", board: "#d8a878", boardEdge: "#c08d60", sheet: "#fffaf0", sheetLow: "#f3e6cf", line: "#e3cfae", slot: "#f1e6d2", slotEdge: "#cdb58f",
+    ink: "#5a4a42", soft: "#9a8672", cord: "#c9a878", peg: "#e3b681", pegLight: "#f5d3a5", pegDark: "#b98753", spring: "#a9b3bd", tape: ["#ffe08a", "#cdeee3", "#f9c6d2", "#d5effa", "#ffd0b0"], shade: "#b58f68",
+    print: "#fffdf8", mine: "#ffe08a", sent: "#8fc3e6", mark: "#ffc4b2", markEdge: "#b86f7c", ring: "#ff9a3c", note: "#ffe9a0", noteFold: "#f2cf6c",
+    night: ["#2f6fb8", "#1c4f97", "#123a78"], nightStar: "#e6f5ff",
+    days: { clear: { water: ["#8fd8f2", "#4aa6e2", "#2a74c6"], ray: "#ffffff", sky: "#f2faff", bounce: "#9cc6ee", sun: "#fff8ec", soft: 2.2, hard: 1.7, veil: .02 },
+      pale: { water: ["#c4f0f4", "#83cfe8", "#4f9fd6"], ray: "#ffffff", sky: "#fbffff", bounce: "#b9dcf2", sun: "#fff4e0", soft: 2.35, hard: 1.8, veil: .13 },
+      dim: { water: ["#5a9fd8", "#2f6fbc", "#1d4f96"], ray: "#d9f0ff", sky: "#d5e8fb", bounce: "#7ba6d8", sun: "#e6f0ff", soft: 1.95, hard: 1.25, veil: .06 },
+      green: { water: ["#a5e6de", "#58bcc6", "#2f84aa"], ray: "#fbfff0", sky: "#f0fff8", bounce: "#9cd2cc", sun: "#fdffe6", soft: 2.15, hard: 1.65, veil: .09 } },
+    stamps: { star: { ring: "#e08a2c", paper: "#fff3d2" }, crab: { ring: "#dd5f57", paper: "#ffe9e2" }, shell: { ring: "#8f6cc4", paper: "#f3eaff" }, leaf: { ring: "#3f9a68", paper: "#e4f7e4" }, wave: { ring: "#2f86c4", paper: "#e2f4ff" } } },
+  // The lagoon behind Ningaloo's reef on the morning after the corals' night: pale, a little milky water over sand, sea grass and corals, and the deep blue
+  // outside. shard: the broken face of the water behind and about a quick boat. pale, white: corals that have paled. spawn: what drifts on the surface.
+  ningalooLagoon: { sand: "#fff6e0", sandLow: "#f3dfba", sea: "#5fd6e6", drop: "#2f7fd0", dropFar: "#1f62b4", bed: "#6fc0a0", bedDark: "#4f9f8b", grass: ["#7fd0a2", "#5fb392", "#a5dc9c"], trail: "#f3e6c4",
+    rubble: "#d9c3b4", rock: "#d3b6b0", rockLow: "#9a86a4", corals: ["#f0a08c", "#d6cf86", "#8fb9f0", "#c9a2e6", "#f2b0c2"], tip: "#fff3e0", pale: ["#f7e9d8", "#f2eee6"], white: "#ffffff", whiteLow: "#c6d3ee",
+    net: "#fffef4", milk: "#d9fbfb", spawn: "#ffc9c2", mote: "#ffdcd2", shard: ["#5cc6da", "#8fe0ea", "#d8f8fa"], foam: "#ffffff", cast: "#2f86a4", ring: "#ffffff", hold: "#fff0b8", crest: "#dff7f6",
+    sky: "#f6fdff", bounce: "#9fdcdc", sun: "#fff3da", shallow: "#c9f3ee" },
   // The card a fish is photographed on for the notebook.
   card: { back: "#fff0c8", sun: "#fff0cf", sky: "#f1fff7", ground: "#9eae91" },
 });

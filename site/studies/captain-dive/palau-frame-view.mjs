@@ -1,8 +1,8 @@
 // The picture of Palau's own page: the same slanted look down as in Yaeyama, over one land at a time. A land brings its ground, its water and
 // its light with it, so nothing of one is left over in the next.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { seaEye, seaPictures, seaRenderer } from "./sea-eye.mjs?v=kid63";
-import { paint } from "./palette.mjs?v=kid63";
+import { seaEye, seaPictures, seaRenderer } from "./sea-eye.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid64";
 
 const NIGHT = { active: false };
 export function createPalauView(canvas) {

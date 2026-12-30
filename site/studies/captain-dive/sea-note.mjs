@@ -1,5 +1,5 @@
-// What the notebooks of the later seas share: how a page is put together, and how the pictures of its cards are taken one after another.
-import { paint } from "./palette.mjs?v=kid63";
+// What the notebooks of the later seas share: how a page is put together, how the pictures of its cards are taken one after another, and the book itself.
+import { paint } from "./palette.mjs?v=kid64";
 
 export const make = (tag, name, text) => {
   const node = document.createElement(tag);
@@ -89,4 +89,88 @@ export function pictureOf(portrait, id) {
   else draw(from);
   canvas.setAttribute("aria-hidden", "true");
   return canvas;
+}
+
+// ---- The book of a sea whose frame is that of sea-shell.mjs: what to do now, who was met, the scenes to do again, and what the sea brings itself ----
+// The card of one: its picture, what it is called, how it was met, and what is known of it. `more`: what else stands on it.
+export function seaCard({ portrait, species, cards }, id, ...more) {
+  const card = make("article", "sea-card"), says = make("div"), name = make("h3", "", species[id].name);
+  name.append(make("b", "sea-size", species[id].how));
+  says.append(name, ...(cards[id].latin ? [make("i", "sea-latin", cards[id].latin)] : []), make("p", "", cards[id].text), ...more);
+  card.append(pictureOf(portrait, id), says);
+  return card;
+}
+// `state(record)`: the part of it with `met`. `cardOf(id, state)`: the card. `before`, `after`: the sections of the sea itself, on either side of the animals.
+export function seaBook({ name = "", words, species, chapters, scenes, over, state, portrait, cardOf, before, after, enableTap = () => {}, onClose }) {
+  const dialog = make("dialog", "yaeyama-note " + name), speciesIds = Object.keys(species);
+  dialog.id = "guide-note";
+  document.body.append(dialog);
+  let then = null;
+  dialog.addEventListener("close", () => { const run = then; then = null; dialog.replaceChildren(); onClose?.(run); });
+  return {
+    get open() { return dialog.open; },
+    close() { if (dialog.open) dialog.close(); },
+    // `onScene(id)` opens a scene to do again; without it the list of scenes is not shown.
+    show({ record, task, onScene, at }) {
+      const now = state(record), met = now.met ?? {};
+      const top = make("div", "guide-note-top"), title = make("h2", "", words.place + " " + words.note), close = key("quiet-key compact", words.close);
+      title.id = "guide-note-title";
+      close.onclick = () => dialog.close();
+      top.append(title, close);
+      const todo = make("section", "guide-todo"), line = make("div", "guide-head"), why = make("p");
+      line.append(make("b", "", task.line));
+      if (task.count) line.append(make("span", "guide-count", task.count.join("/")));
+      why.append(make("i", "", "왜"), make("span", "", task.why));
+      todo.append(line, why);
+
+      const animals = make("section", "guide-animals"), grid = make("div", "guide-grid"), open = make("div", "sea-open");
+      let shown = null;
+      animals.append(heading(words.met, speciesIds.filter(id => met[id]).length + "/" + speciesIds.length));
+      for (const id of speciesIds) {
+        const got = !!met[id], cell = key(got ? "card got" : "card");
+        if (got) cell.append(pictureOf(portrait, id), make("span", "", species[id].name));
+        else {
+          cell.append(make("b", "", "?"), make("span", "", words.unmet));
+          if (onScene) cell.append(make("small", "replay-hint", "장면 골라 다시 하기에서 만날 수 있어요"));
+        }
+        cell.disabled = !got;
+        cell.onclick = () => {
+          for (const other of grid.children) other.classList.remove("now");
+          shown = shown === id ? null : id;
+          open.replaceChildren(...(shown ? [cardOf(id, now)] : []));
+          if (!shown) return;
+          cell.classList.add("now");
+          open.scrollIntoView({ block: "nearest" });
+        };
+        enableTap(cell);
+        grid.append(cell);
+      }
+      animals.append(grid, open);
+      const sections = [todo, ...before(now), animals, ...after(now)];
+      if (onScene) {
+        const list = make("section", "guide-animals scene-list");
+        list.id = "scene-list";
+        list.append(heading(words.scenes));
+        for (const { chapter, name } of chapters) {
+          const keys = make("div", "scene-keys"), group = scenes.filter(scene => scene.chapter === chapter && over(record, scene.id));
+          group.forEach((scene, i) => {
+            const item = key("sky compact", (i + 1) + ". " + scene.short);
+            item.dataset.step = scene.id;
+            item.onclick = () => { then = () => onScene(scene.id); dialog.close(); };
+            enableTap(item);
+            keys.append(item);
+          });
+          if (group.length) chapterPages(list, name, [keys]);
+        }
+        sections.push(list);
+      }
+      dialog.classList.add("long-note");
+      dialog.setAttribute("aria-labelledby", title.id);
+      dialog.replaceChildren(top, ...sections);
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+      close.focus({ preventScroll: true });
+      if (at === "scenes") dialog.querySelector("#scene-list")?.scrollIntoView({ block: "start" });
+    },
+  };
 }

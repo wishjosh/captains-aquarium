@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { T, PART } from "../site/studies/faceted-habitat/yaeyama3-skin.mjs?v=kid63";
-import { loadPalauLife } from "../site/studies/captain-dive/palau-life.mjs?v=kid63";
-import { CAPTAIN } from "../site/studies/captain-dive/reef-motion.mjs?v=kid63";
+import { T, PART } from "../site/studies/faceted-habitat/yaeyama3-skin.mjs?v=kid64";
+import { loadPalauLife } from "../site/studies/captain-dive/palau-life.mjs?v=kid64";
+import { CAPTAIN } from "../site/studies/captain-dive/reef-motion.mjs?v=kid64";
 
 // Load real, local CC0 motion tracks and the Nagi skeleton with no web server.
 globalThis.ProgressEvent ??= class extends Event {
@@ -20,7 +20,7 @@ const fish=["wrasse","snapper","bumphead","soldier","mandarin"];
 const makeInvertebrate=await loadPalauLife(["cucumber","moonjelly","anemone"]);
 assert.equal(fetched.length,0);
 const make=await loadPalauLife(fish);
-const {makeSils,makeGrandma}=await import("../site/studies/captain-dive/palau-people.mjs?v=kid63");
+const {makeSils,makeGrandma}=await import("../site/studies/captain-dive/palau-people.mjs?v=kid64");
 globalThis.fetch=original;
 
 function step(model,state,n=36) {
@@ -45,8 +45,8 @@ function verifyCost(model) {
 
 test("Palau shares one swimming clip asset and one child rig across the cast",()=>{
   assert.equal(fetched.length,2);
-  assert.match(fetched[0],/RedSnapper-source\.glb\?v=kid63$/);
-  assert.match(fetched[1],/nagi-rigged\.glb\?v=kid63$/);
+  assert.match(fetched[0],/RedSnapper-source\.glb\?v=kid64$/);
+  assert.match(fetched[1],/nagi-rigged\.glb\?v=kid64$/);
   assert.throws(()=>makeInvertebrate("snapper"),/Not loaded/);
   assert.throws(()=>make("cucumber"),/Not loaded/);
   assert.throws(()=>make("snapper",{count:0}),RangeError);

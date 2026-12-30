@@ -3,10 +3,11 @@
 //   open(at)   may he go there? `at`: how he stands in each sea of the list, by its id. One he has begun is always open
 //   stand(read) "new" (nothing done there yet), "on" (in the middle of it) or "done". `read(key)`: the text of a record, or null
 //   coming     its page is not made yet: it is never shown
-import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid63";
-import { okinawaOver, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid63";
-import { palauKey, normalize as normalizePalau, finished as palauOver } from "./palau-rules.mjs?v=kid63";
-import { marianaKey, normalize as normalizeMariana, finished as marianaOver } from "./mariana-record.mjs?v=kid63";
+import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid64";
+import { okinawaOver, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid64";
+import { palauKey, normalize as normalizePalau, finished as palauOver } from "./palau-rules.mjs?v=kid64";
+import { ningalooKey, normalize as normalizeNingaloo, finished as ningalooOver } from "./ningaloo-rules.mjs?v=kid64";
+import { marianaKey, normalize as normalizeMariana, finished as marianaOver } from "./mariana-record.mjs?v=kid64";
 
 const parsed = text => { try { return JSON.parse(text); } catch { return null; } };
 const by = (key, over) => read => { const text = read(key); return !text ? "new" : over(text) ? "done" : "on"; };
@@ -15,7 +16,7 @@ export const seas = Object.freeze([
   { id: "yaeyama", name: "야에야마", to: "야에야마로", page: "yaeyama.html", open: at => at.jeju === "done", stand: by(yaeyamaKey, okinawaOver) },
   { id: "palau", name: "팔라우", to: "팔라우로", page: "palau.html", open: at => at.yaeyama === "done", stand: by(palauKey, text => palauOver(normalizePalau(parsed(text)))) },
   { id: "mariana", name: "마리아나 해구", to: "마리아나 해구로", page: "mariana.html", open: at => at.palau === "done", stand: by(marianaKey, text => marianaOver(normalizeMariana(parsed(text)))) },
-  { id: "ningaloo", name: "닝갈루", to: "닝갈루로", page: "ningaloo.html", open: at => at.palau === "done", stand: () => "new", coming: true },
+  { id: "ningaloo", name: "닝갈루", to: "닝갈루로", page: "ningaloo.html", open: at => at.palau === "done", stand: by(ningalooKey, text => ningalooOver(normalizeNingaloo(parsed(text)))) },
 ].map(Object.freeze));
 
 /** The seas to be shown to whoever is in `here`: those he has been to and those he may go to. */

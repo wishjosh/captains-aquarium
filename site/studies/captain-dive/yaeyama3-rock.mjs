@@ -2,12 +2,12 @@
 // with coral, a low one beside it, the block the boat is moored to, and on the sand the shadows of the boat and its buoy.
 // The corals are those of the weir, taken from the view by their names. A manta throws its shadow on all of it, sharp when it is
 // low and soft when it is high: the shadow is worked out where the ground is painted, so that it costs no drawing of its own.
-import { T, LOOK as SHORE } from "./yaeyama-view.mjs?v=kid63";
-import { seed, ease } from "./yaeyama-sea.mjs?v=kid63";
-import { paint } from "./palette.mjs?v=kid63";
-import { bottom, GREAT, LOW, HEADS, MOOR, START } from "./yaeyama3-land.mjs?v=kid63";
-import { CAST } from "./yaeyama3-manta-habits.mjs?v=kid63";
-import { SHADOW } from "./yaeyama3-manta.mjs?v=kid63";
+import { T, LOOK as SHORE } from "./yaeyama-view.mjs?v=kid64";
+import { seed, ease } from "./yaeyama-sea.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid64";
+import { bottom, GREAT, LOW, HEADS, MOOR, START } from "./yaeyama3-land.mjs?v=kid64";
+import { CAST } from "./yaeyama3-manta-habits.mjs?v=kid64";
+import { SHADOW } from "./yaeyama3-manta.mjs?v=kid64";
 
 const LOOK = paint.okinawaManta;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, low, high) => Math.max(low, Math.min(high, v));

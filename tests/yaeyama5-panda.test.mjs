@@ -3,9 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { LAY, halfWide, pandaColony } from "../site/studies/captain-dive/yaeyama5-panda.mjs?v=kid63";
-import { LEDGE, kumeRock } from "../site/studies/captain-dive/yaeyama5-panda-wall.mjs?v=kid63";
-import { GLASS, PLACES, RING, TALL, blurOf, huntStep, huntTake, huntTo, newHunt, newRing, nextSpot, ringStep, seen } from "../site/studies/captain-dive/yaeyama5-panda-rules.mjs?v=kid63";
+import { LAY, halfWide, pandaColony } from "../site/studies/captain-dive/yaeyama5-panda.mjs?v=kid64";
+import { LEDGE, kumeRock } from "../site/studies/captain-dive/yaeyama5-panda-wall.mjs?v=kid64";
+import { GLASS, PLACES, RING, TALL, blurOf, huntStep, huntTake, huntTo, newHunt, newRing, nextSpot, ringStep, seen } from "../site/studies/captain-dive/yaeyama5-panda-rules.mjs?v=kid64";
 
 const folder = new URL("../site/studies/captain-dive/", import.meta.url), read = name => readFileSync(new URL(name, folder), "utf8");
 const mine = readdirSync(folder).filter(name => name.startsWith("yaeyama5-panda") || name.startsWith("yaeyama5-look"));

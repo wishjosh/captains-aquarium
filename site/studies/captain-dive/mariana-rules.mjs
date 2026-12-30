@@ -2,9 +2,9 @@
 // animals take the light, which face of each has been seen, and what comes next. No picture, no page and no clock in here.
 // Lengths are in the units of the picture: `x` to the right, `d` downward from the face of the sea.
 // The slope (movement to be read) and the floor (one thing to do by hand) are in files of their own.
-import { SLOPE, slope } from "./mariana-rules-slope.mjs?v=kid63";
-import { FLOOR, floor } from "./mariana-rules-floor.mjs?v=kid63";
-import { LAMP, SUB, clamp, ease, facing, finish, look, moment, reachOf, smooth, toward } from "./mariana-rules-kit.mjs?v=kid63";
+import { SLOPE, slope } from "./mariana-rules-slope.mjs?v=kid64";
+import { FLOOR, floor } from "./mariana-rules-floor.mjs?v=kid64";
+import { LAMP, SUB, clamp, ease, facing, finish, look, moment, reachOf, smooth, toward } from "./mariana-rules-kit.mjs?v=kid64";
 export { LAMP, SUB, clamp, reachOf, smooth };
 
 // ---- Depth ----

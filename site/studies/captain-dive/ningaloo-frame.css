@@ -1,0 +1,98 @@
+/* The page of Ningaloo round its scenes: the coast that lies under them, the months on the curtain, who stands beside Jin in a talk, and the pages of
+   the notebook that no other sea has. Colours come from palette.css by role. */
+.season #coast { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.season #hud { position: absolute; inset: 0; pointer-events: none; }
+.season #hud .key { pointer-events: auto; }
+.season #hands, .season #leaves { position: absolute; inset: 0; z-index: 8; background: linear-gradient(var(--sky), var(--water)); }
+.season #leaves { z-index: 9; }
+.season #season { z-index: 10; }
+.season #loading { z-index: 11; }
+/* Whatever lies there waits for the connection too, and says so. */
+.season #sea-network { z-index: 10; }
+/* One line of someone's while a scene goes on: under the scene's own line, over everything else. */
+.season #call { z-index: 9; top: calc(max(12px, env(safe-area-inset-top)) + 92px); left: auto; right: 12px; translate: none; transform: none; max-width: calc(100% - 84px); pointer-events: none; }
+.season #sea-guide { justify-items: center; }
+/* While someone talks, the scene's own line leaves the place to the words. */
+body:has(#talk[open], #sheet[open]) :is(.shark-call, .shore-line, .hands-line, .shark-desk h2, #call) { visibility: hidden; }
+
+/* ---- The places on the coast ---- */
+#spots { position: absolute; inset: 0; }
+/* A pressed key moves by `translate`, so the place it stands at is set by the box round it. */
+#spots span { position: absolute; width: 0; height: 0; display: grid; grid-template: 0 / 0; place-items: center; }
+#spots span:has(> [hidden]) { display: none; }
+.season .coast-spot { min-height: 44px; padding: 0 14px 2px; white-space: nowrap; font-size: 1rem; }
+.coast-spot[disabled] { opacity: .82; }
+.coast-spot.now::before { content: ""; position: absolute; inset: -9px; border: 3px solid var(--paper); border-radius: 999px; animation: coast-here 1.8s ease-in-out infinite; pointer-events: none; }
+@keyframes coast-here { 50% { inset: -14px; opacity: .45; } }
+
+/* ---- The months over the curtain ---- */
+.season #season { transition: none; }
+.season #season[data-time="predawn"], .season #season[data-time="night"] { background: linear-gradient(var(--night-top), var(--night-low)); color: var(--paper); }
+.season #season[data-time="predawn"] b, .season #season[data-time="night"] b { color: var(--butter); }
+.season #season[data-time="noon"] { background: linear-gradient(var(--water), var(--sky)); }
+.season #season[data-time="evening"] { background: linear-gradient(var(--sky), var(--evening-low)); }
+.season #season[data-time="sunset"] { background: linear-gradient(var(--sunset-top), var(--sunset-low)); }
+#month-line { display: block; width: min(76vw, 300px); margin: 0 auto 16px; overflow: visible; }
+#month-line line { stroke: var(--paper); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 9; }
+#month-line circle { fill: var(--paper); }
+#month-line .past { fill: var(--butter); }
+#month-line text { font: 700 15px system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; text-anchor: middle; fill: currentColor; opacity: .75; }
+#month-line text.now { opacity: 1; font-weight: 850; }
+#month-line path { fill: var(--water-deep); }
+[data-time="predawn"] #month-line path, [data-time="night"] #month-line path { fill: var(--water); }
+@media (orientation: landscape) and (max-height: 480px) { #month-line { width: 230px; margin-bottom: 6px; } .season #season b { margin: 6px 0 12px; } }
+
+/* ---- Who stands beside Jin ---- */
+#talk-near { right: 5%; bottom: 0; width: min(31%, 17dvh); }
+#talk[data-other="joey"] #talk-near { width: min(29%, 16.4dvh); bottom: 28px; }
+#talk[data-side="left"] #talk-near { filter: brightness(.81) saturate(.84) drop-shadow(0 5px 6px var(--cast)); opacity: .94; }
+#talk:not([data-who="morgan"], [data-who="pilot"]) .talk-wave { display: none; }
+.season .talk-label { width: max-content; white-space: nowrap; }
+#talk.unseen .talk-label { right: 50%; transform: translateX(50%); }
+@media (max-height: 460px) { #talk[data-other="joey"] #talk-near { right: 14%; width: min(16%, 24dvh); } #talk-near { right: 14%; width: min(17%, 27dvh); } }
+
+/* ---- The sheets ---- */
+.season #sheet > .far-photo { display: block; width: 100%; height: auto; border-radius: 12px; }
+/* On a small page the picture gives way to the words. */
+@media (orientation: portrait) {
+  .season #sheet > .sea-card canvas { max-height: clamp(72px, var(--tall, 100dvh) - 24rem, 34dvh); }
+  .season #sheet > .sea-card:has(.card-chain) canvas { max-height: clamp(56px, var(--tall, 100dvh) - 28rem, 34dvh); object-position: 50% 65%; }
+}
+@media (orientation: portrait) and (max-height: 620px) { .season #sheet .card-chain { margin-top: 5px; } .season #sheet .card-chain li { padding-block: 5px; } }
+.season #sheet > .story { font-weight: 600; }
+/* On a low wide screen everything of a sheet stays in sight: the picture is lower, and the words stand beside the map. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .season #sheet > .far-photo { height: calc(var(--tall, 100dvh) - 198px); object-fit: cover; object-position: top; }
+  .season #sheet:has(> .side-map)[open] { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0 14px; align-items: center; }
+  .season #sheet:has(> .side-map) > :is(h2, .sheet-keys) { grid-column: 1 / -1; }
+  .season #sheet > .side-list { margin: 0; grid-template-columns: 1fr 1fr; gap: 5px 6px; }
+  .season #sheet > .side-list li { font-size: .8125rem; gap: 5px; }
+  .season #leaves .key.aside { left: 24% !important; }
+}
+.new-mark { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 0; font-weight: 700; word-break: keep-all; }
+.new-mark canvas { width: 48px; height: 48px; }
+
+/* ---- The notebook: the whale shark from its side, the years, what goes on from the older seas ---- */
+.side-map { display: block; width: 100%; height: auto; border-radius: 12px; }
+.side-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px 8px; }
+.side-list li { display: flex; align-items: center; gap: 7px; font-size: .875rem; font-weight: 700; line-height: 1.25; word-break: keep-all; }
+.side-list i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: var(--paper-deep); font-style: normal; font-weight: 800; color: var(--text-soft); }
+.side-list svg { width: 100%; height: 100%; }
+.side-list .unknown { color: var(--text-soft); font-weight: 600; }
+.side-list .fresh i { outline: 3px solid var(--butter-edge); }
+.year-row { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 6px; }
+.year-row li { text-align: center; font-size: .8125rem; font-weight: 700; }
+.year-print { display: block; width: 100%; height: auto; }
+.ningaloo-note h4, .season #sheet h4 { margin: 12px 0 6px; font-size: 1rem; text-align: center; word-break: keep-all; text-wrap: balance; }
+.card-chain { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.card-chain li { position: relative; display: grid; gap: 2px; padding: 8px 12px; border-radius: 12px; background: var(--paper-deep); font-size: .9375rem; line-height: 1.35; word-break: keep-all; }
+.card-chain li + li::before { content: ""; position: absolute; left: 24px; top: -8px; height: 10px; border-left: 3px dotted var(--butter-edge); }
+.card-chain b { font-size: .8125rem; color: var(--coral-text); }
+.own-photo { margin: 0; padding: 8px 8px 10px; border-radius: 6px; background: var(--paper); box-shadow: var(--lift); text-align: center; }
+.own-photo img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.own-photo figcaption { margin-top: 7px; font-size: .9375rem; font-weight: 700; word-break: keep-all; }
+.joey-leaf { margin: 0; padding: 12px 14px 12px 34px; border-radius: 12px; background: var(--paper-deep); font-weight: 700; line-height: 1.7; word-break: keep-all; }
+.lake-marks { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+.lake-marks canvas { width: 52px; height: 52px; }
+@media (orientation: landscape) and (max-height: 480px) { .year-row { grid-template-columns: repeat(6, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .coast-spot.now::before { animation: none; } }

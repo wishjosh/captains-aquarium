@@ -12,8 +12,8 @@ const read = name => fs.readFileSync(path.join(game, name), "utf8");
 // The stylesheets the game itself loads. The older pages (journey, grandpa, index, harbor-try) keep their own.
 const sheets = ["yaeyama.css", "palau.css", "palau-light.css", "button.css", "reef.css", "reef-guide.css", "reef-talk.css", "reef-today.css", "reef-keep.css", "reef-compare.css",
   "reef-restore.css", "reef-guard.css", "jeju.css", "jeju-visit.css", "tank.css", "far.css", "far-tank.css",
-  "forest.css", "forest-note.css", "urchin.css", "mariana.css", "mariana-frame.css", "mariana-window.css", "sea-pick.css"];
-const pages = ["reef.html", "tank.html", "jeju.html", "far.html", "forest.html", "urchin.html", "yaeyama.html", "palau.html", "palau-lake.html", "palau-light.html", "mariana.html", "mariana-window.html"];
+  "forest.css", "forest-note.css", "urchin.css", "mariana.css", "sea-pick.css", "ningaloo.css", "ningaloo-film.css", "ningaloo-frame.css", "ningaloo3-calendar.css", "ningaloo1-slow.css", "ningaloo-shore.css", "mariana-frame.css", "mariana-window.css"];
+const pages = ["reef.html", "tank.html", "jeju.html", "far.html", "forest.html", "urchin.html", "yaeyama.html", "palau.html", "palau-lake.html", "palau-light.html", "mariana.html", "ningaloo.html", "ningaloo-film.html", "ningaloo-swim.html", "ningaloo3-calendar.html", "ningaloo-shore.html", "mariana-window.html"];
 
 // What may stand outside the palette, and why.
 const allowed = [

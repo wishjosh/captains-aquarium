@@ -1,29 +1,30 @@
 // The order here is also the order of Previous and Next.
-import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid63";
-import { initialRecord } from "./reef-motion.mjs?v=kid63";
-import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid63";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid63";
-import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid63";
-import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid63";
-import { normalizeFar, stage } from "./far-gate.mjs?v=kid63";
-import { normalizeCare, careKey } from "./care-rules.mjs?v=kid63";
-import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid63";
-import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid63";
-import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid63";
-import { guideStore } from "./reef-guide.mjs?v=kid63";
-import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid63";
-import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid63";
-import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid63";
-import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid63";
-import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid63";
-import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid63";
-import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid63";
-import { againRecord as marianaAgain, depthOver, marianaKey, upRecord, wholeRecord } from "./mariana-record.mjs?v=kid63";
-import { pastEntry } from "./reef-past.mjs?v=kid63";
+import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid64";
+import { initialRecord } from "./reef-motion.mjs?v=kid64";
+import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid64";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid64";
+import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid64";
+import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid64";
+import { normalizeFar, stage } from "./far-gate.mjs?v=kid64";
+import { normalizeCare, careKey } from "./care-rules.mjs?v=kid64";
+import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid64";
+import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid64";
+import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid64";
+import { guideStore } from "./reef-guide.mjs?v=kid64";
+import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid64";
+import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid64";
+import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid64";
+import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid64";
+import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid64";
+import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid64";
+import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid64";
+import { againRecord as ningalooAgain, told as ningalooTold, chapters as ningalooChapters, ningalooKey, scenes as ningalooScenes, stepOver as ningalooStepOver } from "./ningaloo-rules.mjs?v=kid64";
+import { againRecord as marianaAgain, depthOver, marianaKey, upRecord, wholeRecord } from "./mariana-record.mjs?v=kid64";
+import { pastEntry } from "./reef-past.mjs?v=kid64";
 
-export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid63";
+export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid64";
 // The newest edition with changes to look at; `changes` are those of the one before, kept with its name.
-export const changedEdition = "kid63";
+export const changedEdition = "kid64";
 const changes = [
   "첫 화면", "할아버지와 첫 이야기", "큰 물방울 이야기", "감태 박사님의 사진 부탁", "사진을 보여 드려요",
   "노트를 걸어요", "박사님과 하얀 바위 이야기", "해녀 삼촌과 만남", "깃발 꽂을 자리 찾기", "자리를 다 찾았어요",
@@ -38,7 +39,7 @@ const changes = [
 ];
 
 // A new stage is one entry here, and one more for each of its chapters below.
-export const stages = Object.freeze([{ id: "jeju", label: "제주" }, { id: "okinawa", label: "오키나와" }, { id: "palau", label: "팔라우" }, { id: "mariana", label: "마리아나 해구" }]);
+export const stages = Object.freeze([{ id: "jeju", label: "제주" }, { id: "okinawa", label: "오키나와" }, { id: "palau", label: "팔라우" }, { id: "mariana", label: "마리아나 해구" }, { id: "ningaloo", label: "닝갈루" }]);
 export const groups = Object.freeze([
   ...chapters.map(({ n, name }) => ({ stage: "jeju", id: String(n), label: n + "장", title: n + "장 · " + name })),
   { stage: "jeju", id: "year", label: "사계절", title: "사계절" },
@@ -50,6 +51,7 @@ export const groups = Object.freeze([
   { stage: "okinawa", id: "kume", label: "구메섬", title: "보너스 · 구메섬의 겨울 바다" },
   ...palauChapters.map(({ chapter, name }) => ({ stage: "palau", id: "palau" + chapter, label: chapter + "장", title: chapter + "장 · " + name })),
   { stage: "mariana", id: "trench", label: "잠수", title: "잠수 · 가장 깊은 바다로" },
+  ...ningalooChapters.map(({ chapter, name }) => ({ stage: "ningaloo", id: "ningaloo" + chapter, label: chapter + "장", title: chapter + "장 · " + name })),
 ]);
 export const groupOf = it => groups.find(({ id }) => id === it.group);
 export const stageOf = it => groupOf(it).stage;
@@ -221,9 +223,16 @@ scene("palau5", "수족관 · 빛의 방", "palau-light.html", { changed: "kid62
 
 // The dive into the Mariana Trench, and each of its depths by itself, in a record of a dive that stands there. Two places inside a depth have an address of their own.
 for (const [name, at, from] of [["물 위에서 바닥까지", "top"], ["빛이 사라지는 곳", "blue"], ["어스름의 빛 무늬", "dusk"], ["한밤의 작은 빛", "night"], ["눈처럼 내리는 가루", "quiet"], ["해구의 비탈", "slope"], ["꼼치를 만나는 곳", "slope", "meet"], ["물고기가 없는 깊이", "below"], ["가장 깊은 바닥", "floor"], ["비닐봉지 담기", "floor", "bag"]])
-  play("trench", "마리아나 해구 · " + name, "mariana.html" + (from ? "?from=" + from : ""), { changed: changedEdition, seed: { mariana: at }, verify: { selector: "#mariana canvas" }, done: over(marianaKey, value => !!value && depthOver(value, at)) });
+  play("trench", "마리아나 해구 · " + name, "mariana.html" + (from ? "?from=" + from : ""), { changed: "kid63", seed: { mariana: at }, verify: { selector: "#mariana canvas" }, done: over(marianaKey, value => !!value && depthOver(value, at)) });
 for (const [name, at, address, selector] of [["다시 물 위로", "up", "mariana.html", "#mariana canvas"], ["노트의 세로 그림", "done", "mariana.html?note", "#mariana canvas"], ["수족관의 어두운 창", "done", "mariana-window.html", "#film"]])
-  scene("trench", "마리아나 해구 · " + name, address, { changed: changedEdition, seed: { mariana: at }, verify: { selector } });
+  scene("trench", "마리아나 해구 · " + name, address, { changed: "kid63", seed: { mariana: at }, verify: { selector } });
+
+// The season at Ningaloo: every scene from its curtain, in a record of the season up to there, then what it leaves in the notebook and in the aquarium.
+for (const { id, chapter, short } of ningalooScenes) add("ningaloo" + chapter, "play", short, "ningaloo.html", {
+  changed: changedEdition, seed: { ningaloo: id }, verify: { selector: "#ningaloo canvas" }, done: over(ningalooKey, value => !!value && ningalooStepOver(value, id)),
+});
+for (const [name, address, selector] of [["닝갈루 노트와 다시 하기", "ningaloo.html?note=scenes", "#ningaloo canvas"], ["수족관 · 고래상어의 영상", "ningaloo-film.html", "#film"]])
+  scene("ningaloo5", name, address, { changed: changedEdition, seed: { ningaloo: "done" }, verify: { selector } });
 
 for (const [id, fish] of reefSpecies.entries()) {
   const season = id === YELLOWTAIL_ID ? "winter" : id === HORSE_MACKEREL_ID ? "autumn" : null;
@@ -250,7 +259,7 @@ export const photoFiles = Object.freeze([...new Set(Object.values(pictures))]);
 
 export function makeRecords(item, photos = {}) {
   const options = item.seed ?? {};
-  const { shore, gift, beyond, note, memo, ending, restore, far: farAt, fins, year, day = 1, heard, home, today, albums, fish, yaeyama, palau, mariana } = options;
+  const { shore, gift, beyond, note, memo, ending, restore, far: farAt, fins, year, day = 1, heard, home, today, albums, fish, yaeyama, palau, mariana, ningaloo } = options;
   const localStorage = new Map(), sessionStorage = new Map();
   const put = (key, value, store = localStorage) => store.set(key, JSON.stringify(value));
   const jpeg = id => photos[pictures[id]];
@@ -334,6 +343,11 @@ export function makeRecords(item, photos = {}) {
   if (mariana) {
     put(palauKey, palauAgain("done"));
     if (mariana !== "top") put(marianaKey, mariana === "up" ? upRecord() : mariana === "done" ? wholeRecord() : marianaAgain(mariana));
+  }
+  // And whoever is at Ningaloo.
+  if (ningaloo) {
+    put(palauKey, palauAgain("done"));
+    put(ningalooKey, ningalooTold(ningalooAgain(ningaloo)));
   }
   return { localStorage, sessionStorage };
 }

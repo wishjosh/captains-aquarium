@@ -1,12 +1,12 @@
 // What the jellyfish lake looks like: green water without a floor, the wood and the rock round it, the shade the wood throws on the
 // water, the rings a stroke makes, and the golden flock in it. The look down is the one of Okinawa and does not turn or tilt.
-import { T, VIEW } from "./yaeyama-view.mjs?v=kid63";
-import { paint } from "./palette.mjs?v=kid63";
-import { ease } from "./yaeyama-sea.mjs?v=kid63";
-import { LAKE, DAPPLED, TIMES, beforeShade, dappled } from "./palau-lake.mjs?v=kid63";
-import { jellyFlock, jellyDeep } from "./palau-jelly.mjs?v=kid63";
-import { phaseOf } from "./palau-flock-rules.mjs?v=kid63";
-import { shore } from "./palau-shore.mjs?v=kid63";
+import { T, VIEW } from "./yaeyama-view.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid64";
+import { ease } from "./yaeyama-sea.mjs?v=kid64";
+import { LAKE, DAPPLED, TIMES, beforeShade, dappled } from "./palau-lake.mjs?v=kid64";
+import { jellyFlock, jellyDeep } from "./palau-jelly.mjs?v=kid64";
+import { phaseOf } from "./palau-flock-rules.mjs?v=kid64";
+import { shore } from "./palau-shore.mjs?v=kid64";
 
 export { T };
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));

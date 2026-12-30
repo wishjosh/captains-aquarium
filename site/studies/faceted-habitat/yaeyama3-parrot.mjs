@@ -1,9 +1,9 @@
 // The surf parrotfish (Scarus rivulatus) on the free Parrot Fish by Quaternius (CC0): the grown bright one, blue green with an
 // orange cheek and a beak, and the plain grey-brown ones. One fish or a whole shoal is one draw. Nose +Z, up +Y.
 // It swims as parrotfish do: the breast fins beat like slow wings and the tail only helps when it hurries.
-import { sceneModule } from "../captain-dive/yaeyama-load.mjs?v=kid63";
+import { sceneModule } from "../captain-dive/yaeyama-load.mjs?v=kid64";
 
-const { T, PART, corners, pieces, livingMaterial } = await sceneModule(new URL("./yaeyama3-skin.mjs?v=kid63", import.meta.url));
+const { T, PART, corners, pieces, livingMaterial } = await sceneModule(new URL("./yaeyama3-skin.mjs?v=kid64", import.meta.url));
 
 const { sin, cos, abs, min, max, exp, PI, hypot, atan2 } = Math;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

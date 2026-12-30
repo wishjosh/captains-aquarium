@@ -27,6 +27,9 @@
   --sand: #fff2d6;
   --night-top: #1f3568;   /* the curtain before a night */
   --night-low: #40629c;
+  --evening-low: #fac38b;  /* the curtain before an evening, down at the horizon */
+  --sunset-top: #c3b6c8;   /* the curtain before a sunset */
+  --sunset-low: #f8ba8b;
   --leaf: #7fbf96;        /* the green of kelp and gulfweed in an icon (palette.mjs kelp, the first) */
   --plum: #7a6296;        /* a sea urchin in an icon */
   --paper-glass: #fffaf0d9; /* a panel the sea shows through */

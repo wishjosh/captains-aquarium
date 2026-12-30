@@ -1,0 +1,42 @@
+/* The digital tank: a wall of screens in a bright hall, with a bench before it. The seams of its panels, the sign and the line of the film say that
+   nobody lives in it. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--sky); color: var(--text); font: 16px/1.35 system-ui, -apple-system, "맑은 고딕", sans-serif; -webkit-user-select: none; user-select: none; }
+[hidden] { display: none !important; }
+#film-hall { width: 100%; height: 100%; height: var(--tall, 100dvh); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px; overflow: hidden;
+  padding: calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: linear-gradient(var(--sky), var(--sand) 72%, var(--paper-deep) 72.2%); }
+#film-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 6px 10px; }
+#film-head h1 { margin: 0; font-size: 1.4rem; letter-spacing: -.05em; line-height: 1.2; }
+#film-head p { margin: 2px 0 0; font-size: .9375rem; font-weight: 650; line-height: 1.35; word-break: keep-all; text-wrap: balance; }
+#wall { position: relative; min-height: 0; margin: 2px -4px 0; padding: 7px 7px 30px; border-radius: 18px 18px 0 0; background: linear-gradient(var(--paper) calc(100% - 26px), var(--paper-side) calc(100% - 26px)); box-shadow: var(--lift); }
+.screen { position: relative; height: 100%; overflow: hidden; border-radius: 12px; background: var(--water-deep); box-shadow: 0 0 0 3px var(--text); }
+#film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; -webkit-touch-callout: none; outline: none; }
+#film:focus-visible ~ .film-tag { outline: 3px solid var(--paper); outline-offset: 2px; }
+/* Panel against panel, as such a wall is built. */
+.panels { position: absolute; inset: 0; pointer-events: none; opacity: .34;
+  background: repeating-linear-gradient(90deg, var(--night-top) 0 1px, transparent 1px calc(100% / 3)), repeating-linear-gradient(0deg, var(--night-top) 0 1px, transparent 1px calc(100% / 4)); }
+.film-tag { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 6px; padding: 3px 11px 3px 9px; border-radius: 999px; background: var(--paper); color: var(--text); font-size: .875rem; font-weight: 800; pointer-events: none; }
+.film-tag i { width: 10px; height: 12px; border: 6px solid transparent; border-left: 10px solid var(--coral); border-right: 0; }
+.held .film-tag i { border: 0 solid var(--coral); border-width: 0 3.5px; }
+.film-line { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 6px; border-radius: 6px; background: var(--shine-soft); pointer-events: none; }
+#film-run { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; }
+#film-run::after { content: ""; position: absolute; left: -7px; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--butter); }
+#film-hand { position: absolute; left: 50%; top: 54%; width: 48px; margin-left: -20px; pointer-events: none; }
+#film-hand svg { display: block; width: 100%; }
+#film-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; font-weight: 700; color: var(--paper); text-align: center; }
+.watchers { position: absolute; left: 50%; bottom: 0; width: min(62%, 300px); translate: -50% 0; fill: var(--text); pointer-events: none; }
+#film-say { margin: 2px 0 0; min-height: 1.4em; font-size: 1.05rem; font-weight: 750; line-height: 1.4; text-align: center; word-break: keep-all; text-wrap: balance; }
+#film-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.film-key.key { min-width: 0; min-height: 48px; padding-inline: 6px; font-size: .9375rem; line-height: 1.2; white-space: normal; word-break: keep-all; text-wrap: balance; }
+.film-key[aria-current] { background: var(--butter); }
+@media (max-height: 620px) and (orientation: portrait) { #film-head h1 { font-size: 1.2rem; } #film-head p, #film-say { font-size: .875rem; } #film-hall { gap: 6px; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  #film-hall { grid-template-columns: minmax(190px, 28%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px 16px; }
+  #film-head { grid-template-columns: minmax(0, 1fr); }
+  #film-back { justify-self: start; }
+  #wall { grid-column: 2; grid-row: 1 / -1; }
+  .panels { background: repeating-linear-gradient(90deg, var(--night-top) 0 1px, transparent 1px calc(100% / 5)), repeating-linear-gradient(0deg, var(--night-top) 0 1px, transparent 1px calc(100% / 3)); }
+  .watchers { width: 210px; }
+  #film-say { align-self: center; text-align: left; font-size: .9375rem; }
+  #film-bar { grid-auto-flow: row; }
+}

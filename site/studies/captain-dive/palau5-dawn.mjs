@@ -1,19 +1,19 @@
 // The closing dawn. From the boat at the edge of the resting sea the two of them watch the great bumphead parrotfish gather in the water below,
 // rise together and go. There is little to do: point to where they come from, and take one picture while the school rises. It ends with the sun.
-import { T, reefStage } from "./palau2-swim.mjs?v=kid63";
-import { reefFish } from "./palau2-fish.mjs?v=kid63";
-import { ease } from "./palau2-land.mjs?v=kid63";
-import { BOAT_AT, DAWN, MIDDLE, allSeen, canShoot, lightAt, nearness, newDawn, pointTo, stepDawn } from "./palau5-rules.mjs?v=kid63";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid63";
-import { KidCaptain } from "./kid-captain.mjs?v=kid63";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid63";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid63";
-import { seaCamera } from "./yaeyama-photo.mjs?v=kid63";
-import { dinghyHull } from "./reef-dinghy.mjs?v=kid63";
-import { BOAT } from "./reef-motion.mjs?v=kid63";
-import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid63";
-import { paint } from "./palette.mjs?v=kid63";
-import { reefWords } from "./palau2-words.mjs?v=kid63";
+import { T, reefStage } from "./palau2-swim.mjs?v=kid64";
+import { reefFish } from "./palau2-fish.mjs?v=kid64";
+import { ease } from "./palau2-land.mjs?v=kid64";
+import { BOAT_AT, DAWN, MIDDLE, allSeen, canShoot, lightAt, nearness, newDawn, pointTo, stepDawn } from "./palau5-rules.mjs?v=kid64";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid64";
+import { KidCaptain } from "./kid-captain.mjs?v=kid64";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid64";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid64";
+import { seaCamera } from "./yaeyama-photo.mjs?v=kid64";
+import { dinghyHull } from "./reef-dinghy.mjs?v=kid64";
+import { BOAT } from "./reef-motion.mjs?v=kid64";
+import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid64";
+import { reefWords } from "./palau2-words.mjs?v=kid64";
 
 const words = reefWords.dawn;
 
@@ -60,8 +60,8 @@ export async function open(host, { reduced = false, audio, onDone, onLeave, onSu
   const release = () => { fish?.close(); sils?.userData.dispose(); camera?.dispose(); };
   let asset, people;
   [asset, people, fish] = await Promise.all([
-    new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid63", import.meta.url).href),
-    sceneModule(new URL("./palau-people.mjs?v=kid63", import.meta.url)),
+    new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid64", import.meta.url).href),
+    sceneModule(new URL("./palau-people.mjs?v=kid64", import.meta.url)),
     reefFish(reef, scene, ["bumphead"]),
   ]);
   const hull = boat(), rig = new KidCaptain(asset, scene), land = new LandCaptain(asset, scene, rig), dawn = newDawn(), school = fish.enter(fish.make("bumphead", { count: DAWN.count, length: 1 }));

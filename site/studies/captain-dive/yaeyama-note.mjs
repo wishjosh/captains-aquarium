@@ -1,24 +1,24 @@
 // The Yaeyama part of the sea-life notebook: the same book and buttons as in Jeju, with pages of its own.
 // It draws what the record holds and decides nothing. Jeju's notebook is neither read nor changed.
-import { closeCoral } from "./yaeyama-hands-shapes.mjs?v=kid63";
-import { T } from "./yaeyama-view.mjs?v=kid63";
-import { createTurtle } from "./far-turtle.mjs?v=kid63";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid63";
-import { loadReefModels } from "./reef-fish.mjs?v=kid63";
-import { species as species1, speciesIds, steps, CLAMS, GETTO } from "./yaeyama-rules.mjs?v=kid63";
-import { orderOf2, species2, speciesIds2, steps2 } from "./yaeyama2-rules.mjs?v=kid63";
-import { orderOf3, species3, speciesIds3, steps3 } from "./yaeyama3-rules.mjs?v=kid63";
-import { POLYPS, orderOf4, species4, speciesIds4, steps4 } from "./yaeyama4-rules.mjs?v=kid63";
-import { cards3, words3 } from "./yaeyama3-words.mjs?v=kid63";
-import { cards4, words4 } from "./yaeyama4-words.mjs?v=kid63";
-import { kumeCard, pandaPrint } from "./yaeyama5-card.mjs?v=kid63";
-import { words5 } from "./yaeyama5-words.mjs?v=kid63";
-import { orderOf5, steps5 } from "./yaeyama5-rules.mjs?v=kid63";
-import { cards2, words2 } from "./yaeyama2-words.mjs?v=kid63";
-import { cards as cards1, words } from "./yaeyama-words.mjs?v=kid63";
-import { paint } from "./palette.mjs?v=kid63";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid63";
-import { chapterPages, heading, key, make, pause, pictureOf, pictureTurns } from "./sea-note.mjs?v=kid63";
+import { closeCoral } from "./yaeyama-hands-shapes.mjs?v=kid64";
+import { T } from "./yaeyama-view.mjs?v=kid64";
+import { createTurtle } from "./far-turtle.mjs?v=kid64";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid64";
+import { loadReefModels } from "./reef-fish.mjs?v=kid64";
+import { species as species1, speciesIds, steps, CLAMS, GETTO } from "./yaeyama-rules.mjs?v=kid64";
+import { orderOf2, species2, speciesIds2, steps2 } from "./yaeyama2-rules.mjs?v=kid64";
+import { orderOf3, species3, speciesIds3, steps3 } from "./yaeyama3-rules.mjs?v=kid64";
+import { POLYPS, orderOf4, species4, speciesIds4, steps4 } from "./yaeyama4-rules.mjs?v=kid64";
+import { cards3, words3 } from "./yaeyama3-words.mjs?v=kid64";
+import { cards4, words4 } from "./yaeyama4-words.mjs?v=kid64";
+import { kumeCard, pandaPrint } from "./yaeyama5-card.mjs?v=kid64";
+import { words5 } from "./yaeyama5-words.mjs?v=kid64";
+import { orderOf5, steps5 } from "./yaeyama5-rules.mjs?v=kid64";
+import { cards2, words2 } from "./yaeyama2-words.mjs?v=kid64";
+import { cards as cards1, words } from "./yaeyama-words.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid64";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid64";
+import { chapterPages, heading, key, make, pause, pictureOf, pictureTurns } from "./sea-note.mjs?v=kid64";
 
 export { key, pictureOf };
 
@@ -55,10 +55,10 @@ export function portraits(view, cast, snapper, reefFish, mantaPattern = () => 0)
   const from = (name, url, get) => sets[name] ??= sceneModule(new URL(url, import.meta.url)).then(get).catch(error => { sets[name] = null; throw error; });
   function load(id) {
     if (id === "panda") return sets.kume ??= pandaPrint().catch(error => { sets.kume = null; throw error; });
-    if (id === "manta") return from("manta", "./yaeyama3-manta.mjs?v=kid63", m => m.loadManta());
-    if (speciesIds3.includes(id)) return from("winter", "./yaeyama3-life.mjs?v=kid63", m => m.loadLife3(["parrot", "lionfish2", "octopus"]));
-    if (speciesIds4.includes(id)) return from("spring", "./yaeyama4-life.mjs?v=kid63", m => m.loadLife4(speciesIds4));
-    return cast.make2 ?? from("summer", "./yaeyama2-life.mjs?v=kid63", m => m.loadLife2(speciesIds2));
+    if (id === "manta") return from("manta", "./yaeyama3-manta.mjs?v=kid64", m => m.loadManta());
+    if (speciesIds3.includes(id)) return from("winter", "./yaeyama3-life.mjs?v=kid64", m => m.loadLife3(["parrot", "lionfish2", "octopus"]));
+    if (speciesIds4.includes(id)) return from("spring", "./yaeyama4-life.mjs?v=kid64", m => m.loadLife4(speciesIds4));
+    return cast.make2 ?? from("summer", "./yaeyama2-life.mjs?v=kid64", m => m.loadLife2(speciesIds2));
   }
   // The picture of an animal: the canvas if it was taken before, or the promise of one. `target`: where it will be shown.
   const portrait = pictureTurns({

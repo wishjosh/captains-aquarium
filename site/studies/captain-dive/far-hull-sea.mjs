@@ -1,18 +1,18 @@
 // The water under grandpa's big boat. The picture is what a diver sees looking up at the boat,
 // held the other way up: the boat's bottom lies below like the sea floor of chapters one to four,
 // the captain swims over it with his back to the view, and the view follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid63";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid63";
-import { SwimCamera } from "./kid-camera.mjs?v=kid63";
-import { createShip } from "./far-ship.mjs?v=kid63";
-import { softLight } from "./far-turtle-sea.mjs?v=kid63";
-import { makeRobot } from "./reef-robot.mjs?v=kid63";
-import { meshBuilder } from "./far-mesh.mjs?v=kid63";
-import { flat, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid63";
-import { SEA, SHADE, SHIP, VIEW, followStep, levelImage, shadeFor, standFor, viewOf, viewTall } from "./far-hull-swim.mjs?v=kid63";
-import { HAUL, lifting, swell } from "./far-hull-work.mjs?v=kid63";
-import { bracePullFeet } from "./far-pull-pose.mjs?v=kid63";
-import { paint } from "./palette.mjs?v=kid63";
+import { T, makeBreath } from "./reef-world.mjs?v=kid64";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid64";
+import { SwimCamera } from "./kid-camera.mjs?v=kid64";
+import { createShip } from "./far-ship.mjs?v=kid64";
+import { softLight } from "./far-turtle-sea.mjs?v=kid64";
+import { makeRobot } from "./reef-robot.mjs?v=kid64";
+import { meshBuilder } from "./far-mesh.mjs?v=kid64";
+import { flat, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid64";
+import { SEA, SHADE, SHIP, VIEW, followStep, levelImage, shadeFor, standFor, viewOf, viewTall } from "./far-hull-swim.mjs?v=kid64";
+import { HAUL, lifting, swell } from "./far-hull-work.mjs?v=kid64";
+import { bracePullFeet } from "./far-pull-pose.mjs?v=kid64";
+import { paint } from "./palette.mjs?v=kid64";
 
 const noise = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = u => { const t = Math.max(0, Math.min(1, u)); return t * t * (3 - 2 * t); };
