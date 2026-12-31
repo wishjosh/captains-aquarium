@@ -9,6 +9,8 @@ export const LOW = Object.freeze({ x: 3.55, z: 1.35, r: .85, top: .55 });
 // Where he waits: on the sand between the two, not on the great rock and not before it.
 export const WAIT = Object.freeze({ x: 2.05, z: 1.7, reach: 1.35 });
 export const START = Object.freeze({ x: -1.7, z: 5.9, heading: .5 });
+// Nagi floats south of the low rock, far enough off that the two leave no pocket for him to be caught in, and looks to where he starts.
+export const NAGI = Object.freeze({ x: LOW.x - .55, z: LOW.z + 2.05, heading: -2.06 });
 export const MOOR = Object.freeze({ x: -3.6, z: 4.7 });
 export const FIELD = Object.freeze({ west: -6.6, east: 6.6, north: -8.2, south: 7 });
 // Loose stones and corals on the sand that he goes round.
@@ -40,4 +42,4 @@ export const blocked = (x, z) => { held.x = x; held.z = z; return keepClear(held
 export const LEVEL = 1.3;
 export const swimHeight = (x, z) => bottom(x, z) + .85;
 // What the page is given for its ground (see otherGround).
-export const ground = Object.freeze({ bottom, keepClear, blocked, swimHeight });
+export const ground = Object.freeze({ bottom, keepClear, blocked, swimHeight, deep: true });

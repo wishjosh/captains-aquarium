@@ -1,6 +1,6 @@
-import { bottom } from "./reef-sea.mjs?v=kid66";
-import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { bottom } from "./reef-sea.mjs?v=kid67";
+import { eckloniaGeometry, urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const add = (root, T, geometry, material, x = 0, y = 0, z = 0) => {
   const item = new T.Mesh(geometry, material);
@@ -55,6 +55,8 @@ export function restorationKelp(T) {
   };
 }
 
+// From the middle of his helmet to the middle of Buoy: both are round there, and a hand's breadth of water stays between them.
+const HELMET_CLEAR = 1.34;
 export function makeRobot(root, T) {
   const body = new T.Group();
   body.name = "helper-robot";
@@ -89,7 +91,7 @@ export function makeRobot(root, T) {
   let appeared = 0;
   return {
     body, lamp, halo, hubs, ripple,
-    pose(player, dt, time, { aim, lead, lightOn, flashAge, working, waiting, warning, detour, sailSignal }) {
+    pose(player, dt, time, { aim, lead, lightOn, flashAge, working, waiting, warning, detour, sailSignal, round }) {
       if (!body.visible) { appeared = 0; ripple.visible = false; return; }
       appeared += dt;
       // At screen left and a little aft, away from the fan and fish bubbles.
@@ -111,6 +113,15 @@ export function makeRobot(root, T) {
       pos.x += (x - pos.x) * gain;
       pos.z += (z - pos.z) * gain;
       pos.y += (Math.max(bottom(x,z)+.56, y + .065*Math.sin(time*3.3)) - pos.y) * gain;
+      // On its way to the other side of him it goes round his helmet (`round`: the middle of it), never through it.
+      if (round) {
+        const dx = pos.x - round.x, dz = pos.z - round.z, far = Math.hypot(dx, dz);
+        const clear = Math.sqrt(Math.max(0, HELMET_CLEAR ** 2 - (pos.y - round.y) ** 2));
+        if (far > .001 && far < clear) {
+          pos.x = round.x + dx / far * clear;
+          pos.z = round.z + dz / far * clear;
+        }
+      }
       body.rotation.set(.10 * Math.sin(time * 4) - (warning ? .16 : 0),
         appeared < 1.15 ? yaw + (1 - appeared / 1.15) * 2 * Math.PI : yaw,
         aim && !into ? Math.sin(yaw) * (detour ? -.43 : -.22) : .09 * Math.sin(time * 4.5));

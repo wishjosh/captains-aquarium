@@ -4,12 +4,13 @@ export const words = { good: "좋음", fix: "고치기" };
 export const noteLength = 500;
 
 // A new edition starts clean, except for what was written down to fix and has not been copied yet.
-export function readMarks(text, edition, names) {
+// `alike`: earlier editions in which nothing that is marked was different.
+export function readMarks(text, edition, names, alike = []) {
   let saved;
   try { saved = JSON.parse(text); } catch { /* Unreadable marks count as none. */ }
   const kept = { marks: {}, notes: {}, sent: [] };
   if (!saved?.marks) return kept;
-  const same = saved.edition === edition;
+  const same = saved.edition === edition || alike.includes(saved.edition);
   for (const name of names) {
     const mark = saved.marks[name], note = saved.notes?.[name];
     if (!Object.hasOwn(words, mark)) continue;

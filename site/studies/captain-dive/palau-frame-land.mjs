@@ -1,21 +1,25 @@
 // Where Palau's own page stands between the scenes: the grandmother's boat, over the sea grass or over the deep water off the reef, and the
 // sand beside it. The meadow, its water and its light are those of the sandfish scenes, so that a talk and what follows it are one place.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { shadow, shallows } from "./palau1-meadow.mjs?v=kid66";
-import { stones } from "./palau1-grass-rules.mjs?v=kid66";
-import { builder } from "./reef-boat.mjs?v=kid66";
-import { dinghyHull } from "./reef-dinghy.mjs?v=kid66";
-import { lantern } from "./yaeyama3-lantern.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { clear } from "./palau-frame-view.mjs?v=kid66";
+import { shadow, shallows } from "./palau1-meadow.mjs?v=kid67";
+import { stones } from "./palau1-grass-rules.mjs?v=kid67";
+import { builder } from "./reef-boat.mjs?v=kid67";
+import { dinghyHull } from "./reef-dinghy.mjs?v=kid67";
+import { lantern } from "./yaeyama3-lantern.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { clear } from "./palau-frame-view.mjs?v=kid67";
+import { newStance, stand as standing } from "./palau-friend-rules.mjs?v=kid67";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), P = Math.PI;
 const WATER = .55, SIZE = [2.15, 1.7, 1.62], SHORE = { x: 0, z: 5.7 }, DECK = WATER + .08 * SIZE[1];
 // The time of the day: how far the sun is up over the shallows, and what is seen beyond the picture's edge.
 const TIMES = { dawn: 0, sunrise: 1, morning: 1, noon: 1, afternoon: .8, night: 0 };
 
+// How far round from what they show they stand, so that the face is seen beside the arm.
+const SHOWN = .7;
+
 // The boat: the captain's own dinghy drawn out long and broad, without its bench, with two thwarts and a small motor.
-function boat() {
+export function boat() {
   const hull = dinghyHull(() => ({ ...builder(), part() {} })), wood = paint.dinghy, { part, finish } = builder(), root = new T.Group();
   const material = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: T.DoubleSide });
   part(new T.BoxGeometry(.3, .05, 1.5), -1.2, .36, 0, wood.seat);
@@ -75,16 +79,16 @@ function channel(root) {
 }
 
 // `over`: "meadow" or "deep". `aboard`: he stays in the boat; else he is put down on the sand beside it. `people`: { sils, grandma }, of those who are
-// there. `ashore`: he is still in the boat and they wait on the sand.
-export function palauLand({ time = "dawn", over = "meadow", aboard = false, ashore = false, reduced = false, people = {} } = {}) {
+// there. `ashore`: he is still in the boat and they wait on the sand. `shows`: { who: [x, z] }, of those who point at a place until the talk goes on.
+export function palauLand({ time = "dawn", over = "meadow", aboard = false, ashore = false, reduced = false, people = {}, shows = {} } = {}) {
   const root = new T.Group(), night = time === "night", at = over === "meadow" ? SHORE : { x: 0, z: 0 };
   const sea = over === "meadow" ? shallows({ scene: root, reduced }, { night }) : null, off = sea ? null : deep(root, time);
   const hull = boat();
   hull.position.set(at.x, WATER, at.z);
   root.add(hull);
   if (over === "meadow") { shadow(root, 4.1, 1.9, .2).position.set(at.x + .5, .03, at.z + .3); channel(root); }
-  // By night there is one lamp: in the boat, or with whoever is on the sand.
-  const lamps = night ? [aboard ? [at.x + 1.1, DECK, at.z - .8] : [.2, .02, -1.5]].map(([x, y, z]) => {
+  // By night there is one lamp: in the boat, or with whoever is on the sand, out of reach of their hands.
+  const lamps = night ? [aboard ? [at.x + .8, DECK, at.z - .9] : [.4, .02, -1.35]].map(([x, y, z]) => {
     const lamp = lantern(), light = new T.PointLight(paint.okinawaNight.lamp, 15, 7.5, 1.35);
     lamp.position.set(x, y + .62, z);
     light.position.set(x, y + 1.9, z + 1.3);
@@ -98,14 +102,17 @@ export function palauLand({ time = "dawn", over = "meadow", aboard = false, asho
     moon.position.set(-2, 7, 6);
     root.add(glow, moon, new T.HemisphereLight(paint.okinawaNight.sand, paint.okinawaNight.shade, .7));
   }
-  // Where each stands, and which way: [x, z, heading], a heading of 0 looks to the front.
-  const far = aboard && !ashore, stand = far ? { sils: [at.x + 1.7, at.z - .35], grandma: [at.x - 1.75, at.z - .25] } : { sils: [-.62, -1.5], grandma: [.62, -1.72] };
+  // Where each stands: [x, z]. On the sand so far from each other that the basket goes round clear of Sils, and from the stones that Sils' feet are clear
+  // of the one and that he still gets through between the grandmother and the other.
+  const far = aboard && !ashore, stand = far ? { sils: [at.x + 1.7, at.z - .35], grandma: [at.x - 1.75, at.z - .25] } : { sils: [-.62, -1.72], grandma: [1.4, -1.08] };
+  const start = aboard ? { x: at.x + .1, z: at.z + .45, heading: 0 } : { x: .2, z: 2.6, heading: 0 };
   const persons = Object.entries(people).filter(([id]) => stand[id]).map(([id, node]) => {
     const [x, z] = stand[id];
     node.position.set(x, far ? DECK : 0, z);
     root.add(node);
     if (!far) shadow(root, .42, .3, night ? .1 : .22).position.set(x + .08, .02, z + .05);
-    return { id, node, x, z, turn: 0, pose: "stand", nod: 0 };
+    const place = shows[id], way = place && Math.atan2(place[0] - x, place[1] - z);
+    return { id, node, x, z, pose: place ? "point" : "stand", way, age: 0, stance: newStance(place ? way + SHOWN : Math.atan2(start.x - x, start.z - z)) };
   });
   const bottom = aboard ? () => DECK : () => 0;
   function keepClear(p) {
@@ -120,30 +127,35 @@ export function palauLand({ time = "dawn", over = "meadow", aboard = false, asho
       p.z = Math.min(p.z, at.z - 2.1);
       for (const [a, b, r] of stones) apart(p, a, b, r + .3);
     }
-    for (const who of persons) apart(p, who.x, who.z, .62);
+    // As near as the brim of his hat lets him, also when they lean over to point at something.
+    // On the sand he keeps off the grandmother by the length of the basket too, which comes round after her.
+    for (const who of persons) apart(p, who.x, who.z, who.id === "grandma" && !aboard ? 1.55 : 1.2);
     return p.x !== x || p.z !== z;
   }
   const before = {};
   return {
     root, level: WATER, ground: { bottom, keepClear }, persons, before,
     back: night ? paint.okinawaNight.shade : time === "dawn" && over === "deep" ? paint.palauReefDawn.low : paint.okinawaMorning.mist,
-    start: aboard ? { x: at.x + .1, z: at.z + .45, heading: 0 } : { x: .2, z: 2.6, heading: 0 },
+    start,
     who: id => persons.find(who => who.id === id),
     draw(clock, dt, captain) {
       if (sea) sea(clock, TIMES[time], { x: captain.x + .3, z: captain.z - .4 }); else off.draw(clock);
       for (const lamp of lamps) lamp.userData.update(dt, .9);
       if (glow) glow.position.set(captain.x + .5, (aboard ? DECK : 0) + 2.3, captain.z + 1.9);
       for (const who of persons) {
-        // They turn to him, slowly, and look a little down at him as he comes near.
-        const want = Math.atan2(captain.x - who.x, captain.z - who.z), far = Math.atan2(Math.sin(want - who.turn), Math.cos(want - who.turn));
-        who.turn += far * (1 - Math.exp(-2.4 * dt));
-        who.node.rotation.y = clamp(who.turn, -1.25, 1.25);
-        who.node.userData.update(reduced ? 0 : dt, { pose: who.pose });
+        // They look at him and turn after, and the grandmother looks a little down at him as he comes near. Whoever points at a place stands
+        // toward it, half open to him, and looks there and now and then back at him.
+        const him = Math.atan2(captain.x - who.x, captain.z - who.z), far = Math.hypot(captain.x - who.x, captain.z - who.z), points = who.pose === "point" && who.way !== undefined;
+        who.age += dt;
+        const s = standing(who.stance, points && who.age % 4.4 < 3 ? who.way : him, dt, { body: points ? who.way + SHOWN : him, far, slow: who.id === "grandma" ? .8 : 1 });
+        who.node.rotation.y = s.turn;
+        who.node.userData.update(reduced ? 0 : dt, { pose: who.pose, look: s.look, aside: points ? -SHOWN : 0, nod: who.pose === "stand" && who.id === "grandma" ? .2 * clamp((4 - far) / 2, 0, 1) : undefined });
       }
     },
     // The scene at dawn is over: the sun is up.
     over() { if (time === "dawn") off?.rise(); },
-    dispose() { for (const who of persons) who.node.removeFromParent(); clear(root); },
+    // The land after this one is made before this one goes, and has them already: they are only taken out of here.
+    dispose() { for (const { node } of persons) if (node.parent === root) root.remove(node); clear(root); },
   };
 }
 function apart(p, x, z, r) {

@@ -2,9 +2,9 @@
 // where the dolphins pass in the sea beside it, and what one press of the camera does once it
 // is raised at the rail.
 // Everything here is a rule that can be checked without a screen.
-import { stations } from "./far-ship.mjs?v=kid66";
-import { WALK, clearPolygon, walk } from "./harbor-rules.mjs?v=kid66";
-import { viewTall } from "./far-hull-swim.mjs?v=kid66";
+import { stations } from "./far-ship.mjs?v=kid67";
+import { WALK, clearPolygon, walk } from "./harbor-rules.mjs?v=kid67";
+import { viewTall } from "./far-hull-swim.mjs?v=kid67";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
@@ -25,6 +25,29 @@ const along = (x, pick) => {
 // Half the boat's width at the deck there, and how far from the middle the captain's feet may go.
 export const beamAt = x => along(x, s => s[1]) * S;
 export const railAt = x => beamAt(x) * RAIL - ROOM;
+// The deck rises toward the bow and the stern, as the planks of the boat's own model do.
+export const deckAt = x => SHIP.deck + along(x, s => s[2]) * S;
+export const deckSlope = x => (deckAt(x + .3) - deckAt(x - .3)) / .6;
+// Where he is drawn: the same place, moved in from the rail by as much as the toes of a step
+// (`stride` 0 standing, 1 walking) would otherwise stand in the wood of the side.
+export function footing(p, stride = 0) {
+  const step = .4 + .28 * stride, wide = .46 - .06 * stride, sin = Math.sin(p.heading), cos = Math.cos(p.heading), at = { x: p.x, z: p.z };
+  for (const side of [-1, 1]) {
+    let most = 0, lean = 0;
+    for (const foot of [-wide, wide]) {
+      const x = p.x + sin * step + cos * foot, over = side * (p.z - cos * step + sin * foot) + .02 - beamAt(x);
+      if (over > most) { most = over; lean = (beamAt(x + .3) - beamAt(x - .3)) / .6; }
+    }
+    at.x += lean * most / (1 + lean * lean);
+    at.z -= side * most / (1 + lean * lean);
+  }
+  return at;
+}
+// How large a round shadow may be there before it shows through the planks of the side.
+export function shadeRoom(x, z) {
+  const lean = (beamAt(x + .3) - beamAt(x - .3)) / .6;
+  return Math.max(0, Math.min((beamAt(x) - Math.abs(z)) / Math.hypot(1, lean), x - stations[0][0] * S) - .03);
+}
 
 // Where the feet may be: inside the rail all round, and not in the point of the bow.
 const BOW = .3;

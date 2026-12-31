@@ -1,11 +1,11 @@
 // March, before dawn: somewhere in the dark a turtle throws sand. Then it is day, and what is written on the beach can be read: by a finger along each
 // track, a foot drawn over what has been read, and a marker for the one place where eggs lie.
-import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid66";
-import { reader } from "./ningaloo-shore-read.mjs?v=kid66";
-import { stakeTray } from "./ningaloo-shore-tray.mjs?v=kid66";
-import { company } from "./ningaloo-shore-company.mjs?v=kid66";
-import { NEST, placeAt } from "./ningaloo-shore-tracks.mjs?v=kid66";
-import { DARK, helpAt, listen, morningTracks, newDark, READ, READ_FOR, SAY, WRONG } from "./ningaloo1-tracks-rules.mjs?v=kid66";
+import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid67";
+import { reader } from "./ningaloo-shore-read.mjs?v=kid67";
+import { stakeTray } from "./ningaloo-shore-tray.mjs?v=kid67";
+import { APART, company } from "./ningaloo-shore-company.mjs?v=kid67";
+import { placeAt } from "./ningaloo-shore-tracks.mjs?v=kid67";
+import { DARK, helpAt, listen, morningTracks, newDark, READ, READ_FOR, SAY, WRONG } from "./ningaloo1-tracks-rules.mjs?v=kid67";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 
@@ -20,7 +20,7 @@ export async function open(host, { reduced = false, again = false, audio, onDone
   for (const c of crawls) sand.crawl(c);
   const friends = await company(stage, people ? [{ who: "volunteer", x: .75, z: 9, face: .3 }, { who: "joey", x: -1.05, z: 8.4, face: -.2 }] : []);
   if (stage.closed) return { close: stage.close, get state() { return { phase: "closed" }; } };
-  const joey = friends.get("joey"), { moment } = stage;
+  const joey = friends.get("joey"), volunteer = friends.get("volunteer"), { moment } = stage;
   let phase = "dark", dawn = 0, stuck = 0, helped = 0, finishing = false, found = 0, busy = true, stirred = false;
   const dark = newDark(), read = [];
   // Where the thrown sand comes down, seen for a moment in the dark at that side of the picture: for a phone without sound.
@@ -95,13 +95,10 @@ export async function open(host, { reduced = false, again = false, audio, onDone
     const { x, z } = nest.nest;
     // He goes to the side of the heap and sets it in beside the eggs, not over them.
     const from = captain.x < x ? -1 : 1;
-    stage.lead = { x: x + from * (NEST.rx + .55), z: z - .1, near: .25, fast: .9, face: from < 0 ? Math.PI / 2 : -Math.PI / 2 };
     Object.assign(look, { x, z: z - .6, left: 99 });
-    for (let t = 0; t < 1.8 && Math.hypot(captain.x - stage.lead?.x, captain.z - stage.lead?.z) > .4; t += .1) await stage.wait(.1);
-    tray.plant(x + from * .95, z + .95);
-    stage.act = { clip: "pick", time: .55, weight: .9 };
-    await stage.wait(.42);
-    stage.act = null;
+    friends.room(x + from * 1.25, from);
+    await tray.plant({ x: x + from * .95, z: z + .95 }, from);
+    if (stage.closed) return;
     sand.light(x, z, 1.9, .8);
     sound.warm();
     stage.say(SAY.found);
@@ -139,6 +136,8 @@ export async function open(host, { reduced = false, again = false, audio, onDone
   async function begin() {
     await moment("dark");
     if (stage.closed) return;
+    // "Listen": he turns to where the sand is thrown.
+    stage.toward = side * 1.35;
     busy = false;
     stage.say(SAY.dark);
   }
@@ -207,8 +206,8 @@ export async function open(host, { reduced = false, again = false, audio, onDone
       const k = look.left > 0 ? .8 : c && phase === "read" ? .72 : 0;
       if (look.left > 0) Object.assign(focus, { x: look.x, z: look.z - 2.2 }); else if (c) Object.assign(focus, { x: c.x, z: Math.max(2.4, captain.z - 2.6) });
       focus.k += (k - focus.k) * (1 - Math.exp(-3 * dt));
-      // Joey goes along behind the beach, never over the tracks.
-      if (joey && !joey.goal && phase === "read" && Math.abs(joey.x - captain.x) > 5) { const gap = GAPS.map(x => x * side).sort((a, b) => Math.abs(a - captain.x) - Math.abs(b - captain.x))[0]; if (Math.abs(gap - joey.x) > .5) joey.go(gap, 9.9); }
+      // Joey and the volunteer go along behind the beach, never over the tracks.
+      if (joey && !joey.goal && phase === "read" && Math.abs(joey.x - captain.x) > 5) { const gap = GAPS.map(x => x * side).sort((a, b) => Math.abs(a - captain.x) - Math.abs(b - captain.x))[0]; if (Math.abs(gap - joey.x) > .5) { joey.go(gap, 9.9); volunteer?.go(gap + APART, 9.9); } }
       help(dt);
       void time;
     },

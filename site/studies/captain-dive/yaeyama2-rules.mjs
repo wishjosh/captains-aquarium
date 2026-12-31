@@ -1,4 +1,4 @@
-import { own, plain, whole } from "./yaeyama-values.mjs?v=kid66";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid67";
 
 // Chapter two of Yaeyama, "the corals that turned white": its eight steps in order, what each one leaves in the record, and
 // what to do now. No page and no drawing. It keeps one part of the record of yaeyama-rules.mjs, `two`, and touches none of chapter one's.

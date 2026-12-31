@@ -1,16 +1,16 @@
 // The second chapter of Yaeyama as it is played: what the sea is like at each step and what happens there. The captain, the
 // talk, the task line, the camera and the hand scenes are the first chapter's; yaeyama-play.mjs lends them as `page` and asks
 // this file wherever the two chapters differ.
-import { CORALS, PLACES, TIDE, WALL, WEIR, setBreach, weirAt } from "./yaeyama-sea.mjs?v=kid66";
-import { ANEMONES, CORALS_AUTUMN, CORALS_LATE, CORALS_SUMMER, FALLEN, LOST_ONE, MENDED, PLACES2, PUFFER2, POSTS2, RUBBLE, PECKS, STARTS2, STATION } from "./yaeyama2-sea.mjs?v=kid66";
-import * as R from "./yaeyama2-rules.mjs?v=kid66";
-import * as H from "./yaeyama2-habits.mjs?v=kid66";
-import { createCast2 } from "./yaeyama2-cast.mjs?v=kid66";
-import { talks2, calls2, hints2, words2 } from "./yaeyama2-words.mjs?v=kid66";
-import { newWay } from "./yaeyama2-way.mjs?v=kid66";
-import { portraits } from "./reef-lines.mjs?v=kid66";
+import { CORALS, PLACES, TIDE, WALL, WEIR, setBreach, weirAt } from "./yaeyama-sea.mjs?v=kid67";
+import { ANEMONES, CORALS_AUTUMN, CORALS_LATE, CORALS_SUMMER, FALLEN, LOST_ONE, MENDED, PLACES2, PUFFER2, POSTS2, RUBBLE, PECKS, STARTS2, STATION } from "./yaeyama2-sea.mjs?v=kid67";
+import * as R from "./yaeyama2-rules.mjs?v=kid67";
+import * as H from "./yaeyama2-habits.mjs?v=kid67";
+import { createCast2 } from "./yaeyama2-cast.mjs?v=kid67";
+import { talks2, calls2, hints2, words2 } from "./yaeyama2-words.mjs?v=kid67";
+import { newWay } from "./yaeyama2-way.mjs?v=kid67";
+import { portraits } from "./reef-lines.mjs?v=kid67";
 
-export const hands2 = { coral: "./yaeyama-coral.mjs?v=kid66", net: "./yaeyama2-net.mjs?v=kid66", storm: "./yaeyama2-storm.mjs?v=kid66", wall: "./yaeyama2-wall.mjs?v=kid66", sheet: "./yaeyama2-sheet.mjs?v=kid66" };
+export const hands2 = { coral: "./yaeyama-coral.mjs?v=kid67", net: "./yaeyama2-net.mjs?v=kid67", storm: "./yaeyama2-storm.mjs?v=kid67", wall: "./yaeyama2-wall.mjs?v=kid67", sheet: "./yaeyama2-sheet.mjs?v=kid67" };
 // The water, the light and the corals of each time.
 const SPOKEN = Object.freeze({ x: CORALS[LOST_ONE].x, z: CORALS[LOST_ONE].z, wide: 1.1, tall: 1.5 });
 const SUMMER = { season: "summer", level: TIDE.full, corals: CORALS_SUMMER }, STORM = { ...SUMMER, season: "storm" };
@@ -132,7 +132,7 @@ export function secondChapter(page) {
 
   // ---- The anemones ----
   const shots = Object.fromEntries(Object.keys(ANEMONES).map(id => [id, {
-    name: R.species2[id].name, at: { x: 0, y: 0, z: 0 }, hide: [],
+    name: R.species2[id].name, at: { x: 0, y: 0, z: 0 }, over: true, hide: [],
     // From where he is, low over the sand, with the anemone filling the picture.
     shot() {
       const { rule, node } = life.hosts[id], { x, y, z } = node.position, to = Math.atan2(captain.x - rule.home.x, captain.z - rule.home.z) + .75;
@@ -278,6 +278,8 @@ export function secondChapter(page) {
       time += dt;
       age += dt;
       if (!life) return;
+      // Opened anew after the wall was built, the small fish are in it already.
+      if (two().wall && !is("wall") && life.wallFish === null) life.wallFish = 99;
       life.step(captain, dt, page.aiming ? near.who ?? after : null);
       life.shown.glitter = is("thicket", R.MEET) && !has("butterfly") && !H.butterflyBeside(life.butterfly, captain);
       life.shown.circle = is("anemone", R.MEET);

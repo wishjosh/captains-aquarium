@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import {
   algae, arrangeRocks, careKey, careStep, careStore, jobParts, shyComesOut, clearGlass, finishCare, firstCare, freshJobs, denPlan, denTaken, denSnap,
   jobsDone, meal, normalizeCare, rocks, seasonDay, sizeStage, trialDay, wipeMarks,
-} from "../site/studies/captain-dive/care-rules.mjs?v=kid66";
-import { SIDE, stroll, strolled, SWIM, swimTo } from "../site/studies/captain-dive/care-fish.mjs?v=kid66";
-import { journeyKey, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid66";
+} from "../site/studies/captain-dive/care-rules.mjs?v=kid67";
+import { SIDE, stroll, strolled, SWIM, swimTo } from "../site/studies/captain-dive/care-fish.mjs?v=kid67";
+import { journeyKey, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid67";
 
 const marks = algae.map((_, i) => i);
 const finished = { bites: [meal, meal, meal], wiped: marks, sheltered: true };

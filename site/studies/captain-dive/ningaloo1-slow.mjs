@@ -1,24 +1,24 @@
 // The slow boat over the lagoon, by hand: the thumb steers it, and how hard it pushes is how fast it goes. Quick, the water breaks and hides what is
 // under it; slow, it settles and shows who is there. The rules are in ningaloo1-slow-rules.mjs, the water in ningaloo1-slow-view.mjs.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid66";
-import { VIEW } from "./yaeyama-view.mjs?v=kid66";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid66";
-import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid66";
-import { loadLife } from "./yaeyama-life.mjs?v=kid66";
-import { KidCaptain } from "./kid-captain.mjs?v=kid66";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid66";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid66";
-import { createLagoon, DECK, HULL } from "./ningaloo1-slow-view.mjs?v=kid66";
-import { BOAT, clamp, gapTo, HEADS, helpAt, KEEP, KINDS, mix, newSlow, overGrass, seenZ, SLANT, smooth, stepSlow, WAY } from "./ningaloo1-slow-rules.mjs?v=kid66";
-import { boatSound } from "./ningaloo1-slow-sound.mjs?v=kid66";
-import { words } from "./ningaloo1-slow-words.mjs?v=kid66";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid67";
+import { VIEW } from "./yaeyama-view.mjs?v=kid67";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid67";
+import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid67";
+import { loadLife } from "./yaeyama-life.mjs?v=kid67";
+import { KidCaptain } from "./kid-captain.mjs?v=kid67";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid67";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid67";
+import { createLagoon, DECK, HULL } from "./ningaloo1-slow-view.mjs?v=kid67";
+import { BOAT, clamp, gapTo, HEADS, helpAt, KEEP, KINDS, mix, newSlow, overGrass, seenZ, SLANT, smooth, stepSlow, WAY } from "./ningaloo1-slow-rules.mjs?v=kid67";
+import { boatSound } from "./ningaloo1-slow-sound.mjs?v=kid67";
+import { words } from "./ningaloo1-slow-words.mjs?v=kid67";
 
 const { sin, cos, abs, max, min, hypot, PI, atan2 } = Math, toward = (rate, dt) => 1 - Math.exp(-rate * dt);
-const MANTA = 4.4, KID = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid66";
+const MANTA = 6.4, KID = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid67";
 let ready = null;
 function sheet() {
-  const address = new URL("ningaloo1-slow.css?v=kid66", import.meta.url).href;
+  const address = new URL("ningaloo1-slow.css?v=kid67", import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === address)) return Promise.resolve();
   const link = document.createElement("link");
   link.rel = "stylesheet";
@@ -31,7 +31,7 @@ const face = heading => PI - heading; // the rules' 0 is north; a model's nose i
 export async function open(host, { reduced = false, again = false, audio, onDone, onLeave, onMoment } = {}) {
   const [stage, make, reefFish, people, kid] = await Promise.all([
     handStage(host, { name: words.name, flat: true, pitch: VIEW.pitch, reduced, onLeave, audio }),
-    loadNingalooLife(["turtle", "manta", "dugong", "plane"]), loadLife(["cyanea"]), sceneModule(new URL("./ningaloo-people.mjs?v=kid66", import.meta.url)),
+    loadNingalooLife(["turtle", "manta", "dugong", "plane"]), loadLife(["cyanea"]), sceneModule(new URL("./ningaloo-people.mjs?v=kid67", import.meta.url)),
     new GLTFLoader().loadAsync(new URL(KID, import.meta.url).href), sheet(),
   ]);
   if (stage.closed) return { close() {}, get state() { return { mode: "closed" }; } };
@@ -39,7 +39,7 @@ export async function open(host, { reduced = false, again = false, audio, onDone
   root.classList.add("nin-slow");
 
   // ---- Who lives there ----
-  const node = { turtle: () => make("turtle", { size: 1.75 }), manta: a => make("manta", { span: MANTA, pattern: a.id === "manta1" ? 0 : 2, start: a.clock }), dugong: () => make("dugong", { long: 4.4 }) };
+  const node = { turtle: () => make("turtle", { size: 1.75 }), manta: a => make("manta", { span: MANTA, pattern: a.id === "manta1" ? 0 : 2, start: a.clock }), dugong: () => make("dugong", { long: 6 }) };
   const models = new Map(s.life.map(a => [a, node[a.kind](a)]));
   scene.add(...models.values());
   const schools = [HEADS[1], HEADS[4], HEADS[7]].map(h => { const n = reefFish("cyanea", { count: 9, length: .62 }); n.position.set(h.x - Math.sign(h.x) * .4, -.55, h.z + h.r * .35); scene.add(n); return n; });
@@ -119,7 +119,7 @@ export async function open(host, { reduced = false, again = false, audio, onDone
 
   // ---- One frame ----
   const eye = { x: s.x, z: s.z - 4, set: false }, view = { x: 6, z: 14, ahead: 4, share: .55 }, hold = { reach: 2, strength: 0 };
-  let lean = 0, look = 0, camera = 0, quick = 0, before = 0;
+  let lean = 0, look = 0, camera = 0, quick = 0, before = 0, helm = 0, was = s.heading;
   function frame(dt, now) {
     readPush();
     if (ended) push.x = push.z = 0;
@@ -167,23 +167,40 @@ export async function open(host, { reduced = false, again = false, audio, onDone
       m.rotation.set(0, face(a.heading), 0);
       if (a.kind === "turtle") { m.rotation.x = a.mode === "up" ? -.3 * sin(PI * a.up) : a.mode === "down" ? .3 * sin(PI * a.up) : 0; m.userData.update(dt, { swim: a.swim, look: clamp(.4 * sin(now * .7), -.5, .5) }); }
       else if (a.kind === "manta") { m.rotation.z = -.12; m.userData.update(dt, "glide"); }
-      else { m.userData.update(dt, { graze: a.graze, pace: a.leave > 0 ? 1 : .3 }); if (a.graze) sea.eat(a.x + sin(a.heading) * 2, a.z - cos(a.heading) * 2); }
+      else { m.userData.update(dt, { graze: a.graze, pace: a.leave > 0 ? 1 : .3 }); if (a.graze) sea.eat(a.x + sin(a.heading) * 2.7, a.z - cos(a.heading) * 2.7); }
     }
     for (const n of schools) { n.visible = abs(n.position.z - eye.z) < view.z + 4; if (n.visible) n.userData.update(dt); }
   }
   // Where a place of the boat is: `along` from its middle to the bow, `across` to its right.
   const aboard = (along, across) => ({ x: s.x + sin(s.heading) * along + cos(s.heading) * across, z: s.z - cos(s.heading) * along + sin(s.heading) * across });
+  // His right hand is on the bar of the motor. It goes to the left when the boat turns to the right, a little and not at once.
+  const HELM = { per: .2, most: .2 }; // how far the bar goes for a turn of the boat, and at most, in radians
+  const grip = new T.Vector3(), slip = new T.Vector3(), elbow = new T.Vector3(), motor = sea.boat.userData.helm, hand = rig.bones.hand_r, palm = rig.equipment.palms[1];
+  function steers(dt) {
+    helm += (clamp(turn(was, s.heading) / max(dt, .004) * HELM.per, -HELM.most, HELM.most) - helm) * toward(5, dt);
+    was = s.heading;
+    motor.rotation.y = helm;
+    sea.boat.updateWorldMatrix(false, true);
+    rig.root.updateMatrixWorld(true);
+    if (!slip.lengthSq()) hand.getWorldPosition(slip).sub(palm.getWorldPosition(grip));
+    motor.localToWorld(grip.copy(motor.userData.grip)).add(slip);
+    elbow.set(cos(s.heading) * .8 - sin(s.heading) * .5, -.6, sin(s.heading) * .8 + cos(s.heading) * .5);
+    rig.body.reach("r", grip, elbow, 1);
+    rig.root.updateMatrixWorld(true);
+    hand.getWorldPosition(slip).sub(palm.getWorldPosition(grip));
+  }
   function drawCrew(dt, now, near) {
-    const bob = sea.boat.position.y, seat = aboard(-1.32, -.04), bow = aboard(.62, 0);
+    const bob = sea.boat.position.y, seat = aboard(-1.32, -.04), bow = aboard(.36, -.44);
     Object.assign(actor, { x: seat.x, y: DECK + bob + CAPTAIN.feet, z: seat.z, heading: s.heading });
     rig.draw(actor, now, dt, 0, 0);
-    // Joey looks at whoever is near, and takes a picture while the boat lies still.
+    steers(dt);
+    // Joey stands on the free floor beside the bench, looks at whoever is near, and takes a picture while the boat lies still.
     const who = near && s.stir < .5 ? near.a : null, want = who ? clamp(turn(s.heading, atan2(who.x - bow.x, -(who.z - bow.z))), -1.9, 1.9) : 0;
     lean += (want - lean) * toward(2.6, dt);
     camera += ((who && s.speed < 1 ? 1 : 0) - camera) * toward(2, dt);
     joey.position.set(bow.x, DECK + bob, bow.z);
     joey.rotation.y = face(s.heading + lean * .8);
-    joey.userData.update(dt, { pose: s.mode === "end" && s.t > 2.6 && s.t < 6 ? "point" : "stand", look: -lean * .3, nod: who ? .32 : 0, camera: camera > .5 ? 1 : 0 });
+    joey.userData.update(dt, { pose: s.mode === "end" && s.t > 2.6 && s.t < 6 ? "point" : "stand", look: -lean * .3, nod: who ? .32 : 0, camera: camera > .5 ? 1 : 0, deck: sea.boat });
   }
   const turn = (a, b) => atan2(sin(b - a), cos(b - a));
   function drawPlane(dt) {

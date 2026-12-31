@@ -1,9 +1,9 @@
 // Small fish that go about together, each kind baked to four draws however many there are:
 // young mottled spinefoot, silver and nearly clear, and the blue devils' group of one male and his females.
 import * as T from "./runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { createSeasonalFish } from "./seasonal-fish-models.mjs?v=kid66";
-import { createCoastalSchool } from "./coastal-fish-school.mjs?v=kid66";
-import { createYaeyamaSchool } from "./yaeyama-fish.mjs?v=kid66";
+import { createSeasonalFish } from "./seasonal-fish-models.mjs?v=kid67";
+import { createCoastalSchool } from "./coastal-fish-school.mjs?v=kid67";
+import { createYaeyamaSchool } from "./yaeyama-fish.mjs?v=kid67";
 
 const { PI, sin, cos, exp } = Math, seed = n => { const v = sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 

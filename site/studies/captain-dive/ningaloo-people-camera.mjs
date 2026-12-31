@@ -1,13 +1,13 @@
 // Joey's camera on its strap. It hangs before the chest and rises to the eye, and the strap follows it: one small mesh whose corners are set again each time.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid66";
+import { paint } from "./palette.mjs?v=kid67";
 
 const LOOK = paint.ningalooPeople.camera, mix = (a, b, t) => a + (b - a) * t;
 const BODY = [.128, .078, .040], STEPS = 7, WIDE = .0085;
 // In the measure of the wearer, 1 tall: where it hangs, and where it is held to the eye.
-const LOW = [0, .528, .128], HIGH = [0, .780, .200], TILT = [.16, 0];
+const LOW = [0, .528, .128], HIGH = [0, .780, .200], TILT = [.16, 0], LEAN = .035;
 
-export function hungCamera(unit) {
+export function hungCamera(unit, skeleton) {
   const solid = [], colours = [], c = new T.Color();
   function add(shape, tint) {
     const g = shape.index ? shape.toNonIndexed() : shape, p = g.attributes.position;
@@ -35,14 +35,16 @@ export function hungCamera(unit) {
   mesh.frustumCulled = false;
   const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), chest = new T.Vector3(), neck = new T.Matrix4(), inverse = new T.Matrix4(), one = new T.Vector3(1, 1, 1), middle = new T.Vector3();
   const line = [], hold = { l: new T.Vector3(), r: new T.Vector3() };
-  let rest = null;
+  // The chest and the head as the model has them, leaning on by as much as LEAN: from there the places above are reckoned, however the wearer stands.
+  const bind = name => skeleton.boneInverses[skeleton.bones.findIndex(b => b.name === name)], lean = new T.Matrix4().copy(bind("spine_01")).invert().multiply(m.makeRotationX(LEAN)).multiply(bind("spine_01"));
+  const restOf = name => new T.Matrix4().makeScale(unit, unit, unit).multiply(lean).multiply(new T.Matrix4().copy(bind(name)).invert()).invert();
+  const rest = { spine: restOf("spine_03"), head: restOf("Head") };
   return {
     mesh, triangles: (body + ribbon) / 3,
     // `up`: 0 on the strap, 1 at the eye. It rides on the chest, and at the eye on the head.
     pose(root, bones, up, time) {
       inverse.copy(root.matrixWorld).invert();
       const spine = bones.spine_03, head = bones.Head;
-      rest ??= { spine: new T.Matrix4().copy(root.matrixWorld).invert().multiply(spine.matrixWorld).invert(), head: new T.Matrix4().copy(root.matrixWorld).invert().multiply(head.matrixWorld).invert() };
       neck.copy(inverse).multiply(spine.matrixWorld).multiply(rest.spine);
       chest.fromArray(LOW).multiplyScalar(unit).applyMatrix4(neck);
       const nod = m.copy(inverse).multiply(head.matrixWorld).multiply(rest.head);
@@ -65,7 +67,8 @@ export function hungCamera(unit) {
           // Over the collar bone and along the chest, or hanging in a loop.
           a.z += unit * (Math.sin(Math.PI * Math.min(1, t * 1.15)) * mix(.030, .058, up));
           a.y -= unit * Math.sin(Math.PI * t) * mix(-.006, .085, up);
-          a.x += s * unit * Math.sin(Math.PI * t) * .010;
+          // Raised, the loop hangs between the two arms.
+          a.x += s * unit * Math.sin(Math.PI * t) * mix(.010, -.050, up);
           line.push(a);
         }
         for (let i = 0; i < STEPS; i++) for (const turn of [[1, 0], [0, 1]]) {

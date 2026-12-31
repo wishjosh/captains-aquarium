@@ -13,7 +13,7 @@ globalThis.fetch = async request => {
   opened.push(url);
   return new Response(readFileSync(fileURLToPath(url.split('?')[0])));
 };
-const { loadLife2 } = await import('../site/studies/captain-dive/yaeyama2-life.mjs?v=kid66');
+const { loadLife2 } = await import('../site/studies/captain-dive/yaeyama2-life.mjs?v=kid67');
 const FISH = ['ocellaris', 'clarkii', 'idol', 'butterfly', 'cleaner'], BEDS = ['anemoneLong', 'anemoneCarpet'];
 const make = await loadLife2([...FISH, ...BEDS]), firstRead = opened.length;
 
@@ -91,7 +91,7 @@ test('two idols swim side by side, noses the same way', () => {
   const pair = run(make('idol', { count: 2 }), 'swim', 2), [a, b] = pair.userData.fish;
   assert.equal(pair.userData.count, 2);
   assert.equal(cost(pair).draws, 4);
-  assert.ok(Math.abs(a.position.x - b.position.x) > .8);
+  assert.ok(Math.abs(a.position.x - b.position.x) > .64 * a.userData.length);
   assert.ok(Math.abs(a.rotation.y - b.rotation.y) < .15);
 });
 

@@ -1,8 +1,11 @@
 /* What Palau's page has besides that of Yaeyama: who stands beside Jin in a talk, and the sun's way over the curtain. */
 #talk-near { right: 5%; bottom: 0; width: min(27%, 15.6dvh); transform: translateY(10%); }
+/* From the eyes to the chin she is as large as Jin, and her chin stays above the name. */
+#talk[data-other="grandma"] #talk-near { width: min(33%, 19.3dvh); transform: none; }
 #talk[data-side="left"] #talk-near { filter: brightness(.81) saturate(.84) drop-shadow(0 5px 6px var(--cast)); opacity: .94; }
-#talk:not([data-who="morgan"]) .talk-wave { display: none; }
-#talk[data-who="ranger"] .talk-label, #talk[data-who="researcher"] .talk-label, #talk[data-who="fisher"] .talk-label { right: 50%; transform: translateX(50%); }
+#talk:not([data-who="morgan"], .unseen) .talk-wave { display: none; }
+#talk .talk-label { width: max-content; white-space: nowrap; }
+#talk.unseen .talk-label { right: 50%; transform: translateX(50%); }
 
 .palau #season { transition: none; }
 .palau #season[data-time="noon"] { background: linear-gradient(var(--water), var(--sky)); }

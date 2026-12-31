@@ -1,9 +1,9 @@
 // A grown green turtle, the mother that comes up the beach at night and that he meets in the shallow water. The body is the turtle of the Okinawa sea
 // (far-turtle.mjs), turned to look along +Z and joined into one mesh with round eyes, so it is one draw. In the sea her front flippers beat like wings;
 // on the sand both of them reach out and pull together, which is what leaves the green turtle's even track.
-import { createTurtle as seaTurtle } from "./far-turtle.mjs?v=kid66";
-import { T, sculpt, skinMaterial, costOf, disposer, clamp, mix, ease } from "./ningaloo-life-shape.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { createTurtle as seaTurtle } from "./far-turtle.mjs?v=kid67";
+import { T, sculpt, skinMaterial, costOf, disposer, clamp, mix, ease, between } from "./ningaloo-life-shape.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const LOOK = paint.ningalooLife.turtle;
 // The colours of the first model and the roles they take here.
@@ -32,7 +32,7 @@ function shape() {
   lay(shell, 0, 0); lay(head, 3, 0);
   // Its own left is +X here, where the first model's left is -Z.
   lay(frontL, 1, 1); lay(frontR, 1, -1); lay(rearL, 2, 1); lay(rearR, 2, -1);
-  s.eyes([.121, .072 + LIFT, .706], [.058, .080, .067], { across: 14, down: 9, skin: [6, 3, 0, 0] });
+  s.eyes([.121, .072 + LIFT, .706], [.058, .080, .067], { segments: 18, skin: [6, 3, 0, 0], rim: between(LOOK.skin, LOOK.mouth, .5), rimSkin: [3, 0, 0, 0], out: [1, .3, .2] });
   return made = s.geometry();
 }
 // wing: how high the flippers beat, how far they are swept back, how far they reach ahead on the sand, how far their tips are pressed down.

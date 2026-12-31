@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { GLTFLoader } from '../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66';
-import { createSnapperClay } from '../site/studies/faceted-habitat/snapper-clay-model.mjs?v=kid66';
-import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid66';
-import { createGardenResident } from '../site/studies/faceted-habitat/garden-resident.mjs?v=kid66';
-import { prepareSpeciesAsset } from '../site/studies/faceted-habitat/runtime/species-fish.js?v=kid66';
-import { SPECIES_INFO } from '../site/studies/faceted-habitat/runtime/species.js?v=kid66';
-import { reefSizes } from '../site/studies/captain-dive/reef-size.mjs?v=kid66';
+import { GLTFLoader } from '../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67';
+import { createSnapperClay } from '../site/studies/faceted-habitat/snapper-clay-model.mjs?v=kid67';
+import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid67';
+import { createGardenResident } from '../site/studies/faceted-habitat/garden-resident.mjs?v=kid67';
+import { prepareSpeciesAsset } from '../site/studies/faceted-habitat/runtime/species-fish.js?v=kid67';
+import { SPECIES_INFO } from '../site/studies/faceted-habitat/runtime/species.js?v=kid67';
+import { reefSizes, puffRadius } from '../site/studies/captain-dive/reef-size.mjs?v=kid67';
+import { Ray, Vector3 } from '../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
 
 const read = path => { const f = readFileSync(new URL(path, import.meta.url)); return f.buffer.slice(f.byteOffset, f.byteOffset + f.length); };
 const snapper = await new GLTFLoader().parseAsync(read('../site/studies/faceted-habitat/assets/RedSnapper-source.glb'), '');
@@ -113,6 +114,98 @@ test('the porcupinefish has one dorsal and one anal fin in front of the tail sta
   } finally {
     fish.root.userData.dispose?.();
   }
+});
+
+// The puffer as it is drawn: every corner after swelling and swimming, by part. `still`: without its swimming.
+function swollen(root, k, beat = 0, still = false) {
+  root.userData.setSwell(k);
+  if (still) root.userData.setSwim(0);
+  root.userData.update(beat);
+  root.updateMatrixWorld(true);
+  const parts = {};
+  root.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    o.skeleton.update();
+    parts[o.name] = Array.from({ length: o.geometry.attributes.position.count }, (_, i) => o.getVertexPosition(i, new Vector3()).applyMatrix4(o.matrixWorld));
+  });
+  return parts;
+}
+// Its skin alone: the largest piece of the back and of the belly, as corners and faces.
+function skinOf(root) {
+  return ['Cube002', 'Cube002_1'].map(name => {
+    const g = root.getObjectByName(name).geometry, index = [...g.index.array], p = g.attributes.position, up = Array.from({ length: p.count }, (_, i) => i), first = new Map();
+    const top = i => { while (up[i] !== i) i = up[i]; return i; };
+    for (let i = 0; i < p.count; i++) { const at = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(4)).join(); if (first.has(at)) up[top(i)] = top(first.get(at)); else first.set(at, i); }
+    for (let i = 0; i < index.length; i += 3) { up[top(index[i])] = top(index[i + 1]); up[top(index[i])] = top(index[i + 2]); }
+    const sizes = new Map(), spines = [];
+    for (let i = 0; i < p.count; i++) sizes.set(top(i), [...sizes.get(top(i)) ?? [], i]);
+    const all = [...sizes.values()].sort((a, b) => b.length - a.length);
+    for (const one of all) if (one.length === 57) spines.push(one);
+    const skin = new Set(all[0]), faces = [];
+    for (let i = 0; i < index.length; i += 3) if (skin.has(index[i])) faces.push(index.slice(i, i + 3));
+    return { name, faces, spines, corners: all[0] };
+  });
+}
+
+test('blown up, only the body of the porcupinefish becomes a ball, and its spines stand out of it', () => {
+  const root = createGardenResident(puffer).root;
+  try {
+    const skin = skinOf(root), calm = swollen(root, 0, 0, true), ball = swollen(root, 1, 0, true);
+    const size = list => ['x', 'y', 'z'].map(axis => Math.max(...list.map(p => p[axis])) - Math.min(...list.map(p => p[axis])));
+    // In front of the tail stalk, seen from the side: from two thirds as high as long to a ball.
+    const body = parts => skin.flatMap(({ name, corners }) => corners.filter(i => root.getObjectByName(name).geometry.attributes.position.getZ(i) > -1.5).map(i => parts[name][i]));
+    const [, high0, long0] = size(body(calm)), [wide, high, long] = size(body(ball)), whole = size(Object.values(calm).flat())[2];
+    assert.ok(high0 / long0 < .82 && high / long > .95 && high / long < 1.06 && wide / long > .95 && wide / long < 1.06, [high0 / long0, high / long, wide / long].join());
+    assert.ok(Math.abs(long / whole - 1) < .08, 'as wide as the calm fish is long: ' + long / whole);
+    // Eyes, fins and tail keep their size, and go outward.
+    for (const name of ['Cube002_3', 'Cube001', 'Cube001_1']) {
+      const side = parts => parts[name].filter((_, i) => root.getObjectByName(name).geometry.attributes.position.getX(i) > 0), a = side(calm), b = side(ball);
+      size(a).forEach((n, i) => assert.ok(Math.abs(size(b)[i] / n - 1) < .03, name + ' ' + size(b)[i] / n));
+      assert.ok(Math.max(...b.map(p => p.x)) > Math.max(...a.map(p => p.x)) + .02, name);
+    }
+    const fins = 'Garden puffer dorsal and anal fins', length = list => list[0].distanceTo(list[10]);
+    assert.ok(Math.abs(length(ball[fins]) / length(calm[fins]) - 1) < .02);
+    // Each spine shows half as much again to twice as much over the skin, and stands straight out of it.
+    const ray = new Ray(), hit = new Vector3();
+    const shows = (parts, name, ids) => {
+      const tip = ids.map(i => parts[name][i]).reduce((a, p) => p.length() > a.length() ? p : a), root = ids.map(i => parts[name][i]).reduce((a, p) => p.length() < a.length() ? p : a);
+      ray.origin.set(0, 0, 0).lerp(root, .5);
+      ray.direction.copy(tip).sub(ray.origin).normalize();
+      for (const { name, faces } of skin) for (const [i, j, l] of faces) if (ray.intersectTriangle(parts[name][i], parts[name][j], parts[name][l], false, hit)) return { out: tip.distanceTo(hit), way: tip.clone().sub(root).normalize(), foot: hit.clone() };
+      throw Error('a spine misses the skin');
+    };
+    const [lowest, highest] = [1, 2].map(axis => Math.min(...body(ball).map(p => p.getComponent(axis)))), centre = new Vector3(0, lowest + high / 2, highest + long / 2), grown = [];
+    for (const { name, spines } of skin) for (const ids of spines) {
+      const before = shows(calm, name, ids), after = shows(ball, name, ids);
+      grown.push(after.out / before.out);
+      assert.ok(after.way.dot(after.foot.sub(centre).normalize()) > .97, 'stands straight out');
+    }
+    assert.equal(grown.length, 32);
+    assert.ok(Math.min(...grown) > 1.4 && Math.max(...grown) < 2.2, grown.map(n => n.toFixed(2)).join());
+  } finally { root.userData.dispose(); }
+});
+
+test('no face of the porcupinefish turns over or tears on its way to a ball, and all of it stays in the bubble', () => {
+  const root = createGardenResident(puffer).root, skin = skinOf(root), a = new Vector3(), b = new Vector3(), scale = 1.45 * .94;
+  try {
+    for (let step = 0; step <= 10; step++) for (const beat of [0, .5, .6, .7]) {
+      const k = step / 10, parts = swollen(root, k, beat), inside = new Vector3(0, .04, -.05);
+      for (const { name, faces } of skin) {
+        const rest = root.getObjectByName(name).geometry.attributes.position;
+        for (const [i, j, l] of faces) {
+          // The lips and the hollow of the mouth fold inward on the calm fish too.
+          if (rest.getZ(i) > 1.1 && Math.abs(rest.getX(i)) < .3) continue;
+          const p = parts[name], normal = a.copy(p[j]).sub(p[i]).cross(b.copy(p[l]).sub(p[i]));
+          assert.ok(normal.length() > 1e-6, 'a face shrinks to nothing');
+          if (rest.getZ(i) > -1.3) assert.ok(normal.normalize().dot(b.copy(p[i]).sub(inside).normalize()) > -.05, `${name} ${i} at ${k}`);
+        }
+      }
+      // Back and belly part nowhere: the corners they shared stay one.
+      const at = new Map(), calmAt = (name, i) => { const p = root.getObjectByName(name).geometry.attributes.position; return [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(4)).join(); };
+      for (const { name, corners } of skin) for (const i of corners) { const key = calmAt(name, i), p = parts[name][i]; if (at.has(key)) assert.ok(at.get(key).distanceTo(p) < .02, 'a seam opens at ' + k); else at.set(key, p); }
+      for (const p of Object.values(parts).flat()) assert.ok(p.length() * scale <= puffRadius(k) + .004, `${k} reaches ${p.length() * scale}`);
+    }
+  } finally { root.userData.dispose(); }
 });
 
 test('the game builds the grouper from the free model and no longer from the snapper rig', () => {

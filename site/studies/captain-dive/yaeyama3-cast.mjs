@@ -1,9 +1,9 @@
 // The two small pools at the weir and the patch of rubble between them.
-import { T, LOOK } from "./yaeyama-view.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { bottom, seed } from "./yaeyama-sea.mjs?v=kid66";
-import { loadLife3 } from "./yaeyama3-life.mjs?v=kid66";
-import { STONES, HOLLOWS, newParrot, newLionfish, newOctopus } from "./yaeyama3-habits.mjs?v=kid66";
+import { T, LOOK } from "./yaeyama-view.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { bottom, seed, solids, treads } from "./yaeyama-sea.mjs?v=kid67";
+import { loadLife3 } from "./yaeyama3-life.mjs?v=kid67";
+import { STONES, HOLLOWS, newParrot, newLionfish, newOctopus } from "./yaeyama3-habits.mjs?v=kid67";
 
 export async function winterCast(view, cast, signal) {
   const make = await loadLife3(["parrot", "lionfish2", "octopus", "octopusStone"]);
@@ -47,9 +47,12 @@ export async function winterCast(view, cast, signal) {
     rocks.setMatrixAt(i, pose.matrix);
     rocks.setColorAt(i, tint.set(colour ?? LOOK.stones[n % LOOK.stones.length]));
   }
-  // Two quiet pockets in the lee of stones at the edge of the water.
+  // Two quiet pockets in the lee of stones at the edge of the water. He goes round the great ones and steps over the low ones.
   rocks.count = 0;
+  const round = [], low = [];
   for (const { x, z } of HOLLOWS) {
+    round.push({ x: x - .62, z: z - .66, r: .52 }, { x: x + .32, z: z - .82, r: .48 }, { x: x + .99, z: z - .36, r: .34 });
+    low.push({ x: x + .76, z: z + .59, r: .24, top: .27 }, { x: x - .8, z: z + .52, r: .2, top: .22 });
     rock(x - .62, z - .66, 1.32, 1.12, 1.4, 1);
     rock(x + .32, z - .82, 1.22, .87, 1.35, 2);
     rock(x + .99, z - .36, .92, .75, .9, 0);
@@ -70,9 +73,21 @@ export async function winterCast(view, cast, signal) {
       rock(x + .11 * Math.cos(t), z - .11 * Math.sin(t), .23, .13, .09, n, undefined, t, colour);
     }
   }
+  solids.push(...round);
+  treads.push(...low);
+  // While the octopus is looked for, each of its places has a stone on it, or the animal itself.
+  const heaps = STONES.map(({ x, z }) => ({ x, z, r: .42 }));
+  let heaped = false;
+  const leave = (list, some) => { for (const one of some) if (list.includes(one)) list.splice(list.indexOf(one), 1); };
+  function heap(on) {
+    if (on === heaped) return;
+    heaped = on;
+    if (on) solids.push(...heaps); else leave(solids, heaps);
+  }
   function draw(shade, time, dt, step) {
     group.visible = true;
     const searching = step === "octopus";
+    heap(searching);
     small.visible = wake.visible = searching;
     if (!searching) for (const rock of stones) rock.visible = false;
     sleeper.visible = cast.onScreen(parrot);
@@ -118,6 +133,9 @@ export async function winterCast(view, cast, signal) {
   }
   return { parrot, lionfish, octopus, draw,
     close() {
+      heap(false);
+      leave(solids, round);
+      leave(treads, low);
       Object.assign(cast.goat, away[0]);
       Object.assign(cast.puffer, away[1]);
       group.removeFromParent();

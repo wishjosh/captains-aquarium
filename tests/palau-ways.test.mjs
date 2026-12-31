@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readdir, readFile } from "node:fs/promises";
-import * as R from "../site/studies/captain-dive/palau-rules.mjs?v=kid66";
-import { cards, last, offers, places, talks, tasks, times, words } from "../site/studies/captain-dive/palau-words.mjs?v=kid66";
-import { collect, keepWords, pack, replace, snapshot, summary, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid66";
-import { clearJourney, isRecordName } from "../site/studies/captain-dive/reef-settings.mjs?v=kid66";
-import { againRecord as okinawa, okinawaOver, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid66";
-import { finish4, found } from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid66";
-import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid66";
+import * as R from "../site/studies/captain-dive/palau-rules.mjs?v=kid67";
+import { cards, last, offers, places, talks, tasks, times, words } from "../site/studies/captain-dive/palau-words.mjs?v=kid67";
+import { collect, keepWords, pack, replace, snapshot, summary, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid67";
+import { clearJourney, isRecordName } from "../site/studies/captain-dive/reef-settings.mjs?v=kid67";
+import { againRecord as okinawa, okinawaOver, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid67";
+import { finish4, found } from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid67";
+import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid67";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url), text = name => readFile(new URL(name, dir), "utf8");
 function store(entries = {}) {
@@ -58,13 +58,13 @@ test("one file alone writes the day, and it names no record of the seas before",
   }
 });
 test("the check room opens every scene of the day at its own step, in a record that holds nothing else", () => {
-  const all = items.filter(item => groups.find(group => group.id === item.group).stage === "palau");
+  const all = items.filter(item => item.kind !== "life" && groups.find(group => group.id === item.group).stage === "palau");
   // The room of light in the aquarium comes last: it opens with the whole day done, and is no scene of the day.
   const mine = all.filter(item => item.seed.palau !== "done"), rooms = all.filter(item => item.seed.palau === "done");
   assert.deepEqual(rooms.map(item => item.address), ["palau-light.html"]);
   assert.equal(all.at(-1), rooms[0]);
   assert.deepEqual(mine.map(item => item.seed.palau), R.scenes.map(scene => scene.id));
-  assert.deepEqual(groups.filter(group => group.stage === "palau").map(group => group.label), ["1장", "2장", "3장", "4장", "5장"]);
+  assert.deepEqual(groups.filter(group => group.stage === "palau").map(group => group.label), ["1장", "2장", "3장", "4장", "5장", "생물"]);
   for (const item of mine) {
     const { localStorage } = makeRecords(item), id = item.seed.palau;
     assert.deepEqual([...localStorage.keys()], [R.palauKey]);
@@ -95,7 +95,7 @@ test("a talk is five lines at the most, and every line fits its window", () => {
   }
 });
 test("who has no picture says who that is, and a count short of the fisherman's is not called all of them", async () => {
-  const { COUNT } = await import("../site/studies/captain-dive/palau2-rules.mjs?v=kid66"), first = who => said.flatMap(([, lines]) => lines).find(([one]) => one === who)[1];
+  const { COUNT } = await import("../site/studies/captain-dive/palau2-rules.mjs?v=kid67"), first = who => said.flatMap(([, lines]) => lines).find(([one]) => one === who)[1];
   assert.match(first("fisher"), /어부예요/u);
   assert.match(first("ranger"), /레인저예요/u);
   assert.match(first("researcher"), /연구자예요/u);

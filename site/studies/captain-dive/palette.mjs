@@ -115,9 +115,11 @@ export const paint = Object.freeze({
   okinawaNight: {
     sand: "#598fe5", deep: "#1c699e", silver: "#cefbff", beam: "#6cedff", blue: "#271c63",
     lamp: "#ffdca6", lampInWater: "#ffe9d2", lampEdge: "#ffb27c", shade: "#22397e",
-    grandfather: { skin: "#f7b577", beard: "#fff6ec", cap: "#52afa9", band: "#424576", boots: "#734537",
-      shirt: "#fff4dc", vest: "#ff9c2f", pocket: "#ffcb57", iris: "#402a2b" },
   },
+  // Grandfather (grandpa-body.mjs), in the colours of his picture. Low: what is folded under or lies in the shade of a piece.
+  grandfather: { skin: "#f7b577", ear: "#e5925f", nose: "#f0a068", eye: "#33261f", mouth: "#a5473a", tongue: "#ee8f80", beard: "#f3f6ff", beardLow: "#c4c8e0",
+    cap: "#52afa9", capLow: "#3c8e92", band: "#4c5186", bandLow: "#393d69", stitch: "#f3e6cd", patch: "#a3a8e0", shirt: "#fff1d8", shirtLow: "#e2cfb2",
+    vest: "#f79c38", vestLow: "#dd8129", pocket: "#fdb052", pocketLow: "#e98f30", button: "#f6deaa", trousers: "#5868a4", trousersLow: "#45528a", boots: "#8a5a40", bootsLow: "#6d4633", sole: "#dcb98f" },
   // The hand lamp: a brass frame round clear yellow glass, as in Grandfather's picture, with a cloth cap to draw down over it.
   lantern: { brass: "#b98436", brassLight: "#e8bb62", brassDark: "#7d5528", glass: "#ffdc7a", core: "#fffadc", halo: "#ffcf7d", cloth: "#4c62b4", clothFold: "#6f86d4", trim: "#f4a08c" },
   // A coral that lost its colour is clean white with cool lilac shade, never the cream of sand or the grey of stone;
@@ -221,6 +223,8 @@ export const paint = Object.freeze({
     glow: ["#ffdcae", "#cffff0", "#ffb36e", "#8798cc"], air: ["#5a6494", "#5f80aa", "#6b5a8a", "#36456f"], wall: ["#a3a4cf", "#9596c3", "#b4b3d6"], floor: ["#8587b5", "#7f81b0", "#8b8dbb"], foot: "#6d6f9f", body: ["#dcd8ea", "#a7a3c4"], door: ["#5b679e", "#28335f"],
     dot: "#fff0b0", dotRim: "#ff9d1f", halo: "#ffb347", sun: "#fff6d4", sunRim: "#ffb03a", ember: ["#ffc98f", "#f0935c"], way: "#fff0c4", net: "#e9fff2", lamp: "#dfe4ff", beam: "#fff1cf",
     frame: "#fff6e2", sea: ["#8fdcd8", "#5fb7d8"], fish: "#4fa79b", fishLow: "#a9d6a0", lip: "#ffd0a0", ink: "#4d4460", sand: ["#51609e", "#e9cf9c"], cucumber: "#8a6a58", spot: "#c9a37f", star: "#fff3c4" },
+  // The two who look at it: top, bottoms, trim, shoes, hat.
+  palauVisitors: { adult: ["#c3e2e2", "#e9d6b2", "#fff1d6", "#f0937e"], child: ["#b4d589", "#6f86c9", "#fff1d6", "#fff1d6", "#f6bf92"] },
   // Sils' drawing of the lake through the day, in crayon colours: paper: the leaf, rim: the woods round it, shade: what they throw on the water, flock: the jellyfish.
   palauNote: { paper: "#fffaf0", rim: ["#7fbf8f", "#96cf98", "#68ad86"], water: ["#c9f0dc", "#a9e2cc"], noon: ["#d5f4e2", "#b5e8d4"], late: ["#f6ecc4", "#d8e3b8"], dark: ["#4f6fa8", "#3c5590"], shade: "#5fa88f",
     sun: "#ffc93f", sunRim: "#ff9f45", star: "#fff3c4", flock: "#ffc247", flockRim: "#f0983a", line: "#5a4a42", soft: "#c9b79c", calm: "#4f9fc4", fish: "#e2675a", grass: "#6fae78", tiny: "#3f7fd6", tinyMark: "#ff9a4a" },
@@ -228,6 +232,8 @@ export const paint = Object.freeze({
   palauPhoto: { high: "#2f4f7c", low: "#16284c", dot: "#e6f1fa" },
   // The promise, and what is shaken out of the pocket into a tin: deck, leaf: the paper, ink, stamp, cloth: the pocket, tin, grain: the sand of Yaeyama with its small stars.
   palauPromise: { deck: ["#d29356", "#c58a53", "#d8a066"], seam: "#a8713f", leaf: "#fffaf0", leafEdge: "#ecdcc0", ink: "#4a5f8f", stamp: "#4fa79a", cloth: ["#3f6f86", "#355f75", "#4f8299"], tin: "#c9d3d8", tinDark: "#8fa0aa", grain: ["#fff1d6", "#f3dcb2", "#ffe3c4", "#e9cfa2"] },
+  // The grandmother of Palau: her top as in her talking picture (talk-palau-grandma), and its folds.
+  palauPeople: { grandma: { top: "#86647c", topLow: "#684c62" } },
   // The dive into the Mariana Trench, seen from the side. water: [metres, the top of the picture, its foot], navy at the last and never black.
   // light: what falls on the submersible at that depth. lamp: its own light; lampWater: the water that light stands in; answer: the sea's blue answer.
   mariana: {

@@ -1,14 +1,14 @@
 // The winter dive off Kume Island as it is played: over the water behind a curtain, along the great rock to the cleft where white dots
 // shine, the search by hand (yaeyama5-look.mjs), and back. He may leave at any time and come again; Yaeyama is as he left it.
-import { STARTS } from "./yaeyama-sea.mjs?v=kid66";
-import { createKume } from "./yaeyama5-rock.mjs?v=kid66";
-import { kumeFish } from "./yaeyama5-fish.mjs?v=kid66";
-import { DOTS, LEVEL, LOOK_IN, NAGI, START, bottom, ease, ground } from "./yaeyama5-land.mjs?v=kid66";
-import { retrySceneLoad, sceneModule } from "./yaeyama-load.mjs?v=kid66";
-import * as R from "./yaeyama5-rules.mjs?v=kid66";
-import { hints5, talks5, words5 } from "./yaeyama5-words.mjs?v=kid66";
+import { STARTS } from "./yaeyama-sea.mjs?v=kid67";
+import { createKume } from "./yaeyama5-rock.mjs?v=kid67";
+import { kumeFish } from "./yaeyama5-fish.mjs?v=kid67";
+import { DOTS, LEVEL, LOOK_IN, NAGI, START, bottom, ease, ground } from "./yaeyama5-land.mjs?v=kid67";
+import { retrySceneLoad, sceneModule } from "./yaeyama-load.mjs?v=kid67";
+import * as R from "./yaeyama5-rules.mjs?v=kid67";
+import { hints5, talks5, words5 } from "./yaeyama5-words.mjs?v=kid67";
 
-const hands = { look: "./yaeyama5-look.mjs?v=kid66" };
+const hands = { look: "./yaeyama5-look.mjs?v=kid67" };
 // Where he is: here, or back in Yaeyama with this still to be done. The record does not say it, for that is shared by every page that is
 // open and never goes back. The address of the page does, so that a page opened again shows the sea it showed before.
 function whereabouts(again) {
@@ -49,7 +49,7 @@ export function bonusChapter(page) {
     if (!trip) {
       trip = new AbortController();
       const { signal } = trip;
-      if (!glass) page.loadScene(() => Promise.all([sceneModule(new URL(hands.look, import.meta.url)), styled("yaeyama5-look.css?v=kid66"), styled("yaeyama5.css?v=kid66")]), signal).then(got => { glass ||= !!got; });
+      if (!glass) page.loadScene(() => Promise.all([sceneModule(new URL(hands.look, import.meta.url)), styled("yaeyama5-look.css?v=kid67"), styled("yaeyama5.css?v=kid67")]), signal).then(got => { glass ||= !!got; });
       if (!fish) trip.fish = retrySceneLoad(() => kumeFish(cast), { signal }).then(made => { if (made && !fish) { fish = made; rock.root.add(...made.nodes); } });
     }
     return Promise.race([trip.fish, new Promise(done => setTimeout(done, 4000))]);
@@ -142,13 +142,8 @@ export function bonusChapter(page) {
     draw(time, dt) {
       if (!open) return;
       // The page hides the weir and all that lives there; of them only Nagi has come along.
-      const { nagi } = cast, watch = glimmer > .5 ? DOTS : captain, to = Math.atan2(watch.x - nagi.x, nagi.z - watch.z);
-      const turn = Math.atan2(Math.sin(to - nagi.heading), Math.cos(to - nagi.heading));
-      nagi.heading += turn * (1 - Math.exp(-2.4 * dt));
-      nagi.node.visible = true;
-      nagi.node.position.set(nagi.x, bottom(nagi.x, nagi.z) + .06, nagi.z);
-      nagi.node.rotation.set(0, Math.PI - nagi.heading, 0);
-      nagi.node.userData.update(dt, { look: -.55 * turn, nod: glimmer > .5 ? .1 : 0 });
+      const { nagi } = cast;
+      cast.dive(glimmer > .5 ? DOTS : captain, bottom(nagi.x, nagi.z), time, dt, glimmer > .5 ? .1 : 0);
       rock.draw(time, glimmer);
       fish?.draw(time, dt);
     },

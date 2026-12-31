@@ -2,18 +2,18 @@
 // to four: the captain walks the deck, the dolphins pass in the water beside it, and the view
 // follows the captain without ever turning. At the rail the camera is raised, and the far sea
 // of `far-deck-lens.mjs` takes the screen until the photograph is taken.
-import { T } from "./reef-world.mjs?v=kid66";
-import { createShip, cross, stations } from "./far-ship.mjs?v=kid66";
-import { createDolphin } from "./far-dolphin.mjs?v=kid66";
-import { brighten } from "./far-mesh.mjs?v=kid66";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid66";
-import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid66";
-import { softLight } from "./far-turtle-sea.mjs?v=kid66";
-import { viewTall } from "./far-hull-swim.mjs?v=kid66";
-import { lensSea } from "./far-deck-lens.mjs?v=kid66";
-import { SHIP, VIEW, leanFor } from "./far-deck-rules.mjs?v=kid66";
-import { cameraModel } from "./reef-restore-work.mjs?v=kid66";
-import { paint, glsl } from "./palette.mjs?v=kid66";
+import { T } from "./reef-world.mjs?v=kid67";
+import { createShip, cross, stations } from "./far-ship.mjs?v=kid67";
+import { createDolphin } from "./far-dolphin.mjs?v=kid67";
+import { brighten } from "./far-mesh.mjs?v=kid67";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid67";
+import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid67";
+import { softLight } from "./far-turtle-sea.mjs?v=kid67";
+import { viewTall } from "./far-hull-swim.mjs?v=kid67";
+import { lensSea } from "./far-deck-lens.mjs?v=kid67";
+import { SHIP, VIEW, deckAt, deckSlope, footing, leanFor, shadeRoom } from "./far-deck-rules.mjs?v=kid67";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid67";
+import { paint, glsl } from "./palette.mjs?v=kid67";
 
 // The dolphins are as long beside the boat as they are in life.
 export const DOLPHIN = 1.6;
@@ -136,17 +136,11 @@ export function deckSea({ renderer, canvas, captain, keep }) {
   captain.action = null;
   // Out of the water the captain wears no bubble, as on the small boat.
   const land = new LandCaptain(null, crew, captain);
-  // The camera he brings up at the rail, between his two hands.
-  const held = cameraModel(T);
-  held.visible = false;
-  held.scale.setScalar(1.5);
-  crew.add(held);
-  const blob = mesh(scene, new T.CircleGeometry(.62, 20), new T.MeshBasicMaterial({
+  const SHADE = .62, blob = mesh(scene, new T.CircleGeometry(SHADE, 20).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({
     color: "#3a2416", transparent: true, opacity: .3, depthWrite: false }), 0, SHIP.deck + .03, 0);
-  blob.rotation.x = -Math.PI / 2;
 
   const eye = new T.OrthographicCamera(-5, 5, 9, -9, .5, 160);
-  const centre = vec(), want = vec(), offset = vec(...OFFSET), projected = vec(), point = vec();
+  const centre = vec(), want = vec(), offset = vec(...OFFSET), projected = vec(), point = vec(), up = vec(0, 1, 0);
   let placed = false, warm = 0;
   const lean = vec(), leanTo = vec();
   const sunTan = { value: 0 };
@@ -177,7 +171,7 @@ export function deckSea({ renderer, canvas, captain, keep }) {
       const most = VIEW.rate * dt, gap = point.length();
       lean.addScaledVector(point, gap > most ? most / gap : 1);
     }
-    want.set(p.x + lean.x, SHIP.deck, p.z + lean.z);
+    want.set(p.x + lean.x, deckAt(p.x), p.z + lean.z);
     if (!placed) centre.copy(want);
     else {
       point.copy(centre).lerp(want, 1 - Math.exp(-8 * dt)).sub(centre);
@@ -189,18 +183,24 @@ export function deckSea({ renderer, canvas, captain, keep }) {
     eye.lookAt(centre);
     eye.updateMatrixWorld();
   }
-  function drawCaptain(pose, time) {
+  // By the rail he is drawn a little further in, so that no toe goes through the wood. He turns
+  // faster than a body can shift, so this follows in a few frames.
+  const inward = vec();
+  let drawnAt = null;
+  function drawCaptain(walker, time) {
+    const at = footing(walker, walker.moving);
+    inward.lerp(point.set(at.x - walker.x, 0, at.z - walker.z), drawnAt === null ? 1 : 1 - Math.exp(-10 * Math.min(.1, Math.max(0, time - drawnAt))));
+    drawnAt = time;
+    const pose = { ...walker, x: walker.x + inward.x, z: walker.z + inward.z }, floor = deckAt(pose.x);
     land.draw(pose, time);
-    land.root.position.y += SHIP.deck;
+    land.root.position.y += floor;
     land.root.updateMatrixWorld(true);
-    blob.position.x = pose.x;
-    blob.position.z = pose.z;
-    held.visible = (pose.hold ?? 0) > .25;
-    if (held.visible) {
-      held.position.copy(land.hands[0]).add(land.hands[1]).multiplyScalar(.5);
-      held.position.y += .08;
-      held.rotation.y = -pose.heading;
-    }
+    // The camera he brings up at the rail is the one of every other sea, in his two hands.
+    cameraGesture(T, captain, pose.camera ?? 0);
+    // His shadow lies along the planks and stays on them.
+    blob.position.set(pose.x, floor + .03, pose.z);
+    blob.quaternion.setFromUnitVectors(up, point.set(-deckSlope(pose.x), 1, 0).normalize());
+    blob.scale.setScalar(Math.min(1, shadeRoom(pose.x, pose.z) / SHADE));
   }
   function project(pos) {
     projected.set(pos.x, pos.y ?? 0, pos.z).project(eye);
@@ -263,5 +263,5 @@ export function deckSea({ renderer, canvas, captain, keep }) {
     raise(on) { through = on; },
     get centre() { return centre; },
     // The swimmer goes back to the other seas as it came.
-    close() { for (const action of Object.values(land.actions)) action.stop(); } };
+    close() { hideHandCamera(captain); for (const action of Object.values(land.actions)) action.stop(); } };
 }

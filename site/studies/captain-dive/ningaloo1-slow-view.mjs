@@ -1,11 +1,11 @@
 // The lagoon of Ningaloo seen from above, at the slant of all the captain's seas: sand, sea grass and corals under a little water, the reef's gap and
 // the deep blue behind it. Over it lies the face of the water: still, it lets everything be seen; stirred by the boat it breaks into bright shards.
-import { T } from "./yaeyama-view.mjs?v=kid66";
-import { pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid66";
-import { dinghyHull } from "./reef-dinghy.mjs?v=kid66";
-import { DINGHY_LAYOUT } from "./reef-dinghy-layout.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { BEDS, bottom, clamp, grassAt, HEADS, laneAt, mix, seed, seenZ, smooth, WAY } from "./ningaloo1-slow-rules.mjs?v=kid66";
+import { T } from "./yaeyama-view.mjs?v=kid67";
+import { pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid67";
+import { dinghyHull } from "./reef-dinghy.mjs?v=kid67";
+import { DINGHY_LAYOUT } from "./reef-dinghy-layout.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { BEDS, bottom, clamp, grassAt, HEADS, laneAt, mix, seed, seenZ, smooth, WAY } from "./ningaloo1-slow-rules.mjs?v=kid67";
 
 export const LOOK = paint.ningalooLagoon;
 export const HULL = 1.25, DECK = DINGHY_LAYOUT.deck * HULL;
@@ -245,23 +245,36 @@ function motes(time) {
 }
 
 // ---- The boat and the buoys: both from the game ----
+// The motor turns about its own middle with the bar the captain steers it by; `grip`: where his palm is on it.
+function motor() {
+  const b = pieces(), foot = new T.Vector3(.1, .08, 0), grip = new T.Vector3(.62, .08, .29), way = grip.clone().sub(foot), far = way.length(), bar = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), way.normalize()), one = new T.Vector3(1, 1, 1);
+  const on = (k, long, wide, tint) => b.add(new T.CylinderGeometry(wide, wide, long, 6), tint, new T.Matrix4().compose(foot.clone().addScaledVector(way, k), bar, one));
+  b.add(new T.BoxGeometry(.45, .52, .62), paint.dinghy.motor, put(-.03, -.3, 0));
+  b.add(new T.BoxGeometry(.46, .15, .64), paint.dinghy.motorCap, put(-.03, 0, 0));
+  on(far / 2, far, .035, paint.dinghy.motorCap);
+  on(far, .24, .055, paint.dinghy.motor);
+  const mesh = b.mesh();
+  mesh.name = "motor";
+  mesh.position.set(-1.92, .74, 0);
+  mesh.userData.grip = grip;
+  return mesh;
+}
 export function boat() {
   const b = pieces(), hull = dinghyHull(() => ({
     quad(a, c, d, e, tint) { const face = new T.BufferGeometry(); face.setAttribute("position", new T.Float32BufferAttribute([...a, ...c, ...d, ...d, ...e, ...a], 3)); b.add(face, tint); },
     part(g, x, y, z, tint) { b.add(g, tint, put(x, y, z)); },
     finish() {
-      b.add(new T.BoxGeometry(.45, .52, .62), paint.dinghy.motor, put(-1.95, .44, 0));
-      b.add(new T.BoxGeometry(.46, .15, .64), paint.dinghy.motorCap, put(-1.95, .74, 0));
-      b.add(new T.CylinderGeometry(.04, .04, .62, 6), paint.dinghy.motorCap, put(-1.55, .8, -.06, 0, 0, 1.4));
       b.add(new T.TorusGeometry(.27, .095, 8, 20), paint.buoy.float, put(1.28, .62, -.02, 1.45, 0, 0));
       for (let i = 0; i < 4; i++) b.add(new T.TorusGeometry(.27, .101, 8, 4, .4), paint.buoy.band, put(1.28, .62, -.02, 1.45, 0, i * 1.57));
       return b.mesh({ side: T.DoubleSide });
     },
   })), root = new T.Group();
+  hull.add(motor());
   hull.scale.setScalar(HULL);
   hull.rotation.y = PI / 2;
   root.add(hull);
   root.name = "boat";
+  root.userData.helm = hull.children[0];
   return root;
 }
 function buoys() {

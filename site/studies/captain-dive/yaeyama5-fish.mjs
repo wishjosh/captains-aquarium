@@ -1,12 +1,12 @@
 // The few fish about the great rock off Kume Island. All of them swim in the chapters before too.
-import { T } from "./yaeyama-view.mjs?v=kid66";
-import { loadLife2 } from "./yaeyama2-life.mjs?v=kid66";
-import { HEIGHT, wallAt } from "./yaeyama5-land.mjs?v=kid66";
+import { T } from "./yaeyama-view.mjs?v=kid67";
+import { loadLife2 } from "./yaeyama2-life.mjs?v=kid67";
+import { HEIGHT, wallAt } from "./yaeyama5-land.mjs?v=kid67";
 
 const FEW = 11;
 export async function kumeFish(cast) {
   const life = await loadLife2(["idol", "butterfly"]);
-  const pair = [life("idol", { length: .95 }), life("idol", { length: .86 })], fly = life("butterfly", { length: .8 }), blue = cast.makeLife("cyanea", { count: FEW });
+  const pair = [life("idol", { length: 1.03 }), life("idol", { length: .97 })], fly = life("butterfly", { length: .8 }), blue = cast.makeLife("cyanea", { count: FEW });
   const pose = new T.Object3D();
   const swim = (node, dt, x, y, z, dx, dz, roll = 0) => { node.position.set(x, y, z); node.rotation.set(0, Math.atan2(dx, dz), roll); node.userData.update(dt, "swim"); };
   return {

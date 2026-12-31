@@ -1,8 +1,8 @@
 // The night at the outer reef: three corners of the reef that were photographed at noon, who was there by day, and who comes out there after
 // dark. The day fish slip into the gaps of the corals and the big-eyed red ones come out of theirs. A great ring on the water sends them
 // back in; when it is quiet they come out again. No page, no drawing.
-import { strengthAt, passes } from "./palau-ripple-rules.mjs?v=kid66";
-import { LANDMARKS, OUT, WAY, ease, flat, spot } from "./palau2-land.mjs?v=kid66";
+import { strengthAt, passes } from "./palau-ripple-rules.mjs?v=kid67";
+import { LANDMARKS, OUT, WAY, ease, flat, spot } from "./palau2-land.mjs?v=kid67";
 
 export const NIGHT = Object.freeze({
   dusk: 6.5,        // how long the light takes to go
@@ -10,7 +10,7 @@ export const NIGHT = Object.freeze({
   wary: .42,        // a ring this strong sends them in
   hide: 2.6,        // how long they stay there once the water is quiet
   calm: .3,
-  size: 1.2,
+  size: .88,
 });
 // `day`: who was there at noon. `many`: how many come at night.
 const WHO = { tiers: { day: "butterfly", many: 2 }, row: { day: "idol", many: 3 }, violet: { day: "wrasse", many: 4 } };

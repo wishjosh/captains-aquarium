@@ -1,12 +1,12 @@
 // The mantas' rock as it is played: he waits on the sand beside it, keeps still, and one of them comes over his head.
 // thirdChapter opens the place, tells it each frame what is going on, and asks it for the mark, the hint and the picture.
-import { T } from "./yaeyama-view.mjs?v=kid66";
-import { ground, bottom, GREAT, LOW, WAIT, START, LEVEL } from "./yaeyama3-land.mjs?v=kid66";
-import * as H from "./yaeyama3-manta-habits.mjs?v=kid66";
-import { loadManta } from "./yaeyama3-manta.mjs?v=kid66";
-import { createRock } from "./yaeyama3-rock.mjs?v=kid66";
-import { loadLife2 } from "./yaeyama2-life.mjs?v=kid66";
-import { mantaWords as words } from "./yaeyama3-manta-words.mjs?v=kid66";
+import { T } from "./yaeyama-view.mjs?v=kid67";
+import { ground, bottom, GREAT, LOW, WAIT, START, LEVEL } from "./yaeyama3-land.mjs?v=kid67";
+import * as H from "./yaeyama3-manta-habits.mjs?v=kid67";
+import { loadManta } from "./yaeyama3-manta.mjs?v=kid67";
+import { createRock } from "./yaeyama3-rock.mjs?v=kid67";
+import { loadLife2 } from "./yaeyama2-life.mjs?v=kid67";
+import { mantaWords as words } from "./yaeyama3-manta-words.mjs?v=kid67";
 
 // Beside him they are as large as grown mantas beside a child.
 export const SPANS = Object.freeze([6.4, 5.4]), PATTERNS_HERE = Object.freeze([0, 2]);
@@ -20,7 +20,7 @@ export async function mantaRock(page, met) {
   const nodes = SPANS.map((span, i) => make("manta", { span, pattern: PATTERNS_HERE[i], start: i * 2.6 })), place = createRock(view, nodes);
   const wrasses = H.CLEANERS.map((_, i) => life("cleaner", { length: .78 - .06 * i }));
   // A few that live about the rock: a pair of idols, a butterflyfish, and the small blue ones over the corals.
-  const pair = [life("idol", { length: .95 }), life("idol", { length: .88 })], fly = life("butterfly", { length: .85 }), blue = cast.makeLife("cyanea", { count: 9 });
+  const pair = [life("idol", { length: 1.03 }), life("idol", { length: .97 })], fly = life("butterfly", { length: .85 }), blue = cast.makeLife("cyanea", { count: 9 });
   const all = [...nodes, ...wrasses, ...pair, fly, blue];
   place.root.add(...all);
   let sea = H.newMantas(), cleaners = H.newCleaners(), open = false, said = {}, pushed = 0, mine = PATTERNS_HERE[0], home = null;
@@ -125,12 +125,7 @@ export async function mantaRock(page, met) {
       if (!open) return;
       // setGround hides the weir and its cast. Bring only Nagi back beside the low rock.
       const { nagi } = cast, watch = sea.stage === "none" ? captain : H.mantaOver(sea) ?? GREAT;
-      const to = Math.atan2(watch.x - nagi.x, nagi.z - watch.z);
-      const turn = Math.atan2(Math.sin(to - nagi.heading), Math.cos(to - nagi.heading));
-      nagi.heading += turn * (1 - Math.exp(-2.4 * dt));
-      nagi.node.visible = true;
-      set(nagi.node, nagi.x, bottom(nagi.x, nagi.z), nagi.z, nagi.heading);
-      nagi.node.userData.update(dt, { look: -.55 * turn, nod: sea.stage === "none" ? 0 : -.35 });
+      cast.dive(watch, bottom(nagi.x, nagi.z), time, dt, sea.stage === "none" ? 0 : -.35);
       sea.mantas.forEach((m, i) => {
         const node = nodes[i];
         // High up in the light only its shadow is in the picture.

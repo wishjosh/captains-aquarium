@@ -1,26 +1,30 @@
-import { createWorld } from "./reef-world.mjs?v=kid66";
-import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid66";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid66";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid66";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid66";
-import { steerFine } from "./reef-aim.mjs?v=kid66";
-import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid66";
-import { restoreScenery } from "./reef-robot.mjs?v=kid66";
-import { portraits } from "./reef-lines.mjs?v=kid66";
-import { talkBox } from "./reef-talk.mjs?v=kid66";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid66";
+import { createWorld } from "./reef-world.mjs?v=kid67";
+import { bareRocks, faceSubject } from "./reef-compare.mjs?v=kid67";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid67";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, swim } from "./reef-motion.mjs?v=kid67";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid67";
+import { steerFine } from "./reef-aim.mjs?v=kid67";
+import { outcrops, phase, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid67";
+import { restoreScenery } from "./reef-robot.mjs?v=kid67";
+import { portraits } from "./reef-lines.mjs?v=kid67";
+import { talkBox } from "./reef-talk.mjs?v=kid67";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid67";
 import { FIELD, growth, LAST_CALL, lines, newPartner, newRound, patches, pick, queuePick, reachFor, ROUND, solid, stepPartner, stepRound,
-  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid66";
-import { clearPassage, nearestTouch, swimRoute } from "./urchin-touch.mjs?v=kid66";
-import { kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid66";
-import { haenyeo } from "./haenyeo.mjs?v=kid66";
-import { forestStore } from "./forest-rules.mjs?v=kid66";
-import { kelpForest } from "./forest-view.mjs?v=kid66";
-import { visit } from "./jeju-visit.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+  urchinOpen, urchinStore } from "./urchin-rules.mjs?v=kid67";
+import { clearPassage, nearestTouch, swimRoute } from "./urchin-touch.mjs?v=kid67";
+import { kelpGarden, netBasket, urchinField } from "./urchin-view.mjs?v=kid67";
+import { haenyeo } from "./haenyeo.mjs?v=kid67";
+import { forestStore } from "./forest-rules.mjs?v=kid67";
+import { kelpForest } from "./forest-view.mjs?v=kid67";
+import { visit } from "./jeju-visit.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const $ = id => document.getElementById(id);
 const GUIDE = "큰 성게를 눌러 담아요.";
+// Seconds the captain is seen to take over turning to the urchin he picks.
+const TURN = .22;
+const turnBy = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+const ease = u => { const t = Math.max(0, Math.min(1, u)); return t * t * (3 - 2 * t); };
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
 const storage = () => trial ? sessionStorage : localStorage;
 const restored = trial ? null : restoreStore(storage).read();
@@ -64,7 +68,7 @@ async function open() {
     item.mount.visible = item.tablet.visible = item.kelp.visible = planted;
     item.kelp.scale.setScalar(restored?.phase >= phase.revisit || trial ? 1 : .57);
   });
-  const garden = kelpGarden(world), field = urchinField(world), partner = await haenyeo(world), basket = netBasket(world);
+  const garden = kelpGarden(world), field = urchinField(world), partner = await haenyeo(world), basket = netBasket(world, true);
   garden.set(record.total);
   // The forest he has looked after stands on the same rock.
   const forest = kelpForest(world);
@@ -89,7 +93,8 @@ async function open() {
   let stage = "ready", time = 0, last = performance.now(), round, player, mate, touch = null, turn = null;
   let saidUntil = 0, endAge = 0, view = null, grownFrom = null, grownTo = null, wake = 0;
   let gathering = null, waypoint = null, routeGoal = null, legs = [], spots = [], keyboard = false, suggested = null;
-  const handTarget = new world.T.Vector3(), handPole = new world.T.Vector3();
+  const handTarget = new world.T.Vector3(), handPole = new world.T.Vector3(), belt = new world.T.Vector3(), left = new world.T.Vector3();
+  let facing = 0;
   const keys = new Set();
   const onScreen = p => world.onRadarPlane(p, player.y);
   const depth = p => -routeDepth(p.z, p.x);
@@ -146,7 +151,9 @@ async function open() {
     hint.hidden = true;
     if (said.textContent === GUIDE) say("");
     turn = { spot: onScreen(target), age: 0 };
-    gathering = { target, age: 0 };
+    // The hand on the side the urchin lies picks it up, and keeps at it while he turns.
+    const beside = (target.x - player.x) * Math.cos(player.heading) + (target.z - player.z) * Math.sin(player.heading);
+    gathering = { target, age: 0, from: player.heading, side: beside >= 0 ? 1 : -1 };
     field.fly(target);
     audio.tone(420 + Math.min(round.mine, 40) * 9, 760 + Math.min(round.mine, 40) * 9, .1, .13);
     const chip = $("urchin-basket");
@@ -302,12 +309,12 @@ async function open() {
     beds.sway(time);
     garden.sway(time);
     forest.sway(time);
-    const right = Math.cos(player.heading), ahead = Math.sin(player.heading);
     partner.draw(mate, depth(mate) - .1, dt, time, round.theirs);
-    basket.set(player.x - right * .62 - ahead * .25, player.y - .3, player.z - ahead * .62 + right * .25, round.mine, time);
     field.draw(round, dt, time, basket.at, partner.basket.at);
     world.follow(view ?? player, dt);
-    const pose = gathering ? { ...player, bend: .17 * Math.sin(Math.PI * gathering.age / .43), hands: reachUrchin } : player;
+    // The rules turn him to the urchin almost at once. The picture takes TURN seconds over it.
+    facing = gathering ? gathering.from + turnBy(gathering.from, player.heading) * ease(gathering.age / TURN) : player.heading;
+    const pose = { ...player, heading: facing, bend: .001 + (gathering ? .17 * Math.sin(Math.PI * gathering.age / .43) : 0), hands: atWork };
     world.draw(pose, time, dt, false, 1, 0, boat);
     world.radar.visible = false;
     if (stage === "play") {
@@ -319,10 +326,23 @@ async function open() {
       showHint();
     }
   }
+  // Both hands are free to swim and to pick: the basket hangs from his belt, by his left hip, and
+  // drifts back a little as he swims. The haenyeo, who works more slowly, holds hers.
+  function atWork(captain) {
+    if (gathering) reachUrchin(captain);
+    const { bones, root } = captain;
+    root.updateMatrixWorld(true);
+    bones.thigh_l.getWorldPosition(left).sub(bones.thigh_r.getWorldPosition(belt)).setY(0).normalize();
+    bones.pelvis.getWorldPosition(belt);
+    const drift = .12 + .1 * Math.min(1, Math.hypot(player.vx, player.vz) / 2.5);
+    // Behind him is a quarter turn on from his left.
+    basket.set(belt.x + left.x * .64 + left.z * drift, belt.y - .2, belt.z + left.z * .64 - left.x * drift, round.mine, time);
+    belt.addScaledVector(left, .25);
+    belt.y += .09;
+    basket.tie(belt, left.negate());
+  }
   function reachUrchin(captain) {
-    const { target, age } = gathering, rightX = Math.cos(player.heading), rightZ = Math.sin(player.heading);
-    const right = (target.x - player.x) * rightX + (target.z - player.z) * rightZ;
-    const side = right >= 0 ? "r" : "l", sign = right >= 0 ? 1 : -1;
+    const { target, age, side: sign } = gathering, rightX = Math.cos(facing), rightZ = Math.sin(facing), side = sign > 0 ? "r" : "l";
     handTarget.set(target.x + .19 * rightX * sign, target.y + .2, target.z + .19 * rightZ * sign);
     handPole.set(rightX * sign, -.75, rightZ * sign);
     const weight = Math.min(1, age / .13, (.43 - age) / .25);

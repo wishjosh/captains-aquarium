@@ -1,20 +1,23 @@
-import { createWorld } from "./reef-world.mjs?v=kid66";
-import { bareRocks } from "./reef-compare.mjs?v=kid66";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid66";
-import { boatPlace, newPatrol, newSwimmer } from "./reef-motion.mjs?v=kid66";
-import { outcrops, restoreSites } from "./reef-restore-state.mjs?v=kid66";
-import { restoreScenery } from "./reef-robot.mjs?v=kid66";
-import { floorOf, makeCove } from "./reef-homecoming.mjs?v=kid66";
-import { route } from "./homecoming-rules.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { createWorld } from "./reef-world.mjs?v=kid67";
+import { bareRocks } from "./reef-compare.mjs?v=kid67";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid67";
+import { boatPlace, CAPTAIN, newPatrol, newSwimmer, rocks, slideRocks } from "./reef-motion.mjs?v=kid67";
+import { outcrops, restoreSites } from "./reef-restore-state.mjs?v=kid67";
+import { restoreScenery } from "./reef-robot.mjs?v=kid67";
+import { courseOf, coveRock, makeCove } from "./reef-homecoming.mjs?v=kid67";
+import { strokeStep } from "./kid-stroke.mjs?v=kid67";
+import { route } from "./homecoming-rules.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const ease = v => { const u = Math.min(1, Math.max(0, v)); return u * u * (3 - 2 * u); };
 const lerp = (a,b,t) => a + (b-a)*t;
 // About two thirds of the dive's own pace: unhurried with the bubble beside him, and at the cove in some twelve seconds.
 export const swimSpeed = 2.4;
 
-// The mark stands at the captain's own height: where the two meet on the screen, the captain has arrived.
-const SWIM_HEIGHT = 1.45, ARRIVE = 1.9;
+const ARRIVE = 1.9;
+const STONES = [...outcrops, coveRock];
+// Where the bubble goes along: abreast of him and a little behind, clear of his stroke whichever way he heads.
+const BESIDE = Object.freeze({ aside: 1.55, up: .32, back: .25 });
 export async function homeSea(canvas, checkpoint) {
   const world = await createWorld(canvas, false, true, bareRocks);
   const { T, scene } = world;
@@ -59,10 +62,12 @@ export async function homeSea(canvas, checkpoint) {
   const start = route[checkpoint - 1];
   player.x = start.x;
   player.z = start.z;
-  player.y = floorOf(player.x, player.z) + 1.53;
+  player.y = courseOf(player.x, player.z);
   player.air = 1;
-  bubble.set(player.x + 1.27, player.y + .29, player.z + .53);
-  let time = 0, waypoint = checkpoint, ready = false;
+  let time = 0, waypoint = checkpoint, ready = false, side = player.heading;
+  const beside = () => new T.Vector3(player.x + BESIDE.aside * Math.cos(side) - BESIDE.back * Math.sin(player.heading), player.y + BESIDE.up,
+    player.z + BESIDE.aside * Math.sin(side) + BESIDE.back * Math.cos(player.heading));
+  bubble.copy(beside());
 
   function movement(dx, dz, dt) {
     const speed = Math.min(1, Math.hypot(dx,dz));
@@ -71,13 +76,17 @@ export async function homeSea(canvas, checkpoint) {
     player.vz = lerp(player.vz, dz * swimSpeed, mix);
     player.x = Math.max(-12, Math.min(12, player.x + player.vx * dt));
     player.z = Math.max(-28, Math.min(8, player.z + player.vz * dt));
-    const y = floorOf(player.x, player.z) + SWIM_HEIGHT;
-    player.y = lerp(player.y, y, mix * .36);
+    // Off the way there are rocks as high as he swims. He goes round them, as in the open sea.
+    slideRocks(player, CAPTAIN.padding, rocks);
+    slideRocks(player, CAPTAIN.padding, STONES);
+    player.y = lerp(player.y, courseOf(player.x, player.z), mix * .36);
     if (speed > .04) {
       const wanted = Math.atan2(dx, -dz), gap = wanted - player.heading;
       player.heading += Math.atan2(Math.sin(gap),Math.cos(gap))*mix;
     }
     player.cruise = lerp(player.cruise, speed,mix);
+    // The kick clock of the open sea. It moves his arms and legs only: the pace here stays even.
+    if (dt) strokeStep(player, dx, dz, dt);
   }
 
   function putFish(dt) {
@@ -100,7 +109,10 @@ export async function homeSea(canvas, checkpoint) {
       if (waypoint===route.length-1) ready=true;
       else waypoint++;
     }
-    bubble.lerp(new T.Vector3(player.x+1.30,player.y+.32,player.z+.53),1-Math.exp(-dt*6));
+    // It comes round to whichever of his two sides is nearer, so that turning back leaves it where it is.
+    const round = 2 * (player.heading - side);
+    side += Math.atan2(Math.sin(round),Math.cos(round)) / 2 * (1-Math.exp(-dt*4));
+    bubble.lerp(beside(),1-Math.exp(-dt*6));
     shell.position.copy(bubble);
     rim.position.copy(bubble);
     putFish(dt);
@@ -117,7 +129,8 @@ export async function homeSea(canvas, checkpoint) {
   return {
     draw, bubbleBox, player,
     resize:()=>world.resize(),
-    target:()=>world.project({ ...route[waypoint],y:floorOf(route[waypoint].x,route[waypoint].z)+SWIM_HEIGHT }),
+    // The mark stands at the captain's own height: where the two meet on the screen, the captain has arrived.
+    target:()=>world.project({ ...route[waypoint],y:courseOf(route[waypoint].x,route[waypoint].z) }),
     get ready() { return ready; }, get waypoint() { return waypoint; },
   };
 }

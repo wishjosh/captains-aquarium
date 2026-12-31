@@ -1,45 +1,48 @@
 // Yaeyama as it is played. The first chapter, "the weir at low tide": the captain walks where the water is shallow and swims where it is
 // deep, and does the nine steps of yaeyama-rules.mjs one after another. The record has a key of its own; Jeju's are not touched.
 // Each later chapter supplies the same set of scene hooks to this page. See secondChapter.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid66";
-import { createView, LOOK } from "./yaeyama-view.mjs?v=kid66";
-import { seaCaptain } from "./sea-captain.mjs?v=kid66";
-import { seaStick } from "./sea-stick.mjs?v=kid66";
-import { seaRing } from "./sea-ring.mjs?v=kid66";
-import { enableTap, seaCurtain, seaCut, seaHands, seaSheet } from "./sea-cover.mjs?v=kid66";
-import { loadReefModels } from "./reef-fish.mjs?v=kid66";
-import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid66";
-import { seaCamera } from "./yaeyama-photo.mjs?v=kid66";
-import { photoView, sideOf } from "./far-turtle-swim.mjs?v=kid66";
-import { STARTS, PLACES, TIDE, FISH, bottom, depthAt, groundUnder, keepClear, newFloater, swim, blocked, weirAt, WEIR, nextOnWay, wayLength } from "./yaeyama-sea.mjs?v=kid66";
-import * as R from "./yaeyama-rules.mjs?v=kid66";
-import * as H from "./yaeyama-habits.mjs?v=kid66";
-import { talks, reasonTalk, calls, hints, seen, words } from "./yaeyama-words.mjs?v=kid66";
-import { yaeyamaTalk } from "./yaeyama-talk.mjs?v=kid66";
-import { yaeyamaNote, portraits, cardOf, key as makeKey } from "./yaeyama-note.mjs?v=kid66";
-import { createCast } from "./yaeyama-cast.mjs?v=kid66";
-import { otherGround } from "./yaeyama-ground.mjs?v=kid66";
-import { canStart2, isStep2, start2 } from "./yaeyama2-rules.mjs?v=kid66";
-import { canStart3, isStep3, start3 } from "./yaeyama3-rules.mjs?v=kid66";
-import { canStart4, isStep4, start4 } from "./yaeyama4-rules.mjs?v=kid66";
-import { canStart5, isStep5, start5 } from "./yaeyama5-rules.mjs?v=kid66";
-import { seen3, words3 } from "./yaeyama3-words.mjs?v=kid66";
-import { seen4, words4 } from "./yaeyama4-words.mjs?v=kid66";
-import { thirdChapter } from "./yaeyama3-play.mjs?v=kid66";
-import { fourthChapter } from "./yaeyama4-play.mjs?v=kid66";
-import { bonusChapter } from "./yaeyama5-play.mjs?v=kid66";
-import { seen5 } from "./yaeyama5-words.mjs?v=kid66";
-import { secondChapter } from "./yaeyama2-play.mjs?v=kid66";
-import { seen2, words2 } from "./yaeyama2-words.mjs?v=kid66";
-import { seaPick } from "./sea-pick.mjs?v=kid66";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid67";
+import { createView, LOOK } from "./yaeyama-view.mjs?v=kid67";
+import { seaCaptain } from "./sea-captain.mjs?v=kid67";
+import { seaStick } from "./sea-stick.mjs?v=kid67";
+import { seaRing } from "./sea-ring.mjs?v=kid67";
+import { enableTap, seaCurtain, seaCut, seaHands, seaSheet } from "./sea-cover.mjs?v=kid67";
+import { loadReefModels } from "./reef-fish.mjs?v=kid67";
+import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid67";
+import { seaCamera } from "./yaeyama-photo.mjs?v=kid67";
+import { photoView, sideOf } from "./far-turtle-swim.mjs?v=kid67";
+import { STARTS, PLACES, TIDE, FISH, bottom, depthAt, groundUnder, keepClear, newFloater, swim, blocked, weirAt, WEIR, nextOnWay, wayLength, afloat, footing, wallShut, people, gently } from "./yaeyama-sea.mjs?v=kid67";
+import * as R from "./yaeyama-rules.mjs?v=kid67";
+import * as H from "./yaeyama-habits.mjs?v=kid67";
+import { talks, reasonTalk, calls, hints, seen, words } from "./yaeyama-words.mjs?v=kid67";
+import { yaeyamaTalk } from "./yaeyama-talk.mjs?v=kid67";
+import { yaeyamaNote, portraits, cardOf, key as makeKey } from "./yaeyama-note.mjs?v=kid67";
+import { createCast } from "./yaeyama-cast.mjs?v=kid67";
+import { otherGround } from "./yaeyama-ground.mjs?v=kid67";
+import { canStart2, isStep2, start2 } from "./yaeyama2-rules.mjs?v=kid67";
+import { canStart3, isStep3, start3 } from "./yaeyama3-rules.mjs?v=kid67";
+import { canStart4, isStep4, start4 } from "./yaeyama4-rules.mjs?v=kid67";
+import { canStart5, isStep5, start5 } from "./yaeyama5-rules.mjs?v=kid67";
+import { seen3, words3 } from "./yaeyama3-words.mjs?v=kid67";
+import { seen4, words4 } from "./yaeyama4-words.mjs?v=kid67";
+import { thirdChapter } from "./yaeyama3-play.mjs?v=kid67";
+import { fourthChapter } from "./yaeyama4-play.mjs?v=kid67";
+import { bonusChapter } from "./yaeyama5-play.mjs?v=kid67";
+import { seen5 } from "./yaeyama5-words.mjs?v=kid67";
+import { secondChapter } from "./yaeyama2-play.mjs?v=kid67";
+import { seen2, words2 } from "./yaeyama2-words.mjs?v=kid67";
+import { seaPick } from "./sea-pick.mjs?v=kid67";
+import { heeded, headingTo, turnRound, TURN } from "./yaeyama-heed.mjs?v=kid67";
+import { bowlHands, holdFrom, stepUp, BOWL } from "./yaeyama-bowl.mjs?v=kid67";
+import { GRANDFATHER } from "./yaeyama3-lantern.mjs?v=kid67";
 
 const $ = id => document.getElementById(id);
 const canvas = $("water"), hud = $("hud"), stick = $("stick"), meter = $("track-meter"), grip = $("grip"), later = $("later"), call = $("call"), sheet = $("sheet");
-const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid66";
+const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid67";
 const query = new URLSearchParams(location.search);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const gapTo = p => Math.hypot(captain.x - p.x, captain.z - p.z);
+const gapTo = p => Math.hypot(captain.x - p.x, captain.z - p.z), turnFrom = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 const view = createView(canvas), nightLighting = "lamp" in view;
 const loader = new GLTFLoader();
@@ -51,10 +54,12 @@ const [asset, snapper, reefFish] = await Promise.all([
 const cast = await createCast(view, snapper);
 // The shore, its animals and Nagi predate the rig. A different seabed can hide them as a set.
 const shore = view.scene.children.filter(node => !node.isLight);
-const weir = { bottom, groundUnder, newFloater, swim, keepClear, blocked, depthAt };
+const weir = { bottom, groundUnder, newFloater, swim, keepClear, blocked, depthAt, afloat, footing, shelves: wallShut };
+// Nagi in the water, wherever the page has put her: a swimmer goes round her.
+people.push(cast.nagi.body);
 let terrain = weir, hiddenShore = [];
 function setGround(value = null) {
-  terrain = value ? otherGround(value) : weir;
+  terrain = value ? otherGround({ ...value, people, turns: gently }) : weir;
   if (value && !hiddenShore.length) {
     hiddenShore = shore.filter(node => node.visible);
     for (const node of hiddenShore) node.visible = false;
@@ -64,7 +69,7 @@ function setGround(value = null) {
     showRock();
   }
 }
-const body = seaCaptain(asset, view, { terrain: () => terrain, shade: LOOK.shade }), { captain, rig, helmetParts, place } = body;
+const body = seaCaptain(asset, view, { terrain: () => terrain, shade: LOOK.shade, foam: LOOK.foam }), { captain, rig, helmetParts, place } = body;
 const audio = new CaptureAudio();
 addEventListener("pointerdown", () => audio.unlock(), { capture: true });
 
@@ -127,12 +132,35 @@ const covered = () => talk.open || note.open || card.open || sheet.open || !!han
 const playable = () => started && !covered() && !busy;
 let started = false;
 
+let speaker = null; // the one he looks at while they talk
 function tell(lines, then) {
   letGo();
-  talk.show(lines, then, who => {
+  talk.show(lines, () => { view.speaks = null; then?.(); }, (who, index) => {
+    view.speaks = who;
     if (who === "kid" && record.three) $("talk-speaker").textContent = record.four ? words4.captain : words3.captain;
-    cast.nagi.pose = who === "nagi" && record.step === "arrive" ? "wave" : who === "nagi" && ["getto", "blue"].includes(record.step) ? "point" : "stand";
+    // Nagi waves with the first word, and shows him the red soil with the hand down to it. After that the two look at each other.
+    const { nagi } = cast, first = who === "nagi" && !index, shows = first && lines === talks.getto;
+    nagi.pose = first && record.step === "arrive" ? "wave" : shows ? "down" : who === "nagi" && record.step === "blue" ? "point" : "stand";
+    nagi.gaze = shows ? PLACES.soil : null;
+    // Only who stands in the scene can be looked at. Grandfather is there on the winter night; elsewhere he and the doctor speak by radio.
+    speaker = heeded(lines, index, { nagi: nagi.node.visible && nagi, grandpa: view.season === "night" && terrain === weir && GRANDFATHER });
   });
+}
+// While they talk he turns to who speaks, on his feet with small steps, afloat more slowly.
+function heed(dt) {
+  const who = body.now, { nagi } = cast;
+  nagi.heeds = talk.open;
+  if (!talk.open) { speaker = null; nagi.gaze = null; }
+  if (speaker && (!holds || borne > .5)) face(who, headingTo(captain, speaker), dt);
+  else if (!holds && !waits) who.turning = 0;
+}
+function face(who, to, dt) {
+  turnRound(who, to, dt, body.swims ? TURN.water : TURN.land);
+  captain.heading = who.heading;
+  if (body.swims) return;
+  const pace = Math.min(1, Math.abs(who.turning) / 1.6);
+  who.phase = (who.phase + pace * 1.35 * dt) % 1;
+  who.moving = Math.max(who.moving, .5 * pace);
 }
 let callLeft = 0;
 function say(who, text, seconds = 6) {
@@ -190,7 +218,7 @@ const paragraph = text => { const p = document.createElement("p"); p.textContent
 const playAgain = step => back.go("yaeyama.html?again=" + step);
 
 // ---- The hand scenes: another screen each, opened over this one ----
-const handFiles = { measure: "./yaeyama-measure.mjs?v=kid66", coral: "./yaeyama-coral.mjs?v=kid66", getto: "./yaeyama-getto.mjs?v=kid66", clam: "./yaeyama-clam.mjs?v=kid66" };
+const handFiles = { measure: "./yaeyama-measure.mjs?v=kid67", coral: "./yaeyama-coral.mjs?v=kid67", getto: "./yaeyama-getto.mjs?v=kid67", clam: "./yaeyama-clam.mjs?v=kid67" };
 const handsOf = () => Object.keys(chapter?.hands ?? handFiles);
 const hands = seaHands({ host: $("hands"), letGo, file: kind => chapter?.hands[kind] ?? handFiles[kind], options: { reduced, again: !!again, audio },
   leaving: () => movePost(), gone: () => { last = 0; }, left: () => { left = true; } }), openHand = hands.open;
@@ -209,6 +237,7 @@ function entered(fresh = false) {
   strip.root.style.maxWidth = ["three", "four", "kume"].includes(chapter?.key) ? "min(100%, 100vw - 24px)" : "";
   stepAge = 0;
   left = false;
+  ways?.refresh(); // the end of a chapter may have opened another sea
   if (veil.up) hideCurtain();
   if (chapter) {
     introDue = false;
@@ -275,17 +304,31 @@ function wrapUp(id, at, extra, then) {
   wrapThen = then;
 }
 let wrapThen = null, release = null;
-const besides = { x: 0, y: 0, z: 0 };
-function bubbleSpot() {
-  // Beside him on the side away from the edge of the picture, at the height of his chest.
-  const side = captain.x > view.centre.x + 1 ? -1 : 1;
-  Object.assign(besides, { x: captain.x + side * 1.15, y: (body.swims ? body.now.y : terrain.bottom(captain.x, captain.z)) + 1.05, z: captain.z + .1 });
+const besides = { x: 0, y: 0, z: 0, size: 1, much: 0, side: 1 };
+function bubbleSpot(size) {
+  // Beside him, on the side away from the edge of the picture and otherwise where the water is deeper: under its face, or as low as the
+  // floor lets it be. It stays on that side.
+  const off = captain.x - view.centre.x, far = size + .42, floor = side => terrain.bottom(captain.x + side * far, captain.z + .1);
+  if (!cast.held.t) besides.side = Math.abs(off) > 1 ? -Math.sign(off) : floor(-1) < floor(1) - .1 ? -1 : 1;
+  const x = captain.x + besides.side * far;
+  Object.assign(besides, { x, y: Math.max(floor(besides.side) + size * .84, view.level - size * 1.06), z: captain.z + .1 });
   return besides;
+}
+// What his hand goes to: the bubble itself, where it is now.
+const inHand = { x: 0, y: 0, z: 0, size: 1, much: 0 };
+function carried() {
+  const { held, bubble } = cast;
+  if (!held.id) return null;
+  return Object.assign(inHand, { x: bubble.position.x, y: bubble.position.y, z: bubble.position.z, size: bubble.scale.x, much: held.away ? 0 : Math.min(1, held.t * 2) });
 }
 function measured(id) {
   openHand("measure", { species: id }, ({ cm }) => {
     const first = !record.carried.length;
-    hands.after(() => { cast.drop(); tell(reasonTalk(id, first)); });
+    hands.after(() => {
+      cast.drop();
+      if (id === "goatfish") H.letGoat(cast.goat, captain); else if (id === "porcupine") H.letPuffer(cast.puffer, captain, depthAt);
+      tell(reasonTalk(id, first));
+    });
     save(R.carry(R.meet(record, id, cm), id));
   });
 }
@@ -390,7 +433,7 @@ function steps(dt) {
 
 // ---- The turtle, and what else is photographed ----
 const water = view.scene.getObjectByName("water"), photo = seaCamera({ hud, view, audio, start: letGo, hidden: () => [rig.root, ...helmetParts, cast.ring, water] });
-const turtleShot = { name: words.print, at: cast.turtleNode.position,
+const turtleShot = { name: words.print, at: cast.turtleNode.position, over: true,
   shot() {
     // `photoView` counts its heading from +x, as the turtle's own chapter does.
     const t = cast.turtle, at = { x: t.x, y: cast.turtleNode.position.y, z: t.z, heading: t.heading - Math.PI / 2 };
@@ -423,17 +466,42 @@ function evening(dt) {
   if (!there) { if (cast.shoal && !busy) { cast.shoal = null; cast.bowl.visible = false; } return; }
   near.there = true;
   if (!cast.shoal) { cast.shoal = H.newShoal(shoalFrom); haul = H.newHaul(); }
-  if (!busy) H.stepShoal(cast.shoal, captain, bowlAt, view.dusk > .35, dt);
+  if (!busy && !cast.shoal.lifted) H.stepShoal(cast.shoal, captain, bowlAt, view.dusk > .35, dt);
   near.over = H.shoalOver(cast.shoal);
   if (missed > 0) { missed -= dt; near.hint = hints.missed; }
 }
-const bowlAt = { x: PLACES.tide.x + 1.05, z: PLACES.tide.z - .2 };
-function drawBowl() {
-  const show = record.step === "tide" && !!cast.shoal;
-  cast.bowl.visible = show;
-  if (!show) return;
-  const ground = terrain.bottom(bowlAt.x, bowlAt.z);
-  cast.bowl.position.set(bowlAt.x, ground + .16 + haul.pulled * .75, bowlAt.z);
+const bowlAt = { x: PLACES.tide.x + 1.05, z: PLACES.tide.z - .2 }, grasp = bowlHands(rig);
+let holds = false, waits = false, risen = 0, borne = 0, looksUp = 0;
+// He takes the bowl in both hands once the shoal is over it, or as soon as the child draws at it, and lets go of it when he walks on. While he waits
+// for the shoal he does not stand in the bowl: he steps back from it as far as he will hold it from.
+function takeBowl(dt) {
+  const shoal = record.step === "tide" ? cast.shoal : null, who = body.now, stands = !!shoal && !body.swims && captain.speed <= .3;
+  if (!stands) holds = false;
+  else if (haul.held || haul.pulled > .02 || near.over || shoal.lifted) holds = true;
+  waits = stands && !holds && !talk.open && Math.hypot(who.x - bowlAt.x, who.z - bowlAt.z) < BOWL.far + .01;
+  if (!holds && !waits || borne > .5) return;
+  if (stepUp(who, holdFrom(who, bowlAt), dt) > .004) weir.keepClear(who, view.level);
+  captain.x = who.x;
+  captain.z = who.z;
+  face(who, headingTo(who, bowlAt), dt);
+}
+function drawBowl(dt) {
+  const shoal = record.step === "tide" ? cast.shoal : null, { bowl } = cast, at = rig.root.position, ease = rate => 1 - Math.exp(-rate * dt);
+  bowl.visible = !!shoal;
+  if (shoal) {
+    // It comes up with his hands: a quick pull does not leave them behind.
+    const low = terrain.bottom(bowlAt.x, bowlAt.z) + .16;
+    risen += Math.max(-3 * dt, Math.min((.35 + 2.5 * grasp.share) * dt, haul.pulled - risen));
+    // Lifted, it is in his hands and turns about with him.
+    borne += ((shoal.lifted && grasp.share === 1 ? 1 : 0) - borne) * ease(9);
+    const turned = body.now.heading, x = at.x + Math.sin(turned) * BOWL.far, z = at.z - Math.cos(turned) * BOWL.far;
+    bowl.position.set(bowlAt.x + (x - bowlAt.x) * borne, low + risen * .75, bowlAt.z + (z - bowlAt.z) * borne);
+  } else risen = borne = 0;
+  bowl.userData.risen = risen;
+  looksUp += ((talk.open ? 1 : 0) - looksUp) * ease(5);
+  // The hands close on it once he stands before it.
+  const there = shoal && Math.hypot(at.x - bowl.position.x, at.z - bowl.position.z) < BOWL.far + .25;
+  grasp.draw(dt, holds && !!there, bowl.position, risen, looksUp);
 }
 function lifted() {
   if (!H.liftBowl(cast.shoal)) {
@@ -501,7 +569,7 @@ function drawGrip(dt) {
 // ---- One frame ----
 let time = 0, last = 0;
 function drawCaptain(dt) {
-  body.draw(time, dt, { gesture: photo.pose, onLand: !!chapter, talking: talk.open, below: chapter?.below ?? null, sideways: chapter?.aside ?? 0 });
+  body.draw(time, dt, { gesture: photo.pose, onLand: !!chapter, talking: talk.open, below: chapter?.below ?? null, sideways: chapter?.aside ?? 0, carries: carried() });
   stick.classList.toggle("swimming", body.swims);
 }
 const turn = { x: 0, z: 0, wide: 1, tall: 1.2, reach: 0 }; // the next open place on the way
@@ -541,7 +609,10 @@ function frame(now) {
   time += dt;
   near.hint = near.who = null;
   chapter?.beforeMove?.();
+  grasp.release();
   body.move(dt, photo.held ? [0, 0] : thumb.pad());
+  takeBowl(dt);
+  heed(dt);
   if (terrain === weir) cast.step(captain, dt);
   if (chapter) chapter.step(dt);
   evening(dt);
@@ -549,7 +620,10 @@ function frame(now) {
   shooting(dt);
   if (hands.now) return;
   if (cast.held.id) {
-    cast.carryTo(bubbleSpot(), time, dt, cast.held.id === "goatfish" ? .98 : .86);
+    const size = cast.held.id === "goatfish" ? .98 : .86, spot = bubbleSpot(size);
+    // It is not behind his back.
+    if (Math.abs(turnFrom(captain.heading, Math.atan2(spot.x - captain.x, captain.z - spot.z))) > 1.35) body.face(spot, dt);
+    cast.carryTo(spot, time, dt, size);
     if (wrapThen && (wrapped += dt) > .95) {
       const run = wrapThen;
       wrapThen = null;
@@ -560,7 +634,7 @@ function frame(now) {
   drawCaptain(dt);
   if (terrain === weir) cast.draw(captain, time, dt);
   chapter?.draw?.(time, dt);
-  drawBowl();
+  drawBowl(dt);
   drawGuide();
   ring.draw(playable());
   drawGrip(dt);

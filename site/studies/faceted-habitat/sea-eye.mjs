@@ -118,6 +118,40 @@ export function seaEyeGeometry(T, eyes, { segments = 20, rings = 5, rimSteps = 1
   return g;
 }
 
+// The same rim for an eye that is cut into a body's own mesh: a low ring that lies on the skin of the head all round the ball, as wide beside the white
+// as on every other eye. at: the ball's middle; radii: along x, y and z; out: the way it bulges; `faces`: the head as it is, corners' places, three to a face.
+// inner: the ring's edge on the ball, outer: its edge on the skin, back: a point inside the head that closes it. The ball itself is wanted only from its
+// tip down to `cap` radians, and `turn(a, l)` is the way out of its middle there, `l` of 0..1 round it: the ring and the ball share their corners.
+// `clear`: where the ring's edge is beside the ball's skin. A ball with other corners than the ring's needs it inside (under 1), or there would be slits between the two.
+// `seat`: how far its outer edge stands over the skin, in radii of the ball. On an even skin seen from far off let it go a hair in (under 0), or its side shows as a dotted line.
+export function seaEyeSocket({ at, radii, out, width = SEA_EYE.rim, clear = 1.004, seat = .05 }, faces, segments = 20) {
+  const z = unit(out), x = unit(cross([0, 1, 0], z)), y = cross(z, x), R = Array.isArray(radii) ? radii : [radii, radii, radii];
+  const place = (d, h) => at.map((c, i) => c + (d[i] + z[i] * h) * R[i]), minus = (a, b) => a.map((n, i) => n - b[i]);
+  const way = z.map((n, i) => -n * R[i]);
+  // How far out along `z` the head stands at a corner of the ring, in radii of the ball.
+  const skin = d => {
+    const from = place(d, 1.6);
+    let near = null;
+    for (let i = 0; i < faces.length; i += 3) {
+      const e = minus(faces[i + 1], faces[i]), f = minus(faces[i + 2], faces[i]), p = cross(way, f), k = dot(e, p);
+      if (Math.abs(k) < 1e-12) continue;
+      const t = minus(from, faces[i]), u = dot(t, p) / k, q = cross(t, e), v = dot(way, q) / k, far = dot(f, q) / k;
+      if (u >= 0 && v >= 0 && u + v <= 1 && far > 0 && (near == null || far < near)) near = far;
+    }
+    return near == null ? -1 : 1.6 - near;
+  };
+  const ways = Array.from({ length: segments }, (_, i) => { const l = i / segments * 2 * Math.PI; return x.map((n, k) => n * Math.cos(l) + y[k] * Math.sin(l)); });
+  const lies = ways.map(d => Math.max(-.35, Math.min(.5, skin(d.map(n => n * width)) + seat))), low = lies.map((h, i) => (lies.at(i - 1) + 2 * h + lies[(i + 1) % segments]) / 4);
+  // On the ball it stands a little in front of the middle, higher where the head rises about the eye.
+  const lips = low.map(h => Math.max(.14, Math.min(.66, h + .2)));
+  // Where the head falls away under it, it is drawn in, or it would stand off the head like a hood.
+  const wide = low.map(h => width - .14 * Math.max(0, Math.min(1, (-h - .05) / .3)));
+  return {
+    inner: ways.map((d, i) => place(d.map(n => n * Math.sqrt(1 - lips[i] ** 2) * clear), lips[i])), outer: ways.map((d, i) => place(d.map(n => n * wide[i]), low[i])), back: place([0, 0, 0], -1.65),
+    cap: Math.acos(Math.min(...lips) - .12), turn: (a, l) => { const s = Math.sin(a), c = Math.cos(l * 2 * Math.PI), e = Math.sin(l * 2 * Math.PI); return x.map((n, k) => s * (n * c + y[k] * e) + z[k] * Math.cos(a)); },
+  };
+}
+
 // `gaze` is [forward, up, out]; `pupilAngle` the pupil's half-angle on the ball. Leave both alone
 // unless an eye sits so that the pupil would hide from the game's camera.
 // The rim takes the vertex colour, times the instance colour where the eyes are instanced.

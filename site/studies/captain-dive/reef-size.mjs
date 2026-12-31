@@ -1,4 +1,4 @@
-import { STINGRAY_ID } from "./reef-species.mjs?v=kid66";
+import { STINGRAY_ID } from "./reef-species.mjs?v=kid67";
 
 export const CATSHARK_LENGTH = 1.75;
 export const STINGRAY_WIDTH = 1.4;
@@ -36,6 +36,12 @@ export const reefSizes = bodies.map(([length, scale, radius, width, below, front
     width: width * scale, below: below * scale, front: front * scale, tail: tail * scale,
   }),
 );
+
+// Blown up, the puffer is a ball with its spines standing out, measured the same way. The hold bubble grows only
+// as far as the ball needs, so the ball does not seem to have come nearer.
+export const PUFFED_RADIUS = .745 * .94;
+export const puffRadius = swell => reefSizes[1].radius + (PUFFED_RADIUS - reefSizes[1].radius) * swell;
+export const puffBubble = (swell, fill = 0) => .64 + .095 * swell + .12 * fill;
 
 export const bubbleBodyRadius = id => id === STINGRAY_ID ? STINGRAY_TUCKED_RADIUS : reefSizes[id]?.radius;
 

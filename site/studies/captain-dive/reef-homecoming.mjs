@@ -1,21 +1,24 @@
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
-import { brightenEyesAndHead } from "./care-view.mjs?v=kid66";
-import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid66";
-import { loadReefModels } from "./reef-fish.mjs?v=kid66";
-import { routeDepth } from "./reef-sea.mjs?v=kid66";
-import { careKey } from "./care-rules.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { cove } from "./homecoming-rules.mjs?v=kid66";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67";
+import { brightenEyesAndHead } from "./care-view.mjs?v=kid67";
+import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid67";
+import { loadReefModels } from "./reef-fish.mjs?v=kid67";
+import { bottom, routeDepth } from "./reef-sea.mjs?v=kid67";
+import { careKey } from "./care-rules.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { cove } from "./homecoming-rules.mjs?v=kid67";
 
-export const floorOf = (x, z) => -routeDepth(z, x);
-export const mouthOf = () => ({ x: cove.x, y: floorOf(cove.x, cove.z) + .67, z: cove.z + .48 });
+// Where a swimmer keeps to, well clear of the bed. The stones of the cove stand on the bed itself.
+export const courseOf = (x, z) => -routeDepth(z, x);
+// The cove as a thing to swim round: middle, reach either way, height.
+export const coveRock = [cove.x, cove.z - .4, 1.75, 1.25, 1.93];
+export const mouthOf = () => ({ x: cove.x, y: bottom(cove.x, cove.z) + .67, z: cove.z + .48 });
 
 export async function makeCove(world) {
   const { T, scene } = world, loader = new GLTFLoader();
   const url = new URL("../../assets/nature/rock_largeA.glb", import.meta.url);
   const [asset, fish] = await Promise.all([loader.loadAsync(url.href), loadReefModels([8])]);
   const group = new T.Group(), mouth = mouthOf();
-  group.position.set(cove.x, floorOf(cove.x, cove.z), cove.z);
+  group.position.set(cove.x, bottom(cove.x, cove.z), cove.z);
   const tone = new T.MeshLambertMaterial({ color: paint.tank.rock[1], flatShading: true });
   for (const [x, y, z, width, height, depth, turn] of [
     [-1.06, .65, .04, 1.34, 1.54, 1.54, .45],
@@ -79,7 +82,7 @@ export function seeHomecomingEncounter(world, player, active, dt) {
   const lean = u((t-1.24)/1.51)*(1-u((t-8.65)/2.1));
   const x=e.mouth.x+(orbit.x-e.mouth.x)*lean;
   const z=e.mouth.z-.37+(orbit.z-e.mouth.z+.37)*lean;
-  const y=Math.max(e.mouth.y+(orbit.y-e.mouth.y)*lean,floorOf(x,z)+.46);
+  const y=Math.max(e.mouth.y+(orbit.y-e.mouth.y)*lean,bottom(x,z)+.46);
   fish.position.set(x,y,z);
   fish.rotation.y=.27+(1.55-circle-.27)*lean;
   fish.userData.setTime(t*.85);

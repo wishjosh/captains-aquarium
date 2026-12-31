@@ -1,11 +1,11 @@
 // The same beach on another morning: five tracks, and one of them was left by another kind of turtle. The finger feels it: a green turtle's marks
 // come both at once, a loggerhead's left and right in turn.
-import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid66";
-import { reader } from "./ningaloo-shore-read.mjs?v=kid66";
-import { stakeTray } from "./ningaloo-shore-tray.mjs?v=kid66";
-import { company } from "./ningaloo-shore-company.mjs?v=kid66";
-import { nearestMark } from "./ningaloo-shore-tracks.mjs?v=kid66";
-import { helpAt, mixedTracks, SAY } from "./ningaloo1-loggerhead-rules.mjs?v=kid66";
+import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid67";
+import { reader } from "./ningaloo-shore-read.mjs?v=kid67";
+import { stakeTray } from "./ningaloo-shore-tray.mjs?v=kid67";
+import { APART, company } from "./ningaloo-shore-company.mjs?v=kid67";
+import { nearestMark } from "./ningaloo-shore-tracks.mjs?v=kid67";
+import { helpAt, mixedTracks, SAY } from "./ningaloo1-loggerhead-rules.mjs?v=kid67";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 
@@ -15,9 +15,9 @@ export async function open(host, { reduced = false, again = false, audio, onDone
   const stage = await shoreStage(host, { name: "붉은바다거북 자국 찾기", reduced, audio, onLeave, onMoment, light: "morning", start: { x: 2.9, z: 5.9, heading: -.5 }, things: crawls.filter(c => c.nest).map(c => ({ x: c.nest.x, z: c.nest.z, rx: 1.55, rz: 1.1 })) });
   const { shore, sand, captain, sound, focus } = stage;
   for (const c of crawls) sand.crawl(c);
-  const friends = await company(stage, people ? [{ who: "joey", x: 3.15, z: 9.9, face: -.2 }] : []);
+  const friends = await company(stage, people ? [{ who: "joey", x: 3.15, z: 9.9, face: -.2 }, { who: "volunteer", x: 3.15 + APART, z: 9.7, face: -.3 }] : []);
   if (stage.closed) return { close: stage.close, get state() { return { phase: "closed" }; } };
-  const joey = friends.get("joey"), look = { x: 0, z: 0, left: 0 };
+  const joey = friends.get("joey"), volunteer = friends.get("volunteer"), look = { x: 0, z: 0, left: 0 };
   let phase = "read", stuck = 0, helped = 0;
   const marks = reader(stage, crawls, { lines: false,
     onMet() { stuck = Math.max(0, stuck - .4); },
@@ -45,13 +45,10 @@ export async function open(host, { reduced = false, again = false, audio, onDone
   }
   async function found(at, mark) {
     const out = captain.x < at.x ? -1 : 1;
-    stage.lead = { x: at.x + out * 1.15, z: at.z, near: .25, fast: .9, face: out < 0 ? Math.PI / 2 : -Math.PI / 2 };
     Object.assign(look, { x: odd.x, z: at.z - .4, left: 99 });
-    for (let t = 0; t < 1.6 && Math.hypot(captain.x - stage.lead.x, captain.z - stage.lead.z) > .4; t += .1) await stage.wait(.1);
-    tray.plant(at.x + out * .5, at.z + .1);
-    stage.act = { clip: "pick", time: .55, weight: .9 };
-    await stage.wait(.42);
-    stage.act = null;
+    friends.room(at.x + out * .8, out);
+    await tray.plant({ x: at.x + out * .5, z: at.z + .1 }, out);
+    if (stage.closed) return;
     if (joey) joey.camera = 1;
     stage.say(SAY.found);
     await rows(odd, mark, 9);
@@ -92,7 +89,7 @@ export async function open(host, { reduced = false, again = false, audio, onDone
       const k = look.left > 0 ? .8 : c ? .72 : 0;
       if (look.left > 0) Object.assign(focus, { x: look.x, z: look.z - 2.2 }); else if (c) Object.assign(focus, { x: c.x, z: Math.max(2.4, captain.z - 2.6) });
       focus.k += (k - focus.k) * (1 - Math.exp(-3 * dt));
-      if (joey && !joey.goal && Math.abs(joey.x - captain.x) > 5) { const gap = [-15.6, -9.45, -3.15, 3.15, 9.45, 15.6].sort((a, b) => Math.abs(a - captain.x) - Math.abs(b - captain.x))[0]; if (Math.abs(gap - joey.x) > .5) joey.go(gap, 9.9); }
+      if (joey && !joey.goal && Math.abs(joey.x - captain.x) > 5) { const gap = [-15.6, -9.45, -3.15, 3.15, 9.45, 15.6].sort((a, b) => Math.abs(a - captain.x) - Math.abs(b - captain.x))[0]; if (Math.abs(gap - joey.x) > .5) { joey.go(gap, 9.9); volunteer?.go(gap + APART, 9.7); } }
       help(dt);
     },
     close() { marks.close(); },

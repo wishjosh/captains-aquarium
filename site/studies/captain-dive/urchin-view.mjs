@@ -1,7 +1,7 @@
-import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid66";
-import { restorationKelp } from "./reef-robot.mjs?v=kid66";
-import { growth, patches } from "./urchin-rules.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { urchinGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid67";
+import { restorationKelp } from "./reef-robot.mjs?v=kid67";
+import { growth, patches } from "./urchin-rules.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const flat = (T, color, more) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: .8, ...more });
 function part(T, root, geometry, material, [x, y, z], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0]) {
@@ -132,17 +132,38 @@ export function urchinField({ scene, T }) {
   };
 }
 
-// The net basket of the picture, filling as urchins come in.
-export function netBasket({ scene, T }) {
+// The net basket of the picture, filling as urchins come in. `tied` gives it two short cords to hang by.
+export function netBasket({ scene, T }, tied = false) {
   const root = new T.Group();
   scene.add(root);
   const wood = flat(T, paint.urchinWork.crate), net = new T.MeshBasicMaterial({ color: paint.urchinWork.net, wireframe: true });
   part(T, root, new T.TorusGeometry(.3, .035, 5, 12), wood, [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
   part(T, root, new T.CylinderGeometry(.29, .2, .42, 9, 3, true), net, [0, -.21, 0]);
   const heap = part(T, root, new T.IcosahedronGeometry(.23, 1), flat(T, paint.urchinWork.big), [0, -.3, 0]);
-  const at = new T.Vector3();
+  const at = new T.Vector3(), rim = new T.Vector3(), pose = new T.Object3D(), up = new T.Vector3(0, 1, 0);
+  const cords = tied && new T.InstancedMesh(new T.CylinderGeometry(.02, .02, 1, 5, 1, true).translate(0, .5, 0), wood, 2);
+  if (cords) {
+    cords.frustumCulled = false;
+    scene.add(cords);
+  }
   return {
     root, at,
+    // From one knot at `from` to the rim, a little ahead of the side `near` faces and a little behind it.
+    tie(from, near) {
+      root.updateMatrixWorld(true);
+      const angle = Math.atan2(near.z, near.x);
+      for (const i of [0, 1]) {
+        const turned = angle + (i ? .75 : -.75);
+        root.localToWorld(rim.set(.3 * Math.cos(turned), .02, .3 * Math.sin(turned))).sub(from);
+        const length = rim.length();
+        pose.position.copy(from);
+        pose.quaternion.setFromUnitVectors(up, rim.divideScalar(length));
+        pose.scale.set(1, length, 1);
+        pose.updateMatrix();
+        cords.setMatrixAt(i, pose.matrix);
+      }
+      cords.instanceMatrix.needsUpdate = true;
+    },
     set(x, y, z, count, time) {
       root.position.set(x, y, z);
       root.rotation.z = .09 * Math.sin(time * 2.6);

@@ -1,6 +1,6 @@
 // All that is said and written in Palau, but for the lines of the hand scenes themselves. Jin asks; Sils says a word or two and points; the grandmother
 // speaks softly to the children; everyone else is polite. The lines name what is to be reached, never the answer first.
-import { COUNTED } from "./palau-rules.mjs?v=kid66";
+import { COUNTED } from "./palau-rules.mjs?v=kid67";
 
 export const names = Object.freeze({ kid: "진", sils: "실스", grandma: "할머니", ranger: "레인저", researcher: "호수 연구자", fisher: "어부", morgan: "감태 박사님" });
 const count = n => ["영", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"][n] ?? n;
@@ -59,7 +59,7 @@ export const talks = Object.freeze({
   },
   count: {
     open: [
-      ["fisher", "저는 이 바다의 어부예요. 요즘 이 자리에 물고기가 줄어서 추장들과 의논했지요."],
+      ["fisher", "저는 이 바다의 어부예요. 요즘 거기에 물고기가 줄어서 추장들과 의논했지요."],
       ["grandma", "오늘 해가 지면 이 자리의 고기잡이를 한동안 멈춘단다."],
       ["grandma", "팔라우 말로는 ‘불’이라고 한단다. 타는 불이 아니라, 바다를 쉬게 한다는 말이지."],
       ["kid", "바다도 쉬는 시간이 있네요!"],
@@ -67,7 +67,7 @@ export const talks = Object.freeze({
     ],
     done: day => [
       ["kid", day.counted < COUNTED ? `저는 ${animals(day.counted)}를 봤어요.` : `모두 ${animals(day.counted)}였어요!`],
-      ["fisher", "고마워요. 바다가 쉬기 전에는 이만큼 있었다고 적어 둘게요."],
+      ["fisher", "고마워요. 바다가 쉬기 전에는 그만큼 있었다고 적어 둘게요."],
       ["sils", "해파리들, 지금쯤 돌아섰겠다.", "calm", "sky"],
       ["kid", "안 보고도 알아?"],
       ["sils", "해가 꼭대기야.", "smile", "sky"],
@@ -219,7 +219,7 @@ export const cards = Object.freeze({
   snapper: { latin: "Lutjanus bohar", text: "몸이 붉은 큰 돔이에요. 보름 직전 이른 아침에는 수천 마리가 모이기도 해요." },
   wrasse: { latin: "Cheilinus undulatus · 팔라우 말로 maml", text: "다 자라면 이마에 큰 혹이 생겨요. 몸길이가 1m를 넘어요. 팔라우에서 보호하는 물고기예요." },
   soldier: { latin: "Myripristis murdjan", text: "눈이 아주 커요. 낮에는 틈에 있다가, 밤이 되면 나와요." },
-  mandarin: { latin: "Synchiropus splendidus", text: "손가락만 한 물고기예요. 해가 지면 산호 틈에서 나와요." },
+  mandarin: { latin: "Synchiropus splendidus", text: "손가락만 한 물고기예요. 그림보다 훨씬 작아요. 해가 지면 산호 틈에서 나와요." },
   bumphead: { latin: "Bolbometopon muricatum · 팔라우 말로 kemedukl", text: "달이 없는 무렵의 이른 아침에 떼로 모여요. 몸길이가 1m를 넘어요. 팔라우에서 보호하는 물고기예요." },
 });
 

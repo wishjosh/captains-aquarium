@@ -1,30 +1,33 @@
 // The order here is also the order of Previous and Next.
-import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid66";
-import { initialRecord } from "./reef-motion.mjs?v=kid66";
-import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid66";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid66";
-import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid66";
-import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid66";
-import { normalizeFar, stage } from "./far-gate.mjs?v=kid66";
-import { normalizeCare, careKey } from "./care-rules.mjs?v=kid66";
-import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid66";
-import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid66";
-import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid66";
-import { guideStore } from "./reef-guide.mjs?v=kid66";
-import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid66";
-import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid66";
-import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid66";
-import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid66";
-import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid66";
-import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid66";
-import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid66";
-import { againRecord as ningalooAgain, told as ningalooTold, chapters as ningalooChapters, ningalooKey, scenes as ningalooScenes, stepOver as ningalooStepOver } from "./ningaloo-rules.mjs?v=kid66";
-import { againRecord as marianaAgain, depthOver, marianaKey, upRecord, wholeRecord } from "./mariana-record.mjs?v=kid66";
-import { pastEntry } from "./reef-past.mjs?v=kid66";
+import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid67";
+import { initialRecord } from "./reef-motion.mjs?v=kid67";
+import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid67";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid67";
+import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid67";
+import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid67";
+import { normalizeFar, stage } from "./far-gate.mjs?v=kid67";
+import { normalizeCare, careKey } from "./care-rules.mjs?v=kid67";
+import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid67";
+import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid67";
+import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid67";
+import { guideStore } from "./reef-guide.mjs?v=kid67";
+import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid67";
+import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid67";
+import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid67";
+import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid67";
+import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid67";
+import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid67";
+import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid67";
+import { againRecord as ningalooAgain, told as ningalooTold, chapters as ningalooChapters, ningalooKey, scenes as ningalooScenes, stepOver as ningalooStepOver } from "./ningaloo-rules.mjs?v=kid67";
+import { againRecord as marianaAgain, depthOver, marianaKey, upRecord, wholeRecord } from "./mariana-record.mjs?v=kid67";
+import { pastEntry } from "./reef-past.mjs?v=kid67";
+import { animalsOf } from "./check-life.mjs?v=kid67";
 
-export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid66";
+export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid67";
 // The newest edition with changes to look at; `changes` are those of the one before, kept with its name.
-export const changedEdition = "kid64";
+export const changedEdition = "kid65";
+// Editions that play as this one does: what was marked in them still holds. An edition that changes the game is not named here, and starts clean.
+export const playsAs = ({ kid65: ["kid64"] })[edition] ?? [];
 const changes = [
   "첫 화면", "할아버지와 첫 이야기", "큰 물방울 이야기", "감태 박사님의 사진 부탁", "사진을 보여 드려요",
   "노트를 걸어요", "박사님과 하얀 바위 이야기", "해녀 삼촌과 만남", "깃발 꽂을 자리 찾기", "자리를 다 찾았어요",
@@ -38,9 +41,9 @@ const changes = [
   "자바리 바다로 돌려보내기", "성대", "쏠배감펭",
 ];
 
-// A new stage is one entry here, and one more for each of its chapters below.
+// A new stage is one entry here, and one more for each of its chapters below. Its animals come from check-life.mjs.
 export const stages = Object.freeze([{ id: "jeju", label: "제주" }, { id: "okinawa", label: "오키나와" }, { id: "palau", label: "팔라우" }, { id: "mariana", label: "마리아나 해구" }, { id: "ningaloo", label: "닝갈루" }]);
-export const groups = Object.freeze([
+const chapterGroups = [
   ...chapters.map(({ n, name }) => ({ stage: "jeju", id: String(n), label: n + "장", title: n + "장 · " + name })),
   { stage: "jeju", id: "year", label: "사계절", title: "사계절" },
   { stage: "jeju", id: "fish", label: "물고기", title: "물고기" },
@@ -52,7 +55,10 @@ export const groups = Object.freeze([
   ...palauChapters.map(({ chapter, name }) => ({ stage: "palau", id: "palau" + chapter, label: chapter + "장", title: chapter + "장 · " + name })),
   { stage: "mariana", id: "trench", label: "잠수", title: "잠수 · 가장 깊은 바다로" },
   ...ningalooChapters.map(({ chapter, name }) => ({ stage: "ningaloo", id: "ningaloo" + chapter, label: chapter + "장", title: chapter + "장 · " + name })),
-]);
+];
+// The animals of a stage stand at the end of its row.
+export const lifeGroup = stage => stage + "-life";
+export const groups = Object.freeze(stages.flatMap(({ id }) => [...chapterGroups.filter(it => it.stage === id), { stage: id, id: lifeGroup(id), label: "생물", title: "생물" }]));
 export const groupOf = it => groups.find(({ id }) => id === it.group);
 export const stageOf = it => groupOf(it).stage;
 /** The place in words: "오키나와 2장". */
@@ -229,10 +235,10 @@ for (const [name, at, address, selector] of [["다시 물 위로", "up", "marian
 
 // The season at Ningaloo: every scene from its curtain, in a record of the season up to there, then what it leaves in the notebook and in the aquarium.
 for (const { id, chapter, short } of ningalooScenes) add("ningaloo" + chapter, "play", short, "ningaloo.html", {
-  changed: changedEdition, seed: { ningaloo: id }, verify: { selector: "#ningaloo canvas" }, done: over(ningalooKey, value => !!value && ningalooStepOver(value, id)),
+  changed: "kid64", seed: { ningaloo: id }, verify: { selector: "#ningaloo canvas" }, done: over(ningalooKey, value => !!value && ningalooStepOver(value, id)),
 });
 for (const [name, address, selector] of [["닝갈루 노트와 다시 하기", "ningaloo.html?note=scenes", "#ningaloo canvas"], ["수족관 · 고래상어의 영상", "ningaloo-film.html", "#film"]])
-  scene("ningaloo5", name, address, { changed: changedEdition, seed: { ningaloo: "done" }, verify: { selector } });
+  scene("ningaloo5", name, address, { changed: "kid64", seed: { ningaloo: "done" }, verify: { selector } });
 
 for (const [id, fish] of reefSpecies.entries()) {
   const season = id === YELLOWTAIL_ID ? "winter" : id === HORSE_MACKEREL_ID ? "autumn" : null;
@@ -244,6 +250,11 @@ for (const [id, fish] of reefSpecies.entries()) {
       : over(keys.journey, value => value?.counts[id] > 0 || value?.photos?.[id] > 0),
   });
 }
+
+// Every animal of a stage. `name` is its key, as one animal may live in two seas; `title` is what is read. It opens no scene of its own:
+// `life` says which animal the page of the animals is to show, and `meet` which item here is the scene where it is met.
+for (const { id: stage } of stages) for (const { id, name, noted, meet } of animalsOf(stage))
+  add(lifeGroup(stage), "life", stages.find(it => it.id === stage).label + " 생물 · " + name, "check-life.html", { changed: "kid65", title: name, life: id, noted, meet });
 export const items = Object.freeze(defs);
 export const byName = name => items.find(item => item.name === name);
 export { pastEntry };

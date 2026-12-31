@@ -4,15 +4,15 @@
 // goes dark for a moment, and the far sea is there through the lens. That look stays as it is:
 // hold the button and release when the frame lights up on the dolphin. The button is up only
 // through the camera, and it only ever takes a photograph.
-import { TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid66";
-import { STICK_RANGE } from "./reef-controls.mjs?v=kid66";
-import { drawn, newWalker, walkIntent } from "./harbor-rules.mjs?v=kid66";
-import { finCount } from "./far-gate.mjs?v=kid66";
-import { finProfiles } from "./far-dolphin.mjs?v=kid66";
-import { camera } from "./far-turtle-view.mjs?v=kid66";
-import { handPhoto } from "./hand-photo.mjs?v=kid66";
+import { TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid67";
+import { STICK_RANGE } from "./reef-controls.mjs?v=kid67";
+import { drawn, newWalker, walkIntent } from "./harbor-rules.mjs?v=kid67";
+import { finCount } from "./far-gate.mjs?v=kid67";
+import { finProfiles } from "./far-dolphin.mjs?v=kid67";
+import { camera } from "./far-turtle-view.mjs?v=kid67";
+import { handPhoto } from "./hand-photo.mjs?v=kid67";
 import { LEAP, LEAVE, LOOK, NEAR, PASS, RAISE, START, SWIM, deckWalk, deckWords as words, leapAt, leapPlace, nextVisitor,
-  passAt, passOver, placeFor, finWindow, leapWindow, railSpot, raiseDue, raiseStep, recordFin, swimAt, wayTo } from "./far-deck-rules.mjs?v=kid66";
+  passAt, passOver, placeFor, finWindow, leapWindow, railSpot, raiseDue, raiseStep, recordFin, swimAt, wayTo } from "./far-deck-rules.mjs?v=kid67";
 
 export { NEAR, LEAVE };
 const THREE_TIME = 3.2, WHISTLE = 4.5, BADGE_TIME = 2.2;
@@ -120,7 +120,9 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
     lift = 0;
     sea.raise(false);
     sea.still();
-    wait = hold = 0;
+    wait = 0;
+    // Back on the deck he still has the camera up, and puts it away.
+    hold = 1;
     walked = false;
   }
 
@@ -204,7 +206,7 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
     pushed = Math.hypot(tx, tz) > .08;
     if (dt > 0) deckWalk(walker, walkIntent(ax * STICK_RANGE, az * STICK_RANGE, walker.walking), dt);
     if (walker.speed > .3) walked = true;
-    hold += ((shot ? 1 : 0) - hold) * (1 - Math.exp(-dt * 14));
+    hold = clamp(hold + dt / (shot ? .42 : -.4), 0, 1);
     if (threeDue && playable) {
       threeDue = false;
       side.forEach((image, i) => { image.src = photos.get(caught[i]) ?? ""; });
@@ -354,7 +356,7 @@ export function deckView({ sea, hud, state, axis, line, badges, point, stop, cue
       aim.style.transform = `translate(-50%, -50%) translate(${at.x}px, ${at.y}px) scale(${close.toFixed(3)})`;
     }
     const pose = drawn(walker);
-    sea.drawCaptain({ ...pose, phase: walker.phase, moving: walker.moving, jog: walker.jog, hold: look ? cameraHand.pose : hold }, time);
+    sea.drawCaptain({ ...pose, phase: walker.phase, moving: walker.moving, jog: walker.jog, camera: look ? cameraHand.pose : hold }, time);
     sea.follow(pose, dt, place?.sea ?? null);
     badges("fin", [0, 1, 2].map(i => Number(i < caught.length)), flashLeft > 0 ? flashSlot : -1, caught.map(id => profiles[id]));
     if (!done) return false;

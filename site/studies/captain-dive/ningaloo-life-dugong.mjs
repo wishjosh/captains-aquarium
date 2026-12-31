@@ -1,7 +1,7 @@
 // A dugong grazing in the shallow lagoon: a round body with no back fin, two paddles, a tail like a whale's with a notch in it, and a broad snout bent
 // down to the sea grass (Australian Museum; see ningaloo-attribution.md). One mesh, one draw. Its eyes are drawn larger than they are, as all eyes here.
-import { T, sculpt, skinMaterial, costOf, clamp } from "./ningaloo-life-shape.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { T, sculpt, skinMaterial, costOf, clamp, between } from "./ningaloo-life-shape.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const LOOK = paint.ningalooLife.dugong, { PI, sin, cos, max } = Math;
 // One long from snout to tail, nose +Z. [z, middle height, half width, up, down, squareness].
@@ -26,7 +26,7 @@ function shape() {
     const line = [[.0, -.0875, .4995], [.020, -.0860, .4995], [.038, -.0800, .4995]];
     for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]].map(p => [p[0] * side, p[1], p[2]]), w = i === 2 ? .0032 : .0040; s.face([[a[0], a[1] - w, a[2]], [b[0], b[1] - w, b[2]], [b[0], b[1] + w, b[2]], [a[0], a[1] + w, a[2]]], LOOK.mouth, face); }
   }
-  s.eyes([.079, .036, .372], [.018, .027, .025], { across: 14, down: 9, skin: [6, 3, 0, 0] });
+  s.eyes([.079, .036, .372], [.018, .027, .025], { segments: 18, skin: [6, 3, 0, 0], rim: between(LOOK.back, LOOK.nose, .3), rimSkin: face, out: [1, .45, .3] });
   return made = s.geometry();
 }
 // go: the beat, how hard the tail works, how much it grazes, and where its snout has wandered to.

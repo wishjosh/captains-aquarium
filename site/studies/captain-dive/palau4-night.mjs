@@ -1,12 +1,12 @@
 // The night at the outer reef. The light goes, the fish of the day slip into the corals, and the big-eyed red ones come out. He goes along the
 // edge with the lamp and touches one; its picture is laid beside the three that were taken at noon, and by the corals he finds which place
 // this is: who was here by day, and who has come instead.
-import { T, reefStage, swimmer } from "./palau2-swim.mjs?v=kid66";
-import { reefFish } from "./palau2-fish.mjs?v=kid66";
-import { loadLife2 } from "./yaeyama2-life.mjs?v=kid66";
-import { ease, placeOf, spot } from "./palau2-land.mjs?v=kid66";
-import { NIGHT, PLACES, choose, complete, darkAt, dayOut, lit, newMatch, newNight, show, stepNight, warmAt } from "./palau4-night-rules.mjs?v=kid66";
-import { reefWords } from "./palau2-words.mjs?v=kid66";
+import { T, reefStage, swimmer } from "./palau2-swim.mjs?v=kid67";
+import { reefFish } from "./palau2-fish.mjs?v=kid67";
+import { loadLife2 } from "./yaeyama2-life.mjs?v=kid67";
+import { ease, placeOf, spot } from "./palau2-land.mjs?v=kid67";
+import { NIGHT, PLACES, choose, complete, darkAt, dayOut, lit, newMatch, newNight, show, stepNight, warmAt } from "./palau4-night-rules.mjs?v=kid67";
+import { reefWords } from "./palau2-words.mjs?v=kid67";
 
 const words = reefWords.night, START = { ...spot(4.4, -.6), heading: .43 };
 
@@ -20,7 +20,7 @@ export async function open(host, { reduced = false, again = false, audio, onDone
 
   // ---- The fish of the day at their places, and those of the night ----
   const byDay = PLACES.flatMap((p, k) => {
-    const make = () => p.day === "wrasse" ? fish.make("wrasse", { length: 2.3 }) : day(p.day, { length: p.day === "idol" ? 1.15 : 1 });
+    const make = () => p.day === "wrasse" ? fish.make("wrasse", { length: 2.3 }) : day(p.day, { length: 1 });
     return Array.from({ length: p.day === "wrasse" ? 1 : 2 }, (_, i) => {
       const node = fish.enter(make()), stand = { x: p.x + .75 - 1.5 * i, y: p.y + 1.15 - .25 * i, z: p.z + .75 + .35 * i }, gap = { x: p.x + .3 - .5 * i, y: p.y - .1, z: p.z + .05 };
       return { node, k, i, stand, gap, heading: i ? 1.9 : -1.25 };

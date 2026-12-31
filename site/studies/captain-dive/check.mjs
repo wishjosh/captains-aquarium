@@ -1,15 +1,16 @@
-import { items, stages, groups, stageOf, placeName, byName, edition, changedEdition, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid66";
-import { words, noteLength, readMarks, readPlace, toFix, fixText } from "./check-marks.mjs?v=kid66";
+import { items, stages, groups, stageOf, placeName, lifeGroup, byName, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid67";
+import { words, noteLength, readMarks, readPlace, toFix, fixText } from "./check-marks.mjs?v=kid67";
 
 const $ = id => document.getElementById(id);
 const markKey = "captain-check-marks", placeKey = "captain-check-place";
 const kinds = { talk: "대화", play: "동작", scene: "장면" };
 const filters = { all: "모두", ...kinds, changed: "이번에 바뀐 것" };
+const titleOf = it => it.title ?? it.name;
 const hash = name => "#" + encodeURIComponent(name);
 const linkTo = name => "check.html" + hash(name);
 let last, active, frame, records, watcher, completed, prepared, seenTalk;
 let kept = readMarks(null, edition, []);
-try { kept = readMarks(localStorage.getItem(markKey), edition, items.map(it => it.name)); }
+try { kept = readMarks(localStorage.getItem(markKey), edition, items.map(it => it.name), playsAs); }
 catch { /* Marks still work for the current visit. */ }
 const { marks, notes } = kept;
 function keepMarks() {
@@ -50,24 +51,94 @@ function tabs(parent, options, selected, select) {
 }
 function clearFrame() {
   clearInterval(watcher);
+  life?.room?.close();
+  life = null;
   frame?.remove();
   $("game").replaceChildren();
   frame = records = null;
 }
+
+// ---- The animals ----
+// One page shows them all and draws their small pictures: it stays while the animals of one stage are open, behind the list too.
+let life = null;
+const pictures = new Map();
+function lifePage(stage) {
+  if (life?.stage === stage && life.owner === frame) return life;
+  clearFrame();
+  const owner = document.createElement("iframe"), mine = life = { stage, owner, room: null };
+  mine.ready = new Promise(done => { mine.done = done; });
+  frame = owner;
+  records = { localStorage: new Map(), sessionStorage: new Map() };
+  owner.name = "captain-check";
+  owner.title = "생물";
+  owner.src = "check-life.html?v=" + edition;
+  $("game").append(owner);
+  watcher = setInterval(() => watch(active, owner), 100);
+  return mine;
+}
+window.captainCheckLife = (owner, room) => {
+  if (owner !== life?.owner) return;
+  life.room = room;
+  life.done(room);
+};
+// The small pictures are drawn one at a time, the ones on the screen first, with a rest between them for the finger that scrolls.
+let drawing = 0;
+async function drawPictures(rows) {
+  const mine = ++drawing, waiting = new Set(), show = row => {
+    const from = pictures.get(row.dataset.item);
+    if (from) row.querySelector("canvas").getContext("2d").drawImage(from, 0, 0);
+    return !!from;
+  };
+  for (const row of rows) if (!show(row)) waiting.add(row);
+  if (!waiting.size) return;
+  const near = new Set(), eye = new IntersectionObserver(seen => { for (const { target, isIntersecting } of seen) if (isIntersecting) near.add(target); else near.delete(target); }, { rootMargin: "120px 0px" });
+  for (const row of waiting) eye.observe(row);
+  const { stage } = place, room = await lifePage(stage).ready;
+  while (waiting.size && mine === drawing) {
+    await new Promise(done => setTimeout(done, 40));
+    if (mine !== drawing) break;
+    const row = rows.find(it => waiting.has(it) && near.has(it));
+    if (!row || document.hidden) { await new Promise(done => setTimeout(done, 120)); continue; }
+    waiting.delete(row);
+    eye.unobserve(row);
+    try {
+      const picture = await room.picture(stage, byName(row.dataset.item).life);
+      pictures.set(row.dataset.item, picture);
+      show(row);
+    } catch (error) { console.error(error); row.classList.add("bare"); } // the name still reads
+  }
+  eye.disconnect();
+}
+// The scene where an animal is met. Its list stays where it was: 목록 leads back to it.
+function meet(it) {
+  history.replaceState({ practice: true, from: it.name }, "", hash(it.meet));
+  open(byName(it.meet));
+}
+
 function list(restoreFocus = false) {
   active = null;
-  clearFrame();
-  $("practice").hidden = true;
+  const alive = place.chapter[place.stage] === lifeGroup(place.stage);
+  if (alive) {
+    lifePage(place.stage).room?.rest();
+    if (Object.hasOwn(kinds, place.filter)) place.filter = "all";
+  } else clearFrame();
+  $("practice").hidden = !alive;
+  $("practice").classList.toggle("behind", alive);
   $("handle").hidden = true;
   $("bar").hidden = false;
   $("list").hidden = false;
   const { stage, chapter, filter } = place, group = chapter[stage];
   tabs("stages", stages.map(({ id, label }) => [id, label]), stage, id => { place.stage = id; });
   tabs("groups", groups.filter(it => it.stage === stage).map(({ id, label }) => [id, label]), group, id => { chapter[stage] = id; });
-  tabs("filters", Object.entries(filters), filter, id => { place.filter = id; });
+  tabs("filters", Object.entries(filters).filter(([id]) => !alive || !Object.hasOwn(kinds, id)), filter, id => { place.filter = id; });
   $("group-title").textContent = placeName({ group }, "title");
   const rows = items.filter(it => it.group === group && visible(it));
+  if (alive) {
+    const all = items.filter(it => it.group === group), bare = all.filter(it => !it.noted).length;
+    $("group-title").textContent += " · " + all.length + "종" + (bare ? " (노트에 없음 " + bare + "종)" : "");
+  }
   $("empty").hidden = rows.length > 0;
+  $("items").classList.toggle("animals", alive);
   $("items").replaceChildren(...rows.map(it => {
     const row = document.createElement("li"), anchor = document.createElement("a"), kind = document.createElement("span");
     anchor.href = linkTo(it.name);
@@ -77,11 +148,18 @@ function list(restoreFocus = false) {
     kind.className = "kind " + it.kind;
     kind.textContent = kinds[it.kind];
     const title = document.createElement("span");
-    title.textContent = it.name;
+    title.textContent = titleOf(it);
     if (marks[it.name] === "fix" && notes[it.name]) {
       title.append(Object.assign(document.createElement("span"), { className: "note-line", textContent: notes[it.name].trim() }));
     }
-    anchor.append(kind, title);
+    if (it.life) {
+      const picture = document.createElement("canvas");
+      picture.width = 320;
+      picture.height = 200;
+      picture.setAttribute("aria-hidden", "true");
+      anchor.append(picture, title);
+      if (!it.noted) anchor.append(Object.assign(document.createElement("span"), { className: "unlisted", textContent: "노트에 없음" }));
+    } else anchor.append(kind, title);
     if (marks[it.name]) {
       const badge = document.createElement("span");
       badge.className = "mark " + marks[it.name];
@@ -96,6 +174,8 @@ function list(restoreFocus = false) {
     row.append(anchor);
     return row;
   }));
+  drawing++;
+  if (alive) drawPictures([...$("items").querySelectorAll("a")]);
   $("copy").disabled = !toFix(kept, items).length;
   $("copy-status").textContent = "";
   $("copy-text").hidden = true;
@@ -106,11 +186,11 @@ function list(restoreFocus = false) {
   else current?.scrollIntoView({ block: "center" });
 }
 
-let pictures;
+let photographs;
 function photos() {
-  pictures ??= Promise.all(photoFiles.map(async name => {
+  photographs ??= Promise.all(photoFiles.map(async name => {
     const image = new Image();
-    image.src = name + "?v=kid66";
+    image.src = name + "?v=kid67";
     await image.decode();
     const scale = Math.min(1, 384 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -119,7 +199,7 @@ function photos() {
     canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
     return [name, canvas.toDataURL("image/jpeg", .8)];
   })).then(Object.fromEntries);
-  return pictures;
+  return photographs;
 }
 function routeItem() {
   try { return byName(decodeURIComponent(location.hash.slice(1))); }
@@ -140,7 +220,7 @@ function exit() {
 function refreshBar() {
   // The same number the list and the copied text use, whatever is filtered.
   $("position").textContent = placeName(active) + " " + active.order + "/" + items.filter(it => it.group === active.group).length;
-  $("step-name").textContent = active.name;
+  $("step-name").textContent = titleOf(active);
   $("finished").hidden = !completed;
   $("next").classList.toggle("finished", completed && !$("next").disabled);
   for (const action of ["good", "fix"]) $(action).setAttribute("aria-pressed", String(marks[active.name] === action));
@@ -226,11 +306,13 @@ function watch(it, owner) {
   if (exposed(frame)) {
     // Without the practice records the game would write in the child's own: it is closed at once.
     clearFrame();
+    drawing++;
     $("game").replaceChildren(Object.assign(document.createElement("p"), {
       id: "blocked", textContent: "연습용 기록장을 열지 못해 게임을 멈췄어요. ‘처음부터’를 눌러 다시 열어 주세요.",
     }));
     return;
   }
+  if (life) { if (it) positionHandle(doc); return; }
   if (!prepared) entryStep(doc, it);
   positionHandle(doc);
   if (completed) return;
@@ -245,20 +327,30 @@ function watch(it, owner) {
 }
 
 async function open(it) {
-  active = last = it;
-  moveTo(it);
-  clearFrame();
+  // Met through an animal: the list stays with the animal.
+  const from = byName(history.state?.from);
+  active = it;
+  last = from ?? it;
+  if (!from) moveTo(it);
+  drawing++;
+  if (!it.life) clearFrame();
   closeNote();
   $("list").hidden = true;
   $("practice").hidden = false;
+  $("practice").classList.remove("behind");
   prepared = completed = seenTalk = false;
   // Previous and Next stay in the stage.
-  const ordered = items.filter(other => stageOf(other) === place.stage && visible(other)), index = ordered.indexOf(it);
+  const ordered = items.filter(other => stageOf(other) === place.stage && (from || visible(other))), index = ordered.indexOf(it);
   $("previous").disabled = index === 0;
   $("next").disabled = index === ordered.length - 1;
   $("previous").onclick = () => choose(ordered[index - 1]);
   $("next").onclick = () => choose(ordered[index + 1]);
   refreshBar();
+  if (it.life) {
+    const mine = lifePage(place.stage), room = await mine.ready;
+    if (active === it && life === mine) room.show(place.stage, it.life, it.meet && (() => meet(it)));
+    return;
+  }
 
   const owner = document.createElement("iframe");
   frame = owner;
@@ -312,7 +404,7 @@ $("handle").onclick = () => {
 };
 $("copy").onclick = async () => {
   const summary = fixText(kept, items, edition, it => {
-    return [placeName(it), it.order + "번", it.name, new URL(linkTo(it.name), location.href).href].join(" · ");
+    return [placeName(it), it.order + "번", titleOf(it), new URL(linkTo(it.name), location.href).href].join(" · ");
   });
   try {
     await navigator.clipboard.writeText(summary);

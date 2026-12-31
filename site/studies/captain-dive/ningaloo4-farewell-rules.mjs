@@ -1,10 +1,10 @@
 // Going along with the one from the picture, and letting it go. How the hour and the depth change on the way, what happens on it, how he comes with it when its head
 // goes down, and how the water lifts him again. No page and no drawing. The animal is in ningaloo-shark.mjs, being beside it in ningaloo-meeting.mjs.
-import { ease, startBow, BOW, SHARK } from "./ningaloo-shark.mjs?v=kid66";
-import { newMeeting, stepMeeting, steer, MEETING } from "./ningaloo-meeting.mjs?v=kid66";
-import { LEFT } from "./ningaloo-cast.mjs?v=kid66";
-import { spotsOf } from "./ningaloo-spots.mjs?v=kid66";
-import { flankScars } from "./ningaloo-scars.mjs?v=kid66";
+import { ease, startBow, BOW, SHARK } from "./ningaloo-shark.mjs?v=kid67";
+import { newMeeting, stepMeeting, steer, MEETING } from "./ningaloo-meeting.mjs?v=kid67";
+import { LEFT } from "./ningaloo-cast.mjs?v=kid67";
+import { spotsOf } from "./ningaloo-spots.mjs?v=kid67";
+import { flankScars } from "./ningaloo-scars.mjs?v=kid67";
 
 const { max, min, exp, sin, PI, atan2 } = Math;
 const clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t;
@@ -31,11 +31,11 @@ export function hourAt(at, dusk = false) {
 /** Where the humpback is at `way` 0 to 1 of its passage, for a picture of `halfX` by `halfZ` with him on `side`, `z` from its middle: { x, z } from the middle of the picture, `turn` its heading.
  *  It comes in at the edge on his side, bends into the free water beside the whale shark and leaves at the top; the foot of the picture has the pad and the photo. On a tall screen that water
  *  is no wider than he and the humpback, so it goes by above him, or comes in below him when he is up at the head. It takes its time (`linger`) where the whole of it can be seen. */
-export const FAR = Object.freeze({ long: 4.2, seen: .34, linger: .7 });
+export const FAR = Object.freeze({ long: 6.5, seen: .34, linger: .88 });
 export function passage(way, side, halfX, halfZ, z = 0) {
-  const wide = halfX > 7, t = way + FAR.linger * sin(2 * PI * way) / (2 * PI), u = 1 - t;
-  const from = halfZ * (wide ? .1 : z > -halfZ * .4 ? clamp(z / halfZ - .15, -.46, -.16) : .14);
-  const a = [halfX + 2.7, from], b = [halfX * (wide ? .6 : .3), from - .5], c = [halfX * (wide ? .72 : .38), -halfZ - 3.2];
+  const wide = halfX > 7, below = !wide && z < -halfZ * .27, t = way + (below ? .6 : FAR.linger) * sin(2 * PI * way) / (2 * PI), u = 1 - t;
+  const [from, bend, by, out] = wide ? [.24, .5, -3, .5] : below ? [clamp(z / halfZ + .52, .09, .25), -.2, 3, .3] : [clamp(z / halfZ - .17, -.44, -.16), 0, -2, .1];
+  const a = [halfX + 3.85, halfZ * from], b = [halfX * bend, halfZ * from + by], c = [halfX * out, -halfZ - 4.35];
   const at = i => a[i] * u * u + 2 * b[i] * u * t + c[i] * t * t, go = i => (b[i] - a[i]) * u + (c[i] - b[i]) * t;
   return { x: side * at(0), z: at(1), turn: atan2(side * go(0), go(1)) };
 }

@@ -1,14 +1,14 @@
 // The photo Morgan sent, as a card at the foot of the screen: the spots and the scars of a left flank and nothing more. It can be taken up with a finger and held to the whale shark
 // itself. Near the flank it turns the way the shark swims, in the shark's own measure, so that spot comes to lie on spot.
 //   morganPhoto(parent, { number, label, signal }) -> { node, held, place(box, scale, spot), lit, … }. No page of its own, no rules (ningaloo4-farewell-rules.mjs).
-import { VIEW } from "./ningaloo-view.mjs?v=kid66";
-import { SHARK } from "./ningaloo-shark.mjs?v=kid66";
-import { spotsOf, girth } from "./ningaloo-spots.mjs?v=kid66";
-import { flankScars, RIM } from "./ningaloo-scars.mjs?v=kid66";
-import { figureOf } from "./ningaloo4-farewell-rules.mjs?v=kid66";
-import { skin } from "./ningaloo-shark-view.mjs?v=kid66";
-import { LEFT } from "./ningaloo-cast.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { VIEW } from "./ningaloo-view.mjs?v=kid67";
+import { SHARK } from "./ningaloo-shark.mjs?v=kid67";
+import { spotsOf, girth } from "./ningaloo-spots.mjs?v=kid67";
+import { flankScars, RIM } from "./ningaloo-scars.mjs?v=kid67";
+import { figureOf } from "./ningaloo4-farewell-rules.mjs?v=kid67";
+import { skin } from "./ningaloo-shark-view.mjs?v=kid67";
+import { LEFT } from "./ningaloo-cast.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const { sin, cos, min, max, hypot, round } = Math, clamp = (v, a, b) => max(a, min(b, v));
 const LOOK = paint.ningaloo.shark, SIZE = { w: 128, h: 74 }, TILT = -5, LIFT = 58, REST = .82;

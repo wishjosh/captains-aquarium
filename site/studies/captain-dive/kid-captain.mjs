@@ -1,10 +1,10 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid66";
-import { LONG, GLIDE } from "./kid-stroke.mjs?v=kid66";
-import { KidBody } from "./kid-body.mjs?v=kid66";
-import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid66";
-import { dropGuard, poseGuard } from "./kid-guard.mjs?v=kid66";
-import { nearGunwale } from "./reef-dinghy-layout.mjs?v=kid66";
+import { BOAT, CAPTAIN, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid67";
+import { LONG, GLIDE } from "./kid-stroke.mjs?v=kid67";
+import { KidBody } from "./kid-body.mjs?v=kid67";
+import { dropBrace, poseBrace } from "./kid-brace.mjs?v=kid67";
+import { dropGuard, poseGuard } from "./kid-guard.mjs?v=kid67";
+import { nearGunwale } from "./reef-dinghy-layout.mjs?v=kid67";
 
 const { smoothstep, lerp } = T.MathUtils;
 const vec = () => new T.Vector3();
@@ -247,8 +247,9 @@ export class KidCaptain {
       time = swim ? p.strokeTime : 0;
       fade = swim ? 0.28 : p.returnStage === "turn" ? 0.22 : RETURN.swim - 1;
     } else if (p.shining) {
-      name = "Dive_Glide_Loop";
-      fade = .18;
+      // `treads`: at this work he treads water, so his legs go on and he stands up from a stroke without a jerk.
+      if (!p.treads) name = "Dive_Glide_Loop";
+      fade = p.treads ? .42 : .18;
     } else if (pushTime < 0.60) {
       name = "Swim_Back_Push";
       time = pushTime;

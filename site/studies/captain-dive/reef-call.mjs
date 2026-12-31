@@ -40,7 +40,7 @@ export function callPressAllowed(openedAt, pressedAt, now) {
 export function createCall({ back, stop, onClose }) {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("./reef-call.css?v=kid66", import.meta.url);
+  css.href = new URL("./reef-call.css?v=kid67", import.meta.url);
   document.head.append(css);
 
   const dialog = document.createElement("dialog");
@@ -108,7 +108,7 @@ export function createCall({ back, stop, onClose }) {
       const call = queue.next(dt, safe);
       if (!call) return false;
       stop?.();
-      face.src = faces[call.speaker] + "?v=kid66";
+      face.src = faces[call.speaker] + "?v=kid67";
       name.textContent = call.speaker;
       line.textContent = call.text;
       forgetPress();

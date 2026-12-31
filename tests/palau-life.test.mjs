@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { T, PART } from "../site/studies/faceted-habitat/yaeyama3-skin.mjs?v=kid66";
-import { loadPalauLife } from "../site/studies/captain-dive/palau-life.mjs?v=kid66";
-import { CAPTAIN } from "../site/studies/captain-dive/reef-motion.mjs?v=kid66";
+import { T, PART } from "../site/studies/faceted-habitat/yaeyama3-skin.mjs?v=kid67";
+import { loadPalauLife } from "../site/studies/captain-dive/palau-life.mjs?v=kid67";
+import { CAPTAIN } from "../site/studies/captain-dive/reef-motion.mjs?v=kid67";
+import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67";
+import { OUT, clipAt } from "../site/studies/captain-dive/palau-swim-rules.mjs?v=kid67";
 
 // Load real, local CC0 motion tracks and the Nagi skeleton with no web server.
 globalThis.ProgressEvent ??= class extends Event {
@@ -20,7 +22,9 @@ const fish=["wrasse","snapper","bumphead","soldier","mandarin"];
 const makeInvertebrate=await loadPalauLife(["cucumber","moonjelly","anemone"]);
 assert.equal(fetched.length,0);
 const make=await loadPalauLife(fish);
-const {makeSils,makeGrandma}=await import("../site/studies/captain-dive/palau-people.mjs?v=kid66");
+const {makeSils,makeGrandma}=await import("../site/studies/captain-dive/palau-people.mjs?v=kid67");
+const seen=fetched.length;
+const captain=await new GLTFLoader().loadAsync(new URL("../site/studies/faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb",import.meta.url).href);
 globalThis.fetch=original;
 
 function step(model,state,n=36) {
@@ -44,9 +48,9 @@ function verifyCost(model) {
 }
 
 test("Palau shares one swimming clip asset and one child rig across the cast",()=>{
-  assert.equal(fetched.length,2);
-  assert.match(fetched[0],/RedSnapper-source\.glb\?v=kid66$/);
-  assert.match(fetched[1],/nagi-rigged\.glb\?v=kid66$/);
+  assert.equal(seen,2);
+  assert.match(fetched[0],/RedSnapper-source\.glb\?v=kid67$/);
+  assert.match(fetched[1],/nagi-rigged\.glb\?v=kid67$/);
   assert.throws(()=>makeInvertebrate("snapper"),/Not loaded/);
   assert.throws(()=>make("cucumber"),/Not loaded/);
   assert.throws(()=>make("snapper",{count:0}),RangeError);
@@ -68,7 +72,8 @@ test("the five fish face +Z, two smooth round eyes look out and the two giants o
       assert.ok(r>.06 && Math.abs(r-radii[id])<1e-6);
       assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(ball,i).length()-1)<1e-6);
     }
-    assert.ok(eyes[0]>160 && eyes[0]===eyes[1]);
+    // The ball ends under its rim: a tip and four rings of twenty corners.
+    assert.ok(eyes[0]>=80 && eyes[0]===eyes[1]);
     assert.equal(model.userData.length>CAPTAIN.height,["wrasse","bumphead"].includes(id));
     const before=swim.array.slice();
     step(model,"swim",8);
@@ -140,7 +145,7 @@ test("lake anemone has moving tips and a fixed foot, and moon jellies pulse with
 });
 
 const joint=(model,name)=>model.worldToLocal(model.userData.bones[name].getWorldPosition(new T.Vector3())).divideScalar(model.userData.height);
-test("Sils shades the brow, points to sky and water, walks, sits and glides under a rotated scene root",()=>{
+test("Sils shades the brow, points to sky and water, walks and sits under a rotated scene root",()=>{
   const model=makeSils();
   model.rotation.y=1.16;model.position.set(1,2,-3);
   step(model,"shade");
@@ -160,10 +165,66 @@ test("Sils shades the brow, points to sky and water, walks, sits and glides unde
   assert.ok(stride.min.z<-.095 && stride.max.z>.095);
   step(model,"sit");
   assert.ok(joint(model,"pelvis").y<.2 && joint(model,"foot_r").z>.22);
-  step(model,"glide");
-  assert.ok(joint(model,"Head").z>joint(model,"foot_r").z+.5);
-  assert.ok(Math.abs(joint(model,"Head").y)<.06);
   assert.equal(verifyCost(model).draws,1);
+  model.userData.dispose();
+});
+
+test("Sils swims by the captain's own stroke: arms out, round and in, the legs after them, and stands up again whole",()=>{
+  const model=makeSils(captain.animations);
+  model.rotation.y=2.3;model.position.set(4,-.03,9);
+  step(model,"stand");
+  const stood=["Head","hand_l","foot_r","pelvis"].map(n=>joint(model,n));
+  const arms=[],feet=[];
+  for(let t=0;t<1.7;t+=.05) {
+    step(model,{pose:"swim",time:clipAt(t),look:0},1);
+    const head=joint(model,"Head"),l=joint(model,"hand_l"),r=joint(model,"hand_r");
+    // Flat on the water, the hips at the origin, and both sides alike.
+    assert.ok(joint(model,"pelvis").length()<.08 && head.z>.2 && Math.abs(head.y)<.25);
+    assert.ok(Math.abs(l.x+r.x)<.12);
+    arms.push([l.x-r.x,l.z]);
+    feet.push(joint(model,"foot_l").x-joint(model,"foot_r").x);
+  }
+  const span=(list,k)=>Math.max(...list.map(v=>v[k]))-Math.min(...list.map(v=>v[k]));
+  assert.ok(span(arms,0)>.4 && span(arms,1)>.35,"the arms open and come back");
+  assert.ok(Math.max(...feet)-Math.min(...feet)>.12,"the legs draw up and part");
+  // Afloat she lies long, and turns her head to him by itself.
+  step(model,{pose:"swim",time:OUT,look:0},1);
+  const face=()=>{const b=model.userData.bones.Head;return new T.Vector3(1,0,0).applyQuaternion(b.getWorldQuaternion(new T.Quaternion()));};
+  const ahead=face();
+  step(model,{pose:"swim",time:OUT,look:.7},1);
+  assert.ok(Math.abs(ahead.angleTo(face())-.7)<.25);
+  step(model,"stand",60);
+  ["Head","hand_l","foot_r","pelvis"].forEach((n,i)=>assert.ok(joint(model,n).distanceTo(stood[i])<.05,n));
+  model.userData.dispose();
+});
+
+test("a turning body goes round by small steps: each foot stays where it is set down",()=>{
+  const model=makeSils(), H=model.userData.height, bones=model.userData.bones;
+  step(model,"stand",40);model.updateMatrixWorld(true);
+  // The heel and the ball of each foot, as they lie on the ground: the ankle itself moves on while the foot tips over its toes.
+  const soles=["foot_l","foot_r"].map(name=>{
+    const foot=bones[name], at=foot.getWorldPosition(new T.Vector3()), way=bones[name.replace("foot","ball")].getWorldPosition(new T.Vector3()).sub(at).setY(0).normalize();
+    return [-.045,.1].map(z=>({foot,at:foot.worldToLocal(at.clone().setY(0).addScaledVector(way,z*H)),last:null}));
+  });
+  const lifted=[0,0]; let slide=0,both=0;
+  for(let i=0;i<60;i++) {
+    model.rotation.y+=2/60;
+    step(model,"stand",1);model.updateMatrixWorld(true);
+    const up=soles.map((marks,k)=>{
+      const down=marks.filter(m=>{
+        const p=m.foot.localToWorld(m.at.clone()), on=p.y<.006*H, was=m.last;
+        if(on && was && was.y<.006*H) slide=Math.max(slide,Math.hypot(p.x-was.x,p.z-was.z));
+        m.last=p;
+        return on;
+      }).length;
+      if(!down) lifted[k]++;
+      return !down;
+    });
+    if(up[0]&&up[1]) both++;
+  }
+  assert.ok(lifted[0]>3 && lifted[1]>3,"both feet take part: "+lifted);
+  assert.equal(both,0,"never both at once");
+  assert.ok(slide<.03,"a standing foot does not slide: "+slide);
   model.userData.dispose();
 });
 

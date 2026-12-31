@@ -1,13 +1,13 @@
 // The last evening on the beach: two leaves change hands. Jin's leaf, the belly of a manta from Yaeyama, goes over to Joey by hand; Joey's leaf holds the
 // three things nobody knows yet. Then the calendar of the whale shark of the picture is made ready for the notebook: this year's photo is laid in its
 // place, the year to come stays empty, and the leaf is pressed down till its tape holds.
-import { paperStage, leaf, font } from "./sea-paper.mjs?v=kid66";
-import { mantaBelly, scarsIn, unknownPicture } from "./ningaloo-frame-pictures.mjs?v=kid66";
-import { flank } from "./ningaloo-photo.mjs?v=kid66";
-import { PHOTO } from "./ningaloo-cast.mjs?v=kid66";
-import { CALENDAR } from "./ningaloo-rules.mjs?v=kid66";
-import { swap as words } from "./ningaloo-words.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { paperStage, leaf, font } from "./sea-paper.mjs?v=kid67";
+import { mantaBelly, scarsIn, unknownPicture } from "./ningaloo-frame-pictures.mjs?v=kid67";
+import { flank } from "./ningaloo-photo.mjs?v=kid67";
+import { PHOTO } from "./ningaloo-cast.mjs?v=kid67";
+import { CALENDAR } from "./ningaloo-rules.mjs?v=kid67";
+import { swap as words } from "./ningaloo-words.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const ROOM = paint.ningalooRoom, SHORE = paint.ningalooShore.sunset, { min, max, hypot, sin, PI } = Math;
 const smooth = x => { const t = min(1, max(0, x)); return t * t * (3 - 2 * t); }, HOLD = 1.1;

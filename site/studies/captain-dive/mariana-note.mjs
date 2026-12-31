@@ -1,11 +1,11 @@
 // The notebook of the deepest dive: one tall picture from the face of the sea to the floor. Whoever was met has a card at that depth, with the face in
 // the dark over the face in the lamp. Where no fish was seen any more he draws a line himself. It shows what the record holds and decides nothing.
-import { heading, key, make } from "./sea-note.mjs?v=kid66";
-import { drawHalf } from "./mariana-cards.mjs?v=kid66";
-import { FISH_END, KINDS, ZONES, dropAt, idsOf, zoneOf } from "./mariana-rules.mjs?v=kid66";
-import { FLOOR, depths, finished, readLine } from "./mariana-record.mjs?v=kid66";
-import { book, cards, depthNames, words } from "./mariana-words.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { heading, key, make } from "./sea-note.mjs?v=kid67";
+import { drawHalf } from "./mariana-cards.mjs?v=kid67";
+import { FISH_END, KINDS, ZONES, dropAt, idsOf, zoneOf } from "./mariana-rules.mjs?v=kid67";
+import { FLOOR, depths, finished, readLine } from "./mariana-record.mjs?v=kid67";
+import { book, cards, depthNames, words } from "./mariana-words.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const look = paint.mariana, faces = ["dark", "body"];
 // How far down each depth lies in the picture. The way down is as long as what there is to tell of it, as in the dive.

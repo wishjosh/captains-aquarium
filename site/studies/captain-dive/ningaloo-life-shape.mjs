@@ -1,7 +1,7 @@
 // How the living things of Ningaloo are cut: faces laid one by one, each in a colour of its own, and round smooth eyes, all in one mesh.
 // The mesh, its eyes and its light are those of yaeyama3-skin.mjs; here every corner also carries its colour, and a few plain tools make
 // a body out of rings, a flipper out of an outline.
-import { T, PART, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid66";
+import { T, PART, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid67";
 export { T, PART };
 
 const { PI, sin, cos, sign, abs, pow } = Math;
@@ -65,9 +65,13 @@ export function sculpt() {
       for (let i = 0; i < sides; i++) { const k = (i + 1) % sides; it.face([A[i], A[k], B[k], B[i]], colour, p => A.includes(p) ? skinA : skinB); }
       return it.face(B, colour, skinB);
     },
-    // Smooth round balls at both sides of a head; `radii` [across, up, along].
-    eyes([x, y, z], radii, options) {
-      for (const s of [-1, 1]) { const from = c.count; c.eye([s * x, y, z], radii, options); for (let i = from; i < c.count; i++) tint.push(1, 1, 1); }
+    // Smooth round balls at both sides of a head; `radii` [across, up, along]. With `rim`, a colour, each stands in the low rim all eyes have,
+    // on the head as it is by now: `out` is the way the right one bulges, `rimSkin` the skin of the rim.
+    eyes([x, y, z], radii, { rim, rimSkin = [0, 0, 0, 0], out = [1, .1, .1], ...options }) {
+      for (const s of [-1, 1]) {
+        const from = c.count, at = [s * x, y, z], edge = rim ? c.eyeWithRim(at, radii, { ...options, out: [s * out[0], out[1], out[2]], rim: rimSkin }) : (c.eye(at, radii, options), Infinity);
+        for (let i = from; i < c.count; i++) tint.push(...i < edge ? [1, 1, 1] : tone(rim));
+      }
       return it;
     },
     geometry() {

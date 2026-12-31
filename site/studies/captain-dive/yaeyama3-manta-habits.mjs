@@ -2,7 +2,7 @@
 // `captain` is { x, z, speed }. Two mantas go round over their rock, one on each side of the ring. While he keeps still the ring
 // comes nearer each time one of them has passed him, and the third to pass goes over his head. While he moves the ring goes
 // back a little: they never leave, nothing is lost, and there is no time limit.
-import { GREAT } from "./yaeyama3-land.mjs?v=kid66";
+import { GREAT } from "./yaeyama3-land.mjs?v=kid67";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const blend = (rate, dt) => 1 - Math.exp(-rate * dt);
@@ -15,14 +15,15 @@ const headTo = (dx, dz) => Math.atan2(dx, -dz); // 0 is north, like the captain'
 // calm: his usual speed over the last moments, below which they come nearer. They grow used to him: after `tame` seconds more only
 // someone who swims about without a pause keeps them away. wait: so long he keeps still before the first shadow comes; anyway it comes
 // when he has been there for `there` seconds.
-// high: where the first one goes by, near the water's face; low: over the rock; over: above his head. stay: how long one hangs over the rock.
-export const MANTA = Object.freeze({ ring: 3.4, far: 5.6, gaps: [3.2, 1.6, 0], calm: [.9, 3], tame: 20, wait: .8, there: 5, speed: 2.75, slow: 1.25, aim: .55, high: 15, low: 3.35, over: 3.15, near: .95, within: 10.6, come: 3.1, stay: 4.2 });
+// high: where the first one goes by, near the water's face; post: where one hangs over the rock; low: on its way round; over: above his head,
+// clear of both helmets with its wings bent down. stay: how long one hangs over the rock.
+export const MANTA = Object.freeze({ ring: 3.4, far: 5.6, gaps: [3.2, 1.6, 0], calm: [.9, 3], tame: 20, wait: .8, there: 5, speed: 2.75, slow: 1.25, aim: .55, high: 15, post: 3.35, low: 4, over: 3.9, near: .95, within: 10.6, come: 3.1, stay: 4.2 });
 // The way of the light: a thing `y` high throws its shadow this far aside (see SUN in yaeyama-view.mjs).
 export const CAST = Object.freeze({ x: .4615, z: -.1923 });
 // Over his head on the screen is a little nearer the viewer than over his head in the sea.
 const SEEN = 1.15;
 // Where one hangs to be cleaned, and the way it comes down to it, out of the north east.
-export const POST = Object.freeze({ x: GREAT.x + .1, z: GREAT.z + .1, y: MANTA.low });
+export const POST = Object.freeze({ x: GREAT.x + .1, z: GREAT.z + .1, y: MANTA.post });
 const WAY = Object.freeze([{ x: 11, y: 10.5, z: -13.5 }, { x: POST.x + 6.2, y: 4.2, z: POST.z - 4 }, POST]);
 
 export function newMantas() {

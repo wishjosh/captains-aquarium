@@ -4,9 +4,9 @@
 // water's face, and in May bands of light down into the water. A lamp: round it a thing has its own colours, warm, and is lighter on
 // the side turned to the lamp; the piled wall keeps the light in, and who stands in it lays a soft shadow. Nothing is drawn twice.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { bottom, CORALS, BOULDERS, ROCK, WEIR, WALL } from "./yaeyama-sea.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { GRANDFATHER, shoreLamp } from "./yaeyama3-lantern.mjs?v=kid66";
+import { bottom, solids, CORALS, BOULDERS, ROCK, WEIR, WALL } from "./yaeyama-sea.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { GRANDFATHER, shoreLamp } from "./yaeyama3-lantern.mjs?v=kid67";
 
 const ink = paint.okinawaNight;
 const f = v => v.toFixed(3);
@@ -182,7 +182,16 @@ export function moonlight(scene, tide) {
   };
   const originals = new Map(), walkers = new WeakSet(), sunShade = new T.Color(paint.okinawa.shade);
   const walkerUniforms = { ...uniforms, dayShare: { value: 0 } };
-  let active = false, lamp = 0, shore, shadows, floor, gl;
+  let active = false, lamp = 0, shore, shadows, floor, gl, elder = null, speaks = null, captain = null, drawn = 0;
+  // While Grandfather stands at the water's edge he is gone round like Nagi: he himself, and the lamp he holds out.
+  const his = [];
+  function inTheWay(there) {
+    for (const o of his.splice(0)) solids.splice(solids.indexOf(o), 1);
+    if (!there) return;
+    const { x, z } = uniforms.shoreLight.value;
+    his.push({ x: GRANDFATHER.x, z: GRANDFATHER.z, r: .72 }, { x, z, r: .3 });
+    solids.push(...his);
+  }
   // What shines by itself (`userData.shines`) is left as it is.
   function wrap(material, kind) {
     if (originals.has(material) || material.isShaderMaterial || material.userData.shines) return;
@@ -222,7 +231,13 @@ export function moonlight(scene, tide) {
     },
     set dayShare(value) { walkerUniforms.dayShare.value = uniforms.highMoon.value ? value : 0; },
     // Who stands or walks in the light of the hand lamp: 0 the captain, 1 Nagi, each { x, z, r, h }.
-    stands(i, at) { if (active) shadows.stands(i, at); },
+    stands(i, at) {
+      if (i === 0) captain = at;
+      if (active) shadows.stands(i, at);
+    },
+    // Who holds the lamp at the shore (a maker, called on the first winter night), and who is speaking.
+    set elder(make) { elder = make; },
+    set speaks(who) { speaks = who; },
     season(name) {
       walkerUniforms.dayShare.value = 0;
       active = name === "night" || name === "moon";
@@ -231,10 +246,10 @@ export function moonlight(scene, tide) {
         floor = scene.getObjectByName("floor");
       }
       if (name === "night" && !shore) {
-        shore = shoreLamp(uniforms.shoreLight.value);
+        shore = shoreLamp(uniforms.shoreLight.value, elder?.());
         scene.add(shore);
       }
-      if (shore) shore.visible = name === "night";
+      if (shore) { shore.visible = name === "night"; inTheWay(shore.visible); }
       if (shadows) shadows.mesh.visible = active;
       if (floor) floor.renderOrder = active ? -2 : 0;
       uniforms.highMoon.value = +(name === "moon");
@@ -245,6 +260,8 @@ export function moonlight(scene, tide) {
     },
     // Before each picture: what has come into the scene since the last one belongs to the night too, seen or not.
     prepare() {
+      if (shore?.visible) shore.userData.update(T.MathUtils.clamp(tide.value - drawn, 0, .1), captain, speaks === "grandpa");
+      drawn = tide.value;
       scene.traverse(visit);
       uniforms.warmth.value = lamp && lamp.reach > 0 ? T.MathUtils.clamp(lamp.warm ?? 1, 0, 1) : 0;
       if (uniforms.warmth.value) uniforms.handLight.value.set(lamp.x, lamp.y, lamp.z, 1 / lamp.reach);

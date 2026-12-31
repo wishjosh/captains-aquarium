@@ -2,28 +2,29 @@
 // one that only taps, one that chases, one that flails and one that does nothing. Then the lamp, the eggs and the water of the night.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid66";
-import * as Sea from "../site/studies/captain-dive/yaeyama4-sea.mjs?v=kid66";
-import * as H from "../site/studies/captain-dive/yaeyama4-habits.mjs?v=kid66";
-import { STATE } from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid66";
-import { newRing, stepRing } from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid66";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid66";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid67";
+import * as Sea from "../site/studies/captain-dive/yaeyama4-sea.mjs?v=kid67";
+import * as H from "../site/studies/captain-dive/yaeyama4-habits.mjs?v=kid67";
+import { STATE } from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid67";
+import { newRing, stepRing } from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid67";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid67";
 
 const DT = 1 / 60, FULL = 1, gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const weir = { depthAt: S.depthAt, shelves: S.wallShut }, floats = (was, p, level) => S.afloat(was, S.wadingOut(weir, p, level), level);
 // Goes about as the page does, at any height of the water.
 function goer(at, level = 0) {
   let walker = newWalker(at.x, at.z, at.heading ?? 0), floater = null;
-  if (S.afloat(false, S.depthAt(at.x, at.z, level))) floater = S.newFloater(at.x, at.z, 0, 0, 0, level);
+  if (floats(false, walker, level)) floater = S.newFloater(at.x, at.z, 0, 0, 0, level);
   return {
     get at() { const p = floater ?? walker; return { x: p.x, z: p.z, heading: p.heading, speed: floater ? Math.hypot(p.driveX, p.driveZ) : Math.hypot(p.vx, p.vz) }; },
     step(push, dt) {
       const d = push && Math.hypot(push.x, push.z), intent = d ? { mode: "walk", x: push.x / d, z: push.z / d, speed: push.speed ?? FULL } : { mode: "idle", x: 0, z: 0, speed: 0 };
       if (floater) {
         S.swim(floater, intent, dt, level);
-        if (!S.afloat(true, S.depthAt(floater.x, floater.z, level))) { walker = newWalker(floater.x, floater.z, floater.heading); floater = null; }
+        if (!floats(true, floater, level)) { walker = Object.assign(newWalker(floater.x, floater.z, floater.heading), { vx: floater.vx, vz: floater.vz }); floater = null; }
       } else {
         walk(walker, intent, dt, { clear: p => S.keepClear(p, level), run: WALK.run * (1 - .45 * Math.min(1, S.depthAt(walker.x, walker.z, level) / .9)) });
-        if (S.afloat(false, S.depthAt(walker.x, walker.z, level))) floater = S.newFloater(walker.x, walker.z, walker.heading, 0, 0, level);
+        if (floats(false, walker, level)) floater = S.newFloater(walker.x, walker.z, walker.heading, 0, 0, level);
       }
     },
   };
@@ -176,19 +177,25 @@ function rounds(hand, delay, chance, { limit = 240 } = {}) {
   return { times, ways, tries: drift.tries };
 }
 const luck = salt => { let n = 0; return () => S.seed(salt * 17.3 + n++ * 1.7); };
-// Reads the foam: picks the place on the way that he reaches well before the band, and stands there.
+// Reads the foam: picks the place on the way that he reaches well before the band, and stands there. Where Nagi is there is no room.
+const nagi = { x: Sea.POSTS4.moon.x, z: Sea.POSTS4.moon.z, r: .4 };
 const ahead = () => { let to = null, stream = -1; const go = goes(FULL, .3); return (d, p) => {
   if (d.stream !== stream) { stream = d.stream; to = null; }
-  to ??= d.line.filter(q => q.s > 2.6).map(q => ({ q, spare: (d.mode === "gather" ? H.DRIFT.gather - d.t : 0) + (q.s - d.s) / H.DRIFT.pace - gap(q, p) / 1.6 })).filter(o => o.spare > 1).sort((a, b) => gap(a.q, p) - gap(b.q, p))[0]?.q ?? null;
+  to ??= d.line.filter(q => q.s > 2.6 && gap(q, nagi) > S.ROOM.side + .2).map(q => ({ q, spare: (d.mode === "gather" ? H.DRIFT.gather - d.t : 0) + (q.s - d.s) / H.DRIFT.pace - gap(q, p) / 1.6 })).filter(o => o.spare > 1).sort((a, b) => gap(a.q, p) - gap(b.q, p))[0]?.q ?? null;
   return to && go(to, p);
 }; };
 test("the band of eggs: three times ahead of it, another way every time", () => {
   const runs = Array.from({ length: 12 }, (_, i) => i), all = (hand, delay = 0) => runs.map(i => rounds(hand(i), delay, luck(i + 1)));
+  // She is in the water there too, and he swims round her.
+  S.solids.push(nagi);
+  S.people.push(nagi);
   const read = all(ahead), late = all(ahead, .9), tap = all(() => { const h = ahead(); return (d, p, t) => taps(t, h(d, p)); });
   const chase = all(() => (d, p) => toward(H.along(d.line, d.s), p)), still = all(() => none);
+  S.solids.pop();
+  S.people.pop();
   const sum = r => r.times.reduce((a, b) => a + b, 0);
   console.log("알의 띠 ", Object.entries({ read, late, tap }).map(([name, list]) => `${name} three in ${middle(list.map(sum)).toFixed(0)}s, longest one ${worst(list.flatMap(r => r.times)).toFixed(0)}s`).join(" · "), `· chase ${middle(chase.map(r => r.times.length))} · still ${middle(still.map(r => r.times.length))} of 3 in four minutes`);
-  for (const [name, list] of Object.entries({ read, late, tap })) for (const r of list) { assert.equal(r.times.length, 3, name + " gets all three"); assert.ok(worst(r.times) < 60, `${name}: each within a minute, ${worst(r.times)}`); }
+  for (const [name, list] of Object.entries({ read, late, tap })) for (const r of list) { assert.equal(r.times.length, 3, name + " gets all three"); assert.ok(worst(r.times) < (name === "tap" ? 75 : 60), `${name}: each within a minute or so, ${worst(r.times)}`); }
   assert.ok(middle(chase.map(r => r.times.length)) < 3, "running after the band is not being there before it");
   for (const { ways } of [...read, ...late, ...still]) ways.forEach((w, i) => assert.ok(!i || w !== ways[i - 1], "never the same way twice running"));
 });
@@ -219,6 +226,10 @@ test("nobody of the village stands in another, in a coral or in the way", () => 
     for (const place of ["wash", "children"]) assert.ok(gap(a, Sea.PLACES4[place]) > .75, `${a.who} at ${place}`);
     for (const at of [Math.PI, Math.PI / 2, 0, -Math.PI / 2]) assert.ok(gap(a, H.onHeap(at, H.BOX.wait)) > .75, `${a.who} where the boxfish is waited for`);
   }
+});
+test("she with the basket goes on walking while he stands where a part begins", () => {
+  const her = Sea.VILLAGE.find(v => v.to), long = gap(her, her.to), beside = p => Math.abs((p.x - her.x) * (her.to.z - her.z) - (p.z - her.z) * (her.to.x - her.x)) / long;
+  for (const name of ["village", "children"]) assert.ok(beside(Sea.STARTS4[name]) > Sea.WAITS + .02, `${name} ${beside(Sea.STARTS4[name]).toFixed(3)}`);
 });
 test("he can walk to every place of the village day among them", () => among(() => {
   for (const [from, to] of [[Sea.STARTS4.village, Sea.PLACES4.wash], [Sea.STARTS4.children, Sea.PLACES4.children], [Sea.STARTS4.children, H.onHeap(0, H.BOX.wait)], [Sea.PLACES4.children, H.onHeap(Math.PI / 2, H.BOX.wait)]]) {

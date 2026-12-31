@@ -1,118 +1,92 @@
-// Dress a private copy of Yaeyama's short-haired villager. Keep Nagi's joint weights,
-// sleeves, water shoes and face. The hair, sun hat and nose join the same skin.
-import { T } from "./yaeyama-view.mjs?v=kid66";
-import { paint as P } from "./palette.mjs?v=kid66";
-import { meshBuilder } from "./far-mesh.mjs?v=kid66";
+// Sils and Grandma, dressed on the body of Nagi's model with the tools of the Ningaloo people: the same cheeks, chin and ears as the other friends,
+// told apart by the skin, the brows, the breadth of the cheeks and new hair. Their colours follow the talking pictures.
+import { T } from "./yaeyama-view.mjs?v=kid67";
+import { paint as P } from "./palette.mjs?v=kid67";
+import { meshBuilder } from "./far-mesh.mjs?v=kid67";
+import { brim, ease, folded, hairline, lathe, lock, mass, mix, setHat } from "./ningaloo-people-clothes.mjs?v=kid67";
 
 const color = tint => new T.Color(tint);
 const fabric = P.okinawaLife;
 const straw = color(fabric.goatfish.back).lerp(color(P.bedSand),.55);
 const trim = P.lantern.brass;
+const ink = color(fabric.goatfish.ink).lerp(color(P.text),.43);
+const warm = share => color(P.dinghy.belly).lerp(color(fabric.parrot.plain.face),share);
 
-export function outfit(mesh, adult) {
-  const bones=mesh.skeleton.bones, joints=Object.fromEntries(bones.map((b,i)=>[b.name,i]));
-  const g=mesh.geometry, {position:p,normal:n,color:c,skinIndex:ids,skinWeight:w}=g.attributes;
-  // Match the portraits' warm skin, Sils's two-tone swim top and Grandma's mauve jersey.
-  const tan=color(P.dinghy.belly).lerp(color(fabric.parrot.plain.face),adult ? .35 : .49);
-  const hair=color(fabric.goatfish.ink).lerp(color(P.text),.43).multiplyScalar(.42);
-  const shirt=adult ? color(P.okinawaKume.mauve).lerp(color(P.okinawaKume.pale),.34) : color(P.kelp[2]).lerp(color(P.mint),.29);
-  const arm=adult ? shirt.clone().multiplyScalar(.8) : color(fabric.clam.lips[1].deep).lerp(color(P.kelp[2]),.22);
-  const pants=adult ? color(P.den.mouth).multiplyScalar(.69) : color(P.den.mouth);
-  // Match the source's swatches before changing the face, hair and clothing.
-  const skinKey=color(0xd8874a).lerp(color(P.text),.13).getHexString();
-  const hairKey=color(0x4b3a34).multiplyScalar(.84);
-  const curls=new Set([hairKey.getHexString(),hairKey.multiplyScalar(1.23).getHexString()]);
-  const cap=new Set([fabric.cleaner.side,P.deep,P.paper].map(hex=>color(hex).getHexString()));
-  const swatches=new Map([
-    [P.mint,shirt], [P.paper,shirt], [P.den.mouth,pants], [P.deep,arm],
-    [color(P.mint).multiplyScalar(.77),arm], [color(P.deep).multiplyScalar(.68),pants],
-    [color(P.den.mouth).multiplyScalar(.7),pants], [color(P.den.mouth).lerp(color(P.paper),.46),arm],
-  ].map(([key,tint])=>[color(key).getHexString(),tint]));
+function person(skin, hair, shirt, sleeve, pants, more) {
+  return { skin, ear:skin.clone().multiplyScalar(.80), hair, ink:color(P.text).multiplyScalar(.35), mouth:skin.clone().multiplyScalar(.46),
+    top:shirt, topLow:sleeve, legs:pants, waist:pants, cuff:sleeve, shoe:sleeve, sock:pants, sole:color(P.okinawa.wet), ...more };
+}
+const swim = color(P.kelp[2]).lerp(color(P.mint),.29), teal = color(fabric.clam.lips[1].deep).lerp(color(P.kelp[2]),.22);
+const wool = P.palauPeople.grandma, jersey = color(wool.top);
+export const PEOPLE = {
+  // The swim top has a pale body, and dark sleeves that begin at the collar.
+  sils:person(warm(.49),ink.clone().multiplyScalar(.42),swim,teal,color(P.den.mouth),{
+    tall:1.075, head:1, brow:ink.clone().multiplyScalar(.30), collar:color(P.sand), sleeves:teal, raglan:teal, face:boy, haired:curly }),
+  grandma:person(warm(.35),ink.clone().multiplyScalar(.62),jersey,color(wool.topLow),color(P.den.mouth).multiplyScalar(.69),{
+    tall:1.27, head:.90, brow:ink.clone().multiplyScalar(.75), sleeves:jersey, arms:1.18, face:elder, haired:swept, hatted:sunHat, extra:lines }),
+};
 
-  const indices=[], remap=new Int32Array(p.count).fill(-1);
-  const position=[],normal=[],colors=[],skinIndex=[],skinWeight=[];
-  const v=new T.Vector3(), up=new T.Vector3(), tint=color(), joint=new T.Vector4(), weights=new T.Vector4();
-  for (let k=0;k<g.index.count;k++) {
-    const i=g.index.getX(k);
-    if (remap[i]===-1) {
-      const key=tint.fromBufferAttribute(c,i).getHexString(), bone=bones[ids.getX(i)].name;
-      if (bone==="Head" && cap.has(key)) continue;
-      v.fromBufferAttribute(p,i); up.fromBufferAttribute(n,i);
-      let paint=swatches.get(key)??tint;
-      if (key===skinKey) paint=tan;
-      if (bone==="Head") {
-        if (curls.has(key)) paint=hair;
-        if (adult) {
-          v.y=.66+(v.y-.66)*.945;
-          v.x*=.95;
-        } else if (v.y<.779) {
-          v.x*=1+.085*Math.max(0,1-Math.abs(v.y-.738)*20);
-        }
-      }
-      if (bone==="spine_03" && key===P.mint.slice(1) && v.y>.583 && Math.abs(v.x)>.052) paint=arm;
-      if (!adult && (bone==="spine_03" || bone==="neck_01") && key!==skinKey && v.y>.644) paint=color(P.sand);
-      if (bone.includes("arm_")) {
-        // Cover both sides of the elbow all the way down to the original wrist seam.
-        paint=arm;
-        if (key===skinKey) {
-          const side=Math.sign(v.x);
-          v.x+=.003*side; v.z=(v.z+.015)*1.16-.015;
-        }
-      }
-      remap[i]=position.length/3;
-      position.push(...v);normal.push(...up);colors.push(...paint);
-      skinIndex.push(...joint.fromBufferAttribute(ids,i));
-      skinWeight.push(...weights.fromBufferAttribute(w,i));
+// `v` is a corner of Nagi's face, and `key` the colour that tells which part of it.
+const near = (x, at, wide) => Math.max(0,1-((x-at)/wide)**2);
+const BROW = "3d2f2a", EYE = "33261f", MOUTH = "8a4527";
+// Broad cheeks and jaw, wider eyes, and thick level brows close above them.
+function boy(v, key) {
+  if (key===BROW) { v.y=.8215+(v.y-.8245)*1.12+.10*(Math.abs(v.x)-.047); v.x+=(v.x-.047*Math.sign(v.x))*.16; v.z+=.0006; }
+  if (key===EYE) v.x+=(v.x-.0465*Math.sign(v.x))*.16;
+  if (key===MOUTH) { v.x*=.92; v.y=.731+(v.y-.731)*.6; }
+  v.x*=1+.030*near(v.y,.722,.045)-.02*near(v.y,.85,.05);
+  v.y-=.008*(1-ease(.69,.74,v.y));
+}
+// Full low cheeks under a narrower brow, smaller eyes, larger ears and a wide smile.
+function elder(v, key) {
+  if (key===BROW) { v.y=.8130+(v.y-.8245)*.90-.20*(Math.abs(v.x)-.047); v.z+=.0008; }
+  if (key===EYE) { v.y=.785+(v.y-.785)*.76; v.x+=(v.x-.0465*Math.sign(v.x))*-.08; }
+  if (key===MOUTH) { v.y=.732+(v.y-.732)*1.15; v.x*=1.28; v.z-=.0022*near(Math.abs(v.x),.03,.02); }
+  if (Math.abs(v.x)>.105 && v.z<.03) { v.y=.757+(v.y-.757)*1.12; v.x*=1.02; }
+  else v.x*=1+.042*near(v.y,.712,.036)-.035*ease(.765,.84,v.y);
+}
+
+// One mass of short curls, high on the head, with a clear hairline round the ears.
+function curly(add, look) {
+  const line = hairline([[0,.852],[.66,.850],[.92,.830],[1.16,.790],[1.36,.778],[1.52,.806],[2.02,.804],[2.24,.758],[2.55,.716],[Math.PI,.706]]);
+  const [shape,deep] = mass({ lumps:3, fine:4, high:.030, seed:5, line, thick:over=>mix(.013,.026,ease(0,.05,over)) });
+  const light = look.hair.clone().multiplyScalar(1.6), dark = look.hair.clone().multiplyScalar(.62), tone = color();
+  add(shape,(m,i,j)=>deep(i,j)<0 ? look.skin : tone.lerpColors(light,dark,ease(.05,.75,deep(i,j))),"Head",true);
+}
+// Grey hair under the hat: parted at one side, swept over the brow and the temples, and drawn down in broad locks behind the ears to the neck.
+function swept(add, look) {
+  const line = hairline([[0,.846],[.6,.842],[.9,.812],[1.14,.778],[1.34,.772],[1.54,.806],[2.02,.803],[2.24,.752],[2.6,.706],[Math.PI,.700]]);
+  const grey = color(P.chalk[2]).lerp(look.hair,.42).lerp(color(P.okinawaKume.seam),.16), soft = look.hair.clone().lerp(grey,.40);
+  const [shape,deep] = mass({ lumps:2, fine:5, high:.020, comb:11, seed:2, line, pressed:()=>.842, thick:()=>.021 });
+  const tone = color();
+  add(shape,(m,i,j)=>deep(i,j)<0 ? look.skin : tone.lerpColors(soft,look.hair,ease(.25,.85,deep(i,j))),"Head",true);
+  // [from, to, width, shade], each place [angle, height].
+  for (const [a,b,w,tint] of [
+    [[.42,.848],[-.34,.832],.052,grey], [[.10,.848],[-.86,.818],.056,soft], [[.46,.848],[.90,.822],.056,grey],
+    [[-.62,.846],[-1.26,.772],.058,grey], [[.74,.846],[1.26,.768],.056,soft],
+  ]) add(lock(a,b,w,{ thick:.014, tip:.30, off:.004 }),tint);
+}
+
+// A sun hat of soft straw. Its wide brim droops, and is lifted off the eyes.
+function sunHat(add) {
+  const TILT=-.13, LIFT=.010;
+  const hat = { hat:straw, hatLow:straw.clone().lerp(color(trim),.34) };
+  add(setHat(lathe([[0,.952],[.062,.946],[.103,.918],[.126,.868],[.131,.846]],14),TILT,LIFT),folded(hat.hat,hat.hatLow,3));
+  add(setHat(lathe([[.122,.876],[.1305,.873],[.1345,.846]],14),TILT,LIFT),trim);
+  brim(add,[[.112,.856],[.158,.846],[.202,.826],[.232,.800],[.231,.792],[.200,.816],[.158,.836],[.104,.848]],hat,{ depth:.006, back:TILT, up:LIFT, sides:18 });
+}
+// One line of a smile beside each corner of the mouth.
+function lines(add, look, front) {
+  const shade = look.skin.clone().multiplyScalar(.80);
+  for (const s of [-1,1]) {
+    const row = [[.0375,.7535],[.0425,.746],[.0440,.738],[.0425,.731]].map(([x,y])=>{ const q=[x*look.head*s,.668+(y-.668)*look.head]; return [x*s,y,(front(...q)-.008)/look.head+.008]; }), list=[];
+    for (let i=1;i<row.length;i++) {
+      const [a,b]=[row[i-1],row[i]], half=k=>.0017*(k===0 || k===row.length-1 ? .3 : 1), at=(q,k,d)=>[q[0]+d*half(k),q[1],q[2]+.0012];
+      const [p,q,r,t]=[at(a,i-1,-1),at(a,i-1,1),at(b,i,1),at(b,i,-1)];
+      list.push(...p,...r,...q,...p,...t,...r);
     }
-    indices.push(remap[i]);
+    add(new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(list,3)),shade);
   }
-  function add(shape,shade,joint=joints.Head) {
-    const start=position.length/3, rgb=color(shade);
-    for (let i=0;i<shape.attributes.position.count;i++) {
-      position.push(...v.fromBufferAttribute(shape.attributes.position,i));
-      normal.push(...up.fromBufferAttribute(shape.attributes.normal,i));
-      colors.push(...rgb);skinIndex.push(joint,0,0,0);skinWeight.push(1,0,0,0);
-    }
-    for (const i of shape.index.array) indices.push(start+i);
-    shape.dispose();
-  }
-  function oval(shade,x,y,z,a,b,d,angle=0) {
-    add(new T.SphereGeometry(1,8,5).scale(a,b,d).rotateZ(angle).translate(x,y,z),shade);
-  }
-  // Nagi's rounded hand opens one finger to point. Skin it to the first index joint.
-  const finger=new T.SphereGeometry(1,8,6).scale(.014,.04,.014).rotateZ(-.503).translate(-.221,.359,-.006);
-  add(finger,tan,joints.index_01_r);
-  const y=adult ? .763 : .769;
-  const nose=new T.ConeGeometry(.014,.017,5).rotateX(Math.PI*.5).translate(0,y-.019,.126);
-  add(nose,tan.clone().multiplyScalar(1.08));
-  if (adult) {
-    const grey=color(P.chalk[2]).lerp(hair,.61);
-    for (const s of [-1,1]) {
-      oval(grey,.087*s,y+.019,.066,.036,.017,.028,-s*.42);
-      oval(grey,.093*s,y+.011,-.051,.023,.021,.064,-s*.23);
-      oval(hair,.047*s,y+.064,.079,.07,.024,.032,-s*.53);
-    }
-    add(new T.SphereGeometry(1,18,7,0,2*Math.PI,0,Math.PI/2).scale(.128,.091,.129).translate(0,.818,.004),straw);
-    add(new T.CylinderGeometry(.13,.133,.021,18).translate(0,.836,.004),trim);
-    // Drooping flexible brim, clear of the eyes on the front.
-    const profile=[[.096,.827],[.136,.824],[.181,.811],[.202,.795],[.202,.79],[.181,.805],[.136,.818],[.096,.821]];
-    const brim=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),24);
-    add(brim.rotateX(-.063).translate(0,.002,.056),straw);
-  } else {
-    // Short interlocking curls above the hairline.
-    for (const [r,h,count] of [[.099,.046,15],[.071,.085,11],[.03,.101,5]]) {
-      for (let i=0;i<count;i++) {
-        const a=2*Math.PI*i/count+r*4, z=Math.cos(a);
-        oval(hair.clone().multiplyScalar(1+.14*Math.sin(7*i)),Math.sin(a)*r,
-          y+h+.008*Math.cos(5*a)+.018*z, .009+r*z,.035,.031,.036,.42*Math.sin(3*a));
-      }
-    }
-  }
-  g.setIndex(indices);
-  for (const [name,list] of Object.entries({position,normal,color:colors,skinWeight}))
-    g.setAttribute(name,new T.Float32BufferAttribute(list,name==="skinWeight"?4:3));
-  g.setAttribute("skinIndex",new T.Uint16BufferAttribute(skinIndex,4));
-  g.computeBoundingBox();g.computeBoundingSphere();
 }
 
 // The handle hangs from the hand. Orient it in the upright actor's space while walking.

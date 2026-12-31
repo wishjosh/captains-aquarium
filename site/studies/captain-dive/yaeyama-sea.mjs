@@ -4,7 +4,8 @@
 // North (-z) is out to sea and up the screen; the beach lies south (+z).
 // `level` is how high the water stands: 0 at spring low tide, the height everything is measured
 // from. Every rule that asks about the water takes it, and none keeps a height of its own.
-import { strokeStep } from "./kid-stroke.mjs?v=kid66";
+import { strokeStep } from "./kid-stroke.mjs?v=kid67";
+import { comeRound } from "./reef-motion.mjs?v=kid67";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 // 0 at `a`, 1 at `b`, eased; `a` may be the larger.
@@ -146,13 +147,24 @@ export const STONES = Object.freeze(pile());
 export const BODY = .5; // the captain's own half width against things
 // How high the wall stands, and the water that lets a swimmer over it. That water also carries him farther up the beach (`FIELD.shore`).
 export const WALL = Object.freeze({ top: .57, over: 1.0 });
-const wallShut = level => level < WALL.over;
+export const wallShut = level => level < WALL.over;
 const southEnd = level => wallShut(level) ? FIELD.south : FIELD.shore;
 // Things put on the sand that he goes round: the flat rock of the young clams, and Nagi, who moves.
 export const ROCK = Object.freeze({ x: 6.7, z: .6, r: 1.05, top: .34 });
 // Rounded rocks out on the sand: the blue damselfish with the yellow under them (파랑돔) keep to rock.
 export const BOULDERS = Object.freeze([{ x: 1.2, z: -.75, r: .8, top: -.45 }, { x: -9.2, z: -2.8, r: .9, top: -.6 }, { x: 11.1, z: -5.6, r: .95, top: -.7 }].map(Object.freeze));
 export const solids = [{ x: ROCK.x, z: ROCK.z, r: ROCK.r - .15 }, ...BOULDERS.map(b => ({ x: b.x, z: b.z, r: b.r - .15 }))];
+// Low stones he steps up on instead: { x, z, r, top }, `top` above the sand. The night's hollows have some.
+export const treads = [];
+export function footing(x, z) {
+  const floor = bottom(x, z);
+  let up = 0;
+  for (const s of treads) {
+    const d = Math.hypot(x - s.x, z - s.z);
+    if (d < s.r + .4) up = Math.max(up, s.top * ease(s.r + .4, s.r * .6, d));
+  }
+  return floor + up;
+}
 // Moves `p` out of the wall, off the corals and back inside the field. Returns true if it moved.
 export function keepClear(p, level = 0) {
   const fromX = p.x, fromZ = p.z;
@@ -248,13 +260,53 @@ export function wayLength(from, to, level = 0) {
 }
 
 // ---- Walking and swimming ----
-// He walks where the water is below his waist and swims where it is deeper. The two depths
-// are apart so that the edge of a pool does not flick him back and forth.
-export const WADE = Object.freeze({ swim: .98, walk: .72 });
-export const afloat = (was, depth) => was ? depth > WADE.walk : depth > WADE.swim;
+// At low tide he walks as long as the water is below his chest, and swims where it is deeper. At high water he swims from the hip on:
+// the way leads over the wall. The two depths are apart so that the edge of a pool does not flick him back and forth.
+export const WADE = Object.freeze({ low: Object.freeze({ swim: 1.46, walk: 1.25 }), full: Object.freeze({ swim: .98, walk: .72 }) });
+export const wading = level => wallShut(level) ? WADE.low : WADE.full;
+export const afloat = (was, depth, level = 0) => depth > wading(level)[was ? "walk" : "swim"];
+// The water he is in, or, where that is less, the water he will be in a moment on. Only at low tide: there the pools have steep edges, and
+// it takes a swimmer that long to stand up out of a stroke. On his feet he looks further, so that the slower walker does not lie down again.
+export const AHEAD = Object.freeze({ swims: .3, walks: .46 });
+export function wadingOut(ground, p, level = 0) {
+  const depth = ground.depthAt(p.x, p.z, level);
+  if (!ground.shelves?.(level)) return depth;
+  const swims = p.driveX !== undefined, vx = swims ? p.driveX * AHEAD.swims : p.vx * AHEAD.walks, vz = swims ? p.driveZ * AHEAD.swims : p.vz * AHEAD.walks;
+  return Math.min(depth, ground.depthAt(p.x + vx, p.z + vz, level));
+}
 // Swimming: the same strokes as in the Jeju sea, at a child's pace. `level` is how far below the
-// water his middle rides; `turn` how quickly he comes round to where the thumb points.
+// water his middle rides; `turn` how quickly he comes round to where the thumb points on another sea's ground (`quickly`).
 export const SWIM = Object.freeze({ speed: 3.3, level: .5, clear: .62, turn: 7, gather: 10.8, halt: 15, step: 1 / 120, change: .36 });
+// Someone who swims lies along the water, and his hands go ahead of him by more than half his length. So he keeps off a person in the
+// water with a point before him too, not only with his middle. `ahead`: how far before him that point is, `front`: how near it may come to the
+// person's middle, `side`: how near his own middle may, for his arms go out as he strokes. `give`: how fast he is put back when he is too
+// near. Nearer than `lie` with the person before him (`facing`, a cosine) there is no room to lie down, and he does not begin a stroke.
+export const ROOM = Object.freeze({ ahead: .82, front: 1.1, side: 1.25, give: 1.6, lie: 1.62, facing: .82 });
+// Keeps the swimmer `p` off the `people`, each { x, z }. True if it moved him.
+export function giveRoom(p, people, dt) {
+  const lies = clamp(Math.hypot(p.driveX, p.driveZ) / SWIM.speed * 1.8, 0, 1), fx = Math.sin(p.heading), fz = -Math.cos(p.heading);
+  let moved = false;
+  for (const o of people) for (const [far, room] of [[0, ROOM.side], [ROOM.ahead * lies, ROOM.front]]) {
+    const dx = p.x + fx * far - o.x, dz = p.z + fz * far - o.z, d = Math.hypot(dx, dz);
+    if (!far && lies && d < ROOM.lie && -(dx * fx + dz * fz) > d * ROOM.facing) p.goes = 0;
+    if (d >= room) continue;
+    const nx = d > 1e-4 ? dx / d : -fx, nz = d > 1e-4 ? dz / d : -fz;
+    // What he came nearer in this step is taken back whole. The rest is given back gently, until he lets his arms rest.
+    const nearer = Math.max(0, -(p.vx * nx + p.vz * nz)) * dt, by = Math.min(room - d, nearer + (p.held ? 0 : ROOM.give * dt * (.25 + .75 * lies)));
+    p.x += nx * by;
+    p.z += nz * by;
+    moved = true;
+  }
+  return moved;
+}
+// Whether something holds him up: he strokes and hardly moves. The drawing then lets his arms rest.
+export function feelsHeld(p, dt) {
+  const wants = Math.hypot(p.driveX, p.driveZ), dx = p.x - p.fromX, dz = p.z - p.fromZ;
+  const goes = dx * p.driveX + dz * p.driveZ > 0 ? Math.hypot(dx, dz) / dt : 0;
+  p.goes += (goes / Math.max(.6, wants) - p.goes) * (1 - Math.exp(-7 * dt));
+  p.held = wants > .5 && (p.held ? p.goes < .55 : p.goes < .22);
+  if (wants <= .5) p.goes = 1;
+}
 // The height his middle swims at: just under the water, and clear of the floor and of the wall below him.
 export function swimHeight(x, z, level = 0) {
   const { along, off } = weirAt(x, z);
@@ -269,14 +321,24 @@ export function groundUnder(x, z, level = 0) {
   const { along, off } = weirAt(x, z);
   return inGap(along) ? floor : Math.max(floor, mix(floor, WALL.top + .06, ease(.95, .55, Math.abs(off))));
 }
+// He comes round as in the home sea, and like there the stroke he has begun takes him on to where the thumb last pointed.
+export function gently(p, intent, dt) {
+  if (intent.mode !== "idle") p.aim = Math.atan2(intent.x, -intent.z);
+  comeRound(p, p.aim !== null && (p.stroke || intent.mode !== "idle") ? p.aim : p.heading, dt);
+}
+export function quickly(p, intent, dt) {
+  if (intent.mode !== "idle") p.heading += turnTo(p.heading, Math.atan2(intent.x, -intent.z)) * blend(SWIM.turn, dt);
+}
 export const newFloater = (x, z, heading, vx = 0, vz = 0, level = 0) => ({
   x, z, y: swimHeight(x, z, level), heading, vx, vz, vy: 0, driveX: vx, driveZ: vz, stroke: null, cruise: 0,
-  turn: 0, offset: 0, verticalTime: 0, carry: 0, fromX: x, fromZ: z, fromHeading: heading,
+  turn: 0, offset: 0, verticalTime: 0, carry: 0, fromX: x, fromZ: z, fromHeading: heading, goes: 1, held: false, aim: null, yaw: 0,
 });
+// The people in the water at the weir: Nagi, whose place is where the page has put her.
+export const people = [];
 // One step of swimming. `intent` is the walker's: the way the thumb points and how hard.
 function swimStep(p, intent, dt, level) {
   const push = intent.mode === "walk" ? intent.speed : 0;
-  if (intent.mode !== "idle") p.heading += turnTo(p.heading, Math.atan2(intent.x, -intent.z)) * blend(SWIM.turn, dt);
+  gently(p, intent, dt);
   // He goes the way he faces, so a turn is an arc and not a slide.
   const drive = strokeStep(p, Math.sin(p.heading) * push, -Math.cos(p.heading) * push, dt);
   const wantX = drive.x * SWIM.speed, wantZ = drive.z * SWIM.speed;
@@ -290,7 +352,9 @@ function swimStep(p, intent, dt, level) {
   const fromX = p.x, fromZ = p.z;
   p.x += p.vx * dt;
   p.z += p.vz * dt;
-  if (keepClear(p, level)) { p.vx = (p.x - fromX) / dt; p.vz = (p.z - fromZ) / dt; }
+  const roomed = giveRoom(p, people, dt);
+  if (keepClear(p, level) || roomed) { p.vx = (p.x - fromX) / dt; p.vz = (p.z - fromZ) / dt; }
+  feelsHeld(p, dt);
   p.cruise = Math.min(1, Math.hypot(p.vx, p.vz) / SWIM.speed);
   p.y += (swimHeight(p.x, p.z, level) - p.y) * blend(6, dt);
 }
@@ -334,7 +398,7 @@ export const POSTS = Object.freeze({
   arrive: { x: .1, z: 11.3, heading: -.7 }, pool: { x: .1, z: 11.3, heading: .5 },
   coral: { x: -2.6, z: 5.35, heading: -1.9 }, getto: { x: 7.0, z: 11.35, heading: 2.4 },
   clam: { x: 8.2, z: 1.9, heading: -1.9 }, blue: { x: 6.0, z: 2.3, heading: -.9 }, turtle: { x: 6.0, z: 2.3, heading: -.9 },
-  tide: { x: .2, z: 7.4, heading: -2.4 }, end: { x: -.5, z: 7.0, heading: -2.2 },
+  tide: { x: -.25, z: 6.8, heading: -2.4 }, end: { x: -.5, z: 7.0, heading: -2.2 },
 });
 // Where the captain stands when a step is opened by itself.
 export const STARTS = Object.freeze({

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <script src="check-store.mjs?v=kid67" onerror="try{for(let w=self;w!==w.parent;w=w.parent)if(w.name==='captain-check'){stop();document.documentElement.replaceChildren()}}catch{}"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="captain-icon-192.png?v=kid67">
+  <title>점검실의 생물 · 꼬마 선장의 수족관</title>
+  <script src="screen-fit.mjs?v=kid67"></script>
+  <link rel="stylesheet" href="palette.css?v=kid67">
+  <link rel="stylesheet" href="button.css?v=kid67">
+  <link rel="stylesheet" href="check-life.css?v=kid67">
+  <script type="module" src="button.mjs?v=kid67"></script>
+  <script type="module" src="check-life-view.mjs?v=kid67"></script>
+</head>
+<body>
+  <main id="life" hidden>
+    <div id="tank" tabindex="0" role="img">
+      <canvas id="model"></canvas>
+      <canvas id="print" hidden></canvas>
+      <p id="told" role="status"></p>
+      <p id="turn-hint" hidden>끌어서 돌려 보세요.</p>
+    </div>
+    <section id="card">
+      <h1 id="name"></h1>
+      <p id="latin" lang="la"></p>
+      <p id="unlisted">노트에 없음</p>
+      <div id="looks" role="group" aria-label="모습 고르기"></div>
+      <div id="words"></div>
+      <button type="button" id="meet" class="key compact">만나는 장면 열기</button>
+    </section>
+  </main>
+</body>
+</html>

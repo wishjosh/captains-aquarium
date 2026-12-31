@@ -30,6 +30,11 @@ export const WAYS = Object.freeze({
   kneel: Object.freeze({ tilt: kneel, arms: true, up: rise,
     ahead: placeAt(BODY.shoulder, kneel).ahead + Math.sqrt(BODY.arm ** 2 - (placeAt(BODY.shoulder, kneel).up - rise) ** 2) }),
 });
+// Both hands on a thing before him, `drop` below his shoulders, the body tipped forward by `tilt`.
+export function holdWay(tilt, drop) {
+  const shoulder = placeAt(BODY.shoulder, tilt);
+  return { tilt, arms: true, up: shoulder.up - drop, ahead: shoulder.ahead + Math.sqrt(Math.max(0, (BODY.arm * .97) ** 2 - drop ** 2)) };
+}
 // How far from what his hands are on the captain's middle is.
 export const standOff = way => way.ahead - placeAt(BODY.hips, way.tilt).ahead;
 // Planting, the hands are on the near edge of the bed and the young kelp is in its middle.
@@ -75,14 +80,15 @@ export function wayRound(from, stand, bed, clear = 1.45) {
 // Pressed, the captain goes the rest of the way by himself: from rest up to his swimming pace
 // and slower as he arrives, so that he neither jumps nor slides. `path`: the places to pass, the
 // stand last; one reached is taken off it. `move` takes the step and keeps him out of the rocks;
-// held up by one for `limit`, he works from where he is. Returns how far is left, 0 once there.
+// held up by one for `limit`, he works from where he is. A `pace` may bring its own `speed` and `gain`.
+// Returns how far is left, 0 once there.
 export const GLIDE = Object.freeze({ speed: 3.4, gain: 9, close: .07, pass: .3, limit: 3.2 });
 export function glideStep(player, path, dt, pace = { v: 0, age: 0 }, move = (p, dx, dz) => { p.x += dx; p.z += dz; }) {
   while (path.length > 1 && gap(player, path[0]) <= GLIDE.pass) path.shift();
   const next = path[0], dx = next.x - player.x, dz = next.z - player.z, near = Math.hypot(dx, dz);
   let left = near;
   for (let i = 1; i < path.length; i++) left += gap(path[i - 1], path[i]);
-  pace.v = Math.min(GLIDE.speed * Math.min(1, .1 + left / 1.3), pace.v + GLIDE.gain * dt);
+  pace.v = Math.min((pace.speed ?? GLIDE.speed) * Math.min(1, .1 + left / 1.3), pace.v + (pace.gain ?? GLIDE.gain) * dt);
   pace.age += dt;
   const step = Math.min(near, pace.v * dt);
   if (near > 1e-6) move(player, dx / near * step, dz / near * step);
@@ -90,6 +96,14 @@ export function glideStep(player, path, dt, pace = { v: 0, age: 0 }, move = (p, 
   left -= step;
   return (path.length === 1 && gap(player, next) <= GLIDE.close) || pace.age >= GLIDE.limit ? 0 : Math.max(left, GLIDE.close);
 }
+
+// The body on that way: into the glide over the first moment, then down to the work over the last stretch, as `left` runs out.
+export function settleStep(work, left, dt) {
+  work.ramp = Math.min(1, work.ramp + dt / .18);
+  work.down += (clamp(1 - (left - .15) / 1.5, 0, 1) - work.down) * (1 - Math.exp(-dt * 10));
+}
+// How far the arms have left the glide for what he takes hold of.
+export const armsOut = down => smooth(down * 1.6 - .6);
 
 // Where the model's feet are and how far it is tipped. `lean` 0: flat in the water with his middle
 // where the swimmer is. `lean` 1: down at the bed in the given way, hands on `touch`. `ramp`

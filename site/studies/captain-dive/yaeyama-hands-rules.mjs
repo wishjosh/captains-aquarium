@@ -2,7 +2,7 @@
 // A thing is carried by the finger, let go it slips back only a little, near its place the screen
 // draws it in. Nothing fails, nothing is timed, and nothing ends by itself.
 // A hand that only taps, or only rubs about, gets there too, a step at a time (far-pull-rules.mjs).
-import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid66";
+import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid67";
 
 export const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 export const mix = (a, b, t) => a + (b - a) * t;

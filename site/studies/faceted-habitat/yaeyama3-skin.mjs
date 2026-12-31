@@ -4,6 +4,7 @@
 // The shader keeps three's own steps (project_vertex, opaque_fragment) whole, so the light of a scene can still be laid over it,
 // and nothing here shines by itself: in the dark it is dark.
 import * as T from "./runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
+import { seaEyeSocket } from "./sea-eye.mjs?v=kid67";
 export { T };
 
 export const PART = { body: 0, pectoral: 1, tail: 2, dorsal: 3, anal: 4, rim: 5, eye: 6, beak: 7 };
@@ -25,6 +26,25 @@ export function corners() {
         put(way.map((v, k) => centre[k] + v * radii[k]), centre, s, way);
         if (i && j) { const q = base + j * (across + 1) + i, p = q - across - 1; if (j > 1) index.push(p - 1, q - 1, p); if (j < down) index.push(p, q - 1, q); }
       }
+    },
+    // The same ball with the rim all eyes have (sea-eye.mjs), laid on what has been gathered of the head so far. `out`: the way it bulges, square on the
+    // head; `rim`: the skin of the rim's corners, which are painted from where they are. Gives the first corner of the rim: from there on the corners are the rim's.
+    eyeWithRim(centre, radii, { out, rim, skin: s = [PART.eye], segments = 20, rings = 4 }) {
+      const { inner, outer, back, cap, turn } = seaEyeSocket({ at: centre, radii, out }, index.map(i => at.slice(i * 3, i * 3 + 3)), segments);
+      const ball = way => put(way.map((v, k) => centre[k] + v * radii[k]), centre, s, way), tip = ball(turn(0, 0));
+      for (let i = 1; i <= rings; i++) for (let j = 0; j < segments; j++) ball(turn(cap * i / rings, j / segments));
+      for (let j = 0; j < segments; j++) {
+        const k = (j + 1) % segments;
+        index.push(tip, tip + 1 + j, tip + 1 + k);
+        for (let i = 1; i < rings; i++) { const near = tip + 1 + (i - 1) * segments, far = near + segments; index.push(near + j, far + j, far + k, near + j, far + k, near + k); }
+      }
+      const first = at.length / 3;
+      for (const p of [...inner, ...outer, back]) put(p, p, rim);
+      for (let j = 0; j < segments; j++) {
+        const k = (j + 1) % segments, low = first + segments;
+        index.push(first + j, low + j, low + k, first + j, low + k, first + k, low + j, low + segments, low + k);
+      }
+      return first;
     },
     geometry() {
       const g = new T.BufferGeometry();

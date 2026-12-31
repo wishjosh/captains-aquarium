@@ -1,12 +1,12 @@
 // What the jellyfish lake looks like: green water without a floor, the wood and the rock round it, the shade the wood throws on the
 // water, the rings a stroke makes, and the golden flock in it. The look down is the one of Okinawa and does not turn or tilt.
-import { T, VIEW } from "./yaeyama-view.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { ease } from "./yaeyama-sea.mjs?v=kid66";
-import { LAKE, DAPPLED, TIMES, beforeShade, dappled } from "./palau-lake.mjs?v=kid66";
-import { jellyFlock, jellyDeep } from "./palau-jelly.mjs?v=kid66";
-import { phaseOf } from "./palau-flock-rules.mjs?v=kid66";
-import { shore } from "./palau-shore.mjs?v=kid66";
+import { T, VIEW } from "./yaeyama-view.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { ease } from "./yaeyama-sea.mjs?v=kid67";
+import { LAKE, DAPPLED, TIMES, beforeShade, dappled } from "./palau-lake.mjs?v=kid67";
+import { jellyFlock, jellyDeep } from "./palau-jelly.mjs?v=kid67";
+import { phaseOf } from "./palau-flock-rules.mjs?v=kid67";
+import { shore } from "./palau-shore.mjs?v=kid67";
 
 export { T };
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
@@ -91,6 +91,7 @@ function waterFace(scene, u) {
 }
 
 // The rings on the water. A ring of a quiet stroke is one thin line that soon fades; a great one is thick, white and double, with foam in it.
+// A wave may be `soft`: how much is seen of it, for the rings of someone else.
 const RINGS = 14, PARTS = 84;
 export function rings(scene, u) {
   const position = [], index = [];
@@ -136,7 +137,7 @@ export function rings(scene, u) {
   scene.add(mesh);
   return water => {
     const list = water.waves.filter(w => w.age < w.life).slice(-RINGS);
-    list.forEach((w, i) => { put.setXYZW(i, w.x, w.z, w.front, w.id % 7); how.setXY(i, w.power, (1 - w.age / w.life) ** 1.3); });
+    list.forEach((w, i) => { put.setXYZW(i, w.x, w.z, w.front, w.id % 7); how.setXY(i, w.power, (w.soft ?? 1) * (1 - w.age / w.life) ** 1.3); });
     g.instanceCount = list.length;
     put.needsUpdate = how.needsUpdate = true;
   };
@@ -158,17 +159,24 @@ export function createView(canvas, { most = 300 } = {}) {
   waterFace(scene, u);
   const layRings = rings(scene, u), flock = jellyFlock(scene, jellyLight, most), below = jellyDeep(scene, jellyLight), bank = shore(scene, SETS);
   // The water about him: a soft shade under him and a thin bright line where it touches him. It is what shows that he lies on top.
-  const under = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
+  // `faint`: how much of it is seen, less about Sils than about him.
+  const lying = faint => new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...u, faint: value(faint) }, transparent: true, depthWrite: false,
     vertexShader: "varying vec2 at; void main() { at = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: `uniform vec3 shadeTone, ringTone; uniform float clock, churn; varying vec2 at;
+    fragmentShader: `uniform vec3 shadeTone, ringTone; uniform float clock, churn, faint; varying vec2 at;
       void main() {
         float a = atan(at.y, at.x), d = length(at) * (1. + .05 * sin(a * 3. + clock * 1.4) + .04 * sin(a * 5. - clock * 1.9)), shade = (1. - smoothstep(.25, 1., d)) * .58;
         float line = smoothstep(.07, .02, abs(d - .7)) * (.12 + .16 * sin(a * 3. + clock) + .3 * churn);
-        gl_FragColor = vec4(mix(shadeTone, ringTone, line / max(.001, line + shade)), max(line, shade));
+        gl_FragColor = vec4(mix(shadeTone, ringTone, line / max(.001, line + shade)), max(line, shade) * faint);
         #include <colorspace_fragment>
       }` }));
-  under.renderOrder = 6;
-  scene.add(under);
+  const under = lying(1), beside = lying(.62);
+  under.renderOrder = beside.renderOrder = 6;
+  scene.add(under, beside);
+  function lay(mesh, p) {
+    mesh.position.set(p.x, .015, p.z);
+    mesh.scale.set(.86, 1, 1.62);
+    mesh.rotation.y = -p.heading;
+  }
   scene.background = colour(set.deep);
 
   let time = TIMES.morning, gold = -1, rest = 0, low = 0;
@@ -266,13 +274,13 @@ export function createView(canvas, { most = 300 } = {}) {
     // How far the deep ones have drifted by now.
     set drift(v) { below.flow.value = v; },
     tones: u, jelly: jellyLight, below,
-    layWater(water, him) {
-      layRings(water);
+    // `friend`: who swims beside him, with rings of her own. They are drawn before his, fainter, and turn nothing over.
+    layWater(water, him, friend) {
+      layRings({ waves: [...friend.waves.map(w => ({ ...w, soft: .7 })), ...water.waves] });
       u.churn.value = water.level;
       u.him.value.set(him.x, him.z);
-      under.position.set(him.x, .015, him.z);
-      under.scale.set(.86, 1, 1.62);
-      under.rotation.y = -him.heading;
+      lay(under, him);
+      lay(beside, friend);
     },
     draw(now) { clock.value = now; flock.clock.value = below.clock.value = now; below.eye.value.set(centre.x, centre.z); bank.near(focus.z, this.reach); bank.sway(now); renderer.render(scene, camera); },
   };

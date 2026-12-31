@@ -1,37 +1,37 @@
 // One outing: leaving the boat, coming back to it, grandpa's gift and the result.
-import { hearSeason, seasonReturned, seasonalBerth, seasonalWater, syncYearDeck, yearOnDeck } from "./reef-year-play.mjs?v=kid66";
-import { SEASON } from "./reef-season.mjs?v=kid66";
-import { words as guideWords } from "./reef-guide.mjs?v=kid66";
-import { saveBerth } from "./reef-settings.mjs?v=kid66";
-import { giftCall } from "./reef-lines.mjs?v=kid66";
-import { lessons, remember } from "./reef-talk.mjs?v=kid66";
-import { trialStarts } from "./reef-field-memos.mjs?v=kid66";
-import { newGurnard } from "./reef-gurnard.mjs?v=kid66";
-import { newStingray } from "./reef-stingray.mjs?v=kid66";
-import { newCatshark } from "./reef-catshark.mjs?v=kid66";
-import { newLionfish } from "./reef-lionfish.mjs?v=kid66";
-import { GROUPER_ID, denView, newGrouper } from "./reef-grouper.mjs?v=kid66";
-import { Outing } from "./reef-companions.mjs?v=kid66";
-import { BUOYS } from "./reef-buoys.mjs?v=kid66";
-import { storyCollected, reefSpecies as species, notebookCollection } from "./reef-species.mjs?v=kid66";
+import { hearSeason, seasonReturned, seasonalBerth, seasonalWater, syncYearDeck, yearOnDeck } from "./reef-year-play.mjs?v=kid67";
+import { SEASON } from "./reef-season.mjs?v=kid67";
+import { words as guideWords } from "./reef-guide.mjs?v=kid67";
+import { saveBerth } from "./reef-settings.mjs?v=kid67";
+import { giftCall } from "./reef-lines.mjs?v=kid67";
+import { lessons, remember } from "./reef-talk.mjs?v=kid67";
+import { trialStarts } from "./reef-field-memos.mjs?v=kid67";
+import { newGurnard } from "./reef-gurnard.mjs?v=kid67";
+import { newStingray } from "./reef-stingray.mjs?v=kid67";
+import { newCatshark } from "./reef-catshark.mjs?v=kid67";
+import { newLionfish } from "./reef-lionfish.mjs?v=kid67";
+import { GROUPER_ID, denView, newGrouper } from "./reef-grouper.mjs?v=kid67";
+import { Outing } from "./reef-companions.mjs?v=kid67";
+import { BUOYS } from "./reef-buoys.mjs?v=kid67";
+import { storyCollected, reefSpecies as species, notebookCollection } from "./reef-species.mjs?v=kid67";
 import {
   HOME, BOAT, RETURN, newSwimmer, onDeck, boardPlace, placeName, DUEL, DUEL_REACH, DUEL_SEARCH_ANGLE, newPatrol, fishPlace,
-} from "./reef-motion.mjs?v=kid66";
-import { story, GOAL, forestCount, seaOpen, tripSize, needsGift, GIFT_HOLD } from "./reef-story.mjs?v=kid66";
-import { sea, hunt, task, tips, chapters, gift } from "./reef-state.mjs?v=kid66";
+} from "./reef-motion.mjs?v=kid67";
+import { story, GOAL, forestCount, seaOpen, tripSize, needsGift, GIFT_HOLD } from "./reef-story.mjs?v=kid67";
+import { sea, hunt, task, tips, chapters, gift } from "./reef-state.mjs?v=kid67";
 import {
   saveRecord, readRecord, resumeBerth, savedBerth, startMemo, storageOK, habitsTrial, restoreTrial, urlQuery, chapter,
-} from "./reef-record.mjs?v=kid66";
+} from "./reef-record.mjs?v=kid67";
 import {
   boatRoute, chart, $, guideBuoy, audio, talk, canvas, guideMemo, berthName, hinted, pendingHints, routeDepth, terrain, say,
   entryTip,
-} from "./reef-page.mjs?v=kid66";
-import { clearInput, showIntro, measureIntro, GIFT_SEAL_SECONDS, SEAL_SECONDS, draw } from "./reef-screen.mjs?v=kid66";
-import { updateCount, isHoldDuel } from "./reef-collect.mjs?v=kid66";
-import { cues } from "./reef-cues.mjs?v=kid66";
-import { leadKey } from "./button.mjs?v=kid66";
-import { greeted, refreshGuide } from "./reef-task.mjs?v=kid66";
-import { loadChapter, syncChapterButtons, readyRestoration } from "./reef-chapters.mjs?v=kid66";
+} from "./reef-page.mjs?v=kid67";
+import { clearInput, showIntro, measureIntro, GIFT_SEAL_SECONDS, SEAL_SECONDS, draw } from "./reef-screen.mjs?v=kid67";
+import { updateCount, isHoldDuel } from "./reef-collect.mjs?v=kid67";
+import { cues } from "./reef-cues.mjs?v=kid67";
+import { leadKey } from "./button.mjs?v=kid67";
+import { greeted, refreshGuide } from "./reef-task.mjs?v=kid67";
+import { loadChapter, syncChapterButtons, readyRestoration } from "./reef-chapters.mjs?v=kid67";
 
 export const giftDue = () => !!sea.record.awaitingBoard || needsGift(sea.record);
 // The sea beyond the kelp opens where the captain is, with whatever the bubble holds.

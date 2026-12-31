@@ -1,6 +1,6 @@
 // The night a turtle came: what is heard in the dark, where the tracks lie at daybreak, and how plain the help becomes. Only numbers and words.
-import { crawl } from "./ningaloo-shore-tracks.mjs?v=kid66";
-import { seed } from "./ningaloo-shore.mjs?v=kid66";
+import { crawl } from "./ningaloo-shore-tracks.mjs?v=kid67";
+import { seed } from "./ningaloo-shore.mjs?v=kid67";
 
 // ---- In the dark ----
 // She throws sand while it is still. She stops when someone walks, and goes on when he stands again. Day breaks once she has been heard `enough` times,

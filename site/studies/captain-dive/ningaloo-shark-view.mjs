@@ -2,11 +2,11 @@
 // the rules in ningaloo-shark.mjs. createShark({ pattern }) gives one THREE.Object3D, one body length long inside and scaled; nose +Z, up +Y, as all creatures.
 // Its middle is the middle of its length, on the line of its spine. draw(shark, look, time) puts it where the rules have it.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { SHARK, WAVE, TOP, BELLY, along, halfWidth, bend } from "./ningaloo-shark.mjs?v=kid66";
-import { HIDE, SCAR, paintHide } from "./ningaloo-spots.mjs?v=kid66";
-import { SCARS, RIM, wears, flankScars } from "./ningaloo-scars.mjs?v=kid66";
+import { seaEyeGeometry, seaEyeMaterial, seaEyeSocket } from "../faceted-habitat/sea-eye.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { SHARK, WAVE, TOP, BELLY, along, halfWidth, bend } from "./ningaloo-shark.mjs?v=kid67";
+import { HIDE, SCAR, paintHide } from "./ningaloo-spots.mjs?v=kid67";
+import { SCARS, RIM, wears, flankScars } from "./ningaloo-scars.mjs?v=kid67";
 
 const { PI, sin, cos, abs, min, max, hypot, atan } = Math;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -37,7 +37,8 @@ export function skin(u, v) {
 }
 
 // ---- The shape ----
-// kind: 0 the hide, 1 a fin, 2 the inside of the mouth, 3 its lips, 4 the tail fin.
+export const EYE = Object.freeze({ u: .06, east: .0795, up: .0225, radius: .0158, rim: 1.3 });
+// kind: 0 the hide, 1 a fin, 2 the inside of the mouth, 3 its lips, 4 the tail fin, 5 the rim about an eye.
 // The front of the head is a wide bow: its corners stand back from its middle.
 const bow = (x, u) => u + .03 * Math.pow(min(1, abs(x) / .085), 2.4) * ease(.07, 0, u);
 const RINGS = [0, .008, .022, .042, .066, .094, .124, .155, .185, .215, .245, .275, .305, .335, .365, .395, .425, .455, .485, .515, .545, .575, .605, .635, .665, .695, .725, .755, .785, .815, .845, .872, .9, .925];
@@ -69,6 +70,16 @@ export function sharkShape() {
       if (side > 0) quad(front[i - 1], front[i], back[i], back[i - 1]); else quad(front[i - 1], back[i - 1], back[i], front[i]);
     }
     for (let i = 1; i < CORNERS.length; i++) if (side > 0) face(deep[i - 1], deep[i], end); else face(deep[i], deep[i - 1], end);
+  }
+  // The rim all eyes have, flat on the skin of its head, which looks up and forward there. It moves with the skin it lies on.
+  const head = faces.flat().map(i => at[i].p);
+  for (const side of [-1, 1]) {
+    const { inner, outer, back } = seaEyeSocket({ at: [side * EYE.east, EYE.up, EYE.u], radii: EYE.radius, out: [side * .64, .7, -.3], width: EYE.rim, clear: 1.016, seat: -.03 }, head);
+    const [a, b, end] = [inner, outer, [back]].map(ring => ring.map(p => corner(p, [0, 0], 5)));
+    a.forEach((_, i) => {
+      const k = (i + 1) % a.length;
+      for (const [p, q, w] of [[a[i], b[i], b[k]], [a[i], b[k], a[k]], [b[i], end[0], b[k]]]) face(p, q, w);
+    });
   }
   // A fin: a thin blade between a front edge and a hind edge. `lead(s)`, `trail(s)`: where they are along the body at `s` from the root (0) to the tip (1);
   // `out(s)`: how far from the body, [east, up]; `flat`: which way its two faces look, [east, up].
@@ -165,7 +176,6 @@ const ROLES = ["back", "dome", "bar", "dot", "star", "belly", "bellyShade", "gil
 // Where the tip of the fin on its back is gone, over the line of its spine: for the shader.
 const CUT = SCARS.fin.cut.map(([u, up]) => `vec2(${u.toFixed(4)},${(up + along(TOP, SCARS.fin.from)).toFixed(4)})`);
 export const GILLS = Object.freeze({ first: .152, step: .0168, from: .15, to: .6 });
-export const EYE = Object.freeze({ u: .06, east: .0795, up: .0225, radius: .0158 });
 function bodyMaterial(uniforms, hide) {
   // Always among the see-through things, so that nothing has to be built anew when it fades into the deep.
   const m = new T.MeshLambertMaterial({ transparent: true });
@@ -199,13 +209,11 @@ function bodyMaterial(uniforms, hide) {
           col=mix(col,w_dome,(1.-smoothstep(w+.0015,w+.0042,abs(u-at-.0025)))*step(.0004,w)*.8);mark.r*=1.-(1.-smoothstep(w,w+.002,d))*step(.0004,w);
           col=mix(col,mix(w_gill,w_gillOpen,gillOpenness*.75*(1.-smoothstep(0.,w,d))),cut);
         }
-        // The pale ring its eye sits in.
-        float ring=distance(vec3(abs(vRest.x),vRest.y,u),vec3(${EYE.east},${EYE.up},${EYE.u}));
-        col=mix(col,w_dome,(1.-smoothstep(.0225,.0245,ring))*.8);
         if(vPart.x>2.5)col=mix(w_lip,w_back,.25*step(0.,vRest.y));
         // The scars of its flank: pale rose with a darker rim, over the spots.
         else{healed=smoothstep(.46,.54,mark.a)*scars.y;rim=smoothstep(${(.5 - RIM / SCAR - .04).toFixed(3)},${(.5 - RIM / SCAR + .04).toFixed(3)},mark.a)*scars.y;}
-      }else if(vPart.x<1.5||vPart.x>3.5){
+      }else if(vPart.x>4.5)col=mix(w_back,w_gill,.6);
+      else if(vPart.x<1.5||vPart.x>3.5){
         col=mix(w_back,w_dome,.42*vPart.y);
         if(vPart.x<1.5)mark.r*=smoothstep(.8,.55,vPart.y);
         // The breast fins are white below.
@@ -229,7 +237,7 @@ function bodyMaterial(uniforms, hide) {
           col=mix(col,w_scar,old*(.82+.18*scarGlow));mark.r*=1.-old;shine=old*scarGlow*.35;
         }
       }else col=w_mouth;
-      if(vPart.x<1.5||vPart.x>3.5){
+      if(vPart.x<1.5||vPart.x>3.5&&vPart.x<4.5){
         float g=side>.5?glow.y:glow.x;
         float star=vPart.x<.5?mark.b*g:0.;
         mark.r*=1.-rim;shine+=healed*.2;
@@ -272,8 +280,8 @@ export function createShark({ pattern = 1 } = {}) {
   const node = new T.Group(), body = new T.Mesh(shape ??= sharkGeometry(), bodyMaterial(uniforms, hide));
   node.name = "고래상어";
   body.name = "whale-shark";
-  // Its eyes turn, so each is a ball of its own, its pupil at +Z.
-  const ball = seaEyeGeometry(T, [{ at: [0, 0, 0], out: [0, 0, 1], front: [1, 0, 0], up: [0, 1, 0], radius: 1, cap: 2.6 }], { segments: 24, rings: 9 });
+  // Its eyes turn, so each is a ball of its own, its pupil at +Z, and whole: from above its back is seen when it looks at somebody beside it.
+  const ball = seaEyeGeometry(T, [{ at: [0, 0, 0], out: [0, 0, 1], front: [1, 0, 0], up: [0, 1, 0], radius: 1, cap: 3.1 }], { segments: 24, rings: 9 });
   const eyeMaterial = seaEyeMaterial(T, { gaze: [0, 0, 1], pupilAngle: .72 }), eyes = [-1, 1].map(() => new T.Mesh(ball, eyeMaterial));
   node.add(body, ...eyes);
   node.scale.setScalar(SHARK.long);

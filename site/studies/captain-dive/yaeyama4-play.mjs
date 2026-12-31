@@ -1,22 +1,22 @@
 // The fourth chapter of Yaeyama as it is played: the spring day the village comes down to the sea, the plates for the young
 // corals, the full moon of May, and early summer again. The captain, the talk, the task line, the camera and the hand scenes are
 // the page's (yaeyama-play.mjs); how the creatures, the eggs and the water behave is in yaeyama4-habits.mjs.
-import { CORALS, PLACES, STARTS, TIDE, WALL, bottom, setBreach } from "./yaeyama-sea.mjs?v=kid66";
-import { CORALS_AUTUMN, CORALS_LATE, CORALS_SUMMER, MENDED, PUFFER2, RUBBLE } from "./yaeyama2-sea.mjs?v=kid66";
-import * as R2 from "./yaeyama2-rules.mjs?v=kid66";
-import { words2 } from "./yaeyama2-words.mjs?v=kid66";
-import { newWay } from "./yaeyama2-way.mjs?v=kid66";
-import { CORALS_SPRING, GROUNDS, PLACES4, POSTS4, STARTS4 } from "./yaeyama4-sea.mjs?v=kid66";
-import * as R from "./yaeyama4-rules.mjs?v=kid66";
-import * as H from "./yaeyama4-habits.mjs?v=kid66";
-import { createCast4 } from "./yaeyama4-cast.mjs?v=kid66";
-import { carryLamp } from "./yaeyama3-lantern.mjs?v=kid66";
-import { lampKey } from "./yaeyama4-cover.mjs?v=kid66";
-import { hints4, talks4, words4 } from "./yaeyama4-words.mjs?v=kid66";
-import { words5 } from "./yaeyama5-words.mjs?v=kid66";
+import { CORALS, PLACES, STARTS, TIDE, WALL, bottom, setBreach } from "./yaeyama-sea.mjs?v=kid67";
+import { CORALS_AUTUMN, CORALS_LATE, CORALS_SUMMER, MENDED, PUFFER2, RUBBLE } from "./yaeyama2-sea.mjs?v=kid67";
+import * as R2 from "./yaeyama2-rules.mjs?v=kid67";
+import { words2 } from "./yaeyama2-words.mjs?v=kid67";
+import { newWay } from "./yaeyama2-way.mjs?v=kid67";
+import { CORALS_SPRING, GROUNDS, PLACES4, POSTS4, STARTS4 } from "./yaeyama4-sea.mjs?v=kid67";
+import * as R from "./yaeyama4-rules.mjs?v=kid67";
+import * as H from "./yaeyama4-habits.mjs?v=kid67";
+import { createCast4 } from "./yaeyama4-cast.mjs?v=kid67";
+import { carryLamp } from "./yaeyama3-lantern.mjs?v=kid67";
+import { lampKey } from "./yaeyama4-cover.mjs?v=kid67";
+import { hints4, talks4, words4 } from "./yaeyama4-words.mjs?v=kid67";
+import { words5 } from "./yaeyama5-words.mjs?v=kid67";
 
 // The hand scenes there are. One that is not here yet is passed over, and what it would have kept is kept.
-export const hands4 = { wash: "./yaeyama4-wash.mjs?v=kid66", coral: "./yaeyama-coral.mjs?v=kid66", plates: "./yaeyama4-plates.mjs?v=kid66", lens: "./yaeyama4-lens.mjs?v=kid66", sheet: "./yaeyama2-sheet.mjs?v=kid66", clam: "./yaeyama-measure.mjs?v=kid66", swap: "./yaeyama4-swap.mjs?v=kid66" };
+export const hands4 = { wash: "./yaeyama4-wash.mjs?v=kid67", coral: "./yaeyama-coral.mjs?v=kid67", plates: "./yaeyama4-plates.mjs?v=kid67", lens: "./yaeyama4-lens.mjs?v=kid67", sheet: "./yaeyama2-sheet.mjs?v=kid67", clam: "./yaeyama-measure.mjs?v=kid67", swap: "./yaeyama4-swap.mjs?v=kid67" };
 const SPRING = { season: "spring", level: TIDE.low }, HIGH = { ...SPRING, level: TIDE.full }, MORNING = { ...HIGH, season: "morning" }, NIGHT = { season: "moon", level: TIDE.full }, SUMMER = { season: "first", level: TIDE.low };
 const times = { village: SPRING, measure: SPRING, plates: HIGH, gather: MORNING, moon: NIGHT, drift: NIGHT, summer: SUMMER, done: SUMMER };
 const curtains = { village: [words4.season, words4.heat], plates: [words4.plates, words4.platesHeat], gather: [words4.gather, words4.gatherHeat], moon: [words4.moon, words4.moonHeat], summer: [words4.summer, words4.summerHeat] };
@@ -46,7 +46,7 @@ export function fourthChapter(page) {
     return fetch4();
   };
   // What this step needs is fetched first, and what the next one needs a little later.
-  const needs = { village: "village", plates: "parrots", gather: "parrots", moon: "eggs" };
+  const needs = { village: "village", measure: "village", plates: "parrots", gather: "parrots", moon: "eggs" };
   const soon = { measure: "parrots", plates: "eggs", gather: "eggs" };
   function fetch4() {
     const { step } = four();
@@ -142,7 +142,7 @@ export function fourthChapter(page) {
 
   // ---- The parrotfish ----
   const shot = {
-    name: words4.rise, at: { x: GROUNDS.x, y: 0, z: GROUNDS.z }, hide: [],
+    name: words4.rise, at: { x: GROUNDS.x, y: 0, z: GROUNDS.z }, over: true, hide: [],
     // From where he is, low over the sand: they go up through the middle of the picture into the light.
     shot() {
       const to = Math.atan2(captain.x - GROUNDS.x, captain.z - GROUNDS.z), floor = bottom(GROUNDS.x, GROUNDS.z), mid = (floor + view.level) / 2;

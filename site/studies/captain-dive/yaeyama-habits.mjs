@@ -21,6 +21,18 @@ export function stepRing(ring, inside, dt, seconds = RING.seconds) {
   return true;
 }
 
+// ---- A fish let go after measuring: a span further off than where it was taken, so that he does not brush it with his feet as he turns about ----
+// The nearest place to its own that is so far from him and still in its water (`holds`), or as far as that water goes.
+export const LOOSE = 1.4;
+function letLoose(fish, captain, holds) {
+  const d = apart(fish, captain), from = d > .01 ? Math.atan2(fish.z - captain.z, fish.x - captain.x) : 0;
+  for (let far = LOOSE; far > d; far -= .05) for (let k = 0; k < 64; k++) {
+    const a = from + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * .1, x = captain.x + Math.cos(a) * far, z = captain.z + Math.sin(a) * far;
+    if (holds(x, z)) return Object.assign(fish, { x, z });
+  }
+  return fish;
+}
+
 // ---- The goatfish: digs with its head down, then lifts it and looks round ----
 // While it digs it sees only the sand before it. A captain who moves while it looks sends it a little way off.
 export const GOAT = Object.freeze({
@@ -35,11 +47,18 @@ function inPool(home, x, z) {
   const u = (x - home.x) / (home.rx * .52), w = (z - home.z) / (home.rz * .5), far = Math.hypot(u, w);
   return far <= 1 ? { x, z } : { x: home.x + (x - home.x) / far, z: home.z + (z - home.z) / far };
 }
+// Let go, it digs away from him, and stays clear of him until he walks on.
+export const letGoat = (goat, captain) => {
+  letLoose(goat, captain, (x, z) => { const kept = inPool(goat.home, x, z); return kept.x === x && kept.z === z; });
+  return Object.assign(goat, { loose: true, mode: "dig", t: 0, heading: headTo(goat.x - captain.x, goat.z - captain.z) });
+};
 export const digTime = goat => goat.startled >= 2 ? GOAT.digLong : GOAT.dig;
 export function stepGoat(goat, captain, dt) {
   goat.t += dt;
   const d = apart(goat, captain);
+  if (captain.speed > GOAT.moving) goat.loose = false;
   if (goat.mode === "dig") {
+    const { x, z } = goat;
     goat.x += Math.sin(goat.heading) * GOAT.creep * dt;
     goat.z -= Math.cos(goat.heading) * GOAT.creep * dt;
     // At the edge of the deep it noses round, back toward the middle.
@@ -47,6 +66,11 @@ export function stepGoat(goat, captain, dt) {
     if (kept.x !== goat.x || kept.z !== goat.z) {
       goat.x = kept.x; goat.z = kept.z;
       goat.heading += turnTo(goat.heading, headTo(goat.home.x - goat.x, goat.home.z - goat.z)) * blend(2.5, dt);
+    }
+    // Just let go, it does not dig its way back to his feet.
+    if (goat.loose && apart(goat, captain) < Math.min(d, LOOSE)) {
+      Object.assign(goat, { x, z });
+      goat.heading += turnTo(goat.heading, headTo(x - captain.x, z - captain.z)) * blend(2.5, dt);
     }
     if (goat.t >= digTime(goat)) { goat.mode = "look"; goat.t = 0; }
   } else if (goat.mode === "look") {
@@ -68,9 +92,9 @@ export function stepGoat(goat, captain, dt) {
       goat.mode = "hop";
       goat.t = 0;
       goat.turn = -goat.turn;
-      const a = goat.heading + goat.turn * 1.1, to = inPool(goat.home, goat.x + Math.sin(a) * GOAT.hop, goat.z - Math.cos(a) * GOAT.hop);
-      goat.toX = to.x;
-      goat.toZ = to.z;
+      const a = goat.heading + goat.turn * 1.1, to = inPool(goat.home, goat.x + Math.sin(a) * GOAT.hop, goat.z - Math.cos(a) * GOAT.hop), stays = goat.loose && apart(to, captain) < LOOSE;
+      goat.toX = stays ? goat.x : to.x;
+      goat.toZ = stays ? goat.z : to.z;
     }
   } else {
     const dx = goat.toX - goat.x, dz = goat.toZ - goat.z, left = Math.hypot(dx, dz), speed = goat.mode === "away" ? GOAT.flee : .9;
@@ -111,6 +135,9 @@ export function stepPuffer(puffer, captain, dt) {
   return puffer;
 }
 export const pufferNear = (puffer, captain) => !puffer.puffed && puffer.swell < .35 && apart(puffer, captain) < PUFF.near && captain.speed < PUFF.fast;
+
+// Its hollow is small and shoals to the sides: `depthAt` says how much water there is.
+export const letPuffer = (puffer, captain, depthAt) => letLoose(puffer, captain, (x, z) => Math.hypot(x - puffer.home.x, z - puffer.home.z) <= puffer.home.r && depthAt(x, z) > .55);
 
 // ---- The blue star does nothing at all: stand by it and look ----
 export const STAR = Object.freeze({ near: 1.35, calm: .8, seconds: 1.2 });

@@ -2,10 +2,10 @@
 // wall, the corals and the reef's far edge. Every kind of thing is one mesh drawn in one call.
 // The height of the water and the light are two numbers of the view: everything here follows them.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { bottom, CORALS, STONES, THICKETS, WEIR, wallRuns, FIELD, PLACES, ROCK, BOULDERS, NOOKS, MEADOWS, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid66";
-import { paint as tones } from "./palette.mjs?v=kid66";
-import { moonlight } from "./yaeyama3-night.mjs?v=kid66";
-import { VIEW, seaEye, seaPictures, seaRenderer } from "./sea-eye.mjs?v=kid66";
+import { bottom, CORALS, STONES, THICKETS, WEIR, wallRuns, FIELD, PLACES, ROCK, BOULDERS, NOOKS, MEADOWS, seed, ease, weirAt } from "./yaeyama-sea.mjs?v=kid67";
+import { paint as tones } from "./palette.mjs?v=kid67";
+import { moonlight } from "./yaeyama3-night.mjs?v=kid67";
+import { VIEW, seaEye, seaPictures, seaRenderer } from "./sea-eye.mjs?v=kid67";
 
 export { T, VIEW };
 // The colours of this sea. Jeju is soda blue over dark rock; this is pale jade over white sand,
@@ -150,7 +150,8 @@ function tableCoral() {
   plate(.35, .31, .12, .22, 4, .1, .78);
   return b.finish();
 }
-// A mound of massive coral: a low rounded lump in broad facets, a little paler on top.
+// A mound of massive coral: a low rounded lump in broad facets, a little paler on top, with the small low bumps that tell it from a stone.
+const BUMPS = 30;
 function moundCoral() {
   const b = builder(), g = new T.IcosahedronGeometry(.5, 1), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -158,7 +159,18 @@ function moundCoral() {
     const k = .9 + .2 * seed(Math.round(x * 40) * 3.1 + Math.round(y * 40) * 7.7 + Math.round(z * 40) * 13.3);
     p.setXYZ(i, x * k, y * k * .74 + .24, z * k);
   }
-  b.add(g, null, v => [mix(.66, 1, clamp(v.y / .5, 0, 1)), .3 * ease(.36, .6, v.y)]);
+  const tone = v => [mix(.66, 1, clamp(v.y / .5, 0, 1)), .3 * ease(.36, .6, v.y)];
+  b.add(g, null, tone);
+  // Each bump sits flat on the skin where a line out of the middle meets it, evenly spread down to the lump's widest part.
+  const middle = new T.Vector3(0, .24, 0), skin = new T.Mesh(g, new T.MeshBasicMaterial({ side: T.DoubleSide })), ray = new T.Raycaster(), up = new T.Vector3(0, 1, 0), m = new T.Matrix4(), q = new T.Quaternion();
+  for (let i = 0; i < BUMPS; i++) {
+    const y = 1 - (i + .5) / BUMPS * .92, a = i * 2.39996, r = Math.sqrt(1 - y * y);
+    ray.set(middle, new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r).normalize());
+    const { point, face: { normal } } = ray.intersectObject(skin)[0], wide = .064 + .026 * seed(i * 5.3);
+    if (normal.dot(ray.ray.direction) < 0) normal.negate();
+    m.compose(point, q.setFromUnitVectors(up, normal), new T.Vector3(wide, wide, wide));
+    b.add(new T.ConeGeometry(1, .44, 5, 1, true), m, v => { const [shade, tip] = tone(v); return v.distanceTo(point) > wide * .9 ? [shade, tip] : [shade * 1.3, tip + .4]; });
+  }
   return b.finish();
 }
 function wallStone() {
@@ -600,11 +612,12 @@ export function createView(canvas) {
   return {
     T, scene, camera, renderer, tide, rock,
     // Someone who stands in the high water of a later chapter: what is under it takes some of its colour. At low water nothing is changed.
-    wade(material) {
+    // `under` (0..1): all of the body is far down, and takes a little of the colour evenly.
+    wade(material, under = { value: 0 }) {
       material.onBeforeCompile = s => {
-        Object.assign(s.uniforms, { level: water.level, net: water.net, seaColour: water.sea });
+        Object.assign(s.uniforms, { level: water.level, net: water.net, seaColour: water.sea, under });
         s.vertexShader = "uniform float level; varying float sunk;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nsunk = level - (modelMatrix * vec4(transformed, 1.)).y;");
-        s.fragmentShader = "uniform float net; uniform vec3 seaColour; varying float sunk;\n" + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, seaColour, step(.01, net) * step(0., sunk) * (.3 + .16 * clamp(sunk, 0., 1.6)));");
+        s.fragmentShader = "uniform float net, under; uniform vec3 seaColour; varying float sunk;\n" + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, seaColour, mix(step(.01, net) * step(0., sunk) * (.3 + .16 * clamp(sunk, 0., 1.6)), .13, under));");
       };
     },
     // The height of the water in metres over the low tide, the light from day (0) to evening (1), and how far the corals have paled.
@@ -612,6 +625,8 @@ export function createView(canvas) {
     // At night: the lamp in the captain's hand, { x, z, y, reach, warm } (0 is out), and who stands in its light: 0 the captain, 1 Nagi, { x, z, r, h }.
     get lamp() { return night.lamp; }, set lamp(value) { night.lamp = value; }, stands(i, at) { night.stands(i, at); },
     moonWalkers: night.walkers, set dayShare(value) { night.dayShare = value; },
+    // Grandfather at the winter night's shore: how he is made, and whose line of a talk is being read now.
+    set elder(make) { night.elder = make; }, set speaks(who) { night.speaks = who; },
     get dusk() { return dusk; }, set dusk(value) { setDusk(value); },
     // The light of the time (a name of SEASONS), and how each coral does (see STATE in yaeyama2-sea.mjs). `stones`: stones of the wall that lie elsewhere now.
     get season() { return season; }, set season(name) { setSeason(name); }, set corals(states) { setCorals(states); }, set stones(list) { layStones(list); },

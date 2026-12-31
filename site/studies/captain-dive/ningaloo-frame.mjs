@@ -2,20 +2,20 @@
 // the place, the scene opens behind it, the talks lie over the scene while it waits, and what was met goes into the notebook. Between two scenes, and for
 // whoever leaves one, there is the coast (ningaloo-frame-coast.mjs): from it a scene is taken up again, and after the last every one can be done again.
 // Which file plays a scene, and where in it the talks lie, is said in ningaloo-frame-scenes.mjs.
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid66";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid66";
-import { enableTap } from "./sea-cover.mjs?v=kid66";
-import { seaShell } from "./sea-shell.mjs?v=kid66";
-import { ningalooTalk } from "./ningaloo-frame-talk.mjs?v=kid66";
-import { ningalooCoast } from "./ningaloo-frame-coast.mjs?v=kid66";
-import { ningalooPortraits } from "./ningaloo-frame-studio.mjs?v=kid66";
-import { markPicture } from "./ningaloo-frame-pictures.mjs?v=kid66";
-import { cardOf, mapPage, ningalooNote } from "./ningaloo-note.mjs?v=kid66";
-import { atMoment, files } from "./ningaloo-frame-scenes.mjs?v=kid66";
-import { morganPicture } from "./ningaloo-photo.mjs?v=kid66";
-import { marianaKey, finished as marianaOver, normalize as normalizeMariana } from "./mariana-record.mjs?v=kid66";
-import { asides, book as words, moments, months, names, offers, places, prologue, talks, tasks, times } from "./ningaloo-words.mjs?v=kid66";
-import * as R from "./ningaloo-rules.mjs?v=kid66";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid67";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid67";
+import { enableTap } from "./sea-cover.mjs?v=kid67";
+import { seaShell } from "./sea-shell.mjs?v=kid67";
+import { ningalooTalk } from "./ningaloo-frame-talk.mjs?v=kid67";
+import { ningalooCoast } from "./ningaloo-frame-coast.mjs?v=kid67";
+import { ningalooPortraits } from "./ningaloo-frame-studio.mjs?v=kid67";
+import { markPicture } from "./ningaloo-frame-pictures.mjs?v=kid67";
+import { cardOf, mapPage, ningalooNote } from "./ningaloo-note.mjs?v=kid67";
+import { atMoment, files } from "./ningaloo-frame-scenes.mjs?v=kid67";
+import { morganPicture } from "./ningaloo-photo.mjs?v=kid67";
+import { marianaKey, finished as marianaOver, normalize as normalizeMariana } from "./mariana-record.mjs?v=kid67";
+import { asides, book as words, moments, months, names, offers, places, prologue, talks, tasks, times } from "./ningaloo-words.mjs?v=kid67";
+import * as R from "./ningaloo-rules.mjs?v=kid67";
 
 const $ = id => document.getElementById(id), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, wait = ms => new Promise(done => setTimeout(done, ms));
 const audio = new CaptureAudio(), portrait = ningalooPortraits(), HOME = "ningaloo.html";
@@ -38,7 +38,8 @@ const letGo = () => dispatchEvent(new Event("blur")); // the scenes let go of a 
 const shell = seaShell({ rules: { ...R, store: R.ningalooStore, isStep: R.isNingalooStep, state: record => record.season }, talks, offers, words, news, here: "ningaloo", home: HOME, talk: ningalooTalk($("talk")),
   book: options => ningalooNote({ ...options, portrait }), taskOf: record => tasks[record.season.step], audio, letGo, waits: () => !!run, press: () => { if (!left) return false; resume(); return true; }, skip: () => skip() });
 const { again, save, showSheet, paragraph, goTo } = shell;
-const tell = lines => new Promise(done => { if (!lines?.length) return done(); letGo(); shell.talk.show(lines, done); });
+// The scene under the talk hears who speaks; a line of Jin's goes to the one who spoke before him.
+const tell = lines => new Promise(done => { if (!lines?.length) return done(); letGo(); shell.talk.show(lines, () => { host.hears?.(null); done(); }, (id, i) => host.hears?.(id === "kid" ? lines[i - 1]?.[0] ?? lines[i + 1]?.[0] : id)); });
 const sheet = (title, content, keys) => new Promise(done => showSheet(title, content, keys.map(([label, value, look]) => [label, () => done(value), look])));
 const lifted = () => new Promise(done => { const look = () => shell.curtainUp ? requestAnimationFrame(look) : done(); look(); });
 

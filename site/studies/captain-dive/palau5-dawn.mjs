@@ -1,41 +1,23 @@
-// The closing dawn. From the boat at the edge of the resting sea the two of them watch the great bumphead parrotfish gather in the water below,
-// rise together and go. There is little to do: point to where they come from, and take one picture while the school rises. It ends with the sun.
-import { T, reefStage } from "./palau2-swim.mjs?v=kid66";
-import { reefFish } from "./palau2-fish.mjs?v=kid66";
-import { ease } from "./palau2-land.mjs?v=kid66";
-import { BOAT_AT, DAWN, MIDDLE, allSeen, canShoot, lightAt, nearness, newDawn, pointTo, stepDawn } from "./palau5-rules.mjs?v=kid66";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
-import { KidCaptain } from "./kid-captain.mjs?v=kid66";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid66";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid66";
-import { seaCamera } from "./yaeyama-photo.mjs?v=kid66";
-import { dinghyHull } from "./reef-dinghy.mjs?v=kid66";
-import { BOAT } from "./reef-motion.mjs?v=kid66";
-import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { reefWords } from "./palau2-words.mjs?v=kid66";
+// The closing dawn. From the grandmother's boat at the edge of the resting sea the three of them watch the great bumphead parrotfish gather
+// in the water below, rise together and go. There is little to do: point to where they come from, and take one picture while the school rises. It ends
+// with the sun.
+import { T, reefStage } from "./palau2-swim.mjs?v=kid67";
+import { reefFish } from "./palau2-fish.mjs?v=kid67";
+import { ease } from "./palau2-land.mjs?v=kid67";
+import { BOAT_AT, DAWN, MIDDLE, allSeen, canShoot, lightAt, nearness, newDawn, pointTo, stepDawn } from "./palau5-rules.mjs?v=kid67";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67";
+import { KidCaptain } from "./kid-captain.mjs?v=kid67";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid67";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid67";
+import { seaCamera } from "./yaeyama-photo.mjs?v=kid67";
+import { boat } from "./palau-frame-land.mjs?v=kid67";
+import { newStance, stand } from "./palau-friend-rules.mjs?v=kid67";
+import { reefWords } from "./palau2-words.mjs?v=kid67";
 
 const words = reefWords.dawn;
+// How far the boat lies back from its place and to the side of it, being longer than the one the place was reckoned for.
+const ASTERN = .6, ASIDE = .35;
 
-// The game's own boat, its nose +X as it was built, turned by whoever sets it on the water.
-function boat() {
-  const b = pieces(), root = new T.Group();
-  root.add(dinghyHull(() => ({
-    quad(a, c, d, e, tint) {
-      const face = new T.BufferGeometry();
-      face.setAttribute("position", new T.Float32BufferAttribute([...a, ...c, ...d, ...d, ...e, ...a], 3));
-      b.add(face, tint);
-    },
-    part(g, x, y, z, tint) { b.add(g, tint, put(x, y, z)); },
-    finish: () => {
-      b.add(new T.BoxGeometry(.45, .52, .62), paint.dinghy.motor, put(-1.95, .44, 0));
-      b.add(new T.BoxGeometry(.46, .15, .64), paint.dinghy.motorCap, put(-1.95, .74, 0));
-      return b.mesh({ side: T.DoubleSide });
-    },
-  })));
-  root.scale.setScalar(BOAT.scale);
-  return root;
-}
 // Where the sun stands on the water: a soft round of gold that grows and trembles.
 function sunOnWater(shared) {
   const mesh = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...shared, up: { value: 0 } },
@@ -54,20 +36,21 @@ function sunOnWater(shared) {
 
 // `onSun`: called once when the sun comes up, for the words that are said then.
 export async function open(host, { reduced = false, audio, onDone, onLeave, onSun } = {}) {
-  let fish = null, sils = null, camera = null;
+  let fish = null, sils = null, grandma = null, camera = null;
   const stage = await reefStage(host, { name: words.name, reduced, audio, onLeave: () => { release(); onLeave?.(); } });
   const { reef, scene, box, project } = stage;
-  const release = () => { fish?.close(); sils?.userData.dispose(); camera?.dispose(); };
+  const release = () => { fish?.close(); sils?.userData.dispose(); grandma?.userData.dispose(); camera?.dispose(); };
   let asset, people;
   [asset, people, fish] = await Promise.all([
-    new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid66", import.meta.url).href),
-    sceneModule(new URL("./palau-people.mjs?v=kid66", import.meta.url)),
+    new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid67", import.meta.url).href),
+    sceneModule(new URL("./palau-people.mjs?v=kid67", import.meta.url)),
     reefFish(reef, scene, ["bumphead"]),
   ]);
   const hull = boat(), rig = new KidCaptain(asset, scene), land = new LandCaptain(asset, scene, rig), dawn = newDawn(), school = fish.enter(fish.make("bumphead", { count: DAWN.count, length: 1 }));
   sils = people.makeSils();
-  scene.add(hull, sils);
-  for (const node of [hull, rig.root, sils]) reef.wet(node, { keep: node === hull ? .35 : .6 });
+  grandma = people.makeGrandma();
+  scene.add(hull, sils, grandma);
+  for (const node of [hull, rig.root, sils, grandma]) reef.wet(node, { keep: node === hull ? .35 : .6 });
   const sun = sunOnWater(reef.shared), o = new T.Object3D(), across = new T.Vector3(), seat = new T.Vector3();
   scene.add(sun);
   o.rotation.order = "YXZ";
@@ -104,23 +87,29 @@ export async function open(host, { reduced = false, audio, onDone, onLeave, onSu
     rig.body.reach("r", across, bend, finger.weight);
     rig.body.count = count;
   }
-  // The two stand side by side in the bow and look out over the water.
-  const stands = (x, z) => hull.localToWorld(seat.set(x, 0, z));
+  // The boat of the talks before and after, and each in the same place in it: Sils in the bow, the grandmother astern. They look out over the water.
+  const watch = newStance(Math.PI - .95);
+  // The boards rise and sink under each of them as the boat rocks, and the feet with them.
+  const stands = (x, z) => hull.localToWorld(seat.set(x, .08, z));
   function lay(dt, time) {
     const t = dawn.time, roll = reduced ? 0 : .025 * Math.sin(time * .9), light = lightAt(t);
-    hull.position.set(BOAT_AT.x, -.06 + (reduced ? 0 : .03 * Math.sin(time * .7)), BOAT_AT.z);
+    hull.position.set(BOAT_AT.x + ASIDE - ASTERN * Math.sin(BOAT_AT.heading), reduced ? 0 : .03 * Math.sin(time * .7), BOAT_AT.z + ASTERN * Math.cos(BOAT_AT.heading));
     hull.rotation.set(roll, Math.PI / 2 - BOAT_AT.heading, .012 * Math.sin(time * .6));
     hull.updateMatrixWorld(true);
-    const deck = hull.position.y + BOAT.deck;
-    const a = stands(-.55, .2).clone(), out = reachOut(dt), way = Math.atan2(finger.x - a.x, a.z - finger.z);
+    const a = stands(-.1, .34).clone(), out = reachOut(dt), way = Math.atan2(finger.x - a.x, a.z - finger.z);
     finger.turn += (Math.max(-.2, Math.min(2.3, way)) - finger.turn) * (out > .02 ? reduced ? 1 : 1 - Math.exp(-6 * dt) : 1);
     land.draw({ x: a.x, z: a.z, heading: .75 + (finger.turn - .75) * out, phase: 0, moving: 0, jog: 0, speed: 0, snap: !dt }, time);
-    rig.root.position.y = deck;
+    rig.root.position.y = a.y;
     stretch();
-    const b = stands(.62, -.12);
-    sils.position.set(b.x, deck, b.z);
+    const b = stands(.79, -.2);
+    sils.position.copy(b);
     sils.rotation.y = Math.PI - .85;
     sils.userData.update(dt, t > DAWN.sun ? "shade" : t > DAWN.rise + 1 && t < DAWN.part ? "point" : "water");
+    // The grandmother watches the fish, and now and then the children; at the end she too turns to the sun.
+    const c = stands(-.81, -.05), to = t > DAWN.sun ? sun.position : t % 7 > 5.4 && t < DAWN.rise ? a : MIDDLE;
+    grandma.position.copy(c);
+    grandma.rotation.y = stand(watch, Math.atan2(to.x - c.x, to.z - c.z), dt, { body: to === a ? watch.turn : Math.atan2(to.x - c.x, to.z - c.z), far: 9, slow: .7 }).turn;
+    grandma.userData.update(dt, { pose: "stand", look: watch.look, nod: to === MIDDLE ? .14 : 0 });
     school.userData.update(dt, { hold: true, speed: .85 + .5 * ease(DAWN.rise, DAWN.high, t) });
     dawn.fish.forEach((f, i) => { o.position.set(f.x, f.y, f.z); o.rotation.set(f.pitch, f.heading, 0); o.scale.setScalar(f.size); o.updateMatrix(); school.userData.setMatrixAt(i, o.matrix); });
     school.userData.commit();

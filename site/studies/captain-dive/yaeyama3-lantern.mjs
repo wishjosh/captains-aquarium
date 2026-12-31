@@ -2,9 +2,8 @@
 // enough for a child, with a cloth cap to draw down over it. `carryLamp` puts it into the captain's right hand and tells the view where
 // its light is; `shoreLamp` is Grandfather himself at the water's edge with his own.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { bottom, ease, groundUnder } from "./yaeyama-sea.mjs?v=kid66";
+import { paint } from "./palette.mjs?v=kid67";
+import { bottom, ease, groundUnder } from "./yaeyama-sea.mjs?v=kid67";
 
 const LOOK = paint.lantern, SIZE = 1.12, FOOT = .62 * SIZE;
 // How far the light in his hand reaches, walking and swimming.
@@ -161,62 +160,36 @@ export function carryLamp(view, rig) {
 }
 
 export const GRANDFATHER = Object.freeze({ x: -4.68, z: 15.35 });
-export function shoreLamp(light) {
-  const shore = new T.Group(), lamp = lantern();
-  // A still figure for the shore, using the cap, white beard and fishing vest from talk-grandpa.
-  const b = pieces(), c = paint.okinawaNight.grandfather;
-  const oval = (tint, x, y, z, w, h, d, lean = 0) =>
-    b.add(new T.IcosahedronGeometry(1, 1), tint, put(x, y, z, 0, 0, lean, w, h, d));
-  const sleeve = (a, end) => {
-    const dir = end.clone().sub(a), length = dir.length(), axis = new T.Vector3(0, 1, 0);
-    const part = new T.CylinderGeometry(.122, .165, length, 8);
-    part.applyQuaternion(new T.Quaternion().setFromUnitVectors(axis, dir.normalize()));
-    b.add(part.translate(...a.clone().lerp(end, .5).toArray()), c.shirt);
-  };
-  const coat = new T.CylinderGeometry(.39, .47, .82, 10);
-  b.add(coat, c.vest, put(0, 1.13, 0, 0, 0, 0, 1.1, 1, .84));
-  b.add(new T.BoxGeometry(.12, .79, .06), c.shirt, put(0, 1.13, .343));
-  for (const side of [-1, 1]) {
-    const x = .25 * side;
-    oval(c.band, x, .54, 0, .226, .53, .24);
-    oval(c.boots, x, .18, .064, .25, .194, .34);
-    b.add(new T.BoxGeometry(.24, .21, .085), c.pocket, put(x, 1.04, .319, 0, .48 * side));
-    const elbow = new T.Vector3(.6 * side, 1.2, .05);
-    const palm = side === -1 ? new T.Vector3(-.84, 1.56, .36) : new T.Vector3(.55, .89, .27);
-    sleeve(new T.Vector3(.34 * side, 1.425, 0), elbow);
-    sleeve(elbow, palm);
-    oval(c.shirt, elbow.x, elbow.y, elbow.z, .145, .15, .148);
-    oval(c.skin, palm.x, palm.y, palm.z, .146, .144, .144);
-  }
-  oval(c.skin, 0, 1.995, 0, .51, .55, .483);
-  oval(c.beard, 0, 1.79, -.052, .533, .476, .506);
-  for (const side of [-1, 1]) {
-    oval(c.skin, .50 * side, 1.96, 0, .1, .16, .125);
-    oval(c.beard, .415 * side, 2.115, .035, .147, .16, .32, .27 * side);
-    oval(c.beard, .143 * side, 1.825, .439, .194, .082, .079, .12 * side);
-    oval(c.beard, .19 * side, 2.136, .419, .105, .046, .042, -.15 * side);
-    const eye = (colour, x, y, z, w, h) => b.add(new T.SphereGeometry(1, 12, 9), colour, put(side * x, y, z, 0, .37 * side, 0, w, h, .042));
-    eye(c.shirt, .177, 2.005, .439, .087, .113);
-    eye(c.iris, .177, 2.005, .455, .059, .092);
-    eye(c.beard, .166, 2.046, .469, .02, .021);
-  }
-  oval(c.skin, 0, 1.904, .482, .093, .073, .069);
-  oval(c.cap, 0, 2.317, -.07, .672, .34, .617, -.08);
-  b.add(new T.CylinderGeometry(.58, .561, .12, 14), c.band, put(0, 2.197, 0));
-  oval(c.band, 0, 2.212, .442, .52, .067, .325);
-  oval(c.cap, 0, 2.655, -.07, .078, .034, .078);
-  const man = b.mesh();
-  man.name = "grandfather";
-  man.rotation.y = 2.98;
-  man.position.set(GRANDFATHER.x, bottom(GRANDFATHER.x, GRANDFATHER.z), GRANDFATHER.z);
-  lamp.position.set(-.84, 1.56, .36).applyQuaternion(man.quaternion).add(man.position);
+const FACING = 2.98; // out over the water
+// Grandfather waits at the water's edge and holds his lamp out over the sand. `man` is he, as createGrandpa makes him (grandpa-body.mjs); the lamp does its work
+// without him too. `shore.userData.update(dt, captain, speaks)`: he breathes, turns his head to the captain who comes near, and nods when it is he who speaks.
+export function shoreLamp(light, man = null) {
+  const shore = new T.Group(), lamp = lantern(), ground = bottom(GRANDFATHER.x, GRANDFATHER.z), stand = new T.Vector3(GRANDFATHER.x, ground, GRANDFATHER.z);
+  lamp.position.set(-.84, 1.56, .36).applyAxisAngle(new T.Vector3(0, 1, 0), FACING).add(stand);
   lamp.updateMatrixWorld(true);
   const from = lamp.userData.light();
   light.set(from.x, from.y, from.z, 1 / 4);
   const shade = new T.Mesh(new T.CircleGeometry(.67, 14).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ color: paint.okinawa.shade, transparent: true, opacity: .28, depthWrite: false }));
-  shade.position.copy(man.position).add(new T.Vector3(-.14, .045, .02));
+  shade.position.copy(stand).add(new T.Vector3(-.14, .045, .02));
   shade.renderOrder = 1;
-  shore.add(man, lamp, shade);
+  shore.add(lamp, shade);
+  if (man) {
+    man.position.copy(stand);
+    man.rotation.y = FACING;
+    shore.add(man);
+  }
+  const ring = new T.Vector3();
+  let spoke = 0;
+  shore.userData.update = (dt, captain, speaks = false) => {
+    if (!man) return;
+    // Where the captain is from him: how far, and how far round to his left.
+    const x = captain ? captain.x - stand.x : 0, z = captain ? captain.z - stand.z : 0, far = captain ? Math.hypot(x, z) : 99;
+    const side = Math.atan2(Math.sin(Math.atan2(x, z) - FACING), Math.cos(Math.atan2(x, z) - FACING));
+    const heed = ease(speaks ? 12 : 6.4, speaks ? 9 : 4.8, far) * ease(2.7, 1.9, Math.abs(side));
+    spoke = speaks ? spoke + dt : 0;
+    man.userData.update(dt, { look: T.MathUtils.clamp(side, -1, 1) * heed, nod: .16 * heed + (speaks ? .10 * Math.sin(spoke * 3.4) : 0), hold: lamp.getWorldPosition(ring) });
+  };
+  shore.userData.update(0);
   return shore;
 }

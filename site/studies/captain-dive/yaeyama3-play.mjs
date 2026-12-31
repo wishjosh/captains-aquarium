@@ -1,18 +1,18 @@
-import { TIDE, ease } from "./yaeyama-sea.mjs?v=kid66";
-import { CORALS_LATE, MENDED } from "./yaeyama2-sea.mjs?v=kid66";
-import * as R from "./yaeyama3-rules.mjs?v=kid66";
-import * as H from "./yaeyama3-habits.mjs?v=kid66";
-import { talks3, words3 } from "./yaeyama3-words.mjs?v=kid66";
-import { START, LOW, LEVEL, ground } from "./yaeyama3-land.mjs?v=kid66";
-import { mantaRock } from "./yaeyama3-manta-play.mjs?v=kid66";
-import { carryLamp } from "./yaeyama3-lantern.mjs?v=kid66";
-import { winterCast } from "./yaeyama3-cast.mjs?v=kid66";
+import { TIDE, ease, solids } from "./yaeyama-sea.mjs?v=kid67";
+import { CORALS_LATE, MENDED } from "./yaeyama2-sea.mjs?v=kid67";
+import * as R from "./yaeyama3-rules.mjs?v=kid67";
+import * as H from "./yaeyama3-habits.mjs?v=kid67";
+import { talks3, words3 } from "./yaeyama3-words.mjs?v=kid67";
+import { START, NAGI, LEVEL, ground } from "./yaeyama3-land.mjs?v=kid67";
+import { mantaRock } from "./yaeyama3-manta-play.mjs?v=kid67";
+import { carryLamp } from "./yaeyama3-lantern.mjs?v=kid67";
+import { winterCast } from "./yaeyama3-cast.mjs?v=kid67";
+import { newWay } from "./yaeyama2-way.mjs?v=kid67";
 
 const hands = {
-  moor: "./yaeyama3-moor.mjs?v=kid66", spots: "./yaeyama3-spots.mjs?v=kid66", bloom: "./yaeyama3-bloom.mjs?v=kid66",
+  moor: "./yaeyama3-moor.mjs?v=kid67", spots: "./yaeyama3-spots.mjs?v=kid67", bloom: "./yaeyama3-bloom.mjs?v=kid67",
 };
 const ankle = .16;
-const lowRock = { x: LOW.x + .08, z: LOW.z + 1.06, heading: -1.12 };
 const bank = { x: .79, z: 13.24, heading: -1.45 };
 const mark = (p, wide = .84) => ({ x: p.x, z: p.z, wide, tall: .9, reach: 0 });
 
@@ -22,7 +22,8 @@ export function thirdChapter(page) {
   const night = () => R.orderOf3(three().step) >= R.orderOf3("lamp");
   const start = () => !night() ? START : three().step === "octopus" ? H.SEARCH_START : H.NIGHT_START;
   const gap = p => H.distance(p, captain);
-  const post = () => cast.post(night() ? bank : lowRock);
+  const post = () => cast.post(night() ? bank : NAGI);
+  const ways = newWay();
   let lantern, lowered = 0;
   let life, rock, preparation, scene, age = 0, spoken = false, returning = false, observing = null, warned = false;
   // A picture taken before a reload still has to match the same belly.
@@ -179,6 +180,8 @@ export function thirdChapter(page) {
     key: "three", hands, stepOver: R.stepOver3, ready, post, start, enter, steps, target,
     task: () => R.taskOf3(three()),
     get waits() { return three().step in hands; },
+    // Round the great rocks of the hollows and the octopus's stones: what the mark and the arrow show at night. The stones come and go.
+    way: goal => night() ? ways.find(captain, goal, view.level, solids.length) : undefined,
     skip() { page.save(R.skipOctopus(page.record)); },
     beforeMove() { lantern?.release(); },
     step(dt) {

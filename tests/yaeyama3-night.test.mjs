@@ -1,12 +1,26 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { moonlight } from "../site/studies/captain-dive/yaeyama3-night.mjs?v=kid66";
-import { carryLamp, GRANDFATHER, LAMP, lantern, shoreLamp } from "../site/studies/captain-dive/yaeyama3-lantern.mjs?v=kid66";
-import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid66";
+import { moonlight } from "../site/studies/captain-dive/yaeyama3-night.mjs?v=kid67";
+import { carryLamp, GRANDFATHER, LAMP, lantern, shoreLamp } from "../site/studies/captain-dive/yaeyama3-lantern.mjs?v=kid67";
+import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid67";
+import { CAPTAIN } from "../site/studies/captain-dive/reef-motion.mjs?v=kid67";
+
+// The page fetches its models; here the same addresses are read off the disk.
+globalThis.ProgressEvent ??= class extends Event { constructor(type, more) { super(type); Object.assign(this, more); } };
+const web = globalThis.fetch;
+globalThis.fetch = async request => {
+  const url = request.url ?? String(request);
+  return url.startsWith("file:") ? new Response(readFileSync(fileURLToPath(url.split("?")[0]))) : web(request);
+};
+const { loadLife } = await import("../site/studies/captain-dive/yaeyama-life.mjs?v=kid67");
+const make = await loadLife(["grandpa"]), elder = () => make("grandpa");
 
 test("Night keeps the original material hooks, even after a new animal enters, and returns daylight intact", () => {
   const scene = new T.Scene(), tide = { value: 2 }, lights = moonlight(scene, tide);
+  lights.elder = elder;
   const fish = new T.Mesh(), material = fish.material;
   const colour = s => { s.uniforms.tide = tide; }, key = () => "fish";
   material.onBeforeCompile = colour;
@@ -111,9 +125,43 @@ test("Held up over the lip of the pool the lantern stands upright on his palm, a
 });
 
 test("Grandfather stands on dry sand at the edge of the low water, and his light is over it", () => {
-  const light = new T.Vector4(), shore = shoreLamp(light), ground = bottom(GRANDFATHER.x, GRANDFATHER.z);
+  const light = new T.Vector4(), shore = shoreLamp(light, elder()), ground = bottom(GRANDFATHER.x, GRANDFATHER.z);
   assert.ok(Math.abs(ground - TIDE.low) < .3 && bottom(GRANDFATHER.x, GRANDFATHER.z - 2.5) < TIDE.low);
   assert.ok(Math.hypot(light.x - GRANDFATHER.x, light.z - GRANDFATHER.z) < 1.2 && light.y > ground + .8 && light.y < ground + 2);
   assert.ok(1 / light.w >= 3 && 1 / light.w <= 5);
-  assert.ok(shore.getObjectByName("grandfather") && shore.getObjectByName("hand-lantern"));
+  const man = shore.getObjectByName("grandfather");
+  shore.updateMatrixWorld(true);
+  assert.ok(man && shore.getObjectByName("hand-lantern"));
+  assert.ok(Math.abs(new T.Box3().setFromObject(man, true).min.y - ground) < .03, "his soles are on the sand");
+  const alone = new T.Vector4();
+  assert.ok(shoreLamp(alone).getObjectByName("hand-lantern") && alone.equals(light), "the lamp does its work without him too");
+});
+
+test("Grandfather is one of the people: a grown man in height and arms, one draw, no more in him than in Nagi", () => {
+  const man = elder();
+  man.updateMatrixWorld(true);
+  const { bones } = man.userData, at = name => bones[name].getWorldPosition(new T.Vector3()), size = new T.Box3().setFromObject(man, true).getSize(new T.Vector3());
+  assert.ok(size.y / CAPTAIN.height > 1.12 && size.y / CAPTAIN.height < 1.28, "to the captain " + (size.y / CAPTAIN.height).toFixed(2));
+  const arm = at("upperarm_l").distanceTo(at("lowerarm_l")) + at("lowerarm_l").distanceTo(at("hand_l"));
+  assert.ok(Math.abs(arm / at("upperarm_l").y - .41) < .02, "arm to the height of the shoulder " + (arm / at("upperarm_l").y).toFixed(3));
+  let draws = 0;
+  man.traverse(o => { draws += +!!o.isMesh; });
+  assert.equal(draws, 1);
+  assert.ok(man.userData.inspect().triangles <= 10500);
+});
+
+test("Grandfather holds the ring of his lamp, breathes, and turns his head to the captain who comes near or while he speaks", () => {
+  const shore = shoreLamp(new T.Vector4(), elder()), { bones } = shore.getObjectByName("grandfather").userData, lamp = shore.getObjectByName("hand-lantern"), ring = lamp.getWorldPosition(new T.Vector3());
+  const at = name => bones[name].getWorldPosition(new T.Vector3()), face = () => new T.Vector3(0, 0, 1).applyQuaternion(bones.Head.getWorldQuaternion(new T.Quaternion()));
+  const go = (captain, speaks, seconds = 2) => { for (let t = 0; t < seconds; t += 1 / 30) { shore.userData.update(1 / 30, captain, speaks); assert.ok(at("middle_01_r").distanceTo(ring) < .16, "his hand is on the ring: " + at("middle_01_r").distanceTo(ring).toFixed(2)); } return face(); };
+  const beside = side => ({ x: GRANDFATHER.x + side * 2.4, z: GRANDFATHER.z - 2.4 }), away = { x: GRANDFATHER.x + 5.6, z: GRANDFATHER.z - 5.6 };
+  const ahead = go(away), right = go(beside(1)), left = go(beside(-1));
+  assert.ok(right.x > ahead.x + .4 && left.x < ahead.x - .3, "his face goes to the captain's side");
+  assert.ok(Math.abs(go(away).x - ahead.x) < .03, "and back once he has gone");
+  assert.ok(go(away, true).x > ahead.x + .3, "speaking, he looks at him from farther");
+  go(away);
+  let low = 9, high = -9;
+  for (let i = 0; i < 130; i++) { shore.userData.update(1 / 30, away); low = Math.min(low, at("upperarm_l").y); high = Math.max(high, at("upperarm_l").y); }
+  assert.ok(high - low > .006 && high - low < .08, "his shoulders rise as he breathes: " + (high - low).toFixed(3));
+  assert.equal(lamp.getWorldPosition(new T.Vector3()).distanceTo(ring), 0);
 });

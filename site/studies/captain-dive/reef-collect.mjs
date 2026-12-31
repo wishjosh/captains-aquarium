@@ -1,23 +1,23 @@
 // Collecting: following a fish until it joins, the hold for the strong ones, and photographs.
-import { holdBubbleScale } from "./reef-size.mjs?v=kid66";
-import { GURNARD } from "./reef-gurnard.mjs?v=kid66";
-import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid66";
-import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid66";
-import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid66";
-import { sameLayer } from "./reef-sea.mjs?v=kid66";
-import { AIM, nudge } from "./reef-aim.mjs?v=kid66";
-import { clamp } from "./rules.mjs?v=kid66";
-import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid66";
+import { holdBubbleScale, puffBubble } from "./reef-size.mjs?v=kid67";
+import { GURNARD } from "./reef-gurnard.mjs?v=kid67";
+import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid67";
+import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid67";
+import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid67";
+import { sameLayer } from "./reef-sea.mjs?v=kid67";
+import { AIM, nudge } from "./reef-aim.mjs?v=kid67";
+import { clamp } from "./rules.mjs?v=kid67";
+import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid67";
 import {
   blend, TRACK_RADIUS, TRACK_SECONDS, FOLLOW_TRACK, FOLLOW_SWIM, followTrackStep, DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES,
-  DUEL_SEARCH_ANGLE, duelStation, rockBlocksTrack, newDuel, makeDuelPlan, duelSignal, advanceDuel, baitDuel, duelRefuge,
+  DUEL_SEARCH_ANGLE, duelStation, rockBlocksTrack, newDuel, makeDuelPlan, duelSignal, puffShown, advanceDuel, baitDuel, duelRefuge,
   grouperRetreat, duelChase, steersAway, inTrackRange, LAP, RANGE,
-} from "./reef-motion.mjs?v=kid66";
-import { FOREST_EDGE } from "./reef-story.mjs?v=kid66";
-import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid66";
-import { readRecord, saveRecord } from "./reef-record.mjs?v=kid66";
-import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid66";
-import { setPick, refreshGuide } from "./reef-task.mjs?v=kid66";
+} from "./reef-motion.mjs?v=kid67";
+import { FOREST_EDGE } from "./reef-story.mjs?v=kid67";
+import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid67";
+import { readRecord, saveRecord } from "./reef-record.mjs?v=kid67";
+import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid67";
+import { setPick, refreshGuide } from "./reef-task.mjs?v=kid67";
 
 // Bait waits for the stage where gear is earned; its rules stay in reef-motion.
 export const baitOn = false;
@@ -185,6 +185,15 @@ export function endDuel(outcome) {
     tips.noticeUntil = tips.tipUntil;
   }
 }
+// The puffer is blown up by its own model: only its body swells.
+function swell(fish, signal, dt) {
+  fish.swell = puffShown(fish.swell ?? 0, signal, dt);
+  fish.node.userData.setSwell(fish.swell);
+}
+// One that got away or was caught goes on shrinking, wherever it swims by then.
+export function settleSwell(dt) {
+  for (const fish of sea.world.animals) if (fish.swell && fish !== hunt.opponent) swell(fish, 0, dt);
+}
 export function updateDuel(dt) {
   const pressing = hunt.holdPointer !== null || keys.has("Space");
   hunt.duel = advanceDuel(hunt.duel, pressing, dt);
@@ -196,7 +205,7 @@ export function updateDuel(dt) {
   // rock bream and as a dash for the nearest rock on the grouper.
   const signal = duelSignal(hunt.duel);
   const tell = species[hunt.opponent.s].tell;
-  const size = tell === "puff" ? 1 + (DUEL.puffScale - 1) * signal : 1;
+  if (tell === "puff") swell(hunt.opponent, signal, dt);
   if (tell === "shake") {
     // First cock to one side, then shake. Keep the cue distinct from the fast motion.
     const twist = hunt.duel.phase === "warning" ? Math.sin(Math.PI * signal) : 0;
@@ -207,10 +216,10 @@ export function updateDuel(dt) {
   }
   sea.world.bubble.visible = true;
   sea.world.bubble.position.copy(hunt.opponent.node.position);
-  // The bubble swells with the puffer, trembles with the rock bream and is stretched by the grouper.
+  // The bubble makes room for the puffer, trembles with the rock bream and is stretched by the grouper.
   sea.world.bubble.scale.setScalar(
-    (tell === "puff" ? 0.64 * size : tell === "shake" ? 0.86 + 0.07 * signal : 1.04) +
-      0.12 * hunt.duel.fill,
+    tell === "puff" ? puffBubble(hunt.opponent.swell, hunt.duel.fill)
+      : (tell === "shake" ? 0.86 + 0.07 * signal : 1.04) + 0.12 * hunt.duel.fill,
   );
   if (tell === "burrow") {
     hunt.opponent.shownSignal += (signal - hunt.opponent.shownSignal) * blend(9, dt);
@@ -239,7 +248,7 @@ export function updateDuel(dt) {
     sea.world.stirSand({ x: hunt.opponent.duelX, y: hunt.opponent.duelY + .16, z: hunt.opponent.duelZ }, sand, 1.55);
     hunt.opponent.node.scale.copy(hunt.opponent.baseScale).multiplyScalar(holdBubbleScale(hunt.opponent.s, 1, sea.world.bubble.scale));
   } else {
-    hunt.opponent.node.scale.copy(hunt.opponent.baseScale).multiplyScalar(holdBubbleScale(hunt.opponent.s, size, sea.world.bubble.scale));
+    hunt.opponent.node.scale.copy(hunt.opponent.baseScale).multiplyScalar(holdBubbleScale(hunt.opponent.s, 1, sea.world.bubble.scale));
   }
   showFill(hunt.duel.fill);
   holdButton.classList.toggle("pressed", pressing);

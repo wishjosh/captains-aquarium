@@ -1,7 +1,7 @@
 // The same sea in chapter two: the hot midsummer at high water, the autumn after the typhoon, how each coral does at each
 // time, the piece of the wall that fell, and where the scenes are. The lie of the land is yaeyama-sea.mjs's own and nothing of
 // it moves. No page, no drawing.
-import { BREACH, CORALS, STONES, THICKETS, WEIR, bottom, seed, weirAt } from "./yaeyama-sea.mjs?v=kid66";
+import { BREACH, CORALS, STONES, THICKETS, WEIR, bottom, seed, weirAt } from "./yaeyama-sea.mjs?v=kid67";
 
 // How a coral does. `lost`: it did not come back, and stands overgrown.
 export const STATE = Object.freeze({ well: 0, pale: 1, white: 2, lost: 3 });
@@ -96,11 +96,12 @@ export const ANEMONES = Object.freeze({
 });
 // Where the porcupinefish keeps to at high water: beside the way from the shore to the wall, not on it.
 export const PUFFER2 = Object.freeze({ x: -3.5, z: 11.9, r: .95 });
-// Where Nagi stands: on the shore, then beyond the wall up to the chest, and so on by the step.
+// Where Nagi stands: on the shore, then beyond the wall up to the chest, and so on by the step. Each is in the picture from where he starts, clear of
+// the corals, of the place he goes to and of the way there. In front of the flat rock it is too deep to stand: there Nagi floats, as he does.
 export const POSTS2 = Object.freeze({
-  shore: { x: -8.3, z: 16.5, heading: .5 }, corals: { x: -7.9, z: .9, heading: 1.5 }, net: { x: 7.9, z: 2.3, heading: -1.6 },
-  thicket: { x: 1.5, z: 1.35, heading: -.9 }, anemone: { x: 1.5, z: 1.35, heading: .6 }, white: { x: -2.6, z: 5.35, heading: -1.9 }, storm: { x: -8.3, z: 16.5, heading: .5 },
-  wall: { x: -8.5, z: 9.9, heading: .3 }, lost: { x: lost.x - 1.2, z: lost.z + 1.05, heading: 1.1 }, end: { x: -.5, z: 7.0, heading: -2.2 },
+  shore: { x: -8.3, z: 16.5, heading: .5 }, corals: { x: -7.9, z: .9, heading: 1.5 }, net: { x: 4.5, z: -.1, heading: 2.6 },
+  thicket: { x: 1.32, z: 1.35, heading: -.9 }, anemone: { x: 1.32, z: 1.35, heading: .6 }, white: { x: -2.6, z: 5.35, heading: -1.9 }, storm: { x: -8.3, z: 16.5, heading: .5 },
+  wall: { x: -5.58, z: 8, heading: 2.7 }, lost: { x: lost.x + 4.2, z: lost.z + .6, heading: -2.8 }, end: { x: -.5, z: 7.0, heading: -2.2 },
 });
 // Where the captain stands when a step is opened by itself.
 export const STARTS2 = Object.freeze({

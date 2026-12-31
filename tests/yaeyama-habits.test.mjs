@@ -2,15 +2,16 @@
 // late, one that only taps, one that chases, one that flails and one that does nothing.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid66";
-import * as H from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid66";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid66";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid67";
+import * as H from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid67";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid67";
 
 const FULL = 1, SOFT = .42;
+const weir = { depthAt: S.depthAt, shelves: S.wallShut }, floats = (was, p, level) => S.afloat(was, S.wadingOut(weir, p, level), level);
 // Goes about as the page does, at any height of the water.
 function goer(at, level = 0) {
   let walker = newWalker(at.x, at.z, at.heading ?? 0), floater = null;
-  if (S.afloat(false, S.depthAt(at.x, at.z, level))) floater = S.newFloater(at.x, at.z, 0, 0, 0, level);
+  if (floats(false, walker, level)) floater = S.newFloater(at.x, at.z, 0, 0, 0, level);
   return {
     level,
     get at() { const p = floater ?? walker; return { x: p.x, z: p.z, speed: floater ? Math.hypot(p.driveX, p.driveZ) : Math.hypot(p.vx, p.vz) }; },
@@ -19,10 +20,10 @@ function goer(at, level = 0) {
       const d = push && Math.hypot(push.x, push.z), intent = d ? { mode: "walk", x: push.x / d, z: push.z / d, speed: push.speed ?? FULL } : { mode: "idle", x: 0, z: 0, speed: 0 };
       if (floater) {
         S.swim(floater, intent, dt, this.level);
-        if (!S.afloat(true, S.depthAt(floater.x, floater.z, this.level))) { walker = newWalker(floater.x, floater.z, floater.heading); floater = null; }
+        if (!floats(true, floater, this.level)) { walker = Object.assign(newWalker(floater.x, floater.z, floater.heading), { vx: floater.vx, vz: floater.vz }); floater = null; }
       } else {
         walk(walker, intent, dt, { clear: p => S.keepClear(p, this.level), run: WALK.run * (1 - .45 * Math.min(1, S.depthAt(walker.x, walker.z, this.level) / .9)) });
-        if (S.afloat(false, S.depthAt(walker.x, walker.z, this.level))) floater = S.newFloater(walker.x, walker.z, walker.heading, 0, 0, this.level);
+        if (floats(false, walker, this.level)) floater = S.newFloater(walker.x, walker.z, walker.heading, 0, 0, this.level);
       }
     },
   };
@@ -165,6 +166,32 @@ test("the evening shoal: stand still, then lift the bowl when it is over it", ()
   console.log("저녁 떼".padEnd(12), Object.entries(times).map(([hand, list]) => `${hand} ${middle(list).toFixed(1)}s (longest ${worst(list).toFixed(1)}s)`).join(" · "));
   assert.ok(worst(times.read) < 14 && worst(times.late) < 20 && worst(times.tap) < 25);
   for (const hand of ["flail", "snatch", "still"]) assert.ok(middle(times[hand]) > middle(times.read) * 1.5, hand + " " + middle(times[hand]));
+});
+test("a fish let go after measuring lies a span clear of his feet and stays so while he stands there, in its own water", () => {
+  const seen = { goat: 0, puffer: 0 }, least = { goat: 9, puffer: 9 };
+  for (let phase = 0; phase < 9; phase += .7) for (let a = 0; a < 6.28; a += .4) for (const far of [.7, .95, 1.25]) {
+    const goat = H.newGoat(S.POOL), puffer = H.newPuffer(S.PLACES.puffer), nobody = { x: 20, z: 20, speed: 0 };
+    for (let t = 0; t < phase; t += DT) { H.stepGoat(goat, nobody, DT); H.stepPuffer(puffer, nobody, DT); }
+    for (const [id, fish, let_, step] of [["goat", goat, H.letGoat, H.stepGoat], ["puffer", puffer, (f, c) => H.letPuffer(f, c, S.depthAt), H.stepPuffer]]) {
+      const him = { x: fish.x + Math.cos(a) * far, z: fish.z + Math.sin(a) * far, speed: 0 };
+      let_(fish, him);
+      const first = gap(fish, him);
+      least[id] = Math.min(least[id], first);
+      for (let t = 0; t < 25; t += DT) {
+        const { x, z } = fish;
+        step(fish, him, DT);
+        assert.ok(gap(fish, him) > first - .06, `${id} comes back to ${gap(fish, him).toFixed(2)} after ${t.toFixed(1)} s`);
+        assert.ok(Math.hypot(fish.x - x, fish.z - z) < H.GOAT.flee * DT + 1e-6, "no jump");
+      }
+      assert.ok(S.depthAt(fish.x, fish.z) > (id === "goat" ? 1.1 : .45), `${id} in ${S.depthAt(fish.x, fish.z).toFixed(2)} of water`);
+      seen[id]++;
+    }
+    // Once he walks on it lives as before.
+    H.stepGoat(goat, { x: goat.x + 3, z: goat.z, speed: 3 }, DT);
+    assert.equal(goat.loose, false);
+  }
+  assert.ok(seen.goat > 500 && seen.puffer > 500);
+  assert.ok(least.goat > H.LOOSE - .01 && least.puffer > 1.05, `let go ${least.goat.toFixed(2)} and ${least.puffer.toFixed(2)} from him`);
 });
 test("no animal leaves its own water, and none stays out of reach for ever", () => {
   const goat = H.newGoat(S.POOL), puffer = H.newPuffer(S.PLACES.puffer), fish = S.NOOKS.map(H.newNook);

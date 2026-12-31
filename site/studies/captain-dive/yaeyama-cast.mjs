@@ -1,18 +1,24 @@
 // Who and what is about in the weir besides the captain: the animals drawn from the rules of yaeyama-habits.mjs,
 // Nagi, and the few things a scene needs (the mark on the floor, the wrapping bubble, the sand a goatfish stirs up, the bowl).
-import { T, LOOK } from "./yaeyama-view.mjs?v=kid66";
-import { loadReefModels } from "./reef-fish.mjs?v=kid66";
-import { reefSizes } from "./reef-size.mjs?v=kid66";
-import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid66";
-import { createTurtle } from "./far-turtle.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { loadLife } from "./yaeyama-life.mjs?v=kid66";
-import { bottom, depthAt, solids, FISH, NOOKS, PLACES, POOL, POSTS, TIDE, fishAt, seed } from "./yaeyama-sea.mjs?v=kid66";
-import * as H from "./yaeyama-habits.mjs?v=kid66";
+import { T, LOOK } from "./yaeyama-view.mjs?v=kid67";
+import { loadReefModels } from "./reef-fish.mjs?v=kid67";
+import { reefSizes } from "./reef-size.mjs?v=kid67";
+import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid67";
+import { createTurtle } from "./far-turtle.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { makeBreath } from "./reef-world.mjs?v=kid67";
+import { headingTo, turnRound, TURN } from "./yaeyama-heed.mjs?v=kid67";
+import { loadLife } from "./yaeyama-life.mjs?v=kid67";
+import { bottom, depthAt, solids, FISH, NOOKS, PLACES, POOL, POSTS, TIDE, fishAt, seed } from "./yaeyama-sea.mjs?v=kid67";
+import * as H from "./yaeyama-habits.mjs?v=kid67";
 
 export const SHOAL_COUNT = 20;
 const TURTLE = 1.55, SHADE = .2;
 const face = heading => Math.PI - heading;
+// Nagi in the water. As long as the soles are down and the head is out, Nagi stands. Deeper than `float` (up to the neck) the sea holds Nagi up:
+// its face lies about the neck, `neck` above the soles, and the treading feet keep `kick` clear of the sand.
+// Down where it is over the head Nagi hangs `over` the floor in a bubble like the captain's.
+const NAGI = { float: 1.72, neck: 1.74, kick: .28, over: .25, near: 4.5 };
 
 // The bowl of clear water he holds under the shoal.
 function waterBowl() {
@@ -28,7 +34,7 @@ function waterBowl() {
 
 export async function createCast(view, snapper) {
   const { scene } = view;
-  const [makeReef, makeLife] = await Promise.all([loadReefModels([1], { sea: true }), loadLife(["goatfish", "cyanea", "nagi", "linckia", "rabbitfishShoal", "clam"])]);
+  const [makeReef, makeLife] = await Promise.all([loadReefModels([1], { sea: true }), loadLife(["goatfish", "cyanea", "nagi", "grandpa", "linckia", "rabbitfishShoal", "clam"])]);
   const add = node => { scene.add(node); return node; };
 
   // ---- Shadows: one draw for all of them ----
@@ -58,8 +64,7 @@ export async function createCast(view, snapper) {
   devils.userData.update(0, "hold");
   starNode.position.set(PLACES.star.x, bottom(PLACES.star.x, PLACES.star.z) + .02, PLACES.star.z);
   starNode.rotation.y = .6;
-  const pufferScale = pufferNode.scale.clone();
-  const damsels = createCoastalSchool(snapper, { kind: "blue", count: FISH.length, time: view.tide }), damselLength = 1.12 * reefSizes[5].scale;
+  const damsels = createCoastalSchool(snapper, { kind: "blue", count: FISH.length, time: view.tide }), damselLength = .73 * reefSizes[5].scale;
   add(damsels.group);
   // Seen from above a tail is a thin line. Here it is a little larger about its root, and a clear yellow, so that
   // it can be made out on a phone.
@@ -69,18 +74,29 @@ export async function createCast(view, snapper) {
   const tailShape = new T.Matrix4().makeTranslation(0, 0, root).multiply(new T.Matrix4().makeScale(1, 1.6, 1.45)).multiply(new T.Matrix4().makeTranslation(0, 0, -root)), tailAt = new T.Matrix4();
   tailMesh.material.color.set(paint.okinawaLife.coelestisTail);
   let shoal = null;
-  const young = add(makeLife("rabbitfishShoal", { count: SHOAL_COUNT, length: .7, colours: { ...paint.okinawaLife.rabbitfish, ...paint.okinawaEvening.shoal } }));
+  const young = add(makeLife("rabbitfishShoal", { count: SHOAL_COUNT, length: .7 }));
   young.userData.update(0, "hold");
   young.visible = false;
 
   // ---- Nagi ----
-  const nagi = { node: add(makeLife("nagi")), x: 0, z: 0, heading: 0, home: 0, pose: "stand", body: { x: 0, z: 0, r: .4 } };
+  // `gaze`: a place Nagi shows, looked at instead of the captain. `heeds`: in a talk the captain is looked at from further off too.
+  const nagi = { node: add(makeLife("nagi")), x: 0, z: 0, heading: 0, home: 0, turning: 0, pose: "stand", gaze: null, heeds: false, body: { x: 0, z: 0, r: .4 } };
+  const under = { value: 0 }, breath = makeBubble();
   solids.push(nagi.body);
-  nagi.node.traverse(o => { if (o.isMesh) view.wade(o.material); });
+  view.elder = () => makeLife("grandpa"); // he comes with the first winter night
+  nagi.node.traverse(o => { if (o.isMesh) view.wade(o.material, under); });
+  // The captain's own bubble once more, about Nagi's head: Nagi is on his skeleton, so its marks lie where his do.
+  function makeBubble() {
+    const from = scene.children.length, { update } = makeBreath(scene), parts = scene.children.slice(from), { bones } = nagi.node.userData;
+    const spot = (bone, ...at) => { const o = new T.Object3D(); nagi.node.updateMatrixWorld(true); o.position.copy(bone.worldToLocal(nagi.node.localToWorld(new T.Vector3(...at).multiplyScalar(nagi.node.userData.height)))); bone.add(o); return o; };
+    const one = { bones, equipment: { center: spot(bones.Head, 0, .871, .01), hands: [spot(bones.hand_l, .181, .382, -.014), spot(bones.hand_r, -.181, .382, -.014)] } };
+    for (const part of parts) part.visible = false;
+    return { parts, show(time) { nagi.node.updateMatrixWorld(true); for (const part of parts) part.visible = true; update(one, { y: -1, air: 1 }, view.camera, time + .9, 1.05, 0, 1); }, hide() { for (const part of parts) part.visible = false; } };
+  }
   // `step`: a step of chapter one, or a place of its own.
   function post(step) {
     const at = step.heading === undefined ? POSTS[step] ?? POSTS.pool : step;
-    Object.assign(nagi, { x: at.x, z: at.z, heading: at.heading, home: at.heading });
+    Object.assign(nagi, { x: at.x, z: at.z, heading: at.heading, home: at.heading, turning: 0, gaze: null });
     nagi.body.x = at.x;
     nagi.body.z = at.z;
   }
@@ -128,17 +144,16 @@ export async function createCast(view, snapper) {
         shade(goat.x, goat.z, floor + .25, .4, 1.35, goat.heading);
       }
     }
+    pufferNode.userData.setSwell(puffer.swell);
     if (held.id !== "porcupine") {
       pufferNode.visible = onScreen(puffer);
       if (pufferNode.visible) {
-        const y = Math.max(bottom(puffer.x, puffer.z) + .42, view.level - .42);
+        // Blown up it is a ball, as in Jeju (garden-resident.mjs), and lifts its belly off the sand.
+        const k = puffer.swell, y = Math.max(bottom(puffer.x, puffer.z) + .42 + .14 * k, view.level - .42);
         pufferNode.position.set(puffer.x, y + .03 * Math.sin(time * 1.6), puffer.z);
         pufferNode.rotation.set(0, face(puffer.heading), 0);
-        // Blown up it is a ball: wider and taller, hardly longer.
-        const k = puffer.swell;
-        pufferNode.scale.set(pufferScale.x * (1 + .62 * k), pufferScale.y * (1 + .6 * k), pufferScale.z * (1 + .16 * k));
-        pufferNode.userData.update?.(dt);
-        shade(puffer.x, puffer.z, y - .2, .6 + .3 * k, .9 + .1 * k, puffer.heading);
+        pufferNode.userData.update(dt);
+        shade(puffer.x, puffer.z, y - .2, .6 + .38 * k, .9 + .15 * k, puffer.heading);
       }
     }
     devils.visible = nooks.some(n => onScreen(n.rule)) || held.id === "cyanea";
@@ -161,7 +176,7 @@ export async function createCast(view, snapper) {
       pose.position.set(p.x, p.y + (held.index === i && held.id === "coelestis" ? 0 : view.level * .4), p.z);
       // They lean a little so that the side with the yellow tail shows from above; that tells them from the all-blue ones.
       pose.rotation.set(0, face(p.heading), -.95 * Math.sin(p.heading) + .04 * Math.sin(time * .5 + f.phase));
-      pose.scale.setScalar(damselLength * f.size * (held.id === "coelestis" && held.index === i ? .8 : 1));
+      pose.scale.setScalar(damselLength * f.size);
       pose.updateMatrix();
       damsels.setMatrixAt(i, pose.matrix);
       tailMesh.setMatrixAt(i, tailAt.multiplyMatrices(pose.matrix, tailShape));
@@ -193,21 +208,40 @@ export async function createCast(view, snapper) {
       cloud.instanceMatrix.needsUpdate = true;
     }
   }
-  // Once the bowl is lifted the shoal rides in it.
+  // Nagi turns to the captain who comes near or is spoken with, or to what is shown to him, in small steps.
+  function drawNagi(captain, time, dt) {
+    nagi.node.visible = onScreen(nagi);
+    under.value = 0;
+    breath.hide();
+    if (!nagi.node.visible) return;
+    const deep = depthAt(nagi.x, nagi.z, view.level), afloat = deep > NAGI.float, floor = bottom(nagi.x, nagi.z);
+    const to = nagi.gaze ? headingTo(nagi, nagi.gaze) : nagi.heeds || Math.hypot(captain.x - nagi.x, captain.z - nagi.z) < NAGI.near ? headingTo(nagi, captain) : nagi.home;
+    const gap = turnRound(nagi, to, dt, afloat ? TURN.water : TURN.land);
+    nagi.node.position.set(nagi.x, afloat ? Math.max(view.level - NAGI.neck, floor + NAGI.kick) : floor, nagi.z);
+    nagi.node.rotation.y = face(nagi.heading);
+    nagi.node.userData.update(dt, { pose: nagi.pose, look: -gap * .6, nod: nagi.gaze ? .38 : .12, afloat, steps: !afloat, ground: bottom });
+    shade(nagi.x, nagi.z, floor, .7, .7);
+    view.stands(1, { x: nagi.x, z: nagi.z, r: .42, h: 1.8 });
+  }
+  // Over the bowl the shoal comes up with it, and once that is lifted it rides in it.
+  let inBowl = 0;
   function drawShoal(time, dt, captain) {
     young.visible = !!shoal && shoal.mode !== "out";
-    if (!young.visible) return;
+    if (!young.visible) { inBowl = 0; return; }
     young.userData.update(dt, "hold");
     const over = shoal.mode === "over", wide = (over ? .62 : 1.05) * (1 + 1.5 * shoal.split);
+    inBowl += ((shoal.lifted ? 1 : over && bowl.visible ? Math.min(1, (bowl.userData.risen ?? 0) * 4) : 0) - inBowl) * (1 - Math.exp(-9 * dt));
     for (let i = 0; i < SHOAL_COUNT; i++) {
       const way = i % 5 === 4 ? -1 : 1, a = i * 2.399 + time * way * (over ? 1.9 : 1.25) * (.8 + .4 * seed(i * 3.1)), r = wide * (.35 + .75 * seed(i * 5.7));
       let x = shoal.x + Math.cos(a) * r, z = shoal.z + Math.sin(a) * r * .8;
       // Round his legs, never through them.
       const d = Math.hypot(x - captain.x, z - captain.z);
       if (d < .42) { x = captain.x + (x - captain.x) / (d || 1) * .42; z = captain.z + (z - captain.z) / (d || 1) * .42; }
-      if (shoal.lifted) { x = bowl.position.x + (x - shoal.x) * .72; z = bowl.position.z + (z - shoal.z) * .72; }
+      x += (bowl.position.x + (x - shoal.x) * .72 - x) * inBowl;
+      z += (bowl.position.z + (z - shoal.z) * .72 - z) * inBowl;
       const deep = depthAt(x, z, view.level), heading = shoal.mode === "in" ? shoal.heading + .3 * Math.sin(a) : Math.atan2(-Math.sin(a) * way, -Math.cos(a) * way);
-      pose.position.set(x, shoal.lifted ? bowl.position.y + .06 : view.level - Math.min(.16 + .1 * seed(i * 7.3), deep * .6), z);
+      const swims = view.level - Math.min(.16 + .1 * seed(i * 7.3), deep * .6);
+      pose.position.set(x, swims + Math.max(0, bowl.position.y + .06 - swims) * inBowl, z);
       pose.rotation.set(0, face(heading), 0);
       pose.scale.setScalar((.85 + .3 * seed(i * 9.1)));
       pose.updateMatrix();
@@ -258,10 +292,22 @@ export async function createCast(view, snapper) {
       bubble.visible = false;
       Object.assign(held, { id: null, node: null, index: -1, scale: 0 });
     },
+    // Nagi down in deep water, where the page has hidden the weir and all that lives there: afloat a little over that `floor`, in the bubble,
+    // the eyes on `watch`.
+    dive(watch, floor, time, dt, nod = 0) {
+      const gap = turnRound(nagi, headingTo(nagi, watch), dt, TURN.water);
+      nagi.node.visible = true;
+      under.value = 1;
+      nagi.node.position.set(nagi.x, floor + NAGI.over + .05 * Math.sin(time * .8), nagi.z);
+      nagi.node.rotation.set(0, face(nagi.heading), 0);
+      nagi.node.userData.update(dt, { pose: nagi.pose, look: -.55 * gap, nod, afloat: true });
+      breath.show(time);
+    },
     // One step of the animals' rules, then the picture of them.
     step(captain, dt) {
       if (held.id !== "goatfish") H.stepGoat(goat, captain, dt);
       if (held.id !== "porcupine") H.stepPuffer(puffer, captain, dt);
+      else puffer.swell *= Math.exp(-3.2 * dt); // in the bubble the last of the water runs out
       for (const n of nooks) if (held.id !== "cyanea" || held.index !== n.index) H.stepNook(n.rule, captain, dt);
       H.stepTurtleLane(turtle, captain, dt);
     },
@@ -269,17 +315,7 @@ export async function createCast(view, snapper) {
       shaded = 0;
       drawRules(time, dt);
       drawShoal(time, dt, captain);
-      nagi.node.visible = onScreen(nagi);
-      if (nagi.node.visible) {
-        const d = Math.hypot(captain.x - nagi.x, captain.z - nagi.z), to = d < 4.5 ? Math.atan2(captain.x - nagi.x, -(captain.z - nagi.z)) : nagi.home;
-        const gap = Math.atan2(Math.sin(to - nagi.heading), Math.cos(to - nagi.heading));
-        nagi.heading += gap * (1 - Math.exp(-2.4 * dt));
-        nagi.node.position.set(nagi.x, bottom(nagi.x, nagi.z), nagi.z);
-        nagi.node.rotation.y = face(nagi.heading);
-        nagi.node.userData.update(dt, { pose: nagi.pose, look: -gap * .6, nod: .12 });
-        shade(nagi.x, nagi.z, bottom(nagi.x, nagi.z), .7, .7);
-        view.stands(1, { x: nagi.x, z: nagi.z, r: .42, h: 1.8 });
-      }
+      drawNagi(captain, time, dt);
       lap.visible = nagi.node.visible && view.level > TIDE.evening && depthAt(nagi.x, nagi.z, view.level) > .3;
       if (lap.visible) {
         const t = time * .45 % 1;

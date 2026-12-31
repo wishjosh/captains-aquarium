@@ -1,7 +1,7 @@
 // The slope of the trench. Nobody makes light here: what is read is movement. In the lamp the amphipods stream one way; he puts it
 // out, goes that way and lights it again. The third time the snailfish comes. In the dark the flakes still drift the way they went,
 // and a few pass close by in Buoy's faint light: whoever watches can find the way with the lamp lit only twice.
-import { LAMP, clamp, ease, facing, finish, look, moment, smooth } from "./mariana-rules-kit.mjs?v=kid66";
+import { LAMP, clamp, ease, facing, finish, look, moment, smooth } from "./mariana-rules-kit.mjs?v=kid67";
 
 export const SLOPE = Object.freeze({
   open: 5.2, wall: 2.4, // how far the submersible may go to the open sea and to the slope

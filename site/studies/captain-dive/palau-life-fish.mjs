@@ -1,9 +1,10 @@
 // The captain's fish eye, flat faces and fin lighting. Sections run from the nose to the tail stalk.
 // Measurements are fractions of length. Each ring gives z, half-width, back and belly.
-import { T, PART, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid66";
-import { paint as P } from "./palette.mjs?v=kid66";
+import { T, PART, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid67";
+import { paint as P } from "./palette.mjs?v=kid67";
 
 const L = P.okinawaLife, jade = L.parrot.bright, reef = P.okinawaKume;
+const SOCKET = 8; // the rim about an eye, beside the parts of yaeyama3-skin.mjs
 const round = [[-.28,.055],[-.42,.137],[-.468,.128],[-.494,.077],[-.5,.008],[-.49,-.072],[-.46,-.117],[-.42,-.125],[-.28,-.045]];
 const fork = [[-.28,.03],[-.43,.135],[-.50,.155],[-.463,.076],[-.416,0],[-.467,-.082],[-.5,-.145],[-.432,-.126],[-.28,-.035]];
 export const fish = {
@@ -78,8 +79,9 @@ export const fish = {
     anal: [[-.036,-.094],[-.099,-.216],[-.194,-.15],[-.223,-.065],[-.167,-.045]],
     wing: [.109,-.01,.158,.124],
     markings: `
-      float arch=r.z-.75*(r.y+.03)*(r.y+.03);
-      col=mix(col,ink,within(arch,.145,.202)*within(r.y,-.04,.13));
+      // The dark edge of its gill cover: a sickle that bows toward the tail and runs out thin above and below.
+      float rise=(r.y-.022)/.125, sickle=r.z-.160-.052*rise*rise, thick=.021*(1.-rise*rise), w=max(fwidth(sickle),.003);
+      col=mix(col,ink,.9*(1.-smoothstep(thick-w,thick+w,abs(sickle)))*step(abs(rise),1.));
       vec2 uv=r.zy*vec2(18.,23.);
       uv.x+=.5*floor(uv.y);
       float edge=length(vec2(fract(uv.x)-.5,fract(uv.y)*.76));
@@ -106,7 +108,7 @@ export const fish = {
       col=mix(col,mark,1.-smoothstep(.30,.46,band));
     `,
     fins: `
-      float ray=part==1.?atan(r.y+.056,r.z-.263):atan(r.y,r.z+.265);
+      float ray=abs(part-1.)<.5?atan(r.y+.056,r.z-.263):atan(r.y,r.z+.265);
       col=mix(ink,mark,(.57+.42*sin(ray*26.))*smoothstep(.08,.51,reach));
       col=mix(col,backTint,smoothstep(.81,.93,reach));
       col=mix(col,ink,smoothstep(.94,1.,reach));
@@ -143,8 +145,8 @@ function geometry(spec) {
     }
   }
   const [x,y,z,r]=spec.eye, [ax,ay,az,size]=spec.wing;
+  for (const s of [-1,1]) g.eyeWithRim([x*s,y,z],[r,r,r],{ out:[s,.12,.25], rim:[SOCKET] });
   for (const s of [-1,1]) {
-    g.eye([x*s,y,z],[r,r,r]);
     for (const [part,mid,border] of [[PART.tail,[spec.tail[0][0],0],spec.tail],[PART.dorsal,[-.06,.09],spec.dorsal],[PART.anal,[-.139,-.064],spec.anal]])
       fan(part,[s*(part===PART.tail ? .03 : .016),mid[1],mid[0]],border.map(([z,y])=>[0,y,z]));
     fan(PART.pectoral,[ax*s,ay,az],[[0,.26,0],[.69,.41,-.34],[1,.21,-.78],[.88,-.16,-.99],[.52,-.4,-.88],[0,-.21,-.17]]
@@ -170,6 +172,8 @@ function geometry(spec) {
   return g.geometry();
 }
 
+// Where the rays of a breast fin start, and what of it lies ahead of them, as numbers of the shader.
+const wingAt = ({ wing:[,y,z,size] }) => [y,z+.12*size].map(n=>n.toFixed(4));
 function coat(id, spec, clock) {
   const uniforms={ palTime:clock };
   ["backTint","flankTint","bellyTint","ink","mark","lip"].forEach((name,i)=> {
@@ -180,7 +184,7 @@ function coat(id, spec, clock) {
     head:`attribute vec4 swim;
       mat2 palTurn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}`,
     shape:`
-      if (part==1.) {
+      if (abs(part-1.)<.5) {
         float beat=palTime*6.2+swim.w;
         p.x+=sign(p.x)*reach*.035*sin(beat);
         p.y+=reach*.046*cos(beat);
@@ -195,10 +199,15 @@ function coat(id, spec, clock) {
       col=mix(col,backTint,smoothstep(.035,.185,r.y));
       if(part<.5){${spec.markings}}
       else if(part<4.5){
-        col=mix(ink,backTint,.53+.4*reach);
-        col=mix(col,mark,.8*smoothstep(.79,1.,reach));
-        ${spec.fins??""}
-      } else col=abs(part-5.)<.1?mix(ink,lip,.26):lip;
+        // Rays as the breams have them (snapper-appearance.mjs): pale, few, gone where a fin is only a few points of the screen wide.
+        float ray=part<1.5?atan(r.y-(${wingAt(spec)[0]}),${wingAt(spec)[1]}-r.z)*3.4:part<2.5?atan(r.y,-.19-r.z)*5.1:(r.z+(part<3.5?.5:-.5)*r.y)*17.;
+        float clear=1.-smoothstep(.16,.48,fwidth(ray)), rib=smoothstep(.3,.9,cos(ray*6.2831853))*clear, w=max(fwidth(reach),.008);
+        col=mix(ink,backTint,.5+.42*reach)*(1.+.3*rib);
+        col=mix(col,mark,.8*smoothstep(.9-w,.9+w,reach));
+        {${spec.fins??""}}
+      } else if(part<7.5) col=part<6.?mix(ink,lip,.26):lip;
+      // The rim about its eye: the colour the head has there, one step darker.
+      else col*=.72;
     `,
   });
 }

@@ -1,19 +1,19 @@
 // What is about in chapter four, drawn from the rules of yaeyama4-habits.mjs: the six of the village and their things, the
 // sergeant majors and the boxfish, the frame of plates that stays in the sea, the parrotfish and the circle that is theirs, and
 // at night the band of eggs, the foam and the grass that show which way the water runs. Each is fetched when its day comes.
-import { T, LOOK } from "./yaeyama-view.mjs?v=kid66";
-import { bottom, depthAt, solids, seed } from "./yaeyama-sea.mjs?v=kid66";
-import { FRAME, GROUNDS, HEAP, HEAP_STONES, SEAT, TUFTS, VILLAGE } from "./yaeyama4-sea.mjs?v=kid66";
-import { pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid66";
-import { sceneLoadOnce, sceneModule } from "./yaeyama-load.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import * as H from "./yaeyama4-habits.mjs?v=kid66";
+import { T, LOOK } from "./yaeyama-view.mjs?v=kid67";
+import { bottom, depthAt, solids, seed } from "./yaeyama-sea.mjs?v=kid67";
+import { FRAME, GROUNDS, HEAP, HEAP_STONES, SEAT, TUFTS, VILLAGE, WAITS } from "./yaeyama4-sea.mjs?v=kid67";
+import { pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid67";
+import { sceneLoadOnce, sceneModule } from "./yaeyama-load.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import * as H from "./yaeyama4-habits.mjs?v=kid67";
 
 const face = heading => Math.PI - heading, TAU = Math.PI * 2;
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const smooth = t => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); };
 const AWAY = Object.freeze({ x: 99, z: 99, speed: 0 });
-const DASHES = 30, GRAINS = 900, PUFFS = 18, FLECKS = 76, BODY = .3;
+const DASHES = 30, GRAINS = 900, PUFFS = 18, FLECKS = 76, BODY = .3, GRIP = .285;
 
 // ---- Things that stand still ----
 // The rocks the boxfish goes round, the stone the grandmother sits on with her box of rice cakes, and a shell on the sand.
@@ -25,21 +25,23 @@ function shoreThings(village) {
     HEAP_STONES.forEach((s, i) => rock(s.x, s.z, s.s * 1.25, s.s * 1.1, i + 2));
     return b.mesh({ flatShading: true });
   }
-  stone(b, SEAT.x - .1, bottom(SEAT.x, SEAT.z) + .12, SEAT.z - .16, .82, tints, 3, .62);
+  stone(b, SEAT.x - .02, bottom(SEAT.x, SEAT.z) + .15, SEAT.z - .02, .82, tints, 3, .76);
   const box = (x, y, z, w, h, d, tint, turn = 0) => b.add(new T.BoxGeometry(w, h, d), tint, put(x, y, z, 0, turn));
-  const bx = SEAT.x + .95, bz = SEAT.z + .55, by = bottom(bx, bz), wood = paint.urchinWork.crate;
-  box(bx, by + .1, bz, .62, .2, .46, wood, .3);
-  for (let i = 0; i < 6; i++) b.add(new T.IcosahedronGeometry(.085, 1), i % 2 ? paint.corals[1] : LOOK.grass[2], put(bx - .18 + .18 * (i % 3), by + .22, bz - .1 + .19 * Math.floor(i / 3)));
+  // The box stands at her right hand, clear of her feet, its long side along the way she sits.
+  const { heading } = VILLAGE[0], [ax, az] = [Math.sin(heading), -Math.cos(heading)], beside = (ahead, right) => [SEAT.x + ax * ahead - az * right, SEAT.z + az * ahead + ax * right];
+  const [bx, bz] = beside(.24, .95), by = bottom(bx, bz), wood = paint.urchinWork.crate;
+  box(bx, by + .1, bz, .62, .2, .46, wood, Math.atan2(-az, ax));
+  for (let i = 0; i < 6; i++) { const [x, z] = beside(.06 + .18 * (i % 3), .85 + .19 * Math.floor(i / 3)); b.add(new T.IcosahedronGeometry(.085, 1), i % 2 ? paint.corals[1] : LOOK.grass[2], put(x, by + .22, z)); }
   const child = VILLAGE[3], sx = child.x + Math.sin(child.heading) * .55, sz = child.z - Math.cos(child.heading) * .55;
   b.add(new T.ConeGeometry(.12, .2, 7), paint.corals[1], put(sx, bottom(sx, sz) + .06, sz, 1.3, .4, 0));
   return b.mesh({ flatShading: true });
 }
-// A basket for the one who walks along the shore.
+// A basket for the one who walks along the shore. Its origin is the top of the handle, where the hand holds it.
 function basket() {
   const b = pieces(), straw = paint.buoy.line;
-  b.add(new T.CylinderGeometry(.2, .14, .2, 9, 1, true), straw, put(0, 0, 0));
-  b.add(new T.CircleGeometry(.15, 9), straw, put(0, -.08, 0, -Math.PI / 2));
-  b.add(new T.TorusGeometry(.19, .022, 4, 12, Math.PI), straw, put(0, .1, 0));
+  b.add(new T.CylinderGeometry(.2, .14, .2, 9, 1, true), straw, put(0, -GRIP, 0));
+  b.add(new T.CircleGeometry(.15, 9), straw, put(0, -.08 - GRIP, 0, -Math.PI / 2));
+  b.add(new T.TorusGeometry(.19, .022, 4, 12, Math.PI), straw, put(0, .1 - GRIP, 0));
   return b.mesh({ side: T.DoubleSide, flatShading: true });
 }
 // The frame as it was let down (yaeyama4-plates.mjs): four posts on short legs and three columns of rests, each with its leg in
@@ -88,7 +90,7 @@ function froth() {
 }
 
 export function createCast4(view, cast, signal) {
-  const { scene } = view, nodes = [], pose = new T.Object3D();
+  const { scene } = view, nodes = [], pose = new T.Object3D(), held = new T.Vector3(), knuckle = new T.Vector3();
   const add = (node, order) => { node.visible = false; if (order) node.renderOrder = order; scene.add(node); nodes.push(node); return node; };
   const wade = mesh => { view.wade(mesh.material); return mesh; };
   // Whether something as wide as `r` about `p` is in the picture. What is not is not drawn at all.
@@ -99,14 +101,14 @@ export function createCast4(view, cast, signal) {
   // What stands in the way while it is there.
   const heapBody = { x: HEAP.x, z: HEAP.z, r: HEAP.r - .1 };
   const folk = VILLAGE.map(v => ({ ...v, k: 0, way: 1, wait: 0, node: null, body: { x: v.x, z: v.z, r: BODY } }));
-  const seat = { x: SEAT.x - .1, z: SEAT.z - .16, r: .3 };
+  const seat = { x: SEAT.x - .02, z: SEAT.z - .02, r: .3 };
   const stand = (body, there) => { const i = solids.indexOf(body); if (there && i < 0) solids.push(body); else if (!there && i >= 0) solids.splice(i, 1); };
 
   const sergeants = H.newSergeants(), box = H.newBoxfish(), parrots = H.newParrots();
   let many = null, one = null, boxNode = null, flock = null, eggs = null;
   const need = {
     village: sceneLoadOnce(async () => {
-      const { loadLife4 } = await sceneModule(new URL("./yaeyama4-life.mjs?v=kid66", import.meta.url));
+      const { loadLife4 } = await sceneModule(new URL("./yaeyama4-life.mjs?v=kid67", import.meta.url));
       const make = await loadLife4(["sergeant", "boxfish", "villager"]);
       signal?.throwIfAborted();
       many = add(make("sergeant", { count: H.SERGEANTS.count, length: .47 }));
@@ -116,16 +118,17 @@ export function createCast4(view, cast, signal) {
       for (const f of folk) {
         f.node = add(make("villager", { who: f.who }));
         f.node.traverse(o => { if (o.isMesh) view.wade(o.material); });
+        stand(f.body, shown.village);
       }
     }),
     parrots: sceneLoadOnce(async () => {
-      const { loadLife3 } = await sceneModule(new URL("./yaeyama3-life.mjs?v=kid66", import.meta.url));
+      const { loadLife3 } = await sceneModule(new URL("./yaeyama3-life.mjs?v=kid67", import.meta.url));
       const make3 = await loadLife3(["parrot"]);
       signal?.throwIfAborted();
       flock = add(make3("parrot", { count: H.PARROTS.count, length: 1.05 }));
     }),
     eggs: sceneLoadOnce(async () => {
-      const { loadLife4 } = await sceneModule(new URL("./yaeyama4-life.mjs?v=kid66", import.meta.url));
+      const { loadLife4 } = await sceneModule(new URL("./yaeyama4-life.mjs?v=kid67", import.meta.url));
       const make = await loadLife4(["eggs"]);
       signal?.throwIfAborted();
       eggs = add(make("eggs", { branches: scene.getObjectByName("coral-branching"), centre: { x: -3.2, z: -2.4 }, thickets: [0, 2, 4, 6], level: view.level }), 3);
@@ -155,27 +158,33 @@ export function createCast4(view, cast, signal) {
       f.node.visible = shown.village && inView(f);
       let { pose: does } = f;
       if (f.to) {
-        // Along the dry sand and back again. He waits while someone stands before him.
+        // Along the dry sand and back again. She waits while someone stands before her, or so near her way that the arms would touch.
         const long = Math.hypot(f.to.x - VILLAGE[f.who].x, f.to.z - VILLAGE[f.who].z), dx = (f.to.x - VILLAGE[f.who].x) / long * f.way, dz = (f.to.z - VILLAGE[f.who].z) / long * f.way;
-        const ahead = (captain.x - f.x) * dx + (captain.z - f.z) * dz, beside = Math.abs((captain.x - f.x) * dz - (captain.z - f.z) * dx), stop = ahead > -.2 && ahead < 1.5 && beside < .95;
+        const ahead = (captain.x - f.x) * dx + (captain.z - f.z) * dz, beside = Math.abs((captain.x - f.x) * dz - (captain.z - f.z) * dx), stop = ahead > -.2 && ahead < 1.5 && beside < WAITS;
         if (f.wait > 0) f.wait -= dt; else if (!stop) f.k += f.way * .62 * dt / long;
         if (f.wait <= 0 && (f.k <= 0 && f.way < 0 || f.k >= 1 && f.way > 0)) { f.way = -f.way; f.wait = 2.6; }
         f.k = clamp(f.k, 0, 1);
         f.x = VILLAGE[f.who].x + (f.to.x - VILLAGE[f.who].x) * f.k;
         f.z = VILLAGE[f.who].z + (f.to.z - VILLAGE[f.who].z) * f.k;
         const to = Math.atan2(dx, -dz), turn = Math.atan2(Math.sin(to - f.heading), Math.cos(to - f.heading));
-        f.heading += turn * (1 - Math.exp(-3 * dt));
+        // Turning about, she goes round in small steps.
+        f.heading += clamp(turn * (1 - Math.exp(-4 * dt)), -2.3 * dt, 2.3 * dt);
         does = f.wait > 0 || stop ? "stand" : "walk";
         Object.assign(f.body, { x: f.x, z: f.z });
         carried.visible = f.node.visible;
-        carried.position.set(f.x + Math.cos(f.heading) * .36, bottom(f.x, f.z) + .62 + (does === "walk" ? .02 * Math.sin(time * 6.5) : 0), f.z + Math.sin(f.heading) * .36);
-        carried.rotation.y = face(f.heading);
       }
       if (!f.node.visible) continue;
       const near = Math.hypot(captain.x - f.x, captain.z - f.z), to = Math.atan2(captain.x - f.x, -(captain.z - f.z)) - f.heading, look = near < 2.4 && does !== "wash" ? clamp(-Math.atan2(Math.sin(to), Math.cos(to)) * .7, -.9, .9) : undefined;
-      f.node.position.set(f.x, bottom(f.x, f.z) + (does === "sit" ? SEAT.top : 0), f.z);
+      f.node.position.set(f.x, bottom(f.x, f.z), f.z);
       f.node.rotation.y = face(f.heading);
-      f.node.userData.update(dt, { pose: does, look });
+      f.node.userData.update(dt, { pose: does, look, carry: f.to ? 1 : 0 });
+      if (f.to) {
+        // It hangs from her right hand.
+        const { hand_r, middle_01_r } = f.node.userData.bones;
+        f.node.updateWorldMatrix(true, true);
+        carried.position.lerpVectors(hand_r.getWorldPosition(held), middle_01_r.getWorldPosition(knuckle), .75);
+        carried.rotation.set(0, face(f.heading) + Math.PI / 2, .05 * Math.sin(time * 1.9));
+      }
       shade(f.x, f.z, bottom(f.x, f.z), .62, .62);
     }
     if (!shown.village) carried.visible = false;
@@ -350,7 +359,8 @@ export function createCast4(view, cast, signal) {
     settle() {
       // Clear the two positions even when the eggs are put away and won't be drawn again until next May.
       if (!shown.adjusted) eggs?.userData.update(0);
-      for (const f of folk) stand(f.body, shown.village);
+      // Nobody stands in his way who is not to be seen, as on the days when the village is not down at the water.
+      for (const f of folk) stand(f.body, shown.village && !!f.node);
       stand(seat, shown.village);
       stand(heapBody, shown.heap);
     },

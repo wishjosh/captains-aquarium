@@ -1,11 +1,12 @@
 // The camera of the sea of Yaeyama: the button and the gesture of the other chapters, the picture taken, and its print.
 // What is photographed is said each frame by a subject:
-//   { name, on, ready, at: { x, y, z }, shot() -> { eye, look, fov }, hide: [nodes], taken() }
+//   { name, on, ready, at: { x, y, z }, over, shot() -> { eye, look, fov }, hide: [nodes], taken() }
 //   `on`: a picture could be taken here at all. `ready`: now is the time. `taken` follows once the print has been seen.
-import { T } from "./yaeyama-view.mjs?v=kid66";
-import { handPhoto } from "./hand-photo.mjs?v=kid66";
-import { camera as cameraFace } from "./far-turtle-view.mjs?v=kid66";
-import { words } from "./yaeyama-words.mjs?v=kid66";
+//   `over`: it may lie under a note or a button, and the frame goes over that (see focusFrame in hand-photo-rules.mjs).
+import { T } from "./yaeyama-view.mjs?v=kid67";
+import { handPhoto } from "./hand-photo.mjs?v=kid67";
+import { camera as cameraFace } from "./far-turtle-view.mjs?v=kid67";
+import { words } from "./yaeyama-words.mjs?v=kid67";
 
 export function seaCamera({ hud, view, audio, start, hidden }) {
   const key = document.createElement("button"), print = document.createElement("figure"), flash = document.createElement("div");
@@ -56,7 +57,7 @@ export function seaCamera({ hud, view, audio, start, hidden }) {
       const on = !!subject?.on, ready = on && subject.ready;
       key.hidden = !(ready || photo.held && on);
       if (subject) aim.set(subject.at.x, subject.at.y, subject.at.z);
-      if (!photo.step(dt, subject && view.project(aim), { enabled: ready || photo.held && on, valid: !!ready, width: 132, height: 78 })) return false;
+      if (!photo.step(dt, subject && view.project(aim), { enabled: ready || photo.held && on, valid: !!ready, width: 132, height: 78, over: !!subject?.over })) return false;
       take(subject);
       return true;
     },

@@ -1,7 +1,8 @@
 // One draw, including the eyes, for one fish or a whole school. The game’s RedSnapper (Quaternius,
 // CC0) supplies the round eyes and Swimming_Normal turns. New sections, fins and markings here.
-import { T } from "./yaeyama-view.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { T } from "./yaeyama-view.mjs?v=kid67";
+import { seaEyeSocket } from "../faceted-habitat/sea-eye.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const { sin, cos, PI, abs, max, sqrt, pow } = Math;
 const L = paint.okinawaLife, yellow = L.butterfly;
@@ -29,7 +30,7 @@ const boxfish = {
 function shape(asset, spec) {
   const box = spec === boxfish, sections = spec.rings, N = 16;
   const positions = [], normals = [], details = [], index = [];
-  // detail.x: 0 body, 1 eye, 2 tail, 3 paired fins, 4 median fins, 5 lips.
+  // detail.x: 0 body, 1 eye, 2 tail, 3 paired fins, 4 median fins, 5 lips, 6 the rim about an eye.
   const vertex = (v, n, part, reach = 0, side = 0) => {
     positions.push(...v); normals.push(...n); details.push(part, reach, side);
     return positions.length / 3 - 1;
@@ -59,6 +60,15 @@ function shape(asset, spec) {
         tri(mid, ring[j ? k : i], ring[j ? i : k], 0);
       }
     }
+  }
+  // The rim all eyes have, on the skin of the head as it is by now.
+  const [ex, ey, ez, er] = spec.eye, skin = index.map(i => positions.slice(i * 3, i * 3 + 3));
+  for (const sign of [-1, 1]) {
+    const { inner, outer, back } = seaEyeSocket({ at: [ex * sign, ey, ez], radii: er, out: [sign, .12, .25], clear: .95 }, skin, 18);
+    inner.forEach((a, i) => {
+      const k = (i + 1) % inner.length, [b, c, d] = [inner[k], outer[i], outer[k]];
+      for (const [p, q, w] of [[a, c, d], [a, d, b], [c, back, d]]) tri(p, q, w, 6, [], sign);
+    });
   }
   const fan = (part, from, border, side) => {
     for (let i = 1; i < border.length; i++) {
@@ -146,12 +156,12 @@ function finish(spec, time) {
     ` + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
       vDetail=detail; vRest=position; vEye=normal;
       float phase=clock4 * ${box ? "27." : "9."} + swim.w;
-      if (detail.x==3.) {
+      if (abs(detail.x-3.)<.5) {
         vec2 root=vec2(detail.z * ${box ? ".204" : ".121"}, ${box ? ".157" : ".195"});
         transformed.xz=root+turn(detail.z * .54 * sin(phase))*(position.xz-root);
         transformed.y+=.035*detail.y*cos(phase);
       }
-      if (detail.x==4.) transformed.x+=detail.y * ${box ? ".037" : ".008"} * sin(phase + position.z*17.);
+      if (abs(detail.x-4.)<.5) transformed.x+=detail.y * ${box ? ".037" : ".008"} * sin(phase + position.z*17.);
       ${box ? "" : `transformed.xz = turn(swim.x*.36)*transformed.xz;
         transformed.xz = vec2(0.,-.08)+turn(swim.y*smoothstep(.05,.23,-position.z))*(transformed.xz-vec2(0.,-.08));`}
       vec2 pivot=vec2(0.,-.29);
@@ -170,13 +180,17 @@ function finish(spec, time) {
         col=mix(mix(vec3(.81),vec3(.007,.009,.012),pupil),vec3(1.),glint);
       } else if(part < 4.5) {
         col=mix(edge,fin,smoothstep(.05,.96,vDetail.y))+.07*fin;
-      } else col=mix(edge,belly,.42);
+        // The breams' faint fin rays, left out where they are too thin for the screen.
+        float ray=part<2.5?atan(p.y,-.22-p.z)*4.9:part<3.5?atan(p.y+${box ? ".03" : ".02"},${box ? ".25" : ".29"}-p.z)*4.2:(p.z+.45*abs(p.y))*${box ? "30." : "20."};
+        col*=1.+(.3*smoothstep(.3,.93,cos(ray*6.2831853))-.12)*smoothstep(.04,.3,vDetail.y)*(1.-smoothstep(.16,.48,fwidth(ray)));
+      } else if(part < 5.5) col=mix(edge,belly,.42);
+      else col*=.74; // the colour the head has there, one step darker
       diffuseColor.rgb=col;
     `).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
       if(vDetail.x>1.5 && vDetail.x<4.5){
         totalEmissiveRadiance+=diffuseColor.rgb*.24; diffuseColor.rgb*=.83;
       }`).replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-      if(vDetail.x==1.)roughnessFactor=.28;`);
+      if(abs(vDetail.x-1.)<.5)roughnessFactor=.28;`);
   };
   return m;
 }

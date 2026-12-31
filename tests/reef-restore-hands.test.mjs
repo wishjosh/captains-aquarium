@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  ARC, BODY, DWELL, EDGE, GLIDE, HELD, LEVEL, ROOT, SHOAL, SHOT, STAY, WAVES, WAYS, dwellStep, glideStep, helmetFrom, partOf, placeAt,
-  pressShoal, reachPose, rootStep, seedlingLean, shoalAt, shoalSpread, shotStand, standFor, standOff, stayStep, waveAt, wayRound, workOf,
+  ARC, BODY, DWELL, EDGE, GLIDE, HELD, LEVEL, ROOT, SHOAL, SHOT, STAY, WAVES, WAYS, armsOut, dwellStep, glideStep, helmetFrom, holdWay, partOf, placeAt,
+  pressShoal, reachPose, rootStep, seedlingLean, settleStep, shoalAt, shoalSpread, shotStand, standFor, standOff, stayStep, waveAt, wayRound, workOf,
 } from "../site/studies/captain-dive/reef-restore-hands.mjs";
-import { PLANT_SECONDS, restoreSites, safeRestoreMove } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid66";
+import { PLANT_SECONDS, restoreSites, safeRestoreMove } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid67";
 
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const rockAt = spot => {
@@ -88,6 +88,10 @@ test("pressed, he swims the rest by himself: no jump, no slide, the same at 60 a
   assert.ok(Math.abs(a.t - b.t) < .12, a.t + " " + b.t);
   assert.ok(a.t > 1 && a.t < 3);
   assert.equal(a.player.vx, 0);
+  // A job may ask for a pace of its own.
+  const quick = { x: 0, z: 0, heading: 0 }, own = { v: 0, age: 0, speed: 5, gain: 16 };
+  while (glideStep(quick, [{ x: 0, z: 4 }], 1 / 60, own)) assert.ok(own.v <= 5);
+  assert.ok(own.age < 4 / GLIDE.speed + .2 && gap(quick, { x: 0, z: 4 }) <= GLIDE.close);
   // Held up by a rock, he gives up after a moment and works from where he is.
   const stuck = { x: 0, z: 0 }, pace = { v: 0, age: 0 };
   let n = 0;
@@ -108,6 +112,25 @@ test("the pose brings his hands to the rock and comes in from the swimming pose"
   // Diving for the flag the palms themselves are on the rock.
   const hands = placeAt(BODY.hands, WAYS.dive.tilt);
   assert.ok(Math.abs(hands.ahead - WAYS.dive.ahead) < 1e-9 && Math.abs(hands.up - WAYS.dive.up) < 1e-9);
+});
+
+test("on the way he lies in the water, and only near the work does he come down to it and put his hands out", () => {
+  for (const hz of [60, 30]) {
+    const work = { ramp: 0, down: 0 };
+    for (let t = 0; t < .5; t += 1 / hz) settleStep(work, 3, 1 / hz);
+    assert.equal(work.ramp, 1, "lying after a moment");
+    assert.equal(work.down, 0);
+    assert.equal(armsOut(work.down), 0, "the arms still swim");
+    for (let left = 1.6; left > 0; left -= 3 / hz) settleStep(work, left, 1 / hz);
+    for (let t = 0; t < .4; t += 1 / hz) settleStep(work, 0, 1 / hz);
+    assert.ok(work.down > .97 && armsOut(work.down) > .99);
+  }
+  // Whatever he holds, it is within his arms.
+  for (const tilt of [.2, .5, .8]) for (const drop of [0, .2, .4]) {
+    const way = holdWay(tilt, drop), shoulder = placeAt(BODY.shoulder, tilt);
+    assert.ok(Math.hypot(way.ahead - shoulder.ahead, way.up - shoulder.up) <= BODY.arm);
+    assert.ok(way.ahead > shoulder.ahead, "before him, not under him");
+  }
 });
 
 test("the current comes in waves that are seen coming; the first bed is even and later beds differ", () => {

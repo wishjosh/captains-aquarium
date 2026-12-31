@@ -1,6 +1,6 @@
 // The last dawn: how the light comes, and how the school of great bumphead parrotfish gathers under the boat, rises and goes. They come in
 // three groups from three sides, and the child may point to where. Nothing here waits for it and nothing can be spoilt. No page, no drawing.
-import { ease, seed, spot } from "./palau2-land.mjs?v=kid66";
+import { ease, seed, spot } from "./palau2-land.mjs?v=kid67";
 
 const mix = (a, b, t) => a + (b - a) * t;
 export const DAWN = Object.freeze({ count: 26, gather: 17, rise: 20, high: 25.5, part: 28.5, sun: 31, end: 41 });

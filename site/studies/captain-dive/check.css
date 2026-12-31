@@ -7,7 +7,8 @@ body { margin: 0; font: 15px/1.4 system-ui, sans-serif; }
 .list-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 h1 { margin: 0; font-size: 1.35rem; }
 #stages, #groups, #filters { display: flex; flex-wrap: wrap; gap: 6px; }
-#stages .key { flex: 1; min-height: 42px; }
+/* As wide as their names, and on to another row when a row is full. */
+#stages .key { min-height: 42px; }
 #list #stages .key { font-size: 1rem; }
 #groups { margin-top: 10px; }
 #filters { margin-top: 8px; }
@@ -19,7 +20,7 @@ h1 { margin: 0; font-size: 1.35rem; }
   border-color: var(--paper);
 }
 .group, .list-foot { padding: 10px 12px; }
-.group h2 { font-size: .93rem; margin: 0 0 9px 2px; }
+.group h2 { font-size: .93rem; margin: 0 0 9px 2px; word-break: keep-all; }
 #items { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
 #items .row {
   min-height: 44px;
@@ -35,6 +36,14 @@ h1 { margin: 0; font-size: 1.35rem; }
   font-size: .91rem;
 }
 #items .row[aria-current=true] { border-color: var(--butter-edge); }
+/* The animals: a small picture over each name. */
+#items.animals { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: 8px; }
+#items.animals li { display: grid; }
+#items.animals .row { flex-direction: column; gap: 3px; padding: 5px 5px 7px; text-align: center; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+#items.animals canvas { display: block; width: 100%; border-radius: 7px; background: var(--cloud); }
+#items.animals .bare canvas { visibility: hidden; }
+#items.animals .mark { margin: 0; }
+.unlisted { padding: 1px 6px; border-radius: 6px; background: var(--cloud); font-size: .72rem; }
 .kind, .mark { border-radius: 6px; padding: 2px 6px; font-size: .72rem; white-space: nowrap; }
 .kind.talk, .mark.fix { background: color-mix(in srgb, var(--paper), var(--coral) 42%); }
 .kind.play, .mark.good { background: var(--mint); }
@@ -43,6 +52,8 @@ h1 { margin: 0; font-size: 1.35rem; }
 .list-foot p { margin: 6px 0; }
 .note-line { display: block; margin-top: 2px; color: var(--text-soft); font-size: .8rem; white-space: pre-line; overflow-wrap: anywhere; }
 textarea { width: 100%; min-height: 9rem; padding: 8px; color: var(--text); background: var(--paper); font: inherit; }
+/* Kept laid out behind the list while it draws the small pictures. */
+#practice.behind { position: fixed; inset: 0; z-index: -1; visibility: hidden; pointer-events: none; }
 #practice { display: flex; flex-direction: column; height: var(--tall, 100dvh); overflow: hidden; }
 #bar {
   position: relative;
@@ -77,7 +88,8 @@ textarea { width: 100%; min-height: 9rem; padding: 8px; color: var(--text); back
   font-size: .76rem;
 }
 #bar .key:focus-visible, #handle:focus-visible { outline-color: var(--butter); }
-.actions .key { flex: 1; }
+.actions .key { flex: 1 1 auto; }
+@media (max-width: 360px) { #bar .actions .key { padding: 0 2px; } }
 #bar #next.finished { --key-face: var(--butter); color: var(--text); }
 #bar #good[aria-pressed=true] { --key-face: var(--mint); color: var(--text); }
 #bar #fix[aria-pressed=true] { --key-face: var(--coral); color: var(--text); }

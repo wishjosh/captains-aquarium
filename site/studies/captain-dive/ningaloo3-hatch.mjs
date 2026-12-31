@@ -1,11 +1,11 @@
 // Early May, at night: the sand of the nest moves. The young turtles go to the lamps of the camp; he covers them or puts them out, one after another,
 // and finds the next by the way the young ones turn. When the last is dark they go down to the sea under the stars. Nobody touches them.
-import { shoreStage, T, LOOK } from "./ningaloo-shore-stage.mjs?v=kid66";
-import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid66";
-import { company } from "./ningaloo-shore-company.mjs?v=kid66";
-import { bits } from "./yaeyama-hands-shapes.mjs?v=kid66";
-import { height, wash } from "./ningaloo-shore.mjs?v=kid66";
-import { bright, dropLamp, free, HATCH, helpAt, helpWith, LAMP, mindOf, newFlock, newLamps, pullLamp, SAY, shine, stepFlock, stepLamp } from "./ningaloo3-hatch-rules.mjs?v=kid66";
+import { shoreStage, T, LOOK } from "./ningaloo-shore-stage.mjs?v=kid67";
+import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid67";
+import { company } from "./ningaloo-shore-company.mjs?v=kid67";
+import { bits } from "./yaeyama-hands-shapes.mjs?v=kid67";
+import { height, wash } from "./ningaloo-shore.mjs?v=kid67";
+import { bright, dropLamp, free, HATCH, helpAt, helpWith, LAMP, mindOf, newFlock, newLamps, pullLamp, SAY, shine, stepFlock, stepLamp } from "./ningaloo3-hatch-rules.mjs?v=kid67";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 
@@ -16,12 +16,12 @@ export async function open(host, { reduced = false, again = false, audio, onDone
   const stage = await shoreStage(host, { name: "새끼거북이 가는 길", reduced, audio, onLeave, onMoment, light: "night", x: nest.x, field: { west: nest.x - 14, east: nest.x + 14 }, start: { x: nest.x - 2 * side, z: 7.2, heading: side * 1.2 }, ahead: 1.6,
     things: [{ x: nest.x, z: nest.z, rx: 1.2, rz: .8, nest: true }, ...lamps.map(l => ({ x: l.x, z: l.z, r: .3 * l.size }))] });
   const { shore, sand, captain, sound, focus, seen, scene } = stage;
-  const [make, friends] = await Promise.all([loadNingalooLife(["hatchling", "lamp"]), company(stage, people ? [{ who: "joey", x: nest.x - 5.6 * side, z: 5.6, face: 0 }, { who: "volunteer", x: nest.x - 6 * side, z: 7.1, face: 1.2 * side }] : [])]);
+  const [make, friends] = await Promise.all([loadNingalooLife(["hatchling", "lamp"]), company(stage, people ? [{ who: "joey", x: nest.x - 4.75 * side, z: 5.15, face: 2.1 * side }, { who: "volunteer", x: nest.x - 3.5 * side, z: 5.35, face: 2.2 * side }] : [])]);
   if (stage.closed) return { close: stage.close, get state() { return { phase: "closed" }; } };
   sand.nest({ x: nest.x, z: nest.z, turn: .1 }, 1, { x: nest.x - 1, z: nest.z - .4 }, 1);
-  // Joey's own lamp stands on the sand beside Joey, on the far side from the first of the camp's.
-  const own = lamps.find(l => l.id === "friend"), joey = friends.get("joey");
-  if (joey) { joey.x = own.x - 1.05 * Math.sign(nest.x - own.x); joey.z = own.z - .3; }
+  // Joey's own lamp has been left burning on the far side from the first of the camp's. Joey and the volunteer stand by him, off the way to the sea, and watch the young ones.
+  const own = lamps.find(l => l.id === "friend"), joey = friends.get("joey"), eyes = { x: nest.x, z: nest.z };
+  for (const one of friends.all ?? []) one.watch(eyes);
   const young = make("hatchling", { count: HATCH.count, length: HATCH.length }), nodes = lamps.map(l => { const node = make("lamp", { size: l.size }); node.position.set(l.x, height(l.x, l.z), l.z); node.rotation.y = l.x * 3; scene.add(node); return node; });
   scene.add(young);
   const warm = new T.PointLight(LOOK.lamp, 0, 7, 1.2), grains = bits(scene, LOOK.night.lit, 60, .04);
@@ -34,8 +34,18 @@ export async function open(host, { reduced = false, again = false, audio, onDone
     for (const l of left()) { const a = shore.project({ x: l.x, y: height(l.x, l.z) + .95 * l.size, z: l.z }), d = Math.hypot(a.x - p.x, (a.y - p.y) * .8); if (d < far) { far = d; best = l; } }
     return best;
   };
-  // He goes to the side of the lamp he comes from.
-  const walkTo = l => { const dx = captain.x - l.x, dz = captain.z - l.z, d = Math.hypot(dx, dz) || 1; stage.lead = reached(l) ? { x: captain.x, z: captain.z, near: .3, face: Math.atan2(-dx, dz) } : { x: l.x + dx / d * 1.05, z: l.z + dz / d * 1.05, near: .22, fast: 1, face: Math.atan2(-dx, dz) }; };
+  // He goes to the side of the lamp he comes from, as near as his arms need it.
+  const far = l => Math.hypot(captain.x - l.x, captain.z - l.z), ARM = 1.12, beside = l => .3 * l.size + .5;
+  const walkTo = l => { const dx = captain.x - l.x, dz = captain.z - l.z, d = Math.hypot(dx, dz) || 1, to = Math.min(d, beside(l)); stage.lead = { x: l.x + dx / d * to, z: l.z + dz / d * to, near: .1, fast: 1, face: Math.atan2(-dx, dz) }; };
+  // Both hands on the rim of the shade: it hangs lower and closer the more the lamp is covered (ningaloo-life-lamp.mjs).
+  let grip = null;
+  const palms = { l: { x: 0, y: 0, z: 0 }, r: { x: 0, y: 0, z: 0 } };
+  function rim() {
+    const l = grip, turn = Math.atan2(captain.x - l.x, captain.z - l.z), wide = (.40 - .03 * l.cover) * l.size, y = height(l.x, l.z) + (1.25 - .54 * l.cover) * l.size;
+    for (const [side, by] of [["l", -.85], ["r", .85]]) Object.assign(palms[side], { x: l.x + Math.sin(turn + by) * wide, y, z: l.z + Math.cos(turn + by) * wide });
+    return palms;
+  }
+  const unsettled = l => !l.out && (Math.abs(l.want - l.cover) > .02 || l.lit < .98);
   const above = l => shore.project({ x: l.x, y: height(l.x, l.z) + 1.25 * l.size, z: l.z }), below = l => { const a = above(l); return { x: a.x, y: a.y + 62 }; };
   function takeLamp(l, p) {
     took = { l, moved: 0, press: true, since: stage.time };
@@ -62,14 +72,13 @@ export async function open(host, { reduced = false, again = false, audio, onDone
     sound.lampOut();
     stage.shake(20);
     stage.hint(null);
-    stage.act = null;
     stuck = 0; helped = 0;
     if (!left().length) night().catch(() => {});
     else { stage.say(SAY.watch); await stage.moment("lamp"); }
     // Joey looks at it: that one was not the camp's.
     if (l !== own || !joey || stage.closed) return;
     joey.watch(own);
-    stage.wait(3).then(() => joey.watch(null));
+    stage.wait(3).then(() => joey.watch(eyes));
     await stage.moment("lampJoey");
   }
   async function night() {
@@ -155,8 +164,12 @@ export async function open(host, { reduced = false, again = false, audio, onDone
       }
       // The lamps, and what they throw on the sand.
       let best = null, most = 0;
+      // What moves on a lamp moves under his hands: it waits till they are there.
+      grip = took?.l ?? lamps.find(l => unsettled(l) && far(l) < ARM) ?? null;
+      const works = grip && far(grip) < ARM;
+      stage.hands = works ? rim : null;
       lamps.forEach((l, i) => {
-        const at = took?.l === l, close = reached(l);
+        const at = took?.l === l, close = reached(l) && (l !== grip || !works && !stage.lead || works && stage.holds());
         const went = stepLamp(l, dt, { press: at && took.press && close, reached: close });
         if (went) dark(l, went).catch(() => {});
         const s = shine(l), flicker = reduced ? 1 : 1 + .018 * Math.sin(now * 7 + i * 2) + .012 * Math.sin(now * 17 + i);
@@ -167,7 +180,7 @@ export async function open(host, { reduced = false, again = false, audio, onDone
         if (b > most) { most = b; best = l; }
         void s;
       });
-      if (took) { if (reached(took.l)) { stage.still = true; stage.act = { clip: "pick", time: .34, weight: .55 }; } } else if (stage.act !== undefined) stage.act = null;
+      if (took && reached(took.l)) stage.still = true;
       if (best) { warm.position.set(best.x, 1.5, best.z); warm.intensity = 9 * most; } else warm.intensity = 0;
       // Someone who stands in their way is asked to step aside.
       if (count.blocked && now - asked > 9 && phase !== "stir" && stage.idle < 12 && !stage.lead) { asked = now; stage.say(SAY.aside, 4); }
@@ -180,6 +193,7 @@ export async function open(host, { reduced = false, again = false, audio, onDone
       shore.uniforms.disc.value.set(nest.x, 60, 0, .54 * stars);
       // The picture goes along: at the nest with him, then down with the first of them and out over the sea.
       const out = flock.list.filter(h => h.state === "sand" || h.state === "sea"), mid = out.length ? out.reduce((a, h) => ({ x: a.x + h.x / out.length, z: a.z + h.z / out.length }), { x: 0, z: 0 }) : { x: nest.x, z: -5 };
+      Object.assign(eyes, phase === "run" || phase === "end" ? mid : nest);
       if (night1) {
         // On a tall screen the nest, the sea and the stars over it are all in one picture; on a low one it goes down the beach with them.
         Object.assign(focus, { x: nest.x + (mid.x - nest.x) * .4, z: shore.size.halfZ > 9 ? 9.7 - shore.size.halfZ : clamp(mid.z - 2.4, -8.6, 4) });

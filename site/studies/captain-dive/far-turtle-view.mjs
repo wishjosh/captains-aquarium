@@ -1,11 +1,11 @@
 // What the turtle's sea puts on the page: the name, the one button, the print and the
 // arrow at the edge, with the same shapes and places as the camera of chapter three.
-import { NEAR, LEAVE, TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid66";
-import { handPhoto } from "./hand-photo.mjs?v=kid66";
-import { newSwimmer } from "./reef-motion.mjs?v=kid66";
-import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid66";
+import { NEAR, LEAVE, TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid67";
+import { handPhoto } from "./hand-photo.mjs?v=kid67";
+import { newSwimmer } from "./reef-motion.mjs?v=kid67";
+import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid67";
 import { newTurtle, nextPart, photosTaken, recordPhoto, shutter, sideOf, startFor, stepTurtle, swimStep,
-  turtleWords as words } from "./far-turtle-swim.mjs?v=kid66";
+  turtleWords as words } from "./far-turtle-swim.mjs?v=kid67";
 
 export { NEAR, LEAVE };
 const PRINT_TIME = 2.2, FAREWELL = 1.7;
@@ -47,7 +47,7 @@ export function turtleView({ sea, hud, state, player, fresh, axis, line, badges,
   const film = state.turtle, turtle = newTurtle(photosTaken(film)), spot = { x: 0, y: 0, z: 0 };
   if (fresh) Object.assign(player, newSwimmer(), startFor(photosTaken(film)), { driveX: 0, driveZ: 0, aimBase: undefined });
   let encounter = null, printLeft = 0, doneAge = 0;
-  const aim = handPhoto(hud, button, { start() { stop(); return true; }, guide: () => !photosTaken(film) });
+  const aim = handPhoto(hud, button, { over: true, start() { stop(); return true; }, guide: () => !photosTaken(film) });
   // The first picture would otherwise wait for its shaders at the very moment of the flash.
   sea.place(turtle, 0, 0);
   sea.photo(0, turtle, 1);

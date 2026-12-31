@@ -1,8 +1,8 @@
 // The same sea in the fourth chapter: the spring day the village comes down to the water, the full moon of May, and early
 // summer again. How each coral does by then, the rocks in the pool, the frame of plates, where everyone is, and the ways
 // the water runs over the sand at night. The lie of the land is yaeyama-sea.mjs's own. No page, no drawing.
-import { CORALS, PLACES, POSTS, STARTS, bottom, seed } from "./yaeyama-sea.mjs?v=kid66";
-import { CORALS_LATE, STATE } from "./yaeyama2-sea.mjs?v=kid66";
+import { CORALS, PLACES, POSTS, STARTS, bottom, seed } from "./yaeyama-sea.mjs?v=kid67";
+import { CORALS_LATE, STATE } from "./yaeyama2-sea.mjs?v=kid67";
 
 // Over the winter most of the paled ones took their colour again. The lost ones stay lost.
 export const CORALS_SPRING = Object.freeze(CORALS_LATE.map((state, i) => state === STATE.lost ? state : state === STATE.white || state === STATE.pale && seed(i * 6.7 + 4) < .3 ? STATE.pale : STATE.well));
@@ -16,11 +16,14 @@ export const SEAT = Object.freeze({ x: -4.0, z: 12.1, top: .22 });
 export const VILLAGE = Object.freeze([
   { who: 0, x: SEAT.x, z: SEAT.z, heading: 2.2, pose: "sit" },
   { who: 1, x: 2.75, z: 11.25, heading: -.3, pose: "wash" },
-  { who: 2, x: -3.4, z: 13.75, heading: Math.PI / 2, pose: "walk", to: { x: 3.6, z: 13.5 } },
-  { who: 3, x: -.8, z: 9.3, heading: 1.2, pose: "look" },
-  { who: 4, x: .05, z: 8.35, heading: 1.9, pose: "stand" },
+  { who: 2, x: -3.4, z: 14, heading: Math.PI / 2, pose: "walk", to: { x: 3.6, z: 13.75 } },
+  { who: 3, x: -1.25, z: 9.45, heading: 1.2, pose: "look" },
+  // With the toes at the brink: on the slope itself one foot would hang in the water and the other be in the sand.
+  { who: 4, x: -.66, z: 8.30, heading: 1.9, pose: "stand" },
   { who: 5, x: 6.5, z: 9.5, heading: -.66, pose: "look" },
 ].map(Object.freeze));
+// She with the basket waits for one who is nearer her way than this. The day begins outside it, or she would stand from the start.
+export const WAITS = 1.5;
 
 // ---- The plates for the young corals, on the open sand between two thickets ----
 // Between the two heaps of rubble where the blue damselfish live, so that none of them is under it.
@@ -41,11 +44,11 @@ export const PLACES4 = Object.freeze({
 });
 export const POSTS4 = Object.freeze({
   village: { x: -2.75, z: 10.35, heading: .9 }, clam: POSTS.clam, coral: POSTS.coral,
-  plates: { x: 1.5, z: 1.35, heading: -.5 }, gather: { x: 1.5, z: 1.35, heading: -.9 },
+  plates: { x: 1.32, z: 1.35, heading: -.5 }, gather: { x: 1.32, z: 1.35, heading: -.9 },
   moon: { x: .55, z: .55, heading: -1.1 }, summer: POSTS.end,
 });
 export const STARTS4 = Object.freeze({
-  village: { x: -1.3, z: 12.5, heading: .1 }, children: { x: -1.2, z: 10.9, heading: .6 }, measure: { x: 4.6, z: 3.6, heading: .5 }, coral: { x: -.4, z: 8.6, heading: -.9 },
+  village: { x: -1.3, z: 12.35, heading: .1 }, children: { x: -.6, z: 11.4, heading: .6 }, measure: { x: 4.6, z: 3.6, heading: .5 }, coral: { x: -.4, z: 8.6, heading: -.9 },
   plates: { x: -.7, z: .9, heading: .1 }, gather: { x: -.2, z: -5.9, heading: -.7 }, moon: { x: -1.3, z: -.2, heading: -.5 }, summer: STARTS.end,
 });
 

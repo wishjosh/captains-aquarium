@@ -1,9 +1,9 @@
-import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid66";
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid66";
-import { hullStations } from "../site/studies/captain-dive/reef-dinghy-layout.mjs?v=kid66";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid67";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid67";
+import { hullStations } from "../site/studies/captain-dive/reef-dinghy-layout.mjs?v=kid67";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { denPull, pullRoom } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid66";
+import { denPull, pullRoom } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid67";
 import {
   HOME,
   BOAT,
@@ -56,8 +56,8 @@ import {
   rockBlocksTrack,
   newDuel,
   makeDuelPlan,
-  duelScale,
   duelSignal,
+  puffShown,
   advanceDuel,
   baitDuel,
   pufferPlace,
@@ -401,9 +401,10 @@ test("the warning growth follows its actual duration and grows fastest for sudde
     const state = newDuel(makeDuelPlan(() => roll));
     const partial = advanceDuel(state, false, state.remaining + 0.1);
     assert.equal(partial.phase, "warning");
-    assert.ok(duelScale(partial) > 1 && duelScale(partial) < DUEL.puffScale);
-    assert.equal(duelScale(advanceDuel(partial, false, partial.remaining)), DUEL.puffScale);
-    return duelScale(partial);
+    const shown = puffShown(0, duelSignal(partial), 1 / 60);
+    assert.ok(shown > 0 && shown < 1);
+    assert.equal(puffShown(shown, duelSignal(advanceDuel(partial, false, partial.remaining)), 1 / 60), 1);
+    return shown;
   });
   assert.ok(sizes[0] > sizes[1] && sizes[1] > sizes[2]);
 });
@@ -742,19 +743,37 @@ test("the grouper is slow and heavy, and clean play always catches it in time", 
   assert.ok(slowest < DUEL.limitSeconds - 2);
   assert.ok(sudden / cycles < 0.15);
 });
-test("the warning signal rises from 0 to 1 and the puffer's size follows it", () => {
+test("the warning signal rises from 0 to 1, and the puffer swells with it and never behind it", () => {
   const start = newDuel(makeDuelPlan(() => 0.5));
   assert.equal(duelSignal(start), 0);
   const cycle = start.plan[0];
-  let last = 0;
+  let last = 0, shown = 0;
   for (let i = 1; i <= 10; i++) {
     const state = advanceDuel(start, false, cycle.calm + cycle.warning * i / 11);
     const signal = duelSignal(state);
     assert.ok(signal > last && signal < 1);
-    assert.ok(Math.abs(duelScale(state) - (1 + (DUEL.puffScale - 1) * signal)) < 1e-12);
+    const next = puffShown(shown, signal, 1 / 60);
+    assert.ok(next > shown && next < 1 && next >= signal);
+    shown = next;
     last = signal;
   }
   assert.equal(duelSignal(advanceDuel(start, false, cycle.calm + cycle.warning + 0.01)), 1);
+});
+test("calm again, the puffer shrinks over 0.3 to 0.5 seconds, long before the next warning, at any frame rate", () => {
+  for (const fps of [30, 60, 120]) {
+    let shown = 1, small = 0, none = 0;
+    for (let i = 1; i <= fps; i++) {
+      const next = puffShown(shown, 0, 1 / fps);
+      assert.ok(next < shown || !shown, "it only shrinks");
+      // No frame of a phone at 30 takes more than about a quarter of it.
+      assert.ok(shown - next < .27, `jump of ${(shown - next).toFixed(2)} at ${fps}`);
+      shown = next;
+      if (!small && shown < .07) small = i / fps;
+      if (!none && !shown) none = i / fps;
+    }
+    assert.ok(small > .27 && small < .36, `nearly calm after ${small}`);
+    assert.ok(none > .4 && none < .56 && none < DUEL.calmSeconds[0], `calm after ${none}`);
+  }
 });
 
 test("circle includes the rear while both forward sectors rotate with the swimmer", () => {

@@ -1,25 +1,26 @@
 // The picture of the dive, seen from the side. It only shows what the rules say; nothing is decided here.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
-import { retrySceneLoad } from "./yaeyama-load.mjs?v=kid66";
-import { T, LOOK, shared, raw } from "./mariana-look.mjs?v=kid66";
-import { createWater, lightAt } from "./mariana-water.mjs?v=kid66";
-import { MADE, createLife } from "./mariana-life.mjs?v=kid66";
-import { loadMarianaLife } from "./mariana-life2.mjs?v=kid66";
-import { createPlace } from "./mariana-place.mjs?v=kid66";
-import { BALL, createSub } from "./mariana-sub.mjs?v=kid66";
-import { FLOOR } from "./mariana-rules-floor.mjs?v=kid66";
-import { MEET } from "./mariana-rules-slope.mjs?v=kid66";
-import { LAMP, chainAt, dropAt, nearest, reachOf, smooth, snowAt } from "./mariana-rules.mjs?v=kid66";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67";
+import { retrySceneLoad } from "./yaeyama-load.mjs?v=kid67";
+import { T, LOOK, shared, raw } from "./mariana-look.mjs?v=kid67";
+import { createWater, lightAt } from "./mariana-water.mjs?v=kid67";
+import { MADE, createLife } from "./mariana-life.mjs?v=kid67";
+import { loadMarianaLife } from "./mariana-life2.mjs?v=kid67";
+import { createPlace } from "./mariana-place.mjs?v=kid67";
+import { BALL, createSub } from "./mariana-sub.mjs?v=kid67";
+import { FLOOR } from "./mariana-rules-floor.mjs?v=kid67";
+import { MEET } from "./mariana-rules-slope.mjs?v=kid67";
+import { LAMP, chainAt, dropAt, nearest, reachOf, smooth, snowAt } from "./mariana-rules.mjs?v=kid67";
 
 const files = {
-  kid: "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid66",
-  angler: "../faceted-habitat/assets/Anglerfish-source.glb?v=kid66",
+  kid: "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid67",
+  angler: "../faceted-habitat/assets/Anglerfish-source.glb?v=kid67",
 };
 // The eye stands far off with a narrow view, so that everything is seen straight from the side.
 const FAR = 26, WIDE = 4, TALL = 4.8; // at least this much is seen to each side, and up and down
 const FLOAT = .42; // the face of the sea is so far under the middle of the submersible while it floats
 const POOL = { reach: 2.75, lit: .30 }; // Buoy's small light, for the places where nobody shines
 const WINK = .55; // seconds the lamp blinks when it is only tapped
+const PRESS = .34; // seconds his hand stays at the switch when the lamp comes on
 
 const { min, max } = Math;
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -48,7 +49,7 @@ export async function createView(canvas, { reduced = false, signal, onWaiting } 
   hook.renderOrder = 10; bead.renderOrder = 11;
   scene.add(hook, bead);
 
-  let halfW = WIDE, halfH = TALL, tall = 1, dpr = 1, asked = 9, side = 0, down = null, pool = 0, dark = 0, hush = 0, tie = null, close = 0, work = 0, wink = 9, arm = 0, sank = null;
+  let halfW = WIDE, halfH = TALL, tall = 1, dpr = 1, asked = 9, side = 0, down = null, pool = 0, dark = 0, hush = 0, tie = null, close = 0, work = 0, wink = 9, arm = 0, pressed = 9, shone = false, sank = null;
   function frame(camera, x, y, half, aspect) {
     camera.position.set(x, y, FAR);
     camera.fov = 2 * Math.atan(half / FAR) * 180 / Math.PI;
@@ -91,7 +92,7 @@ export async function createView(canvas, { reduced = false, signal, onWaiting } 
     /** A place on the screen, in the units of the dive. */
     toWorld(x, y) { return { x: camera.position.x - halfW + x / canvas.clientWidth * 2 * halfW, y: camera.position.y + halfH - y / tall * 2 * halfH }; },
     /** Starts a dive anew: nothing of the last one lingers. */
-    again(s) { side = 0; down = null; pool = 0; dark = +s.night; hush = 0; tie = null; close = 0; work = 0; wink = 9; arm = 0; sank = null; water.stir.set(0, 0, 99, 0); },
+    again(s) { side = 0; down = null; pool = 0; dark = +s.night; hush = 0; tie = null; close = 0; work = 0; wink = 9; arm = 0; pressed = 9; shone = s.lampOn; sank = null; water.stir.set(0, 0, 99, 0); },
     /** A tail that is not seen has beaten: the flakes and the hung drop are pushed. */
     tail(s, push) {
       sub.push(push * (reduced ? 1.3 : 2.9));
@@ -136,7 +137,12 @@ export async function createView(canvas, { reduced = false, signal, onWaiting } 
       const lit = min(1, max(POOL.lit * pool, smooth(lamp)) + .30 * blink * (1 - smooth(lamp)));
       // Before the snailfish the lamp goes out because he puts it out: his hand goes to its switch, and comes back in the dark.
       const { stage, t: since, lit: long } = dive && s.meet || {};
-      arm += ((stage === "face" && long > MEET.face - 1.1 || stage === "dark" && since < .9 && arm > .3 ? 1 : 0) - arm) * near(4.2);
+      // It goes there too, quickly, when the lamp comes on: the light does not wait for it.
+      if (s.lampOn && !shone) pressed = 0;
+      shone = s.lampOn;
+      pressed += dt;
+      const press = pressed < PRESS;
+      arm += ((press || stage === "face" && long > MEET.face - 1.1 || stage === "dark" && since < .9 && arm > .3 ? 1 : 0) - arm) * near(press ? 13 : 4.2);
       shared.time.value = reduced ? s.time * .5 : s.time;
       shared.cam.value.set(eye.x, eye.y);
       shared.half.value.set(seenW, seenH);

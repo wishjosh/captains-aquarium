@@ -3,8 +3,8 @@
 // markings are painted from where a point lies on the resting body, and the eyes take the breams' white, pupil and glint.
 // Body and eyes: two draws a fish. Nose +Z, up +Y, like every fish of the game. The colours come from outside.
 import * as T from "./runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { clone } from "./runtime/vendor/SkeletonUtils.js?v=kid66";
-import { colourSnapper } from "./snapper-appearance.mjs?v=kid66";
+import { clone } from "./runtime/vendor/SkeletonUtils.js?v=kid67";
+import { colourSnapper } from "./snapper-appearance.mjs?v=kid67";
 
 const { sin, cos, abs, min, max, exp, PI } = Math;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -16,7 +16,7 @@ const far = 1e3;
 // from a fin's root to its edge, dark 1 where the source gave the fin a dark edge. It mixes the colours named in the palette into col.
 export const REEF_FISH = {
   ocellaris: { name: "주황 흰동가리", latin: "Amphiprion ocellaris", length: .76, eye: 1,
-    shape: (x, y, z) => [x * .86, y, z * 1.06],
+    shape: (x, y, z) => [x * .86, y, z * 1.06], extra: anemoneFins, dip: [1.53, 1.37, 1.30, 1.31, 1.22, 1.15], // black-edged, with a dent before its soft rear part
     paint: `
       col=mix(belly,side,smoothstep(-1.0,-.25,r.z));col=mix(col,back,smoothstep(.45,1.1,r.z));
       if(part<.5||part>4.5){
@@ -26,7 +26,7 @@ export const REEF_FISH = {
         stripe(col,r.y,1.80,2.16);
       }else{col=mix(side,back,.45*(1.0-reach));col=mix(col,ink,rim);}` },
   clarkii: { name: "흰동가리", latin: "Amphiprion clarkii", length: .92, eye: 1,
-    shape: (x, y, z) => [x * .84, y, z * 1.14],
+    shape: (x, y, z) => [x * .84, y, z * 1.14], extra: anemoneFins, dip: [1.60, 1.48, 1.41, 1.37, 1.30, 1.23],
     paint: `
       float face=1.0-smoothstep(-.62,-.50,r.y);
       col=mix(side,back,smoothstep(-.2,.9,r.z));col=mix(col,belly,(1.0-smoothstep(-.95,-.62,r.z))*(1.0-smoothstep(.2,.9,r.y)));
@@ -40,7 +40,7 @@ export const REEF_FISH = {
       else if(part<3.5){col=back;col=mix(col,accent,rim);}
       else col=mix(accent,tail,smoothstep(.2,.9,reach));` },
   // A high thin disc with a long white streamer from the top of its back fin; black and pale bands, a yellow rear, a black tail.
-  idol: { name: "깃대돔", latin: "Zanclus cornutus", length: 1.25, eye: .94, eyeShift: [-.14, 0, .14],
+  idol: { name: "깃대돔", latin: "Zanclus cornutus", length: 1, eye: .94, eyeShift: [-.14, 0, .14],
     // The disc is taller than the source's and the tip of the back fin points up and back.
     shape: (x, y, z, part) => part === 2 ? [x, y * .95 + .22, z * .86] : [x * .66, y < -1.3 ? -1.3 + (y + 1.3) * 1.25 : y, z * 1.24 + (z > .9 ? max(0, y) * .34 * smooth(.9, 1.35, z) : 0)],
     extra: streamer,
@@ -89,6 +89,28 @@ export const REEF_FISH = {
       if(part>2.5&&part<3.5){col=mix(ink,back,smoothstep(.45,.55,reach));}
       if(part>3.5&&part<4.5)col=mix(belly,back,smoothstep(.2,.9,reach));` },
 };
+// What the source's clownfish lacks: the web that makes one back fin of its two (FishBase gives both anemonefish a single one), and the pair of fins under the belly.
+// Drawn in the resting body's own places. `dip`: how high the web's edge is at four places between the two, and where the band along its edge begins at two of them.
+function anemoneFins(all) {
+  const { spec: { shape, dip: [a, b, c, d, low, last] } } = all, at = [], part = [], joints = [], weights = [], index = [];
+  const near = (x, y, z, kind) => all.at.reduce((best, v, i) => { const far = (v[0] - x) ** 2 + (v[1] - y) ** 2 + (v[2] - z) ** 2; return all.part[i] === kind && far < best[1] ? [i, far] : best; }, [0, far])[0];
+  const put = (p, kind, reach, dark, joint, weight) => { at.push(shape(...p, kind)); part.push([kind, reach, dark]); joints.push(joint); weights.push(weight); return at.length - 1; };
+  // The web bends with the end of the front one, then more and more with the start of the hind one.
+  const front = near(0, .29, 1.39, 3), hind = near(0, .99, 1.16, 3), of = (list, i) => list[i].slice(0, 2);
+  const web = (y, z, dark) => { const t = clamp((y - .29) / .70, 0, 1); return put([0, y, z], 3, mix((z - .87) / .95, (z - .36) / .99, t), dark, [...of(all.joints, front), ...of(all.joints, hind)], [...of(all.weights, front).map(w => w * (1 - t)), ...of(all.weights, hind).map(w => w * t)]); };
+  const foot = [[.06, 1.05], [.35, .98], [.65, .85], [.90, .70]].map(p => web(...p, 0)), seam = [[.29, 1.39], [.50, low], [.72, last], [.99, 1.16]], top = seam.map(p => web(...p, 0));
+  for (let i = 0; i < 3; i++) index.push(foot[i], foot[i + 1], top[i], top[i], foot[i + 1], top[i + 1]);
+  const under = [[.27, 1.47], ...seam, [1.04, 1.24]].map(p => web(...p, 1)), edge = [[-.03, 1.75], [.27, a], [.55, b], [.80, c], [1.04, d], [1.28, 1.35]].map(p => web(...p, 1));
+  for (const [i, j, k] of [[0, 1, 1], [1, 2, 1], [2, 3, 2], [3, 4, 3], [4, 5, 3]]) index.push(under[i], under[j], edge[k]);
+  index.push(edge[0], under[0], edge[1], under[2], edge[2], edge[1], under[3], edge[3], edge[2], under[5], edge[4], edge[3], under[5], edge[5], edge[4]);
+  // The pair under the belly: out, down and back from behind the gills, its tip in the colour of the other edges.
+  const root = near(0, -.29, -1.08, 0), fin = (s, p, reach, dark) => put([p[0] * s, p[1], p[2]], 4, reach, dark, all.joints[root], all.weights[root]);
+  for (const s of [-1, 1]) {
+    const [p, q, r, t] = [[.20, -.42, -.98], [.33, -.10, -1.30], [.35, .26, -1.24], [.20, -.06, -1.02]], base = [[p, 0], [q, .7], [r, .7], [t, 0]].map(([v, reach]) => fin(s, v, reach, 0)), tip = [q, [.41, .34, -1.44], r].map((v, i) => fin(s, v, i === 1 ? 1 : .7, 1));
+    index.push(base[0], base[1], base[2], base[0], base[2], base[3], ...tip);
+  }
+  return { at, part, joints, weights, index };
+}
 // The idol's streamer: a thin three-sided whip on the tip of the back fin, carried by the bone that carries the tip.
 function streamer(all, moved) {
   const tip = all.at.reduce((best, v, i) => all.part[i] === 0 && v[2] > 1.3 && v[1] > all.at[best][1] ? i : best, all.at.findIndex((v, i) => all.part[i] === 0 && v[2] > 1.3)), from = moved[tip];
@@ -101,7 +123,9 @@ function streamer(all, moved) {
   return { at, part, joints, weights, index };
 }
 
+// The breams' faint fin rays: `v` counts them across the fin. Where a ray is too thin for the screen the fin is left plain.
 const PATTERN_TOOLS = `
+  float finRays(float v,float on){return 1.+(.26*smoothstep(.3,.93,cos(v*6.2831853))-.10)*on*(1.-smoothstep(.16,.48,fwidth(v)));}
   float within(float v,float a,float b){float w=max(fwidth(v),.012);return smoothstep(a-w,a+w,v)*(1.0-smoothstep(b-w,b+w,v));}
   void band(inout vec3 col,float v,float a,float b){col=mix(col,reef_light,within(v,a,b));}
   void stripe(inout vec3 col,float v,float a,float b){col=mix(col,reef_ink,within(v,a-.085,b+.085));col=mix(col,reef_light,within(v,a,b));}`;
@@ -126,6 +150,7 @@ function bodyMaterial(kind, spec, colours, flap) {
       // The source darkens the edge of one pectoral fin only; both take it here by their length.
       if(part>.5&&part<1.5)rim=within(reach,.74,9.0);
       ${spec.paint}
+      if(part>.5&&part<4.5)col*=finRays(part<1.5?atan(r.z-.05,1.1-r.y)*4.6:part<2.5?atan(r.z,r.y-.6)*5.4:(r.y-.5*abs(r.z))*4.2,smoothstep(.04,.3,reach));
       diffuseColor.rgb=col;}`)
       // A thin fin seen from its unlit side would go grey: part of its own colour shows whatever the light.
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nif(vReefPart.x>.5&&vReefPart.x<4.5){totalEmissiveRadiance+=diffuseColor.rgb*.34;diffuseColor.rgb*=.68;}");

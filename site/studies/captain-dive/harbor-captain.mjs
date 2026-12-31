@@ -1,9 +1,9 @@
 // The captain on dry land: standing, walking and jogging from the rig's own clips,
 // with the arms placed by hand where they hold a plank or haul a net.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { KidCaptain } from "./kid-captain.mjs?v=kid66";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid66";
-import { GAIT, clipPhase } from "./harbor-rules.mjs?v=kid66";
+import { KidCaptain } from "./kid-captain.mjs?v=kid67";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid67";
+import { GAIT, clipPhase } from "./harbor-rules.mjs?v=kid67";
 
 const clips = { idle: "Idle_Loop", walk: "Walk_Loop", jog: "Jog_Fwd_Loop", pick: "PickUp_Table", reach: "Interact" };
 const vec = () => new T.Vector3(), quat = () => new T.Quaternion();
@@ -22,7 +22,7 @@ function aim(bone, next, target, weight) {
   bone.updateWorldMatrix(false, true);
 }
 // Shoulder, elbow and wrist reach for a point; the elbow leans the way of `bend`.
-function reach([upper, lower, hand], target, bend, weight) {
+export function reach([upper, lower, hand], target, bend, weight) {
   upper.getWorldPosition(from);
   const a = lower.getWorldPosition(to).distanceTo(from), b = hand.getWorldPosition(elbow).distanceTo(to);
   const shoulder = from.clone(), line = reachTo.copy(target).sub(shoulder);

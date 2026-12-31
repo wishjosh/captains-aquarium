@@ -43,13 +43,22 @@ body:has(#talk[open], #sheet[open]) :is(.shark-call, .shore-line, .hands-line, .
 @media (orientation: landscape) and (max-height: 480px) { #month-line { width: 230px; margin-bottom: 6px; } .season #season b { margin: 6px 0 12px; } }
 
 /* ---- Who stands beside Jin ---- */
-#talk-near { right: 5%; bottom: 0; width: min(31%, 17dvh); }
-#talk[data-other="joey"] #talk-near { width: min(29%, 16.4dvh); bottom: 28px; }
+/* The pictures are drawn at different sizes. Each is as wide as makes the face, from the eyes to the chin, as large as Jin's. */
+#talk-near { right: 5%; bottom: 0; width: min(36.5%, 21.3dvh); }
+#talk[data-other="volunteer"] #talk-near { width: min(34.4%, 20.1dvh); }
+#talk[data-other="joey"] #talk-near { width: min(27.5%, 16dvh); }
 #talk[data-side="left"] #talk-near { filter: brightness(.81) saturate(.84) drop-shadow(0 5px 6px var(--cast)); opacity: .94; }
 #talk:not([data-who="morgan"], [data-who="pilot"]) .talk-wave { display: none; }
 .season .talk-label { width: max-content; white-space: nowrap; }
+/* Joey's name stands between the two, clear of the camera in the picture. */
+#talk[data-who="joey"] .talk-label { min-width: 96px; right: 50%; transform: translateX(50%); }
 #talk.unseen .talk-label { right: 50%; transform: translateX(50%); }
-@media (max-height: 460px) { #talk[data-other="joey"] #talk-near { right: 14%; width: min(16%, 24dvh); } #talk-near { right: 14%; width: min(17%, 27dvh); } }
+@media (max-height: 460px) {
+  #talk.reveal #talk-left { left: 14%; width: 20dvh; }
+  #talk-near { right: 14%; width: 30.4dvh; }
+  #talk[data-other="volunteer"] #talk-near { width: 28.6dvh; }
+  #talk[data-other="joey"] #talk-near { width: 22.7dvh; }
+}
 
 /* ---- The sheets ---- */
 .season #sheet > .far-photo { display: block; width: 100%; height: auto; border-radius: 12px; }

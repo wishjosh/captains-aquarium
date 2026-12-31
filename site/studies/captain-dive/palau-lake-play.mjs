@@ -1,23 +1,23 @@
 // The jellyfish lake in the day of Palau: in the morning across it to the other pier, among a few jellyfish; late in the afternoon back again with
 // all of them, and once more, for whoever likes, without turning one over. Nothing is counted against anyone, and nobody says how it is done.
 // The record, the talks, the curtain and the notebook are those of palau-frame-shell.mjs, as on Palau's other page.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid66";
-import { createView } from "./palau-lake-view.mjs?v=kid66";
-import { KidCaptain } from "./kid-captain.mjs?v=kid66";
-import { walkIntent } from "./harbor-rules.mjs?v=kid66";
-import { seaStick } from "./sea-stick.mjs?v=kid66";
-import { seaPictures } from "./sea-eye.mjs?v=kid66";
-import { palauShell } from "./palau-frame-shell.mjs?v=kid66";
-import { sceneOf } from "./palau-rules.mjs?v=kid66";
-import { TIMES, middle, keepAfloat, beforeShade } from "./palau-lake.mjs?v=kid66";
-import { newSwimmer, swimOn, swumTo, stirs, clipAt, OUT } from "./palau-swim-rules.mjs?v=kid66";
-import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid66";
-import { newFlock, stepFlock, carried, paceAt, phaseOf } from "./palau-flock-rules.mjs?v=kid66";
-import { DAY, QUIET, HINT } from "./palau-values.mjs?v=kid66";
-import { lakeLife } from "./palau-lake-life.mjs?v=kid66";
-import { lakeSound } from "./palau-sound.mjs?v=kid66";
-import { words } from "./palau-words.mjs?v=kid66";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid67";
+import { createView } from "./palau-lake-view.mjs?v=kid67";
+import { KidCaptain } from "./kid-captain.mjs?v=kid67";
+import { walkIntent } from "./harbor-rules.mjs?v=kid67";
+import { seaStick } from "./sea-stick.mjs?v=kid67";
+import { seaPictures } from "./sea-eye.mjs?v=kid67";
+import { palauShell } from "./palau-frame-shell.mjs?v=kid67";
+import { sceneOf } from "./palau-rules.mjs?v=kid67";
+import { TIMES, middle, keepAfloat, beforeShade } from "./palau-lake.mjs?v=kid67";
+import { newSwimmer, swimOn, swumTo, stirs, clipAt, OUT } from "./palau-swim-rules.mjs?v=kid67";
+import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid67";
+import { newFlock, stepFlock, carried, paceAt, phaseOf } from "./palau-flock-rules.mjs?v=kid67";
+import { DAY, QUIET, HINT } from "./palau-values.mjs?v=kid67";
+import { lakeLife } from "./palau-lake-life.mjs?v=kid67";
+import { lakeSound } from "./palau-sound.mjs?v=kid67";
+import { words } from "./palau-words.mjs?v=kid67";
 
 const $ = id => document.getElementById(id);
 const canvas = $("water"), hud = $("hud"), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,7 +32,8 @@ const pictures = seaPictures({ renderer: view.renderer, scene: view.scene, eye: 
 const shell = palauShell({ pictures, audio, letGo, skip });
 if (shell.elsewhere("palau-lake.html")) await new Promise(() => {});
 $("later").onclick = () => { if (playable()) skip(); };
-const rig = new KidCaptain(await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid66", import.meta.url).href), view.scene), life = lakeLife(view.scene);
+const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid67", import.meta.url).href);
+const rig = new KidCaptain(asset, view.scene), life = lakeLife(view.scene, asset.animations);
 
 // ---- The two times of the day ----
 const crossing = { morning: "morning", afternoon: "afternoon", still: "afternoon" }; // the time of each scene of the lake
@@ -153,8 +154,8 @@ function frame(now) {
   drift += time.sun * DAY[time.id].speed * .8 * (1 - .94 * slow) * dt;
   view.drift = drift;
   view.layFlock(flock, at);
-  view.layWater(water, at);
-  life.step(dt, clock, { him: at, sun: time.sun, about: view.centre.z, reach: view.reach, reduced });
+  life.step(dt, clock, { him, sun: time.sun, about: view.centre.z, reach: view.reach, reduced, talking: shell.talk.open });
+  view.layWater(water, at, life.friend);
   sound.step(ended ? 0 : water.level, phaseOf(flock, 0) , ride, dt, time.id === "morning");
   drawGuide();
   shell.step(dt);

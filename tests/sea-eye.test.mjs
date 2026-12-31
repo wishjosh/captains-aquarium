@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { SEA_EYE, seaEyeGeometry, seaEyeMaterial, seaEyes } from "../site/studies/faceted-habitat/sea-eye.mjs?v=kid66";
+import fs from "node:fs";
+import { SEA_EYE, seaEyeGeometry, seaEyeMaterial, seaEyeSocket, seaEyes } from "../site/studies/faceted-habitat/sea-eye.mjs?v=kid67";
 
 const pair = [-1, 1].map(side => ({ at: [side * .1, .05, .4], out: [side, .1, .2], radius: [.04, .052, .03], rim: "#886644" }));
 
@@ -54,4 +55,31 @@ test("the material is the breams': smooth, the same roughness, pupil and glint d
   const mesh = seaEyes(T, pair);
   assert.equal(mesh.name, "sea-eyes");
   mesh.geometry.dispose(); mesh.material.dispose(); m.dispose();
+});
+
+test("an eye cut into a body's own mesh has the same rim: a low ring on the skin, looking out on both sides of the head", () => {
+  const head = new T.SphereGeometry(1, 40, 30).toNonIndexed().attributes.position, faces = Array.from({ length: head.count }, (_, i) => [head.getX(i), head.getY(i), head.getZ(i)]);
+  for (const side of [-1, 1]) {
+    const out = [side * .8, .36, .48], at = out.map(n => n * .97), R = .2, z = new T.Vector3(...out), middle = new T.Vector3(...at), away = p => new T.Vector3(...p).sub(middle);
+    const { inner, outer, back } = seaEyeSocket({ at, radii: R, out }, faces);
+    const flat = v => Math.sqrt(v.lengthSq() - v.dot(z) ** 2) / R;
+    outer.forEach((p, i) => {
+      assert.ok(flat(away(p)) >= 1.1 && flat(away(p)) <= 1.3, "as wide beside the white as the breams' rim, or a little less where the head falls away");
+      assert.ok(Math.abs(new T.Vector3(...p).length() - 1) < .03, "its edge lies on the skin");
+      assert.ok(Math.abs(away(inner[i]).length() / R - 1) < .02, "its other edge lies on the ball");
+      const k = (i + 1) % outer.length, a = new T.Vector3(...inner[i]), b = new T.Vector3(...p).sub(a), c = new T.Vector3(...outer[k]).sub(a);
+      assert.ok(b.cross(c).dot(z) > 0, "inner, outer, next outer: the face looks out");
+    });
+    assert.ok(away(back).dot(z) < -R, "closed inside the head");
+  }
+});
+
+test("no shader asks whether a number passed between corners is exactly another: on a phone that comes out as speckles", () => {
+  const found = [];
+  for (const dir of ["captain-dive", "faceted-habitat"]) for (const name of fs.readdirSync(new URL(`../site/studies/${dir}/`, import.meta.url)).filter(n => n.endsWith(".mjs"))) {
+    const text = fs.readFileSync(new URL(`../site/studies/${dir}/${name}`, import.meta.url), "utf8");
+    // GLSL writes its numbers with a point: `part==1.`, `vDetail.x == 3.0`.
+    for (const m of text.matchAll(/(?<![=!])[=!]=(?!=)\s*-?(\d+\.\d*|\.\d+)/g)) found.push(name + ": " + text.slice(Math.max(0, m.index - 12), m.index) + m[0]);
+  }
+  assert.deepEqual(found, []);
 });

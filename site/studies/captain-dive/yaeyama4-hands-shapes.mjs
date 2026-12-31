@@ -1,9 +1,9 @@
 // Shapes for the handwork of Yaeyama's fourth chapter: a child's hand, the small ceramic rest young corals settle on,
 // the young corals themselves, and what else has come to live on a rest in three months.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid66";
-import { colour, put } from "./yaeyama-hands-shapes.mjs?v=kid66";
-import { clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid66";
+import { paint } from "./palette.mjs?v=kid67";
+import { colour, put } from "./yaeyama-hands-shapes.mjs?v=kid67";
+import { clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid67";
 
 export const LOOK4 = paint.okinawaHands4;
 

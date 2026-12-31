@@ -1,11 +1,11 @@
 // Those that go along with the whale shark: the sucker fish on its flanks and the young golden trevallies before its head.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid66";
-import { createFish } from "./yaeyama4-fish.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { SHARK } from "./ningaloo-shark.mjs?v=kid66";
-import { remoraAt } from "./ningaloo-meeting.mjs?v=kid66";
-import { placeOn, skin } from "./ningaloo-shark-view.mjs?v=kid66";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid67";
+import { createFish } from "./yaeyama4-fish.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { SHARK } from "./ningaloo-shark.mjs?v=kid67";
+import { remoraAt } from "./ningaloo-meeting.mjs?v=kid67";
+import { placeOn, skin } from "./ningaloo-shark-view.mjs?v=kid67";
 
 const { sin, cos, PI, max, min, hypot } = Math, LOOK = paint.ningaloo;
 const mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -23,9 +23,12 @@ function remoraShape() {
   for (let i = 0; i < N; i++) tri([[0, -.01, .52], rings[0][i], rings[0][(i + 1) % N]], () => back);
   // The disc, its pale slats, and the fins; thin things are drawn on both sides.
   const both = (p, tint) => { tri(p, tint); tri([p[0], p[2], p[1]], tint); };
-  const disc = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 2 * PI; return [.056 * cos(a), .06, .34 + .13 * sin(a)]; });
-  for (let i = 0; i < 12; i++) tri([[0, .066, .34], disc[(i + 1) % 12], disc[i]], () => stripe);
-  for (let i = 0; i < 6; i++) { const z = .25 + i * .036, w = .046 * Math.sqrt(1 - ((z - .34) / .13) ** 2); tri([[-w, .072, z], [w, .072, z + .014], [w, .072, z]], () => belly); tri([[-w, .072, z], [-w, .072, z + .014], [w, .072, z + .014]], () => belly); }
+  // The disc lies on the head and falls toward the snout with it: `crown` is how high the head's middle line is, and the disc's rim sinks into the skin all round.
+  const crown = z => { const j = RINGS.findIndex(r => r[0] <= z), [p, , high] = RINGS[j - 1], [q, , low] = RINGS[j]; return mix(low, high, (z - q) / (p - q)); }, wide = z => { const j = RINGS.findIndex(r => r[0] <= z), [p, a] = RINGS[j - 1], [q, b] = RINGS[j]; return mix(b, a, (z - q) / (p - q)); };
+  const oval = (k, lift) => Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 2 * PI, x = .051 * k * cos(a), z = .34 + .13 * k * sin(a); return [x, lift(x, z), z]; });
+  const disc = oval(.8, (x, z) => crown(z) + .003), rim = oval(1, (x, z) => crown(z) * (1 - .62 * (x / wide(z)) ** 2) - .008);
+  for (let i = 0; i < 12; i++) { const k = (i + 1) % 12; tri([[0, crown(.34) + .003, .34], disc[k], disc[i]], () => stripe); tri([disc[i], disc[k], rim[k]], () => stripe); tri([disc[i], rim[k], rim[i]], () => stripe); }
+  for (let i = 0; i < 6; i++) { const z = .25 + i * .036, y = crown(z) + .0055, far = crown(z + .014) + .0055, w = .038 * Math.sqrt(1 - ((z - .333) / .108) ** 2); tri([[-w, y, z], [w, far, z + .014], [w, y, z]], () => belly); tri([[-w, y, z], [-w, far, z + .014], [w, far, z + .014]], () => belly); }
   both([[0, .0, -.38], [0, .11, -.53], [0, 0, -.49]], () => stripe); both([[0, .0, -.38], [0, 0, -.49], [0, -.11, -.53]], () => stripe);
   both([[0, .05, -.02], [0, .1, -.16], [0, .03, -.34]], () => back); both([[0, -.05, -.02], [0, -.1, -.16], [0, -.03, -.34]], () => belly);
   for (const s of [-1, 1]) both([[.06 * s, -.01, .2], [.16 * s, -.03, .09], [.06 * s, -.02, .1]], () => back);

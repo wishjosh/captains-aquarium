@@ -1,5 +1,5 @@
-import { T, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid66";
-import { paint as P } from "./palette.mjs?v=kid66";
+import { T, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid67";
+import { paint as P } from "./palette.mjs?v=kid67";
 
 const tint = key => ({ value:new T.Color(key) });
 const unit = v => T.MathUtils.clamp(v,0,1);

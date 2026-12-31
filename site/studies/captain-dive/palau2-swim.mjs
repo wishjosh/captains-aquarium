@@ -1,19 +1,19 @@
 // Swimming over the outer reef: the thumb of Okinawa, the stroke and the glide of the jellyfish lake (palau-swim-rules.mjs), the rings a stroke
 // sends out (palau-ripple-rules.mjs), and the view that goes along with him and does nothing else. The scenes of the reef by day and by night share it.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
-import { VIEW } from "./yaeyama-view.mjs?v=kid66";
-import { KidCaptain } from "./kid-captain.mjs?v=kid66";
-import { walkIntent } from "./harbor-rules.mjs?v=kid66";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid66";
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid66";
-import { rings } from "./palau-lake-view.mjs?v=kid66";
-import { newSwimmer, swimOn, swumTo, stirs, clipAt, OUT as STRETCHED } from "./palau-swim-rules.mjs?v=kid66";
-import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid66";
-import { lakeSound } from "./palau-sound.mjs?v=kid66";
-import { createReef } from "./palau2-look.mjs?v=kid66";
-import { bottom, ease, keepClear, placeOf } from "./palau2-land.mjs?v=kid66";
-import { lantern } from "./yaeyama3-lantern.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67";
+import { VIEW } from "./yaeyama-view.mjs?v=kid67";
+import { KidCaptain } from "./kid-captain.mjs?v=kid67";
+import { walkIntent } from "./harbor-rules.mjs?v=kid67";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid67";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid67";
+import { rings } from "./palau-lake-view.mjs?v=kid67";
+import { newSwimmer, swimOn, swumTo, stirs, clipAt, OUT as STRETCHED } from "./palau-swim-rules.mjs?v=kid67";
+import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid67";
+import { lakeSound } from "./palau-sound.mjs?v=kid67";
+import { createReef } from "./palau2-look.mjs?v=kid67";
+import { bottom, ease, keepClear, placeOf } from "./palau2-land.mjs?v=kid67";
+import { lantern } from "./yaeyama3-lantern.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 export { T };
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
@@ -21,7 +21,7 @@ const MOVED = 9; // a finger that has gone less than this, in pixels, was a tap
 
 // A style sheet of the reef, once.
 function styled() {
-  const href = new URL("palau2.css?v=kid66", import.meta.url).href;
+  const href = new URL("palau2.css?v=kid67", import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === href)) return;
   return new Promise(done => { const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href }); link.onload = link.onerror = done; document.head.append(link); });
 }
@@ -93,7 +93,7 @@ export async function reefStage(host, { name, reduced, audio, onLeave, pitch = V
 
 export async function swimmer(stage, { start, onStroke, onTap, lit = false }) {
   const { reef, scene, audio, box } = stage;
-  const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid66", import.meta.url).href);
+  const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid67", import.meta.url).href);
   const rig = new KidCaptain(asset, scene), sound = lakeSound(audio);
   reef.wet(rig.root, { keep: .6 });
   const him = newSwimmer(start.x, start.z, start.heading), water = newWater(), layRings = rings(scene, reef.shared);
@@ -187,31 +187,33 @@ export async function swimmer(stage, { start, onStroke, onTap, lit = false }) {
   };
 }
 
-// The lamp of the Okinawan nights, held out before him over the water. The pool of light goes along with him more softly than his hand does.
-const LAMP = { reach: 5.6, high: 1.25, ahead: .7 };
+// The lamp of the Okinawan nights, held out before him over the water from the first, unlit while it is day. The pool of light goes along with him
+// more softly than his hand does.
+const LAMP = { reach: 5.6, high: 1.25, ahead: .7 }, LIT = new T.Color(1, 1, 1), UNLIT = new T.Color(.5, .56, .6);
 function carry(rig, { scene, reef }) {
-  const lamp = lantern(), target = new T.Vector3(), bend = new T.Vector3(), shoulder = new T.Vector3(), arm = [rig.bones.upperarm_r, rig.bones.lowerarm_r], rest = arm.map(b => b.quaternion.clone()), pool = { x: 0, z: 0, set: false };
+  const lamp = lantern(), glass = lamp.getObjectByName("lantern-glass").material, air = lamp.getObjectByName("lantern-air"), target = new T.Vector3(), bend = new T.Vector3(), shoulder = new T.Vector3(), arm = [rig.bones.upperarm_r, rig.bones.lowerarm_r], rest = arm.map(b => b.quaternion.clone()), pool = { x: 0, z: 0, set: false };
   let posed = false;
   scene.add(lamp);
   return {
     release() { if (posed) arm.forEach((b, i) => b.quaternion.copy(rest[i])); posed = false; },
     draw(time, dt, warm, at) {
       const q = rig.root.quaternion, roll = Math.sin(time * 1.9);
-      lamp.visible = warm > .01;
-      if (lamp.visible) {
-        arm[0].getWorldPosition(shoulder);
-        target.set(-.42, .42 + .03 * roll, .5).applyQuaternion(q).add(shoulder);
-        bend.set(-.7, .5, -.3).applyQuaternion(q);
-        arm.forEach((b, i) => rest[i].copy(b.quaternion));
-        const count = rig.body.count;
-        rig.body.reach("r", target, bend, Math.min(1, warm * 2));
-        rig.body.count = count;
-        posed = true;
-        rig.equipment.palms[1].getWorldPosition(lamp.position);
-        lamp.position.y += .62;
-        lamp.rotation.set(.05 * roll, .25, .05 * roll, "YXZ");
-        lamp.userData.update(dt, warm);
-      }
+      arm[0].getWorldPosition(shoulder);
+      target.set(-.42, .42 + .03 * roll, .5).applyQuaternion(q).add(shoulder);
+      bend.set(-.7, .5, -.3).applyQuaternion(q);
+      arm.forEach((b, i) => rest[i].copy(b.quaternion));
+      const count = rig.body.count;
+      rig.body.reach("r", target, bend, 1);
+      rig.body.count = count;
+      posed = true;
+      rig.equipment.palms[1].getWorldPosition(lamp.position);
+      lamp.position.y += .62;
+      lamp.rotation.set(.05 * roll, .25, .05 * roll, "YXZ");
+      // The cap stays folded up: only the glass begins to shine.
+      lamp.userData.update(dt, 1);
+      glass.color.copy(UNLIT).lerp(LIT, warm);
+      air.material.uniforms.strength.value = warm;
+      air.visible = warm > .01;
       const x = at.x + Math.sin(at.heading) * LAMP.ahead, z = at.z - Math.cos(at.heading) * LAMP.ahead, k = pool.set ? 1 - Math.exp(-5 * dt) : 1;
       pool.x += (x - pool.x) * k;
       pool.z += (z - pool.z) * k;

@@ -4,7 +4,7 @@ import { drawn, newWalker, walkIntent } from "../site/studies/captain-dive/harbo
 import { normalizeFar, stage, finCount } from "../site/studies/captain-dive/far-gate.mjs";
 import { AWAY, BODY, CABIN, LEAP, LEAVE, LOOK, NEAR, PACE, PASS, SHIP, START, SWIM, VIEW, beamAt, deckEdge, deckWalk, deckWords,
   keepOnDeck, leanFor, leapAt, leapPlace, leapPose, nextVisitor, passAt, passOver, pixelsPer, placeFor, places, finWindow, leapWindow,
-  railAt, railSpot, raiseDue, raiseStep, RAISE, recordFin, swimAt, things, wayTo } from "../site/studies/captain-dive/far-deck-rules.mjs";
+  railAt, railSpot, raiseDue, raiseStep, RAISE, recordFin, swimAt, things, wayTo, deckAt, footing, shadeRoom } from "../site/studies/captain-dive/far-deck-rules.mjs";
 
 const inside = (p, poly, slack = 1e-6) => poly.every(([ax, az], i) => {
   const [bx, bz] = poly[(i + 1) % poly.length];
@@ -238,4 +238,18 @@ test("the deck's words are short, say 찍다 and not 잡다, and the deck has no
   assert.equal(deckWords.stop, "뱃전에서 멈추면 사진기를 들어요.");
   assert.equal(deckWords.taken.length, 3);
   assert.equal(SHIP.deck, .84 * SHIP.scale);
+});
+
+test("the deck is walked at the height of its planks, and no toe or shadow is drawn past them", () => {
+  assert.ok(Math.abs(deckAt(0) - SHIP.deck) < .1);
+  assert.ok(deckAt(12) > SHIP.deck + .3 && deckAt(-12) > SHIP.deck + .1, "the planks rise toward both ends");
+  for (let x = -13; x <= 13; x += .5) for (const side of [-1, 1]) for (let turn = 0; turn < 24; turn++) for (const stride of [0, 1]) {
+    const z = side * Math.max(0, railAt(x)), heading = turn * Math.PI / 12, at = footing({ x, z, heading }, stride);
+    assert.ok(Math.hypot(at.x - x, at.z - z) < .5, "only a little further in");
+    assert.ok(Math.abs(at.z) <= Math.abs(z) + 1e-9, "never further out");
+    const toe = .4 + .28 * stride;
+    assert.ok(Math.abs(at.z - Math.cos(heading) * toe) - beamAt(at.x + Math.sin(heading) * toe) < .06);
+  }
+  assert.deepEqual(footing({ x: 0, z: 0, heading: 1 }, 1), { x: 0, z: 0 }, "nothing changes away from the rail");
+  assert.ok(shadeRoom(0, 0) > .62 && shadeRoom(0, railAt(0)) < .62 && shadeRoom(0, beamAt(0)) === 0);
 });

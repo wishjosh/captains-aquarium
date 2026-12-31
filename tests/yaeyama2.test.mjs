@@ -2,14 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid66";
-import * as Two from "../site/studies/captain-dive/yaeyama2-rules.mjs?v=kid66";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid66";
-import * as Sea from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid66";
-import { talks2, calls2, cards2, hints2, seen2, words2 } from "../site/studies/captain-dive/yaeyama2-words.mjs?v=kid66";
-import { nagiFaces } from "../site/studies/captain-dive/yaeyama-talk.mjs?v=kid66";
-import { summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid66";
-import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid66";
+import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid67";
+import * as Two from "../site/studies/captain-dive/yaeyama2-rules.mjs?v=kid67";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid67";
+import * as Sea from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid67";
+import { talks2, calls2, cards2, hints2, seen2, words2 } from "../site/studies/captain-dive/yaeyama2-words.mjs?v=kid67";
+import { nagiFaces } from "../site/studies/captain-dive/yaeyama-talk.mjs?v=kid67";
+import { summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid67";
+import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid67";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url), full = S.TIDE.full;
 const again = value => R.normalize(JSON.parse(JSON.stringify(value)));
@@ -176,9 +176,12 @@ test("in the midsummer most corals have paled, about a third are white and hardl
   assert.ok(S.CORALS.some((c, i) => states[i] === Sea.STATE.white && Math.hypot(c.x - Sea.PLACES2.corals.x, c.z - Sea.PLACES2.corals.z) < 4));
   S.CORALS.forEach((c, i) => { if (S.weirAt(c.x, c.z).off < 0 && c.z > 0) assert.notEqual(states[i], Sea.STATE.white, `inside the wall at ${c.x.toFixed(1)}, ${c.z.toFixed(1)}`); });
 });
-test("Nagi stands in water below the shoulders, and each place of the scene is free at high water", () => {
+test("Nagi stands in water below the chest or floats with the head out, and each place of the scene is free at high water", () => {
   const at = name => ["wall", "lost", "again", "end"].includes(name) ? S.TIDE.low : full; // from the autumn on the water is out
-  for (const [name, p] of Object.entries(Sea.POSTS2)) { assert.ok(S.depthAt(p.x, p.z, at(name)) < 1.7, name + " " + S.depthAt(p.x, p.z, at(name))); assert.equal(S.blocked(p.x, p.z, 0, at(name)), null, name); }
+  for (const [name, p] of Object.entries(Sea.POSTS2)) { const deep = S.depthAt(p.x, p.z, at(name));
+    // Up to 1.5 (over the chest) Nagi stands; deeper the sea holds Nagi up at the neck, with room for the legs below.
+    assert.ok(deep < 1.5 || ["corals", "net"].includes(name) && deep > 1.6 && deep < 2, name + " " + deep);
+    assert.equal(S.blocked(p.x, p.z, 0, at(name)), null, name); }
   for (const [name, p] of Object.entries({ ...Sea.STARTS2, cross: Sea.PLACES2.cross })) assert.equal(S.blocked(p.x, p.z, S.BODY - .02, at(name)), null, name);
   assert.ok(S.weirAt(Sea.STARTS2.shore.x, Sea.STARTS2.shore.z).off < 0 && S.weirAt(Sea.PLACES2.cross.x, Sea.PLACES2.cross.z).off > S.WEIR.half + .35, "from inside the wall to beyond it");
 });

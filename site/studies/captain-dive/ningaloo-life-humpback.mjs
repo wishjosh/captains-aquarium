@@ -1,9 +1,9 @@
 // A humpback passing at the edge of the deep: long pale flippers, a third of its body, with bumps along the front edge; knobs on its head; furrows from the
 // chin to the belly; a low fin far back (sources in ningaloo-attribution.md). The body is the whale of Quaternius (CC0) with its flippers and tail drawn out.
 // One mesh, one draw.
-import { T, sculpt, skinMaterial, costOf, clamp, mix, ease } from "./ningaloo-life-shape.mjs?v=kid66";
-import { points, back, jaw } from "./ningaloo-life-whale-shape.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { T, sculpt, skinMaterial, costOf, clamp, mix, ease } from "./ningaloo-life-shape.mjs?v=kid67";
+import { points, back, jaw } from "./ningaloo-life-whale-shape.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const LOOK = paint.ningalooLife.humpback, { PI, sin, cos, abs, sign, hypot } = Math;
 const ROOT = [.070, -.070, .205], WAY = [[0, 0], [-.10, 0], [-.20, .030], [-.30, .055], [-.37, .075], [-.45, .100], [-.50, .110]];
@@ -49,7 +49,7 @@ function shape() {
     const lead = all.map((p, i) => [p, limb[i]]).filter(([p, r]) => r > .2 && p[0] * side > 0), rows = [.28, .40, .52, .64, .76, .88];
     for (const at of rows) { const near = lead.map(([p, r]) => [p, abs(r - at) * .9 - p[2] * 2.6]).sort((a, b) => a[1] - b[1])[0][0], r = lead.find(([p]) => p === near)[1]; knob(near, .0088 - .004 * at, LOOK.limbLow, [1, r, side, 0]); }
   }
-  s.eyes([.0785, -.016, .302], [.0135, .0205, .0195], { across: 16, down: 10, skin: [6, 0, 0, 0] });
+  s.eyes([.0785, -.016, .302], [.0135, .0205, .0195], { segments: 18, skin: [6, 0, 0, 0], rim: LOOK.back });
   return made = s.geometry();
 }
 const MOVE = `

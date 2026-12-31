@@ -1,26 +1,28 @@
 // The beach as a place to walk and work in: the picture over the whole of its host, the captain on his feet with the same pad under the thumb as in
 // Okinawa's walks, one line of words, the finger that shows how, and everything given back when it is closed. A scene on it only says what a finger
 // that comes down takes hold of; whatever it does not want walks the captain.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid66";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid66";
-import { createShore, T, LOOK } from "./ningaloo-shore-view.mjs?v=kid66";
-import { SHORE, height, shoreGround, wash } from "./ningaloo-shore.mjs?v=kid66";
-import { shoreSound } from "./ningaloo-shore-sound.mjs?v=kid66";
-import { KidCaptain } from "./kid-captain.mjs?v=kid66";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid66";
-import { WALK, drawn, newWalker, walk, walkIntent } from "./harbor-rules.mjs?v=kid66";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid66";
-import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid66";
-import { pullVibration } from "./far-pull-rules.mjs?v=kid66";
-import "./button.mjs?v=kid66";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid67";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid67";
+import { createShore, T, LOOK } from "./ningaloo-shore-view.mjs?v=kid67";
+import { SHORE, height, shoreGround, wash } from "./ningaloo-shore.mjs?v=kid67";
+import { shoreSound } from "./ningaloo-shore-sound.mjs?v=kid67";
+import { KidCaptain } from "./kid-captain.mjs?v=kid67";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid67";
+import { WALK, drawn, newWalker, walk, walkIntent } from "./harbor-rules.mjs?v=kid67";
+import { landBody, newTurn, stepTurn, TURN } from "./land-body.mjs?v=kid67";
+import { shallowSteps } from "./shallow-steps.mjs?v=kid67";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid67";
+import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid67";
+import { pullVibration } from "./far-pull-rules.mjs?v=kid67";
+import "./button.mjs?v=kid67";
 
 export { T, LOOK };
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
-const rigFile = new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid66", import.meta.url).href;
+const rigFile = new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid67", import.meta.url).href;
 const words = { leave: "돌아가기" };
 
 function sheet() {
-  const href = "ningaloo-shore.css?v=kid66", address = new URL(href, import.meta.url).href;
+  const href = "ningaloo-shore.css?v=kid67", address = new URL(href, import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === address)) return Promise.resolve();
   const link = document.createElement("link");
   link.rel = "stylesheet";
@@ -49,16 +51,26 @@ export async function shoreStage(host, { name, reduced = false, audio: lent, onL
 
   const shore = createShore(canvas, { x, light }), { scene, sand } = shore, audio = lent ?? new CaptureAudio(), sound = shoreSound(audio);
   const ground = shoreGround({ west: x - 16.5, east: x + 16.5, ...field, things });
-  const rig = new KidCaptain(asset, scene), land = new LandCaptain(asset, scene, rig);
+  const rig = new KidCaptain(asset, scene), land = new LandCaptain(asset, scene, rig), limbs = landBody(rig), waters = shallowSteps(scene, { foam: shore.uniforms.foam, water: shore.uniforms.lagoon });
   const blob = new T.Mesh(new T.CircleGeometry(.52, 20).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: LOOK[light].dark, transparent: true, opacity: .42, depthWrite: false }));
   blob.renderOrder = 2;
   scene.add(blob);
 
   // ---- The captain ----
   const walker = newWalker(start.x, start.z, start.heading ?? 0), captain = { x: start.x, z: start.z, heading: walker.heading, speed: 0, idle: 0, y: 0 };
-  // Someone may lead him: { x, z, fast }. The pad has the first word.
-  let lead = null, act = null, sat = 0, wantsSit = false;
+  // Someone may lead him: { x, z, fast, near, brake, face }. The pad has the first word.
+  let lead = null;
   const clear = p => ground.keepClear(p);
+  // What he turns to where he stands: whoever speaks to him; the way his leader wants; a heading a scene asks for, till he goes on. `hands`: where his palms are at work.
+  const turn = newTurn();
+  let speaker = null, toward = null, hands = null, led = false;
+  function hear(who) { speaker = who ? stage.person?.(who) ?? null : null; }
+  host.hears = hear;
+  function faces() {
+    if (captain.speed > .3) return null;
+    if (speaker) return Math.atan2(speaker.x - walker.x, walker.z - speaker.z);
+    return led && lead?.face !== undefined ? lead.face : toward;
+  }
 
   // ---- Fingers: one on the pad, one at work ----
   let game = {}, last = -9, touched = false, time = 0;
@@ -138,14 +150,12 @@ export async function shoreStage(host, { name, reduced = false, audio: lent, onL
       dy = kz / k * STICK_RANGE;
     }
     if (!free()) dx = dy = 0;
-    if (Math.hypot(dx, dy) > 5) return walkIntent(dx, dy, walker.walking);
+    led = false;
+    if (Math.hypot(dx, dy) > 5) { toward = null; return walkIntent(dx, dy, walker.walking); }
     if (!lead) return { mode: "idle", x: 0, z: 0, speed: 0 };
     const gx = lead.x - walker.x, gz = lead.z - walker.z, far = Math.hypot(gx, gz);
-    if (far < (lead.near ?? .16)) {
-      if (lead.face === undefined) return { mode: "idle", x: 0, z: 0, speed: 0 };
-      return { mode: "turn", x: Math.sin(lead.face), z: -Math.cos(lead.face), speed: 0 };
-    }
-    return { mode: "walk", x: gx / far, z: gz / far, speed: clamp(far / 1.5, .24, lead.fast ?? 1) };
+    if (led = far < (lead.near ?? .16)) return { mode: "idle", x: 0, z: 0, speed: 0 };
+    return { mode: "walk", x: gx / far, z: gz / far, speed: clamp(far / (lead.brake ?? 1.5), .24, lead.fast ?? 1) };
   }
 
   // ---- What he leaves behind him on the sand ----
@@ -159,9 +169,19 @@ export async function shoreStage(host, { name, reduced = false, audio: lent, onL
     const o = [Math.cos(walker.heading), Math.sin(walker.heading)], px = walker.x + o[0] * .15 * foot, pz = walker.z + o[1] * .15 * foot;
     if (pz < 10.4) {
       if (prints && pz > .35) sand.print(px, pz, walker.heading, foot, game.dent ?? .06);
-      sound.step(pz < wash(px, tide()) ? "water" : pz < SHORE.wet ? "wet" : "sand", walker.jog);
+      const wet = pz < wash(px, tide());
+      sound.step(wet ? "water" : pz < SHORE.wet ? "wet" : "sand", walker.jog);
+      if (wet) waters.step(px, height(px, pz) + SOLE, pz, walker.jog);
     } else sound.step("earth", walker.jog);
     game.stepped?.(px, pz, foot);
+  }
+
+  // The waves are a thin sheet over flat sand: it closes round his shoes this high over the ground.
+  const SOLE = .1, shoes = ["l", "r"].map(side => ({ heel: rig.bones["foot_" + side], ball: rig.bones["ball_" + side], x: 0, z: 0, r: .25 })), spot = new T.Vector3();
+  function inWater(dt, p, y) {
+    const into = smooth((wash(p.x, tide()) - p.z) / .3);
+    for (const shoe of shoes) { shoe.heel.getWorldPosition(spot); const { x, z } = spot; shoe.ball.getWorldPosition(spot); shoe.x = (x + spot.x) / 2; shoe.z = (z + spot.z) / 2; shoe.down = 1 - smooth((spot.y - y - .12) / .14); }
+    waters.frame(dt, { x: p.x, z: p.z, y: y + SOLE, into, stands: captain.speed < .25, legs: into || waters.count ? shoes : [], film: .5 });
   }
 
   // ---- The words and the finger that shows how: twice, then again whenever the hand has been idle for a while ----
@@ -217,6 +237,7 @@ export async function shoreStage(host, { name, reduced = false, audio: lent, onL
     time += dt;
     const want = intent();
     walk(walker, want, dt, { clear, run: WALK.run * (game.run ?? .92) });
+    stepTurn(turn, walker, faces(), dt, speaker ? { most: TURN.talk, keep: TURN.keep } : { most: led ? TURN.work : TURN.talk });
     const p = drawn(walker);
     Object.assign(captain, { x: walker.x, z: walker.z, heading: walker.heading, speed: Math.hypot(walker.vx, walker.vz) });
     captain.idle = captain.speed > .25 ? 0 : captain.idle + dt;
@@ -226,13 +247,15 @@ export async function shoreStage(host, { name, reduced = false, audio: lent, onL
     if (beat !== wave && !game.keepsWet) { wave = beat; const wide = shore.size.halfX + 2; sand.smooth(px => wash(px, tide()) - .04, shore.centre.x - wide, shore.centre.x + wide); }
     game.frame?.(dt, tide());
     if (closed) return;
-    sat += ((wantsSit && captain.speed < .1 ? 1 : 0) - sat) * (1 - Math.exp(-5 * dt));
-    Object.assign(pose, p, { phase: walker.phase, moving: walker.moving, jog: walker.jog, snap: !placed, act: sat > .01 ? { clip: "pick", time: .62, weight: .92 * sat } : act });
+    Object.assign(pose, p, { phase: walker.phase + turn.phase, moving: Math.max(walker.moving, .5 * turn.steps), jog: walker.jog, snap: !placed });
+    limbs.clear();
     land.draw(pose, time);
     const y = height(p.x, p.z);
     rig.root.position.y += y;
     captain.y = y;
     rig.root.updateMatrixWorld(true);
+    limbs.draw(dt, p.heading, { gaze: turn.gaze, goals: hands?.() });
+    inWater(dt, p, y);
     blob.position.set(p.x + .1, y + .035, p.z + .02);
     follow(dt, p);
     Object.assign(shore.uniforms.eye.value, { x: p.x, y: p.z });
@@ -251,6 +274,7 @@ export async function shoreStage(host, { name, reduced = false, audio: lent, onL
     closed = true;
     cancelAnimationFrame(frameId);
     removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("blur", letGo); document.removeEventListener("visibilitychange", hides);
+    if (host.hears === hear) host.hears = null;
     game.close?.();
     game = {};
     sound.close();
@@ -259,11 +283,17 @@ export async function shoreStage(host, { name, reduced = false, audio: lent, onL
     play.remove();
   }
   const wait = seconds => new Promise(done => { const at = time + seconds, look = () => closed ? 0 : time >= at ? done() : setTimeout(look, 40); look(); });
-  return {
+  const stage = {
     T, shore, scene, sand, ground, captain, walker, rig, land, audio, sound, root: play, over, el, say, hint, close, wait, moment, reduced, hand, focus, seen, blob,
     get closed() { return closed; }, get talking() { return talks > 0; }, get time() { return time; }, get tide() { return tide(); }, get idle() { return hand.id !== null || pad.id !== null || keys.size ? 0 : time - last; }, get walking() { return pad.id !== null || keys.size > 0; },
     get line() { return line.hidden ? "" : line.textContent; },
-    set lead(value) { lead = value; }, get lead() { return lead; }, set act(value) { act = value; }, set sit(value) { wantsSit = value; },
+    set lead(value) { lead = value; }, get lead() { return lead; },
+    // Turns him where he stands, unhurried, till he goes on.
+    set toward(value) { toward = value; },
+    // `hands`: every frame { l, r }, where his palms are at work, or null. He bends for it by himself. `holds`: the hand is there.
+    set hands(value) { hands = value; }, get hands() { return hands; }, holds: limbs.holds,
+    // While somebody speaks: the one he looks at. `person(id)`: who stands on this beach (ningaloo-shore-company.mjs).
+    get speaker() { return speaker; }, person: null,
     // While a finger is at work on the sand the picture stands still under it.
     set still(value) { still = value; }, get still() { return still; },
     letGo,
@@ -273,4 +303,5 @@ export async function shoreStage(host, { name, reduced = false, audio: lent, onL
     async cut(change) { const veil = el("div", "shore-cut", play); void veil.offsetWidth; veil.classList.add("on"); await wait(reduced ? 0 : .32); await change(); await wait(.1); veil.classList.remove("on"); await wait(.32); veil.remove(); },
     play(next) { game = next; play.classList.add("ready"); frameId = requestAnimationFrame(frame); },
   };
+  return stage;
 }

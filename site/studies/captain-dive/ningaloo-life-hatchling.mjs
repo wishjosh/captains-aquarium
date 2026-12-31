@@ -1,7 +1,7 @@
 // The young of the green turtle on the night beach: up to forty of them in one draw. Seen from above and small, front and back must be told
 // apart at a glance: a broad head with two eyes, long front flippers that reach ahead, a dark shell that narrows to the tail, and a white border.
-import { T, sculpt, skinMaterial, crowd, costOf, disposer, clamp } from "./ningaloo-life-shape.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { T, sculpt, skinMaterial, crowd, costOf, disposer, clamp } from "./ningaloo-life-shape.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const LOOK = paint.ningalooLife.hatchling;
 // One long from beak to tail, nose +Z, its belly on the ground at y 0.
@@ -26,7 +26,7 @@ function shape() {
     s.limb(lay(FRONT), up([.36 * side, .014, .125]), { top: LOOK.limb, edge: LOOK.rim, inset: .77, thick: .016, skin: p => [1, clamp((Math.abs(p[0]) - .13) / .47, 0, 1), side, 0] });
     s.limb(lay(REAR), up([.185 * side, -.004, -.35]), { top: LOOK.limbLow, edge: LOOK.rim, inset: .74, thick: .012, skin: p => [2, clamp((-.26 - p[2]) / .2, 0, 1), side, 0] });
   }
-  s.eyes([.100, LIFT + .076, .338], [.050, .062, .055], { across: 12, down: 7, skin: [6, 3, 0, 0] });
+  s.eyes([.100, LIFT + .076, .338], [.050, .062, .055], { segments: 14, rings: 4, skin: [6, 3, 0, 0], rim: LOOK.limb, rimSkin: [3, 0, 0, 0], out: [1, .6, .1] });
   return made = s.geometry();
 }
 // gait: how far through its stride, how much it walks, how much it swims, and how far its head is turned.

@@ -1,16 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid66";
-import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid66";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid66";
-import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid66";
-import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid66";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid66";
-import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid66";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid66";
-import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid66";
+import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid67";
+import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale, puffBubble, puffRadius } from "../site/studies/captain-dive/reef-size.mjs?v=kid67";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid67";
+import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid67";
+import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid67";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid67";
+import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid67";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid67";
+import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid67";
 
-import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid66";
+import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid67";
 import { Vector3 } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("sea lengths apply the approved multipliers and keep the tank sizes independent", () => {
@@ -51,12 +51,14 @@ test("all species fit through joining, following, flying and seating in the bowl
 test("hold bubbles retain headroom when the puffer swells and the bream shakes", () => {
   for (let i=0;i<=100;i++) {
     const signal=i/100;
-    const swell=1+.6*signal;
-    for (const [id, size, radius] of [[1,swell,.64*swell],[3,1,.86+.07*signal]]) {
-      const fit=holdBubbleScale(id,size,{x:radius,y:radius,z:radius});
-      assert.ok(reefSizes[id].radius*fit <= .96*radius+1e-9);
-    }
+    const radius=.86+.07*signal, fit=holdBubbleScale(3,1,{x:radius,y:radius,z:radius});
+    assert.ok(reefSizes[3].radius*fit <= .96*radius+1e-9);
+    // The bubble makes room for the ball, and no more than that.
+    const room=puffBubble(signal);
+    assert.equal(holdBubbleScale(1,1,{x:room,y:room,z:room}),1);
+    assert.ok(puffRadius(signal) <= .96*room+1e-9 && room < puffRadius(signal)/.96+.02);
   }
+  assert.ok(puffBubble(1) < 1.16*puffBubble(0));
 });
 
 test("the enlarged bodies have clearance on the routes, with room to retreat at the den", () => {

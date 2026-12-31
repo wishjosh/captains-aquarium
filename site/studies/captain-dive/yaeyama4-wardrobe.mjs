@@ -1,10 +1,12 @@
 // Dress the cloned Nagi rig in its bind pose. Keep the hands, sleeves, shoes and joint weights.
 // The replacement faces, hair, hats and clothes go into that same skin, with no extra draw.
-import { T } from "./yaeyama-view.mjs?v=kid66";
-import { paint as P } from "./palette.mjs?v=kid66";
+import { T } from "./yaeyama-view.mjs?v=kid67";
+import { paint as P } from "./palette.mjs?v=kid67";
 
 const L = P.okinawaLife, H = P.okinawaHands;
 const colour = value => new T.Color(value);
+// How much longer a grown-up's upper arm and forearm are than the child's: the haenyeo's measure.
+export const ARM = 1.18;
 // Height, head radius, warmth, top, bottoms, trim, shoes, hat (if worn).
 export const wardrobe = [
   [1.23, .100,  .11, L.clam.lips[2].main, P.den.mouth, P.coral, P.coral],
@@ -14,6 +16,24 @@ export const wardrobe = [
   [ .97, .109, -.13, P.mint, P.den.mouth, P.paper, P.deep, L.cleaner.side],
   [ .73, .143,  .17, P.coral, P.den.cap, P.butter, P.butter, P.kelp[0]],
 ];
+
+// The bones of a grown-up's arms are moved apart (yaeyama4-villager.mjs). Draw the skin and the sleeves out along them.
+function sleeves(mesh) {
+  const { bones, boneInverses } = mesh.skeleton, at = {}, limbs = {}, own = new T.Matrix4(), off = new T.Vector3(), from = new T.Vector3();
+  bones.forEach((b,i) => { at[b.name] = new T.Vector3().setFromMatrixPosition(own.copy(boneInverses[i]).invert()); });
+  for (const s of ["l","r"]) for (const [a,b] of [["upperarm_","lowerarm_"],["lowerarm_","hand_"]]) {
+    const way = at[b+s].clone().sub(at[a+s]), long = way.length();
+    limbs[bones.findIndex(o => o.name === a+s)] = { at:at[a+s], way:way.normalize(), long };
+  }
+  return (v,joints,weights) => {
+    from.copy(v); off.set(0,0,0);
+    for (let j=0; j<4; j++) {
+      const limb = limbs[joints.getComponent(j)], w = weights.getComponent(j);
+      if (limb && w) off.addScaledVector(limb.way,w*(ARM-1)*T.MathUtils.clamp(from.sub(limb.at).dot(limb.way),0,limb.long)), from.copy(v);
+    }
+    v.add(off);
+  };
+}
 
 // The source's vertex colours identify its panels and supply the base skin, hair and ink.
 function body(mesh, add, who, skin, shirt, shorts, trim, shoes) {
@@ -28,6 +48,7 @@ function body(mesh, add, who, skin, shirt, shorts, trim, shoes) {
   const { position:p, color, normal, skinIndex, skinWeight } = g.attributes;
   const remap = new Int32Array(p.count).fill(-1), v = new T.Vector3(), n = new T.Vector3(), c = colour();
   const index = [], joints = new T.Vector4(), weights = new T.Vector4(), accent = colour(trim);
+  const lengthen = who < 3 ? sleeves(mesh) : null;
   for (let k=0; k<g.index.count; k+=3) {
     const first = g.index.getX(k), key = c.fromBufferAttribute(color,first).getHexString();
     const shade = swatches[key];
@@ -60,7 +81,14 @@ function body(mesh, add, who, skin, shirt, shorts, trim, shoes) {
           if (key === "f2b84b" && (who === 0 || who === 2)) tint = accent;
         }
         if (who === 2 && key === "5677b0") v.x *= 1 - .09*T.MathUtils.smoothstep(v.y,.305,.409);
-        remap[i] = add(v,n,tint,joints.fromBufferAttribute(skinIndex,i),weights.fromBufferAttribute(skinWeight,i));
+        if (who === 1 && (key === "5677b0" || key === "48659a")) {
+          // Bent over the wash stone, the shirt folds past the belt: the top of the shorts goes further in under it.
+          const under = T.MathUtils.smoothstep(v.y,.415,.455);
+          v.x *= 1 - .15*under; v.z *= 1 - .35*under; v.y -= .012*under;
+        }
+        joints.fromBufferAttribute(skinIndex,i); weights.fromBufferAttribute(skinWeight,i);
+        lengthen?.(v,joints,weights);
+        remap[i] = add(v,n,tint,joints,weights);
       }
       index.push(remap[i]);
     }
@@ -68,8 +96,9 @@ function body(mesh, add, who, skin, shirt, shorts, trim, shoes) {
   return index;
 }
 
-export function dress(mesh, who) {
-  const [,radius,warmth,shirt,shorts,trim,shoes,hat] = wardrobe[who];
+// `clothes`: top, bottoms, trim, shoes and hat of someone else with the body of `who`.
+export function dress(mesh, who, clothes) {
+  const [,radius,warmth,...own] = wardrobe[who], [shirt,shorts,trim,shoes,hat] = clothes ?? own;
   const skin = colour(0xd8874a).lerp(colour(warmth<0 ? P.text : P.sand),Math.abs(warmth));
   const hair = who === 0 ? colour(P.paper).lerp(colour(P.cloud),.4) : colour(0x4b3a34).multiplyScalar([1,.53,.75,1.1,.84,1.35][who]);
   const ink = colour(0x33261f), brow = who === 0 ? colour(P.den.wall) : hair;
@@ -156,17 +185,18 @@ export function dress(mesh, who) {
     }
   }
 
-  // The flared skirt follows both thighs as the grandmother sits or crouches.
+  // The flared skirt goes over both thighs as the grandmother sits, bends at the knees and hangs down before the shins.
+  // Each ring: its height, half its width and depth, how much of it goes with the legs, and of that with the shins.
   if (who === 0) {
     const start = positions.length/3, count = 20;
-    const rings = [[.148,.178,.115,1],[.17,.175,.112,1],[.26,.155,.105,1],[.36,.132,.102,.63],[.434,.099,.087,0]];
-    rings.forEach(([y,w,d,leg],row) => {
+    const rings = [[.148,.178,.115,1,1],[.17,.175,.112,1,1],[.212,.166,.109,1,.8],[.246,.158,.106,1,.36],[.30,.147,.104,1,0],[.36,.132,.102,.63,0],[.434,.099,.087,0,0]];
+    rings.forEach(([y,w,d,leg,shin],row) => {
       for (let i=0; i<count; i++) {
         const a = i*2*Math.PI/count, x = Math.sin(a), z = Math.cos(a);
         const left = .14+.72*T.MathUtils.smoothstep(x,-.8,.8);
         v.set(w*x,y,d*z); n.set(x,-.22,z*w/d).normalize();
-        add(v,n,colour(row===0 ? P.den.cap : shorts),[joints.pelvis,joints.thigh_l,joints.thigh_r,0],
-          [1-leg,leg*left,leg*(1-left),0]);
+        add(v,n,colour(row===0 ? P.den.cap : shorts),shin ? [joints.thigh_l,joints.thigh_r,joints.calf_l,joints.calf_r] : [joints.pelvis,joints.thigh_l,joints.thigh_r,0],
+          shin ? [(1-shin)*left,(1-shin)*(1-left),shin*left,shin*(1-left)] : [1-leg,leg*left,leg*(1-left),0]);
         if (row) {
           const a = start+row*count+i, b = start+row*count+(i+1)%count;
           indices.push(a-count,b-count,a,b-count,b,a);

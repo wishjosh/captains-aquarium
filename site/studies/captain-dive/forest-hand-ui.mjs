@@ -1,10 +1,11 @@
-import { measureLine, readLeaf } from "./forest-hand-rules.mjs?v=kid66";
+import { measureLine, readLeaf } from "./forest-hand-rules.mjs?v=kid67";
 
-import { forestPullStep, helpPull, newForestPull, newPullHelp, pullBeatAt, pullVibration, releaseTime } from "./far-pull-rules.mjs?v=kid66";
+import { forestPullStep, helpPull, newForestPull, newPullHelp, pullBeatAt, pullVibration, releaseTime } from "./far-pull-rules.mjs?v=kid67";
 
 const svgNS = "http://www.w3.org/2000/svg";
 const empty = () => ({ x: 0, y: 0, amount: 0 });
-export function forestHands(hud, canvas, start, finish, audio) {
+// `ready`: whether the captain has the net in his hands. What the finger does before that counts, and shows once he has it.
+export function forestHands(hud, canvas, start, finish, audio, ready = () => true) {
   const work = document.createElement("button"), guide = document.createElementNS(svgNS, "svg"), tip = document.createElement("span");
   const hand = document.createElementNS(svgNS, "path"), road = document.createElementNS(svgNS, "path"), read = document.createElementNS(svgNS, "path");
   const ticks = document.createElementNS(svgNS, "path"), length = document.createElement("output");
@@ -85,7 +86,7 @@ export function forestHands(hud, canvas, start, finish, audio) {
   work.addEventListener("contextmenu", e => e.preventDefault());
   window.addEventListener("blur", end);
   function updateNet(dt) {
-    if (beat) {
+    if (beat && ready()) {
       beat.age += dt;
       if (!beat.played && beat.age >= releaseTime) {
         beat.played = true;
@@ -103,7 +104,7 @@ export function forestHands(hud, canvas, start, finish, audio) {
       if (pointer == null) forestPullStep(state, 0, 0, true);
     }
     effort = taps = 0;
-    audio.update(state.amount < 1 ? state.tension * .68 : 0, false);
+    audio.update(state.amount < 1 && ready() ? state.tension * .68 : 0, false);
     return false;
   }
   function drawNet(from, x, y) {
@@ -172,8 +173,8 @@ export function forestHands(hud, canvas, start, finish, audio) {
     const at = inBox({ x, y }, Math.min(h * .4, top + 26));
     let label = "감태 밑동에서 끝까지 올려요";
     if (pulling()) {
-      if (state.amount >= 1) label = "그물이 풀렸어요!";
-      else if (!state.armed) label = "놓고 다시 당겨요.";
+      if (state.amount >= 1 && ready()) label = "그물이 풀렸어요!";
+      else if (state.amount < 1 && !state.armed) label = "놓고 다시 당겨요.";
       else if (help.age >= 5 && pointer == null && state.tension === 0) label = "톡톡 눌러도 돼요.";
       else label = "그물을 잡아당겨요.";
     }

@@ -1,8 +1,8 @@
 // Two leaves change hands in the boat at night. Sils' leaf is the lake through the day: its last cell, the night, is drawn here by hand. Then Jin's
 // leaf, the tides of Yaeyama, goes over to Sils, and the four cells laid on one another are leafed through: the golden flock goes round the lake.
-import { paperStage, leaf, font } from "./sea-paper.mjs?v=kid66";
-import { drawLake, inLake } from "./palau-frame-lake.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { paperStage, leaf, font } from "./sea-paper.mjs?v=kid67";
+import { drawLake, inLake } from "./palau-frame-lake.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const NOTE = paint.palauNote, clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 const words = { draw: "밤의 호수에 해파리를 그려요", more: "호수 곳곳에 콕콕 찍어요", drawn: "다 그렸어요", give: "내 물때 그림을 실스에게 건네요", flip: "그림을 옆으로 넘겨 봐요", turned: "해파리의 하루가 한 바퀴 돌았어요!", go: "다음으로",
@@ -27,6 +27,11 @@ export async function open(host, { reduced = false, onDone, onLeave, audio } = {
   const card = () => { const w = wide() ? 210 : Math.min(paper.w * .56, 230); return { w, h: w * .74, x: paper.w * (wide() ? .3 : .5), y: paper.h - (wide() ? 90 : 130) }; };
   const done = paper.action(words.drawn, () => { if (part !== "draw") return; part = "back"; k = 1; done.hidden = true; stage.cue("signal"); });
   const go = paper.action(words.go, () => { go.hidden = true; onDone?.({ dots }); });
+  // The finger that shows how. A touch puts it away; it comes back when the hand lets go and the part is still to do.
+  const hints = {
+    give: () => stage.hint(() => { const c = card(); return { x: c.x, y: c.y }; }, () => { const c = card(); return { x: c.x, y: c.y - paper.h * .28 }; }),
+    flip: () => stage.hint(() => ({ x: paper.w * .66, y: paper.h * .5 }), () => ({ x: paper.w * .34, y: paper.h * .5 })),
+  };
   function put(hand) {
     const b = big(), x = (hand.x - b.x) / b.w, y = (hand.y - b.y) / b.h;
     if (!inLake(x, y) || dots.length >= MOST || dots.some(([a, c]) => Math.hypot((a / 99 - x) * 1.55, c / 99 - y) < .055)) return;
@@ -47,12 +52,12 @@ export async function open(host, { reduced = false, onDone, onLeave, audio } = {
       if (part === "give" && mine.held) { mine.x += dx; mine.y = Math.min(20, mine.y + dy); if (mine.y < -paper.h * .24) { part = "given"; mine.held = false; stage.cue("signal"); } }
       if (part === "flip" || part === "turned") { far += Math.abs(dx); t = (t + Math.abs(dx) / (paper.w * .24)) % CELLS; }
     },
-    drop() { mine.held = false; },
+    drop() { if (mine.held || part === "flip") hints[part]?.(); mine.held = false; },
     frame(dt, time) {
       if (part === "draw") stage.say(dots.length ? words.more : words.draw);
-      if (part === "back") { k = Math.max(0, k - dt * (reduced ? 9 : 1.6)); if (!k) { part = "give"; stage.say(words.give); stage.hint(() => { const c = card(); return { x: c.x, y: c.y }; }, () => { const c = card(); return { x: c.x, y: c.y - paper.h * .28 }; }); } }
+      if (part === "back") { k = Math.max(0, k - dt * (reduced ? 9 : 1.6)); if (!k) { part = "give"; stage.say(words.give); hints.give(); } }
       if (part === "give" && !mine.held) { mine.x += -mine.x * Math.min(1, dt * 8); mine.y += -mine.y * Math.min(1, dt * 8); }
-      if (part === "given") { mine.given = Math.min(1, mine.given + dt * (reduced ? 9 : 1.3)); if (mine.given === 1) { part = "flip"; t = 0; stage.say(words.flip); stage.hint(() => ({ x: paper.w * .66, y: paper.h * .5 }), () => ({ x: paper.w * .34, y: paper.h * .5 })); } }
+      if (part === "given") { mine.given = Math.min(1, mine.given + dt * (reduced ? 9 : 1.3)); if (mine.given === 1) { part = "flip"; t = 0; stage.say(words.flip); hints.flip(); } }
       if (part === "flip") { seen.add(Math.floor(t)); if (far > paper.w * .9 && seen.size === CELLS) { part = "turned"; stage.say(words.turned, true); stage.cue("signal"); go.hidden = false; } }
       // Once leafed through, it goes on by itself.
       if (part === "turned") { turned += dt; if (!reduced && !stage.hand.held) t = (t + dt * .62) % CELLS; }

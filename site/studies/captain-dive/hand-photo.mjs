@@ -1,11 +1,14 @@
-import { focusFrame, focusTime, photoInstructions, releasePhoto } from "./hand-photo-rules.mjs?v=kid66";
+import { focusFrame, focusTime, photoInstructions, releasePhoto } from "./hand-photo-rules.mjs?v=kid67";
 
-export function handPhoto(hud, button, { start = () => true, accepts = () => true, guide = () => true } = {}) {
+// Seconds to bring the camera up from the belt, and to put it away. The picture itself keeps its own time.
+const RAISE = .42, LOWER = .4;
+
+export function handPhoto(hud, button, { start = () => true, accepts = () => true, guide = () => true, over: always = false } = {}) {
   if (!document.getElementById("hand-photo-style")) {
     const css = document.createElement("link");
     css.id = "hand-photo-style";
     css.rel = "stylesheet";
-    css.href = new URL("./hand-photo.css?v=kid66", import.meta.url);
+    css.href = new URL("./hand-photo.css?v=kid67", import.meta.url);
     document.head.append(css);
   }
   const frame = document.createElement("div"), tip = document.createElement("span");
@@ -58,7 +61,7 @@ export function handPhoto(hud, button, { start = () => true, accepts = () => tru
     return { top, bottom };
   }
   function paint(dt) {
-    const { target, valid, width, height, wide, subjectBottom } = sample;
+    const { target, valid, width, height, wide, subjectBottom, over } = sample;
     const hw = hud.clientWidth, hh = hud.clientHeight, need = focusTime(misses);
     age = Math.min(need, age + dt);
     const progress = need === 0 ? 1 : age / need;
@@ -70,7 +73,7 @@ export function handPhoto(hud, button, { start = () => true, accepts = () => tru
     const size = Math.min(width, wide ? hw - 24 : hw * .49);
     const extent = focusFrame(center, hw, hh, progress, size);
     const bounds = clearSpace(extent.x, extent.w, hh);
-    const box = focusFrame(center, hw, hh, progress, size, { ...bounds, subjectHeight: height });
+    const box = focusFrame(center, hw, hh, progress, size, { ...bounds, subjectHeight: height, over });
     const inFrame = box.fits && (subjectBottom == null || subjectBottom <= box.y + box.h / 2 - 5);
     if (ready && (!valid || !inFrame)) missedWindows++;
     ready = !!valid && inFrame && progress >= 1;
@@ -117,7 +120,7 @@ export function handPhoto(hud, button, { start = () => true, accepts = () => tru
     get pose() { return pose; },
     get help() { return Math.max(misses, missedWindows); },
     press() { return owner === -1 || begin(-1); },
-    step(dt, target, { enabled, valid = enabled, width = 120, height, wide = false, subject, subjectBottom } = {}) {
+    step(dt, target, { enabled, valid = enabled, width = 120, height, wide = false, subject, subjectBottom, over = always } = {}) {
       if (subject !== group) {
         cancel();
         group = subject;
@@ -125,9 +128,9 @@ export function handPhoto(hud, button, { start = () => true, accepts = () => tru
       }
       if (!enabled || !target) cancel();
       const held = owner != null;
-      pose = held ? Math.min(1, pose + dt * 6) : Math.max(0, pose - dt * 7);
+      pose = held ? Math.min(1, pose + dt / RAISE) : Math.max(0, pose - dt / LOWER);
       show(enabled && target && !released);
-      if (enabled && target) sample = { target, valid, width, height, wide, subjectBottom };
+      if (enabled && target) sample = { target, valid, width, height, wide, subjectBottom, over };
       if (held) paint(dt);
       // The last drawn frame is the cue the hand saw when it lifted. The next
       // animation frame can close the window before the scene consumes the shot.

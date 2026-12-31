@@ -1,14 +1,14 @@
 // The open sea of the turtle, looked down on from a fixed side like chapters one to four:
 // the same slant, height and width, and a view that follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid66";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid66";
-import { SwimCamera } from "./kid-camera.mjs?v=kid66";
-import { createTurtle } from "./far-turtle.mjs?v=kid66";
-import { brighten, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid66";
-import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid66";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid66";
+import { T, makeBreath } from "./reef-world.mjs?v=kid67";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid67";
+import { SwimCamera } from "./kid-camera.mjs?v=kid67";
+import { createTurtle } from "./far-turtle.mjs?v=kid67";
+import { brighten, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid67";
+import { foam, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { SEA, SLANT, coursePoint, onScreenPlane, photoView } from "./far-turtle-swim.mjs?v=kid67";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid67";
 
 export const TURTLE_SIZE = 1.9;
 const OFFSET = [0, 13.6, 13.6 * SLANT], PHOTO = [480, 288];
@@ -155,7 +155,7 @@ export function turtleSea({ renderer, canvas, captain, keep }) {
     eye.position.copy(center).add(offset);
     eye.lookAt(center);
     eye.updateMatrixWorld();
-    Object.assign(actor, p, { air: 1, pose: 1, deck: false, shining: cameraPose > 0 });
+    Object.assign(actor, p, { air: 1, pose: 1, deck: false, shining: cameraPose > 0, treads: cameraPose > 0 });
     captain.root.scale.setScalar(CAPTAIN.scale);
     captain.draw(actor, time, dt, 1, 0);
     if (cameraPose) cameraGesture(T, captain, cameraPose);

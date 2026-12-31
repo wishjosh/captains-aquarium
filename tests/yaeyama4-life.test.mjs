@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { T } from "../site/studies/captain-dive/yaeyama-view.mjs?v=kid66";
-import { loadLife4 } from "../site/studies/captain-dive/yaeyama4-life.mjs?v=kid66";
-import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid66";
+import { T } from "../site/studies/captain-dive/yaeyama-view.mjs?v=kid67";
+import { loadLife4 } from "../site/studies/captain-dive/yaeyama4-life.mjs?v=kid67";
+import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid67";
 
 globalThis.ProgressEvent ??= class extends Event {
   constructor(type, more) { super(type); Object.assign(this, more); }
@@ -119,13 +119,18 @@ test("villager silhouettes differ in the mesh and every outfit follows all five 
       assert.ok(Math.abs(bounds.min.y/n.userData.height)<.016,who+" "+pose);
       if (pose==="stand") {
         heights.push(bounds.max.y);
-        assert.ok(who===0 ? world(n,"Head").z>.035 : world(n,"Head").z<.02);
+        // Nobody stoops, the grandmother least of all.
+        assert.ok(world(n,"Head").z<.02);
       }
       if (pose==="wash") {
         const a = world(n,"index_03_l"), b = world(n,"index_03_r");
         assert.ok(a.y<.10 && a.z>.22 && a.distanceTo(b)<.08);
       }
-      if (pose==="sit") assert.ok(world(n,"pelvis").y<.12);
+      if (pose==="sit") {
+        // She sits on a stone, the others on the ground.
+        const hips = world(n,"pelvis").y;
+        assert.ok(who ? hips<.12 : hips>.15 && hips<.25,who+" "+hips);
+      }
     }
     n.userData.dispose();
   }
@@ -183,6 +188,92 @@ test("feet stay grounded, the walk alternates, fingers meet low in front and the
     if (pose==="sit") assert.ok(world(n,"pelvis").y<.12 && world(n,"foot_l").z>.26);
     if (pose==="look") assert.ok(world(n,"Head").z>.018);
     if (pose==="stand") assert.ok(Math.abs(world(n,"Head").y-tall)<.01);
+  }
+  n.userData.dispose();
+});
+
+// Walks along +Z at `speed(second)` and reports, for each frame, the heel and the toes of both soles and how far the legs turned since the frame before.
+function stroll(who, seconds, speed, seen) {
+  const n = make("villager",{who}), legs = ["thigh_l","calf_l","foot_l","thigh_r","calf_r","foot_r"].map(k => n.userData.bones[k]);
+  let was = null, last = null;
+  step(n,"stand");
+  // Under the heel and under the toes, as the foot sees them.
+  const under = ["l","r"].map(s => {
+    // The feet may be turned out a little as the person stands.
+    const foot = n.userData.bones["foot_"+s], way = n.userData.bones["ball_"+s].getWorldPosition(new T.Vector3()).sub(foot.getWorldPosition(new T.Vector3())).setY(0).normalize();
+    return [-.045,.1].map(z => foot.worldToLocal(foot.getWorldPosition(new T.Vector3()).setY(0).addScaledVector(way,z*n.userData.height)));
+  });
+  for (let i=0;i<seconds*60;i++) {
+    const v = speed(i/60);
+    n.position.z += v/60;
+    n.userData.update(1/60,v ? "walk" : "stand");
+    n.updateMatrixWorld(true);
+    const soles = ["l","r"].map((s,k) => under[k].map(at => n.userData.bones["foot_"+s].localToWorld(at.clone())));
+    const turns = legs.map(b => b.quaternion.clone());
+    seen({ t:i/60, tall:n.userData.height, soles, last, turn:was ? Math.max(...turns.map((q,k) => q.angleTo(was[k]))) : 0 });
+    was = turns; last = soles;
+  }
+  n.userData.dispose();
+  return n.position.z;
+}
+
+test("a foot that is down stays where it was set, at the pace of everyone who walks", () => {
+  for (const [who,v] of [[2,.62],[4,1.2],[4,2.4],[2,.9]]) {
+    let slid = 0, up = 0, frames = 0, high = 0;
+    const gone = stroll(who,6,() => v,({ t,tall,soles,last }) => {
+      if (t<1) return;
+      // How far the point that stands on the sand moves along it. The foot that stands is the one that moves least.
+      const moved = soles.map((sole,i) => Math.min(...sole.map((at,k) => at.y<.008*tall ? Math.hypot(at.x-last[i][k].x,at.z-last[i][k].z) : Infinity)));
+      slid += Math.min(...moved); frames++;
+      up += +moved.includes(Infinity);
+      high = Math.max(high,...soles.map(sole => Math.min(...sole.map(at => at.y))/tall));
+    });
+    assert.ok(slid/(gone*5/6)<.02,who+" at "+v+" slides "+(slid/(gone*5/6)).toFixed(3));
+    // The other one is lifted, not dragged.
+    assert.ok(up/frames>.3 && high>.012,who+" at "+v+" "+up/frames+" "+high);
+  }
+});
+
+test("the legs go over from standing to walking and back without a jump", () => {
+  const most = 32*Math.PI/180;
+  for (const pause of [.1,.35,1.5]) for (const [who,v] of [[2,.62],[4,2.4]]) {
+    let worst = 0, end = null, start = null;
+    stroll(who,5,t => t<.5 || t>=2 && t<2+pause || t>3.8 ? 0 : v,({ turn,soles }) => { worst = Math.max(worst,turn); end = soles; start ??= soles; });
+    assert.ok(worst<most,who+" pause "+pause+" "+(worst*180/Math.PI).toFixed(1));
+    // Both feet are home: to each other as they stood before.
+    const apart = soles => soles[0][0].clone().sub(soles[1][0]);
+    assert.ok(apart(end).distanceTo(apart(start))<.1,"home by "+apart(end).distanceTo(apart(start)));
+  }
+});
+
+test("grown-ups have a grown-up's arms and the children the captain's", () => {
+  for (let who=0;who<6;who++) {
+    const n = make("villager",{who});
+    step(n,"stand");
+    const [a,b,c] = ["upperarm_l","lowerarm_l","hand_l"].map(k => world(n,k));
+    const share = (a.distanceTo(b)+b.distanceTo(c))/a.y;
+    assert.ok(who<3 ? share>.40 && share<.43 : share>.355 && share<.375,who+" "+share.toFixed(3));
+    n.userData.dispose();
+  }
+});
+
+test("the grandmother sits up straight and her skirt lies over both knees", () => {
+  const n = make("villager",{who:0}), mesh = meshes(n)[0], v = new T.Vector3();
+  step(n,"sit",90);
+  assert.ok(Math.abs(world(n,"Head").z-world(n,"pelvis").z)<.06);
+  for (const side of ["l","r"]) {
+    const knee = world(n,"calf_"+side), foot = world(n,"foot_"+side), wrist = world(n,"hand_"+side);
+    assert.ok(knee.z>.1 && knee.y>foot.y+.08 && Math.abs(foot.y-.066)<.02);
+    // The hands rest on the knees.
+    assert.ok(wrist.distanceTo(knee)<.2 && wrist.y>knee.y,side+" "+wrist.toArray()+" "+knee.toArray());
+    let above = 0, hem = 1;
+    for (let i=0;i<mesh.geometry.attributes.position.count;i++) {
+      const w = mesh.geometry.attributes.skinIndex.getX(i), bone = mesh.skeleton.bones[w].name;
+      if (!/thigh|calf/.test(bone)) continue;
+      mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld).divideScalar(n.userData.height);
+      if (Math.hypot(v.x-knee.x,v.z-knee.z)<.08) { above = Math.max(above,v.y-knee.y); hem = Math.min(hem,v.y); }
+    }
+    assert.ok(above>.02 && hem<knee.y-.03,side+" "+above+" "+hem);
   }
   n.userData.dispose();
 });

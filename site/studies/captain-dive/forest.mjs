@@ -1,33 +1,33 @@
 // Looking after the kelp forest of the white rock. The sea, the captain, the stick, the name
 // and the one button are those of the urchin game and of chapter three's camera.
-import { createWorld } from "./reef-world.mjs?v=kid66";
-import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid66";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid66";
-import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid66";
-import { zAt } from "./reef-sea.mjs?v=kid66";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid66";
-import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid66";
-import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid66";
-import { restoreScenery } from "./reef-robot.mjs?v=kid66";
-import { setBuoyAboard } from "./reef-boat.mjs?v=kid66";
-import { sailingSignal } from "./reef-boat-light.mjs?v=kid66";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid66";
-import { createCall } from "./reef-call.mjs?v=kid66";
-import { backCloses } from "./reef-guide-view.mjs?v=kid66";
-import { urchinStore } from "./urchin-rules.mjs?v=kid66";
-import { kelpGarden } from "./urchin-view.mjs?v=kid66";
-import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, sites, words } from "./forest-rules.mjs?v=kid66";
-import { forestProps, icons, kelpForest, levelsOf, measuringFrond, round } from "./forest-view.mjs?v=kid66";
-import { drawForestMap } from "./forest-note.mjs?v=kid66";
-import { visit } from "./jeju-visit.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { handPhoto } from "./hand-photo.mjs?v=kid66";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid66";
-import { bracePullFeet } from "./far-pull-pose.mjs?v=kid66";
-import { forestHands } from "./forest-hand-ui.mjs?v=kid66";
-import { MEASURE_SPAN, plantInCurrent } from "./forest-hand-rules.mjs?v=kid66";
-import { ARC, EDGE, WAYS, glideStep, reachPose, seedlingLean, standFor, standOff, wayRound } from "./reef-restore-hands.mjs?v=kid66";
-import { handWork } from "./reef-restore-work.mjs?v=kid66";
+import { createWorld } from "./reef-world.mjs?v=kid67";
+import { bareRocks, edgeMark, faceSubject, nearStep, TAG } from "./reef-compare.mjs?v=kid67";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid67";
+import { boatPlace, CAPTAIN, fishPlace, newPatrol, newSwimmer, rocks, routeDepth, slideRocks, smooth, swim } from "./reef-motion.mjs?v=kid67";
+import { zAt } from "./reef-sea.mjs?v=kid67";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid67";
+import { AIM, steerFine, stickMode, swimGain } from "./reef-aim.mjs?v=kid67";
+import { outcrops, restoreSites, restoreStore } from "./reef-restore-state.mjs?v=kid67";
+import { restoreScenery } from "./reef-robot.mjs?v=kid67";
+import { setBuoyAboard } from "./reef-boat.mjs?v=kid67";
+import { sailingSignal } from "./reef-boat-light.mjs?v=kid67";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid67";
+import { createCall } from "./reef-call.mjs?v=kid67";
+import { backCloses } from "./reef-guide-view.mjs?v=kid67";
+import { urchinStore } from "./urchin-rules.mjs?v=kid67";
+import { kelpGarden } from "./urchin-view.mjs?v=kid67";
+import { FIELD, forestAfter, forestFull, forestOpen, forestStore, guests, jobNames, planVisit, radioLine, sites, words } from "./forest-rules.mjs?v=kid67";
+import { forestProps, icons, kelpForest, levelsOf, measuringFrond, round } from "./forest-view.mjs?v=kid67";
+import { drawForestMap } from "./forest-note.mjs?v=kid67";
+import { visit } from "./jeju-visit.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { handPhoto } from "./hand-photo.mjs?v=kid67";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid67";
+import { bracePullFeet } from "./far-pull-pose.mjs?v=kid67";
+import { forestHands } from "./forest-hand-ui.mjs?v=kid67";
+import { MEASURE_SPAN, NET, netWay, plantInCurrent } from "./forest-hand-rules.mjs?v=kid67";
+import { ARC, EDGE, WAYS, armsOut, glideStep, reachPose, seedlingLean, settleStep, standFor, standOff, wayRound } from "./reef-restore-hands.mjs?v=kid67";
+import { handWork } from "./reef-restore-work.mjs?v=kid67";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search), trial = query.get("try") === "1";
@@ -51,7 +51,7 @@ async function open() {
   const world = await createWorld(canvas, false, true, bareRocks);
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("./forest-hands.css?v=kid66", import.meta.url);
+  css.href = new URL("./forest-hands.css?v=kid67", import.meta.url);
   document.head.append(css);
   const store = forestStore(storage), audio = new CaptureAudio();
   // A later day of the forest, straight from the address. Trials only.
@@ -112,18 +112,22 @@ async function open() {
   let stage = "play", time = 0, last = performance.now(), player, plan, touch = null, x = 0, z = 0;
   let saidUntil = 0, endAge = 0, view = null, wake = 0, began = false, encounter = null, doing = null, printLeft = 0, planted = 0;
   let shown = levelsOf(record), since = [], fresh = [], newcomers = [], from = null, to = null, flashAge = 9, shot = null;
+  // `parting`: the pose he leaves a job in, let go over a moment. `gaze`: where the picture stays while he swims to a net,
+  // so that the net and its ring do not slide from under the finger; then it goes over to him.
+  let parting = null, gaze = null;
   const leaders = new Map();
   const keys = new Set();
   const onScreen = p => world.onRadarPlane(p, player.y);
   const depth = p => -routeDepth(p.z, p.x);
-  const aim = handPhoto(hud, button, {
+  const aim = handPhoto(hud, button, { over: true,
     accepts: () => encounter?.spot.kind === "s",
     start() { audio.unlock(); letGo(); return true; },
   });
-  const hands = forestHands(hud, canvas, job => !doing || doing.job === job ? startJob(job) : false, finishJob, audio);
+  const hands = forestHands(hud, canvas, job => !doing || doing.job === job ? startJob(job) : false, finishJob, audio,
+    () => !(doing?.grip < 1));
   const rootBeds = tags.map(() => { const bed = new world.T.Group(); world.scene.add(bed); return bed; });
   const plant = handWork(world, hud, rootBeds, `<svg viewBox="-52 -52 104 104" aria-hidden="true">${round}${icons.p}</svg><b>꾹 눌러 심어요</b>`);
-  const palm = new world.T.Vector3(), elbow = new world.T.Vector3();
+  const palm = new world.T.Vector3(), elbow = new world.T.Vector3(), helmet = new world.T.Vector3();
   for (const guest of record.guests) leaders.set(guest.s, settle(guest, false));
 
   const calls = createCall({ back: backCloses(), stop: letGo });
@@ -162,7 +166,7 @@ async function open() {
     fresh = [];
     newcomers = [];
     began = false;
-    doing = encounter = view = shot = null;
+    doing = encounter = view = shot = parting = gaze = null;
     planted = 0;
     aim.cancel();
     hands.draw(null);
@@ -195,16 +199,26 @@ async function open() {
     letGo();
     said.hidden = true;
     audio.cue("secured");
-    if (job.kind === "p") {
-      const stand = standFor(job, player, at => {
+    parting = null;
+    if (job.kind === "p" || job.kind === "c") {
+      const net = job.kind === "c", way = net ? netWay(0) : WAYS.kneel, edge = net ? NET.edge : EDGE;
+      const thing = net ? { x: job.x, y: job.y + NET.high - NET.low, z: job.z + NET.near } : { x: job.x, y: job.y + .1, z: job.z };
+      // A net is taken hold of from the side he comes from, but not from due south, where he would lie over it.
+      const stand = standFor(thing, player, at => {
         const test = { ...at, y: player.y };
         slideRocks(test, CAPTAIN.padding, outcrops);
         slideRocks(test, CAPTAIN.padding, rocks);
         return Math.hypot(test.x - at.x, test.z - at.z) > .04;
-      }, standOff(WAYS.kneel) + EDGE, ARC.north);
-      doing.path = wayRound(player, stand, job);
-      doing.pace = { v: 0, age: 0 };
-      doing.at = { x: job.x + Math.sin(stand.bearing) * EDGE, y: job.y + .1, z: job.z - Math.cos(stand.bearing) * EDGE };
+      }, standOff(way) + edge, net ? Math.PI - ARC.south : ARC.north);
+      Object.assign(doing, { path: wayRound(player, stand, thing), left: Infinity, ramp: 0, down: 0,
+        pace: net ? { v: Math.hypot(player.vx, player.vz), age: 0, speed: NET.speed, gain: NET.gain } : { v: 0, age: 0 },
+        at: { x: thing.x + Math.sin(stand.bearing) * edge, y: thing.y, z: thing.z - Math.cos(stand.bearing) * edge } });
+      if (net) {
+        doing.grip = 0;
+        gaze = { x: player.x, y: player.y, z: player.z };
+      }
+    }
+    if (job.kind === "p") {
       rootBeds[doing.i].position.set(job.x, job.y - .27, job.z);
       rootBeds[doing.i].visible = true;
     }
@@ -212,6 +226,7 @@ async function open() {
   }
   function finishJob() {
     const { job, i } = doing;
+    if (doing.path) parting = { ...doing, ramp: 1 };
     doing = null;
     const out = store.job(plan, job, !began);
     began = true;
@@ -314,18 +329,23 @@ async function open() {
     slideRocks(player, CAPTAIN.padding, outcrops);
     player.x = Math.max(-FIELD.x - 1.6, Math.min(FIELD.x + 1.6, player.x));
     const subject = doing?.job ?? (aim.held ? encounter?.spot : null);
-    if (subject) player.heading = faceSubject(player.heading, player, onScreen(subject), 1 - Math.exp(-dt * 11));
-    if (doing?.job.kind !== "p") return;
+    // On the way to a job he looks where he is going, and turns to it as he comes to it.
+    const ahead = doing?.path?.length && doing.left > 1.1 ? doing.path[0] : doing?.grip != null ? doing.job : subject && onScreen(subject);
+    if (subject) player.heading = faceSubject(player.heading, player, ahead, 1 - Math.exp(-dt * (doing?.path?.length ? 7 : 11)));
     const work = doing;
-    if (work.path.length) {
-      const left = glideStep(player, work.path, dt, work.pace, (p, dx, dz) => {
+    if (!work?.path) return;
+    const going = work.path.length > 0;
+    if (going) {
+      work.left = glideStep(player, work.path, dt, work.pace, (p, dx, dz) => {
         p.x += dx; p.z += dz;
         slideRocks(p, CAPTAIN.padding, outcrops);
         slideRocks(p, CAPTAIN.padding, rocks);
       });
-      if (!left) work.path.length = 0;
-      return;
+      if (!work.left) work.path.length = 0;
     }
+    settleStep(work, work.left, dt);
+    if (work.grip != null && work.down > .9) work.grip = Math.min(1, work.grip + dt / NET.take);
+    if (going || work.job.kind !== "p") return;
     work.age += dt;
     if (work.age < .28) return;
     const held = plant.press.held, before = work.amount;
@@ -450,12 +470,19 @@ async function open() {
       x: measureAt.base.x + measureAt.side * 1.85, y: measureAt.base.y + .15,
       z: measureAt.base.z + .8, side: measureAt.side,
     } : robotAim && { x: robotAim.x, y: robotAim.y + .21, z: robotAim.z };
+    // At a net and at a young kelp Buoy goes to the far side, out of the way of his arms and his helmet.
+    // It sets out once he has turned to the work: until then his head swings round where it would pass.
+    if (working && doing.path) {
+      const side = doing.at.x > doing.job.x ? -1 : 1;
+      Object.assign(robotStand, { side, x: robotStand.x + side * .3, z: robotStand.z + .35 });
+    }
     flashAge += dt;
     beds.robot.body.visible = player.y < -0.12;
     setBuoyAboard(world.scene, !beds.robot.body.visible);
     beds.robot.pose(player, dt, time, {
-      aim: robotStand, lead: false, lightOn: !!robotAim && !measureAt, flashAge, working: working || !!measureAt,
+      aim: robotStand, lead: false, lightOn: !!robotAim && !measureAt, flashAge, working: working && !(doing.ramp < 1) || !!measureAt,
       sailSignal: boat.moving ? sailingSignal(time) : undefined,
+      round: working && doing.path ? world.captain.equipment.center.getWorldPosition(helmet) : undefined,
     });
     // It carries one young kelp in a bubble for as long as there is planting to do.
     const planting = doing?.job.kind === "p" ? doing : null, bubble = beds.cargo[0], at = beds.robot.body.position;
@@ -476,52 +503,52 @@ async function open() {
       const at = world.project(home), right = world.project({ ...home, x: home.x + 1 }), fore = world.project({ ...home, z: home.z + 1 });
       const ax = right.x - at.x, ay = right.y - at.y, bx = fore.x - at.x, by = fore.y - at.y;
       const det = ax * by - ay * bx || 1;
-      shift = { x: (input.x * by - input.y * bx) / det, z: (ax * input.y - ay * input.x) / det,
-        tension: input.tension, recoil: input.recoil ?? 0 };
+      // The net gives to his hands, not to the finger alone: until he has it, it hangs still.
+      const grip = smooth(doing.grip);
+      shift = { x: (input.x * by - input.y * bx) / det * grip, z: (ax * input.y - ay * input.x) / det * grip,
+        tension: input.tension * grip, recoil: (input.recoil ?? 0) * grip };
     }
     props.draw(plan.jobs, doing && {
-      job: doing.job, u: planting ? planting.amount : input.amount,
+      job: doing.job, u: planting ? planting.amount : pulling ? input.amount * smooth(doing.grip) : input.amount,
       seed: planting?.age >= .28, lean: planting?.lean ?? 0,
       shift,
     }, since, time, at);
     plant.wave(planting?.wave ? planting.job : null, planting?.wave ?? { u: 0 });
     plant.step(dt);
-    world.follow(view ?? player, dt);
+    if (gaze && !pulling) {
+      gaze.away ??= { x: gaze.x - player.x, y: gaze.y - player.y, z: gaze.z - player.z, age: 0 };
+      const { away } = gaze, k = 1 - smooth((away.age += dt) / Math.max(.5, Math.hypot(away.x, away.z) / 3));
+      if (k > 0) Object.assign(gaze, { x: player.x + away.x * k, y: player.y + away.y * k, z: player.z + away.z * k });
+      else gaze = null;
+    }
+    world.follow(view ?? (gaze ? { ...player, x: gaze.x, y: gaze.y, z: gaze.z } : player), dt);
     showFrond(measureAt?.base, time);
     const pose = { ...player };
-    if (planting && !planting.path.length) {
-      const lean = smooth(Math.min(1, planting.age / .34));
-      Object.assign(pose, reachPose(player, planting.at, lean, lean, WAYS.kneel));
-      pose.shining = true;
+    const hold = doing?.path ? doing : parting;
+    if (hold) {
+      // Letting go, he rises out of the pose as the model takes up its swimming again.
+      const leaving = hold !== doing;
+      if (leaving && (hold.ramp -= dt / .32) <= 0) parting = null;
+      const net = hold.grip != null, in_ = smooth(hold.ramp), reaching = armsOut(hold.down) * (leaving ? in_ : 1);
+      // The hands go with the net, and the body with the hands.
+      if (shift) hold.pull = { ...shift };
+      const pull = net && hold.pull || { x: 0, z: 0, tension: 0, recoil: 0 };
+      const touch = { x: hold.at.x + pull.x, y: hold.at.y + (net ? .2 * input.amount * smooth(hold.grip) : 0), z: hold.at.z + pull.z };
+      Object.assign(pose, reachPose(player, touch, hold.down, in_, net ? netWay(pull.tension, pull.recoil) : WAYS.kneel));
+      pose.shining = !leaving;
       pose.hands = captain => {
-        for (const [side, sign] of [["l", 1], ["r", -1]]) {
-          const x = Math.cos(player.heading) * sign, z = Math.sin(player.heading) * sign;
-          palm.set(planting.at.x + x * .14, planting.at.y, planting.at.z + z * .14);
+        for (const [side, sign] of [["l", -1], ["r", 1]]) {
+          const x = Math.cos(player.heading) * sign, z = Math.sin(player.heading) * sign, wide = net ? .2 : .14;
+          palm.set(touch.x + x * wide, touch.y, touch.z + z * wide);
           elbow.set(x * .8, .45, z * .8);
-          captain.body.reach(side, palm, elbow, lean);
+          captain.body.reach(side, palm, elbow, reaching);
         }
-      };
-    } else if (pulling) {
-      const job = doing.job, lean = shift.tension;
-      const dx = player.x - job.x, dz = player.z - job.z, length = Math.hypot(dx, dz) || 1;
-      const braced = .24 * lean + .55 * shift.recoil;
-      pose.x += dx / length * braced;
-      pose.z += dz / length * braced;
-      pose.bend = -.001 - .42 * lean - .23 * shift.recoil;
-      pose.shining = true;
-      pose.hands = captain => {
-        for (const [side, sign] of [["l", 1], ["r", -1]]) {
-          const x = Math.cos(player.heading) * sign, z = Math.sin(player.heading) * sign;
-          palm.set(job.x + shift.x + x * .2, job.y + 1.12, job.z + .12 + shift.z + z * .2);
-          elbow.set(x * .75, .38, z * .75);
-          captain.body.reach(side, palm, elbow, .65 + .35 * lean);
-        }
-        bracePullFeet(captain, elbow, player.heading, lean);
+        if (net) bracePullFeet(captain, elbow, player.heading, pull.tension * in_);
       };
     } else if (aim.pose && !measure) {
-      Object.assign(pose, { shining: true, bend: .001, hands: captain => cameraGesture(world.T, captain, aim.pose) });
+      Object.assign(pose, { shining: true, treads: true, bend: .001, hands: captain => cameraGesture(world.T, captain, aim.pose) });
     }
-    if (!aim.pose || planting || measure || pulling) hideHandCamera(world.captain);
+    if (!aim.pose || hold || measure) hideHandCamera(world.captain);
     let revealFrond = false;
     if (measureAt) {
       const base = world.project(measureAt.base), captain = world.project(pose);

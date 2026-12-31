@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid66";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid66";
-import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid66";
-import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid66";
+import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid67";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid67";
+import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid67";
+import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid67";
 
 test("첫 무전은 부이 소개 승인본, 선물 무전은 대사.md 원문과 일치한다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");

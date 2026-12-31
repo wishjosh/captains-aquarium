@@ -1,15 +1,15 @@
 // The spotted lionfish (Pterois volitans). It has the body of the game's Jeju lionfish (the free Lionfish by Quaternius, CC0, as
 // lionfish-model.mjs trims it), so the two look like kin; its own are the many thin wine-dark stripes, the dots on the clear tail
 // and hind fins, the pair of horns over the eyes and the long banded feathers of the breast fins. One draw. Nose +Z, up +Y.
-import { createLionfish } from "./lionfish-model.mjs?v=kid66";
-import { sceneModule } from "../captain-dive/yaeyama-load.mjs?v=kid66";
+import { createLionfish } from "./lionfish-model.mjs?v=kid67";
+import { sceneModule } from "../captain-dive/yaeyama-load.mjs?v=kid67";
 
-const { T, PART, corners, livingMaterial } = await sceneModule(new URL("./yaeyama3-skin.mjs?v=kid66", import.meta.url));
+const { T, PART, corners, livingMaterial } = await sceneModule(new URL("./yaeyama3-skin.mjs?v=kid67", import.meta.url));
 
 const { sin, cos, abs, min, max, exp, PI } = Math;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const LION = { name: "점쏠배감펭", latin: "Pterois volitans", length: 1.5 };
-const RAYS = 11, SPINES = 13, HORN = 8, SPINE = 9;
+const RAYS = 11, SPINES = 13, SOCKET = 7, HORN = 8, SPINE = 9;
 
 // Fish space: one long, the nose at +.5. The still body of the Jeju lionfish, its eyes left out.
 function kin(asset) {
@@ -43,7 +43,7 @@ function build(asset) {
     at.forEach((p, i) => { const k = part[i], reach = k === PART.tail ? clamp((-p[2] - .24) / .26, 0, 1) : k === PART.dorsal ? clamp((p[1] - .10) / .17, 0, 1) : k === PART.anal ? clamp((-p[1] - .06) / .15, 0, 1) : 0; c.put([p[0], p[1] * (k ? 1.08 : .97), p[2]], p, [k, reach, 0, 0]); });
     c.tri(...index.map(i => i + base));
   }
-  for (const [n, b] of eyes.entries()) { const m = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), r = max(s.y, s.z) * .5, side = n ? 1 : -1; c.eye([m.x - side * (r - s.x / 2) * .75, m.y * .97 + .004, m.z], [r, r, r], { skin: [PART.eye, 0, 0, 0] }); }
+  for (const [n, b] of eyes.entries()) { const m = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), r = max(s.y, s.z) * .5, side = n ? 1 : -1; c.eyeWithRim([m.x - side * (r - s.x / 2) * .75, m.y * .97 + .004, m.z], [r, r, r], { out: [side, .1, .2], rim: [SOCKET] }); }
   // skin of a breast feather: part 1, its t, side (+-) times (its number + 1), across -1 to 1.  The web between two is part 1 as
   // well, with its t halved and `across` past 1: 2 to 3 runs from one feather to the next.
   const steps = [0, .16, .32, .46, .60, .73, .85, .94, 1];
@@ -104,7 +104,7 @@ const SHAPE = `
   {float t=clamp(.5-p.z,0.0,1.0),x0=sway(t),a=atan((sway(t+.02)-x0)/.02),c=cos(a),n=sin(a);
    p=vec3(x0+p.x*c,p.y,p.z+p.x*n);way=vec3(way.x*c-way.z*n,way.y,way.z*c+way.x*n);}`;
 const PAINT = `
-  if(part<.5||abs(part-6.0)<.4){
+  if(part<.5||abs(part-6.5)<.9){
     // Stripes of two widths by turns, leaning forward below and running through the eye on the head.
     float v=(.5-r.z)*(1.0+.0*r.y)+.10*r.y+.34*r.y*r.y,f=v*13.5,cell=floor(f),wide=mod(cell,2.0)<.5?.36:.21,d=abs(fract(f)-.5),w=max(fwidth(f),.02);
     float line=1.0-smoothstep(wide-w,wide+w,d);
@@ -112,6 +112,8 @@ const PAINT = `
     col=mix(mix(light,light2,low),deep,line*(1.0-.45*low));
     // A few white points along the side.
     vec2 q=vec2((r.z+.02)/.085,(r.y-.045+.10*(r.z-.1))/.085);q.x-=floor(q.x+.5);col=mix(col,light,dot2(q,.17)*step(-.24,r.z)*step(r.z,.16)*step(.06,abs(r.x)));
+    // The rim about its eye takes the stripes on, one step darker.
+    if(part>6.5)col=mix(col,dark2,.3)*.8;
   }
   if(part>1.5&&part<4.5){
     // Clear hind fins with rows of dark points.

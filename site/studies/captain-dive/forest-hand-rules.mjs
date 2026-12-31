@@ -1,4 +1,4 @@
-import { rootStep, waveAt } from "./reef-restore-hands.mjs?v=kid66";
+import { holdWay, rootStep, waveAt } from "./reef-restore-hands.mjs?v=kid67";
 
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 export const MEASURE_SPAN = 124;
@@ -18,6 +18,12 @@ export function measureLine(base, width, height, top) {
   const y = clamp(base.y, Math.min(top + 20, height - 40 - MEASURE_SPAN) + MEASURE_SPAN, height - 40);
   return { from: { x, y }, to: { x, y: y - MEASURE_SPAN }, side };
 }
+
+// The caught net. He swims up to it a little faster than his usual pace, takes its near edge (`edge` from its middle,
+// `low` under it) with both hands, and only then does it give: `take` is how long the fingers need to close.
+export const NET = Object.freeze({ speed: 5, gain: 16, edge: .5, low: .2, high: 1.12, near: .12, take: .1 });
+// Leaning in to take it, he straightens up against the pull and is thrown back as it gives.
+export const netWay = (tension, recoil = 0) => holdWay(.8 - .3 * tension - .28 * recoil, .2 + .2 * tension);
 
 export function plantInCurrent(amount, held, age, dt, planted, waited, pressed) {
   const wave = waveAt(age * CURRENT_PACE, planted);

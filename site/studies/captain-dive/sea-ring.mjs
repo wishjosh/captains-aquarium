@@ -1,5 +1,5 @@
 // The ring that fills beside an animal while he stays by it as it should be done. The rule of its filling is that of yaeyama-habits.mjs.
-import { RING, newRing, stepRing } from "./yaeyama-habits.mjs?v=kid66";
+import { RING, newRing, stepRing } from "./yaeyama-habits.mjs?v=kid67";
 
 // `bottom(x, z)`: the height of the ground he is on now.
 export function seaRing(meter, view, bottom) {

@@ -1,16 +1,16 @@
 // The challenge of the night: the small mandarinfish in the gaps of the quiet inner coral, after sunset. The cloth cap is drawn down over the
 // lamp, and the low light is moved slowly over the branches. In a bright or a hasty light the fish stay in their gap; where the light only
 // just reaches them and lies still, one comes out, and then the other. One picture may be taken.
-import { T, reefStage } from "./palau2-swim.mjs?v=kid66";
-import { reefFish } from "./palau2-fish.mjs?v=kid66";
-import { coralMaterial, createWater, fingers, grown, mound, wet } from "./palau2-look.mjs?v=kid66";
-import { ease, seed } from "./palau2-land.mjs?v=kid66";
-import { GAPS, MANDARIN, newPair, stepPair } from "./palau4-night-rules.mjs?v=kid66";
-import { VIEW } from "./yaeyama-view.mjs?v=kid66";
-import { lantern } from "./yaeyama3-lantern.mjs?v=kid66";
-import { seaCamera } from "./yaeyama-photo.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
-import { reefWords } from "./palau2-words.mjs?v=kid66";
+import { T, reefStage } from "./palau2-swim.mjs?v=kid67";
+import { reefFish } from "./palau2-fish.mjs?v=kid67";
+import { coralMaterial, createWater, fingers, grown, mound, wet } from "./palau2-look.mjs?v=kid67";
+import { ease, seed } from "./palau2-land.mjs?v=kid67";
+import { GAPS, MANDARIN, newPair, stepPair } from "./palau4-night-rules.mjs?v=kid67";
+import { VIEW } from "./yaeyama-view.mjs?v=kid67";
+import { lantern } from "./yaeyama3-lantern.mjs?v=kid67";
+import { seaCamera } from "./yaeyama-photo.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
+import { reefWords } from "./palau2-words.mjs?v=kid67";
 
 const words = reefWords.mandarin, FLOOR = -2.5, PITCH = VIEW.pitch;
 
@@ -88,7 +88,7 @@ export async function open(host, { reduced = false, again = false, audio, onDone
       water.draw(time);
       pair.fish.forEach((f, i) => { nodes[i].visible = f.out > .03; fish.put(nodes[i], f, dt, { speed: .7 + .5 * f.out }); });
       view();
-      if (camera.step(dt, { name: words.fish, on: pair.met && !taken, ready: pair.met && !taken, at: pair.fish[0], shot: () => ({ eye: [pair.x + .5, FLOOR + 2.7, pair.z + 2.5], look: [pair.x, FLOOR + .45, pair.z + .05], fov: 27 }), hide: [lamp], taken() { end = .01; } })) taken = true;
+      if (camera.step(dt, { name: words.fish, on: pair.met && !taken, ready: pair.met && !taken, at: pair.fish[0], over: true, shot: () => ({ eye: [pair.x + .5, FLOOR + 2.7, pair.z + 2.5], look: [pair.x, FLOOR + .45, pair.z + .05], fov: 27 }), hide: [lamp], taken() { end = .01; } })) taken = true;
       if (end && !sent && (end += dt) > .8) { sent = true; onDone?.({ met: true }); }
       stage.say(told && time < until ? told : !light.low ? words.cap : pair.met ? words.met : words.task);
     },

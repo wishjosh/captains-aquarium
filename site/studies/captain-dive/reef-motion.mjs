@@ -1,16 +1,16 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid66";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid67";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid66";
-import { DINGHY_LAYOUT, nearGunwale } from "./reef-dinghy-layout.mjs?v=kid66";
-import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs?v=kid66";
-import { clamp } from "./rules.mjs?v=kid66";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId, YELLOWTAIL_ID, GREATER_AMBERJACK_ID } from "./reef-species.mjs?v=kid66";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid67";
+import { DINGHY_LAYOUT, nearGunwale } from "./reef-dinghy-layout.mjs?v=kid67";
+import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs?v=kid67";
+import { clamp } from "./rules.mjs?v=kid67";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId, YELLOWTAIL_ID, GREATER_AMBERJACK_ID } from "./reef-species.mjs?v=kid67";
 
-import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid66";
-import { gurnardResidents } from "./reef-gurnard.mjs?v=kid66";
-import { stingrayResidents } from "./reef-stingray.mjs?v=kid66";
-import { catsharkResidents } from "./reef-catshark.mjs?v=kid66";
-import { lionfishResidents } from "./reef-lionfish.mjs?v=kid66";
+import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid67";
+import { gurnardResidents } from "./reef-gurnard.mjs?v=kid67";
+import { stingrayResidents } from "./reef-stingray.mjs?v=kid67";
+import { catsharkResidents } from "./reef-catshark.mjs?v=kid67";
+import { lionfishResidents } from "./reef-lionfish.mjs?v=kid67";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
@@ -706,7 +706,6 @@ export const DUEL = Object.freeze({
   drainPerSecond: 0.025,
   limitSeconds: 14,
   fleeSeconds: 3,
-  puffScale: 1.6,
   baitPerDive: 2,
   baitCalmSeconds: [2.2, 3.4],
   baitPuffSeconds: [0.5, 0.7],
@@ -793,7 +792,14 @@ export function duelSignal(state) {
   const progress = clamp(1 - state.remaining / cycle.warning, 0, 1);
   return cycle.speed === "sudden" ? Math.sqrt(progress) : progress;
 }
-export const duelScale = (state) => 1 + (DUEL.puffScale - 1) * duelSignal(state);
+// How far the puffer is shown blown up, from 0 to 1. A ball that keeps its eyes and fins gains less on the screen than
+// the whole fish made larger, so it runs a little ahead of the signal: the warning is never seen later than it comes.
+// Calm again, the water runs out of it in about four tenths of a second.
+export const PUFF_OUT = 9;
+export function puffShown(shown, signal, dt) {
+  const due = 1 - (1 - signal) ** 2, left = shown * Math.exp(-PUFF_OUT * dt);
+  return due >= left || left < .01 ? due : left;
+}
 
 export function advanceDuel(state, held, seconds) {
   if (state.outcome) return state;
@@ -1724,6 +1730,18 @@ export function coast(p, vx, vz, cliffs = rocks, north = LIMIT_Z, south = BOAT.s
   return { vx: vx * gain, vz: vz * gain };
 }
 
+// How a swimmer comes round to `goal`: gently for a small change, faster for a great one, and never faster than `maxDegrees`. `p.yaw` is the
+// turn he already has. Okinawa's swimmer comes round the same way (yaeyama-sea.mjs).
+export function comeRound(p, goal, dt) {
+  let gap = deltaAngle(p.heading, goal);
+  if (Math.abs(gap) > STEERING.rearLock && Math.abs(p.yaw || 0) > .2) gap = Math.sign(p.yaw) * Math.PI;
+  const limit = STEERING.maxDegrees * Math.PI / 180;
+  const rate = mix(STEERING.fine, STEERING.broad, smooth((Math.abs(gap) - STEERING.fineEnd) / STEERING.transition));
+  const wish = clamp(gap * rate, -limit, limit);
+  p.yaw = mix(p.yaw || 0, wish, blend(STEERING.rise, dt));
+  p.heading += clamp(p.yaw * dt, -Math.abs(gap), Math.abs(gap));
+}
+
 export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks,
   north = cliffs === comparisonRocks ? -15.1 : LIMIT_Z, south = 15.8, terrain = ground(cliffs)) {
   const manual = faceHeading === undefined;
@@ -1755,13 +1773,7 @@ export function swim(p, axisX, axisZ, dt, faceHeading, cliffs = rocks,
   const thrust = Math.hypot(axisX, axisZ);
   const goal = arc && thrust > .09 ? Math.atan2(axisX, -axisZ) : p.heading;
   if (arc) {
-    let gap = deltaAngle(p.heading, goal);
-    if (Math.abs(gap) > STEERING.rearLock && Math.abs(p.yaw || 0) > .2) gap = Math.sign(p.yaw) * Math.PI;
-    const limit = STEERING.maxDegrees * Math.PI / 180;
-    const rate = mix(STEERING.fine, STEERING.broad, smooth((Math.abs(gap) - STEERING.fineEnd) / STEERING.transition));
-    const wish = clamp(gap * rate, -limit, limit);
-    p.yaw = mix(p.yaw || 0, wish, blend(STEERING.rise, dt));
-    p.heading += clamp(p.yaw * dt, -Math.abs(gap), Math.abs(gap));
+    comeRound(p, goal, dt);
     axisX = Math.sin(p.heading) * thrust;
     axisZ = -Math.cos(p.heading) * thrust;
   } else p.yaw = 0;

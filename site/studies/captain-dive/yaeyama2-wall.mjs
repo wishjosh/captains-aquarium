@@ -1,20 +1,20 @@
 // The big work of the second chapter: a piece of the stone wall that the storm threw down is built again, seen cut
 // across. Three big stones go to the bottom, Nagi carrying the other side; three middle ones are turned until they fit
 // their gaps; small ones fill the chinks; and the top is pressed flat. A stone in the wrong gap rocks and rolls back.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid66";
-import { LOOK, bits, colour, pieces, put, stone as pebble } from "./yaeyama-hands-shapes.mjs?v=kid66";
-import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, pinStep, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid66";
-import { PHASES, ROCK, TURN, WALL, WEIGHT, lies, newTurn, proud, rockAt, wrongGap } from "./yaeyama2-hands-rules.mjs?v=kid66";
-import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid66";
-import { loadLife } from "./yaeyama-life.mjs?v=kid66";
-import { paint } from "./palette.mjs?v=kid66";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid67";
+import { LOOK, bits, colour, pieces, put, stone as pebble } from "./yaeyama-hands-shapes.mjs?v=kid67";
+import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, pinStep, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid67";
+import { PHASES, ROCK, TURN, WALL, WEIGHT, lies, newTurn, proud, rockAt, wrongGap } from "./yaeyama2-hands-rules.mjs?v=kid67";
+import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid67";
+import { loadLife } from "./yaeyama-life.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid67";
 
 const words = {
   big: "큰 돌을 아래에 놓아요.", mid: "중간 돌을 그 위에 올려요.", turn: "틈에 맞게 돌려요.", small: "작은 돌로 틈을 메워요.",
   lay: "꼭대기 돌은 나기가 올려요.", top: "꼭대기를 꾹꾹 눌러요.", wrong: "여기에는 맞지 않아요.", done: "돌담을 다 쌓았어요!",
 };
 // A stone in the hand is held before the wall's face, so that it never goes through the ones that are in.
-const HELD = .95, THICK = { big: .92, mid: .8, small: .66, top: .8 };
+const HELD = .95, WALK_BACK = 1.15, THICK = { big: .92, mid: .8, small: .66, top: .8 };
 // Where the stones wait on the sand: under the wall on a tall screen, on both sides of it on a wide one. [x, z]
 const BEDS = {
   tall: { big: [[1.42, 2.7], [-1.42, 2.75], [0, 3.05]], mid: [[.1, 2.3], [1.45, 2.5], [-1.35, 2.55]], small: [[.55, 2.1], [-1.5, 2.2], [1.6, 2.25], [-.5, 2.15]] },
@@ -418,12 +418,14 @@ export async function open(host, { reduced = false, again = false, onDone, onLea
       const heavy = step === "carry" && active?.look.kind === "big" && (active.state === "held" || active.up || active.state === "set") ? active : null;
       if (heavy) Object.assign(wish, { x: heavy.at.x, z: Math.max(.05, heavy.at.z - .98), bend: 1, face: 0 });
       else Object.assign(wish, { x: wide() ? 1.5 : 1.2, z: -1.3, bend: step === "lay" ? .1 : 0, face: -.35 });
-      const walk = toward(heavy ? 7 : 3.4, dt), fast = Math.hypot(wish.x - body.x, wish.z - body.z);
-      for (const key of Object.keys(body)) body[key] = mix(body[key], wish[key], walk);
-      nagi.position.set(body.x, reduced ? 0 : .05 * Math.min(1, fast * 1.5) * Math.abs(Math.sin(time * 9)), body.z);
+      const back = Math.hypot(wish.x - body.x, wish.z - body.z), go = heavy ? toward(7, dt) : back && Math.min(1, Math.min(WALK_BACK, back * 4) * dt / back);
+      // With the stone Nagi keeps up with the hand; the way back is walked sideways, at a tired child's pace.
+      for (const key of ["x", "z"]) body[key] = mix(body[key], wish[key], go);
+      for (const key of ["bend", "face"]) body[key] = mix(body[key], wish[key], toward(heavy ? 7 : 3.4, dt));
+      nagi.position.set(body.x, 0, body.z);
       nagi.rotation.y = body.face;
       const seen = active ? active.at : stones[0].at, look_ = clamp((seen.x - body.x) * .35, -.6, .6);
-      nagi.userData.update(dt, { pose: step === "done" ? "wave" : "stand", look: look_ - body.face * .3, nod: step === "done" ? -.2 : heavy ? -.3 : -.1 });
+      nagi.userData.update(dt, { pose: step === "done" ? "wave" : "stand", look: look_ - body.face * .3, nod: step === "done" ? -.2 : heavy ? -.3 : -.1, steps: true });
       reach[0] = mix(reach[0], heavy ? 1 : step === "lay" ? .8 : 0, toward(8, dt));
       if (reach[0] > .01 || body.bend > .02) {
         nagi.updateMatrixWorld(true);

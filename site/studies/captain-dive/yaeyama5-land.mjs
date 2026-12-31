@@ -14,10 +14,10 @@ export const lipAt = x => 1.55 - .05 * x * x + .36 * Math.sin(x * .7 + 2) + .2 *
 export const ends = x => ease(10.4, 7.6, Math.abs(x));
 export const inCleft = x => Math.max(0, 1 - ((x - CLEFT.x) / CLEFT.half) ** 2);
 
-// Before the cleft: where he looks in from, where the white dots are, and where Nagi stands.
+// Before the cleft: where he looks in from, where the white dots are, and where Nagi keeps, on the side he comes from.
 export const LOOK_IN = Object.freeze({ x: CLEFT.x, z: wallAt(CLEFT.x) + 1.15, reach: 1.05, wait: 1.5 });
 export const DOTS = Object.freeze({ x: CLEFT.x, y: 2.05, z: wallAt(CLEFT.x) - .75 });
-export const NAGI = Object.freeze({ x: CLEFT.x + 1.75, z: wallAt(CLEFT.x + 1.75) + 1.05, heading: -1.0 });
+export const NAGI = Object.freeze({ x: CLEFT.x - 2, z: wallAt(CLEFT.x - 2) + 1.85, heading: -2.8 });
 export const START = Object.freeze({ x: -2.7, z: 3.6, heading: .75 });
 export const FIELD = Object.freeze({ west: -6.4, east: 6.4, south: 6.2 });
 const BODY = .55;
@@ -30,7 +30,7 @@ export function bottom(x, z) {
 export function keepClear(p) {
   const fromX = p.x, fromZ = p.z;
   p.x = clamp(p.x, FIELD.west, FIELD.east);
-  const dx = p.x - NAGI.x, dz = p.z - NAGI.z, d = Math.hypot(dx, dz), r = .5 + BODY;
+  const dx = p.x - NAGI.x, dz = p.z - NAGI.z, d = Math.hypot(dx, dz), r = .7 + BODY; // his arms go out as he strokes
   if (d < r) {
     p.x = NAGI.x + (d > 1e-4 ? dx / d : -1) * r;
     p.z = NAGI.z + (d > 1e-4 ? dz / d : 0) * r;
@@ -44,4 +44,4 @@ export const blocked = (x, z) => { held.x = x; held.z = z; return keepClear(held
 export const LEVEL = 1.6, HEIGHT = .92;
 export const swimHeight = () => HEIGHT;
 // What the page is given for its ground (see otherGround).
-export const ground = Object.freeze({ bottom, keepClear, blocked, swimHeight });
+export const ground = Object.freeze({ bottom, keepClear, blocked, swimHeight, deep: true });

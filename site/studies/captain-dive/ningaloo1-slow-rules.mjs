@@ -19,8 +19,8 @@ export function laneAt(z) {
 // `calm`: up to this speed the water lies still; from `broken` on nothing is to be seen through it.
 export const BOAT = Object.freeze({ slow: 1.15, fast: 4.5, calm: 1.75, broken: 3.5, gather: 1.5, halt: 2.3, turn: 1.9, long: 1.5, wide: 1.05, drift: .5, carry: 1.35 });
 // How near somebody may be: the boat's side to their middle; how far they are seen; how long they must be seen.
-export const KEEP = Object.freeze({ turtle: 1.35, manta: 2.5, dugong: 2.6 });
-export const SEE = Object.freeze({ turtle: 8.5, manta: 9.5, dugong: 10, long: .8, clear: .55 });
+export const KEEP = Object.freeze({ turtle: 1.35, manta: 3.4, dugong: 3 });
+export const SEE = Object.freeze({ turtle: 8.5, manta: 10.4, dugong: 10, long: .8, clear: .55 });
 export const KINDS = Object.freeze(["turtle", "manta", "dugong"]);
 
 // ---- What stands and lives there ----
@@ -38,10 +38,10 @@ export function bottom(x, z) {
 const life = () => [
   { id: "turtle1", kind: "turtle", x: laneAt(-7) + 2.4, z: -7.2, clock: 5.2, turn: 1 },
   { id: "turtle2", kind: "turtle", x: laneAt(-42) + .2, z: -42, clock: 1, turn: -1 },
-  { id: "manta1", kind: "manta", cx: laneAt(-68) + .3, cz: -68, rx: 4.4, rz: 3, clock: 2.2 },
+  { id: "manta1", kind: "manta", cx: laneAt(-68) - .1, cz: -68, rx: 5.6, rz: 3.2, clock: 2.2 },
   { id: "dugong", kind: "dugong", x: -5.1, z: -81, clock: 0 },
   { id: "turtle3", kind: "turtle", x: laneAt(-111) - .5, z: -111, clock: 3.4, turn: 1 },
-  { id: "manta2", kind: "manta", cx: laneAt(-127) + .4, cz: -127, rx: 4, rz: 3.4, clock: 7 },
+  { id: "manta2", kind: "manta", cx: laneAt(-127) + .4, cz: -127, rx: 5.6, rz: 2.8, tilt: .6, clock: 7 },
 ].map(a => ({ y: -2, heading: 0, off: { x: 0, z: 0 }, eyed: 0, seen: false, waited: 0, leave: 0, up: 0, ...a, home: { x: a.x ?? a.cx, z: a.z ?? a.cz } }));
 
 export const newSlow = () => ({ x: laneAt(0), z: 0, heading: 0, speed: 0, stir: 0, idle: 0, time: 0, life: life(), seen: [], waits: 0, waiting: null, mode: "sail", t: 0, quiet: 0, far: 0, hold: null, rings: [] });
@@ -76,8 +76,9 @@ function stepManta(a, dt) {
   const r = (a.rx + a.rz) / 2;
   a.clock += dt * (a.leave > 0 ? 1.5 : 1);
   a.leave = max(0, a.leave - dt);
-  const w = a.clock * 1.25 / r, x = a.cx + a.rx * cos(w), z = a.cz + a.rz * sin(w), nx = -a.rx * sin(w), nz = a.rz * cos(w);
-  a.x = x; a.z = z;
+  // `tilt`: how far the long way of its round is turned to the south-east, so that its wings pass between the coral heads.
+  const w = a.clock * 1.6 / r, x = a.rx * cos(w), z = a.rz * sin(w), vx = -a.rx * sin(w), vz = a.rz * cos(w), c = cos(a.tilt ?? 0), n = sin(a.tilt ?? 0), nx = vx * c - vz * n, nz = vx * n + vz * c;
+  a.x = a.cx + x * c - z * n; a.z = a.cz + x * n + z * c;
   a.heading = atan2(nx, -nz);
   a.y = -1.15 + .18 * sin(a.clock * .4);
 }
@@ -90,7 +91,7 @@ function stepDugong(a, dt) {
   a.heading += clamp(turnTo(a.heading, want), -.7 * dt, .7 * dt);
   a.x = clamp(a.x + sin(a.heading) * pace * dt, -15.5, -4.9);
   a.z = clamp(a.z - cos(a.heading) * pace * dt, -96, -72);
-  a.y = bottom(a.x, a.z) + .62 + (a.leave > 0 ? .4 : 0) * smooth(a.leave);
+  a.y = bottom(a.x, a.z) + .8 + (a.leave > 0 ? .4 : 0) * smooth(a.leave);
 }
 
 // The view looks down aslant: what is under water shows this much farther south for each unit of depth. "Over somebody" is meant as it is seen.

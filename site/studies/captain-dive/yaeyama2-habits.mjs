@@ -1,7 +1,7 @@
 // How the animals of chapter two behave, and how a careful hand comes near them. Rules only: no page, no drawing.
 // `captain` is { x, z, speed, heading }, as in yaeyama-habits.mjs, whose ring fills beside them. Nothing here has a time limit
 // and nothing is lost: an animal that was startled only makes the wait longer, and after two startles it makes it shorter again.
-import { ANEMONES, IDOLS, PECKS, STATION } from "./yaeyama2-sea.mjs?v=kid66";
+import { ANEMONES, IDOLS, PECKS, STATION } from "./yaeyama2-sea.mjs?v=kid67";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const blend = (rate, dt) => 1 - Math.exp(-rate * dt);

@@ -1,15 +1,15 @@
 // The mended boat sets out for the far sea. Three still views of one morning: the bow coming
 // on with the harbour behind it, the captain at the wheel, and the boat going away into the
 // light. The boat stays where it is and the water goes by, so the eye never has to chase it.
-import { T } from "./reef-world.mjs?v=kid66";
-import { createShip, cross, stations } from "./far-ship.mjs?v=kid66";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid66";
-import { makeRobot } from "./reef-robot.mjs?v=kid66";
-import { makeLighthouse } from "./reef-boat.mjs?v=kid66";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid66";
-import { SHIP } from "./far-deck-rules.mjs?v=kid66";
-import { SAIL, shotAt, viewFor, rideAt } from "./far-sail-rules.mjs?v=kid66";
-import { paint as tone, glslRaw } from "./palette.mjs?v=kid66";
+import { T } from "./reef-world.mjs?v=kid67";
+import { createShip, cross, stations } from "./far-ship.mjs?v=kid67";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid67";
+import { makeRobot } from "./reef-robot.mjs?v=kid67";
+import { makeLighthouse } from "./reef-boat.mjs?v=kid67";
+import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid67";
+import { SHIP } from "./far-deck-rules.mjs?v=kid67";
+import { SAIL, shotAt, viewFor, rideAt } from "./far-sail-rules.mjs?v=kid67";
+import { paint as tone, glslRaw } from "./palette.mjs?v=kid67";
 
 const S = SHIP.scale, DECK = SHIP.deck, CELL = 2;
 const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);

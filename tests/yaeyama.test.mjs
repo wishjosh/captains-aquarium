@@ -3,18 +3,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid66";
-import { steps, taskOf, againRecord, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid66";
-import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid66";
-import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid66";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid66";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid67";
+import { steps, taskOf, againRecord, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid67";
+import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid67";
+import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid67";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid67";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url);
 const LEVELS = [S.TIDE.low, S.TIDE.evening, S.TIDE.full];
 const push = (x, z, speed = 1) => { const d = Math.hypot(x, z); return { mode: "walk", x: x / d, z: z / d, speed }; };
+const weir = { depthAt: S.depthAt, shelves: S.wallShut }, floats = (was, p, level) => S.afloat(was, S.wadingOut(weir, p, level), level);
 // Goes about as the page does: walking in the shallows, swimming in the deep.
 function goer(x, z, level = 0) {
-  let walker = newWalker(x, z, 0), floater = S.afloat(false, S.depthAt(x, z, level)) ? S.newFloater(x, z, 0, 0, 0, level) : null, changes = 0;
+  let walker = newWalker(x, z, 0), floater = floats(false, walker, level) ? S.newFloater(x, z, 0, 0, 0, level) : null, changes = 0;
   return {
     get at() { return floater ?? walker; },
     get swimming() { return !!floater; },
@@ -22,10 +23,10 @@ function goer(x, z, level = 0) {
     step(intent, dt) {
       if (floater) {
         S.swim(floater, intent, dt, level);
-        if (!S.afloat(true, S.depthAt(floater.x, floater.z, level))) { walker = newWalker(floater.x, floater.z, floater.heading); floater = null; changes++; }
+        if (!floats(true, floater, level)) { walker = Object.assign(newWalker(floater.x, floater.z, floater.heading), { vx: floater.vx, vz: floater.vz }); floater = null; changes++; }
       } else {
         walk(walker, intent, dt, { clear: p => S.keepClear(p, level), run: WALK.run });
-        if (S.afloat(false, S.depthAt(walker.x, walker.z, level))) { floater = S.newFloater(walker.x, walker.z, walker.heading, 0, 0, level); changes++; }
+        if (floats(false, walker, level)) { floater = S.newFloater(walker.x, walker.z, walker.heading, 0, 0, level); changes++; }
       }
     },
   };
@@ -33,8 +34,8 @@ function goer(x, z, level = 0) {
 
 test("the floor: ankle deep at the start, a pool to swim in, deeper beyond the wall", () => {
   assert.ok(S.depthAt(S.START.x, S.START.z) < .35, "the start is shallow");
-  assert.ok(S.depthAt(S.POOL.x, S.POOL.z) > S.WADE.swim, "the pool is deep enough to swim");
-  assert.ok(S.depthAt(0, -6) > S.WADE.swim, "outside the wall it is deep");
+  assert.ok(S.depthAt(S.POOL.x, S.POOL.z) > S.WADE.low.swim, "the pool is deep enough to swim");
+  assert.ok(S.depthAt(0, -6) > S.WADE.low.swim, "outside the wall it is deep");
   assert.ok(S.depthAt(0, S.FIELD.surf - 4) > 4, "past the surf the sea drops away");
   assert.ok(S.bottom(0, S.FIELD.south + 1.5) > 0, "the beach is dry");
 });
@@ -43,16 +44,23 @@ test("one number raises the water everywhere, and in the evening he still stands
   for (const [x, z] of [[S.START.x, S.START.z], [S.POOL.x, S.POOL.z], [0, -6]])
     for (const level of LEVELS) assert.ok(Math.abs(S.depthAt(x, z, level) - S.depthAt(x, z) - level) < 1e-9);
   const { x, z } = S.PLACES.tide;
-  assert.equal(S.afloat(false, S.depthAt(x, z, S.TIDE.evening)), false, "he walks there in the evening");
-  assert.equal(S.afloat(false, S.depthAt(x, z, S.TIDE.full)), true, "and swims there at high water");
+  assert.equal(S.afloat(false, S.depthAt(x, z, S.TIDE.evening), S.TIDE.evening), false, "he walks there in the evening");
+  assert.equal(S.afloat(false, S.depthAt(x, z, S.TIDE.full), S.TIDE.full), true, "and swims there at high water");
 });
 
 test("walking turns to swimming at one depth and back at a shallower one", () => {
-  assert.equal(S.afloat(false, S.WADE.swim - .01), false);
-  assert.equal(S.afloat(false, S.WADE.swim + .01), true);
-  assert.equal(S.afloat(true, S.WADE.swim - .01), true, "once swimming he stays so a little shallower");
-  assert.equal(S.afloat(true, S.WADE.walk - .01), false);
-  assert.ok(S.WADE.swim - S.WADE.walk >= .2);
+  for (const level of LEVELS) {
+    const { swim, walk } = S.wading(level);
+    assert.equal(S.afloat(false, swim - .01, level), false);
+    assert.equal(S.afloat(false, swim + .01, level), true);
+    assert.equal(S.afloat(true, swim - .01, level), true, "once swimming he stays so a little shallower");
+    assert.equal(S.afloat(true, walk - .01, level), false);
+    assert.ok(swim - walk >= .2);
+  }
+  // With the water out he walks up to his chest. At high water he swims from the hip on, for the way leads over the wall.
+  assert.equal(S.afloat(false, 1.24, S.TIDE.low), false, "waist deep he walks");
+  assert.equal(S.afloat(false, 1.24, S.TIDE.evening), false);
+  assert.equal(S.afloat(false, 1.24, S.TIDE.full), true);
   // Into the pool and out the far side: one change each way, no flicker at the edge.
   for (const level of [S.TIDE.low, S.TIDE.evening]) {
     const g = goer(S.START.x, S.START.z, level), way = push(S.POOL.x - S.START.x, S.POOL.z - S.START.z);
@@ -65,7 +73,7 @@ test("walking turns to swimming at one depth and back at a shallower one", () =>
 
 test("the swimmer rides just under the water and clear of the floor at every tide", () => {
   for (const level of LEVELS) for (let x = -12; x <= 12; x += 1.5) for (let z = -13; z <= 12; z += 1.5) {
-    if (S.depthAt(x, z, level) <= S.WADE.walk) continue; // there he walks
+    if (S.depthAt(x, z, level) <= S.wading(level).walk) continue; // there he walks
     const y = S.swimHeight(x, z, level);
     assert.ok(y < level && y - S.bottom(x, z) >= S.SWIM.clear - 1e-9, `height ${y} at ${x},${z}, tide ${level}`);
     // At high water he comes up a little to pass over the wall.
@@ -92,7 +100,8 @@ test("he never stands on a coral or in the wall, at any tide, at 60 and at 30 pi
       }
     }
     assert.ok(far > 8, "he gets about: " + far.toFixed(1));
-    assert.ok(swum > rate * 12, "and swims part of the time");
+    // With the water out only the middle of the pool is over his chest, and the sea beyond the gap.
+    assert.ok(swum > rate * (level < S.WALL.over ? 2 : 12), `and swims part of the time: ${(swum / rate).toFixed(1)}s at tide ${level}`);
   }
 });
 
@@ -130,7 +139,7 @@ test("every step's place can be stood at and reached from where the step before 
   for (const { id } of steps) {
     const post = S.POSTS[id], start = S.STARTS[id];
     assert.ok(post && start, id);
-    assert.ok(S.depthAt(post.x, post.z, S.TIDE.evening) < S.WADE.swim, "Nagi stands in the shallows: " + id);
+    assert.ok(S.depthAt(post.x, post.z, S.TIDE.evening) < S.WADE.full.swim, "Nagi stands in the shallows: " + id);
     assert.equal(S.blocked(start.x, start.z, S.BODY - .02), null, "the start is clear: " + id);
     const { place } = taskOf(againRecord(id)), to = S.PLACES[place] ?? post, reach = to.reach ?? 1.8;
     assert.ok(reachable(at, to, reach), "a way to " + id);
