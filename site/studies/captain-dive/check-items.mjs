@@ -92,7 +92,8 @@ talk("1", "큰 물방울 이야기", "gift", reef, { seed: { gift: true }, done:
 
 play("2", "감태숲 너머", reef, { seed: { beyond: true }, enter: "#start", verify: { sea: true }, done: mapStep("c2-beyond") });
 talk("3", "감태 박사님의 사진 부탁", "request", reef, { seed: { note: 0 }, done: overNote(value => value?.asked) });
-play("3", "감태숲 사진 찍기", reef, { seed: { note: 1 }, enter: "#start", verify: { sea: true }, done: overNote(value => places.every(({ id }) => value?.seen?.[id])) });
+play("3", "하얀 바위 사진 찍기", reef, { seed: { note: 1 }, enter: "#start", verify: { sea: true }, done: overNote(value => !!value?.seen?.white) });
+play("3", "감태숲 사진 찍기", reef, { seed: { note: 1, compared: ["white"] }, enter: "#start", verify: { sea: true }, done: overNote(value => !!value?.seen?.forest) });
 talk("3", "사진을 보여 드려요", "debrief", reef, { seed: { note: 2 }, done: overNote(value => value?.reported) });
 for (const [index, [id, name]] of [["holes", "바위틈"], ["young", "어린 물고기"], ["coral", "산호"], ["grouper", "자바리"]].entries()) {
   const { id: memo } = fieldMemos[index], memoKey = keys.notebook + "-memo-" + (index + 1);
@@ -314,7 +315,7 @@ export function makeRecords(item, photos = {}) {
     put(key, rules.read(), area);
   }
   if (later) seedNote(note ?? 3, ending ?? (note === undefined ? 4 : 0), localStorage, keys.notebook,
-    note === 0 || note === 1 ? [] : note === 2 ? places.map(({ id }) => id) : notePhotos);
+    note === 0 || note === 1 ? options.compared ?? [] : note === 2 ? places.map(({ id }) => id) : notePhotos);
   if (memo) seedNote(3, 0, sessionStorage, keys.notebook + "-memo-" + memo, notePhotos.slice(0, places.length + memo - 1));
 
   if (restore !== undefined || farAt !== undefined || year || today) {

@@ -111,6 +111,26 @@ test("the game's own rules read the intended starting records", () => {
   }
 });
 
+test("Jeju's two comparison photos have independent completion checks", () => {
+  const [white, forest] = ["하얀 바위 사진 찍기", "감태숲 사진 찍기"].map(name => items.find(item => item.name === name));
+  assert.equal(white.group, "3");
+  assert.equal(forest.group, "3");
+  assert.equal(white.order + 1, forest.order);
+
+  for (const [item, subject, previous] of [[white, "white", {}], [forest, "forest", { white: true }]]) {
+    const records = makeRecords(item);
+    const note = JSON.parse(records.localStorage.get(keys.notebook));
+    assert.equal(note.asked, true);
+    assert.equal(note.reported, false);
+    assert.deepEqual(note.seen, previous);
+    assert.equal(item.done(records), false);
+    records.localStorage.set(keys.notebook, JSON.stringify({ ...note, seen: { ...previous, [subject === "white" ? "forest" : "white"]: true } }));
+    assert.equal(item.done(records), false);
+    records.localStorage.set(keys.notebook, JSON.stringify({ ...note, seen: { ...previous, [subject]: true } }));
+    assert.equal(item.done(records), true);
+  }
+});
+
 test("a practice page is asked for under its edition, and the game never sees that word", () => {
   const seen = [], tag = "kid1";
   const frame = {
