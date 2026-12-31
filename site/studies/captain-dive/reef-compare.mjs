@@ -665,6 +665,8 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       if (index !== fieldIndex) {
         fieldIndex = index;
         field = newFieldState();
+        if (index === 0 && startMemo === 1 && window.captainPractice?.records.lastCrevice)
+          for (const hole of crevices.slice(0, -1)) field.seen.add(hole);
         previousCenter = null;
         encounter = null;
         rest();

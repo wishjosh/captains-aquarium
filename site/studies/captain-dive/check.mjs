@@ -132,7 +132,7 @@ function list(restoreFocus = false) {
   tabs("groups", groups.filter(it => it.stage === stage && !it.listAs).map(({ id, label }) => [id, label]), group, id => { chapter[stage] = id; });
   tabs("filters", Object.entries(filters).filter(([id]) => !alive || !Object.hasOwn(kinds, id)), filter, id => { place.filter = id; });
   $("group-title").textContent = placeName({ group }, "title");
-  const rows = items.filter(it => !it.parent && it.group === group && visible(it));
+  const rows = items.filter(it => !it.parent && it.group === group && (visible(it) || items.some(child => child.parent === it.name && visible(child))));
   if (alive) {
     const all = items.filter(it => it.group === group), bare = all.filter(it => !it.noted).length;
     $("group-title").textContent += " · " + all.length + "종" + (bare ? " (노트에 없음 " + bare + "종)" : "");
@@ -172,11 +172,11 @@ function list(restoreFocus = false) {
       choose(it);
     };
     row.append(anchor);
-    const children = items.filter(child => child.parent === it.name);
+    const children = items.filter(child => child.parent === it.name && visible(child));
     if (children.length) {
       const details = document.createElement("details");
       details.className = "sub-missions";
-      details.open = last === it || last?.parent === it.name;
+      details.open = filter !== "all" || last === it || last?.parent === it.name;
       const summary = document.createElement("summary");
       summary.className = "key compact";
       summary.textContent = "하위 미션 " + children.length + "개";
@@ -357,7 +357,7 @@ async function open(it) {
   $("practice").classList.remove("behind");
   prepared = completed = seenTalk = false;
   // Fish encounters remain reachable in sequence without repeating their cards in the stage list.
-  const ordered = it.parent ? items.filter(other => other.parent === it.parent)
+  const ordered = it.parent ? items.filter(other => other.parent === it.parent && (from || visible(other)))
     : groupOf(it).listAs ? items.filter(other => other.group === it.group)
       : items.filter(other => !other.parent && !groupOf(other).listAs && stageOf(other) === place.stage && (from || visible(other)));
   const index = ordered.indexOf(it);

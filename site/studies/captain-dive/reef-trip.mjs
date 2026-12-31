@@ -6,7 +6,7 @@ import { saveBerth } from "./reef-settings.mjs?v=kid70";
 import { giftCall } from "./reef-lines.mjs?v=kid70";
 import { lessons, remember } from "./reef-talk.mjs?v=kid70";
 import { places as comparisonPlaces } from "./reef-compare.mjs?v=kid70";
-import { trialStarts } from "./reef-field-memos.mjs?v=kid70";
+import { crevices, trialStarts } from "./reef-field-memos.mjs?v=kid70";
 import { newGurnard } from "./reef-gurnard.mjs?v=kid70";
 import { newStingray } from "./reef-stingray.mjs?v=kid70";
 import { newCatshark } from "./reef-catshark.mjs?v=kid70";
@@ -273,7 +273,8 @@ export function start(fromHome = false) {
   tips.lesson = null;
   sea.player = onDeck(sea.dock, sea.time);
   const forest = forestCheck && comparisonPlaces.find(place => place.id === "forest");
-  const entry = forest ? [forest.x, forest.z + 2] : trialStarts[startMemo - 1];
+  const lastHole = startMemo === 1 && window.captainPractice?.records.lastCrevice && crevices.at(-1);
+  const entry = forest ? [forest.x, forest.z + 2] : lastHole ? [lastHole.x, lastHole.z + 3.2] : trialStarts[startMemo - 1];
   if (entry) {
     const [x, z] = entry;
     sea.player = { ...newSwimmer(), x, z, y: -routeDepth(z, x), air: 1 };

@@ -144,6 +144,30 @@ test("forest photo shortcuts are children of the existing exercise and have dist
   assert.equal(children[1].done(note), false);
 });
 
+test("child checks belong to a top-level item in the same chapter", () => {
+  for (const child of items.filter(it => it.parent)) {
+    const parent = items.find(it => it.name === child.parent);
+    assert.equal(parent?.group, child.group, child.name);
+    assert.equal(parent.parent, undefined, child.name);
+  }
+});
+
+test("late checks start with the earlier parts already at the right place", () => {
+  const named = name => items.find(it => it.name === name);
+  const lastHole = makeRecords(named("바위틈 사진 찍기 · 마지막 바위틈 찍기"));
+  assert.equal(lastHole.lastCrevice, true);
+  const forest = makeRecords(named("감태숲 돌보기 · 무성해진 숲"));
+  const care = JSON.parse(forest.sessionStorage.get(keys.forest));
+  assert.equal(care.visits, 12);
+  assert.equal(care.guests.length, 4);
+  const coral = makeRecords(named("물에 잠긴 돌담 · 산호를 살피기"));
+  const sheet = makeRecords(named("산호 다시 적기 · 두 그림 맞춰 보기"));
+  const record = stores => JSON.parse(stores.localStorage.get("captain-yaeyama-v1"));
+  assert.deepEqual([record(coral).two.step, record(coral).two.part], ["over", 3]);
+  assert.deepEqual([record(sheet).two.step, record(sheet).two.part], ["again", 2]);
+  assert.ok(record(sheet).corals["2"] && record(sheet).corals["3"]);
+});
+
 test("a practice page is asked for under its edition, and the game never sees that word", () => {
   const seen = [], tag = "kid1";
   const frame = {

@@ -202,9 +202,9 @@ test("from the shore he swims straight over the wall to the corals, clear of the
 test("at low water the ground under him is the floor it was", () => {
   for (let i = 0; i < 400; i++) { const x = -13 + 26 * S.seed(i), z = -13 + 27 * S.seed(i + 900); assert.equal(S.groundUnder(x, z, S.TIDE.low), S.bottom(x, z)); assert.equal(S.groundUnder(x, z, S.TIDE.evening), S.bottom(x, z)); }
 });
-test("the check room has chapter two by itself, one item for each of the eight scenes", () => {
+test("the check room has chapter two by itself, one top-level item for each of the eight scenes", () => {
   assert.equal(groups.filter(group => group.id === "yaeyama2").length, 1);
-  const mine = items.filter(item => item.group === "yaeyama2");
+  const mine = items.filter(item => item.group === "yaeyama2" && !item.parent);
   assert.deepEqual(mine.map(item => item.seed.yaeyama), Two.steps2.map(step => step.id));
   for (const item of mine) {
     const { localStorage, sessionStorage } = makeRecords(item);

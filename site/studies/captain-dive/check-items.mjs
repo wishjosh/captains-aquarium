@@ -11,12 +11,12 @@ import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid70";
 import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid70";
 import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid70";
 import { guideStore } from "./reef-guide.mjs?v=kid70";
-import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid70";
+import { JOBS as forestJobs, forestAfter } from "./forest-rules.mjs?v=kid70";
 import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid70";
 import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid70";
 import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid70";
 import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid70";
-import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid70";
+import { AGAIN, OVER, crossed, dipped, drawAgain, orderOf2, sawLost } from "./yaeyama2-rules.mjs?v=kid70";
 import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid70";
 import { againRecord as ningalooAgain, told as ningalooTold, chapters as ningalooChapters, ningalooKey, scenes as ningalooScenes, stepOver as ningalooStepOver } from "./ningaloo-rules.mjs?v=kid70";
 import { againRecord as marianaAgain, depthOver, marianaKey, upRecord, wholeRecord } from "./mariana-record.mjs?v=kid70";
@@ -110,6 +110,10 @@ for (const [index, [id, name]] of [["holes", "바위틈"], ["young", "어린 물
     seed: { memo: index + 1 }, verify: { sea: true, memo },
     done: over(memoKey, value => value?.seen?.[memo], "sessionStorage"),
   });
+  if (id === "holes") play("3", "바위틈 사진 찍기 · 마지막 바위틈 찍기", stepAddress("c3-holes"), {
+    parent: name + " 사진 찍기", title: "마지막 바위틈 찍기", seed: { memo: 1, lastCrevice: true },
+    verify: { sea: true, memo }, done: over(memoKey, value => value?.seen?.[memo], "sessionStorage"),
+  });
 }
 talk("3", "노트를 걸어요", "finale", reef, { seed: { note: 3 }, done: overNote(value => value?.ending >= 1) });
 for (const [index, name] of ["수족관에 기록을 걸어요", "손님들이 기록을 보러 와요"].entries()) {
@@ -140,8 +144,13 @@ for (const [kind, name, speech, at, verify] of part4) {
 }
 play("4", "성게 거두기", stepAddress("c4-urchin"), { verify: { selector: "#water" },
   done: over(keys.urchin, value => value?.rounds > 0, "sessionStorage") });
-play("4", "감태숲 돌보기", stepAddress("c4-forest"), { verify: { selector: "#water" },
+const forestCare = "감태숲 돌보기", forestAddress = stepAddress("c4-forest");
+play("4", forestCare, forestAddress, { verify: { selector: "#water" },
   done: over(keys.forest, value => value?.jobs >= forestJobs, "sessionStorage") });
+for (const [title, visits] of [["첫 물고기가 돌아온 숲", 1], ["무성해진 숲", 12]]) play("4", forestCare + " · " + title, forestAddress, {
+  parent: forestCare, title, seed: { forestVisits: visits }, verify: { selector: "#water" },
+  done: over(keys.forest, value => value?.jobs >= (visits + 1) * forestJobs, "sessionStorage"),
+});
 for (const [subject, name] of [["lionfish", "쏠배감펭"], ["grouper", "자바리"], ["riddle-0", "수수께끼"]]) {
   play("4", "오늘의 바다 · " + name, reef, { seed: { today: subject }, enter: "#start", verify: { sea: true, today: subject },
     done: over(todayKey, value => value?.count > 0) });
@@ -191,18 +200,19 @@ for (const season of yearSeasons) {
     });
   }
 }
-play("year", "다시 여름 · 사진을 놓아요", seasonAddress("homecoming"), {
+const homecoming = "다시 여름 · 사진을 놓아요";
+play("year", homecoming, seasonAddress("homecoming"), {
   seed: { year: true, day: 5 }, verify: { selector: "#home-note" }, done: over(careKey, value => ["sea", "release", "cover"].includes(value?.homecoming?.part)),
 });
 play("year", "자바리를 데리고 잠수해요", seasonAddress("homecoming"), {
-  seed: { year: true, day: 5, home: "sea" }, verify: { selector: "#home-water" },
+  parent: homecoming, seed: { year: true, day: 5, home: "sea" }, verify: { selector: "#home-water" },
   done: over(careKey, value => ["release", "cover"].includes(value?.homecoming?.part)),
 });
 play("year", "자바리 바다로 돌려보내기", seasonAddress("homecoming"), {
-  seed: { year: true, day: 5, home: "release" }, verify: { selector: "#home-water" }, done: over(careKey, value => value?.released),
+  parent: homecoming, seed: { year: true, day: 5, home: "release" }, verify: { selector: "#home-water" }, done: over(careKey, value => value?.released),
 });
 scene("year", "다시 여름 · 마지막 사진", seasonAddress("homecoming"), {
-  seed: { year: true, day: 5, home: "cover" }, verify: { selector: "#home-ending" },
+  parent: homecoming, seed: { year: true, day: 5, home: "cover" }, verify: { selector: "#home-ending" },
   done: over(careKey, value => value?.homecoming?.finished),
 });
 
@@ -216,14 +226,25 @@ for (const [kind, step, name] of [
   seed: { yaeyama: step }, verify: { selector: "#yaeyama canvas" }, done: over(yaeyamaKey, value => orderOf(value?.step) > orderOf(step)),
 });
 
+// Saved parts of the longer chapter-two scenes start after the earlier actions.
+const laterYaeyama = {
+  over: [["산호를 살피기", OVER.corals, record => crossed(dipped(record, 31))]],
+  again: [["산호 새로 그리기", AGAIN.draw, sawLost], ["두 그림 맞춰 보기", AGAIN.sheet, record => drawAgain(sawLost(record))]],
+};
 // The second chapter, in the same record: one item for each scene that can be played.
 for (const [kind, step, name] of [
   ["play", "over", "물에 잠긴 돌담"], ["play", "net", "어린 조개의 그물 걷기"], ["play", "thicket", "산호 덤불의 물고기"], ["play", "anemone", "말미잘 속 흰동가리"],
   ["play", "white", "하얀 산호"], ["play", "storm", "태풍"], ["play", "wall", "무너진 돌담 쌓기"], ["play", "again", "산호 다시 적기"],
-]) add("yaeyama2", kind, name, "yaeyama.html", {
-  changed: "kid60",
-  seed: { yaeyama: step }, verify: { selector: "#yaeyama canvas" }, done: over(yaeyamaKey, value => orderOf2(value?.two?.step) > orderOf2(step)),
-});
+]) {
+  add("yaeyama2", kind, name, "yaeyama.html", {
+    changed: "kid60", seed: { yaeyama: step }, verify: { selector: "#yaeyama canvas" },
+    done: over(yaeyamaKey, value => orderOf2(value?.two?.step) > orderOf2(step)),
+  });
+  for (const [title, part, yaeyamaAfter] of laterYaeyama[step] ?? []) play("yaeyama2", name + " · " + title, "yaeyama.html", {
+    parent: name, title, seed: { yaeyama: step, yaeyamaAfter }, verify: { selector: "#yaeyama canvas" },
+    done: over(yaeyamaKey, value => orderOf2(value?.two?.step) > orderOf2(step) || value?.two?.step === step && value.two.part > part),
+  });
+}
 
 for (const [group, steps, done] of [["yaeyama3", steps3, stepOver3], ["yaeyama4", steps4, stepOver4], ["kume", steps5, stepOver5]]) {
   for (const { id, short } of steps) add(group, "play", short, group === "kume" ? "yaeyama.html?sea=kume" : "yaeyama.html", {
@@ -231,22 +252,34 @@ for (const [group, steps, done] of [["yaeyama3", steps3, stepOver3], ["yaeyama4"
     seed: { yaeyama: id }, verify: { selector: "#yaeyama canvas" }, done: over(yaeyamaKey, value => !!value && done(value, id)),
   });
 }
+const palauChallenges = { whole: "큰 놀래기 세기", still: "떼와 함께 돌아오기", mandarin: "밤에 바뀐 자리" };
 // The day in Palau: every scene from its curtain, in a record of the day up to there. The lake has a page of its own.
 for (const { id, chapter, short, page } of palauScenes) add("palau" + chapter, "play", short, page ? "palau-lake.html" : "palau.html", {
-  changed: "kid62",
+  changed: "kid62", parent: palauChallenges[id],
   seed: { palau: id }, verify: { selector: "#yaeyama canvas" }, done: over(palauKey, value => !!value && palauStepOver(value, id)),
 });
 scene("palau5", "수족관 · 빛의 방", "palau-light.html", { changed: "kid62", seed: { palau: "done" }, verify: { selector: "#light" } });
 
-// The dive into the Mariana Trench, and each of its depths by itself, in a record of a dive that stands there. Two places inside a depth have an address of their own.
+// The complete dive and direct checks at its depths share a place in the list.
+const wholeDive = "마리아나 해구 · 물 위에서 바닥까지";
 for (const [name, at, from] of [["물 위에서 바닥까지", "top"], ["빛이 사라지는 곳", "blue"], ["어스름의 빛 무늬", "dusk"], ["한밤의 작은 빛", "night"], ["눈처럼 내리는 가루", "quiet"], ["해구의 비탈", "slope"], ["꼼치를 만나는 곳", "slope", "meet"], ["물고기가 없는 깊이", "below"], ["가장 깊은 바닥", "floor"], ["비닐봉지 담기", "floor", "bag"]])
-  play("trench", "마리아나 해구 · " + name, "mariana.html" + (from ? "?from=" + from : ""), { changed: "kid63", seed: { mariana: at }, verify: { selector: "#mariana canvas" }, done: over(marianaKey, value => !!value && depthOver(value, at)) });
+  play("trench", "마리아나 해구 · " + name, "mariana.html" + (from ? "?from=" + from : ""), {
+    ...(at !== "top" && { parent: wholeDive, title: name }), changed: "kid63", seed: { mariana: at },
+    verify: { selector: "#mariana canvas" }, done: over(marianaKey, value => {
+      if (from === "bag") return !!value?.bag;
+      if (from === "meet") return !!value?.cards?.snailfish?.body;
+      return !!value && depthOver(value, at);
+    }),
+  });
 for (const [name, at, address, selector] of [["다시 물 위로", "up", "mariana.html", "#mariana canvas"], ["노트의 세로 그림", "done", "mariana.html?note", "#mariana canvas"], ["수족관의 어두운 창", "done", "mariana-window.html", "#film"]])
-  scene("trench", "마리아나 해구 · " + name, address, { changed: "kid63", seed: { mariana: at }, verify: { selector } });
+  scene("trench", "마리아나 해구 · " + name, address, {
+    ...(at === "up" && { parent: wholeDive, title: name }), changed: "kid63", seed: { mariana: at }, verify: { selector },
+  });
 
-// The season at Ningaloo: every scene from its curtain, in a record of the season up to there, then what it leaves in the notebook and in the aquarium.
+const ningalooChallenges = { loggerhead: "거북 자국 읽기", bundle: "조이의 벽 달력", quiet: "깊은 바다로 배웅하기" };
+// The season at Ningaloo: every scene from its curtain, in a record of the season up to there.
 for (const { id, chapter, short } of ningalooScenes) add("ningaloo" + chapter, "play", short, "ningaloo.html", {
-  changed: "kid64", seed: { ningaloo: id }, verify: { selector: "#ningaloo canvas" }, done: over(ningalooKey, value => !!value && ningalooStepOver(value, id)),
+  changed: "kid64", parent: ningalooChallenges[id], seed: { ningaloo: id }, verify: { selector: "#ningaloo canvas" }, done: over(ningalooKey, value => !!value && ningalooStepOver(value, id)),
 });
 for (const [name, address, selector] of [["닝갈루 노트와 다시 하기", "ningaloo.html?note=scenes", "#ningaloo canvas"], ["수족관 · 고래상어의 영상", "ningaloo-film.html", "#film"]])
   scene("ningaloo5", name, address, { changed: "kid64", seed: { ningaloo: "done" }, verify: { selector } });
@@ -363,7 +396,11 @@ export function makeRecords(item, photos = {}) {
       pages: subjects.map(subject => ({ subject, day: date })) }));
     for (const subject of subjects) if (jpeg(subject)) localStorage.set(todayPhotoKey(subject), jpeg(subject));
   }
-  if (yaeyama) put(yaeyamaKey, againRecord(yaeyama));
+  if (options.forestVisits) put(keys.forest, forestAfter(options.forestVisits), sessionStorage);
+  if (yaeyama) {
+    const record = againRecord(yaeyama);
+    put(yaeyamaKey, options.yaeyamaAfter ? options.yaeyamaAfter(record) : record);
+  }
   if (palau) put(palauKey, palauAgain(palau));
   // Whoever dives has had the day in Palau.
   if (mariana) {
@@ -375,5 +412,5 @@ export function makeRecords(item, photos = {}) {
     put(palauKey, palauAgain("done"));
     put(ningalooKey, ningalooTold(ningalooAgain(ningaloo)));
   }
-  return { localStorage, sessionStorage, ...(options.forestCheck && { forestCheck: options.forestCheck }) };
+  return { localStorage, sessionStorage, ...(options.forestCheck && { forestCheck: options.forestCheck }), ...(options.lastCrevice && { lastCrevice: true }) };
 }
