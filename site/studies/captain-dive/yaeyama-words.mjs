@@ -1,6 +1,11 @@
 // What is said and written in the first chapter of Yaeyama. Only what the survey of the species confirmed is written as
 // a fact; what an animal does only for the sake of the game (a goatfish that looks about) is told nowhere.
 // A line of talk: who says it, what, and for Nagi the face when it is not the calm one. The captain and his grandfather speak by radio, Nagi stands before him.
+export const blueTalk = remembers => [
+  ["nagi", "돌담 밖에 파란 물고기가 두 종류나 있어."],
+  ["kid", remembers ? "제주에서 본 건 꼬리가 노랬는데, 얘도 그럴까?" : "둘 다 파랗네. 어떻게 구별하지?"],
+  ["nagi", "산호 부스러기 사이에 숨은 애도 찾아봐. 꼬리를 잘 봐!"],
+];
 export const talks = Object.freeze({
   radio: [
     ["grandpa", "꼬마 선장, 여기가 야에야마란다. 제주보다 한참 남쪽에 있는 산호 바다지."],
@@ -9,13 +14,14 @@ export const talks = Object.freeze({
   ],
   arrive: [
     ["nagi", "안녕! 나는 나기야. 잔잔한 바다라는 뜻이야."],
+    ["kid", "난 진이야. 제주에서 왔어."],
     ["nagi", "이 돌담 안에 물고기가 남아 있어. 같이 볼래?"],
-    ["kid", "응! 나는 바다 생물 노트를 채우고 있어."],
+    ["kid", "응! 여기 물고기도 내 노트에 그려도 돼?"],
     ["nagi", "그럼 한 마리씩 재고 적자. 우리도 그렇게 해."],
   ],
   coral: [
-    ["nagi", "산호 색도 적어 두자. 산호 색은 몸속에 사는 아주 작은 바닷말의 색이래. 옅어지면 산호가 힘들다는 신호야."],
-    ["nagi", "지금 색을 적어 놓으면 다음에 와서 견줄 수 있어."],
+    ["nagi", "진, 이 산호는 무슨 색으로 보여?"],
+    ["kid", "다음에 올 때도 이 색일까? 지금 그려 둘래."],
   ],
   getto: [
     ["nagi", "여기 좀 봐. 바닥이 붉지? 비가 많이 오면 밭의 흙이 바다로 흘러와.", "worried"],
@@ -27,14 +33,14 @@ export const talks = Object.freeze({
   clam: [
     ["nagi", "이건 대왕조개 무리의 어린 조개야. 많이 잡아서 줄어들었대. 그래서 다시 넣어 주고 있어."],
     ["kid", "손톱만 하네! 엄청 커져?"],
-    ["nagi", "아니, 다 자라도 네 손보다 조금 큰 정도야. 그래도 다섯 해가 넘게 걸려. 잡지 않고 지켜볼 거니까 너도 또 보러 와."],
+    ["nagi", "다 자라도 네 손보다 조금 커. 그렇게 크는 데 다섯 해도 더 걸린대. 얼마나 자랐는지 다음에 또 보자!"],
   ],
-  blue: [["nagi", "돌담 밖에는 파란 물고기가 두 가지 있어. 온몸이 파랗고 노란빛이 없는 물고기도 찾아볼래? 산호 부스러기 사이를 봐."]],
-  turtle: [["grandpa", "이 바다에는 어린 푸른바다거북이 살고 있단다. 쫓지 말고 멈춰서 기다려 보렴."]],
-  tide: [["nagi", "물이 돌아온다! 움직이지 말고 가만히 서 봐. 달이 안 보이는 이맘때면 어린 독가시치 떼가 얕은 바다로 들어와."]],
+  blue: blueTalk(false),
+  turtle: [["grandpa", "어린 푸른바다거북이구나. 쫓아가지 말고 기다려 보렴."]],
+  tide: [["nagi", "물이 들어온다! 가만히 서 봐. 어린 독가시치 떼가 올 거야."]],
   end: [
     ["nagi", "요즘 물이 유난히 뜨거워. 산호 색이 조금 옅어진 것 같아.", "worried"],
-    ["kid", "초여름에 적은 그림이랑 견줘 볼까?"],
+    ["kid", "초여름에 그린 그림이랑 비교해 볼까?"],
     ["grandpa", "꼬마 선장, 그 그림을 잘 두렴. 이제 그 그림이 필요하겠구나."],
   ],
 });

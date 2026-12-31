@@ -62,7 +62,7 @@ export const talks = Object.freeze({
     open: [
       ["joey", "진, 자국 하나가 다르게 생겼어. 누가 남겼을까?"],
       ["kid", "거북 자국이 아니야?"],
-      ["volunteer", "그것도 거북이란다. 다만 다른 거북이지. 견주어 보렴."],
+      ["volunteer", "이것도 거북이 지나간 자국이란다. 두 자국이 어떻게 다른지 볼래?"],
     ],
     done: [
       ["kid", "붉은바다거북은 앞발을 하나씩 미는구나!"],
@@ -86,7 +86,6 @@ export const talks = Object.freeze({
   first: {
     open: [
       ["ranger", "머리와 몸에서는 3m, 꼬리에서는 4m 떨어져 주세요. 앞길도 비워 주고요."],
-      ["ranger", "이 바다를 돌보는 우리의 부탁이에요."],
       ["kid", "고래상어가 불편하면 어떻게 알아요?"],
       ["ranger", "눈을 굴리거나 몸을 기울여요. 그러면 먼저 보내 주세요."],
       ["joey", "진, 어디부터 볼 거야?"],
@@ -95,7 +94,7 @@ export const talks = Object.freeze({
       ["joey", "어땠어? 얼마나 컸어? 고래상어도 너를 봤어?"],
       ["kid", "엄청 컸어! 그리고 나를 보는 것 같았어."],
       ["joey", "그래서, 그 고래상어는 누구야?"],
-      ["kid", "누구냐고? 고래상어를 알아볼 수 있어?"],
+      ["kid", "누구냐고? 한 마리씩 구별할 수 있어?"],
     ],
   },
   nestcheck: {
@@ -133,20 +132,20 @@ export const talks = Object.freeze({
       ["joey", "응, 여러 해 모은 사진이야. 네가 만난 고래상어도 여기 있을까?"],
     ],
     done: [
-      ["kid", "이 해에는 왜 안 왔을까?"],
-      ["joey", "안 온 건지, 왔는데 우리가 못 본 건지도 몰라."],
-      ["kid", "올해는 올까?"],
-      ["joey", "그것도 몰라. 그래서 자꾸 바다를 보게 되지 않아?"],
+      ["kid", "어? 두 해 전 사진이 없네. 그땐 안 왔나?"],
+      ["joey", "왔는데 우리가 못 봤을 수도 있잖아."],
+      ["kid", "그럼 올해는 올까?"],
+      ["joey", "글쎄. 난 혹시나 해서 자꾸 바다를 보게 돼."],
     ],
   },
   bundle: {
     open: [
       ["joey", "이 뭉치는 나도 아직 못 풀었어. 같이 볼래?"],
-      ["kid", "이번에도 옆구리를 견주면 될까?"],
+      ["kid", "이번에도 옆구리 무늬를 비교해 볼까?"],
     ],
     done: [
       ["kid", "또 한 마리의 달력이 생겼다!"],
-      ["joey", "번호를 적어 둘게. 다음 해에도 알아볼 수 있겠지?"],
+      ["joey", "번호를 적어 둘게. 내년에도 알아볼 수 있겠지?"],
     ],
   },
   hatch: {
@@ -179,7 +178,7 @@ export const talks = Object.freeze({
   quiet: {
     open: [
       ["joey", "해마다 오던 고래상어도 이제 깊은 바다로 가나 봐. 배웅하러 갈래?"],
-      ["kid", "응. 이번에는 물결 띠가 안 보여도 거리를 지켜 볼게."],
+      ["kid", "응. 꼬리가 어느 쪽으로 움직이는지 보면서 천천히 갈래."],
     ],
     done: [
       ["kid", "잘 가!"],
@@ -250,7 +249,7 @@ export const moments = Object.freeze({
 });
 // Said while the scene goes on: one line in a corner, and nobody has to press it away.
 export const asides = Object.freeze({
-  slow: { dugong: ["kid", "진짜 듀공이다! 팔라우에서는 지나간 길만 봤는데."] },
+  slow: { dugong: trail => ["kid", trail ? "진짜 듀공이다! 팔라우에서는 지나간 길만 봤는데." : "듀공이다! 풀밭에 길이 생기고 있어!"] },
   hatch: { lampJoey: ["joey", "앗, 내 등불도 켜져 있었네!"] },
   farewell: { known: ["kid", "네가 그 고래상어구나. 올해는 왔네!"] },
 });
@@ -323,7 +322,7 @@ export const book = Object.freeze({
   unmetAgain: "장면을 다시 하면 만날 수 있어요",
   map: "고래상어의 옆모습", mapEmpty: "고래상어 옆에서 헤엄치면 본 자리가 채워져요.", mapMore: "아직 못 본 자리는 고래상어와 다시 헤엄치면 볼 수 있어요.", mapNew: "고래상어의 옆모습에 본 자리를 적었어요",
   photo: "내가 찍은 왼쪽 옆구리", photoNote: "조이의 달력에 올해 사진으로 붙었어요.", years: "고래상어의 달력", visitor: "2번 고래상어", other: "사진 속 7번 고래상어", solved: n => n + "번 고래상어",
-  visitorNote: "한 해도 빠지지 않고 왔어요.", otherNote: "두 해 전에는 왜 없었는지 몰라요. 올해는 만났어요.", otherWait: "두 해 전에는 왜 없었는지 몰라요. 올해 올지도 몰라요.",
+  visitorNote: "한 해도 빠지지 않고 왔어요.", otherNote: "두 해 전 사진은 없어요. 올해는 제가 직접 만났어요!", otherWait: "두 해 전 사진은 없어요. 올해는 만날 수 있을까요?",
   marksTitle: "도전 표시", marks: { loggerhead: "붉은바다거북의 자국을 찾았어요", bundle: "사진 뭉치를 풀어 달력을 만들었어요", quiet: "물결 띠를 밝히지 않고 배웅했어요" },
   leaf: "조이가 준 한 쪽", nest: "둥지 돌보기", nestLines: ["3월에 둥지 하나를 찾았어요.", "4월에 게 구멍과 발자국을 적었어요.", "5월에 불빛을 줄이고 새끼거북을 지켜봤어요."],
   // On the beach they are drawn far larger than they are, to be seen at all. The Queensland Government gives 5 cm on average.

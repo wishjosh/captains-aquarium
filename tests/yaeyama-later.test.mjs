@@ -152,6 +152,11 @@ test("each new creature has a card and a caption, each scene has words and a tas
     }
   }
 });
+test("the moving stone is named only after the first discovery", () => {
+  const clues = part => W.taskOf3({ step: "octopus", part });
+  assert.doesNotMatch(JSON.stringify([talks3.octopus, clues(0)]), /문어/);
+  assert.match(clues(1).line, /문어/);
+});
 test("another seabed uses its own edges, height, depth and shadow floor at both frame rates", () => {
   for (const fps of [30, 60]) {
     const terrain = otherGround({ bottom: () => -4, keepClear(p) { if (p.z > -1) return false; p.z = -1; return true; } });

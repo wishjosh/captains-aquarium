@@ -356,7 +356,7 @@ function update(dt) {
       chapters.restore?.dive();
       calls.reset();
       if (!firstDiveCall && !sea.record.runs && !sea.record.counts.some(Boolean) && !seasonalWater && !sessionOnly) {
-        chapterRadio("앞바다 물고기부터 만나 보렴.", { shown: () => { firstDiveCall = true; } });
+        chapterRadio("진아, 아까 말한 바위가 보이니?", { shown: () => { firstDiveCall = true; } });
       }
       if (!bedsCall && chapters.restore?.seekingBeds) {
         chapterRadio("하얀 바위에 다섯 자리가 있단다.", {

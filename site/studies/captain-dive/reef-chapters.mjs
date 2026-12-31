@@ -48,6 +48,7 @@ function showGarden() {
 export function loadChapter() {
   if (SEASON.id !== "summer" || !chapterMode || chapters.compare || (!chapter && !collectedAll(sea.record))) return;
   chapters.compare = createCompare($("hud"), talk, enableTap, chapter, startMemo, {
+    rockMemoSeen: () => sea.record.rockMemoSeen === true,
     fixture: restoreTrial, onKelpReady: hearGuide, restoreNote: () => {
       const page = chapters.restore?.note();
       return page && { ...page, far: farNotePage(recordStorage, restoreTrial), forest: sessionOnly ? null : forestNotePage(recordStorage) };

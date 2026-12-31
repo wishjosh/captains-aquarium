@@ -13,7 +13,7 @@ export const story = {
     ? `${edgeWarning}\n앞바다 ${n}/${GOAL}종\n부표에서 배에 올라 무전을 들어요.`
     : `${edgeWarning}\n앞바다 ${n}/${GOAL}종\n해도의 ${name}부터 수집해 봐요.`,
   white: "갯바위 아래는 온통 감태숲이다.",
-  question: "허연 바위 아래에 감태가 남았더냐?",
+  question: "바위에 붙은 긴 갈색 바닷말이 감태란다. 하얀 바위 쪽에도 보이니?",
 };
 
 const residents = forest => [...new Set(duelEntries.filter(e => (e.z > FOREST_EDGE) === forest).map(e => e.s))];

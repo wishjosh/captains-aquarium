@@ -60,7 +60,7 @@ test("old flags survive, but the new rock note and radio are each seen once",()=
   assert.ok(showMemo(old,zAt(18),0));
   assert.equal(offshore(FOREST_EDGE),52);
   assert.equal(offshore(RADIO_Z),57);
-  assert.equal(story.question,"허연 바위 아래에 감태가 남았더냐?");
+  assert.match(story.question, /갈색 바닷말이 감태란다.*하얀 바위.*보이니\?/u);
   assert.ok(!showRadio(old,zAt(56.99))&&showRadio(old,zAt(57)));
   const saved=m.registerReturn({...old,rockMemoSeen:true,kelpRadioSeen:true},[8]);
   assert.ok(!showRadio(saved,zAt(58))&&!showMemo(saved,zAt(18),0)&&saved.whiteMemoSeen);

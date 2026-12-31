@@ -1,4 +1,6 @@
-import { journeyGeneration } from "./reef-settings.mjs?v=kid72";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid72";
+import { reefSpecies } from "./reef-species.mjs?v=kid72";
+import { restoreKey } from "./reef-restore-state.mjs?v=kid72";
 import { own, plain, whole } from "./yaeyama-values.mjs?v=kid72";
 import { againThree, isStep3, readThree, stepOver3, togetherThree } from "./yaeyama3-rules.mjs?v=kid72";
 import { ALIVE as springClams, againFour, isStep4, readFour, stepOver4, togetherFour } from "./yaeyama4-rules.mjs?v=kid72";
@@ -7,8 +9,23 @@ import { againTwo, isStep2, readTwo, stepOver2, togetherTwo } from "./yaeyama2-r
 
 // Chapter one of Yaeyama, "the weir at low tide": its nine steps in order, what each one leaves in the
 // record, and what to do now. No page and no drawing.
-// The record has one key of its own. Jeju's records are never opened here.
+// The record has one key of its own. A conversation may recall Jeju without copying it into the record.
 export const yaeyamaKey = "captain-yaeyama-v1";
+
+export function remembersJeju(step, storage = () => localStorage) {
+  try {
+    if (step === "blue") {
+      const counts = JSON.parse(storage().getItem(journeyKey))?.counts;
+      const id = reefSpecies.findIndex(fish => fish.name === species.coelestis.name);
+      return Array.isArray(counts) && Number.isInteger(counts[id]) && counts[id] > 0;
+    }
+    if (step === "plates") {
+      const planted = JSON.parse(storage().getItem(restoreKey))?.planted;
+      return Array.isArray(planted) && planted.includes(true);
+    }
+  } catch { /* No readable record: ask about what he can see here. */ }
+  return false;
+}
 
 // The rock shows the season's surviving clams before they are measured.
 export function rockClams(record) {
@@ -266,7 +283,7 @@ const tasks = {
   coral: { line: "산호 색을 적으러 가요", why: "지금 색을 적어 두면 다음에 견줄 수 있어요.", place: "coral" },
   getto: { line: "돌담 구석을 살펴봐요", why: "나기가 붉은 바닥을 보여 준대요.", place: "soil" },
   clam: { line: "납작한 바위로 가요", why: "어린 대왕조개를 넣어 줄 거예요.", place: "clam" },
-  blue: { line: "노란빛 없는 파란 물고기 찾기", why: "산호 부스러기 사이에 살아요.", place: "blue", skip: "다음에 하기" },
+  blue: { line: "산호 틈의 파란 물고기를 찾아요", why: "파란 물고기 둘은 꼬리 색이 달라요.", place: "blue", skip: "다음에 하기" },
   turtle: { line: "거북 사진 찍기", why: "떨어져서 멈추면 거북이 앞을 지나가요.", place: "turtle" },
   tide: { line: "돌담 안으로 돌아가요", why: "물이 돌아오면 작은 물고기 떼가 들어와요.", place: "tide" },
   end: { line: "나기에게 가 봐요", why: "한 달이 지나 물이 뜨거워졌어요.", place: "nagi" },

@@ -96,7 +96,8 @@ export function seaShell({ rules: R, talks, offers, words, taskOf, talk, book, n
     },
     // The first talk of a scene, heard once, and after it the offer if it is a challenge.
     meet({ id, skip: offered }, tell, begin) {
-      tell(talks[id].open, () => {
+      const opening = talks[id].open;
+      tell(typeof opening === "function" ? opening(R.state(record)) : opening, () => {
         save(R.heard(record, id));
         if (!offered) return begin();
         const [question, yes] = offers[id];

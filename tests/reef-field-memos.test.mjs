@@ -155,7 +155,9 @@ test("a captain who keeps pushing never drives the school far, and it comes home
 
 test("the coral has staged hints and never has a location marker", () => {
   const state = newFieldState();
-  assert.deepEqual([59.9,.2,60,120].map(dt => coralHint(state,dt)),[null,fieldHints[2],fieldHints[3],null]);
+  const hints = [59.9, .2, 60, 120].map(dt => coralHint(state, dt));
+  assert.deepEqual(hints, [null, fieldHints[2], "저기 바위턱 아래에 둥근 산호가 있구나. 내 메모엔 없던 거야.", null]);
+  assert.doesNotMatch(hints[1], /산호|자바리/u);
 });
 
 test("the coral can be photographed from any open water around it", () => {
@@ -180,7 +182,7 @@ test("specified draft copy and speaker expressions stay in order", () => {
   assert.deepEqual(morgan.lines, [
     ["right","curious","안녕하세요, 꼬마 선장님. 저는 바다기억 연구소에서 감태를 연구하는 모건이에요."],
     ["left","smile","감태를 연구해요? 그럼 감태 박사님이네요!"],
-    ["right","smile","좋아요, 감태 박사님! 이 바위 아래가 예전에 어땠는지 아는 사람이 드물어요. 할아버지 메모가 그걸 알려 주네요.","감태 박사님"],
+    ["right","smile","그렇게 불러 줘요! 진이 찍은 사진이랑 할아버지 그림을 나란히 보니, 바위가 참 많이 달라졌네요.","감태 박사님"],
     ["left","curious","바위가 왜 하얗게 변했는지 아세요?"],
     ["right","smile","아직 다는 몰라요. 그래서 함께 알아보고 싶어요. 우리 같이 되살려 봐요.","감태 박사님"],
     ["left","smile","네! 좋아요!"],

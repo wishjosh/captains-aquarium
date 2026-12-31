@@ -6,10 +6,12 @@ import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?
 import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid72";
 import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid72";
 
-test("첫 무전은 진의 탐험 이야기, 선물 무전은 대사.md 원문과 일치한다", () => {
+test("첫 무전의 바위와 큰 물방울을 받은 진의 다음 탐험이 이어진다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");
-  assert.equal(hash(opening), "b6b935e765aab7e50f8a05c5a9a59c400ce6ea393b8cc37b407eb9942b72c417");
-  assert.equal(hash(giftCall), "c07ce6fc7296b517e452d514965d0b9567fca5a497637af46700542de16b6ccf");
+  assert.equal(hash(opening), "760b6415bb88dd23eea94a36aceabb07023365613d9d7056c295e76d99642799");
+  assert.equal(hash(giftCall), "66c7b89c4f7d7a8181f616a282b9aa1886b559d9a8e026f34525b035f9e58e8e");
+  assert.ok(opening.lines.some(([who,, line]) => who === "left" && line.includes("왜 날마다 저기 모이는지")));
+  assert.ok(giftCall.lines.some(([who,, line]) => who === "left" && line.includes("감태숲 너머")));
   for (const scene of [opening,giftCall]) scene.lines.forEach(([side, face],i) => {
     assert.equal(side, i%2 ? "left" : "right");
     assert.ok(scene.left[face]);

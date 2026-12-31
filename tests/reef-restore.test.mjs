@@ -297,6 +297,8 @@ test("restoration uses the specified speakers, expressions and dialogue", () => 
   assert.deepEqual(restoreTalk.morgan.lines[5], ["left","curious","이 넓은 바다에서 어떻게 찾아요?"]);
   assert.deepEqual(restoreTalk.haenyeo.lines.at(-1), ["right","smile","자리를 찾으면 성게는 우리가 거두마. 성게가 많으면 어린 감태를 많이 먹어 버리거든."]);
   assert.deepEqual(restoreTalk.grandpa.lines[1], ["left","curious","수족관에서 키워요?"]);
-  assert.deepEqual(restoreTalk.report.lines[1], ["right","smile","반가운 소식이네요! 하지만 숲이 되려면 오래 걸려요. 자주 살펴봐야 해요."]);
+  assert.match(restoreTalk.haenyeo.lines[2][2], /바닷속에 들어가 일하던 자리/u);
+  assert.deepEqual(restoreTalk.report.lines[0], ["left","curious","우리가 심은 감태 사이로 작은 물고기가 들어갔어요! 다음에 와도 있을까요?"]);
+  assert.deepEqual(restoreTalk.report.lines[1], ["right","smile","궁금하네요! 감태가 자라서 숲이 될 때까지 어떤 물고기가 찾아오는지 자주 살펴봐요."]);
   assert.deepEqual(restoreTalk.promise.lines.at(-1), ["left","smile","고맙습니다, 삼촌!"]);
 });

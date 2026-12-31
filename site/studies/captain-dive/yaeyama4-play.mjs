@@ -12,7 +12,8 @@ import * as H from "./yaeyama4-habits.mjs?v=kid72";
 import { createCast4 } from "./yaeyama4-cast.mjs?v=kid72";
 import { carryLamp } from "./yaeyama3-lantern.mjs?v=kid72";
 import { lampKey } from "./yaeyama4-cover.mjs?v=kid72";
-import { hints4, talks4, words4 } from "./yaeyama4-words.mjs?v=kid72";
+import { remembersJeju } from "./yaeyama-rules.mjs?v=kid72";
+import { hints4, plateTalk, talks4, words4 } from "./yaeyama4-words.mjs?v=kid72";
 import { words5 } from "./yaeyama5-words.mjs?v=kid72";
 
 // The hand scenes there are. One that is not here yet is passed over, and what it would have kept is kept.
@@ -243,7 +244,7 @@ export function fourthChapter(page) {
       work("coral", { drawing: 4, truth: R.SPRING, temp: R.SPRING.temp, skipDip: true, before: [1, 2, 3].map(drawing) }, sheet => page.save(R.drawSpring(page.record, sheet)));
     },
     plates(there) {
-      if (there) page.tell(talks4.plates, () => work("plates", {}, () => page.save(R.placed(page.record))));
+      if (there) page.tell(plateTalk(remembersJeju("plates")), () => work("plates", {}, () => page.save(R.placed(page.record))));
     },
     gather(there, part) { if (!part && age > .5) page.tell(talks4.gather, () => page.save(R.introduced(page.record, "gather"))); },
     moon(there, part) {

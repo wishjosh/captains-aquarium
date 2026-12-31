@@ -5,6 +5,16 @@ import { HABITATS, homeOf, collectionSlot, GREATER_AMBERJACK_ID } from "../site/
 import { tankCollection, tanks, openingTank, tankCount, tankSummary, homePose, shoalScale, tankLengths } from "../site/studies/captain-dive/tank-rules.mjs";
 import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs";
 
+test("Jin's question about the rocks appears on the collected damselfish card in any order", () => {
+  assert.equal(tankCollection({ counts: [0, 1] })[0].observation, undefined);
+  for (const counts of [[1], [1, 1, 1, 1, 1, 1, 1]]) {
+    const [fish, other] = tankCollection({ counts });
+    assert.equal(fish.name, "자리돔");
+    assert.match(fish.observation, /다른 바위에서도 그럴까/u);
+    assert.equal(other.observation, undefined);
+  }
+});
+
 test("tank caps each shoal at its species' size while the guide keeps the full count", () => {
   const raw = { counts: [6, 2, 1, 0, 5, 1, 7, 7, 7, 7], target: 2, runs: 4 };
   const cards = tankCollection(raw, "1,2,1,3,5");

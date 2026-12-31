@@ -4,10 +4,17 @@ import { markPicture, sideMap, yearCell } from "./ningaloo-frame-pictures.mjs?v=
 import { iconOf } from "./ningaloo-icons.mjs?v=kid72";
 import { PHOTO, VISITOR } from "./ningaloo-cast.mjs?v=kid72";
 import { SIGHTS, challenges, chapters, ningalooPhotoKey, scenes, species, stepOver } from "./ningaloo-rules.mjs?v=kid72";
+import { palauKey, normalize as normalizePalau } from "./palau-rules.mjs?v=kid72";
 import { book as words, cards, chain, swap, words as sea } from "./ningaloo-words.mjs?v=kid72";
 
 const YEARS = [4, 3, 2, 1, 0], section = (...nodes) => { const part = make("section", "guide-animals"); part.append(...nodes); return part; };
 export const readPhoto = () => { try { const text = localStorage.getItem(ningalooPhotoKey); return /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/u.test(text ?? "") ? text : null; } catch { return null; } };
+
+// Palau's trail is optional. Only a completed trail earns the memory, including on the species card.
+export function sawTrail(storage = () => localStorage) {
+  try { return normalizePalau(JSON.parse(storage().getItem(palauKey))).day.trail === "found"; }
+  catch { return false; }
+}
 
 // What was known of the animal in the older seas, and what came to it here.
 function chainOf(id, season) {
@@ -16,7 +23,7 @@ function chainOf(id, season) {
   for (const [where, what] of typeof chain[id] === "function" ? chain[id](season) : chain[id]) { const item = make("li"); item.append(make("b", "", where), make("span", "", what)); list.append(item); }
   return list;
 }
-export const cardOf = (portrait, id, season) => seaCard({ portrait, species, cards }, id, ...(chain[id] ? [chainOf(id, season)] : []));
+export const cardOf = (portrait, id, season) => seaCard({ portrait, species, cards }, id, ...(chain[id] && (id !== "dugong" || sawTrail()) ? [chainOf(id, season)] : []));
 
 // The whale shark from its side: every place he has looked at is there, the others are still a shadow with a question.
 export function mapPage(season, { fresh = [] } = {}) {

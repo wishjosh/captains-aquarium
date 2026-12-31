@@ -141,8 +141,8 @@ export function thirdChapter(page) {
   }
   function search(dt) {
     const o = life.octopus, watching = H.stepOctopus(o, captain, dt);
-    if (o.slide) near.hint = o.again ? "숨었어요. 또 찾아봐요" : "문어를 따라가요";
-    else if (o.watch) near.hint = "문어가 깨어났어요!";
+    if (o.slide) near.hint = o.again ? "작은 문어였어요! 또 찾아봐요" : three().part ? "문어를 따라가요" : "저 돌이 움직여요!";
+    else if (o.watch) near.hint = three().part ? "문어가 깨어났어요!" : "가만히 비춰 봐요";
     else if (gap(H.CENTRE) < 4.6) near.hint = age % 10 < 5 ? "부푸는 돌을 찾아봐요" : "색이 짙어지는 돌을 봐요";
     page.fillRing(watching && "octopus", { x: o.x + o.peek, z: o.z, y: 1.05 }, dt, 1.05, () => {
       if (three().part) return meet("octopus");

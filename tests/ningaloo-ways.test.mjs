@@ -13,7 +13,8 @@ import { flankScars, SCARS, wears } from "../site/studies/captain-dive/ningaloo-
 import { last as palauLast } from "../site/studies/captain-dive/palau-words.mjs?v=kid72";
 import { collect, keepWords, pack, replace, snapshot, summary, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid72";
 import { clearJourney, isRecordName } from "../site/studies/captain-dive/reef-settings.mjs?v=kid72";
-import { palauKey } from "../site/studies/captain-dive/palau-rules.mjs?v=kid72";
+import { palauKey, againRecord as beforeTrail, finish as finishPalau } from "../site/studies/captain-dive/palau-rules.mjs?v=kid72";
+import { sawTrail } from "../site/studies/captain-dive/ningaloo-note.mjs?v=kid72";
 import { marianaKey } from "../site/studies/captain-dive/mariana-record.mjs?v=kid72";
 import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid72";
 
@@ -185,7 +186,8 @@ test("one file alone knows the key of the season, beside those that carry and cl
 const seasons = [{}, { chosen: { straight: .5 } }, { chosen: { straight: 1 } }, { photo: {} }];
 const spoken = [
   ...Object.entries(W.talks).flatMap(([id, { open, done }]) => [[id + " open", open], ...(typeof done === "function" ? seasons.map((it, i) => [id + " done " + i, done(it)]) : [[id + " done", done]])]),
-  ...Object.entries(W.moments).flatMap(([id, all]) => Object.entries(all).map(([name, said]) => [id + " " + name, said])), ...Object.entries(W.asides).flatMap(([id, all]) => Object.entries(all).map(([name, line]) => [id + " " + name, [line]])), ["prologue", W.prologue.open],
+  ...Object.entries(W.moments).flatMap(([id, all]) => Object.entries(all).map(([name, said]) => [id + " " + name, said])),
+  ...Object.entries(W.asides).flatMap(([id, all]) => Object.entries(all).map(([name, line]) => [id + " " + name, typeof line === "function" ? [line(false), line(true)] : [line]])), ["prologue", W.prologue.open],
 ];
 const flat = value => typeof value === "string" ? [value] : typeof value === "function" ? [1, 2, 3].flatMap(n => { try { return flat(value(n)); } catch { return []; } }) : value && typeof value === "object" ? Object.values(value).flatMap(flat) : [];
 const all = [...flat(spoken), ...[W, slowWords, calendarWords].flatMap(flat), ...Object.values(N.species).flatMap(({ name, how }) => [name, how])].join("\n");
@@ -220,10 +222,31 @@ test("Joey asks at the end of what they say, but not at the farewell: there the 
   assert.ok(said.length <= 2 && said.every(([, line]) => line.length <= 12 && !line.includes("?")), JSON.stringify(said));
   assert.match(bye.at(-1)[1], /모르겠어/u);
 });
-test("the ranger asks for the distance as the wish of those who look after this sea", () => {
+test("the ranger gives distances and right of way before Jin asks about the shark", () => {
   const said = W.talks.first.open.filter(([who]) => who === "ranger").map(([, line]) => line).join(" ");
   assert.match(said, /3m.+4m/u);
-  assert.match(said, /이 바다를 돌보는 우리의 부탁/u);
+  assert.match(said, /앞길도 비워/u);
+  assert.match(W.talks.first.open[1][1], /고래상어가 불편하면/u);
+});
+test("only a completed trail in Palau prompts Jin to remember it at Ningaloo", () => {
+  const record = skipped => JSON.stringify(finishPalau(beforeTrail("trail"), "trail", { skipped }));
+  const recall = text => sawTrail(() => ({ getItem: key => key === palauKey ? text : null }));
+  assert.equal(recall(record(false)), true);
+  assert.match(W.asides.slow.dugong(true)[1], /팔라우/u);
+  for (const text of [record(true), null, "{"]) {
+    assert.equal(recall(text), false);
+    assert.doesNotMatch(W.asides.slow.dugong(recall(text))[1], /팔라우/u);
+  }
+  assert.equal(sawTrail(() => { throw Error("no storage"); }), false);
+});
+test("an absent photo two years ago leaves this year's visit open", () => {
+  const lines = W.talks.calendar.done.map(([, line]) => line);
+  assert.match(calendarWords.words.empty(2), /두 해 전 칸/u);
+  assert.match(lines[0], /두 해 전 사진/u);
+  assert.match(lines[1], /못 봤을 수도/u);
+  assert.match(lines[2], /올해는 올까/u);
+  assert.match(W.book.otherWait, /올해는 만날 수 있을까요/u);
+  assert.match(W.book.otherNote, /올해는 제가 직접 만났어요/u);
 });
 test("nothing that is not certain, and no word the game does not use", () => {
   for (const never of [/알을 먹/u, /배(와|에|가|의)? ?(때문|부딪|치여|받아서)/u, /다쳤|다친/u, /산호(는|가) ?(아주 |모두 )?건강/u, /비행기가 (찾아|알려)/u, /다시 (내려|태워) ?주/u, /(모두|다|전부) (살아|무사)/u, /살아남/u,

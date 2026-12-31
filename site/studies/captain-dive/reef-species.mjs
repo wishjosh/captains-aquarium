@@ -46,6 +46,7 @@ export const reefSpecies = [
     name: "자리돔",
     size: "크면 17cm까지 자라요.",
     memo: "바위턱 위에 모여 산다. 늘 여럿이 함께 다닌다.",
+    observation: "여기선 여럿이 모여서 헤엄쳐. 다른 바위에서도 그럴까?",
     why: "제주의 여름 음식인 자리물회를 알리고 싶어요.",
     gesture: "follow",
     halfAngle: 21,

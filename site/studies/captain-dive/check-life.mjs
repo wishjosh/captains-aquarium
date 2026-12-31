@@ -176,7 +176,7 @@ const okinawa = {
   cards: [...fromCards(species, cards), ...fromCards(species2, cards2), ...fromCards(species3, cards3), ...fromCards(species4, cards4), ...fromCards(species5, cards5)],
   more: [
     ...Object.entries(corals).map(([id, name]) => ({ id, name, text: [said(talks2, "산호의 색은 그 바닷말의 색")] })),
-    { id: "anemones", name: "말미잘", text: [said(talks2, "저마다 다른 말미잘에 살아")] },
+    { id: "anemones", name: "말미잘", text: [said(talks2, "저마다 사는 말미잘이 따로 있어")] },
     { id: "getto", name: "월도", text: [said(talks, "밭 둘레에 월도를 심어")] },
     { id: "eggs", name: "산호의 알", text: [said(talks4, "산호의 알이 보여"), said(talks4, "산호가 알을 낳는 밤은")] },
   ],

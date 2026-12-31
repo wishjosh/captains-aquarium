@@ -13,15 +13,15 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const days = ["여름 끝 · 첫 번째 돌보기", "가을 · 두 번째 돌보기", "겨울 · 세 번째 돌보기", "봄 · 마지막 돌보기"];
 const nextWords = ["네 번 가운데 한 번 돌봤어요. 다음은 가을이에요.", "이제 두 번 남았어요. 다음은 겨울이에요.",
   "이제 한 번 남았어요. 다음은 봄이에요.", "네 번 모두 돌봤어요. 이제 바다로 보내 줄 수 있어요."];
-const welcome = {
+const welcome = heardSummer => ({
   left: portraits.kid, right: { name: "감태 박사님", radio: "talk-morgan.webp" },
   lines: [
-    ["right", "smile", "어린 자바리 세 마리를 부탁해요. 튼튼해지면 바다로 보내 줄 거예요."],
-    ["left", "curious", "어떻게 돌보면 돼요?"],
-    ["right", "smile", "먹이를 주고, 유리를 닦고, 숨을 곳을 만들어 주세요."],
+    ...(heardSummer ? [] : [["right", "smile", "어린 자바리 세 마리를 부탁해요. 튼튼해지면 바다로 보내 줄 거예요."]]),
+    ["left", "curious", "저 한 마리는 왜 다른 애들이랑 떨어져 있어요?"],
+    ["right", "smile", "겁이 좀 많은가 봐요. 먹이를 주고 유리를 닦은 다음에 숨을 곳도 만들어 줄래요?"],
     ["right", "smile", "계절마다 한 번씩, 네 번 돌보면 돼요."],
   ],
-};
+});
 const startHomes = [[.41, .30, 1], [.76, .62, -1], [.36, .50, 1]];
 const jobNames = ["먹이 주기", "유리 닦기", "숨을 곳 만들기"];
 
@@ -609,7 +609,7 @@ async function open(opened = 1) {
   $("jobs").hidden = $("pause").hidden = false;
   jobsUI();
   resize();
-  if (day === 1 && firstCare(record, day)) speak(welcome, () => { previous = undefined; lastTry = clock - 4; });
+  if (day === 1 && firstCare(record, day)) speak(welcome(!trial && yearRecords.year.heard.summer), () => { previous = undefined; lastTry = clock - 4; });
   readied = true;
   waitingTimer();
   requestAnimationFrame(frame);

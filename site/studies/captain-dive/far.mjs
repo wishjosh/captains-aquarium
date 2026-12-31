@@ -162,14 +162,15 @@ async function open() {
     if (!stopFor(() => noteBook.close())) return;
     // The near sea's records are only read here, and only where they are the captain's own.
     const record = saved(journeyKey) ?? {}, own = !mode.trial;
+    const note = own ? saved(chapterNotebookKey) : null;
     const counts = Array.isArray(record.counts) ? record.counts : [];
     noteBook.show({
       guide: { ...guide, tip },
       cards: reefSpecies.map((s,id) => ({ id, name: s.name, got: counts[id] > 0, visit: seasonalVisit(id) })),
       total: notebookCollection(counts),
       pages: [farNotePage(storage,mode.trial), !mode.trial && forestNotePage(storage)].filter(Boolean),
-      talks: pastTalks({ record: own ? record : {}, note: own ? saved(chapterNotebookKey) : null,
-        restore: own ? saved(chapter4Key) : null, far: state }).map(pastEntry),
+      talks: pastTalks({ record: own ? record : {}, note,
+        restore: own ? saved(chapter4Key) : null, far: state }).map(name => pastEntry(name, note)),
       onCard: id => openTank(id),
       // Seeing a talk again changes no record: it only plays and returns to the notebook.
       onTalk: ({ scene }) => talk(scene,openNote),

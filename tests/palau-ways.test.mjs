@@ -74,8 +74,20 @@ test("the check room opens every scene of the day at its own step, in a record t
 });
 
 // ---- The words ----
-const said = Object.entries(talks).flatMap(([id, { open, done }]) => [[id + " open", open], ...(typeof done === "function"
-  ? [0, 1, 5, 8].map(n => [id + " done " + n, done({ seen: n, counted: n })]) : [[id + " done", done]])]).concat([["last open", last.open], ["last done", last.done]]);
+const said = Object.entries(talks).flatMap(([id, talk]) => ["open", "done"].flatMap(part => {
+  const name = id + " " + part, lines = talk[part];
+  return typeof lines === "function" ? [0, 1, 5, 8].map(n => [name + " " + n, lines({ seen: n, counted: n, scattered: n })]) : [[name, lines]];
+})).concat([["last open", last.open], ["last done", last.done]]);
+test("Jin mentions scattering the school only if it happened during the count", () => {
+  const counted = (counted, scattered) => R.finish(R.againRecord("count"), "count", { counted, scattered }).day;
+  const few = counted(3, 0), apart = counted(7, 1);
+  assert.equal(few.step, "whole");
+  assert.equal(apart.step, "whole");
+  assert.match(talks.whole.open(few)[0][1], /아직 못 센/u);
+  assert.match(talks.whole.open(apart)[0][1], /떼가 흩어졌어/u);
+  assert.doesNotMatch(talks.whole.open({})[0][1], /흩어/u);
+  assert.match(talks.count.done(few)[1][1], /진이 본 수/u);
+});
 test("every scene has its talks, its task, its time and place, and a challenge has its offer", () => {
   for (const { id, time, when = time, place, skip } of R.scenes) {
     assert.ok(talks[id]?.open.length && talks[id].done, id);

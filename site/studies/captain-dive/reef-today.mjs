@@ -73,18 +73,18 @@ export const todayWords = {
 // What grandpa says when he gives the request.
 export const todayTalk = {
   lionfish: [
-    ["right", "smile", "꼬마 선장, 오늘의 바다 부탁이다. 쏠배감펭이 지느러미를 활짝 편 모습을 찍어 다오."],
+    ["right", "smile", "꼬마 선장, 오늘은 쏠배감펭이 지느러미를 활짝 편 모습을 찍어 다오."],
     ["left", "curious", "언제 활짝 펴요?"],
     ["right", "smile", "놀라면 편단다. 빠르게 다가갔다가, 멈춰서 찰칵 찍으렴."],
   ],
   grouper: [
-    ["right", "smile", "꼬마 선장, 오늘의 바다 부탁이다. 자바리가 굴에서 내다보는 얼굴을 보고 싶구나."],
+    ["right", "smile", "꼬마 선장, 오늘은 자바리가 굴에서 고개를 쏙 내민 모습을 찍어 주겠니?"],
     ["left", "curious", "굴 앞에 가면 나와요?"],
     ["right", "smile", "너무 가까우면 나오지 않는단다. 조금 떨어져서 가만히 기다려 보렴."],
   ],
   riddle: riddle => [
     ["right", "smile", "꼬마 선장, 오늘은 이름을 안 알려 주마. " + riddle.clue + "을 찍어 다오."],
-    ["left", "smile", "누구인지 알 것 같아요! 찾아볼게요."],
+    ["left", "smile", "그 말, 노트에서 본 것 같아요. 찾아볼게요!"],
   ],
 };
 export const riddleHint = (riddle, wrong) => wrong >= 2 ? riddle.more : riddle.again;

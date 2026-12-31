@@ -23,7 +23,7 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid72";
+import { request, requestFor, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid72";
 import { paint } from "./palette.mjs?v=kid72";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const forestNoteChecked = "captain-check-forest-note-closed";
@@ -36,7 +36,7 @@ export const cameraWords = {
   empty: "비어 있어요.",
   school: "어린 물고기 떼예요.",
   scattered: "놀라서 흩어졌어요. 가만히 있으면 다시 모여요.",
-  coral: "메모에 없는 산호예요.",
+  coral: "잠깐, 할아버지 그림엔 이게 없는데?",
 };
 export const words = {
   look: "메모에 적힌 자리를 찾아봐요.",
@@ -138,7 +138,7 @@ export function storedProgress(storage = () => sessionStorage, key = chapterNote
       }
       const ending = reported && fieldMemos.every(({ id }) => seen[id]) &&
         Number.isInteger(value.ending) && value.ending >= 1 && value.ending <= 4 ? value.ending : 0;
-      return { asked, seen, reported, ...(ending ? { ending } : {}) };
+      return { asked, seen, reported, ...(asked && value.missedRockMemo === true && { missedRockMemo: true }), ...(ending ? { ending } : {}) };
     } catch {
       return { asked: false, seen, reported: false };
     }
@@ -318,7 +318,7 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     const kelp = spot.id === "white" || spot.id === "forest";
     const detail = ui("detail");
     ui("question").textContent = kelp ? "지금 바위는 어떤 모습인가요?" : words.ask;
-    detail.textContent = kelp ? "감태는 바위에 붙어 자라는 갈색 바닷말이에요. 옛 그림과 지금 사진에서 바위가 얼마나 드러나는지 보세요." : "";
+    detail.textContent = kelp ? "옛 그림과 지금 사진에서 바위가 얼마나 드러나는지 살펴봐요. 바위에 붙은 긴 갈색 바닷말이 감태예요." : "";
     detail.hidden = !kelp;
     prompt.querySelector('[data-answer="same"]').textContent = kelp ? "감태가 바위를 덮고 있어요" : words.same;
     prompt.querySelector('[data-answer="changed"]').textContent = kelp ? "하얀 바위가 드러나 있어요" : words.changed;
@@ -385,7 +385,7 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
   };
 }
 
-export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixture = false, restoreNote, onKelpReady } = {}) {
+export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixture = false, restoreNote, onKelpReady, rockMemoSeen } = {}) {
   const progress = storedProgress(() => trial ? sessionStorage : localStorage,
     startMemo ? chapterNotebookKey + "-memo-" + startMemo : chapterNotebookKey);
   const state = fixture ? {
@@ -642,8 +642,11 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
     get needsEnding() { return !startMemo && complete() && state.ending !== 4; },
     ask(done) {
       if (state.asked) return done();
-      talk(request, () => {
+      // The rock memo can appear later in this very dive. Replay the version Jin heard.
+      const sawMemo = rockMemoSeen?.() === true;
+      talk(requestFor(sawMemo), () => {
         state.asked = true;
+        if (!sawMemo) state.missedRockMemo = true;
         progress.save(state);
         done();
       });
@@ -793,6 +796,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
     sync() {
       if (fixture || startMemo) return;
       const saved = progress.read();
+      if (!state.asked && saved.missedRockMemo) state.missedRockMemo = true;
       state.asked ||= saved.asked;
       for (const [id, photo] of Object.entries(saved.seen)) state.seen[id] ||= photo;
       state.reported ||= saved.reported;

@@ -8,7 +8,7 @@ export const words = Object.freeze({
   slopeHint: "옆새우가 몰려간 쪽으로 가 봐요.",
   two: "등불을 한 번만 더 켜고 찾을 수 있을까요?",
   bag: "비닐봉지에 누가 사는지 비춰 봐요.",
-  clear: "아무도 살지 않아요. 바구니에 담아 가요.",
+  clear: "붙어 있는 생물이 안 보여요. 바구니에 담아 가요.",
   pull: "천천히 끌면 따라와요.",
   packed: "비닐봉지를 담았어요.",
   over: "깊은 바다에서 만났어요.",
@@ -21,7 +21,7 @@ export const words = Object.freeze({
     dusk: "어스름이에요. 여기서 누가 빛나는지 보러 왔어요.",
     night: "햇빛이 닿지 않는 한밤이에요. 빛나는 생물을 만나러 왔어요.",
     quiet: "가루가 눈처럼 내려요. 바닥까지 내려가는 길이에요.",
-    below: "물고기가 없는 깊이예요. 이제 바닥으로 가요.",
+    below: "여기부턴 물고기가 안 보여요. 바닥까지 가 봐요.",
     floor: "가장 깊은 바닥이에요. 여기에 무엇이 있는지 보러 왔어요.",
   }),
 });
@@ -34,7 +34,7 @@ export const names = Object.freeze({ kid: "진", sils: "실스", morgan: "감태
 export const talks = Object.freeze({
   start: [
     ["morgan", "바다에서 가장 깊은 골짜기, 마리아나 해구예요. 목걸이의 물방울로는 끝까지 갈 수 없어요."],
-    ["kid", "왜요?"],
+    ["kid", "제주에서 쓰던 큰 물방울도 안 돼요?"],
     ["morgan", "내려갈수록 물이 사방에서 꾹꾹 눌러요. 그래서 연구소의 단단한 잠수정을 타요."],
     ["pilot", "불은 짧게 켜. 얼굴에 바로 비추지 말고."],
     ["sils", "여기서 부를게."],
@@ -53,10 +53,10 @@ export const talks = Object.freeze({
     ["kid", "실스, 여기는 벌써 저녁 같아."],
     ["sils", "여긴 아직 환해."],
     ["kid", "어, 멀리서 뭐가 반짝여! 별인가?"],
-    ["morgan", "별은 아니에요. 누가 스스로 내는 빛이랍니다."],
+    ["morgan", "꼭 별처럼 반짝이네요. 저렇게 제 몸에서 빛을 내는 생물이 있어요."],
   ],
   body: [
-    ["kid", "빛의 주인을 만났어! 그런데 불을 켜니까 그 빛은 안 보여."],
+    ["kid", "실스, 뭐가 반짝였는지 찾았어! 근데 불을 켜니까 그 빛이 안 보여."],
     ["sils", "밝아서 그래."],
   ],
   night: [
@@ -66,7 +66,7 @@ export const talks = Object.freeze({
   ],
   angler: [
     ["kid", "작은 빛 뒤에 이렇게 큰 물고기가 있었어요!"],
-    ["morgan", "깊은 바다의 아귀예요. 그 빛으로 먹이를 부르는 것으로 보여요. 가장 큰 암컷도 44cm쯤이에요."],
+    ["morgan", "깊은 바다에 사는 아귀예요. 저 빛으로 먹이를 꾀나 봐요."],
     ["kid", "빛만 보고는 몰랐어요."],
   ],
   quiet: [
@@ -90,7 +90,7 @@ export const talks = Object.freeze({
     ["sils", "어떻게?"],
     ["kid", "물방울이 살짝 흔들렸거든."],
   ],
-  fishend: [["morgan", "이쯤이 물고기가 살 수 있는 끝으로 보여요. 나중에 노트에 줄을 그어 봐요."]],
+  fishend: [["morgan", "여기서부터는 물고기가 안 보이네요. 나중에 노트에 이 깊이를 표시해 볼까요?"]],
   floor: [
     ["kid", "바닥이에요! 물방울이 콩알만 해졌어요."],
     ["pilot", "잘 왔어. 1만 900m가 넘는 곳이야."],
@@ -98,8 +98,8 @@ export const talks = Object.freeze({
     ["morgan", "소리도 이 깊은 곳까지 내려가야 하거든요."],
   ],
   bag: [
-    ["kid", "비닐봉지예요. 이렇게 깊은 데까지 내려왔어요."],
-    ["morgan", "누가 붙어 살고 있을지도 몰라요. 먼저 살펴봐 줄래요?"],
+    ["kid", "여기까지 비닐봉지가 내려왔어요! 잠깐, 뭐가 붙어 있나 봐도 돼요?"],
+    ["morgan", "좋아요. 담기 전에 살짝 비춰 봐요."],
   ],
   packed: [
     ["kid", "비닐봉지를 담았어. 이제 올라갈게!"],
@@ -134,8 +134,8 @@ export const alone = Object.freeze({ colour: "주황색이 돌아왔어요!", lu
 export const last = Object.freeze({
   photo: "밤하늘에 사진을 대 봤어요", next: "다음",
   done: [
-    ["kid", "이번에는 진짜 하늘이에요. 그럼 이 점들의 주인은 어디에 있어요?"],
-    ["morgan", "3월에 호주 서쪽 바다로 오는 손님이에요. 이번에도 올지는 가 봐야 알아요."],
+    ["kid", "진짜 별이랑 닮았어요! 이 무늬가 있는 동물은 어디 가면 만날 수 있어요?"],
+    ["morgan", "3월이면 호주 서쪽 바다에 찾아와요. 올해도 올지 같이 보러 갈까요?"],
   ],
   known: [["sils", "아래에도 별이 있었어?"], ["kid", "응. 다 살아 있었어."]],
 });
@@ -147,7 +147,7 @@ export const cards = Object.freeze({
   chain: { latin: "Siphonophorae", text: "작은 몸 여럿이 길게 이어져 한 몸으로 살아요." },
   hatchet: { latin: "Sternoptychidae", text: "납작한 은빛 물고기예요. 배의 옅은 푸른빛으로 제 그림자를 감춰요." },
   lantern: { latin: "Myctophidae", text: "손가락만 한 물고기예요. 그림보다 훨씬 작아요. 몸에 빛나는 점이 여럿 있어요." },
-  angler: { latin: "Cryptopsaras couesii", text: "암컷만 머리의 미끼에서 빛을 내요. 그 빛으로 먹이를 부르는 것으로 보여요. 가장 큰 암컷이 44cm쯤이에요. 그림보다 훨씬 작아요." },
+  angler: { latin: "Cryptopsaras couesii", text: "암컷만 머리의 미끼에서 빛을 내요. 그 빛으로 먹이를 꾀는 듯해요. 가장 큰 암컷이 44cm쯤이에요. 그림보다 훨씬 작아요." },
   atolla: { latin: "Atolla", text: "깊은 곳에서는 새빨간 몸이 검게 보여 잘 숨어요. 들키면 푸른빛을 바람개비처럼 돌려요." },
   amphipod: { latin: "Amphipoda", text: "먹이가 내려오면 여럿이 모여들어요. 가장 깊은 바닥에도 살아요. 그곳에서 잰 것은 2~5cm였어요. 그림보다 훨씬 작아요." },
   snailfish: { latin: "Pseudoliparis swirei", text: "분홍빛이 도는 흰 물고기예요. 피부가 얇고 투명해서 속이 비쳐요. 지금까지 이 해구에서만 알려져 있어요. 이름을 붙일 때 잰 것은 9~24cm였어요. 그림보다 훨씬 작아요." },
@@ -161,7 +161,7 @@ export const book = Object.freeze({
   bag: "가져온 비닐봉지", floor: "1만 900m가 넘는 바닥", two: "등불을 두 번만 켜고 꼼치를 찾았어요.", scenes: "깊이 골라 다시 하기",
   dark: "끄면", lit: "켜면",
 });
-export const depthNames = Object.freeze({ blue: "빛이 사라지는 곳", dusk: "어스름", night: "한밤", quiet: "가루가 내리는 곳", slope: "해구의 비탈", below: "물고기가 없는 깊이", floor: "가장 깊은 바닥" });
+export const depthNames = Object.freeze({ blue: "빛이 사라지는 곳", dusk: "어스름", night: "한밤", quiet: "가루가 내리는 곳", slope: "해구의 비탈", below: "물고기가 안 보이는 깊이", floor: "가장 깊은 바닥" });
 // The sheets over the sea.
 export const sheets = Object.freeze({
   left: "다음에 여기부터 내려가요", on: "이어서 내려가기", note: "노트 보기", from: "물 위에서 다시 가기",

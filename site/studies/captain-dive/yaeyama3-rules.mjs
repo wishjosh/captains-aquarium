@@ -47,7 +47,7 @@ export function againThree(step) {
 const buoy = { line: "부표에 배를 묶어요", why: "닻을 내리면 산호가 다칠 수 있어요." };
 const wait = { line: "바위 옆 모래에서 기다려요", why: "만타가 먼저 다가오기도 해요." };
 const spots = { line: "같은 만타를 찾아요", why: "배에 있는 점 무늬가 저마다 달라요." };
-const stone = { line: "돌 가운데 문어를 찾아요", why: "문어가 몸빛을 바꾸고 숨어 있어요.", skip: "다음에 하기" };
+const stone = { line: "움직인 돌을 찾아요", why: "등불로 비추면 색이 달라져요.", skip: "다음에 하기" };
 const bloom = { line: "산호와 조개를 비춰 봐요", why: "산호는 밤에 촉수를 펴요." };
 const tasks = {
   moor: [buoy, buoy], manta: [wait, wait], spots: [spots, spots],
@@ -55,7 +55,7 @@ const tasks = {
     { line: "나기와 함께 등불을 들어요", why: "밤바다는 꼭 어른과 함께 걸어요." },
     { line: "떨어져서 가만히 봐요", why: "살금살금 걸어야 깨우지 않아요.", who: lampFish },
   ],
-  octopus: [stone, { ...stone, line: "문어를 한 번 더 찾아요" }], bloom: [bloom, bloom],
+  octopus: [stone, { ...stone, line: "문어를 한 번 더 찾아요", why: "작은 문어가 몸빛을 바꾸고 숨었어요." }], bloom: [bloom, bloom],
   done: [{ line: "4장을 시작해요", why: "봄이 오고 마을 사람들이 바다에 모여요." }],
 };
 export const taskOf3 = three => currentTask("three", three, tasks);

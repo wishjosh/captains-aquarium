@@ -11,7 +11,7 @@ export const words = Object.freeze({
   hintNote: "사진이 없는 해에는 물음표를 붙여요.",
   joey: "조이가 한 장 붙여 줬어요.",
   visitor: "한 해도 빠지지 않고 왔어요!",
-  empty: ago => YEAR[ago] + "이 비었어요. 그해 사진이 있을까요?", notYet: "올해는 아직 몰라요.", hasPhoto: "그해 사진이 줄에 남아 있어요.",
+  empty: ago => YEAR[ago] + " 칸이 비었어요. 그해 사진이 있을까요?", notYet: "올해는 아직 몰라요.", hasPhoto: "그해 사진이 줄에 남아 있어요.",
   unknown: ago => YEAR[ago] + "에는 어디에 있었을까요?", later: "아직",
   bundleDone: "달력이 하나 더 생겼어요!",
 });

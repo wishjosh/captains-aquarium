@@ -13,7 +13,7 @@ export const yearSeasons = Object.freeze([
     line: "겨울 바다는 조용하단다. 그래도 방어가 오지. 길목에서 기다려 보렴.",
     note: "길목에 나타난 방어가 선장 곁을 한 바퀴 돌았어요.", done: "길목에서 방어를 만났어요!" },
   { id: "spring", name: "봄", day: 4, task: "멜 떼를 원담에 들여요",
-    line: "봄이 오면 멜 떼가 바닷가로 온단다. 떼 뒤로 돌아가 원담 쪽으로 살살 밀어 보렴.",
+    line: "제주에선 멸치를 멜이라고 한단다. 저 돌담이 원담이야. 멜 떼 뒤로 돌아가 원담 쪽으로 살살 몰아 보렴.",
     note: "멜 떼가 돌담 안으로 들어왔어요.", done: "멜 떼가 원담에 들어갔어요!" },
   { id: "homecoming", name: "다시 여름",
     line: "다시 여름이구나. 우리 노트를 펴 보자. 그 녀석들도 보내 줄 때가 됐지." },
@@ -24,7 +24,7 @@ export const summerLines = [
   ["grandpa", "여름이 저물어 가는구나. 철이 바뀌면 바다의 주인공도 바뀐단다."],
   ["doctor", "어린 자바리 세 마리를 부탁해요. 튼튼해지면 바다로 보내 줘요."],
 ];
-export const reunionLine = "바위틈에 가 보렴. 그 녀석들이 잘 있는지.";
+export const reunionLine = "바다로 보낸 자바리들, 잘 지내는지 바위틈에 가 보렴.";
 export const isYearPhoto = text => typeof text === "string" && text.length <= 220000 &&
   /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/u.test(text);
 

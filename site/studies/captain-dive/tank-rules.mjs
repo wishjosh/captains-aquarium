@@ -20,6 +20,7 @@ export function tankCollection(raw, arrivals = "", notebook = { seen: {} }) {
     trait,
     tip,
     memo,
+    observation: counts[id] ? species.observation : undefined,
     why,
     id,
     count: counts[id],

@@ -251,6 +251,8 @@ function select(id, slot = 0, from = null) {
     $("fish-size").textContent = card.size ?? "";
     $("lives-in").textContent = card.livesIn;
     $("trait").textContent = card.trait;
+    $("observation-row").hidden = !card.observation;
+    $("observation").textContent = card.observation ?? "";
     $("why-text").textContent = card.why;
     $("record").textContent = countText(card);
     $("habitat").textContent = card.habitat;

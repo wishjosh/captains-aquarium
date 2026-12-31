@@ -1,5 +1,5 @@
 // Yaeyama as it is played. The first chapter, "the weir at low tide": the captain walks where the water is shallow and swims where it is
-// deep, and does the nine steps of yaeyama-rules.mjs one after another. The record has a key of its own; Jeju's are not touched.
+// deep, and does the nine steps of yaeyama-rules.mjs one after another. Only the Yaeyama record is written.
 // Each later chapter supplies the same set of scene hooks to this page. See secondChapter.
 import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid72";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid72";
@@ -15,7 +15,7 @@ import { photoView, sideOf } from "./far-turtle-swim.mjs?v=kid72";
 import { STARTS, PLACES, TIDE, FISH, bottom, depthAt, groundUnder, keepClear, newFloater, swim, blocked, weirAt, WEIR, nextOnWay, wayLength, afloat, footing, wallShut, people, gently } from "./yaeyama-sea.mjs?v=kid72";
 import * as R from "./yaeyama-rules.mjs?v=kid72";
 import * as H from "./yaeyama-habits.mjs?v=kid72";
-import { talks, reasonTalk, calls, hints, seen, words } from "./yaeyama-words.mjs?v=kid72";
+import { talks, blueTalk, reasonTalk, calls, hints, seen, words } from "./yaeyama-words.mjs?v=kid72";
 import { yaeyamaTalk } from "./yaeyama-talk.mjs?v=kid72";
 import { yaeyamaNote, portraits, cardOf, key as makeKey } from "./yaeyama-note.mjs?v=kid72";
 import { createCast } from "./yaeyama-cast.mjs?v=kid72";
@@ -411,7 +411,8 @@ function steps(dt) {
   if (introDue && playable() && stepAge > .7) {
     introDue = false;
     if (record.step === "end") { openSeason(); return; }
-    return tell(talks[record.step], () => { cast.nagi.pose = "stand"; });
+    const lines = record.step === "blue" ? blueTalk(R.remembersJeju("blue")) : talks[record.step];
+    return tell(lines, () => { cast.nagi.pose = "stand"; });
   }
   const at = target(), step = record.step;
   if (left && !chapter?.holdLeft && at && gapTo(at) > at.reach + .7) left = false;

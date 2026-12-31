@@ -152,10 +152,9 @@ test("what is said and asked is short, polite, and has none of the words this ga
   for (const { line, why } of tasks) for (const text of [line, why]) assert.ok(text.length <= 28, text);
   for (const { why } of tasks) assert.match(why, /요\.$/u);
   const said = [...Object.values(talks2).flat().map(([, line]) => line), ...Object.values(calls2), ...Object.values(words2).flatMap(text => typeof text === "function" ? text(7) : typeof text === "object" ? Object.values(text) : text), ...Object.values(hints2), ...Object.values(seen2), ...Object.values(cards2).map(card => card.text), ...tasks.flatMap(({ line, why }) => [line, why])];
-  // The one time the word is said, the captain asks whether it is so, and the answer is no.
-  const asked = "그럼 죽은 거예요?";
-  assert.equal(said.filter(text => text === asked).length, 1);
-  for (const text of said.filter(text => text !== asked)) assert.doesNotMatch(text, /잡[아기은을]|친구|식구|가족|쉬움|어려움|죽|\n/u, text);
+  assert.ok(talks2.sawWhite.some(([who, line]) => who === "nagi" && line.includes("살아 있어")));
+  assert.ok(talks2.radio.some(([who, line]) => who === "kid" && line.includes("원래 색으로 돌아올")));
+  for (const text of said) assert.doesNotMatch(text, /잡[아기은을]|친구|식구|가족|쉬움|어려움|죽|\n/u, text);
   for (const text of Object.values(hints2)) { assert.ok(text.length <= 24, text); assert.match(text, /요$/u); }
   for (const id of Two.speciesIds2) assert.ok(cards2[id]?.text && seen2[id], id);
   const faced = Object.values(talks2).flat().filter(line => line.length > 2);

@@ -2,7 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid72";
-import { clearJourney } from "../site/studies/captain-dive/reef-settings.mjs?v=kid72";
+import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid72";
+import { restoreKey } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid72";
+import { blueTalk } from "../site/studies/captain-dive/yaeyama-words.mjs?v=kid72";
+import { plateTalk } from "../site/studies/captain-dive/yaeyama4-words.mjs?v=kid72";
 import { collect, keepWords, replace, snapshot, summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid72";
 
 const SHEET = { branch: 2, table: 1, mound: 3, temp: 28 };
@@ -95,6 +98,21 @@ test("a later chapter's part of the record passes through", () => {
   assert.equal(record.step, "done", "chapter one is over there");
   assert.deepEqual(record.corals["2"], SHEET);
 });
+test("Jin recalls the Jeju damselfish and kelp only with each respective record", () => {
+  const data = new Map(), read = () => ({ getItem: key => data.get(key) ?? null });
+  const blue = () => blueTalk(R.remembersJeju("blue", read))[1][1];
+  const plate = () => plateTalk(R.remembersJeju("plates", read))[1][1];
+  assert.doesNotMatch(blue(), /제주/);
+  data.set(journeyKey, JSON.stringify({ counts: [0, 0, 0, 0, 0, 1] }));
+  assert.match(blue(), /제주/);
+  assert.doesNotMatch(plate(), /제주/);
+  data.set(journeyKey, "{");
+  data.set(restoreKey, JSON.stringify({ planted: [false, true] }));
+  assert.doesNotMatch(blue(), /제주/);
+  assert.match(plate(), /제주/);
+  assert.equal(R.remembersJeju("plates", () => { throw Error("blocked"); }), false);
+});
+
 test("the store reads its own key only, and goes on when it cannot write", () => {
   const jeju = { "captain-aquarium-v1": "{\"a\":1}", "captain-story-v1": "{}" };
   const shelf = storage({ items: jeju }), store = R.yaeyamaStore(() => shelf);

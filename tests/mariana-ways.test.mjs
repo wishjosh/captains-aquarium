@@ -194,7 +194,11 @@ test("what the dark was for is said when the fish has gone, and at the end of th
   assert.ok(!W.laterTalks.afterMeet && !W.laterTalks.fishend);
 });
 test("whoever looks large in the lamp is told in its true size, and as it was measured", () => {
-  assert.match(W.talks.angler.map(([, line]) => line).join(" "), /가장 큰 암컷도 44cm쯤/u);
+  const encounter = W.talks.angler.map(([, line]) => line).join(" ");
+  assert.match(encounter, /빛으로 먹이를 꾀나 봐요/u);
+  assert.doesNotMatch(encounter, /44cm/u);
+  assert.match(W.talks.fishend[0][1], /안 보이네요.*노트/u);
+  assert.match(W.talks.bag[0][1], /붙어 있나 봐도 돼요/u);
   for (const [id, size] of [["angler", "가장 큰 암컷이 44cm쯤"], ["amphipod", "잰 것은 2~5cm"], ["snailfish", "잰 것은 9~24cm"]]) assert.ok(W.cards[id].text.includes(size), id);
 });
 test("the end says how the others are met only to whoever has an empty card", async () => {

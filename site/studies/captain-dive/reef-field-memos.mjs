@@ -40,7 +40,7 @@ export const fieldMemos = [
 export const fieldHints = [
   "빛나는 바위틈 가까이 가서 사진을 찍어 보렴. 안이 보일 게다.",
   "흩어지면 가만히 기다려 보렴. 금방 다시 모인단다.",
-  "바위턱 아래에서 낮고 둥근 산호를 찾아보렴. 내 메모에는 없는 모습일 거야.",
+  "바위턱 아래를 살펴보렴. 낮고 둥근 게 보이니?",
   "자바리는 깊은 바위굴에 있단다. 어느 쪽으로 몸을 돌리는지 잘 보렴.",
 ];
 const range = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -72,9 +72,10 @@ export function stepSchool(state, swimmer, dt, onScreen = p => p) {
   return { members: slots.map(slot => schoolMember(school, slot, t, state.spread)), gathered: state.spread < SCHOOL.gathered };
 }
 // The coral has no mark of its own: only grandpa's words, a minute apart, help to find it.
+const coralHints = [fieldHints[2], "저기 바위턱 아래에 둥근 산호가 있구나. 내 메모엔 없던 거야."];
 export function coralHint(state, dt) {
   state.elapsed += dt;
-  return state.hints < 2 && state.elapsed >= (state.hints + 1) * 60 ? fieldHints[2 + state.hints++] : null;
+  return state.hints < coralHints.length && state.elapsed >= (state.hints + 1) * 60 ? coralHints[state.hints++] : null;
 }
 
 // The young fish of the shoals come in three pieces that face +Z: a body and a tail to scale to size,

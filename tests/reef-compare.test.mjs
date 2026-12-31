@@ -6,6 +6,8 @@ import {
   nearStep, openPlaces, places, recorded, request, storedProgress, words,
 } from "../site/studies/captain-dive/reef-compare.mjs";
 import { story } from "../site/studies/captain-dive/reef-story.mjs";
+import { requestFor } from "../site/studies/captain-dive/reef-compare-lines.mjs";
+import { pastEntry } from "../site/studies/captain-dive/reef-past.mjs";
 import { bottom } from "../site/studies/captain-dive/reef-sea.mjs";
 import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs";
 import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs";
@@ -91,8 +93,7 @@ test("하얀 바위에서 곧장 먼 바다로 나가면 감태숲 표시가 화
   assert.equal(edgeMark({ x: 200, y: 420 }, 390, 844).away, false);
 });
 
-test("감태숲 시험판의 대사와 글이 기획 문서에서 발췌한 원문과 일치한다", () => {
-  // This workbench document is the source of the fixture beside this test.
+test("바위 메모를 본 뒤의 사진 부탁과 보고가 검토한 대본과 일치한다", () => {
   const doc = readFileSync(new URL("./reef-compare-script.txt", import.meta.url), "utf8").trimEnd();
   const lines = [...request.lines, ...debrief.lines].map(line => line[2]);
   assert.equal([...lines, story.white, ...Object.values(words), ...places.map(p => p.line)].join("\n"), doc);
@@ -127,6 +128,21 @@ function notebookStorage(maxLength = Infinity) {
     },
   };
 }
+
+test("바위 메모를 놓치면 사진 부탁 때 본 적을 묻지 않고, 뒤늦게 봐도 다시보기는 처음 문답을 지킨다", () => {
+  const before = requestFor(false), after = requestFor(true);
+  assert.equal(before.lines[0][2], after.lines[0][2]);
+  assert.ok(before.lines.some(line => line[2].includes("갯바위가 뭐예요?")));
+  assert.ok(!before.lines.some(line => /제가 본|기억나니/u.test(line[2])));
+  assert.ok(after.lines.some(line => line[2].includes("제가 본 바위")));
+  const store = notebookStorage(), progress = storedProgress(() => store);
+  for (const missed of [true, false]) {
+    progress.save({ asked: true, seen: { white: true }, missedRockMemo: missed });
+    const replay = pastEntry("request", progress.read()).scene;
+    assert.deepEqual(replay.lines, missed ? before.lines : after.lines);
+  }
+  assert.deepEqual(pastEntry("request", { asked: true }).scene.lines, after.lines);
+});
 
 test("chapter observations survive a photo quota failure and remain usable after reload", () => {
   const store = notebookStorage(100);

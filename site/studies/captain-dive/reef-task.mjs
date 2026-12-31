@@ -141,7 +141,8 @@ function tellTask() {
   const t = task.guide?.target;
   if (t?.id != null && (t.kind === "fish" || t.kind === "area") && typeof t.id === "number") {
     fishRadio(t.id, () => task.guide?.target?.id === t.id);
-  } else if (t?.kind === "memo") {
+  } else if (t?.kind === "memo" && t.index !== 2) {
+    // The unrecorded coral has two hints of its own in reef-compare.
     chapterRadio(fieldHints[t.index], { valid: () => chapters.compare?.memo === t.index });
   }
   else if (t?.kind === "sites") task.tellUntil = sea.time + 8;
@@ -209,7 +210,8 @@ function openCard() {
 }
 function pastList() {
   const far = restorePlan && !restoreTrial && chapters.compare?.ended ? farStore(recordStorage, {}).read() : null;
-  return pastTalks({ record: sea.record, note: chapters.compare?.progress, restore: chapters.restore?.progress, far }).map(pastEntry);
+  const note = chapters.compare?.progress;
+  return pastTalks({ record: sea.record, note, restore: chapters.restore?.progress, far }).map(name => pastEntry(name, note));
 }
 export function openNote() {
   const from = holdGame();

@@ -10,7 +10,7 @@ import { ningalooTalk } from "./ningaloo-frame-talk.mjs?v=kid72";
 import { ningalooCoast } from "./ningaloo-frame-coast.mjs?v=kid72";
 import { ningalooPortraits } from "./ningaloo-frame-studio.mjs?v=kid72";
 import { markPicture } from "./ningaloo-frame-pictures.mjs?v=kid72";
-import { cardOf, mapPage, ningalooNote } from "./ningaloo-note.mjs?v=kid72";
+import { cardOf, mapPage, ningalooNote, sawTrail } from "./ningaloo-note.mjs?v=kid72";
 import { atMoment, files } from "./ningaloo-frame-scenes.mjs?v=kid72";
 import { morganPicture } from "./ningaloo-photo.mjs?v=kid72";
 import { marianaKey, finished as marianaOver, normalize as normalizeMariana } from "./mariana-record.mjs?v=kid72";
@@ -136,7 +136,8 @@ async function open(id) {
         }
         // With its result in hand the scene can stand as it is till the next curtain hides it.
         if (does !== "say") { await finish(now, result); return new Promise(() => {}); }
-        const aside = asides[id]?.[name];
+        const line = asides[id]?.[name];
+        const aside = typeof line === "function" ? line(sawTrail()) : line;
         if (aside) return void shell.say(names[aside[0]], aside[1], 5);
         if (moments[id]?.[name]) await tell(moments[id][name]);
       },
