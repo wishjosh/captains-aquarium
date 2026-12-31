@@ -1,7 +1,7 @@
 // The order here is also the order of Previous and Next.
 import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid70";
 import { initialRecord } from "./reef-motion.mjs?v=kid70";
-import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid70";
+import { places, storedProgress, exhibition, forestNoteChecked } from "./reef-compare.mjs?v=kid70";
 import { fieldMemos } from "./reef-field-memos.mjs?v=kid70";
 import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid70";
 import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid70";
@@ -71,7 +71,7 @@ export const placeName = (it, part = "label") => {
 const reef = "reef.html?deck=1", far = "far.html";
 const defs = [];
 function add(group, kind, name, address, options = {}) {
-  const order = defs.filter(it => it.group === group).length + 1;
+  const order = defs.filter(it => it.group === group && it.parent === options.parent).length + 1;
   defs.push({ group, kind, name, address, order, ...(changes.includes(name) && { changed: "kid54" }), ...options });
 }
 const talk = (group, name, scene, address, options) => add(group, "talk", name, address, { ...options, talk: scene });
@@ -93,7 +93,16 @@ talk("1", "큰 물방울 이야기", "gift", reef, { seed: { gift: true }, done:
 play("2", "감태숲 너머", reef, { seed: { beyond: true }, enter: "#start", verify: { sea: true }, done: mapStep("c2-beyond") });
 talk("3", "감태 박사님의 사진 부탁", "request", reef, { seed: { note: 0 }, done: overNote(value => value?.asked) });
 play("3", "하얀 바위 사진 찍기", reef, { seed: { note: 1 }, enter: "#start", verify: { sea: true }, done: overNote(value => !!value?.seen?.white) });
-play("3", "감태숲 사진 찍기", reef, { seed: { note: 1, compared: ["white"] }, enter: "#start", verify: { sea: true }, done: overNote(value => !!value?.seen?.forest) });
+const forestPhoto = "감태숲 사진 찍기";
+play("3", forestPhoto, reef, { seed: { note: 1, compared: ["white"] }, enter: "#start", verify: { sea: true }, done: overNote(value => !!value?.seen?.forest) });
+play("3", forestPhoto + " · 옛 그림과 비교하기", reef, {
+  parent: forestPhoto, title: "옛 그림과 비교하기", seed: { note: 1, compared: ["white"], forestCheck: "compare" },
+  verify: { selector: "#compare-prompt:not([hidden])" }, done: overNote(value => !!value?.seen?.forest),
+});
+play("3", forestPhoto + " · 노트 확인하기", reef, {
+  parent: forestPhoto, title: "노트 확인하기", seed: { note: 2, forestCheck: "note" },
+  verify: { selector: '#compare-dialog[data-mode="note"][open]' }, done: ({ sessionStorage }) => sessionStorage.has(forestNoteChecked),
+});
 talk("3", "사진을 보여 드려요", "debrief", reef, { seed: { note: 2 }, done: overNote(value => value?.reported) });
 for (const [index, [id, name]] of [["holes", "바위틈"], ["young", "어린 물고기"], ["coral", "산호"], ["grouper", "자바리"]].entries()) {
   const { id: memo } = fieldMemos[index], memoKey = keys.notebook + "-memo-" + (index + 1);
@@ -366,5 +375,5 @@ export function makeRecords(item, photos = {}) {
     put(palauKey, palauAgain("done"));
     put(ningalooKey, ningalooTold(ningalooAgain(ningaloo)));
   }
-  return { localStorage, sessionStorage };
+  return { localStorage, sessionStorage, ...(options.forestCheck && { forestCheck: options.forestCheck }) };
 }

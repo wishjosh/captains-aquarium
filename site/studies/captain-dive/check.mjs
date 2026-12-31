@@ -132,14 +132,14 @@ function list(restoreFocus = false) {
   tabs("groups", groups.filter(it => it.stage === stage && !it.listAs).map(({ id, label }) => [id, label]), group, id => { chapter[stage] = id; });
   tabs("filters", Object.entries(filters).filter(([id]) => !alive || !Object.hasOwn(kinds, id)), filter, id => { place.filter = id; });
   $("group-title").textContent = placeName({ group }, "title");
-  const rows = items.filter(it => it.group === group && visible(it));
+  const rows = items.filter(it => !it.parent && it.group === group && visible(it));
   if (alive) {
     const all = items.filter(it => it.group === group), bare = all.filter(it => !it.noted).length;
     $("group-title").textContent += " · " + all.length + "종" + (bare ? " (노트에 없음 " + bare + "종)" : "");
   }
   $("empty").hidden = rows.length > 0;
   $("items").classList.toggle("animals", alive);
-  $("items").replaceChildren(...rows.map(it => {
+  function makeRow(it) {
     const row = document.createElement("li"), anchor = document.createElement("a"), kind = document.createElement("span");
     anchor.href = linkTo(it.name);
     anchor.className = "row key card compact";
@@ -172,8 +172,23 @@ function list(restoreFocus = false) {
       choose(it);
     };
     row.append(anchor);
+    const children = items.filter(child => child.parent === it.name);
+    if (children.length) {
+      const details = document.createElement("details");
+      details.className = "sub-missions";
+      details.open = last === it || last?.parent === it.name;
+      const summary = document.createElement("summary");
+      summary.className = "key compact";
+      summary.textContent = "하위 미션 " + children.length + "개";
+      summary.setAttribute("aria-label", titleOf(it) + " " + summary.textContent);
+      const sublist = document.createElement("ul");
+      sublist.replaceChildren(...children.map(makeRow));
+      details.append(summary, sublist);
+      row.append(details);
+    }
     return row;
-  }));
+  }
+  $("items").replaceChildren(...rows.map(makeRow));
   drawing++;
   if (alive) drawPictures([...$("items").querySelectorAll("a")]);
   $("copy").disabled = !toFix(kept, items).length;
@@ -219,7 +234,9 @@ function exit() {
 }
 function refreshBar() {
   // The same number the list and the copied text use, whatever is filtered.
-  $("position").textContent = placeName(active) + " " + active.order + "/" + items.filter(it => it.group === active.group).length;
+  const place = active.parent ?? placeName(active);
+  const total = items.filter(it => it.group === active.group && it.parent === active.parent).length;
+  $("position").textContent = place + " " + active.order + "/" + total;
   $("step-name").textContent = titleOf(active);
   $("finished").hidden = !completed;
   $("next").classList.toggle("finished", completed && !$("next").disabled);
@@ -340,9 +357,9 @@ async function open(it) {
   $("practice").classList.remove("behind");
   prepared = completed = seenTalk = false;
   // Fish encounters remain reachable in sequence without repeating their cards in the stage list.
-  const ordered = groupOf(it).listAs
-    ? items.filter(other => other.group === it.group)
-    : items.filter(other => !groupOf(other).listAs && stageOf(other) === place.stage && (from || visible(other)));
+  const ordered = it.parent ? items.filter(other => other.parent === it.parent)
+    : groupOf(it).listAs ? items.filter(other => other.group === it.group)
+      : items.filter(other => !other.parent && !groupOf(other).listAs && stageOf(other) === place.stage && (from || visible(other)));
   const index = ordered.indexOf(it);
   $("previous").disabled = index === 0;
   $("next").disabled = index === ordered.length - 1;
@@ -407,7 +424,7 @@ $("handle").onclick = () => {
 };
 $("copy").onclick = async () => {
   const summary = fixText(kept, items, edition, it => {
-    return [placeName(it), it.order + "번", titleOf(it), new URL(linkTo(it.name), location.href).href].join(" · ");
+    return [placeName(it), ...(it.parent ? [it.parent] : []), it.order + "번", titleOf(it), new URL(linkTo(it.name), location.href).href].join(" · ");
   });
   try {
     await navigator.clipboard.writeText(summary);

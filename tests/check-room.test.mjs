@@ -131,6 +131,19 @@ test("Jeju's two comparison photos have independent completion checks", () => {
   }
 });
 
+test("forest photo shortcuts are children of the existing exercise and have distinct starting records", () => {
+  const name = "감태숲 사진 찍기", parent = items.find(it => it.name === name);
+  const children = items.filter(it => it.parent === name);
+  assert.equal(makeRecords(parent).forestCheck, undefined);
+  assert.deepEqual(children.map(it => [it.group, it.order, it.seed.forestCheck]), [["3", 1, "compare"], ["3", 2, "note"]]);
+  const [compare, note] = children.map(it => makeRecords(it));
+  assert.equal(compare.forestCheck, "compare");
+  assert.deepEqual(JSON.parse(compare.localStorage.get(keys.notebook)).seen, { white: true });
+  assert.equal(note.forestCheck, "note");
+  assert.deepEqual(JSON.parse(note.localStorage.get(keys.notebook)).seen, { white: true, forest: true });
+  assert.equal(children[1].done(note), false);
+});
+
 test("a practice page is asked for under its edition, and the game never sees that word", () => {
   const seen = [], tag = "kid1";
   const frame = {

@@ -5,6 +5,7 @@ import { words as guideWords } from "./reef-guide.mjs?v=kid70";
 import { saveBerth } from "./reef-settings.mjs?v=kid70";
 import { giftCall } from "./reef-lines.mjs?v=kid70";
 import { lessons, remember } from "./reef-talk.mjs?v=kid70";
+import { places as comparisonPlaces } from "./reef-compare.mjs?v=kid70";
 import { trialStarts } from "./reef-field-memos.mjs?v=kid70";
 import { newGurnard } from "./reef-gurnard.mjs?v=kid70";
 import { newStingray } from "./reef-stingray.mjs?v=kid70";
@@ -238,6 +239,7 @@ export function start(fromHome = false) {
   tips.cutTold = false;
   tips.chaseUntil = 0;
   const practiceFrame = window.captainPractice?.frame.frameElement;
+  const forestCheck = window.captainPractice?.records.forestCheck;
   sea.pushed = practiceFrame?.dataset.dive === "1";
   if (sea.pushed) delete practiceFrame.dataset.dive;
   // Continue the wave and idle clocks across the tap. Count the original
@@ -270,8 +272,10 @@ export function start(fromHome = false) {
   sea.lastJoined = -Infinity;
   tips.lesson = null;
   sea.player = onDeck(sea.dock, sea.time);
-  if (startMemo) {
-    const [x, z] = trialStarts[startMemo - 1];
+  const forest = forestCheck && comparisonPlaces.find(place => place.id === "forest");
+  const entry = forest ? [forest.x, forest.z + 2] : trialStarts[startMemo - 1];
+  if (entry) {
+    const [x, z] = entry;
     sea.player = { ...newSwimmer(), x, z, y: -routeDepth(z, x), air: 1 };
     sea.stage = "diving";
     sea.wentOut = true;
@@ -293,12 +297,13 @@ export function start(fromHome = false) {
   sea.world.follow(sea.player, 0, true, sea.introFrame);
   chart.start(sea.record,sea.player,sea.locked,sea.world.portrait);
   draw(0);
-  if (startMemo) tips.tipUntil = 0;
+  if (entry) tips.tipUntil = 0;
   else say(entryTip, 2);
   refreshGuide(true);
   cues();
   audio.unlock();
   canvas.focus({ preventScroll: true });
+  if (forest) chapters.compare?.openForestCheck(forestCheck, sea.world, clearInput, () => audio.cue("secured"));
   if (needsGift(sea.record) || giftDue()) beginGift("deck");
 }
 export function finish() {

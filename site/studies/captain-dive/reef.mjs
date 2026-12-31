@@ -864,7 +864,7 @@ async function prepareWorld() {
     $("start").disabled = false;
     syncYearDeck();
     $("load-status").hidden = true;
-    if (startMemo) start();
+    if (startMemo || window.captainPractice?.records.forestCheck) start();
     else if (!cover.hidden) {
       measureIntro();
       $("entry-status").hidden = true;

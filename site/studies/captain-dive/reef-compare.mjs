@@ -26,6 +26,7 @@ export const chapterRecord = count => ({
 import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid70";
 import { paint } from "./palette.mjs?v=kid70";
 export { request, debrief, finale, morgan, chapterNotebookKey };
+export const forestNoteChecked = "captain-check-forest-note-closed";
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
 export const cameraWords = {
@@ -735,6 +736,17 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       return met;
     },
     cancelPhoto(borrower) { if (manual && borrowedBy === borrower) rest(); },
+    openForestCheck(kind, world, stop, sound) {
+      if (!window.captainPractice) return;
+      const forest = places.find(place => place.id === "forest");
+      const photo = photograph(world, forest);
+      if (kind === "compare") capture(forest, photo, stop, sound);
+      else if (kind === "note") {
+        if (hasPhoto(photo)) state.seen.forest = photo;
+        progress.save(state);
+        note.showNote(() => sessionStorage.setItem(forestNoteChecked, "1"));
+      }
+    },
     captureGrouper(photo, stop, sound) {
       if (activeMemo() === 3) capture(fieldMemos[3], photo, stop, sound, true);
     },
