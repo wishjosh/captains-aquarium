@@ -131,10 +131,15 @@ if (entry.cover && !(habitsTrial && query.has("deck"))) {
     if (yearOnDeck()) readyOnDeck();
     else if (giftDue() || needsGift(sea.record)) beginGift("ready");
     else if (needsOpening(sea.record)) {
+      const buoyPortrait = $("talk-buoy");
       showIntro(false);
       talk(opening, () => {
+        buoyPortrait.hidden = true;
         saveRecord(remember(readRecord(), "opening"));
         readyOnDeck();
+      }, index => {
+        // Keep Buoy in view from Grandpa's introduction through the captain's greeting.
+        buoyPortrait.hidden = index !== 2 && index !== 3;
       });
     } else readyOnDeck();
   };

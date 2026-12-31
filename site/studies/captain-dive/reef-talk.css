@@ -47,6 +47,16 @@
   overflow: hidden;
 }
 .talk-art img { position: absolute; filter: drop-shadow(0 5px 6px var(--cast)); }
+#talk-buoy {
+  left: 50%;
+  bottom: 8px;
+  width: auto;
+  height: 90%;
+  max-width: 86%;
+  object-fit: contain;
+  transform: translateX(-50%);
+}
+#talk-buoy:not([hidden]) ~ img { display: none; }
 #talk-left { width: min(39.6%, 23.3dvh); left: 2.1%; bottom: 0; transform: translateY(15.6%); }
 #talk-right { width: min(56%, 31dvh); right: 2%; bottom: 27px; }
 #talk[data-side="left"] #talk-right, #talk[data-side="right"] #talk-left {
