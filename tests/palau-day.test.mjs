@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid68";
-import * as R from "../site/studies/captain-dive/palau-rules.mjs?v=kid68";
+import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid69";
+import * as R from "../site/studies/captain-dive/palau-rules.mjs?v=kid69";
 
 const box = (first = {}) => { const kept = new Map(Object.entries(first)); return { kept, getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: k => kept.delete(k), get length() { return kept.size; }, key: i => [...kept.keys()][i] }; };
 const read = shop => JSON.parse(shop.getItem(R.palauKey));

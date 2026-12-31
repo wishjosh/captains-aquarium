@@ -1,10 +1,10 @@
 // The Jeju map: five chapters and their steps, and which of them the captain has done.
 // Everything here only reads. Nothing in this file writes to a store.
-import { journeyKey } from "./reef-settings.mjs?v=kid68";
-import { reefSpecies, storyCollected } from "./reef-species.mjs?v=kid68";
-import { seaOpen } from "./reef-story.mjs?v=kid68";
-import { phase, normalizeRestore } from "./reef-restore-state.mjs?v=kid68";
-import { stage as farStage, normalizeFar } from "./far-gate.mjs?v=kid68";
+import { journeyKey } from "./reef-settings.mjs?v=kid69";
+import { reefSpecies, storyCollected } from "./reef-species.mjs?v=kid69";
+import { seaOpen } from "./reef-story.mjs?v=kid69";
+import { phase, normalizeRestore } from "./reef-restore-state.mjs?v=kid69";
+import { stage as farStage, normalizeFar } from "./far-gate.mjs?v=kid69";
 
 export const keys = Object.freeze({
   journey: journeyKey, guide: journeyKey + "-guide", turnTip: journeyKey + "-turn-tip",

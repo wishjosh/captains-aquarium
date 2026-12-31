@@ -2,10 +2,10 @@
 // record, its talks and its curtains. Nothing is kept here.
 //   `watch=1` adds what whoever watches the trial wants to know; `moments=600` holds every place of a talk for so many milliseconds.
 const scenes = {
-  first: () => import("./ningaloo2-first.mjs?v=kid68"),
-  left: () => import("./ningaloo2-left.mjs?v=kid68"),
-  farewell: () => import("./ningaloo4-farewell.mjs?v=kid68"),
-  quiet: () => import("./ningaloo4-quiet.mjs?v=kid68"),
+  first: () => import("./ningaloo2-first.mjs?v=kid69"),
+  left: () => import("./ningaloo2-left.mjs?v=kid69"),
+  farewell: () => import("./ningaloo4-farewell.mjs?v=kid69"),
+  quiet: () => import("./ningaloo4-quiet.mjs?v=kid69"),
 };
 const $ = id => document.getElementById(id), query = new URLSearchParams(location.search);
 const id = Object.hasOwn(scenes, query.get("scene")) ? query.get("scene") : "first", reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -1,16 +1,16 @@
-import { TIDE, ease, solids } from "./yaeyama-sea.mjs?v=kid68";
-import { CORALS_LATE, MENDED } from "./yaeyama2-sea.mjs?v=kid68";
-import * as R from "./yaeyama3-rules.mjs?v=kid68";
-import * as H from "./yaeyama3-habits.mjs?v=kid68";
-import { talks3, words3 } from "./yaeyama3-words.mjs?v=kid68";
-import { START, NAGI, LEVEL, ground } from "./yaeyama3-land.mjs?v=kid68";
-import { mantaRock } from "./yaeyama3-manta-play.mjs?v=kid68";
-import { carryLamp } from "./yaeyama3-lantern.mjs?v=kid68";
-import { winterCast } from "./yaeyama3-cast.mjs?v=kid68";
-import { newWay } from "./yaeyama2-way.mjs?v=kid68";
+import { TIDE, ease, solids } from "./yaeyama-sea.mjs?v=kid69";
+import { CORALS_LATE, MENDED } from "./yaeyama2-sea.mjs?v=kid69";
+import * as R from "./yaeyama3-rules.mjs?v=kid69";
+import * as H from "./yaeyama3-habits.mjs?v=kid69";
+import { talks3, words3 } from "./yaeyama3-words.mjs?v=kid69";
+import { START, NAGI, LEVEL, ground } from "./yaeyama3-land.mjs?v=kid69";
+import { mantaRock } from "./yaeyama3-manta-play.mjs?v=kid69";
+import { carryLamp } from "./yaeyama3-lantern.mjs?v=kid69";
+import { winterCast } from "./yaeyama3-cast.mjs?v=kid69";
+import { newWay } from "./yaeyama2-way.mjs?v=kid69";
 
 const hands = {
-  moor: "./yaeyama3-moor.mjs?v=kid68", spots: "./yaeyama3-spots.mjs?v=kid68", bloom: "./yaeyama3-bloom.mjs?v=kid68",
+  moor: "./yaeyama3-moor.mjs?v=kid69", spots: "./yaeyama3-spots.mjs?v=kid69", bloom: "./yaeyama3-bloom.mjs?v=kid69",
 };
 const ankle = .16;
 const bank = { x: .79, z: 13.24, heading: -1.45 };

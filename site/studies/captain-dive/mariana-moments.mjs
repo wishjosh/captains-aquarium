@@ -1,5 +1,5 @@
 // The places in the dive where somebody may speak. The rules only tell which moment has come; what is said is set from outside:
-//   import { listen } from "./mariana-moments.mjs?v=kid68";
+//   import { listen } from "./mariana-moments.mjs?v=kid69";
 //   listen((id, { metres, late }) => { … });
 // If the listener returns a promise, the submersible hovers and asks for nothing until it is settled.
 // `late`: the seconds an answer from the ship takes to come down to this depth (shortened for the game).

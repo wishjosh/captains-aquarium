@@ -1,11 +1,11 @@
 // Early May, at night: the sand of the nest moves. The young turtles go to the lamps of the camp; he covers them or puts them out, one after another,
 // and finds the next by the way the young ones turn. When the last is dark they go down to the sea under the stars. Nobody touches them.
-import { shoreStage, T, LOOK } from "./ningaloo-shore-stage.mjs?v=kid68";
-import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid68";
-import { company } from "./ningaloo-shore-company.mjs?v=kid68";
-import { bits } from "./yaeyama-hands-shapes.mjs?v=kid68";
-import { height, wash } from "./ningaloo-shore.mjs?v=kid68";
-import { bright, dropLamp, free, HATCH, helpAt, helpWith, LAMP, mindOf, newFlock, newLamps, pullLamp, SAY, shine, stepFlock, stepLamp } from "./ningaloo3-hatch-rules.mjs?v=kid68";
+import { shoreStage, T, LOOK } from "./ningaloo-shore-stage.mjs?v=kid69";
+import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid69";
+import { company } from "./ningaloo-shore-company.mjs?v=kid69";
+import { bits } from "./yaeyama-hands-shapes.mjs?v=kid69";
+import { height, wash } from "./ningaloo-shore.mjs?v=kid69";
+import { bright, dropLamp, free, HATCH, helpAt, helpWith, LAMP, mindOf, newFlock, newLamps, pullLamp, SAY, shine, stepFlock, stepLamp } from "./ningaloo3-hatch-rules.mjs?v=kid69";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 

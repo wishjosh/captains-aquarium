@@ -1,13 +1,13 @@
 // The big work of the second chapter: a piece of the stone wall that the storm threw down is built again, seen cut
 // across. Three big stones go to the bottom, Nagi carrying the other side; three middle ones are turned until they fit
 // their gaps; small ones fill the chinks; and the top is pressed flat. A stone in the wrong gap rocks and rolls back.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid68";
-import { LOOK, bits, colour, pieces, put, stone as pebble } from "./yaeyama-hands-shapes.mjs?v=kid68";
-import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, pinStep, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid68";
-import { PHASES, ROCK, TURN, WALL, WEIGHT, lies, newTurn, proud, rockAt, wrongGap } from "./yaeyama2-hands-rules.mjs?v=kid68";
-import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid68";
-import { loadLife } from "./yaeyama-life.mjs?v=kid68";
-import { paint } from "./palette.mjs?v=kid68";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid69";
+import { LOOK, bits, colour, pieces, put, stone as pebble } from "./yaeyama-hands-shapes.mjs?v=kid69";
+import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, pinStep, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid69";
+import { PHASES, ROCK, TURN, WALL, WEIGHT, lies, newTurn, proud, rockAt, wrongGap } from "./yaeyama2-hands-rules.mjs?v=kid69";
+import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid69";
+import { loadLife } from "./yaeyama-life.mjs?v=kid69";
+import { paint } from "./palette.mjs?v=kid69";
 
 const words = {
   big: "큰 돌을 아래에 놓아요.", mid: "중간 돌을 그 위에 올려요.", turn: "틈에 맞게 돌려요.", small: "작은 돌로 틈을 메워요.",

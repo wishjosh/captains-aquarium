@@ -1,5 +1,5 @@
-import { paint } from "./palette.mjs?v=kid68";
-import { flagPull, flagTap } from "./reef-flag-rules.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid69";
+import { flagPull, flagTap } from "./reef-flag-rules.mjs?v=kid69";
 
 export function flagGrip(hud, face, label, instruction, audio, stop) {
   const grip = document.createElement("button");

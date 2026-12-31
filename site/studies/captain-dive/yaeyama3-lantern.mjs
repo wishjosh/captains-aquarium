@@ -2,8 +2,8 @@
 // enough for a child, with a cloth cap to draw down over it. `carryLamp` puts it into the captain's right hand and tells the view where
 // its light is; `shoreLamp` is Grandfather himself at the water's edge with his own.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid68";
-import { bottom, ease, groundUnder } from "./yaeyama-sea.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid69";
+import { bottom, ease, groundUnder } from "./yaeyama-sea.mjs?v=kid69";
 
 const LOOK = paint.lantern, SIZE = 1.12, FOOT = .62 * SIZE;
 // How far the light in his hand reaches, walking and swimming.

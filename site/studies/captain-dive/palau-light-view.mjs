@@ -1,8 +1,8 @@
 // The room of light as it is seen: a dark round room with a day of the lake thrown on its wall by a lamp, a visitor or two who look up at it,
 // and what Jin wrote down in Palau in small frames beneath. The look into the room never moves. Every kind of thing is one mesh drawn in one call.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid68";
-import { ROOM } from "./palau-light-rules.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid69";
+import { ROOM } from "./palau-light-rules.mjs?v=kid69";
 
 const LOOK = paint.palauLight, FAR = 15, WALL = 12, BACK = -2.2; // how far the eye is from the picture, how round the wall is, and how far it lies behind
 const flat = (hex, more) => new T.MeshBasicMaterial({ color: hex, ...more });

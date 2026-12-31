@@ -8,7 +8,7 @@ import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.
 globalThis.ProgressEvent ??= class extends Event { constructor(type, more) { super(type); Object.assign(this, more); } };
 const web = globalThis.fetch;
 globalThis.fetch = async request => { const url = request.url ?? String(request); return url.startsWith("file:") ? new Response(readFileSync(fileURLToPath(url.split("?")[0]))) : web(request); };
-const { makeSils, makeGrandma } = await import("../site/studies/captain-dive/palau-people.mjs?v=kid68");
+const { makeSils, makeGrandma } = await import("../site/studies/captain-dive/palau-people.mjs?v=kid69");
 
 // Sils stands as freely as the captain, the grandmother quietly. What each holds to: which arms hang free, how far such an arm is off the body and the elbow
 // bent (degrees, standing and at the least in a walk), how far apart the feet are and one ahead of the other, and how much a knee gives.

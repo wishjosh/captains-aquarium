@@ -1,33 +1,33 @@
 // The order here is also the order of Previous and Next.
-import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid68";
-import { initialRecord } from "./reef-motion.mjs?v=kid68";
-import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid68";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid68";
-import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid68";
-import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid68";
-import { normalizeFar, stage } from "./far-gate.mjs?v=kid68";
-import { normalizeCare, careKey } from "./care-rules.mjs?v=kid68";
-import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid68";
-import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid68";
-import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid68";
-import { guideStore } from "./reef-guide.mjs?v=kid68";
-import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid68";
-import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid68";
-import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid68";
-import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid68";
-import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid68";
-import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid68";
-import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid68";
-import { againRecord as ningalooAgain, told as ningalooTold, chapters as ningalooChapters, ningalooKey, scenes as ningalooScenes, stepOver as ningalooStepOver } from "./ningaloo-rules.mjs?v=kid68";
-import { againRecord as marianaAgain, depthOver, marianaKey, upRecord, wholeRecord } from "./mariana-record.mjs?v=kid68";
-import { pastEntry } from "./reef-past.mjs?v=kid68";
-import { animalsOf } from "./check-life.mjs?v=kid68";
+import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./jeju-rules.mjs?v=kid69";
+import { initialRecord } from "./reef-motion.mjs?v=kid69";
+import { places, storedProgress, exhibition } from "./reef-compare.mjs?v=kid69";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid69";
+import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid69";
+import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid69";
+import { normalizeFar, stage } from "./far-gate.mjs?v=kid69";
+import { normalizeCare, careKey } from "./care-rules.mjs?v=kid69";
+import { homeRecord, notes } from "./homecoming-rules.mjs?v=kid69";
+import { normalizeYear, seasonAddress, yearKey, yearSeasons } from "./reef-year.mjs?v=kid69";
+import { dayOf, normalizeToday, todayKey, todayPhotoKey } from "./reef-today.mjs?v=kid69";
+import { guideStore } from "./reef-guide.mjs?v=kid69";
+import { JOBS as forestJobs } from "./forest-rules.mjs?v=kid69";
+import { againRecord, orderOf, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid69";
+import { steps3, stepOver3 } from "./yaeyama3-rules.mjs?v=kid69";
+import { steps4, stepOver4 } from "./yaeyama4-rules.mjs?v=kid69";
+import { steps5, stepOver5 } from "./yaeyama5-rules.mjs?v=kid69";
+import { orderOf2 } from "./yaeyama2-rules.mjs?v=kid69";
+import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes as palauScenes, stepOver as palauStepOver } from "./palau-rules.mjs?v=kid69";
+import { againRecord as ningalooAgain, told as ningalooTold, chapters as ningalooChapters, ningalooKey, scenes as ningalooScenes, stepOver as ningalooStepOver } from "./ningaloo-rules.mjs?v=kid69";
+import { againRecord as marianaAgain, depthOver, marianaKey, upRecord, wholeRecord } from "./mariana-record.mjs?v=kid69";
+import { pastEntry } from "./reef-past.mjs?v=kid69";
+import { animalsOf } from "./check-life.mjs?v=kid69";
 
-export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid68";
+export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid69";
 // The newest edition with changes to look at; `changes` are those of the one before, kept with its name.
 export const changedEdition = "kid65";
 // Editions that play as this one does: what was marked in them still holds. An edition that changes the game is not named here, and starts clean.
-export const playsAs = ({ kid65: ["kid64"] })[edition] ?? [];
+export const playsAs = ({ kid65: ["kid64"], kid69: ["kid68"] })[edition] ?? [];
 const changes = [
   "첫 화면", "할아버지와 첫 이야기", "큰 물방울 이야기", "감태 박사님의 사진 부탁", "사진을 보여 드려요",
   "노트를 걸어요", "박사님과 하얀 바위 이야기", "해녀 삼촌과 만남", "깃발 꽂을 자리 찾기", "자리를 다 찾았어요",

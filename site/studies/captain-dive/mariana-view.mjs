@@ -1,19 +1,19 @@
 // The picture of the dive, seen from the side. It only shows what the rules say; nothing is decided here.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid68";
-import { retrySceneLoad } from "./yaeyama-load.mjs?v=kid68";
-import { T, LOOK, shared, raw } from "./mariana-look.mjs?v=kid68";
-import { createWater, lightAt } from "./mariana-water.mjs?v=kid68";
-import { MADE, createLife } from "./mariana-life.mjs?v=kid68";
-import { loadMarianaLife } from "./mariana-life2.mjs?v=kid68";
-import { createPlace } from "./mariana-place.mjs?v=kid68";
-import { BALL, createSub } from "./mariana-sub.mjs?v=kid68";
-import { FLOOR } from "./mariana-rules-floor.mjs?v=kid68";
-import { MEET } from "./mariana-rules-slope.mjs?v=kid68";
-import { LAMP, chainAt, dropAt, nearest, reachOf, smooth, snowAt } from "./mariana-rules.mjs?v=kid68";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid69";
+import { retrySceneLoad } from "./yaeyama-load.mjs?v=kid69";
+import { T, LOOK, shared, raw } from "./mariana-look.mjs?v=kid69";
+import { createWater, lightAt } from "./mariana-water.mjs?v=kid69";
+import { MADE, createLife } from "./mariana-life.mjs?v=kid69";
+import { loadMarianaLife } from "./mariana-life2.mjs?v=kid69";
+import { createPlace } from "./mariana-place.mjs?v=kid69";
+import { BALL, createSub } from "./mariana-sub.mjs?v=kid69";
+import { FLOOR } from "./mariana-rules-floor.mjs?v=kid69";
+import { MEET } from "./mariana-rules-slope.mjs?v=kid69";
+import { LAMP, chainAt, dropAt, nearest, reachOf, smooth, snowAt } from "./mariana-rules.mjs?v=kid69";
 
 const files = {
-  kid: "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid68",
-  angler: "../faceted-habitat/assets/Anglerfish-source.glb?v=kid68",
+  kid: "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid69",
+  angler: "../faceted-habitat/assets/Anglerfish-source.glb?v=kid69",
 };
 // The eye stands far off with a narrow view, so that everything is seen straight from the side.
 const FAR = 26, WIDE = 4, TALL = 4.8; // at least this much is seen to each side, and up and down

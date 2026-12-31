@@ -1,6 +1,6 @@
 // The water the captain stirs. A stroke in quiet water sends out one small ring. A stroke while the last ones are still about sends out
 // a greater one, and so on. What is left dies down as soon as he stops stroking.
-import { RIPPLE } from "./palau-values.mjs?v=kid68";
+import { RIPPLE } from "./palau-values.mjs?v=kid69";
 
 const mix = (a, b, t) => a + (b - a) * t;
 export const newWater = () => ({ level: 0, waves: [], made: 0 });

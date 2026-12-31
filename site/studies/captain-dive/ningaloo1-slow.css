@@ -10,7 +10,7 @@
 .nin-met p { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); display: flex; gap: 2px; margin: 0; padding: 2px 3px; border-radius: 6px; background: var(--paper); }
 .nin-met i { width: 6px; height: 6px; border-radius: 50%; background: var(--cloud-edge); }
 .nin-met i.on { background: var(--coral); }
-.nin-pad { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; background: url("reef-stick.svg?v=kid68") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); transition: opacity .2s; }
+.nin-pad { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; background: url("reef-stick.svg?v=kid69") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); transition: opacity .2s; }
 .nin-pad.over { opacity: .35; }
 .nin-pad i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box; border: 2px solid var(--text); border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, var(--paper), var(--butter) 58%, var(--butter-edge)); box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }

@@ -1,10 +1,10 @@
 // What the kelp forest of the white rock looks like: the kelp itself, which the reef and the
 // urchin game also show, and the small things of a visit (the flag and the net).
-import { restorationKelp } from "./reef-robot.mjs?v=kid68";
-import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid68";
-import { isGrown, sites } from "./forest-rules.mjs?v=kid68";
-import { paint } from "./palette.mjs?v=kid68";
-import { MEASURE_SPAN } from "./forest-hand-rules.mjs?v=kid68";
+import { restorationKelp } from "./reef-robot.mjs?v=kid69";
+import { meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid69";
+import { isGrown, sites } from "./forest-rules.mjs?v=kid69";
+import { paint } from "./palette.mjs?v=kid69";
+import { MEASURE_SPAN } from "./forest-hand-rules.mjs?v=kid69";
 
 export const round = `<circle r="46" fill="var(--paper)" stroke="var(--text)" stroke-width="2.8"/>`;
 // One picture for each kind of job, on the button and in the row of three at the top.

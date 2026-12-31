@@ -1,12 +1,12 @@
 // The mantas' rock as it is played: he waits on the sand beside it, keeps still, and one of them comes over his head.
 // thirdChapter opens the place, tells it each frame what is going on, and asks it for the mark, the hint and the picture.
-import { T } from "./yaeyama-view.mjs?v=kid68";
-import { ground, bottom, GREAT, LOW, WAIT, START, LEVEL } from "./yaeyama3-land.mjs?v=kid68";
-import * as H from "./yaeyama3-manta-habits.mjs?v=kid68";
-import { loadManta } from "./yaeyama3-manta.mjs?v=kid68";
-import { createRock } from "./yaeyama3-rock.mjs?v=kid68";
-import { loadLife2 } from "./yaeyama2-life.mjs?v=kid68";
-import { mantaWords as words } from "./yaeyama3-manta-words.mjs?v=kid68";
+import { T } from "./yaeyama-view.mjs?v=kid69";
+import { ground, bottom, GREAT, LOW, WAIT, START, LEVEL } from "./yaeyama3-land.mjs?v=kid69";
+import * as H from "./yaeyama3-manta-habits.mjs?v=kid69";
+import { loadManta } from "./yaeyama3-manta.mjs?v=kid69";
+import { createRock } from "./yaeyama3-rock.mjs?v=kid69";
+import { loadLife2 } from "./yaeyama2-life.mjs?v=kid69";
+import { mantaWords as words } from "./yaeyama3-manta-words.mjs?v=kid69";
 
 // Beside him they are as large as grown mantas beside a child.
 export const SPANS = Object.freeze([6.4, 5.4]), PATTERNS_HERE = Object.freeze([0, 2]);

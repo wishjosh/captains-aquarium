@@ -2,10 +2,10 @@
 // elsewhere and in the water of another day, printed on paper with a white border and the stamp of the year. For each print also: the figure
 // of its large spots as a second picture, and where on the paper its marks and its stamp are.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { createShark, placeOn, skin } from "./ningaloo-shark-view.mjs?v=kid68";
-import { dice, girth, HIDE, spotsOf } from "./ningaloo-spots.mjs?v=kid68";
-import { TOP, along } from "./ningaloo-shark.mjs?v=kid68";
-import { paint } from "./palette.mjs?v=kid68";
+import { createShark, placeOn, skin } from "./ningaloo-shark-view.mjs?v=kid69";
+import { dice, girth, HIDE, spotsOf } from "./ningaloo-spots.mjs?v=kid69";
+import { TOP, along } from "./ningaloo-shark.mjs?v=kid69";
+import { paint } from "./palette.mjs?v=kid69";
 
 const LOOK = paint.ningalooRoom, SEA = paint.ningaloo, { PI, sin, cos, abs, max, min, floor, hypot } = Math;
 const mix = (a, b, t) => a + (b - a) * t;

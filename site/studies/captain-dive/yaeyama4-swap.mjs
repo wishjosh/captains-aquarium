@@ -1,12 +1,12 @@
 // The end of the fourth chapter by hand: two notebooks lie open on the table, the captain's and Nagi's, and a page goes
 // from each into the other. The kelp of Jeju is carried over to Nagi's, then the corals of this sea into his own.
 // Both drawings are made of the game's own shapes: the kelp is the one that grows in Jeju's sea.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid68";
-import { LOOK, closeCoral, colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid68";
-import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid68";
-import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid68";
-import { words4 } from "./yaeyama4-words.mjs?v=kid68";
-import { paint } from "./palette.mjs?v=kid68";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid69";
+import { LOOK, closeCoral, colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid69";
+import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid69";
+import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid69";
+import { words4 } from "./yaeyama4-words.mjs?v=kid69";
+import { paint } from "./palette.mjs?v=kid69";
 
 const words = { give: "제주 감태 그림을 나기 노트로 옮겨요.", take: "나기의 산호 그림을 내 노트로 옮겨요.", done: "한 쪽씩 바꾸었어요!", mine: "진의 노트", hers: "나기의 노트", kelp: "제주의 감태 · 진" };
 // The page to be carried stands up a little from the paper; the other stays where it is until its turn.

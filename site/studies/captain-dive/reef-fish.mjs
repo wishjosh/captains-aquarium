@@ -1,17 +1,17 @@
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid68";
-import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs?v=kid68";
-import { createGardenResident } from "../faceted-habitat/garden-resident.mjs?v=kid68";
-import { loadFish } from "../faceted-habitat/runtime/fish.js?v=kid68";
-import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid68";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid69";
+import { createSnapperClay } from "../faceted-habitat/snapper-clay-model.mjs?v=kid69";
+import { createGardenResident } from "../faceted-habitat/garden-resident.mjs?v=kid69";
+import { loadFish } from "../faceted-habitat/runtime/fish.js?v=kid69";
+import { createCoastalFish } from "../faceted-habitat/coastal-fish-models.mjs?v=kid69";
 
-import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid68";
-import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid68";
-import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid68";
-import { createLionfish } from "../faceted-habitat/lionfish-model.mjs?v=kid68";
-import { createGrouper } from "../faceted-habitat/grouper-model.mjs?v=kid68";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID, GREATER_AMBERJACK_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid68";
+import { createGurnard } from "../faceted-habitat/gurnard-model.mjs?v=kid69";
+import { createCatshark } from "../faceted-habitat/catshark-model.mjs?v=kid69";
+import { createStingray } from "../faceted-habitat/stingray-model.mjs?v=kid69";
+import { createLionfish } from "../faceted-habitat/lionfish-model.mjs?v=kid69";
+import { createGrouper } from "../faceted-habitat/grouper-model.mjs?v=kid69";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID, GREATER_AMBERJACK_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid69";
 
-import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid68";
+import { reefSizes, STINGRAY_WIDTH } from "./reef-size.mjs?v=kid69";
 
 const TANK_GURNARD_LENGTH = 1.25;
 const TANK_CATSHARK_LENGTH = 1.75;
@@ -49,7 +49,7 @@ export async function loadReefModels(ids, { sea = false } = {}) {
     ids.includes(GROUPER)
       ? new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/CoralGrouper-source.glb", import.meta.url).href)
       : null,
-    (ids.includes(GREATER_AMBERJACK_ID) || ids.includes(HORSE_MACKEREL_ID)) ? import("../faceted-habitat/seasonal-fish-models.mjs?v=kid68") : null,
+    (ids.includes(GREATER_AMBERJACK_ID) || ids.includes(HORSE_MACKEREL_ID)) ? import("../faceted-habitat/seasonal-fish-models.mjs?v=kid69") : null,
   ]);
   return function makeFish(id) {
     // The chromis shares the snapper rig and eyes with the other coastal fish.

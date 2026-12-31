@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SHADOW_GAP, layShadow } from "../site/studies/captain-dive/reef-world.mjs?v=kid68";
-import { bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid68";
+import { SHADOW_GAP, layShadow } from "../site/studies/captain-dive/reef-world.mjs?v=kid69";
+import { bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid69";
 
 // Lays a shadow and returns the places of its rim and middle.
 function laid(bed, at, length, width, heading) {

@@ -1,5 +1,5 @@
-import { paint } from "./palette.mjs?v=kid68";
-import { kelpFeedback } from "./reef-restore-feedback.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid69";
+import { kelpFeedback } from "./reef-restore-feedback.mjs?v=kid69";
 // What the captain's own work at a bed adds to the picture: the roots that take hold of the
 // rock, the waves of the current, the bubbles when a kelp is planted, the camera in his hands,
 // the button that is held down and the frame the camera lays over the sea.
@@ -201,7 +201,7 @@ export function handWork({ scene, T }, hud, beds, pressFace) {
       // `wave`: one is on the bed, and the button says so.
       show(amount, hint, wave = false) {
         if (restoration && !audio && press.hidden) {
-          import("./reef-page.mjs?v=kid68").then(page => { audio = page.audio; });
+          import("./reef-page.mjs?v=kid69").then(page => { audio = page.audio; });
         }
         press.hidden = false;
         press.style.setProperty("--part", amount.toFixed(3));

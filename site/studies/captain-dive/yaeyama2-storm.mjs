@@ -1,11 +1,11 @@
 // The day of the storm, indoors: hot water lies over cold in a glass tank by the window. The hand stirs, the two
 // colours are drawn into each other and become one, and the thermometer goes down. The water is a small sheet of
 // numbers moved on the processor (yaeyama2-hands-rules.mjs) and drawn once, on one flat piece.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid68";
-import { LOOK, bits, colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid68";
-import { clamp, mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid68";
-import { STIR, newStir, newWater, pushWater, stirStep, warmAt, waterStep, whirlWater } from "./yaeyama2-hands-rules.mjs?v=kid68";
-import { paint, glsl } from "./palette.mjs?v=kid68";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid69";
+import { LOOK, bits, colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid69";
+import { clamp, mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid69";
+import { STIR, newStir, newWater, pushWater, stirStep, warmAt, waterStep, whirlWater } from "./yaeyama2-hands-rules.mjs?v=kid69";
+import { paint, glsl } from "./palette.mjs?v=kid69";
 
 const words = { stir: "손으로 물을 저어요.", more: "위아래로 크게 저어요.", mixed: "뜨거운 물과 찬물이 섞였어요!" };
 // The tank: 3 wide, 3.6 high, its floor on the table at y 0. The window is behind it.

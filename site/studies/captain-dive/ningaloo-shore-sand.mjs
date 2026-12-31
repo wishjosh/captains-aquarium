@@ -2,8 +2,8 @@
 // shows every mark and a finger can press a new one at any moment. Nothing here knows of a page.
 // The picture reads four bytes for each place: the slope east, the slope south, how far a mark has been followed (or lit), and its tone: over
 // the middle damp sand from below, under it a hollow.
-import { seed, SHORE } from "./ningaloo-shore.mjs?v=kid68";
-import { GAIT } from "./ningaloo-shore-tracks.mjs?v=kid68";
+import { seed, SHORE } from "./ningaloo-shore.mjs?v=kid69";
+import { GAIT } from "./ningaloo-shore-tracks.mjs?v=kid69";
 
 export const FINE = 40;
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));

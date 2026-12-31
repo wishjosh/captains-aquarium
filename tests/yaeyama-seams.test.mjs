@@ -13,11 +13,11 @@ const web = globalThis.fetch;
 globalThis.fetch = async request => { const url = request.url ?? String(request); return url.startsWith("file:") ? new Response(readFileSync(fileURLToPath(url.split("?")[0]))) : web(request); };
 
 const dir = "../site/studies/captain-dive/";
-const { T } = await import(dir + "yaeyama-view.mjs?v=kid68");
-const { loadLife } = await import(dir + "yaeyama-life.mjs?v=kid68");
-const { secondChapter } = await import(dir + "yaeyama2-play.mjs?v=kid68");
-const { fourthChapter } = await import(dir + "yaeyama4-play.mjs?v=kid68");
-const R = await import(dir + "yaeyama-rules.mjs?v=kid68");
+const { T } = await import(dir + "yaeyama-view.mjs?v=kid69");
+const { loadLife } = await import(dir + "yaeyama-life.mjs?v=kid69");
+const { secondChapter } = await import(dir + "yaeyama2-play.mjs?v=kid69");
+const { fourthChapter } = await import(dir + "yaeyama4-play.mjs?v=kid69");
+const R = await import(dir + "yaeyama-rules.mjs?v=kid69");
 
 // The page as far as a chapter needs it to begin. `fetched`: what it was given to load.
 async function pageAt(record) {

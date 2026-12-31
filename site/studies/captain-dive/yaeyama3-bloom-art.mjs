@@ -1,9 +1,9 @@
 // Close to the reef at night. All the pieces see the same pool of light in the one pass.
-import { T } from "./yaeyama-hands-stage.mjs?v=kid68";
-import { LOOK, colour, fitted, pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid68";
-import { mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid68";
-import { feeding, HOLES, LIVING, RESTING } from "./yaeyama3-hands-rules.mjs?v=kid68";
-import { paint } from "./palette.mjs?v=kid68";
+import { T } from "./yaeyama-hands-stage.mjs?v=kid69";
+import { LOOK, colour, fitted, pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid69";
+import { mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid69";
+import { feeding, HOLES, LIVING, RESTING } from "./yaeyama3-hands-rules.mjs?v=kid69";
+import { paint } from "./palette.mjs?v=kid69";
 
 const point = (x, y, z) => new T.Vector3(x, y, z);
 const sea = paint.okinawa, shell = LOOK.rock;

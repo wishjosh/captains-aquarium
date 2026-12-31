@@ -1,4 +1,4 @@
-import { focusFrame, focusTime, photoInstructions, releasePhoto } from "./hand-photo-rules.mjs?v=kid68";
+import { focusFrame, focusTime, photoInstructions, releasePhoto } from "./hand-photo-rules.mjs?v=kid69";
 
 // Seconds to bring the camera up from the belt, and to put it away. The picture itself keeps its own time.
 const RAISE = .42, LOWER = .4;
@@ -8,7 +8,7 @@ export function handPhoto(hud, button, { start = () => true, accepts = () => tru
     const css = document.createElement("link");
     css.id = "hand-photo-style";
     css.rel = "stylesheet";
-    css.href = new URL("./hand-photo.css?v=kid68", import.meta.url);
+    css.href = new URL("./hand-photo.css?v=kid69", import.meta.url);
     document.head.append(css);
   }
   const frame = document.createElement("div"), tip = document.createElement("span");

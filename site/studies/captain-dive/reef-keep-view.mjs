@@ -1,10 +1,10 @@
 // The grown-up's way to carry the record to another phone: a small door in the settings of the
 // captain's own boat. Nothing changes until "바꾸기" is pressed, and the file goes nowhere but
 // where the grown-up sends it.
-import { visitedSeason } from "./reef-season.mjs?v=kid68";
-import { plainJourney } from "./jeju-rules.mjs?v=kid68";
-import { saveBerth } from "./reef-settings.mjs?v=kid68";
-import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid68";
+import { visitedSeason } from "./reef-season.mjs?v=kid69";
+import { plainJourney } from "./jeju-rules.mjs?v=kid69";
+import { saveBerth } from "./reef-settings.mjs?v=kid69";
+import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid69";
 
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -34,7 +34,7 @@ async function hand(entries) {
 }
 
 function bind(settings, records) {
-  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid68" }));
+  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid69" }));
   const door = button("keep-door", words.door);
   const status = make("p", { id: "keep-status" });
   status.setAttribute("role", "status");

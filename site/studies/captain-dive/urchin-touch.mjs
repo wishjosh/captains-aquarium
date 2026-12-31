@@ -1,4 +1,4 @@
-import { FIELD, solid } from "./urchin-rules.mjs?v=kid68";
+import { FIELD, solid } from "./urchin-rules.mjs?v=kid69";
 
 export const TOUCH_RADIUS = 22;
 export function nearestTouch(spots, x, y, radius = TOUCH_RADIUS) {

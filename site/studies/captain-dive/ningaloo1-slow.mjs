@@ -1,24 +1,24 @@
 // The slow boat over the lagoon, by hand: the thumb steers it, and how hard it pushes is how fast it goes. Quick, the water breaks and hides what is
 // under it; slow, it settles and shows who is there. The rules are in ningaloo1-slow-rules.mjs, the water in ningaloo1-slow-view.mjs.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid68";
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid68";
-import { VIEW } from "./yaeyama-view.mjs?v=kid68";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid68";
-import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid68";
-import { loadLife } from "./yaeyama-life.mjs?v=kid68";
-import { KidCaptain } from "./kid-captain.mjs?v=kid68";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid68";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid68";
-import { createLagoon, DECK, HULL } from "./ningaloo1-slow-view.mjs?v=kid68";
-import { BOAT, clamp, gapTo, HEADS, helpAt, KEEP, KINDS, mix, newSlow, overGrass, seenZ, SLANT, smooth, stepSlow, WAY } from "./ningaloo1-slow-rules.mjs?v=kid68";
-import { boatSound } from "./ningaloo1-slow-sound.mjs?v=kid68";
-import { words } from "./ningaloo1-slow-words.mjs?v=kid68";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid69";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid69";
+import { VIEW } from "./yaeyama-view.mjs?v=kid69";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid69";
+import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid69";
+import { loadLife } from "./yaeyama-life.mjs?v=kid69";
+import { KidCaptain } from "./kid-captain.mjs?v=kid69";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid69";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid69";
+import { createLagoon, DECK, HULL } from "./ningaloo1-slow-view.mjs?v=kid69";
+import { BOAT, clamp, gapTo, HEADS, helpAt, KEEP, KINDS, mix, newSlow, overGrass, seenZ, SLANT, smooth, stepSlow, WAY } from "./ningaloo1-slow-rules.mjs?v=kid69";
+import { boatSound } from "./ningaloo1-slow-sound.mjs?v=kid69";
+import { words } from "./ningaloo1-slow-words.mjs?v=kid69";
 
 const { sin, cos, abs, max, min, hypot, PI, atan2 } = Math, toward = (rate, dt) => 1 - Math.exp(-rate * dt);
-const MANTA = 6.4, KID = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid68";
+const MANTA = 6.4, KID = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid69";
 let ready = null;
 function sheet() {
-  const address = new URL("ningaloo1-slow.css?v=kid68", import.meta.url).href;
+  const address = new URL("ningaloo1-slow.css?v=kid69", import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === address)) return Promise.resolve();
   const link = document.createElement("link");
   link.rel = "stylesheet";
@@ -31,7 +31,7 @@ const face = heading => PI - heading; // the rules' 0 is north; a model's nose i
 export async function open(host, { reduced = false, again = false, audio, onDone, onLeave, onMoment } = {}) {
   const [stage, make, reefFish, people, kid] = await Promise.all([
     handStage(host, { name: words.name, flat: true, pitch: VIEW.pitch, reduced, onLeave, audio }),
-    loadNingalooLife(["turtle", "manta", "dugong", "plane"]), loadLife(["cyanea"]), sceneModule(new URL("./ningaloo-people.mjs?v=kid68", import.meta.url)),
+    loadNingalooLife(["turtle", "manta", "dugong", "plane"]), loadLife(["cyanea"]), sceneModule(new URL("./ningaloo-people.mjs?v=kid69", import.meta.url)),
     new GLTFLoader().loadAsync(new URL(KID, import.meta.url).href), sheet(),
   ]);
   if (stage.closed) return { close() {}, get state() { return { mode: "closed" }; } };

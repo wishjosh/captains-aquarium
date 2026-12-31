@@ -1,9 +1,9 @@
 // What passes by on the way of the farewell: a humpback far off in the haze of the deep, and clouds of krill in the whale shark's way (models: ningaloo-life.mjs).
-import { T } from "./ningaloo-view.mjs?v=kid68";
-import { SHARK } from "./ningaloo-shark.mjs?v=kid68";
-import { FAR, passage } from "./ningaloo4-farewell-rules.mjs?v=kid68";
-import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid68";
-import { paint } from "./palette.mjs?v=kid68";
+import { T } from "./ningaloo-view.mjs?v=kid69";
+import { SHARK } from "./ningaloo-shark.mjs?v=kid69";
+import { FAR, passage } from "./ningaloo4-farewell-rules.mjs?v=kid69";
+import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid69";
+import { paint } from "./palette.mjs?v=kid69";
 
 const { sin, max, min } = Math;
 // A great deal of water lies before it: `haze` 0 to 1 is how much of its own colour is lost.

@@ -403,7 +403,7 @@ header {
   width: 140px;
   height: 140px;
   border: 0;
-  background: url("reef-stick.svg?v=kid68") center / contain no-repeat;
+  background: url("reef-stick.svg?v=kid69") center / contain no-repeat;
   filter: drop-shadow(0 2px 3px var(--cast));
 }
 .duel-study #stick i {
