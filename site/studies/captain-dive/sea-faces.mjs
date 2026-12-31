@@ -1,10 +1,10 @@
 // Who is seen in the talks of a later sea: Jin on the left; on the right whoever speaks with him. `near`: those who stand beside him and show whole,
 // { who: { mood: picture } }. `radio`: those heard from afar. Whoever is in neither has a name and no picture, and nobody
 // else is shown in their place.
-import { seaTalk } from "./sea-talk.mjs?v=kid70";
-import { portraits } from "./reef-lines.mjs?v=kid70";
+import { seaTalk } from "./sea-talk.mjs?v=kid71";
+import { portraits } from "./reef-lines.mjs?v=kid71";
 
-const art = name => name + "?v=kid70";
+const art = name => name + "?v=kid71";
 export function seaFaces(dialog, { near, radio = {}, names }) {
   // Fetched ahead, so that a change of face never leaves a gap.
   for (const faces of Object.values(near)) for (const name of Object.values(faces)) new Image().src = art(name);

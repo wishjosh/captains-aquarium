@@ -1,5 +1,5 @@
 // The same handful of sand, measured in the bed's own coordinates in both scenes.
-import { clamp, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid70";
+import { clamp, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid71";
 
 export const stones = [[-1.75, -1.3, .5], [1.46, 1.28, .42], [2.72, -2.75, .64], [-2.46, 2.8, .34]];
 export const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

@@ -1,10 +1,10 @@
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid70";
-import { afterKeyPress } from "./button.mjs?v=kid70";
-import { makeCareView, fishWidth, rockBox } from "./care-view.mjs?v=kid70";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid71";
+import { afterKeyPress } from "./button.mjs?v=kid71";
+import { makeCareView, fishWidth, rockBox } from "./care-view.mjs?v=kid71";
 import {
   algae, algaePatches, arrangeRocks, careStore, clamp, clearGlass, finishCare, firstCare, floorLine, freshJobs, jobsDone, meal,
   careStep, denPlan, denTaken, jobParts, praise, shyComesOut, rockX, rocks, rockScale, seasonDay, sizeStage, totalDays, trialDay, wipeMarks,
-} from "./care-rules.mjs?v=kid70";
+} from "./care-rules.mjs?v=kid71";
 
 const $ = id => document.getElementById("care-" + id);
 const params = new URLSearchParams(location.search);
@@ -25,10 +25,10 @@ const welcome = {
 const startHomes = [[.41, .30, 1], [.76, .62, -1], [.36, .50, 1]];
 const jobNames = ["먹이 주기", "유리 닦기", "숨을 곳 만들기"];
 
-import { SWIM, stroll, strolled, swimTo } from "./care-fish.mjs?v=kid70";
-import { portraits } from "./reef-lines.mjs?v=kid70";
-import { talkBox } from "./reef-talk.mjs?v=kid70";
-import { openedCareDay, readYearRecords } from "./reef-year.mjs?v=kid70";
+import { SWIM, stroll, strolled, swimTo } from "./care-fish.mjs?v=kid71";
+import { portraits } from "./reef-lines.mjs?v=kid71";
+import { talkBox } from "./reef-talk.mjs?v=kid71";
+import { openedCareDay, readYearRecords } from "./reef-year.mjs?v=kid71";
 
 const yearRecords = readYearRecords({ getItem: key => localStorage.getItem(key) });
 const allowedDay = openedCareDay(yearRecords, params.get("day"));
@@ -557,7 +557,7 @@ async function open(opened = 1) {
       return crop.toDataURL("image/png");
     };
     const photos = [still(0), still(sizeStage(record, totalDays)),
-      record.homecoming?.photo ?? "compare-grouper-past.png?v=kid70"];
+      record.homecoming?.photo ?? "compare-grouper-past.png?v=kid71"];
     const gallery = $("archive");
     for (const [i, title] of ["처음 온 날", "자란 모습", "바다로 간 날"].entries()) {
       const card = document.createElement("button"), image = document.createElement("img");

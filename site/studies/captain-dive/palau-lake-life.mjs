@@ -1,14 +1,14 @@
 // Who else is in the lake, to be seen and no more: moon jellyfish that beat in one place while the golden ones go by, the anemone in the shade of
 // the bank by the western pier, and Sils, who swims along beside Jin by strokes of her own. None of them has a part in his ripples or in the flock:
 // the rings about her are only drawn.
-import { makeAnemone, makeMoon } from "./palau-life-lake.mjs?v=kid70";
-import { makeSils } from "./palau-people.mjs?v=kid70";
-import { pieces, stone } from "./yaeyama-hands-shapes.mjs?v=kid70";
-import { paint } from "./palette.mjs?v=kid70";
-import { halfWidth, middle, NOOK } from "./palau-lake.mjs?v=kid70";
-import { OUT, clipAt, swumTo } from "./palau-swim-rules.mjs?v=kid70";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid70";
-import { near, placeFriend, swimBeside } from "./palau-friend-rules.mjs?v=kid70";
+import { makeAnemone, makeMoon } from "./palau-life-lake.mjs?v=kid71";
+import { makeSils } from "./palau-people.mjs?v=kid71";
+import { pieces, stone } from "./yaeyama-hands-shapes.mjs?v=kid71";
+import { paint } from "./palette.mjs?v=kid71";
+import { halfWidth, middle, NOOK } from "./palau-lake.mjs?v=kid71";
+import { OUT, clipAt, swumTo } from "./palau-swim-rules.mjs?v=kid71";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid71";
+import { near, placeFriend, swimBeside } from "./palau-friend-rules.mjs?v=kid71";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), P = Math.PI;
 // Where the moon jellyfish hang: [z, which side of the middle]. One group at a time comes into the picture.

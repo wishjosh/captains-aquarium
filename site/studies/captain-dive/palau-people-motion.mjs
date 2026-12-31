@@ -1,6 +1,6 @@
 // What the people of Palau do beyond the poses of the village, which has their feet and their arms (yaeyama4-villager.mjs with people-stance.mjs): the
 // chest goes a part of the way with the head, and they swim as the captain does, by his own clip on bones that have his names and his rest.
-import { T } from "./yaeyama-view.mjs?v=kid70";
+import { T } from "./yaeyama-view.mjs?v=kid71";
 
 const Y = new T.Vector3(0, 1, 0), axis = new T.Vector3(), turn = new T.Quaternion(), above = new T.Quaternion();
 

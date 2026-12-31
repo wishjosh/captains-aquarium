@@ -1,5 +1,5 @@
-import { own, whole } from "./yaeyama-values.mjs?v=kid70";
-import { sequence, sightings, currentTask } from "./yaeyama-later.mjs?v=kid70";
+import { own, whole } from "./yaeyama-values.mjs?v=kid71";
+import { sequence, sightings, currentTask } from "./yaeyama-later.mjs?v=kid71";
 
 export const steps4 = Object.freeze([
   { id: "village", short: "마을이 바다로 내려오는 날", parts: 2 },

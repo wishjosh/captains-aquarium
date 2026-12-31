@@ -1,10 +1,10 @@
 // The four photographs Morgan sends and the captain's own print, all seen belly up.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid70";
-import { pieces, put, colour } from "./yaeyama-hands-shapes.mjs?v=kid70";
-import { mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid70";
-import { PATTERNS } from "./yaeyama3-patterns.mjs?v=kid70";
-import { differentSpot, distance } from "./yaeyama3-hands-rules.mjs?v=kid70";
-import { paint } from "./palette.mjs?v=kid70";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid71";
+import { pieces, put, colour } from "./yaeyama-hands-shapes.mjs?v=kid71";
+import { mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid71";
+import { PATTERNS } from "./yaeyama3-patterns.mjs?v=kid71";
+import { differentSpot, distance } from "./yaeyama3-hands-rules.mjs?v=kid71";
+import { paint } from "./palette.mjs?v=kid71";
 
 const words = {
   find: "같은 무늬를 끌어 겹쳐요.", here: "여기 점이 달라요.", done: "점이 다 맞아요!",

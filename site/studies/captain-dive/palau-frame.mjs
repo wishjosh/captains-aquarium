@@ -11,24 +11,24 @@
 //   target()            { x, z, y?, reach, wide }: where to go, for the mark and the arrow.
 //   line()              another line than that of palau-words.mjs, or null. aside, below, quiet: as in the later chapters of Yaeyama
 // It ends with page.done(result), once; palau-rules.mjs says what of `result` is kept. A challenge is left with page.skip().
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid70";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid70";
-import { createPalauView } from "./palau-frame-view.mjs?v=kid70";
-import { palauMark } from "./palau-frame-mark.mjs?v=kid70";
-import { pageOf, palauShell } from "./palau-frame-shell.mjs?v=kid70";
-import { palauScenes } from "./palau-frame-chapters.mjs?v=kid70";
-import { makeGrandma, makeSils } from "./palau-people.mjs?v=kid70";
-import { seaCaptain } from "./sea-captain.mjs?v=kid70";
-import { wading } from "./shallow-steps.mjs?v=kid70";
-import { seaStick } from "./sea-stick.mjs?v=kid70";
-import { seaRing } from "./sea-ring.mjs?v=kid70";
-import { enableTap, seaCut, seaHands } from "./sea-cover.mjs?v=kid70";
-import { otherGround } from "./yaeyama-ground.mjs?v=kid70";
-import { paint } from "./palette.mjs?v=kid70";
-import { last, words } from "./palau-words.mjs?v=kid70";
-import * as R from "./palau-rules.mjs?v=kid70";
-import { spotsPhoto } from "./palau-photo.mjs?v=kid70";
-import { seaOf } from "./seas.mjs?v=kid70";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid71";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid71";
+import { createPalauView } from "./palau-frame-view.mjs?v=kid71";
+import { palauMark } from "./palau-frame-mark.mjs?v=kid71";
+import { pageOf, palauShell } from "./palau-frame-shell.mjs?v=kid71";
+import { palauScenes } from "./palau-frame-chapters.mjs?v=kid71";
+import { makeGrandma, makeSils } from "./palau-people.mjs?v=kid71";
+import { seaCaptain } from "./sea-captain.mjs?v=kid71";
+import { wading } from "./shallow-steps.mjs?v=kid71";
+import { seaStick } from "./sea-stick.mjs?v=kid71";
+import { seaRing } from "./sea-ring.mjs?v=kid71";
+import { enableTap, seaCut, seaHands } from "./sea-cover.mjs?v=kid71";
+import { otherGround } from "./yaeyama-ground.mjs?v=kid71";
+import { paint } from "./palette.mjs?v=kid71";
+import { last, words } from "./palau-words.mjs?v=kid71";
+import * as R from "./palau-rules.mjs?v=kid71";
+import { spotsPhoto } from "./palau-photo.mjs?v=kid71";
+import { seaOf } from "./seas.mjs?v=kid71";
 
 const $ = id => document.getElementById(id);
 const canvas = $("water"), later = $("later"), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,7 +46,7 @@ if (shell.elsewhere("palau.html")) await new Promise(() => {});
 // ---- The captain on the land of now ----
 const nowhere = otherGround({ bottom: () => 0, keepClear: () => false });
 let ground = nowhere, land = null;
-const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid70", import.meta.url).href);
+const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid71", import.meta.url).href);
 const body = seaCaptain(asset, view, { terrain: () => ground, shade: paint.okinawa.shade }), { captain, rig, place } = body;
 const wade = wading(view.scene, body, { audio, ground: () => ground, level: () => view.level });
 const people = { sils: makeSils(), grandma: makeGrandma() }, mark = palauMark(view.scene);

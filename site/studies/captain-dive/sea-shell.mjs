@@ -1,11 +1,11 @@
 // What the frame of a later sea does whatever the sea: the record and how a scene done again is kept, the curtain, the talks, the sheets, the notebook
 // with its new pages, and the offer of a challenge. Palau and Ningaloo share it; each brings its rules, its words and how its own things are drawn.
-import { enableTap, seaCurtain, seaSheet } from "./sea-cover.mjs?v=kid70";
-import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid70";
-import { key as makeKey } from "./sea-note.mjs?v=kid70";
-import { seaPick } from "./sea-pick.mjs?v=kid70";
-import { seaCall } from "./sea-call.mjs?v=kid70";
-import { ownPresses } from "./sea-press.mjs?v=kid70";
+import { enableTap, seaCurtain, seaSheet } from "./sea-cover.mjs?v=kid71";
+import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid71";
+import { key as makeKey } from "./sea-note.mjs?v=kid71";
+import { seaPick } from "./sea-pick.mjs?v=kid71";
+import { seaCall } from "./sea-call.mjs?v=kid71";
+import { ownPresses } from "./sea-press.mjs?v=kid71";
 
 const $ = id => document.getElementById(id);
 

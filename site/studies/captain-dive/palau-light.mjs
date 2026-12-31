@@ -1,14 +1,14 @@
 // The page of the room of light. A finger takes the sun round the room, another stirs the lights, and left alone they come to rest.
 // It opens from the aquarium for a captain who has seen the whole day in Palau. It only reads the record and writes nothing.
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid70";
-import { lightView } from "./palau-light-view.mjs?v=kid70";
-import { lightPictures } from "./palau-light-pictures.mjs?v=kid70";
-import { lightVisitors } from "./palau-light-visitors.mjs?v=kid70";
-import { ROOM, TIMES, gathered, hold, letGo, newRoom, stepRoom, timeAt, touch } from "./palau-light-rules.mjs?v=kid70";
-import { roomPlaces } from "./palau-light-places.mjs?v=kid70";
-import { lakeSound } from "./palau-sound.mjs?v=kid70";
-import { finished, palauStore } from "./palau-rules.mjs?v=kid70";
-import { finger as drawnHand } from "./gesture-finger.mjs?v=kid70";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid71";
+import { lightView } from "./palau-light-view.mjs?v=kid71";
+import { lightPictures } from "./palau-light-pictures.mjs?v=kid71";
+import { lightVisitors } from "./palau-light-visitors.mjs?v=kid71";
+import { ROOM, TIMES, gathered, hold, letGo, newRoom, stepRoom, timeAt, touch } from "./palau-light-rules.mjs?v=kid71";
+import { roomPlaces } from "./palau-light-places.mjs?v=kid71";
+import { lakeSound } from "./palau-sound.mjs?v=kid71";
+import { finished, palauStore } from "./palau-rules.mjs?v=kid71";
+import { finger as drawnHand } from "./gesture-finger.mjs?v=kid71";
 
 const $ = id => document.getElementById(id);
 const canvas = $("light"), hand = $("light-hand"), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

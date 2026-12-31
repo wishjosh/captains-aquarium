@@ -6,8 +6,8 @@
 // The marks are worked out where they are painted, not laid on as a picture, so that they are as clean twenty times larger.
 // Clear layers never turn over: each body is the far side of its coat, its far skin, its near skin, then the near side of its coat, and the bodies go from far to near.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid70";
-import { clamp, mix, seed as noise, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid70";
+import { paint } from "./palette.mjs?v=kid71";
+import { clamp, mix, seed as noise, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid71";
 
 // Height along the body and half width there: the clear coat, and the body inside it.
 export const COAT = [[0, .29], [.05, .27], [.16, .28], [.3, .315], [.46, .35], [.62, .372], [.75, .372], [.85, .335], [.925, .255], [.975, .14], [1, .001]];

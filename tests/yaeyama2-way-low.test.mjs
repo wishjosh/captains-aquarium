@@ -1,9 +1,9 @@
 // The same at low water after the typhoon: round the corals and the wall, and through the place that fell.
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid70";
-import * as Q from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid70";
-import { newWay, standsFree } from "../site/studies/captain-dive/yaeyama2-way.mjs?v=kid70";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid71";
+import * as Q from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid71";
+import { newWay, standsFree } from "../site/studies/captain-dive/yaeyama2-way.mjs?v=kid71";
 
 function follow(from, goal, level, reach) {
   const p = S.newFloater(from.x, from.z, 0, 0, 0, level), way = newWay();

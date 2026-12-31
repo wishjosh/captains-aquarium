@@ -2,12 +2,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import * as R from "../site/studies/captain-dive/mariana-rules.mjs?v=kid70";
-import { MEET, SLOPE } from "../site/studies/captain-dive/mariana-rules-slope.mjs?v=kid70";
-import { FLOOR, PULL } from "../site/studies/captain-dive/mariana-rules-floor.mjs?v=kid70";
-import { MOMENTS, lateAt, listen, onMoment } from "../site/studies/captain-dive/mariana-moments.mjs?v=kid70";
-import { PRESS, createHand } from "../site/studies/captain-dive/mariana-hand.mjs?v=kid70";
-import { words } from "../site/studies/captain-dive/mariana-words.mjs?v=kid70";
+import * as R from "../site/studies/captain-dive/mariana-rules.mjs?v=kid71";
+import { MEET, SLOPE } from "../site/studies/captain-dive/mariana-rules-slope.mjs?v=kid71";
+import { FLOOR, PULL } from "../site/studies/captain-dive/mariana-rules-floor.mjs?v=kid71";
+import { MOMENTS, lateAt, listen, onMoment } from "../site/studies/captain-dive/mariana-moments.mjs?v=kid71";
+import { PRESS, createHand } from "../site/studies/captain-dive/mariana-hand.mjs?v=kid71";
+import { words } from "../site/studies/captain-dive/mariana-words.mjs?v=kid71";
 import { hands } from "./mariana-minds.mjs";
 
 const dt = 1 / 30, still = { x: 0, d: 0, lamp: false }, lamp = { x: 0, d: 0, lamp: true };

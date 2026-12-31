@@ -1,7 +1,7 @@
 // Two cards of Palau take their picture from the scenes themselves: the way a dugong left in the sea grass, and the golden jellyfish of the lake.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { jellyFlock } from "./palau-jelly.mjs?v=kid70";
-import { paint } from "./palette.mjs?v=kid70";
+import { jellyFlock } from "./palau-jelly.mjs?v=kid71";
+import { paint } from "./palette.mjs?v=kid71";
 
 const flat = (hex, more) => new T.MeshLambertMaterial({ color: hex, flatShading: true, ...more });
 const own = {

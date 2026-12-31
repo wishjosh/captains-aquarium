@@ -1,11 +1,11 @@
 // The harbour trial page: walk round grandpa's boat and mend it, in any order.
 // Nothing is saved; a second visit starts from the beginning.
-import { harborScene } from "./harbor-scene.mjs?v=kid70";
-import * as R from "./harbor-rules.mjs?v=kid70";
-import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid70";
-import { TAG, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid70";
-import { guideView, guideCard, backCloses } from "./reef-guide-view.mjs?v=kid70";
-import { words as guideWords } from "./reef-guide.mjs?v=kid70";
+import { harborScene } from "./harbor-scene.mjs?v=kid71";
+import * as R from "./harbor-rules.mjs?v=kid71";
+import { STICK_RANGE, stickAxes, stickCenter, nearWand } from "./reef-controls.mjs?v=kid71";
+import { TAG, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid71";
+import { guideView, guideCard, backCloses } from "./reef-guide-view.mjs?v=kid71";
+import { words as guideWords } from "./reef-guide.mjs?v=kid71";
 import { CaptureAudio } from "../faceted-habitat/audio.mjs";
 
 const $ = id => document.getElementById(id);

@@ -1,9 +1,9 @@
 // The picture Dr Morgan sent at the end of the day in Palau: nothing but white dots on dark blue. It is the left flank of the whale shark that is met at
 // the farewell, drawn from its own spots and its own great scar, so that whoever holds the one to the other finds each in its place. Also the flanks on paper in the notebook.
-import { girth, spotsOf } from "./ningaloo-spots.mjs?v=kid70";
-import { flankScars, RIM, SCARS } from "./ningaloo-scars.mjs?v=kid70";
-import { LEFT, PHOTO } from "./ningaloo-cast.mjs?v=kid70";
-import { paint } from "./palette.mjs?v=kid70";
+import { girth, spotsOf } from "./ningaloo-spots.mjs?v=kid71";
+import { flankScars, RIM, SCARS } from "./ningaloo-scars.mjs?v=kid71";
+import { LEFT, PHOTO } from "./ningaloo-cast.mjs?v=kid71";
+import { paint } from "./palette.mjs?v=kid71";
 
 const FROM = .235, TO = .522; // the part of the body behind the gills, in body lengths: there whale sharks are told apart
 /** The flank of pattern `number` in the box, head to the left. `figure`: with the line that joins its large spots. `scars`: their names, if not those it wears this year. */

@@ -3,15 +3,15 @@
 //   state: "stand" (default), "walk", "wave", "point", "low" (points down, at the sand), "look" (bends to see), "crouch", "sit", or { pose, look, nod, camera }.
 //   look: the head's turn to its left, nod: down, in radians. camera (Joey only): 0 it hangs on its strap, 1 it is held to the eye.
 //   ground(x, z): how high the sand is there, for feet on a slope. deck: the boat they stand on, beside them in the scene; the feet keep their places on its planks.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid70";
-import { createVillager } from "./yaeyama4-villager.mjs?v=kid70";
-import { T } from "./yaeyama-view.mjs?v=kid70";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid70";
-import { dressed, lengthen, PEOPLE } from "./ningaloo-people-clothes.mjs?v=kid70";
-import { hungCamera } from "./ningaloo-people-camera.mjs?v=kid70";
-import { createStance } from "./people-stance.mjs?v=kid70";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid71";
+import { createVillager } from "./yaeyama4-villager.mjs?v=kid71";
+import { T } from "./yaeyama-view.mjs?v=kid71";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid71";
+import { dressed, lengthen, PEOPLE } from "./ningaloo-people-clothes.mjs?v=kid71";
+import { hungCamera } from "./ningaloo-people-camera.mjs?v=kid71";
+import { createStance } from "./people-stance.mjs?v=kid71";
 
-const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid70", import.meta.url).href);
+const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid71", import.meta.url).href);
 const shapes = new Map();
 function shapeOf(who) {
   if (!shapes.has(who)) { let source; asset.scene.traverse(o => { if (o.isSkinnedMesh) source = o; }); shapes.set(who, dressed(source, PEOPLE[who])); }

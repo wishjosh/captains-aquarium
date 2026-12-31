@@ -4,13 +4,13 @@ import {
   LAP, LAP_SECONDS, FOLLOW_TRACK, HIDE, SPEED, CAPTAIN, lapAt, duelEntries, fishPlace,
   DUEL, DUEL_PROFILES, DUEL_HALF_ANGLES, inTrackRange,
   makeDuelPlan, newDuel, advanceDuel, rockBlocksTrack, initialRecord
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid70";
-import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid70";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid70";
-import { homeOf, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid70";
-import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid70";
-import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid70";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid70";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid71";
+import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid71";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid71";
+import { homeOf, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid71";
+import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid71";
+import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid71";
+import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid71";
 
 const entry = id => duelEntries.find(e => e.s === id);
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
@@ -98,7 +98,7 @@ test("only a missing species with a clue replaces its chart target with a memo, 
   assert.match(cards[9].tip,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid70";
+import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid71";
 
 test("an urgent instruction and a memo share the available slots", () => {
   const busy = { urgent: true, memo: true, buoy: true, note: true };

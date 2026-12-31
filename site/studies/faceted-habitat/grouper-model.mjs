@@ -1,6 +1,6 @@
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import { clone } from './runtime/vendor/SkeletonUtils.js?v=kid70';
-import { colourSnapper } from './snapper-appearance.mjs?v=kid70';
+import { clone } from './runtime/vendor/SkeletonUtils.js?v=kid71';
+import { colourSnapper } from './snapper-appearance.mjs?v=kid71';
 
 // Longtooth grouper (Epinephelus bruneus) on the Quaternius Coral Grouper (Poly Pizza, CC0).
 // The source body, rig and swim are kept. The colours and the oblique bands are those of the grouper

@@ -2,19 +2,19 @@
 // mariana-play.mjs and its rules; this file fills the places that mariana-moments.mjs leaves open, and only then lets the dive begin.
 //   ?again=<depth>  a depth done again from the notebook, on a record of its own; only what is new in it is kept
 //   ?from=<place>   a place opened by itself, for the check room
-import { frame, lateAt, listen } from "./mariana-moments.mjs?v=kid70";
-import { marianaTalk } from "./mariana-talk.mjs?v=kid70";
-import { marianaNote } from "./mariana-note.mjs?v=kid70";
-import { alone, book, last, laterTalks, names, sheets, talks, words } from "./mariana-words.mjs?v=kid70";
-import { key as makeKey, make } from "./sea-note.mjs?v=kid70";
-import { enableTap, seaSheet } from "./sea-cover.mjs?v=kid70";
-import { seaCall } from "./sea-call.mjs?v=kid70";
-import { backCloses, toolButton } from "./reef-guide-view.mjs?v=kid70";
-import { seaPick } from "./sea-pick.mjs?v=kid70";
-import { spotsPhoto } from "./palau-photo.mjs?v=kid70";
-import { seaOf } from "./seas.mjs?v=kid70";
-import { ids, keepDive, rise } from "./mariana-rules.mjs?v=kid70";
-import * as R from "./mariana-record.mjs?v=kid70";
+import { frame, lateAt, listen } from "./mariana-moments.mjs?v=kid71";
+import { marianaTalk } from "./mariana-talk.mjs?v=kid71";
+import { marianaNote } from "./mariana-note.mjs?v=kid71";
+import { alone, book, last, laterTalks, names, sheets, talks, words } from "./mariana-words.mjs?v=kid71";
+import { key as makeKey, make } from "./sea-note.mjs?v=kid71";
+import { enableTap, seaSheet } from "./sea-cover.mjs?v=kid71";
+import { seaCall } from "./sea-call.mjs?v=kid71";
+import { backCloses, toolButton } from "./reef-guide-view.mjs?v=kid71";
+import { seaPick } from "./sea-pick.mjs?v=kid71";
+import { spotsPhoto } from "./palau-photo.mjs?v=kid71";
+import { seaOf } from "./seas.mjs?v=kid71";
+import { ids, keepDive, rise } from "./mariana-rules.mjs?v=kid71";
+import * as R from "./mariana-record.mjs?v=kid71";
 
 const $ = id => document.getElementById(id), asked = new URLSearchParams(location.search);
 const store = R.marianaStore(), again = R.depths.includes(asked.get("again")) ? asked.get("again") : null, start = again && R.againRecord(again);
@@ -174,7 +174,7 @@ function againOver() {
 // ---- The start ----
 addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 if (again) { $("home").textContent = sheets.around; $("home").href = "mariana.html"; }
-({ dive } = await import("./mariana-play.mjs?v=kid70"));
+({ dive } = await import("./mariana-play.mjs?v=kid71"));
 if (pending) {
   // Near the face of the sea already: what is left of the way is short.
   const { s } = dive, events = [];

@@ -1,13 +1,13 @@
 // Planting getto along the edge of a field: a small hole rubbed open, the seedling stood in it, the earth patted
 // down, water from the can. Three plants, each quicker than the last; other hands plant the rest, and rain comes.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid70";
-import { LOOK, bits, colour, pieces, put, rough, stone } from "./yaeyama-hands-shapes.mjs?v=kid70";
-import { PLANTS, RAIN, carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, newPat, newPour, patStep, pourStep, rainAt, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid70";
-import { newScrub, scrubStep } from "./far-hull-work.mjs?v=kid70";
-import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid70";
-import { kelpFeedback } from "./reef-restore-feedback.mjs?v=kid70";
-import { loadLife } from "./yaeyama-life.mjs?v=kid70";
-import { paint } from "./palette.mjs?v=kid70";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid71";
+import { LOOK, bits, colour, pieces, put, rough, stone } from "./yaeyama-hands-shapes.mjs?v=kid71";
+import { PLANTS, RAIN, carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, newPat, newPour, patStep, pourStep, rainAt, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid71";
+import { newScrub, scrubStep } from "./far-hull-work.mjs?v=kid71";
+import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid71";
+import { kelpFeedback } from "./reef-restore-feedback.mjs?v=kid71";
+import { loadLife } from "./yaeyama-life.mjs?v=kid71";
+import { paint } from "./palette.mjs?v=kid71";
 
 const words = {
   dig: "흙을 문질러 구멍을 조그맣게 파요.", plant: "모종을 구멍에 세워요.", pat: "흙을 톡톡 눌러 덮어요.", water: "물뿌리개를 기울여 물을 줘요.",

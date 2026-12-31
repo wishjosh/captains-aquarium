@@ -1,9 +1,9 @@
 // A grown green turtle, the mother that comes up the beach at night and that he meets in the shallow water. The body is the turtle of the Okinawa sea
 // (far-turtle.mjs), turned to look along +Z and joined into one mesh with round eyes, so it is one draw. In the sea her front flippers beat like wings;
 // on the sand both of them reach out and pull together, which is what leaves the green turtle's even track.
-import { createTurtle as seaTurtle } from "./far-turtle.mjs?v=kid70";
-import { T, sculpt, skinMaterial, costOf, disposer, clamp, mix, ease, between } from "./ningaloo-life-shape.mjs?v=kid70";
-import { paint } from "./palette.mjs?v=kid70";
+import { createTurtle as seaTurtle } from "./far-turtle.mjs?v=kid71";
+import { T, sculpt, skinMaterial, costOf, disposer, clamp, mix, ease, between } from "./ningaloo-life-shape.mjs?v=kid71";
+import { paint } from "./palette.mjs?v=kid71";
 
 const LOOK = paint.ningalooLife.turtle;
 // The colours of the first model and the roles they take here.

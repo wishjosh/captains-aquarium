@@ -1,8 +1,8 @@
 // The count at the outer reef: a dense school of red snappers over the edge, and the humphead wrasses that go slowly to and fro beneath it.
 // A great ring breaks the school: its fish dart up and apart and hide everything, and the wrasses draw in under the lip. Whoever waits sees
 // the school close again and the wrasses come out. No page, no drawing: the scene and the tests run the same rules.
-import { strengthAt, passes } from "./palau-ripple-rules.mjs?v=kid70";
-import { CLEFTS, OUT, ease, flat, placeOf, seed, spot } from "./palau2-land.mjs?v=kid70";
+import { strengthAt, passes } from "./palau-ripple-rules.mjs?v=kid71";
+import { CLEFTS, OUT, ease, flat, placeOf, seed, spot } from "./palau2-land.mjs?v=kid71";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const mix = (a, b, t) => a + (b - a) * t;

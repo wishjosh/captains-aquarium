@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 import fs from "node:fs";
-import { SEA_EYE, seaEyeGeometry, seaEyeMaterial, seaEyeSocket, seaEyes } from "../site/studies/faceted-habitat/sea-eye.mjs?v=kid70";
+import { SEA_EYE, seaEyeGeometry, seaEyeMaterial, seaEyeSocket, seaEyes } from "../site/studies/faceted-habitat/sea-eye.mjs?v=kid71";
 
 const pair = [-1, 1].map(side => ({ at: [side * .1, .05, .4], out: [side, .1, .2], radius: [.04, .052, .03], rim: "#886644" }));
 

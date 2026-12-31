@@ -1,7 +1,7 @@
 // The captain's fish eye, flat faces and fin lighting. Sections run from the nose to the tail stalk.
 // Measurements are fractions of length. Each ring gives z, half-width, back and belly.
-import { T, PART, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid70";
-import { paint as P } from "./palette.mjs?v=kid70";
+import { T, PART, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid71";
+import { paint as P } from "./palette.mjs?v=kid71";
 
 const L = P.okinawaLife, jade = L.parrot.bright, reef = P.okinawaKume;
 const SOCKET = 8; // the rim about an eye, beside the parts of yaeyama3-skin.mjs

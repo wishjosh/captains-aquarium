@@ -1,9 +1,9 @@
 
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
 import { createStingray } from './stingray-model.mjs';
-import { createGurnard } from './gurnard-model.mjs?v=kid70';
-import { createCatshark } from './catshark-model.mjs?v=kid70';
-import { loadReefModels } from '../captain-dive/reef-fish.mjs?v=kid70';
+import { createGurnard } from './gurnard-model.mjs?v=kid71';
+import { createCatshark } from './catshark-model.mjs?v=kid71';
+import { loadReefModels } from '../captain-dive/reef-fish.mjs?v=kid71';
 
 const query = new URLSearchParams(location.search);
 const shot = query.get('shot') ?? '';

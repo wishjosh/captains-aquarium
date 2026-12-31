@@ -1,9 +1,9 @@
 // Chapter one of Yaeyama: the order of its steps, its record, and what to do now.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid70";
-import { clearJourney } from "../site/studies/captain-dive/reef-settings.mjs?v=kid70";
-import { collect, keepWords, replace, snapshot, summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid70";
+import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid71";
+import { clearJourney } from "../site/studies/captain-dive/reef-settings.mjs?v=kid71";
+import { collect, keepWords, replace, snapshot, summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid71";
 
 const SHEET = { branch: 2, table: 1, mound: 3, temp: 28 };
 // The whole chapter by its rules, as a list of [step while doing it, what was done].
@@ -179,7 +179,7 @@ test("of two pages open on one record, the one behind takes nothing away from th
 });
 
 test("a line's face is one Nagi has, and only Nagi's lines carry one", async () => {
-  const { talks } = await import("../site/studies/captain-dive/yaeyama-words.mjs?v=kid70"), { nagiFaces } = await import("../site/studies/captain-dive/yaeyama-talk.mjs?v=kid70");
+  const { talks } = await import("../site/studies/captain-dive/yaeyama-words.mjs?v=kid71"), { nagiFaces } = await import("../site/studies/captain-dive/yaeyama-talk.mjs?v=kid71");
   const { existsSync } = await import("node:fs");
   for (const name of Object.values(nagiFaces)) assert.ok(existsSync(new URL("../site/studies/captain-dive/" + name, import.meta.url)), name);
   const faced = Object.values(talks).flat().filter(line => line.length > 2);

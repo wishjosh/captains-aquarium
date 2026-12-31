@@ -1,11 +1,11 @@
 // The places of the dive: the ship on the face of the sea, the slope of the trench with its ledge, the mud of the floor,
 // and what the submersible works with there: an arm, a basket, and the cloud a sudden pull stirs up.
-import { T, LOOK, shared, uniforms, head, raw, glslRaw } from "./mariana-look.mjs?v=kid70";
-import { K, glowSprite, kit } from "./mariana-sub.mjs?v=kid70";
-import { FLOOR, cloudOf } from "./mariana-rules-floor.mjs?v=kid70";
-import { SLOPE } from "./mariana-rules-slope.mjs?v=kid70";
-import { smooth } from "./mariana-rules-kit.mjs?v=kid70";
-import { paint as P } from "./palette.mjs?v=kid70";
+import { T, LOOK, shared, uniforms, head, raw, glslRaw } from "./mariana-look.mjs?v=kid71";
+import { K, glowSprite, kit } from "./mariana-sub.mjs?v=kid71";
+import { FLOOR, cloudOf } from "./mariana-rules-floor.mjs?v=kid71";
+import { SLOPE } from "./mariana-rules-slope.mjs?v=kid71";
+import { smooth } from "./mariana-rules-kit.mjs?v=kid71";
+import { paint as P } from "./palette.mjs?v=kid71";
 
 const { PI, sin, cos, min, max, hypot, atan2, acos } = Math;
 const seed = n => { const v = sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };

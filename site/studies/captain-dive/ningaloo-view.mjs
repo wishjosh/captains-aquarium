@@ -2,11 +2,11 @@
 // deep to be seen; what is there are blue forms far below, the paler side toward the reef, sunlight, drifting specks, and the band of free water
 // about the whale shark. The view follows the shark, which always swims up the screen, and keeps the captain well inside the picture.
 // Along the shark the whole of it is seen, from the head to the tail, wherever he is beside it.
-import { T, VIEW } from "./yaeyama-view.mjs?v=kid70";
-import { dinghyHull } from "./reef-dinghy.mjs?v=kid70";
-import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid70";
-import { paint } from "./palette.mjs?v=kid70";
-import { bandLine, SHARK } from "./ningaloo-shark.mjs?v=kid70";
+import { T, VIEW } from "./yaeyama-view.mjs?v=kid71";
+import { dinghyHull } from "./reef-dinghy.mjs?v=kid71";
+import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid71";
+import { paint } from "./palette.mjs?v=kid71";
+import { bandLine, SHARK } from "./ningaloo-shark.mjs?v=kid71";
 
 export { T, VIEW };
 const LOOK = paint.ningaloo;

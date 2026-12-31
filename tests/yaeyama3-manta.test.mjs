@@ -11,13 +11,13 @@ globalThis.fetch = async request => {
   const url = request.url ?? String(request);
   return url.startsWith("file:") ? new Response(readFileSync(fileURLToPath(url.split("?")[0]))) : web(request);
 };
-const H = await import("../site/studies/captain-dive/yaeyama3-manta-habits.mjs?v=kid70");
-const L = await import("../site/studies/captain-dive/yaeyama3-land.mjs?v=kid70");
-const { PATTERNS } = await import("../site/studies/captain-dive/yaeyama3-patterns.mjs?v=kid70");
-const { loadManta, bent } = await import("../site/studies/captain-dive/yaeyama3-manta.mjs?v=kid70");
-const { createRock, rockTop, GROWTH, BOAT } = await import("../site/studies/captain-dive/yaeyama3-rock.mjs?v=kid70");
-const { otherGround } = await import("../site/studies/captain-dive/yaeyama-ground.mjs?v=kid70");
-const { mantaWords } = await import("../site/studies/captain-dive/yaeyama3-manta-words.mjs?v=kid70");
+const H = await import("../site/studies/captain-dive/yaeyama3-manta-habits.mjs?v=kid71");
+const L = await import("../site/studies/captain-dive/yaeyama3-land.mjs?v=kid71");
+const { PATTERNS } = await import("../site/studies/captain-dive/yaeyama3-patterns.mjs?v=kid71");
+const { loadManta, bent } = await import("../site/studies/captain-dive/yaeyama3-manta.mjs?v=kid71");
+const { createRock, rockTop, GROWTH, BOAT } = await import("../site/studies/captain-dive/yaeyama3-rock.mjs?v=kid71");
+const { otherGround } = await import("../site/studies/captain-dive/yaeyama-ground.mjs?v=kid71");
+const { mantaWords } = await import("../site/studies/captain-dive/yaeyama3-manta-words.mjs?v=kid71");
 const make = await loadManta(), DT = 1 / 60, away = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // Somebody at the rock, on the real swimmer. `beat`: [seconds he pushes, seconds he lets go], each push `turn` further round.

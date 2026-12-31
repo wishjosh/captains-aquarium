@@ -2,10 +2,10 @@
 // of paper that bend, the tape, the note with the question mark and the window onto the sea that stands where there is no photograph.
 // One unit is one pixel of the screen; the middle of the free part of the screen is 0,0 and up is +y.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid70";
-import { clamp, mix, seed } from "./yaeyama-hands-rules.mjs?v=kid70";
-import { stampOn } from "./ningaloo3-calendar-photo.mjs?v=kid70";
-import { paint } from "./palette.mjs?v=kid70";
+import { colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid71";
+import { clamp, mix, seed } from "./yaeyama-hands-rules.mjs?v=kid71";
+import { stampOn } from "./ningaloo3-calendar-photo.mjs?v=kid71";
+import { paint } from "./palette.mjs?v=kid71";
 
 export const LOOK = paint.ningalooRoom;
 export const Z = Object.freeze({ wall: -39, light: -38, sheet: -34, slot: -33, tag: -31, up: -26, cord: -19, hung: -14, peg: -6, held: 14, veil: 20, near: 26, ring: 38 });
