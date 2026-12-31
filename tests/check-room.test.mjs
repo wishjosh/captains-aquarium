@@ -176,4 +176,5 @@ test("the list comes back where it was left, each stage with its own chapter", (
   assert.deepEqual(read(JSON.stringify(left)), left);
   // A chapter of another stage is not taken.
   assert.equal(read('{"stage":"okinawa","chapter":{"okinawa":"4"}}').chapter.okinawa, "yaeyama");
+  assert.equal(read('{"stage":"jeju","chapter":{"jeju":"fish"}}').chapter.jeju, "jeju-life");
 });

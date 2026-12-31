@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { animalsOf, lost, seas } from "../site/studies/captain-dive/check-life.mjs?v=kid68";
-import { byName, groups, items, lifeGroup, placeName, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid68";
+import { byName, groups, items, lifeGroup, listItem, placeName, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid68";
 import { fixText, readMarks } from "../site/studies/captain-dive/check-marks.mjs?v=kid68";
 import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid68";
 import { filmed } from "../site/studies/captain-dive/far-animals.mjs?v=kid68";
@@ -71,6 +71,20 @@ test("each stage ends its row with its animals, and each animal is one item with
       assert.ok(it.name.startsWith(label + " 생물 · "));
     });
   }
+});
+
+test("Jeju fish encounters each have one visible animal card", () => {
+  const encounters = items.filter(it => it.group === "fish");
+  assert.equal(encounters.length, reefSpecies.length);
+  assert.equal(groups.find(group => group.id === "fish").listAs, lifeGroup("jeju"));
+  const cards = encounters.map(listItem);
+  assert.equal(new Set(cards).size, encounters.length);
+  encounters.forEach((encounter, i) => {
+    assert.equal(cards[i].group, lifeGroup("jeju"));
+    assert.equal(cards[i].title, encounter.name);
+    assert.equal(cards[i].meet, encounter.name);
+    assert.equal(byName(encounter.name), encounter);
+  });
 });
 
 test("the scene where an animal is met is an item of the same stage, and no scene is the animal's own page", () => {

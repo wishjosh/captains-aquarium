@@ -1,4 +1,4 @@
-import { items, stages, groups, stageOf, placeName, lifeGroup, byName, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid68";
+import { items, stages, groups, groupOf, stageOf, placeName, lifeGroup, byName, listItem, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid68";
 import { words, noteLength, readMarks, readPlace, toFix, fixText } from "./check-marks.mjs?v=kid68";
 
 const $ = id => document.getElementById(id);
@@ -21,7 +21,7 @@ function keepMarks() {
 let place = null, scrolled = null;
 try { place = localStorage.getItem(placeKey); } catch { /* It starts at the first chapter. */ }
 place = readPlace(place, stages, groups, Object.keys(filters), items.map(it => it.name));
-last = byName(place.last);
+last = listItem(byName(place.last));
 function keepPlace() {
   try { localStorage.setItem(placeKey, JSON.stringify(place)); }
   catch { /* The place still holds until the room closes. */ }
@@ -129,7 +129,7 @@ function list(restoreFocus = false) {
   $("list").hidden = false;
   const { stage, chapter, filter } = place, group = chapter[stage];
   tabs("stages", stages.map(({ id, label }) => [id, label]), stage, id => { place.stage = id; });
-  tabs("groups", groups.filter(it => it.stage === stage).map(({ id, label }) => [id, label]), group, id => { chapter[stage] = id; });
+  tabs("groups", groups.filter(it => it.stage === stage && !it.listAs).map(({ id, label }) => [id, label]), group, id => { chapter[stage] = id; });
   tabs("filters", Object.entries(filters).filter(([id]) => !alive || !Object.hasOwn(kinds, id)), filter, id => { place.filter = id; });
   $("group-title").textContent = placeName({ group }, "title");
   const rows = items.filter(it => it.group === group && visible(it));
@@ -330,8 +330,8 @@ async function open(it) {
   // Met through an animal: the list stays with the animal.
   const from = byName(history.state?.from);
   active = it;
-  last = from ?? it;
-  if (!from) moveTo(it);
+  last = from ?? listItem(it);
+  if (!from) moveTo(last);
   drawing++;
   if (!it.life) clearFrame();
   closeNote();
@@ -339,8 +339,11 @@ async function open(it) {
   $("practice").hidden = false;
   $("practice").classList.remove("behind");
   prepared = completed = seenTalk = false;
-  // Previous and Next stay in the stage.
-  const ordered = items.filter(other => stageOf(other) === place.stage && (from || visible(other))), index = ordered.indexOf(it);
+  // Fish encounters remain reachable in sequence without repeating their cards in the stage list.
+  const ordered = groupOf(it).listAs
+    ? items.filter(other => other.group === it.group)
+    : items.filter(other => !groupOf(other).listAs && stageOf(other) === place.stage && (from || visible(other)));
+  const index = ordered.indexOf(it);
   $("previous").disabled = index === 0;
   $("next").disabled = index === ordered.length - 1;
   $("previous").onclick = () => choose(ordered[index - 1]);

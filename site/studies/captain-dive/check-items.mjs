@@ -46,7 +46,8 @@ export const stages = Object.freeze([{ id: "jeju", label: "제주" }, { id: "oki
 const chapterGroups = [
   ...chapters.map(({ n, name }) => ({ stage: "jeju", id: String(n), label: n + "장", title: n + "장 · " + name })),
   { stage: "jeju", id: "year", label: "사계절", title: "사계절" },
-  { stage: "jeju", id: "fish", label: "물고기", title: "물고기" },
+  // The old fish links still open the encounter. The animal card is its place in the list.
+  { stage: "jeju", id: "fish", label: "수집 놀이", title: "수집 놀이", listAs: "jeju-life" },
   { stage: "okinawa", id: "yaeyama", label: "1장", title: "1장 · 물 빠진 돌담" },
   { stage: "okinawa", id: "yaeyama2", label: "2장", title: "2장 · 하얘진 산호" },
   { stage: "okinawa", id: "yaeyama3", label: "3장", title: "3장 · 만타와 한밤의 돌담" },
@@ -257,6 +258,10 @@ for (const { id: stage } of stages) for (const { id, name, noted, meet } of anim
   add(lifeGroup(stage), "life", stages.find(it => it.id === stage).label + " 생물 · " + name, "check-life.html", { changed: "kid65", title: name, life: id, noted, meet });
 export const items = Object.freeze(defs);
 export const byName = name => items.find(item => item.name === name);
+export function listItem(item) {
+  const group = item && groupOf(item)?.listAs;
+  return (group && items.find(one => one.group === group && one.meet === item.name)) || item;
+}
 export { pastEntry };
 
 const pictures = {

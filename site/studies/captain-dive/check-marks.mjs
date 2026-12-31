@@ -37,8 +37,9 @@ export function readPlace(text, stages, groups, filters, names) {
   return {
     stage: known(stages.map(it => it.id), kept?.stage, stages[0].id),
     chapter: Object.fromEntries(stages.map(({ id }) => {
-      const own = groups.filter(it => it.stage === id).map(it => it.id);
-      return [id, known(own, kept?.chapter?.[id], own[0])];
+      const own = groups.filter(it => it.stage === id);
+      const previous = own.find(group => group.id === kept?.chapter?.[id]);
+      return [id, previous?.listAs ?? previous?.id ?? own[0].id];
     })),
     filter: known(filters, kept?.filter, filters[0]),
     last: known(names, kept?.last, null),
