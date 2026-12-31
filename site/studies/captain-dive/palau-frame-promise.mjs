@@ -1,9 +1,9 @@
 // The promise on arriving: a name drawn with the finger under what the promise means, then the sand of Yaeyama shaken out of the pocket into a
 // tin, so that none of it comes into this sea.
-import { paperStage, leaf, font } from "./sea-paper.mjs?v=kid67";
-import { drawName, promise } from "./palau-frame-name.mjs?v=kid67";
-import { BENDS, LINES } from "./palau-rules.mjs?v=kid67";
-import { paint } from "./palette.mjs?v=kid67";
+import { paperStage, leaf, font } from "./sea-paper.mjs?v=kid68";
+import { drawName, promise } from "./palau-frame-name.mjs?v=kid68";
+import { BENDS, LINES } from "./palau-rules.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid68";
 
 const LOOK = paint.palauPromise, clamp = (v, low, high) => Math.max(low, Math.min(high, v)), seed = i => { const s = Math.sin(i * 91.7 + 1.3) * 43758.5453; return s - Math.floor(s); };
 const words = { sign: "손가락으로 이름을 적어요", more: "천천히 적어도 돼요", full: "종이가 가득 찼어요", afresh: "다시 쓰기", signed: "다 적었어요", shake: "주머니를 흔들어 모래를 털어요", still: "주머니를 잡고 옆으로 흔들어 봐요", clean: "주머니가 비었어요!", go: "다음으로" };

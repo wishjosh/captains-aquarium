@@ -7,8 +7,7 @@
 /* The explanation covers the sky under the gear: the map waits until it is folded. */
 #intro:has(#intro-info:not([hidden])) #jeju-open { display: none; }
 
-#settings #jeju-check { margin-top: 14px; padding-inline: 10px; font-size: 13px; }
-#settings #jeju-check[hidden], #jeju-check-ask[hidden] { display: none; }
+#jeju-check-ask[hidden] { display: none; }
 #jeju-check-ask { display: grid; grid-template-rows: minmax(54px, auto) auto; gap: 16px; }
 
 /* ---- A step opened from the map ---- */

@@ -100,6 +100,12 @@
 #compare-response:empty { display: none; }
 #compare-writing { font-size: 16px; }
 #compare-writing > button { display: flex; margin-top: 8px; }
+#compare-notebook .compare-latest { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.compare-latest h3 { margin: 0 0 6px; font-size: 16px; }
+.compare-review-actions { display: grid; gap: 8px; margin-top: 8px; }
+@media (min-width: 360px) {
+  .compare-review-actions { grid-template-columns: 1fr 1fr; }
+}
 #compare-writing strong {
   display: block;
   border-bottom: 1px solid var(--line);
@@ -121,6 +127,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #compare-writing strong { animation: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .compare-latest .compare-pictures { animation: compare-ink .24s ease-out both; }
 }
 
 #compare-dialog [hidden], #compare-progress[hidden], #crevice-row[hidden], #chase-count[hidden] { display: none; }

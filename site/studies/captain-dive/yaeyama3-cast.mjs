@@ -1,9 +1,9 @@
 // The two small pools at the weir and the patch of rubble between them.
-import { T, LOOK } from "./yaeyama-view.mjs?v=kid67";
-import { paint } from "./palette.mjs?v=kid67";
-import { bottom, seed, solids, treads } from "./yaeyama-sea.mjs?v=kid67";
-import { loadLife3 } from "./yaeyama3-life.mjs?v=kid67";
-import { STONES, HOLLOWS, newParrot, newLionfish, newOctopus } from "./yaeyama3-habits.mjs?v=kid67";
+import { T, LOOK } from "./yaeyama-view.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid68";
+import { bottom, seed, solids, treads } from "./yaeyama-sea.mjs?v=kid68";
+import { loadLife3 } from "./yaeyama3-life.mjs?v=kid68";
+import { STONES, HOLLOWS, newParrot, newLionfish, newOctopus } from "./yaeyama3-habits.mjs?v=kid68";
 
 export async function winterCast(view, cast, signal) {
   const make = await loadLife3(["parrot", "lionfish2", "octopus", "octopusStone"]);

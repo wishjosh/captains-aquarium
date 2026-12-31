@@ -45,13 +45,23 @@ export function clearJourney(sessionOnly, host = window) {
 
 export function bindSettings(button, dialog, onConfirm) {
   const get = id => dialog.querySelector("#" + id);
-  const menu = get("settings-menu"), check = get("reset-check"), error = get("reset-error");
+  const menu = get("settings-menu"), records = get("settings-records"), check = get("reset-check");
+  const title = get("settings-title"), error = get("reset-error"), recordDoor = get("open-records");
+  const reset = get("request-reset"), cancel = get("cancel-reset");
+  function show(panel, heading, focus) {
+    for (const page of [menu, records, check]) page.hidden = page !== panel;
+    error.hidden = true;
+    title.textContent = heading;
+    focus?.focus({ preventScroll: true });
+  }
   button.onclick = () => {
-    menu.hidden = false;
-    check.hidden = error.hidden = true;
+    show(menu, "설정");
     dialog.showModal();
   };
-  get("close-settings").onclick = get("cancel-reset").onclick = () => dialog.close();
+  get("close-settings").onclick = () => dialog.close();
+  recordDoor.onclick = () => show(records, "기록 관리", get("keep-door") ?? get("records-back"));
+  get("records-back").onclick = () => show(menu, "설정", recordDoor);
+  cancel.onclick = () => show(records, "기록 관리", reset);
   dialog.onclick = event => {
     if (event.target !== dialog) return;
     const r = dialog.getBoundingClientRect();
@@ -63,11 +73,7 @@ export function bindSettings(button, dialog, onConfirm) {
     event.stopPropagation();
     if (event.repeat && ["Enter", " "].includes(event.key)) event.preventDefault();
   };
-  get("request-reset").onclick = () => {
-    menu.hidden = true;
-    check.hidden = false;
-    get("cancel-reset").focus({ preventScroll: true });
-  };
+  reset.onclick = () => show(check, "처음부터 다시 하기", cancel);
   get("confirm-reset").onclick = () => {
     if (!dialog.open || check.hidden) return;
     try {

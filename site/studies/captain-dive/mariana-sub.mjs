@@ -1,9 +1,9 @@
 // The submersible of the research station: a round clear ball in an orange boat, with Jin and the robot Buoy inside.
 // It is built alike on both sides, so its nose can swing to the way it goes. The seat inside keeps its face to the eye.
-import { mergeGeometries } from "../faceted-habitat/runtime/vendor/BufferGeometryUtils.js?v=kid67";
-import { T, LOOK, glslRaw } from "./mariana-look.mjs?v=kid67";
-import { makeRobot } from "./reef-robot.mjs?v=kid67";
-import { paint as P } from "./palette.mjs?v=kid67";
+import { mergeGeometries } from "../faceted-habitat/runtime/vendor/BufferGeometryUtils.js?v=kid68";
+import { T, LOOK, glslRaw } from "./mariana-look.mjs?v=kid68";
+import { makeRobot } from "./reef-robot.mjs?v=kid68";
+import { paint as P } from "./palette.mjs?v=kid68";
 
 const { PI, sin, cos, min, max, abs, exp } = Math;
 const paint = LOOK.sub;

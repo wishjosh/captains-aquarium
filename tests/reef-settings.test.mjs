@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid67";
-import { needsOpening } from "../site/studies/captain-dive/reef-talk.mjs?v=kid67";
-import { bindSettings, clearJourney, journeyKey as key, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid67";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid68";
+import { needsOpening } from "../site/studies/captain-dive/reef-talk.mjs?v=kid68";
+import { bindSettings, clearJourney, journeyKey as key, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid68";
 
 function storage() {
   const data = new Map([
@@ -60,12 +60,20 @@ test("설정에서 처음부터 다시 하기를 눌러도 그만두기에 초�
   const button = {};
   bindSettings(button, dialog, () => clearJourney(true, { sessionStorage: store }));
   button.onclick();
+  const main = dialog.querySelector("#settings-menu"), records = dialog.querySelector("#settings-records");
+  const warning = dialog.querySelector("#reset-check");
+  assert(!main.hidden && records.hidden && warning.hidden);
+  dialog.querySelector("#open-records").onclick();
+  assert(main.hidden && !records.hidden && warning.hidden);
   dialog.querySelector("#request-reset").onclick();
-  assert(dialog.open);
+  assert(dialog.open && records.hidden && !warning.hidden);
   assert.equal(focused, "#cancel-reset");
   dialog.querySelector(focused).onclick();
-  assert(!dialog.open);
+  assert(dialog.open && !records.hidden && warning.hidden);
   assert.equal(store.getItem(key), before);
-  button.onclick();
-  assert(dialog.querySelector("#reset-check").hidden);
+  dialog.querySelector("#records-back").onclick();
+  assert(!main.hidden && records.hidden);
+  assert.equal(focused, "#open-records");
+  dialog.querySelector("#close-settings").onclick();
+  assert(!dialog.open);
 });

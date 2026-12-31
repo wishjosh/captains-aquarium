@@ -2,7 +2,7 @@
 // Two questions stand behind every photograph: whose spots are these, and in which year was it. A mark that a whale shark carries stays, so of
 // two photographs of one shark the one with fewer marks is the older; and all photographs of one year bear that year's stamp.
 // A year is counted back from now: 0 is this year, 1 last year, 4 four years ago.
-import { dice, girth, spotsOf } from "./ningaloo-spots.mjs?v=kid67";
+import { dice, girth, spotsOf } from "./ningaloo-spots.mjs?v=kid68";
 
 export const VISITOR = 2, PHOTO = 7;
 export const YEARS = Object.freeze([0, 1, 2, 3, 4]);

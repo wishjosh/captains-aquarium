@@ -1,6 +1,6 @@
 // The crown jellyfish Atolla: scarlet in the lamp. Startled in the dark, blue light goes round its edge like a pinwheel.
-import { T, animal, clamp, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid67";
-import { paint } from "./palette.mjs?v=kid67";
+import { T, animal, clamp, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid68";
 
 const { PI, sin, cos, min } = Math, look = paint.mariana.atolla, ink = Object.fromEntries(Object.entries(look).map(([k, v]) => [k, glslRaw(v)]));
 const WIDE = .84, LEAVES = 22; // the bell's half width; its edge has twenty-two leaves and as many threads

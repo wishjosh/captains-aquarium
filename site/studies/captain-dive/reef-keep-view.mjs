@@ -1,10 +1,10 @@
 // The grown-up's way to carry the record to another phone: a small door in the settings of the
 // captain's own boat. Nothing changes until "바꾸기" is pressed, and the file goes nowhere but
 // where the grown-up sends it.
-import { visitedSeason } from "./reef-season.mjs?v=kid67";
-import { plainJourney } from "./jeju-rules.mjs?v=kid67";
-import { saveBerth } from "./reef-settings.mjs?v=kid67";
-import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid67";
+import { visitedSeason } from "./reef-season.mjs?v=kid68";
+import { plainJourney } from "./jeju-rules.mjs?v=kid68";
+import { saveBerth } from "./reef-settings.mjs?v=kid68";
+import { MAX_FILE, collect, fileName, keepWords as words, pack, replace, snapshot, summary, unpack } from "./reef-keep.mjs?v=kid68";
 
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -33,8 +33,8 @@ async function hand(entries) {
   return words.saved(name);
 }
 
-function bind(settings, menu) {
-  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid67" }));
+function bind(settings, records) {
+  document.head.append(make("link", { rel: "stylesheet", href: "reef-keep.css?v=kid68" }));
   const door = button("keep-door", words.door);
   const status = make("p", { id: "keep-status" });
   status.setAttribute("role", "status");
@@ -52,21 +52,20 @@ function bind(settings, menu) {
   result.setAttribute("role", "status");
   const undo = button("keep-undo", words.undo), go = button("keep-go", words.go, "quiet-key"), rescue = button("keep-rescue", words.rescue);
   const done = make("div", { id: "keep-done", hidden: true }, result, rescue, make("div", { className: "reset-actions" }, undo, go));
-  // Above the map's own grown-up door, when it is there.
-  settings.insertBefore(door, document.getElementById("jeju-check"));
+  records.prepend(door);
   settings.append(home, check, done);
 
   // pending: the file's record, waiting for a yes. origin: the record that stood here before the first change.
   let pending = null, origin = null, canUndo = false, touched = false, broken = false, quiet = 0;
-  const title = document.getElementById("settings-title"), settingsName = title.textContent;
+  const title = document.getElementById("settings-title");
   // A second tap of the same finger must not press whatever comes to lie under it.
   const hush = () => { quiet = performance.now() + 450; };
   // A line that appears moves the buttons: they wait a moment too.
   const say = text => { status.textContent = text; if (text) hush(); };
   const show = (panel, focus) => {
     for (const part of [home, check, done]) part.hidden = part !== panel;
-    menu.hidden = door.hidden = !!panel;
-    title.textContent = panel ? words.door : settingsName;
+    records.hidden = !!panel;
+    title.textContent = panel ? words.door : "기록 관리";
     hush();
     focus?.focus({ preventScroll: true });
   };
@@ -76,16 +75,13 @@ function bind(settings, menu) {
       event.preventDefault();
     }
   }, true);
-  // The reset asks in the same place: step aside while it does.
-  new MutationObserver(() => { if (home.hidden && check.hidden && done.hidden) door.hidden = menu.hidden; })
-    .observe(menu, { attributes: true, attributeFilter: ["hidden"] });
   settings.addEventListener("cancel", event => { if (broken) event.preventDefault(); });
   settings.addEventListener("close", () => {
     // The page still holds the older record in memory: begin again from what is saved now.
-    if (touched) return void location.replace("reef.html");
+    if (touched) return void location.replace("reef.html?deck=1");
     pending = null;
     say("");
-    show(null);
+    home.hidden = check.hidden = done.hidden = true;
   });
 
   door.onclick = () => { say(""); show(home, back); };
@@ -164,6 +160,6 @@ function bind(settings, menu) {
   go.onclick = () => settings.close();
 }
 
-const settings = document.getElementById("settings"), menu = document.getElementById("settings-menu");
+const settings = document.getElementById("settings"), records = document.getElementById("settings-records");
 // Only the captain's own game has a record to carry. A visit and a trial live in the tab alone.
-if (settings && menu && (window.parent === window || window.captainPractice) && !visitedSeason.trial && plainJourney(new URLSearchParams(location.search))) bind(settings, menu);
+if (settings && records && (window.parent === window || window.captainPractice) && !visitedSeason.trial && plainJourney(new URLSearchParams(location.search))) bind(settings, records);

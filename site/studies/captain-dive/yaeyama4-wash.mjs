@@ -1,12 +1,12 @@
 // Spring, the day the village comes down to the sea: two hands go into clear shallow water and are rubbed. Rings run out
 // from them, the sun's net on the sand bends under the rings, a little sand rises, and the grains come off the hands.
 // The face of the water is a small sheet of heights moved on the processor (yaeyama4-hands-rules.mjs) and read by two shaders.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid67";
-import { bits, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid67";
-import { clamp, mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid67";
-import { POND, WASH, newPond, newWash, pondStep, touchPond, washStep } from "./yaeyama4-hands-rules.mjs?v=kid67";
-import { LOOK4, handShape, shellBit } from "./yaeyama4-hands-shapes.mjs?v=kid67";
-import { paint, glsl } from "./palette.mjs?v=kid67";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid68";
+import { bits, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid68";
+import { clamp, mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid68";
+import { POND, WASH, newPond, newWash, pondStep, touchPond, washStep } from "./yaeyama4-hands-rules.mjs?v=kid68";
+import { LOOK4, handShape, shellBit } from "./yaeyama4-hands-shapes.mjs?v=kid68";
+import { paint, glsl } from "./palette.mjs?v=kid68";
 
 const words = { wash: "바닷물에 손을 담가 문질러요.", done: "깨끗해졌어요. 올해도 건강하게!" };
 // The water's face is at y 0, the sand under it at -DEEP. The sheet of heights lies about the origin.

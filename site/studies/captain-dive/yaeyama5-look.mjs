@@ -4,13 +4,13 @@
 // turns the ring of the camera until they are sharp. What the glass shows is the same rock set down a second time, larger, and each of the two
 // is painted only on its own side of the glass's round: no second picture is taken.
 //   open(host, { colonies: [1, 2, 4] }) -> { seen: 7, photo: true }
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid67";
-import { bits, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid67";
-import { clamp, mix, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid67";
-import { GLASS, RING, TALL, blurOf, huntStep, huntTake, huntTo, newHunt, newRing, nextSpot, ringStep, seen } from "./yaeyama5-panda-rules.mjs?v=kid67";
-import { COAT, LAY, halfWide, pandaColony } from "./yaeyama5-panda.mjs?v=kid67";
-import { LEDGE, kumeRock, rockMaterial } from "./yaeyama5-panda-wall.mjs?v=kid67";
-import { paint } from "./palette.mjs?v=kid67";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid68";
+import { bits, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid68";
+import { clamp, mix, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid68";
+import { GLASS, RING, TALL, blurOf, huntStep, huntTake, huntTo, newHunt, newRing, nextSpot, ringStep, seen } from "./yaeyama5-panda-rules.mjs?v=kid68";
+import { COAT, LAY, halfWide, pandaColony } from "./yaeyama5-panda.mjs?v=kid68";
+import { LEDGE, kumeRock, rockMaterial } from "./yaeyama5-panda-wall.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid68";
 const NEAR = paint.okinawaKume.near;
 
 const words = {
@@ -21,7 +21,7 @@ const words = {
 const PITCH = .3, WOW = { open: .95, stay: 3.1, close: .7 };
 
 function sheet() {
-  const href = new URL("yaeyama5-look.css?v=kid67", import.meta.url).href;
+  const href = new URL("yaeyama5-look.css?v=kid68", import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === href)) return Promise.resolve();
   const link = document.createElement("link");
   link.rel = "stylesheet";

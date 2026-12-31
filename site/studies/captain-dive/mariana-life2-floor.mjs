@@ -1,6 +1,6 @@
 // Two that live on the mud of the deepest floor. Neither makes a light. Both stand on y = 0.
-import { T, animal, along, clamp, glslRaw, move, shape } from "./mariana-life2-skin.mjs?v=kid67";
-import { paint } from "./palette.mjs?v=kid67";
+import { T, animal, along, clamp, glslRaw, move, shape } from "./mariana-life2-skin.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid68";
 
 const { PI, sin, cos, min, max, abs } = Math;
 const inks = look => Object.fromEntries(Object.entries(look).map(([k, v]) => [k, glslRaw(v)]));

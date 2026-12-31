@@ -1,9 +1,9 @@
 // What the game's own pages need for the Jeju map: the way in from the boat, the grown-up's door in
 // the settings, and, when a step was opened from the map, the way back and the end of the visit.
 // It reads the stores and the screen, and writes nothing but the tab's own note of the visit.
-import { visitedSeason } from "./reef-season.mjs?v=kid67";
+import { visitedSeason } from "./reef-season.mjs?v=kid68";
 import { visitKey, visitNow, visitOver, visitWords as words, farEnds, plainJourney, readRecords,
-  mapOnDeck, mapPage } from "./jeju-rules.mjs?v=kid67";
+  mapOnDeck, mapPage } from "./jeju-rules.mjs?v=kid68";
 
 const page = location.pathname.slice(location.pathname.lastIndexOf("/") + 1) || "index.html";
 const query = new URLSearchParams(location.search);
@@ -21,7 +21,7 @@ const mapIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4
 const islandIcon = '<svg viewBox="0 0 48 34" aria-hidden="true"><ellipse cx="24" cy="19" rx="21" ry="10.5" fill="var(--mint)" stroke="var(--text)" stroke-width="2"/><path d="M14 20l8-10 4 4 3-3 7 9z" fill="var(--mint-text)" fill-opacity=".45" stroke="var(--text)" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 12.5l2-2.5 2.6 2.6" fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round"/><circle cx="33" cy="25" r="2.6" fill="var(--coral)" stroke="var(--text)" stroke-width="1.2"/></svg>';
 function styles() {
   if (document.querySelector('link[href^="jeju-visit.css"]')) return;
-  document.head.append(make("link", { rel: "stylesheet", href: "jeju-visit.css?v=kid67" }));
+  document.head.append(make("link", { rel: "stylesheet", href: "jeju-visit.css?v=kid68" }));
 }
 // Chrome can leave out the click after a drag elsewhere; a still tap counts once, as in the game.
 function tap(el, run) {
@@ -73,18 +73,20 @@ function boatDoor() {
     make("div", { className: "reset-actions" },
       make("button", { type: "button", id: "jeju-check-no", className: "key quiet-key compact", textContent: "그만두기" }),
       make("button", { type: "button", id: "jeju-check-yes", className: "key compact", textContent: "점검실 열기" })));
-  if (!window.captainPractice) settings.append(door, ask);
+  if (!window.captainPractice) {
+    menu.insertBefore(door, $("close-settings"));
+    settings.append(ask);
+  }
+  const no = ask.querySelector("#jeju-check-no");
   const show = asking => {
     ask.hidden = !asking;
-    door.hidden = menu.hidden = asking;
+    menu.hidden = asking;
+    (asking ? no : door).focus({ preventScroll: true });
   };
   door.onclick = () => show(true);
-  ask.querySelector("#jeju-check-no").onclick = () => settings.close();
+  no.onclick = () => show(false);
   ask.querySelector("#jeju-check-yes").onclick = () => { location.href = "check.html"; };
-  settings.addEventListener("close", () => { ask.hidden = true; door.hidden = false; });
-  // The reset asks in the same place: step aside while it does.
-  new MutationObserver(() => { if (ask.hidden) door.hidden = menu.hidden; })
-    .observe(menu, { attributes: true, attributeFilter: ["hidden"] });
+  settings.addEventListener("close", () => { ask.hidden = true; });
 }
 
 // ---- In a step opened from the map ----

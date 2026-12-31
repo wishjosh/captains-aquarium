@@ -1,9 +1,9 @@
 // What chapter four's one button says at a bed. Planting wears the forest's own name and picture.
 // Kept apart from the rules: the forest's modules reach back to chapter three, which loads chapter four.
-import { jobNames } from "./forest-rules.mjs?v=kid67";
-import { icons, round } from "./forest-view.mjs?v=kid67";
+import { jobNames } from "./forest-rules.mjs?v=kid68";
+import { icons, round } from "./forest-view.mjs?v=kid68";
 
-import { finger } from "./gesture-finger.mjs?v=kid67";
+import { finger } from "./gesture-finger.mjs?v=kid68";
 
 export const nearWords = { fish: "작은 물고기", press: "꾹 누르기" };
 const flagGesture = `<span class="restore-flag-path" aria-hidden="true"></span>

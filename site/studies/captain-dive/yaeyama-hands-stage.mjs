@@ -2,12 +2,12 @@
 // the way out, the one line of words, the finger that shows how, the child's own finger, the sounds,
 // and everything given back when it is closed.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid67";
-import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid67";
-import { pullVibration } from "./far-pull-rules.mjs?v=kid67";
-import { SOUNDS } from "./far-hull-work.mjs?v=kid67";
-import { smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid67";
-import "./button.mjs?v=kid67";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid68";
+import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid68";
+import { pullVibration } from "./far-pull-rules.mjs?v=kid68";
+import { SOUNDS } from "./far-hull-work.mjs?v=kid68";
+import { smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid68";
+import "./button.mjs?v=kid68";
 
 export { T };
 // A finger's width on the screen: what one unit of the hand's movement is.
@@ -15,7 +15,7 @@ const WIDTH = 40, TAP = 8;
 const words = { leave: "돌아가기" };
 
 function sheet() {
-  const href = "yaeyama-hands.css?v=kid67", address = new URL(href, import.meta.url).href;
+  const href = "yaeyama-hands.css?v=kid68", address = new URL(href, import.meta.url).href;
   const here = [...document.styleSheets].some(css => css.href === address);
   if (here) return Promise.resolve();
   const link = document.createElement("link");

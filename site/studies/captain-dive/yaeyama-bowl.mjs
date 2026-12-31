@@ -1,7 +1,7 @@
 // The captain takes hold of the bowl under the shoal: he steps up to it, squats, lays both hands on its rim and stands up with it.
 // A layer over his walking clips, taken off again before they move him on. The rules of the shoal know nothing of it.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { reach } from "./harbor-captain.mjs?v=kid67";
+import { reach } from "./harbor-captain.mjs?v=kid68";
 
 // `far`: from him to the middle of the bowl. `rim`: where on the rim the palms lie, out from its middle, up, and how far round (radians)
 // from the side next to him.

@@ -8,7 +8,7 @@ import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.
 globalThis.ProgressEvent ??= class extends Event { constructor(type, more) { super(type); Object.assign(this, more); } };
 const web = globalThis.fetch;
 globalThis.fetch = async request => { const url = request.url ?? String(request); return url.startsWith("file:") ? new Response(readFileSync(fileURLToPath(url.split("?")[0]))) : web(request); };
-const { loadLife } = await import("../site/studies/captain-dive/yaeyama-life.mjs?v=kid67");
+const { loadLife } = await import("../site/studies/captain-dive/yaeyama-life.mjs?v=kid68");
 const make = await loadLife(["nagi", "grandpa"]);
 
 // Each as the scenes have them, and what they hold to: how far the upper arm is off the body and the elbow bent (degrees, standing and at the least

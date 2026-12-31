@@ -4,9 +4,9 @@
 // facets while it pretends, and round off into a bag and a head when it wakes. The weed is its own skin: it sinks back into it, and
 // only the two horns over the eyes stand up. The eight long arms are chains of joints worked out here and bent in the vertex shader.
 // Nose +Z, up +Y, the ground at y = 0.
-import { sceneModule } from "../captain-dive/yaeyama-load.mjs?v=kid67";
+import { sceneModule } from "../captain-dive/yaeyama-load.mjs?v=kid68";
 
-const { T, PART, corners, livingMaterial } = await sceneModule(new URL("./yaeyama3-skin.mjs?v=kid67", import.meta.url));
+const { T, PART, corners, livingMaterial } = await sceneModule(new URL("./yaeyama3-skin.mjs?v=kid68", import.meta.url));
 
 const { sin, cos, abs, min, max, exp, PI, hypot, atan2, sqrt } = Math;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

@@ -1,59 +1,59 @@
-import { afterKeyPress } from "./button.mjs?v=kid67";
+import { afterKeyPress } from "./button.mjs?v=kid68";
 // The dive of chapters 1 to 4: the frame loop, the residents' movement, input and start-up.
 // The rest lives in the reef-*.mjs files below. reef-page.mjs builds what the page holds once, and it must
 // stay ahead of the other files of the dive in this list: they only declare, and it runs.
-import { bareRocks } from "./reef-compare.mjs?v=kid67";
-import { opening, portraits } from "./reef-lines.mjs?v=kid67";
-import { needsOpening, remember } from "./reef-talk.mjs?v=kid67";
-import { createChapterChase, refuges } from "./reef-chase.mjs?v=kid67";
-import { edgeContact } from "./reef-edge.mjs?v=kid67";
-import { dartObservation, habitRoom, trimDart, showFishHabit } from "./reef-habit-cues.mjs?v=kid67";
-import { reefSizes } from "./reef-size.mjs?v=kid67";
-import { stepGurnard } from "./reef-gurnard.mjs?v=kid67";
-import { stepStingray } from "./reef-stingray.mjs?v=kid67";
-import { stepCatshark } from "./reef-catshark.mjs?v=kid67";
-import { stepLionfish, lionfishLean, newArrival, arrivalLine } from "./reef-lionfish.mjs?v=kid67";
-import { GROUPER_ID, berthGrouper, denDoor, denLane, denView, minded, releaseGrouper, stepGrouper } from "./reef-grouper.mjs?v=kid67";
-import { createGuard, laneAhead } from "./reef-guard.mjs?v=kid67";
-import { BRACE, brace, createSplash, grip, layBlow, stepBrace } from "./kid-brace.mjs?v=kid67";
-import { followGroup } from "./reef-companions.mjs?v=kid67";
-import { AIM, stickMode, steerFine, swimGain } from "./reef-aim.mjs?v=kid67";
-import { STICK_RANGE, ACTION_RANGE, stickAxes, nearWand } from "./reef-controls.mjs?v=kid67";
-import { clamp } from "./rules.mjs?v=kid67";
-import { reefSpecies as species } from "./reef-species.mjs?v=kid67";
-import { mountYearDeck, seasonalBerth, seasonalFrame, seasonalWater, syncYearDeck, yearAction, yearOnDeck } from "./reef-year-play.mjs?v=kid67";
-import { SEASON } from "./reef-season.mjs?v=kid67";
-import { openHomecomingEncounter, seeHomecomingEncounter } from "./reef-homecoming.mjs?v=kid67";
+import { bareRocks } from "./reef-compare.mjs?v=kid68";
+import { opening, portraits } from "./reef-lines.mjs?v=kid68";
+import { needsOpening, remember } from "./reef-talk.mjs?v=kid68";
+import { createChapterChase, refuges } from "./reef-chase.mjs?v=kid68";
+import { edgeContact } from "./reef-edge.mjs?v=kid68";
+import { dartObservation, habitRoom, trimDart, showFishHabit } from "./reef-habit-cues.mjs?v=kid68";
+import { reefSizes } from "./reef-size.mjs?v=kid68";
+import { stepGurnard } from "./reef-gurnard.mjs?v=kid68";
+import { stepStingray } from "./reef-stingray.mjs?v=kid68";
+import { stepCatshark } from "./reef-catshark.mjs?v=kid68";
+import { stepLionfish, lionfishLean, newArrival, arrivalLine } from "./reef-lionfish.mjs?v=kid68";
+import { GROUPER_ID, berthGrouper, denDoor, denLane, denView, minded, releaseGrouper, stepGrouper } from "./reef-grouper.mjs?v=kid68";
+import { createGuard, laneAhead } from "./reef-guard.mjs?v=kid68";
+import { BRACE, brace, createSplash, grip, layBlow, stepBrace } from "./kid-brace.mjs?v=kid68";
+import { followGroup } from "./reef-companions.mjs?v=kid68";
+import { AIM, stickMode, steerFine, swimGain } from "./reef-aim.mjs?v=kid68";
+import { STICK_RANGE, ACTION_RANGE, stickAxes, nearWand } from "./reef-controls.mjs?v=kid68";
+import { clamp } from "./rules.mjs?v=kid68";
+import { reefSpecies as species } from "./reef-species.mjs?v=kid68";
+import { mountYearDeck, seasonalBerth, seasonalFrame, seasonalWater, syncYearDeck, yearAction, yearOnDeck } from "./reef-year-play.mjs?v=kid68";
+import { SEASON } from "./reef-season.mjs?v=kid68";
+import { openHomecomingEncounter, seeHomecomingEncounter } from "./reef-homecoming.mjs?v=kid68";
 import {
   HOME, BOAT, CAPTAIN, RETURN, smooth, newSwimmer, onDeck, jumpPlace, swimFromBoat, upRope, diveAgain, DIP_SECONDS, ropeAscent,
   boardPlace, underwater, returnDwell, riseSeconds, RANGE, blend, deltaAngle, FOLLOW_TRACK, DUEL, DUEL_REACH, DUEL_HALF_ANGLES,
   DUEL_SEARCH_ANGLE, rockBlocksTrack, pufferPlace, chaseShare, refugePull, clearingOffset, inTrackRange, newPatrol, lapAt, fishPlace,
   shyFish, fishClear, clearResident,
-} from "./reef-motion.mjs?v=kid67";
-import { story, needsGift, showMemo, showRadio, MEMO_SECONDS, EDGE_SECONDS, LARGE, forestSwim } from "./reef-story.mjs?v=kid67";
-import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs?v=kid67";
-import { sea, hunt, chapters, tips, hand, task, gift } from "./reef-state.mjs?v=kid67";
+} from "./reef-motion.mjs?v=kid68";
+import { story, needsGift, showMemo, showRadio, MEMO_SECONDS, EDGE_SECONDS, LARGE, forestSwim } from "./reef-story.mjs?v=kid68";
+import { PageLifecycle } from "../faceted-habitat/page-lifecycle.mjs?v=kid68";
+import { sea, hunt, chapters, tips, hand, task, gift } from "./reef-state.mjs?v=kid68";
 import {
   habitsTrial, query, readRecord, saveRecord, chapter, sessionOnly, resumeBerth, chapterMode, restoreTrial, startMemo, restorePlan,
-} from "./reef-record.mjs?v=kid67";
+} from "./reef-record.mjs?v=kid68";
 import {
   bottom, audio, dist, entry, cover, $, talk, terrain, cliffs, boatRoute, waterPose, canvas, enableTap, calls, keys, stick,
   routeDepth, guideBuoy, guideMemo, chart, ui, steering, holdButton, over, lostMessage,
-} from "./reef-page.mjs?v=kid67";
+} from "./reef-page.mjs?v=kid68";
 import {
   layoutCover, closeCover, showIntro, dressPage, clearInput, SEAL_SECONDS, GIFT_SEAL_SECONDS, draw, placeStick, pause, resume,
   measureIntro, failure, releaseGame,
-} from "./reef-screen.mjs?v=kid67";
+} from "./reef-screen.mjs?v=kid68";
 import {
   sameWater, canMeet, missed, isHoldDuel, capture, nearestFish, runsFast, lionBeside, gurnardBeside, updateCount, updateDuel, settleSwell, updateTracking,
   trackThreshold, flashPhoto, leavesDuel, endDuel, offerBait,
-} from "./reef-collect.mjs?v=kid67";
-import { firstTurnTip, cues, chapterPriority, chapterRadio } from "./reef-cues.mjs?v=kid67";
-import { refreshGuide, tankClosed } from "./reef-task.mjs?v=kid67";
+} from "./reef-collect.mjs?v=kid68";
+import { firstTurnTip, cues, chapterPriority, chapterRadio } from "./reef-cues.mjs?v=kid68";
+import { refreshGuide, tankClosed } from "./reef-task.mjs?v=kid68";
 import {
   giftDue, beginGift, readyOnDeck, chooseSurface, waitingPlace, showSurfaceChoice, start, meetAgain, boardFromSea, finish,
-} from "./reef-trip.mjs?v=kid67";
-import { loadChapter, syncChapterButtons } from "./reef-chapters.mjs?v=kid67";
+} from "./reef-trip.mjs?v=kid68";
+import { loadChapter, syncChapterButtons } from "./reef-chapters.mjs?v=kid68";
 
 // The grouper has run into the captain, at its den or in the chase: the
 // captain is thrown back, and the sea answers with sound, sand and bubbles.
@@ -106,14 +106,14 @@ function stepDen(f, dt) {
 const artReady = Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
     const image = new Image();
-    image.src = src + "?v=kid67";
+    image.src = src + "?v=kid68";
     return image.decode().catch(() => {}); // Text and both buttons still work offline.
   })));
 if (entry.cover && !(habitsTrial && query.has("deck"))) {
   cover.hidden = false;
   $("reef").inert = true;
-  $("entry-sea").src = "entry-sea.webp?v=kid67";
-  $("entry-title").src = "entry-title.webp?v=kid67";
+  $("entry-sea").src = "entry-sea.webp?v=kid68";
+  $("entry-title").src = "entry-title.webp?v=kid68";
   layoutCover();
   const observer = new ResizeObserver(layoutCover);
   observer.observe(cover);
@@ -823,16 +823,16 @@ canvas.addEventListener("webglcontextrestored", () => {
 });
 async function prepareWorld() {
   try {
-    const { createWorld } = await import("./reef-world.mjs?v=kid67");
+    const { createWorld } = await import("./reef-world.mjs?v=kid68");
     [sea.world] = await Promise.all([createWorld(canvas, false, true, bareRocks), artReady, chapters.compare?.art]);
     if (sea.stage === "lost") return;
     openHomecomingEncounter(sea.world, SEASON.id, sessionOnly).catch(() => {});
     sea.splash = createSplash(sea.world);
     sea.guard = createGuard({ hud: $("hud"), world: sea.world });
     // The play of a season comes with that season only.
-    if (SEASON.id === "autumn") sea.shoal = (await import("./reef-mackerel-view.mjs?v=kid67")).createShoalPlay(sea.world);
-    if (SEASON.id === "winter") sea.yellowtail = (await import("./reef-yellowtail-view.mjs?v=kid67")).createYellowtailPlay(sea.world);
-    if (SEASON.id === "spring" && sea.world.passers) sea.drive = (await import("./reef-meldrive-view.mjs?v=kid67")).createDrive({
+    if (SEASON.id === "autumn") sea.shoal = (await import("./reef-mackerel-view.mjs?v=kid68")).createShoalPlay(sea.world);
+    if (SEASON.id === "winter") sea.yellowtail = (await import("./reef-yellowtail-view.mjs?v=kid68")).createYellowtailPlay(sea.world);
+    if (SEASON.id === "spring" && sea.world.passers) sea.drive = (await import("./reef-meldrive-view.mjs?v=kid68")).createDrive({
       world: sea.world, tags: $("name-tags"), audio, radio: chapterRadio });
     if (chapterMode && !restoreTrial) chapters.chapterChase = createChapterChase({ element: $, world: sea.world, audio, bump, guard: sea.guard,
       radio: chapterRadio, capture: photo => chapters.compare.captureGrouper(photo, clearInput, () => audio.cue("secured")) });

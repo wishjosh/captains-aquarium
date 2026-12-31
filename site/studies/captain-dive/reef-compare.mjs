@@ -1,13 +1,13 @@
-import { restoreNotePage } from "./reef-restore.mjs?v=kid67";
-import { portraits } from "./reef-lines.mjs?v=kid67";
-import { bottom, zAt } from "./reef-sea.mjs?v=kid67";
+import { restoreNotePage } from "./reef-restore.mjs?v=kid68";
+import { portraits } from "./reef-lines.mjs?v=kid68";
+import { bottom, zAt } from "./reef-sea.mjs?v=kid68";
 
-import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid67";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid67";
-import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid67";
-import { storyCollected } from "./reef-species.mjs?v=kid67";
-import { handPhoto } from "./hand-photo.mjs?v=kid67";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid67";
+import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid68";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid68";
+import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid68";
+import { storyCollected } from "./reef-species.mjs?v=kid68";
+import { handPhoto } from "./hand-photo.mjs?v=kid68";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid68";
 
 export const chapterKey = journeyKey + "-chapter-3";
 export function comparisonMode(query) {
@@ -23,8 +23,8 @@ export const chapterRecord = count => ({
   tutorial: { opening: true, near: true, joined: true, bowl: true },
 });
 
-import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid67";
-import { paint } from "./palette.mjs?v=kid67";
+import { request, debrief, finale, morgan, chapterNotebookKey } from "./reef-compare-lines.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid68";
 export { request, debrief, finale, morgan, chapterNotebookKey };
 export const exhibition = ["수족관에 '달라진 바다' 기록을 걸었어요.", "손님들이 기록을 보러 모였어요."];
 // The camera's own lines, added after the first trial of this chapter.
@@ -51,7 +51,7 @@ export const words = {
 
 function place(id, x, meters, answer, line, range) {
   const z = zAt(meters);
-  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid67` };
+  return { id, x, z, y: bottom(x, z) + 0.75, answer, line, range, sketch: `compare-${id}-past.png?v=kid68` };
 }
 // The kelp covers a wide band, so its mark reaches swimmers going straight out.
 export const places = [
@@ -200,6 +200,7 @@ function pages(state, wall) {
   }
   const entries = fieldMemos.map(spot => {
     const page = document.createElement("section");
+    page.dataset.photoMemo = spot.id;
     if (state.seen[spot.id]) {
       page.append(pictures(spot, state.seen[spot.id]));
       if (!wall) page.append(paragraph(spot.line));
@@ -214,7 +215,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-compare.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-compare.css?v=kid67";
+  css.href = "reef-compare.css?v=kid68";
   document.head.append(css);
 }
 export function notebookDialog(state, enableTap, restoreNote = () => null) {
@@ -250,7 +251,8 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
-  function showNote(afterClose) {
+  function showNote(afterClose, latest = null) {
+    clearTimeout(timer);
     noteClosed = typeof afterClose === "function" ? afterClose : null;
     views.hidden = prompt.hidden = writing.hidden = true;
     notebook.hidden = false;
@@ -260,15 +262,25 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     const count = paragraph(photoLine(state));
     count.className = "compare-progress";
     notebook.replaceChildren(title, count, ...pages(state, false));
+    const latestPage = latest && notebook.querySelector(`[data-photo-memo="${latest.id}"]`);
+    if (latestPage) {
+      const label = document.createElement("h3");
+      label.textContent = "방금 찍은 사진";
+      latestPage.classList.add("compare-latest");
+      latestPage.querySelector(".compare-pictures").replaceWith(latest.pictures);
+      latestPage.prepend(label);
+      count.after(latestPage);
+    }
     const restoration = restoreNote();
     if (restoration) notebook.append(restoreNotePage(restoration), ...[restoration.far, restoration.forest].filter(Boolean));
     const button = document.createElement("button");
     button.type = "button";
     button.className = "key quiet-key compact";
-    button.textContent = "닫기";
+    button.textContent = latestPage ? "바다로 돌아가기" : "닫기";
     button.onclick = close;
     enableTap(button);
-    notebook.append(button);
+    if (latestPage) title.after(button);
+    else notebook.append(button);
     open("note", title.id);
     if (restoration && noteClosed) notebook.querySelector(".restore-note").scrollIntoView({ block: "start" });
     button.focus({ preventScroll: true });
@@ -294,7 +306,7 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     dialog.oncancel = e => { e.preventDefault(); skip(); };
     open("exhibit", line.id);
   }
-  function showCapture(spot, photo, write) {
+  function showCapture(spot, photo, write, reviewPhoto) {
     views.replaceChildren(pictures(spot, photo));
     views.hidden = false;
     notebook.hidden = writing.hidden = true;
@@ -315,12 +327,25 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
       const done = document.createElement("button");
       done.type = "button";
       done.className = "key quiet-key compact";
-      done.textContent = "닫기";
+      done.textContent = reviewPhoto ? "바다로 돌아가기" : "닫기";
       done.onclick = close;
-      writing.onclick = close;
-      writing.append(done);
+      enableTap(done);
+      writing.onclick = reviewPhoto ? null : close;
+      if (reviewPhoto) {
+        const review = document.createElement("button"), actions = document.createElement("div");
+        review.type = "button";
+        review.className = "key primary compact";
+        review.textContent = "노트에서 사진 보기";
+        review.onclick = () => showNote(null, { id: spot.id, pictures: views.firstElementChild });
+        enableTap(review);
+        actions.className = "compare-review-actions";
+        actions.append(review, done);
+        writing.append(actions);
+      } else {
+        writing.append(done);
+        timer = setTimeout(close, album ? 4500 : 3000);
+      }
       dialog.setAttribute("aria-labelledby", writing.id);
-      timer = setTimeout(close, album ? 4500 : 3000);
     }
     if (!spot.answer) complete();
     for (const button of prompt.querySelectorAll("button")) {
@@ -411,7 +436,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   counter.append(photoTotal);
   notices.querySelector("#white-memo").after(sketch, checksRow, counter);
   const picturesToLoad = [...places, ...fieldMemos].flatMap(p => p.sketch ? [p.sketch] : []);
-  picturesToLoad.push(morgan.right.radio + "?v=kid67");
+  picturesToLoad.push(morgan.right.radio + "?v=kid68");
   const art = Promise.all(picturesToLoad.map(src => {
     const image = new Image();
     image.src = src;
@@ -567,7 +592,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
         ...(!trial && spot.species !== undefined && { album: albumLine }),
       };
       return { line: spot.line, message: `${again ? visitWords.seen : words.wrote} ${recorded(state.seen)}` };
-    });
+    }, fieldPhoto && !again && hasPhoto(photo));
   }
   // Done again from the map, nothing is kept: the camera says so instead of naming the notebook.
   const again = !!visitNow();

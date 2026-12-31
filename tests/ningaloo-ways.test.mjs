@@ -1,21 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { access, readdir, readFile } from "node:fs/promises";
-import * as N from "../site/studies/captain-dive/ningaloo-rules.mjs?v=kid67";
-import * as W from "../site/studies/captain-dive/ningaloo-words.mjs?v=kid67";
-import { words as slowWords } from "../site/studies/captain-dive/ningaloo1-slow-words.mjs?v=kid67";
-import * as calendarWords from "../site/studies/captain-dive/ningaloo3-calendar-words.mjs?v=kid67";
-import { atMoment, files } from "../site/studies/captain-dive/ningaloo-frame-scenes.mjs?v=kid67";
-import { seaCall } from "../site/studies/captain-dive/sea-call.mjs?v=kid67";
-import { LEFT, PHOTO, VISITOR } from "../site/studies/captain-dive/ningaloo-cast.mjs?v=kid67";
-import { scarsIn } from "../site/studies/captain-dive/ningaloo-frame-pictures.mjs?v=kid67";
-import { flankScars, SCARS, wears } from "../site/studies/captain-dive/ningaloo-scars.mjs?v=kid67";
-import { last as palauLast } from "../site/studies/captain-dive/palau-words.mjs?v=kid67";
-import { collect, keepWords, pack, replace, snapshot, summary, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid67";
-import { clearJourney, isRecordName } from "../site/studies/captain-dive/reef-settings.mjs?v=kid67";
-import { palauKey } from "../site/studies/captain-dive/palau-rules.mjs?v=kid67";
-import { marianaKey } from "../site/studies/captain-dive/mariana-record.mjs?v=kid67";
-import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid67";
+import * as N from "../site/studies/captain-dive/ningaloo-rules.mjs?v=kid68";
+import * as W from "../site/studies/captain-dive/ningaloo-words.mjs?v=kid68";
+import { words as slowWords } from "../site/studies/captain-dive/ningaloo1-slow-words.mjs?v=kid68";
+import * as calendarWords from "../site/studies/captain-dive/ningaloo3-calendar-words.mjs?v=kid68";
+import { atMoment, files } from "../site/studies/captain-dive/ningaloo-frame-scenes.mjs?v=kid68";
+import { seaCall } from "../site/studies/captain-dive/sea-call.mjs?v=kid68";
+import { LEFT, PHOTO, VISITOR } from "../site/studies/captain-dive/ningaloo-cast.mjs?v=kid68";
+import { scarsIn } from "../site/studies/captain-dive/ningaloo-frame-pictures.mjs?v=kid68";
+import { flankScars, SCARS, wears } from "../site/studies/captain-dive/ningaloo-scars.mjs?v=kid68";
+import { last as palauLast } from "../site/studies/captain-dive/palau-words.mjs?v=kid68";
+import { collect, keepWords, pack, replace, snapshot, summary, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid68";
+import { clearJourney, isRecordName } from "../site/studies/captain-dive/reef-settings.mjs?v=kid68";
+import { palauKey } from "../site/studies/captain-dive/palau-rules.mjs?v=kid68";
+import { marianaKey } from "../site/studies/captain-dive/mariana-record.mjs?v=kid68";
+import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid68";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url), text = name => readFile(new URL(name, dir), "utf8"), json = value => JSON.parse(JSON.stringify(value));
 function store(entries = {}) {

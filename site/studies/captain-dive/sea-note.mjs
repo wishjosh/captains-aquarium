@@ -1,5 +1,5 @@
 // What the notebooks of the later seas share: how a page is put together, how the pictures of its cards are taken one after another, and the book itself.
-import { paint } from "./palette.mjs?v=kid67";
+import { paint } from "./palette.mjs?v=kid68";
 
 export const make = (tag, name, text) => {
   const node = document.createElement(tag);

@@ -3,10 +3,10 @@
 //   { name, on, ready, at: { x, y, z }, over, shot() -> { eye, look, fov }, hide: [nodes], taken() }
 //   `on`: a picture could be taken here at all. `ready`: now is the time. `taken` follows once the print has been seen.
 //   `over`: it may lie under a note or a button, and the frame goes over that (see focusFrame in hand-photo-rules.mjs).
-import { T } from "./yaeyama-view.mjs?v=kid67";
-import { handPhoto } from "./hand-photo.mjs?v=kid67";
-import { camera as cameraFace } from "./far-turtle-view.mjs?v=kid67";
-import { words } from "./yaeyama-words.mjs?v=kid67";
+import { T } from "./yaeyama-view.mjs?v=kid68";
+import { handPhoto } from "./hand-photo.mjs?v=kid68";
+import { camera as cameraFace } from "./far-turtle-view.mjs?v=kid68";
+import { words } from "./yaeyama-words.mjs?v=kid68";
 
 export function seaCamera({ hud, view, audio, start, hidden }) {
   const key = document.createElement("button"), print = document.createElement("figure"), flash = document.createElement("div");

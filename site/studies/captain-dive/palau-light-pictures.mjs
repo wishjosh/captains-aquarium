@@ -1,9 +1,9 @@
 // What Jin wrote down in Palau, as small pictures for the wall of the room of light: the great wrasses counted by day, the sea cucumbers seen by
 // night, and the marks of the challenges as they stand beside the lake in the notebook. Flat drawing with a pen. It only reads the record.
-import { markPicture } from "./palau-frame-lake.mjs?v=kid67";
-import { challenges } from "./palau-rules.mjs?v=kid67";
-import { words } from "./palau-words.mjs?v=kid67";
-import { paint } from "./palette.mjs?v=kid67";
+import { markPicture } from "./palau-frame-lake.mjs?v=kid68";
+import { challenges } from "./palau-rules.mjs?v=kid68";
+import { words } from "./palau-words.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid68";
 
 const LOOK = paint.palauLight, W = 300, H = 210, seed = i => { const s = Math.sin(i * 91.7 + 4.1) * 43758.5453; return s - Math.floor(s); };
 function leaf(draw) {

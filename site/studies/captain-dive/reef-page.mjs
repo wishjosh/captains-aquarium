@@ -1,22 +1,22 @@
 // What the page holds once: its elements, the chart, the boat route, the task strip and what opens over the sea,
 // with the small helpers every file uses. These statements run once, in this order, before reef.mjs's own.
-import { guideStore } from "./reef-guide.mjs?v=kid67";
-import { guideView, guideCard, guideNote, pageOver, toolButton, boatButton, backCloses } from "./reef-guide-view.mjs?v=kid67";
-import { talkBox } from "./reef-talk.mjs?v=kid67";
-import { createCall } from "./reef-call.mjs?v=kid67";
-import { visitedSeason } from "./reef-season.mjs?v=kid67";
-import { entryPlan } from "./reef-entry.mjs?v=kid67";
-import { createChart } from "./reef-chart.mjs?v=kid67";
-import { Outing } from "./reef-companions.mjs?v=kid67";
-import { BoatRoute } from "./reef-buoys.mjs?v=kid67";
-import { speciesIdFrom } from "./reef-species.mjs?v=kid67";
-import { HOME, boatPlace, onDeck, placeName, rocks, reef, DUEL_REACH, DUEL_SEARCH_ANGLE } from "./reef-motion.mjs?v=kid67";
-import { story, seaOpen, tripSize } from "./reef-story.mjs?v=kid67";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid67";
-import { sea, hunt, tips, task } from "./reef-state.mjs?v=kid67";
-import { readRecord, savedBerth, startMemo, restoreTrial, chapter, recordStorage, temporaryTarget } from "./reef-record.mjs?v=kid67";
-import { clearInput, releaseGame, failure } from "./reef-screen.mjs?v=kid67";
-import { portraitOf, pressGuide, cancelGuide, tankClosed, setPick } from "./reef-task.mjs?v=kid67";
+import { guideStore } from "./reef-guide.mjs?v=kid68";
+import { guideView, guideCard, guideNote, pageOver, toolButton, boatButton, backCloses } from "./reef-guide-view.mjs?v=kid68";
+import { talkBox } from "./reef-talk.mjs?v=kid68";
+import { createCall } from "./reef-call.mjs?v=kid68";
+import { visitedSeason } from "./reef-season.mjs?v=kid68";
+import { entryPlan } from "./reef-entry.mjs?v=kid68";
+import { createChart } from "./reef-chart.mjs?v=kid68";
+import { Outing } from "./reef-companions.mjs?v=kid68";
+import { BoatRoute } from "./reef-buoys.mjs?v=kid68";
+import { speciesIdFrom } from "./reef-species.mjs?v=kid68";
+import { HOME, boatPlace, onDeck, placeName, rocks, reef, DUEL_REACH, DUEL_SEARCH_ANGLE } from "./reef-motion.mjs?v=kid68";
+import { story, seaOpen, tripSize } from "./reef-story.mjs?v=kid68";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid68";
+import { sea, hunt, tips, task } from "./reef-state.mjs?v=kid68";
+import { readRecord, savedBerth, startMemo, restoreTrial, chapter, recordStorage, temporaryTarget } from "./reef-record.mjs?v=kid68";
+import { clearInput, releaseGame, failure } from "./reef-screen.mjs?v=kid68";
+import { portraitOf, pressGuide, cancelGuide, tankClosed, setPick } from "./reef-task.mjs?v=kid68";
 
 export const $ = (id) => document.getElementById(id),
   canvas = $("water"),

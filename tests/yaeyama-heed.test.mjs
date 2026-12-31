@@ -8,13 +8,13 @@ import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.
 globalThis.ProgressEvent ??= class extends Event { constructor(type, more) { super(type); Object.assign(this, more); } };
 const web = globalThis.fetch;
 globalThis.fetch = async request => { const url = request.url ?? String(request); return url.startsWith("file:") ? new Response(readFileSync(fileURLToPath(url.split("?")[0]))) : web(request); };
-const { headingTo, heeded, turnRound, TURN } = await import("../site/studies/captain-dive/yaeyama-heed.mjs?v=kid67");
-const { BOWL, holdFrom, stepUp } = await import("../site/studies/captain-dive/yaeyama-bowl.mjs?v=kid67");
-const { loadLife } = await import("../site/studies/captain-dive/yaeyama-life.mjs?v=kid67");
-const S = await import("../site/studies/captain-dive/yaeyama-sea.mjs?v=kid67");
-const Two = await import("../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid67");
-const Five = await import("../site/studies/captain-dive/yaeyama5-land.mjs?v=kid67");
-const { talks } = await import("../site/studies/captain-dive/yaeyama-words.mjs?v=kid67");
+const { headingTo, heeded, turnRound, TURN } = await import("../site/studies/captain-dive/yaeyama-heed.mjs?v=kid68");
+const { BOWL, holdFrom, stepUp } = await import("../site/studies/captain-dive/yaeyama-bowl.mjs?v=kid68");
+const { loadLife } = await import("../site/studies/captain-dive/yaeyama-life.mjs?v=kid68");
+const S = await import("../site/studies/captain-dive/yaeyama-sea.mjs?v=kid68");
+const Two = await import("../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid68");
+const Five = await import("../site/studies/captain-dive/yaeyama5-land.mjs?v=kid68");
+const { talks } = await import("../site/studies/captain-dive/yaeyama-words.mjs?v=kid68");
 const make = await loadLife(["nagi"]);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 

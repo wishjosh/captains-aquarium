@@ -1,7 +1,7 @@
 // The handwork of Yaeyama's fourth chapter, as rules only: no page, no drawing. Carrying, tapping and rubbing are the first
 // chapter's (yaeyama-hands-rules.mjs). Nothing fails, nothing is timed, and nothing ends by itself.
-import { clamp, mix, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid67";
-import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid67";
+import { clamp, mix, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid68";
+import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid68";
 
 // ---- Washing the hands ----
 // `need` finger widths of rubbing; no hand gets through them faster than `fast` a second; a tap counts for `tap`.

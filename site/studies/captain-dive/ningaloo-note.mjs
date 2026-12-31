@@ -1,10 +1,10 @@
 // The Ningaloo part of the sea-life notebook: the same book, buttons and folding pages as in the other seas. It draws what the record holds and decides nothing.
-import { heading, make, seaBook, seaCard } from "./sea-note.mjs?v=kid67";
-import { markPicture, sideMap, yearCell } from "./ningaloo-frame-pictures.mjs?v=kid67";
-import { iconOf } from "./ningaloo-icons.mjs?v=kid67";
-import { PHOTO, VISITOR } from "./ningaloo-cast.mjs?v=kid67";
-import { SIGHTS, challenges, chapters, ningalooPhotoKey, scenes, species, stepOver } from "./ningaloo-rules.mjs?v=kid67";
-import { book as words, cards, chain, swap, words as sea } from "./ningaloo-words.mjs?v=kid67";
+import { heading, make, seaBook, seaCard } from "./sea-note.mjs?v=kid68";
+import { markPicture, sideMap, yearCell } from "./ningaloo-frame-pictures.mjs?v=kid68";
+import { iconOf } from "./ningaloo-icons.mjs?v=kid68";
+import { PHOTO, VISITOR } from "./ningaloo-cast.mjs?v=kid68";
+import { SIGHTS, challenges, chapters, ningalooPhotoKey, scenes, species, stepOver } from "./ningaloo-rules.mjs?v=kid68";
+import { book as words, cards, chain, swap, words as sea } from "./ningaloo-words.mjs?v=kid68";
 
 const YEARS = [4, 3, 2, 1, 0], section = (...nodes) => { const part = make("section", "guide-animals"); part.append(...nodes); return part; };
 export const readPhoto = () => { try { const text = localStorage.getItem(ningalooPhotoKey); return /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/u.test(text ?? "") ? text : null; } catch { return null; } };

@@ -1,6 +1,6 @@
 // How a talk over the sea goes: the keys, one line after another, and the end. Who stands in the picture belongs to each page.
-import { conversation } from "./reef-talk.mjs?v=kid67";
-import { afterKeyPress } from "./button.mjs?v=kid67";
+import { conversation } from "./reef-talk.mjs?v=kid68";
+import { afterKeyPress } from "./button.mjs?v=kid68";
 
 export function seaTalk(dialog) {
   const get = id => dialog.querySelector("#talk-" + id), next = get("next"), skip = get("skip"), word = next.querySelector(".next-word");

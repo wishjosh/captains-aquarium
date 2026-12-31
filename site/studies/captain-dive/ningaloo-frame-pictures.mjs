@@ -1,13 +1,13 @@
 // What the notebook of Ningaloo draws itself: the whale shark from its side with the places he has seen, the calendars of the years, the marks of the
 // challenges, and the leaves that change hands. Everything about a whale shark comes from its own spots and outline.
-import { along, BELLY, TOP } from "./ningaloo-shark.mjs?v=kid67";
-import { spotsOf } from "./ningaloo-spots.mjs?v=kid67";
-import { flankScars, wears, RIM } from "./ningaloo-scars.mjs?v=kid67";
-import { flank } from "./ningaloo-photo.mjs?v=kid67";
-import { wallOf } from "./ningaloo3-calendar-rules.mjs?v=kid67";
-import { LEFT, VISITOR } from "./ningaloo-cast.mjs?v=kid67";
-import { PATTERNS } from "./yaeyama3-patterns.mjs?v=kid67";
-import { paint } from "./palette.mjs?v=kid67";
+import { along, BELLY, TOP } from "./ningaloo-shark.mjs?v=kid68";
+import { spotsOf } from "./ningaloo-spots.mjs?v=kid68";
+import { flankScars, wears, RIM } from "./ningaloo-scars.mjs?v=kid68";
+import { flank } from "./ningaloo-photo.mjs?v=kid68";
+import { wallOf } from "./ningaloo3-calendar-rules.mjs?v=kid68";
+import { LEFT, VISITOR } from "./ningaloo-cast.mjs?v=kid68";
+import { PATTERNS } from "./yaeyama3-patterns.mjs?v=kid68";
+import { paint } from "./palette.mjs?v=kid68";
 
 const LOOK = paint.ningaloo, SKIN = LOOK.shark, ROOM = paint.ningalooRoom, { PI, sin, cos, min, max } = Math;
 function sheet(w, h, name) {

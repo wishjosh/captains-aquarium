@@ -1,4 +1,4 @@
-import { sequence, sightings, currentTask } from "./yaeyama-later.mjs?v=kid67";
+import { sequence, sightings, currentTask } from "./yaeyama-later.mjs?v=kid68";
 
 export const steps3 = Object.freeze([
   { id: "moor", short: "부표에 배 묶기", parts: 2 },

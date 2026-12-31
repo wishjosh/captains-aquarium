@@ -1,15 +1,15 @@
 // The calendar on the wall of Joey's room, by hand. The child's own photograph goes up for this year; then photographs of the same whale shark are
 // taken from their pegs and put into the years they come from: its spots say who it is, its marks say which is older. The visitor's five years fill.
 // Then the whale shark of Morgan's photograph is looked for in the same way, by the stamp each year bears, and one year stays without a photograph.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid67";
-import { smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid67";
-import { cordMesh, layoutOf, leaves, LOOK, mix, noteCanvas, pairOf, pegMesh, ringMesh, seed, SHAPE, sheetOf, tapeMesh, veilMesh, wallMesh, windowMesh, yearTag, Z, clamp } from "./ningaloo3-calendar-wall.mjs?v=kid67";
-import { makePrints, PRINT, stampOn } from "./ningaloo3-calendar-photo.mjs?v=kid67";
-import { freeYears, helped, HELP, helpLevel, helpStep, judge, judgeNote, missing, newBoard, newHelp, ownOf, putUp, STAMPS, wallOf, YEARS, yearsOf } from "./ningaloo3-calendar-rules.mjs?v=kid67";
-import { words, YEAR } from "./ningaloo3-calendar-words.mjs?v=kid67";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid68";
+import { smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid68";
+import { cordMesh, layoutOf, leaves, LOOK, mix, noteCanvas, pairOf, pegMesh, ringMesh, seed, SHAPE, sheetOf, tapeMesh, veilMesh, wallMesh, windowMesh, yearTag, Z, clamp } from "./ningaloo3-calendar-wall.mjs?v=kid68";
+import { makePrints, PRINT, stampOn } from "./ningaloo3-calendar-photo.mjs?v=kid68";
+import { freeYears, helped, HELP, helpLevel, helpStep, judge, judgeNote, missing, newBoard, newHelp, ownOf, putUp, STAMPS, wallOf, YEARS, yearsOf } from "./ningaloo3-calendar-rules.mjs?v=kid68";
+import { words, YEAR } from "./ningaloo3-calendar-words.mjs?v=kid68";
 
 function sheet() {
-  const href = "ningaloo3-calendar.css?v=kid67", address = new URL(href, import.meta.url).href;
+  const href = "ningaloo3-calendar.css?v=kid68", address = new URL(href, import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === address)) return Promise.resolve();
   const link = document.createElement("link");
   link.rel = "stylesheet";

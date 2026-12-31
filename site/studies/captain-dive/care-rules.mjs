@@ -1,5 +1,5 @@
-import { homeRecord } from "./homecoming-rules.mjs?v=kid67";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid67";
+import { homeRecord } from "./homecoming-rules.mjs?v=kid68";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid68";
 
 export const careKey = journeyKey + "-care";
 export const meal = 5;

@@ -1,5 +1,5 @@
 // Winter at low tide. Distances and seconds only. A full stick makes about 4.7 units/s on wet sand.
-import { ease, bottom } from "./yaeyama-sea.mjs?v=kid67";
+import { ease, bottom } from "./yaeyama-sea.mjs?v=kid68";
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const stopped = c => c.speed < .3;
 const lerp = (a, b, k) => a + (b - a) * k;
