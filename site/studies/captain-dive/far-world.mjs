@@ -1,17 +1,17 @@
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid72";
-import { T } from "./reef-world.mjs?v=kid72";
-import { KidCaptain } from "./kid-captain.mjs?v=kid72";
-import { sailSea } from "./far-sail.mjs?v=kid72";
-import { turtleSea } from "./far-turtle-sea.mjs?v=kid72";
-import { hullSea } from "./far-hull-sea.mjs?v=kid72";
-import { deckSea } from "./far-deck-sea.mjs?v=kid72";
-import { createDolphin } from "./far-dolphin.mjs?v=kid72";
-import { makeRobot } from "./reef-robot.mjs?v=kid72";
-import { coast, foam, light, seaBed, surface, vec } from "./far-sea.mjs?v=kid72";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid73";
+import { T } from "./reef-world.mjs?v=kid73";
+import { KidCaptain } from "./kid-captain.mjs?v=kid73";
+import { sailSea } from "./far-sail.mjs?v=kid73";
+import { turtleSea } from "./far-turtle-sea.mjs?v=kid73";
+import { hullSea } from "./far-hull-sea.mjs?v=kid73";
+import { deckSea } from "./far-deck-sea.mjs?v=kid73";
+import { createDolphin } from "./far-dolphin.mjs?v=kid73";
+import { makeRobot } from "./reef-robot.mjs?v=kid73";
+import { coast, foam, light, seaBed, surface, vec } from "./far-sea.mjs?v=kid73";
 
-import { waterColumn } from "./far-light.mjs?v=kid72";
+import { waterColumn } from "./far-light.mjs?v=kid73";
 
-const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid72";
+const rig = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid73";
 // The parrot of the small boat sails on the big one too. The same address as the near sea, so it is fetched once.
 const bird = "../faceted-habitat/runtime/assets/pirate/parrot-ernest.glb";
 const disposeMaterial = material => material.dispose();

@@ -1,7 +1,7 @@
 // The way to the dark window: one more card among the tanks, for a captain who has been to the floor of the trench. It only reads the record.
-import { finished, normalize } from "./mariana-record.mjs?v=kid72";
-import { windowWord } from "./mariana-words.mjs?v=kid72";
-import { paint } from "./palette.mjs?v=kid72";
+import { finished, normalize } from "./mariana-record.mjs?v=kid73";
+import { windowWord } from "./mariana-words.mjs?v=kid73";
+import { paint } from "./palette.mjs?v=kid73";
 
 const LOOK = paint.mariana, W = 320, H = 104;
 // The window in small: a screen in a dim room, and lights in it that belong to somebody.

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { STROKE, RIPPLE, JELLY, DAY } from "../site/studies/captain-dive/palau-values.mjs?v=kid72";
-import { LAKE, TIMES, PIERS, middle, halfWidth, shadeAt, beforeShade, keepAfloat } from "../site/studies/captain-dive/palau-lake.mjs?v=kid72";
-import { newWater, strike, stepWater, settling, strengthAt, passes } from "../site/studies/captain-dive/palau-ripple-rules.mjs?v=kid72";
-import { newSwimmer, swimOn, stirs, clipAt, given } from "../site/studies/captain-dive/palau-swim-rules.mjs?v=kid72";
-import { newFlock, stepFlock, carried, paceAt, STRETCH } from "../site/studies/captain-dive/palau-flock-rules.mjs?v=kid72";
+import { STROKE, RIPPLE, JELLY, DAY } from "../site/studies/captain-dive/palau-values.mjs?v=kid73";
+import { LAKE, TIMES, PIERS, middle, halfWidth, shadeAt, beforeShade, keepAfloat } from "../site/studies/captain-dive/palau-lake.mjs?v=kid73";
+import { newWater, strike, stepWater, settling, strengthAt, passes } from "../site/studies/captain-dive/palau-ripple-rules.mjs?v=kid73";
+import { newSwimmer, swimOn, stirs, clipAt, given } from "../site/studies/captain-dive/palau-swim-rules.mjs?v=kid73";
+import { newFlock, stepFlock, carried, paceAt, STRETCH } from "../site/studies/captain-dive/palau-flock-rules.mjs?v=kid73";
 
 const DT = 1 / 60, idle = { mode: "idle", x: 0, z: 0, speed: 0 }, up = { mode: "walk", x: 0, z: -1, speed: 1 };
 const quiet = () => newWater();

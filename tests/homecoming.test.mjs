@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { gestureHint, homeRecord, matchNote, releaseState, route, rubBubble, safePhoto, WAIT, waitForFish } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid72";
-import { careStore, careKey } from "../site/studies/captain-dive/care-rules.mjs?v=kid72";
-import { courseOf, coveRock, mouthOf } from "../site/studies/captain-dive/reef-homecoming.mjs?v=kid72";
-import { bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid72";
-import { CAPTAIN, rocks, slideRocks } from "../site/studies/captain-dive/reef-motion.mjs?v=kid72";
-import { outcrops } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid72";
+import { gestureHint, homeRecord, matchNote, releaseState, route, rubBubble, safePhoto, WAIT, waitForFish } from "../site/studies/captain-dive/homecoming-rules.mjs?v=kid73";
+import { careStore, careKey } from "../site/studies/captain-dive/care-rules.mjs?v=kid73";
+import { courseOf, coveRock, mouthOf } from "../site/studies/captain-dive/reef-homecoming.mjs?v=kid73";
+import { bottom } from "../site/studies/captain-dive/reef-sea.mjs?v=kid73";
+import { CAPTAIN, rocks, slideRocks } from "../site/studies/captain-dive/reef-motion.mjs?v=kid73";
+import { outcrops } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid73";
 
 test("the hand shows at first, hides with progress, and returns after six idle seconds", () => {
   assert.equal(gestureHint(0, -Infinity), true);

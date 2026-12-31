@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as H from "../site/studies/captain-dive/yaeyama3-habits.mjs?v=kid72";
-import * as R from "../site/studies/captain-dive/yaeyama3-rules.mjs?v=kid72";
-import { blocked, bottom } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid72";
-import { newRing, stepRing } from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid72";
+import * as H from "../site/studies/captain-dive/yaeyama3-habits.mjs?v=kid73";
+import * as R from "../site/studies/captain-dive/yaeyama3-rules.mjs?v=kid73";
+import { blocked, bottom } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid73";
+import { newRing, stepRing } from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid73";
 
 function stay(step, animal, c, seconds, dt = 1 / 60) {
   let seen = false;

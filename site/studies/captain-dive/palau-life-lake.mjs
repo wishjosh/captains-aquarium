@@ -1,6 +1,6 @@
-import { T } from "./yaeyama-view.mjs?v=kid72";
-import { paint as P } from "./palette.mjs?v=kid72";
-import { createLongAnemone } from "../faceted-habitat/yaeyama2-anemone.mjs?v=kid72";
+import { T } from "./yaeyama-view.mjs?v=kid73";
+import { paint as P } from "./palette.mjs?v=kid73";
+import { createLongAnemone } from "../faceted-habitat/yaeyama2-anemone.mjs?v=kid73";
 
 const {sin,cos,PI}=Math, tau=2*PI;
 const pearl=P.okinawaKume.panda;

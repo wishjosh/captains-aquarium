@@ -1,12 +1,12 @@
 // The dark window of the aquarium: a screen that plays what the submersible filmed in the trench. Pressed, the lamp comes on in the film and the bodies
 // are there; let go, their lights come back. It shows whom he has met, and writes nothing. The bag he brought up stands beside it.
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid72";
-import { FILMS, windowView } from "./mariana-window-view.mjs?v=kid72";
-import { finished, marianaStore } from "./mariana-record.mjs?v=kid72";
-import { KINDS } from "./mariana-rules.mjs?v=kid72";
-import { depthNames, film as words, sheets } from "./mariana-words.mjs?v=kid72";
-import { finger as drawnHand } from "./gesture-finger.mjs?v=kid72";
-import { paint } from "./palette.mjs?v=kid72";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid73";
+import { FILMS, windowView } from "./mariana-window-view.mjs?v=kid73";
+import { finished, marianaStore } from "./mariana-record.mjs?v=kid73";
+import { KINDS } from "./mariana-rules.mjs?v=kid73";
+import { depthNames, film as words, sheets } from "./mariana-words.mjs?v=kid73";
+import { finger as drawnHand } from "./gesture-finger.mjs?v=kid73";
+import { paint } from "./palette.mjs?v=kid73";
 
 const $ = id => document.getElementById(id);
 const canvas = $("film"), hand = $("film-hand"), says = $("window-say"), bar = $("film-bar"), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

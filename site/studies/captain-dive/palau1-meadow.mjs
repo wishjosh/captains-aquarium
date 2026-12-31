@@ -1,10 +1,10 @@
 // Two scales of the same shallow sea. The close view uses the actual
 // contours queried by the hand. The wide one follows the cropped strip.
-import { T } from "./yaeyama-hands-stage.mjs?v=kid72";
-import { paint, glsl } from "./palette.mjs?v=kid72";
-import { pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid72";
-import { clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid72";
-import { stones, roots, end, channel, channelEdge, breaks } from "./palau1-grass-rules.mjs?v=kid72";
+import { T } from "./yaeyama-hands-stage.mjs?v=kid73";
+import { paint, glsl } from "./palette.mjs?v=kid73";
+import { pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid73";
+import { clamp, mix, seed, smooth } from "./yaeyama-hands-rules.mjs?v=kid73";
+import { stones, roots, end, channel, channelEdge, breaks } from "./palau1-grass-rules.mjs?v=kid73";
 
 const day = paint.okinawa, dawn = paint.okinawaMorning, blue = paint.okinawaNight;
 const colour = hex => new T.Color(hex);

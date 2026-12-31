@@ -1,30 +1,30 @@
-import { toScreen } from "./reef-project.mjs?v=kid72";
-import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid72";
-import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid72";
-import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid72";
-import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid72";
-import { LION, lionfishResidents, newLionfish, lionfishReadingPose } from "./reef-lionfish.mjs?v=kid72";
-import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid72";
-import { newCatshark } from "./reef-catshark.mjs?v=kid72";
-import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid72";
-import { yardSand } from "./reef-grouper.mjs?v=kid72";
-import { clearedUrchin } from "./reef-restore-state.mjs?v=kid72";
-import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid72";
-import { makeBowl } from "./reef-bowl.mjs?v=kid72";
-import { BUOYS } from "./reef-buoys.mjs?v=kid72";
-import { paint, glsl } from "./palette.mjs?v=kid72";
-import { SEASON, shoalOf } from "./reef-season.mjs?v=kid72";
-import { KidCaptain } from "./kid-captain.mjs?v=kid72";
-import { rootFan } from "./kid-body.mjs?v=kid72";
-import { makeKidHelmet } from "./kid-helmet.mjs?v=kid72";
-import { Parrot } from "./kid-parrot.mjs?v=kid72";
-import { SwimCamera } from "./kid-camera.mjs?v=kid72";
+import { toScreen } from "./reef-project.mjs?v=kid73";
+import { JOIN_SECONDS } from "./reef-companions.mjs?v=kid73";
+import { reefSizes, schoolSize, bubbleFishScale } from "./reef-size.mjs?v=kid73";
+import { newStingray, stingraySand } from "./reef-stingray.mjs?v=kid73";
+import { GURNARD_ID, CATSHARK_ID, STINGRAY_ID, LIONFISH_ID } from "./reef-species.mjs?v=kid73";
+import { LION, lionfishResidents, newLionfish, lionfishReadingPose } from "./reef-lionfish.mjs?v=kid73";
+import { gurnardResidents, gurnardSpread, newGurnard, sandPatch } from "./reef-gurnard.mjs?v=kid73";
+import { newCatshark } from "./reef-catshark.mjs?v=kid73";
+import { youngBody, youngEyeMaterial, youngEyes, youngTail } from "./reef-field-memos.mjs?v=kid73";
+import { yardSand } from "./reef-grouper.mjs?v=kid73";
+import { clearedUrchin } from "./reef-restore-state.mjs?v=kid73";
+import { DEN, zAt, offshore, forests, corals, sargassum, pool, urchins, pale, brightRock, wall, plungeAt, cliffPitch, FOREST_EDGE } from "./reef-sea.mjs?v=kid73";
+import { makeBowl } from "./reef-bowl.mjs?v=kid73";
+import { BUOYS } from "./reef-buoys.mjs?v=kid73";
+import { paint, glsl } from "./palette.mjs?v=kid73";
+import { SEASON, shoalOf } from "./reef-season.mjs?v=kid73";
+import { KidCaptain } from "./kid-captain.mjs?v=kid73";
+import { rootFan } from "./kid-body.mjs?v=kid73";
+import { makeKidHelmet } from "./kid-helmet.mjs?v=kid73";
+import { Parrot } from "./kid-parrot.mjs?v=kid73";
+import { SwimCamera } from "./kid-camera.mjs?v=kid73";
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid72";
-import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid72";
-import { loadReefModels } from "./reef-fish.mjs?v=kid72";
-import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid72";
-import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid72";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid73";
+import { Swimmer } from "../faceted-habitat/captain-swim.mjs?v=kid73";
+import { loadReefModels } from "./reef-fish.mjs?v=kid73";
+import { makeBoat, makeLighthouse } from "./reef-boat.mjs?v=kid73";
+import { eckloniaGeometry } from "../faceted-habitat/jeju-life-geometry.mjs?v=kid73";
 import {
   reef,
   beach as beachTerrain,
@@ -47,7 +47,7 @@ import {
   SECTOR_REACH,
   SECTOR_HALF_ANGLE,
   isSector,
-} from "./reef-motion.mjs?v=kid72";
+} from "./reef-motion.mjs?v=kid73";
 
 export { T };
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -1088,7 +1088,7 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const loader = new GLTFLoader();
   const kid = CAPTAIN.model === "kid";
   const [captainAsset, stones, makeFish, parrotAsset] = await Promise.all([
-    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid72" : CAPTAIN.model + ".gltf"))),
+    loader.loadAsync(asset("runtime/assets/pirate/" + (kid ? "kid-captain-rigged.glb?v=kid73" : CAPTAIN.model + ".gltf"))),
     loader.loadAsync(asset("assets/rock-modules.glb")),
     loadReefModels(roster.map((e) => e.s), { sea: true }),
     kid ? loader.loadAsync(asset("runtime/assets/pirate/parrot-ernest.glb")) : null,
@@ -1098,8 +1098,8 @@ export async function createWorld(canvas, singleChromis = false, duelStudy = fal
   const winter = SEASON.id === "winter";
   const passers = (SEASON.fish.passing.length || winter) ? await Promise.all([
     loader.loadAsync(asset("assets/RedSnapper-source.glb")),
-    import("../faceted-habitat/seasonal-fish-models.mjs?v=kid72"),
-    winter ? import("../faceted-habitat/coastal-fish-school.mjs?v=kid72") : null,
+    import("../faceted-habitat/seasonal-fish-models.mjs?v=kid73"),
+    winter ? import("../faceted-habitat/coastal-fish-school.mjs?v=kid73") : null,
   ]).then(([snapper, models, coastal]) => (kind, count, time) => kind === "amberjack"
     ? coastal.createCoastalSchool(snapper, { kind, count, time })
     : models.createSeasonalSchool(snapper, { kind, count, time, length: 1, light: true })) : null;

@@ -1,13 +1,13 @@
 // The page of the dive: it takes the fingers to the rules, and shows and sounds what the rules answer.
-import { createHand } from "./mariana-hand.mjs?v=kid72";
-import { KINDS, full, goUp, idsOf, keepDive, nearest, newDive, partsOf, stepDive, todo } from "./mariana-rules.mjs?v=kid72";
-import { createView } from "./mariana-view.mjs?v=kid72";
-import { createCards } from "./mariana-cards.mjs?v=kid72";
-import { createSound } from "./mariana-sound.mjs?v=kid72";
-import { frame, lateAt, onMoment } from "./mariana-moments.mjs?v=kid72";
-import { words } from "./mariana-words.mjs?v=kid72";
-import { afterKeyPress } from "./button.mjs?v=kid72";
-import { enableTap } from "./sea-cover.mjs?v=kid72";
+import { createHand } from "./mariana-hand.mjs?v=kid73";
+import { KINDS, full, goUp, idsOf, keepDive, nearest, newDive, partsOf, stepDive, todo } from "./mariana-rules.mjs?v=kid73";
+import { createView } from "./mariana-view.mjs?v=kid73";
+import { createCards } from "./mariana-cards.mjs?v=kid73";
+import { createSound } from "./mariana-sound.mjs?v=kid73";
+import { frame, lateAt, onMoment } from "./mariana-moments.mjs?v=kid73";
+import { words } from "./mariana-words.mjs?v=kid73";
+import { afterKeyPress } from "./button.mjs?v=kid73";
+import { enableTap } from "./sea-cover.mjs?v=kid73";
 
 const $ = id => document.getElementById(id);
 const page = $("mariana"), canvas = $("sea"), line = $("line"), stick = $("stick"), over = $("over"), pips = $("pips"), up = $("up");

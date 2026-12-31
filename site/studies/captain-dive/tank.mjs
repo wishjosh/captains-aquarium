@@ -1,20 +1,20 @@
-import { readRestoreNote } from "./reef-restore.mjs?v=kid72";
-import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid72";
-import { forestNotePage } from "./forest-note.mjs?v=kid72";
-import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid72";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid72";
-import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid72";
-import { initialRecord } from "./reef-motion.mjs?v=kid72";
-import { tankCollection, openingTank, tanks, tankSummary } from "./tank-rules.mjs?v=kid72";
-import { countText, reefSpecies, speciesIdFrom, notebookCollection, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid72";
-import { berthFor, guideStore } from "./reef-guide.mjs?v=kid72";
-import { BUOYS } from "./reef-buoys.mjs?v=kid72";
-import { saveBerth } from "./reef-settings.mjs?v=kid72";
-import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid72";
+import { readRestoreNote } from "./reef-restore.mjs?v=kid73";
+import { connectFarTank, farNotePage } from "./far-notebook.mjs?v=kid73";
+import { forestNotePage } from "./forest-note.mjs?v=kid73";
+import { restoreKey, restoreMode, restoreStore } from "./reef-restore-state.mjs?v=kid73";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid73";
+import { chapterRecord, places, notebookDialog, storedProgress } from "./reef-compare.mjs?v=kid73";
+import { initialRecord } from "./reef-motion.mjs?v=kid73";
+import { tankCollection, openingTank, tanks, tankSummary } from "./tank-rules.mjs?v=kid73";
+import { countText, reefSpecies, speciesIdFrom, notebookCollection, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid73";
+import { berthFor, guideStore } from "./reef-guide.mjs?v=kid73";
+import { BUOYS } from "./reef-buoys.mjs?v=kid73";
+import { saveBerth } from "./reef-settings.mjs?v=kid73";
+import { forestCount, forestSpecies, seaOpen, GOAL, story } from "./reef-story.mjs?v=kid73";
 
-import { seasonNotebook } from "./reef-guide-view.mjs?v=kid72";
-import { careExhibit, readYearRecords, seasonAddress, withYearCollection, yearPages, yearProgress } from "./reef-year.mjs?v=kid72";
-import { SEASON, seasonalVisit, visitedSeason } from "./reef-season.mjs?v=kid72";
+import { seasonNotebook } from "./reef-guide-view.mjs?v=kid73";
+import { careExhibit, readYearRecords, seasonAddress, withYearCollection, yearPages, yearProgress } from "./reef-year.mjs?v=kid73";
+import { SEASON, seasonalVisit, visitedSeason } from "./reef-season.mjs?v=kid73";
 
 const $ = (id) => document.getElementById(id);
 const key = "captain-dive-jeju-journey-v1";
@@ -291,7 +291,7 @@ if (exhibit) {
   care.href = "care.html?day=" + exhibit.day;
   const preview = element("img", "care-preview");
   preview.alt = "";
-  preview.src = "care-preview-" + (exhibit.released ? 5 : exhibit.grown) + ".webp?v=kid72";
+  preview.src = "care-preview-" + (exhibit.released ? 5 : exhibit.grown) + ".webp?v=kid73";
   const caption = element("span", "care-caption");
   caption.append(element("b", "", exhibit.title), element("span", "", exhibit.season + " · " + exhibit.status));
   care.append(preview, caption);
@@ -395,15 +395,15 @@ const choices = tanks.map(group => {
 if (!embedded && !restoreTrial && !habitsTrial && !seasonTrial) {
   let day = null;
   try { day = localStorage.getItem("captain-palau-v1"); } catch {}
-  if (day) import("./palau-light-door.mjs?v=kid72").then(({ lightDoor }) => lightDoor(day, choices[0])).catch(() => {});
+  if (day) import("./palau-light-door.mjs?v=kid73").then(({ lightDoor }) => lightDoor(day, choices[0])).catch(() => {});
   // And the dark window once he has been to the floor of the Mariana Trench.
   let dive = null;
   try { dive = localStorage.getItem("captain-mariana-v1"); } catch {}
-  if (dive) import("./mariana-window-door.mjs?v=kid72").then(({ windowDoor }) => windowDoor(dive, choices[0])).catch(() => {});
+  if (dive) import("./mariana-window-door.mjs?v=kid73").then(({ windowDoor }) => windowDoor(dive, choices[0])).catch(() => {});
   // And the digital tank once his season at Ningaloo is over.
   let season = null;
   try { season = localStorage.getItem("captain-ningaloo-v1"); } catch {}
-  if (season) import("./ningaloo-film-door.mjs?v=kid72").then(({ filmDoor }) => filmDoor(season, choices[0])).catch(() => {});
+  if (season) import("./ningaloo-film-door.mjs?v=kid73").then(({ filmDoor }) => filmDoor(season, choices[0])).catch(() => {});
 }
 function overview() {
   const last = current;
@@ -469,7 +469,7 @@ function unavailable() {
 }
 async function openTank() {
   try {
-    const { createTank } = await import("./tank-scene.mjs?v=kid72");
+    const { createTank } = await import("./tank-scene.mjs?v=kid73");
     if (lifetime.signal.aborted) return;
     tank = await createTank($("tank"), cards, badges, {
       signal: lifetime.signal,

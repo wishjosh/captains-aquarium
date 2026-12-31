@@ -1,10 +1,10 @@
 // The spotted lionfish (Pterois volitans). It has the body of the game's Jeju lionfish (the free Lionfish by Quaternius, CC0, as
 // lionfish-model.mjs trims it), so the two look like kin; its own are the many thin wine-dark stripes, the dots on the clear tail
 // and hind fins, the pair of horns over the eyes and the long banded feathers of the breast fins. One draw. Nose +Z, up +Y.
-import { createLionfish } from "./lionfish-model.mjs?v=kid72";
-import { sceneModule } from "../captain-dive/yaeyama-load.mjs?v=kid72";
+import { createLionfish } from "./lionfish-model.mjs?v=kid73";
+import { sceneModule } from "../captain-dive/yaeyama-load.mjs?v=kid73";
 
-const { T, PART, corners, livingMaterial } = await sceneModule(new URL("./yaeyama3-skin.mjs?v=kid72", import.meta.url));
+const { T, PART, corners, livingMaterial } = await sceneModule(new URL("./yaeyama3-skin.mjs?v=kid73", import.meta.url));
 
 const { sin, cos, abs, min, max, exp, PI } = Math;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

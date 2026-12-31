@@ -1,45 +1,45 @@
 // Yaeyama as it is played. The first chapter, "the weir at low tide": the captain walks where the water is shallow and swims where it is
 // deep, and does the nine steps of yaeyama-rules.mjs one after another. Only the Yaeyama record is written.
 // Each later chapter supplies the same set of scene hooks to this page. See secondChapter.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid72";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid72";
-import { createView, LOOK } from "./yaeyama-view.mjs?v=kid72";
-import { seaCaptain } from "./sea-captain.mjs?v=kid72";
-import { seaStick } from "./sea-stick.mjs?v=kid72";
-import { seaRing } from "./sea-ring.mjs?v=kid72";
-import { enableTap, seaCurtain, seaCut, seaHands, seaSheet } from "./sea-cover.mjs?v=kid72";
-import { loadReefModels } from "./reef-fish.mjs?v=kid72";
-import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid72";
-import { seaCamera } from "./yaeyama-photo.mjs?v=kid72";
-import { photoView, sideOf } from "./far-turtle-swim.mjs?v=kid72";
-import { STARTS, PLACES, TIDE, FISH, bottom, depthAt, groundUnder, keepClear, newFloater, swim, blocked, weirAt, WEIR, nextOnWay, wayLength, afloat, footing, wallShut, people, gently } from "./yaeyama-sea.mjs?v=kid72";
-import * as R from "./yaeyama-rules.mjs?v=kid72";
-import * as H from "./yaeyama-habits.mjs?v=kid72";
-import { talks, blueTalk, reasonTalk, calls, hints, seen, words } from "./yaeyama-words.mjs?v=kid72";
-import { yaeyamaTalk } from "./yaeyama-talk.mjs?v=kid72";
-import { yaeyamaNote, portraits, cardOf, key as makeKey } from "./yaeyama-note.mjs?v=kid72";
-import { createCast } from "./yaeyama-cast.mjs?v=kid72";
-import { otherGround } from "./yaeyama-ground.mjs?v=kid72";
-import { canStart2, isStep2, start2 } from "./yaeyama2-rules.mjs?v=kid72";
-import { canStart3, isStep3, start3 } from "./yaeyama3-rules.mjs?v=kid72";
-import { canStart4, isStep4, start4 } from "./yaeyama4-rules.mjs?v=kid72";
-import { canStart5, isStep5, start5 } from "./yaeyama5-rules.mjs?v=kid72";
-import { seen3, words3 } from "./yaeyama3-words.mjs?v=kid72";
-import { seen4, words4 } from "./yaeyama4-words.mjs?v=kid72";
-import { thirdChapter } from "./yaeyama3-play.mjs?v=kid72";
-import { fourthChapter } from "./yaeyama4-play.mjs?v=kid72";
-import { bonusChapter } from "./yaeyama5-play.mjs?v=kid72";
-import { seen5 } from "./yaeyama5-words.mjs?v=kid72";
-import { secondChapter } from "./yaeyama2-play.mjs?v=kid72";
-import { seen2, words2 } from "./yaeyama2-words.mjs?v=kid72";
-import { seaPick } from "./sea-pick.mjs?v=kid72";
-import { heeded, headingTo, turnRound, TURN } from "./yaeyama-heed.mjs?v=kid72";
-import { bowlHands, holdFrom, stepUp, BOWL } from "./yaeyama-bowl.mjs?v=kid72";
-import { GRANDFATHER } from "./yaeyama3-lantern.mjs?v=kid72";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid73";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid73";
+import { createView, LOOK } from "./yaeyama-view.mjs?v=kid73";
+import { seaCaptain } from "./sea-captain.mjs?v=kid73";
+import { seaStick } from "./sea-stick.mjs?v=kid73";
+import { seaRing } from "./sea-ring.mjs?v=kid73";
+import { enableTap, seaCurtain, seaCut, seaHands, seaSheet } from "./sea-cover.mjs?v=kid73";
+import { loadReefModels } from "./reef-fish.mjs?v=kid73";
+import { guideView, guideCard, toolButton, backCloses } from "./reef-guide-view.mjs?v=kid73";
+import { seaCamera } from "./yaeyama-photo.mjs?v=kid73";
+import { photoView, sideOf } from "./far-turtle-swim.mjs?v=kid73";
+import { STARTS, PLACES, TIDE, FISH, bottom, depthAt, groundUnder, keepClear, newFloater, swim, blocked, weirAt, WEIR, nextOnWay, wayLength, afloat, footing, wallShut, people, gently } from "./yaeyama-sea.mjs?v=kid73";
+import * as R from "./yaeyama-rules.mjs?v=kid73";
+import * as H from "./yaeyama-habits.mjs?v=kid73";
+import { talks, blueTalk, reasonTalk, calls, hints, seen, words } from "./yaeyama-words.mjs?v=kid73";
+import { yaeyamaTalk } from "./yaeyama-talk.mjs?v=kid73";
+import { yaeyamaNote, portraits, cardOf, key as makeKey } from "./yaeyama-note.mjs?v=kid73";
+import { createCast } from "./yaeyama-cast.mjs?v=kid73";
+import { otherGround } from "./yaeyama-ground.mjs?v=kid73";
+import { canStart2, isStep2, start2 } from "./yaeyama2-rules.mjs?v=kid73";
+import { canStart3, isStep3, start3 } from "./yaeyama3-rules.mjs?v=kid73";
+import { canStart4, isStep4, start4 } from "./yaeyama4-rules.mjs?v=kid73";
+import { canStart5, isStep5, start5 } from "./yaeyama5-rules.mjs?v=kid73";
+import { seen3, words3 } from "./yaeyama3-words.mjs?v=kid73";
+import { seen4, words4 } from "./yaeyama4-words.mjs?v=kid73";
+import { thirdChapter } from "./yaeyama3-play.mjs?v=kid73";
+import { fourthChapter } from "./yaeyama4-play.mjs?v=kid73";
+import { bonusChapter } from "./yaeyama5-play.mjs?v=kid73";
+import { seen5 } from "./yaeyama5-words.mjs?v=kid73";
+import { secondChapter } from "./yaeyama2-play.mjs?v=kid73";
+import { seen2, words2 } from "./yaeyama2-words.mjs?v=kid73";
+import { seaPick } from "./sea-pick.mjs?v=kid73";
+import { heeded, headingTo, turnRound, TURN } from "./yaeyama-heed.mjs?v=kid73";
+import { bowlHands, holdFrom, stepUp, BOWL } from "./yaeyama-bowl.mjs?v=kid73";
+import { GRANDFATHER } from "./yaeyama3-lantern.mjs?v=kid73";
 
 const $ = id => document.getElementById(id);
 const canvas = $("water"), hud = $("hud"), stick = $("stick"), meter = $("track-meter"), grip = $("grip"), later = $("later"), call = $("call"), sheet = $("sheet");
-const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid72";
+const rigFile = "../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid73";
 const query = new URLSearchParams(location.search);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const gapTo = p => Math.hypot(captain.x - p.x, captain.z - p.z), turnFrom = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -218,7 +218,7 @@ const paragraph = text => { const p = document.createElement("p"); p.textContent
 const playAgain = step => back.go("yaeyama.html?again=" + step);
 
 // ---- The hand scenes: another screen each, opened over this one ----
-const handFiles = { measure: "./yaeyama-measure.mjs?v=kid72", coral: "./yaeyama-coral.mjs?v=kid72", getto: "./yaeyama-getto.mjs?v=kid72", clam: "./yaeyama-clam.mjs?v=kid72" };
+const handFiles = { measure: "./yaeyama-measure.mjs?v=kid73", coral: "./yaeyama-coral.mjs?v=kid73", getto: "./yaeyama-getto.mjs?v=kid73", clam: "./yaeyama-clam.mjs?v=kid73" };
 const handsOf = () => Object.keys(chapter?.hands ?? handFiles);
 const hands = seaHands({ host: $("hands"), letGo, file: kind => chapter?.hands[kind] ?? handFiles[kind], options: { reduced, again: !!again, audio },
   leaving: () => movePost(), gone: () => { last = 0; }, left: () => { left = true; } }), openHand = hands.open;

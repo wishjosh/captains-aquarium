@@ -1,6 +1,6 @@
 // The last evening: the long red light on the same land, and the two places by the water where he and Joey stand. What they do there comes later.
-import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid72";
-import { company } from "./ningaloo-shore-company.mjs?v=kid72";
+import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid73";
+import { company } from "./ningaloo-shore-company.mjs?v=kid73";
 
 // They stand beside each other above the wet sand and look at the sun; `face` 0 is out to sea.
 export const STANDS = Object.freeze({ jin: Object.freeze({ x: -.95, z: 3.5, face: .35 }), joey: Object.freeze({ x: .95, z: 3.5, face: -.35 }) });

@@ -1,8 +1,8 @@
 // Opens one scene of the beach by itself: ningaloo-shore.html?scene=tracks. For the check room, until the stage has its own frame.
-import { sceneModule } from "./yaeyama-load.mjs?v=kid72";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid73";
 const scenes = {
-  tracks: "./ningaloo1-tracks.mjs?v=kid72", loggerhead: "./ningaloo1-loggerhead.mjs?v=kid72", nestcheck: "./ningaloo-shore-nestcheck.mjs?v=kid72",
-  hatch: "./ningaloo3-hatch.mjs?v=kid72", sunset: "./ningaloo-shore-sunset.mjs?v=kid72",
+  tracks: "./ningaloo1-tracks.mjs?v=kid73", loggerhead: "./ningaloo1-loggerhead.mjs?v=kid73", nestcheck: "./ningaloo-shore-nestcheck.mjs?v=kid73",
+  hatch: "./ningaloo3-hatch.mjs?v=kid73", sunset: "./ningaloo-shore-sunset.mjs?v=kid73",
 };
 const query = new URLSearchParams(location.search), name = scenes[query.get("scene")] ? query.get("scene") : "tracks", salt = query.get("salt");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, host = document.getElementById("shore"), loading = document.getElementById("loading");

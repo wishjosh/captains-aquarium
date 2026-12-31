@@ -1,14 +1,14 @@
 // Which record this address plays with, and reading and writing it.
-import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid72";
-import { chapterKey, chapterRecord, comparisonMode, memoTrial } from "./reef-compare.mjs?v=kid72";
-import { journeyKey as key, journeyGeneration, readBerth } from "./reef-settings.mjs?v=kid72";
-import { BUOYS } from "./reef-buoys.mjs?v=kid72";
-import { reefSpecies as species, speciesIdFrom } from "./reef-species.mjs?v=kid72";
-import { initialRecord } from "./reef-motion.mjs?v=kid72";
-import { seaOpen } from "./reef-story.mjs?v=kid72";
-import { readYearRecords, withYearCollection } from "./reef-year.mjs?v=kid72";
-import { visitedSeason } from "./reef-season.mjs?v=kid72";
-import { sea } from "./reef-state.mjs?v=kid72";
+import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid73";
+import { chapterKey, chapterRecord, comparisonMode, memoTrial } from "./reef-compare.mjs?v=kid73";
+import { journeyKey as key, journeyGeneration, readBerth } from "./reef-settings.mjs?v=kid73";
+import { BUOYS } from "./reef-buoys.mjs?v=kid73";
+import { reefSpecies as species, speciesIdFrom } from "./reef-species.mjs?v=kid73";
+import { initialRecord } from "./reef-motion.mjs?v=kid73";
+import { seaOpen } from "./reef-story.mjs?v=kid73";
+import { readYearRecords, withYearCollection } from "./reef-year.mjs?v=kid73";
+import { visitedSeason } from "./reef-season.mjs?v=kid73";
+import { sea } from "./reef-state.mjs?v=kid73";
 
 export const urlQuery = new URLSearchParams(location.search);
 const storyQuery = new URLSearchParams(urlQuery);

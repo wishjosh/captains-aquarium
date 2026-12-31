@@ -1,7 +1,7 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { SAIL_SPEED } from "./reef-buoys.mjs?v=kid72";
-import { BOAT, DEEP_BUOY, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid72";
-import { DINGHY } from "./reef-dinghy.mjs?v=kid72";
+import { SAIL_SPEED } from "./reef-buoys.mjs?v=kid73";
+import { BOAT, DEEP_BUOY, RETURN, boatPlace, nearestBuoy } from "./reef-motion.mjs?v=kid73";
+import { DINGHY } from "./reef-dinghy.mjs?v=kid73";
 
 const { smoothstep, lerp } = T.MathUtils;
 const up = T.Object3D.DEFAULT_UP, rollAxis = new T.Vector3(0, 0, 1);

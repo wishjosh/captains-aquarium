@@ -3,7 +3,7 @@
 // itself is the other way round. The numbers written into the shaders are screen colours, so a picture for a card is
 // painted by the same rule as the sea.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint, glslRaw } from "./palette.mjs?v=kid72";
+import { paint, glslRaw } from "./palette.mjs?v=kid73";
 export { T, glslRaw };
 export const LOOK = paint.mariana;
 

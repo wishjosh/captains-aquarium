@@ -1,8 +1,8 @@
 // Who is on the beach with him: Joey and the grown-ups, on the same sand. They look at him, step aside, and go along the foot of the dune, never over the tracks.
-import { T, LOOK } from "./ningaloo-shore-view.mjs?v=kid72";
-import { height } from "./ningaloo-shore.mjs?v=kid72";
-import { shade } from "./ningaloo-shore-props.mjs?v=kid72";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid72";
+import { T, LOOK } from "./ningaloo-shore-view.mjs?v=kid73";
+import { height } from "./ningaloo-shore.mjs?v=kid73";
+import { shade } from "./ningaloo-shore-props.mjs?v=kid73";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid73";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), near = a => Math.atan2(Math.sin(a), Math.cos(a));
 const makers = { joey: "makeJoey", ranger: "makeRanger", volunteer: "makeVolunteer" };
@@ -13,7 +13,7 @@ export const APART = 1.75;
 /** `list`: { who, x, z, face } each; `face` 0 looks out to sea, as the captain's heading. */
 export async function company(stage, list) {
   if (!list.length) return { get: () => null, frame() {}, room() {} };
-  const made = await sceneModule(new URL("./ningaloo-people.mjs?v=kid72", import.meta.url));
+  const made = await sceneModule(new URL("./ningaloo-people.mjs?v=kid73", import.meta.url));
   if (stage.closed) return { get: () => null, frame() {}, room() {} };
   const all = list.map(({ who, x, z, face = Math.PI, state = "stand" }) => {
     const node = made[makers[who]](), under = shade(who === "joey" ? .54 : .60, LOOK.predawn.dark), one = { who, node, x, z, face, turn: face, state, camera: 0, goal: null, pace: 0, spin: 0, r: .34, things: null };

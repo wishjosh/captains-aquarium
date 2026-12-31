@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid72";
-import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid72";
-import { createShip } from "../site/studies/captain-dive/far-ship.mjs?v=kid72";
-import { brighten } from "../site/studies/captain-dive/far-mesh.mjs?v=kid72";
+import { createTurtle } from "../site/studies/captain-dive/far-turtle.mjs?v=kid73";
+import { createDolphin } from "../site/studies/captain-dive/far-dolphin.mjs?v=kid73";
+import { createShip } from "../site/studies/captain-dive/far-ship.mjs?v=kid73";
+import { brighten } from "../site/studies/captain-dive/far-mesh.mjs?v=kid73";
 import { readFileSync } from "node:fs";
 
 function meshes(root) {

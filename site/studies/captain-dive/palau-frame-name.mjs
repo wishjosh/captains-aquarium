@@ -1,5 +1,5 @@
 // The promise with the name on it, as it is kept: the paper, what the promise means, and the line drawn by hand (each [x, y] from 0 to 99).
-import { paint } from "./palette.mjs?v=kid72";
+import { paint } from "./palette.mjs?v=kid73";
 
 export const promise = Object.freeze({ title: "도착의 약속", lines: ["조심히 걸을게요.", "다정하게 대할게요.", "마음을 기울여 둘러볼게요."], name: "이름" });
 export function drawName(pen, lines, x, y, w, h, width = 5) {

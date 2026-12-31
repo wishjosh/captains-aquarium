@@ -1,8 +1,8 @@
 // One draw, including the eyes, for one fish or a whole school. The game’s RedSnapper (Quaternius,
 // CC0) supplies the round eyes and Swimming_Normal turns. New sections, fins and markings here.
-import { T } from "./yaeyama-view.mjs?v=kid72";
-import { seaEyeSocket } from "../faceted-habitat/sea-eye.mjs?v=kid72";
-import { paint } from "./palette.mjs?v=kid72";
+import { T } from "./yaeyama-view.mjs?v=kid73";
+import { seaEyeSocket } from "../faceted-habitat/sea-eye.mjs?v=kid73";
+import { paint } from "./palette.mjs?v=kid73";
 
 const { sin, cos, PI, abs, max, sqrt, pow } = Math;
 const L = paint.okinawaLife, yellow = L.butterfly;

@@ -1,7 +1,7 @@
 // Being in the water beside the whale shark, whatever the scene: how it begins, who rides along, when he is left behind and the boat has to come, how often
 // the band lit up, and how often it went away from him. No page and no drawing. The animal is in ningaloo-shark.mjs; the scenes build on this file.
-import { SWIM } from "./yaeyama-sea.mjs?v=kid72";
-import { SHARK, sees, newShark, stepShark, pushBeside, reach, needAt } from "./ningaloo-shark.mjs?v=kid72";
+import { SWIM } from "./yaeyama-sea.mjs?v=kid73";
+import { SHARK, sees, newShark, stepShark, pushBeside, reach, needAt } from "./ningaloo-shark.mjs?v=kid73";
 
 const { abs, max, min } = Math;
 export const MEETING = Object.freeze({ parted: 22, lost: 1.62, wide: 11, rest: 1.4, tired: 6, lit: .12, dark: .02 });

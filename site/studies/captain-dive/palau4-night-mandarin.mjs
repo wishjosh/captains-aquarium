@@ -1,16 +1,16 @@
 // The challenge of the night: the small mandarinfish in the gaps of the quiet inner coral, after sunset. The cloth cap is drawn down over the
 // lamp, and the low light is moved slowly over the branches. In a bright or a hasty light the fish stay in their gap; where the light only
 // just reaches them and lies still, one comes out, and then the other. One picture may be taken.
-import { T, reefStage } from "./palau2-swim.mjs?v=kid72";
-import { reefFish } from "./palau2-fish.mjs?v=kid72";
-import { coralMaterial, createWater, fingers, grown, mound, wet } from "./palau2-look.mjs?v=kid72";
-import { ease, seed } from "./palau2-land.mjs?v=kid72";
-import { GAPS, MANDARIN, newPair, stepPair } from "./palau4-night-rules.mjs?v=kid72";
-import { VIEW } from "./yaeyama-view.mjs?v=kid72";
-import { lantern } from "./yaeyama3-lantern.mjs?v=kid72";
-import { seaCamera } from "./yaeyama-photo.mjs?v=kid72";
-import { paint } from "./palette.mjs?v=kid72";
-import { reefWords } from "./palau2-words.mjs?v=kid72";
+import { T, reefStage } from "./palau2-swim.mjs?v=kid73";
+import { reefFish } from "./palau2-fish.mjs?v=kid73";
+import { coralMaterial, createWater, fingers, grown, mound, wet } from "./palau2-look.mjs?v=kid73";
+import { ease, seed } from "./palau2-land.mjs?v=kid73";
+import { GAPS, MANDARIN, newPair, stepPair } from "./palau4-night-rules.mjs?v=kid73";
+import { VIEW } from "./yaeyama-view.mjs?v=kid73";
+import { lantern } from "./yaeyama3-lantern.mjs?v=kid73";
+import { seaCamera } from "./yaeyama-photo.mjs?v=kid73";
+import { paint } from "./palette.mjs?v=kid73";
+import { reefWords } from "./palau2-words.mjs?v=kid73";
 
 const words = reefWords.mandarin, FLOOR = -2.5, PITCH = VIEW.pitch;
 

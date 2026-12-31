@@ -1,9 +1,9 @@
 // The fourth chapter. Noses +Z, up +Y. Load only the bodies in the caller's list.
 import { DoubleSide } from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid72";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid73";
 
-import { sceneModule } from "./yaeyama-load.mjs?v=kid72";
-import { createStance } from "./people-stance.mjs?v=kid72";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid73";
+import { createStance } from "./people-stance.mjs?v=kid73";
 
 const load = path => new GLTFLoader().loadAsync(new URL(path, import.meta.url).href);
 
@@ -27,11 +27,11 @@ export function lined(node) {
 export async function loadLife4(ids) {
   const want = new Set(ids), swim = want.has("sergeant") || want.has("boxfish"), walk = want.has("villager");
   const [fish, snapper, people, child, coral] = await Promise.all([
-    swim && sceneModule(new URL("./yaeyama4-fish.mjs?v=kid72", import.meta.url)),
-    swim && load("../faceted-habitat/assets/RedSnapper-source.glb?v=kid72"),
-    walk && sceneModule(new URL("./yaeyama4-villager.mjs?v=kid72", import.meta.url)),
-    walk && load("../faceted-habitat/assets/nagi-rigged.glb?v=kid72"),
-    want.has("eggs") && sceneModule(new URL("./yaeyama4-eggs.mjs?v=kid72", import.meta.url)),
+    swim && sceneModule(new URL("./yaeyama4-fish.mjs?v=kid73", import.meta.url)),
+    swim && load("../faceted-habitat/assets/RedSnapper-source.glb?v=kid73"),
+    walk && sceneModule(new URL("./yaeyama4-villager.mjs?v=kid73", import.meta.url)),
+    walk && load("../faceted-habitat/assets/nagi-rigged.glb?v=kid73"),
+    want.has("eggs") && sceneModule(new URL("./yaeyama4-eggs.mjs?v=kid73", import.meta.url)),
   ]);
   return (id, options = {}) => {
     if (want.has(id)) {

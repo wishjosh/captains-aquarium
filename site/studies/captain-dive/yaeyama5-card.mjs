@@ -1,15 +1,15 @@
 // The notebook's page of Kume Island: one card of its own kind, a print of the picture he took over what is known of the animal. It
 // stands apart from the animals of Yaeyama and is in none of their counts. The print is drawn from the model, as Nagi's page of corals
 // is: no picture is kept in the record.
-import { T } from "./yaeyama-view.mjs?v=kid72";
-import { seed } from "./yaeyama-sea.mjs?v=kid72";
-import { paint } from "./palette.mjs?v=kid72";
-import { species5 } from "./yaeyama5-rules.mjs?v=kid72";
-import { cards5, words5 } from "./yaeyama5-words.mjs?v=kid72";
+import { T } from "./yaeyama-view.mjs?v=kid73";
+import { seed } from "./yaeyama-sea.mjs?v=kid73";
+import { paint } from "./palette.mjs?v=kid73";
+import { species5 } from "./yaeyama5-rules.mjs?v=kid73";
+import { cards5, words5 } from "./yaeyama5-words.mjs?v=kid73";
 
 // Without a connection it is asked for again (see yaeyama5-play.mjs).
 if (globalThis.document) {
-  const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href: new URL("yaeyama5.css?v=kid72", import.meta.url).href });
+  const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href: new URL("yaeyama5.css?v=kid73", import.meta.url).href });
   link.onerror = () => link.remove();
   document.head.append(link);
 }
@@ -22,7 +22,7 @@ const make = (tag, name, text) => {
 };
 // The four on their piece of rock, as the notebook's studio puts any animal before its lens. `userData.studio`: how this one is seen.
 export async function pandaPrint() {
-  const { pandaColony } = await import("./yaeyama5-panda.mjs?v=kid72"), look = paint.okinawaKume;
+  const { pandaColony } = await import("./yaeyama5-panda.mjs?v=kid73"), look = paint.okinawaKume;
   return () => {
     const root = new T.Group(), colony = pandaColony(4, { seed: 1 }), stone = new T.IcosahedronGeometry(.5, 1), material = new T.MeshLambertMaterial({ flatShading: true });
     // Dark rock close behind them, so that their clear bodies are seen, and low pale stones about their feet.

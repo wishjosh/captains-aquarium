@@ -4,7 +4,7 @@
 // The shader keeps three's own steps (project_vertex, opaque_fragment) whole, so the light of a scene can still be laid over it,
 // and nothing here shines by itself: in the dark it is dark.
 import * as T from "./runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { seaEyeSocket } from "./sea-eye.mjs?v=kid72";
+import { seaEyeSocket } from "./sea-eye.mjs?v=kid73";
 export { T };
 
 export const PART = { body: 0, pectoral: 1, tail: 2, dorsal: 3, anal: 4, rim: 5, eye: 6, beak: 7 };

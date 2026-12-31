@@ -1,18 +1,18 @@
 // The Palau part of the sea-life notebook: the same book, buttons and folding pages as in Yaeyama. It draws what the record holds and decides nothing.
-import { heading, make, seaBook, seaCard } from "./sea-note.mjs?v=kid72";
-import { seaPortraits } from "./sea-studio.mjs?v=kid72";
-import { lakeCell, markPicture } from "./palau-frame-lake.mjs?v=kid72";
-import { signature } from "./palau-frame-name.mjs?v=kid72";
-import { CELLS, PLACED, challenges, chapters, scenes, species, stepOver } from "./palau-rules.mjs?v=kid72";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid72";
-import { cards, words } from "./palau-words.mjs?v=kid72";
+import { heading, make, seaBook, seaCard } from "./sea-note.mjs?v=kid73";
+import { seaPortraits } from "./sea-studio.mjs?v=kid73";
+import { lakeCell, markPicture } from "./palau-frame-lake.mjs?v=kid73";
+import { signature } from "./palau-frame-name.mjs?v=kid73";
+import { CELLS, PLACED, challenges, chapters, scenes, species, stepOver } from "./palau-rules.mjs?v=kid73";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid73";
+import { cards, words } from "./palau-words.mjs?v=kid73";
 
 // Pictures of what was met, taken from the models of the scenes. The dugong was not met: its card shows the way it left.
 const bodies = { golden: "golden", dugong: "dugong" };
 const schools = { snapper: { count: 7 }, bumphead: { count: 3 } };
 export function palauPortraits(view) {
-  const own = async id => (await sceneModule(new URL("./palau-frame-cards.mjs?v=kid72", import.meta.url))).makeCard(id);
-  const life = async id => { const make = await (await sceneModule(new URL("./palau-life.mjs?v=kid72", import.meta.url))).loadPalauLife([id]); return () => make(id, schools[id]); };
+  const own = async id => (await sceneModule(new URL("./palau-frame-cards.mjs?v=kid73", import.meta.url))).makeCard(id);
+  const life = async id => { const make = await (await sceneModule(new URL("./palau-life.mjs?v=kid73", import.meta.url))).loadPalauLife([id]); return () => make(id, schools[id]); };
   return seaPortraits(view, async id => bodies[id] ? own(bodies[id]) : life(id), id => schools[id] ? 1.2 : 1.12);
 }
 export const cardOf = (portrait, id) => seaCard({ portrait, species, cards }, id);

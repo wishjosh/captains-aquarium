@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid72";
-import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid72";
-import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid72";
-import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid72";
+import { initialRecord, registerReturn } from "../site/studies/captain-dive/reef-motion.mjs?v=kid73";
+import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid73";
+import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid73";
+import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid73";
 
 test("첫 무전의 바위와 큰 물방울을 받은 진의 다음 탐험이 이어진다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");
