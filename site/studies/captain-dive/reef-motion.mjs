@@ -16,9 +16,9 @@ export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, fle
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });
 export const BACKSTEP = Object.freeze({ angle: 60, margin: 6, seconds: 0.30, share: 0.38 });
 export const STEERING = Object.freeze({
-  slowDegrees: 36, // 서서 조준할 때 최저 각속도(도/초)
-  fastDegrees: 138, // 헤엄 직전의 최고 조준 속도
-  aimRise: 13, // 서서 돌기 가속률(초당)
+  slowDegrees: 16, // 서서 조준할 때 최저 각속도(도/초)
+  fastDegrees: 105, // 헤엄 직전의 최고 조준 속도
+  aimRise: 9, // 서서 돌기 가속률(초당)
   maxDegrees: 292, // 수영 중 회전 상한(도/초)
   fine: 3.55, // 작은 각도에서 엄지 떨림을 따라가는 정도
   fineEnd: .16, // 미세 조향만 쓰는 각도(라디안)
@@ -119,7 +119,7 @@ const opaleye = { s: 7, radiusX: 0.51, radiusZ: 0.43, pace: 1.0, phase: 0.9 };
 // cruise: units a second. dash: units covered in burst seconds. warn: seconds of notice.
 // A dash tires it: over the next tired seconds it slows by up to the share slack.
 // seconds: how long it is held in the fan, over as many passes as it takes.
-export const LAP = Object.freeze({ radiusX: 9, radiusZ: 5, cruise: .86 * SPEED.factor * SPEED.water, dash: 6.4, burst: 1.15, tired: 3.6, slack: .55, warn: .85, lostAfter: .12, seconds: 2 });
+export const LAP = Object.freeze({ radiusX: 9, radiusZ: 5, cruise: SPEED.factor * SPEED.water, dash: 7.35, burst: 1.15, tired: 3.6, slack: .39, warn: .85, lostAfter: .12, seconds: 2.65 });
 // Distance swum round the loop at each of its angles, from the middle of one long side.
 const lapArc = (() => {
   const steps = 360, table = [0];
@@ -772,8 +772,8 @@ export function makeDuelPlan(random, beforeBait = null, profile = DUEL) {
   return plan;
 }
 
-export function newDuel(plan) {
-  return { plan, index: 0, phase: "calm", remaining: plan[0].calm, elapsed: 0,
+export function newDuel(plan, fillSeconds = DUEL.fillSeconds) {
+  return { plan, fillSeconds, index: 0, phase: "calm", remaining: plan[0].calm, elapsed: 0,
     fill: 0, heldPuffed: 0, baited: false, outcome: null };
 }
 
@@ -806,7 +806,7 @@ export function advanceDuel(state, held, seconds) {
   const next = { ...state };
   // Split at signals so a frame crossing a boundary obeys both phases.
   while (seconds > 0 && !next.outcome) {
-    const fillRate = (next.baited ? DUEL.baitFillRate : 1) / DUEL.fillSeconds;
+    const fillRate = (next.baited ? DUEL.baitFillRate : 1) / (next.fillSeconds ?? DUEL.fillSeconds);
     let untilOutcome = DUEL.limitSeconds - next.elapsed;
     if (held && next.phase === "calm")
       untilOutcome = Math.min(untilOutcome, (1 - next.fill) / fillRate);

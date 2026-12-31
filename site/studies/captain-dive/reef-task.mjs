@@ -260,7 +260,7 @@ export function openTank(id) {
   back.opened(() => over.close());
   over.show(tankAddress(id, true), guideWords.tank);
 }
-function hearGuide() {
+export function hearGuide() {
   if (!sea.world || $("talk").open || hunt.duel || chapters.restore?.active || chapters.compare?.active) return;
   // Another tab may already have heard it.
   if (sea.stage !== "rest") sea.record = readRecord();

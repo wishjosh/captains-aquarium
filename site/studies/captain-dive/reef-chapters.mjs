@@ -17,7 +17,7 @@ import { restorePlan, recordStorage, sessionOnly, chapterMode, chapter, startMem
 import { talk, enableTap, $, audio, stick } from "./reef-page.mjs?v=kid71";
 import { clearInput, placeStick } from "./reef-screen.mjs?v=kid71";
 import { flashPhoto } from "./reef-collect.mjs?v=kid71";
-import { refreshGuide } from "./reef-task.mjs?v=kid71";
+import { hearGuide, refreshGuide } from "./reef-task.mjs?v=kid71";
 import { resultActions } from "./reef-trip.mjs?v=kid71";
 
 export function readyRestoration() {
@@ -48,7 +48,7 @@ function showGarden() {
 export function loadChapter() {
   if (SEASON.id !== "summer" || !chapterMode || chapters.compare || (!chapter && !collectedAll(sea.record))) return;
   chapters.compare = createCompare($("hud"), talk, enableTap, chapter, startMemo, {
-    fixture: restoreTrial, restoreNote: () => {
+    fixture: restoreTrial, onKelpReady: hearGuide, restoreNote: () => {
       const page = chapters.restore?.note();
       return page && { ...page, far: farNotePage(recordStorage, restoreTrial), forest: sessionOnly ? null : forestNotePage(recordStorage) };
     },

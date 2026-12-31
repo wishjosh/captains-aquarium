@@ -40,8 +40,8 @@ export const fieldMemos = [
 export const fieldHints = [
   "빛나는 바위틈 가까이 가서 사진을 찍어 보렴. 안이 보일 게다.",
   "흩어지면 가만히 기다려 보렴. 금방 다시 모인단다.",
-  "섬 바위턱 둘레를 잘 살펴보렴.",
-  "바위턱 아래, 낮고 둥근 덩이를 찾아보렴.",
+  "바위턱 아래에서 낮고 둥근 산호를 찾아보렴. 내 메모에는 없는 모습일 거야.",
+  "자바리는 깊은 바위굴에 있단다. 어느 쪽으로 몸을 돌리는지 잘 보렴.",
 ];
 const range = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // One in the middle, six round it and nine outside.

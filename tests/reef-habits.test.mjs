@@ -33,14 +33,14 @@ test("the yellowtail laps at nearly the captain's speed, warns before both dashe
     assert.ok(now.angle > previous.angle);
     rest = now.darting ? 0 : rest + dt;
     // Right after a dash it tires and can be caught up with; the rest of the way it keeps its pace.
-    if (rest > LAP.tired) assert.ok(speed > .83*full && speed < .89*full, "even pace " + speed);
-    else if (rest > dt) { assert.ok(speed > .36*full && speed < .89*full); slowest = Math.min(slowest,speed); }
+    if (rest > LAP.tired) assert.ok(speed > .97*full && speed < 1.03*full, "even pace " + speed);
+    else if (rest > dt) { assert.ok(speed > .59*full && speed < 1.03*full); slowest = Math.min(slowest,speed); }
     assert.ok(p.z > home.z[0] && p.z < home.z[1] && p.x > home.x[0] && p.x < home.x[1]);
     previous = now;
   }
   assert.deepEqual([warns,bursts],[2,2]);
-  assert.ok(slowest < full*.55);
-  assert.ok(peak > full*1.7 && peak < full*2.1);
+  assert.ok(slowest < full*.70);
+  assert.ok(peak > full*1.9 && peak < full*2.4);
   assert.ok(distance(fishPlace(e,0),fishPlace(e,LAP_SECONDS)) < 1e-6);
 });
 
@@ -59,6 +59,15 @@ test("the grouper keeps its round two to three body lengths out, with the den si
     assert.ok(out >= 2*length && out <= 3*length, "round at " + out.toFixed(2));
     assert.ok(!rockBlocksTrack(p,fish,CAPTAIN.padding,1));
   }
+});
+
+test("a more demanding hold keeps the same warning plan and needs more calm time", () => {
+  const plan = [{ speed: "normal", calm: 5, warning: .35, puff: .8 }];
+  const shore = advanceDuel(newDuel(plan), true, 3);
+  const beyond = advanceDuel(newDuel(plan, 3.65), true, 3);
+  assert.equal(shore.outcome, "caught");
+  assert.equal(beyond.outcome, null);
+  assert.equal(advanceDuel(beyond, true, .65).outcome, "caught");
 });
 
 test("rock bream always warns three times for timely releases, and holding through the second fails", () => {

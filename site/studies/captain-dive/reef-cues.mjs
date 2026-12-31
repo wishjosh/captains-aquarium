@@ -259,9 +259,9 @@ export function cues() {
     const fin = f.lionfish;
     // The first turn, and again after two that brought no drop.
     const lionLesson = f === lion && (fin.laps === 0 && fin.progress === 0 || fin.idle >= 2);
-    const gurnardLesson = f.gurnard && (f.gurnard.attempts === 0 || f.gurnard.attempts === 1 && f.gurnard.plan);
+    const gurnardStep = f.gurnard?.plan?.to && f.gurnard.phase !== "lean" ? "앉을 자리에서 기다려요" : "기우는 쪽으로 앞질러 가요";
     const action = sea.outing.has(f.s) ? "이미 함께 있어요" : sea.outing.full ? "물방울 가득" : isHoldDuel(f) ? "꾹 누르기"
-      : f.gurnard ? (!gurnardLesson ? "" : f.gurnard.phase === "glide" || f.gurnard.phase === "land" ? "앉을 자리로 가요" : "기우는 쪽으로 먼저 가요")
+      : f.gurnard ? gurnardStep
       : fin ? (lionLesson && fin.phase === "approach" ? "지느러미를 접으면 다가가요" : "") : "따라붙기";
     const cue = f.patrol.winding ? "곧 빨라져요" : f.patrol.darting ? "쏜살같이!" :
       f.den?.turning ? "굴로 숨어요" : f.den?.blocked ? "막았어요!" : f.den?.emerging ? "다시 나와요" :

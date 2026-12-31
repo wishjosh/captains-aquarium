@@ -171,7 +171,7 @@ test("the coral can be photographed from any open water around it", () => {
 
 test("specified draft copy and speaker expressions stay in order", () => {
   assert.deepEqual(finale.lines, [
-    ["right","smile","메모를 다 맞춰 봤구나. 바다는 어떻더냐?"],
+    ["right","smile","자바리도 찍었구나. 바위틈에서 본 것부터 들려주겠니?"],
     ["left","curious","바위틈에 전복과 소라가 거의 없었어요."],
     ["left","smile","그래도 어린 물고기들이랑 자바리는 그대로 있었어요! 메모에 없는 산호도 찾았어요."],
     ["right","smile","달라진 것도, 그대로인 것도 다 귀한 기록이구나. 이 노트를 수족관에 걸어 두면 어떻겠니?"],

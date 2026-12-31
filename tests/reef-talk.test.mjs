@@ -6,9 +6,9 @@ import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?
 import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid71";
 import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid71";
 
-test("첫 무전은 부이 소개 승인본, 선물 무전은 대사.md 원문과 일치한다", () => {
+test("첫 무전은 부이 소개 수정본, 선물 무전은 대사.md 원문과 일치한다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");
-  assert.equal(hash(opening), "22692ad9cdb16638c1c6e8f325b1e6f03d0433b407c8440f23f11f7a48f03fe7");
+  assert.equal(hash(opening), "26351a711d99cc0d0acbb3d9eb83e43e85c272e6295e681736b30cfb18091bcc");
   assert.equal(hash(giftCall), "c07ce6fc7296b517e452d514965d0b9567fca5a497637af46700542de16b6ccf");
   for (const scene of [opening,giftCall]) scene.lines.forEach(([side, face],i) => {
     assert.equal(side, i%2 ? "left" : "right");
@@ -42,6 +42,21 @@ test("아무리 오래 멈춰도 한 번에 한 마디, 250밀리초 안에 다�
   assert.deepEqual(heard, opening.lines);
   assert.equal(ends,1);
 });
+test("이전 대사로 돌아가도 완료는 마지막 대사에서만 한다", () => {
+  const shown = [];
+  let ended = 0;
+  const move = conversation({ lines: ["첫 줄", "둘째 줄"] }, text => shown.push(text), () => ended++);
+  move(false, 0, true);
+  move(false, 0);
+  move(false, 250, true);
+  move(false, 500);
+  assert.deepEqual(shown, ["첫 줄", "둘째 줄", "첫 줄", "둘째 줄"]);
+  assert.equal(ended, 0);
+  move(false, 750);
+  move(false, 1000, true);
+  assert.equal(ended, 1);
+});
+
 test("건너뛰기와 마지막 대사는 완료 처리를 한 번만 거친다", () => {
   for (const scene of [opening,giftCall]) for (const skip of [true,false]) {
     let ends = 0;

@@ -81,26 +81,30 @@ export function showFishHabit(fish, project, place) {
   }
   const state = fish?.gurnard ?? fish?.lionfish;
   habitMeter.hidden = !state;
-  flightCue.hidden = !fish?.gurnard?.plan?.guide;
+  flightCue.hidden = !fish?.gurnard?.plan;
   if (!state) return;
   const value = String(state.progress);
   if (habitMeter.getAttribute("aria-valuenow") !== value) habitMeter.setAttribute("aria-valuenow", value);
   habitMeter.setAttribute("aria-label", fish.gurnard ? "성대 수집 물방울" : "쏠배감펭 수집 물방울");
   for (let i = 0; i < 3; i++) habitMeter.children[i].classList.toggle("filled", i < state.progress);
-  const tag = fish.habitTag;
+  const q = project(fish.node.position);
+  const water = document.getElementById("water");
+  const insideX = x => Math.max(35, Math.min(water.clientWidth - 35, x));
+  const insideY = y => Math.max(115, Math.min(water.clientHeight - 95, y));
+  const tag = fish.habitTag ?? (!flightCue.hidden ? { x: insideX(q.x), y: insideY(q.y - 42) } : null);
   habitMeter.hidden = !tag;
   if (tag) place(habitMeter, tag.x, tag.y);
   if (flightCue.hidden) return;
-  const q = project(fish.node.position);
   const target = project({ ...state.plan.to, y: state.plan.from.y });
   const dx = target.x - q.x, dy = target.y - q.y;
-  const leaning = state.phase === "lean";
-  flightCue.classList.toggle("lean", leaning);
-  if (leaning) {
+  const x = insideX(target.x), y = insideY(target.y);
+  const arrow = state.phase === "lean" || x !== target.x || y !== target.y;
+  flightCue.classList.toggle("lean", arrow);
+  if (arrow) {
     const gap = Math.hypot(dx, dy) || 1;
     flightCue.style.setProperty("--direction", Math.atan2(dy, dx) + "rad");
-    place(flightCue, q.x + 43 * dx / gap, q.y + 43 * dy / gap);
-  } else place(flightCue, target.x, target.y);
+    place(flightCue, insideX(q.x + 43 * dx / gap), insideY(q.y + 43 * dy / gap));
+  } else place(flightCue, x, y);
 }
 
 // The chart prompt keeps its usual place and occupies one of the two slots.

@@ -224,7 +224,7 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
   const dialog = document.createElement("dialog");
   dialog.id = "compare-dialog";
   dialog.innerHTML = `<div id="compare-views" hidden></div><div id="compare-prompt" hidden>
-    <h2 id="compare-question">${words.ask}</h2><p id="compare-response" role="status"></p>
+    <h2 id="compare-question">${words.ask}</h2><p id="compare-detail" hidden></p><p id="compare-response" role="status"></p>
     <div class="compare-actions">
       <button type="button" class="key sky compact" data-answer="same">${words.same}</button>
       <button type="button" class="key sky compact" data-answer="changed">${words.changed}</button>
@@ -233,11 +233,13 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
   const ui = name => dialog.querySelector("#compare-" + name);
   const [views, prompt, response, writing, notebook] =
     ["views", "prompt", "response", "writing", "notebook"].map(ui);
-  let timer, noteClosed;
+  let timer, noteClosed, captureClosed;
   function finishNote() {
     const done = dialog.dataset.mode === "note" ? noteClosed : null;
-    noteClosed = null;
+    const afterCapture = captureClosed;
+    noteClosed = captureClosed = null;
     done?.();
+    afterCapture?.();
   }
   dialog.addEventListener("close", () => { if (!dialog.open) finishNote(); });
   function close() {
@@ -259,29 +261,34 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     notebook.hidden = false;
     const title = document.createElement("h2");
     title.id = "compare-note-title";
-    title.textContent = "노트";
-    const count = paragraph(photoLine(state));
-    count.className = "compare-progress";
-    notebook.replaceChildren(title, count, ...pages(state, false));
-    const latestPage = latest && notebook.querySelector(`[data-photo-memo="${latest.id}"]`);
-    if (latestPage) {
-      const label = document.createElement("h3");
-      label.textContent = "방금 찍은 사진";
-      latestPage.classList.add("compare-latest");
-      latestPage.querySelector(".compare-pictures").replaceWith(latest.pictures);
-      latestPage.prepend(label);
-      count.after(latestPage);
+    title.textContent = latest ? "방금 남긴 기록" : "노트";
+    notebook.replaceChildren(title);
+    if (latest) {
+      const page = document.createElement("section");
+      page.className = "compare-latest";
+      page.append(latest.pictures, paragraph(latest.spot.line));
+      notebook.append(page);
+      const all = document.createElement("button");
+      all.type = "button";
+      all.className = "key sky compact";
+      all.textContent = "전체 노트 보기";
+      all.onclick = () => showNote(afterClose);
+      enableTap(all);
+      notebook.append(all);
+    } else {
+      const count = paragraph(photoLine(state));
+      count.className = "compare-progress";
+      notebook.append(count, ...pages(state, false));
     }
-    const restoration = restoreNote();
+    const restoration = latest ? null : restoreNote();
     if (restoration) notebook.append(restoreNotePage(restoration), ...[restoration.far, restoration.forest].filter(Boolean));
     const button = document.createElement("button");
     button.type = "button";
     button.className = "key quiet-key compact";
-    button.textContent = latestPage ? "바다로 돌아가기" : "닫기";
+    button.textContent = latest ? "바다로 돌아가기" : "닫기";
     button.onclick = close;
     enableTap(button);
-    if (latestPage) title.after(button);
-    else notebook.append(button);
+    notebook.append(button);
     open("note", title.id);
     if (restoration && noteClosed) notebook.querySelector(".restore-note").scrollIntoView({ block: "start" });
     button.focus({ preventScroll: true });
@@ -307,7 +314,14 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     dialog.oncancel = e => { e.preventDefault(); skip(); };
     open("exhibit", line.id);
   }
-  function showCapture(spot, photo, write, reviewPhoto) {
+  function showCapture(spot, photo, write, reviewPhoto, afterClose) {
+    const kelp = spot.id === "white" || spot.id === "forest";
+    const detail = ui("detail");
+    ui("question").textContent = kelp ? "지금 바위는 어떤 모습인가요?" : words.ask;
+    detail.textContent = kelp ? "감태는 바위에 붙어 자라는 갈색 바닷말이에요. 옛 그림과 지금 사진에서 바위가 얼마나 드러나는지 보세요." : "";
+    detail.hidden = !kelp;
+    prompt.querySelector('[data-answer="same"]').textContent = kelp ? "감태가 바위를 덮고 있어요" : words.same;
+    prompt.querySelector('[data-answer="changed"]').textContent = kelp ? "하얀 바위가 드러나 있어요" : words.changed;
     views.replaceChildren(pictures(spot, photo));
     views.hidden = false;
     notebook.hidden = writing.hidden = true;
@@ -315,6 +329,7 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
     response.textContent = "";
     function complete() {
       const { line, message, album } = write();
+      captureClosed = afterClose;
       prompt.hidden = true;
       writing.replaceChildren();
       if (line) {
@@ -337,7 +352,7 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
         review.type = "button";
         review.className = "key primary compact";
         review.textContent = "노트에서 사진 보기";
-        review.onclick = () => showNote(null, { id: spot.id, pictures: views.firstElementChild });
+        review.onclick = () => showNote(null, { spot, pictures: views.firstElementChild });
         enableTap(review);
         actions.className = "compare-review-actions";
         actions.append(review, done);
@@ -370,7 +385,7 @@ export function notebookDialog(state, enableTap, restoreNote = () => null) {
   };
 }
 
-export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixture = false, restoreNote } = {}) {
+export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixture = false, restoreNote, onKelpReady } = {}) {
   const progress = storedProgress(() => trial ? sessionStorage : localStorage,
     startMemo ? chapterNotebookKey + "-memo-" + startMemo : chapterNotebookKey);
   const state = fixture ? {
@@ -593,7 +608,9 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
         ...(!trial && spot.species !== undefined && { album: albumLine }),
       };
       return { line: spot.line, message: `${again ? visitWords.seen : words.wrote} ${recorded(state.seen)}` };
-    }, fieldPhoto && !again && hasPhoto(photo));
+    }, (!again || window.captainPractice) && hasPhoto(photo), () => {
+      if (!fieldPhoto && finished(state.seen) && !state.reported) onKelpReady?.();
+    });
   }
   // Done again from the map, nothing is kept: the camera says so instead of naming the notebook.
   const again = !!visitNow();
@@ -672,6 +689,12 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
         rest();
       }
       if (index >= 0 && index < 3 && !scenery) scenery = fieldScenery(world);
+      if (index === 2 && diving && !note.active && !field.coralBrief) {
+        field.coralBrief = true;
+        radio("이번엔 내 메모에 없는 것도 찾아보렴. 어떤 모습인지 사진으로 보여 다오.", {
+          id: "compare-new-thing", valid: () => activeMemo() === 2,
+        });
+      }
       scenery?.show(index);
       if (lent) return void (lent = false);
       borrowedBy = undefined;
@@ -762,7 +785,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
         state.reported = true;
         progress.save(state);
         done();
-        note.showNote(afterNote);
+        afterNote?.();
       });
     },
     get progress() { return state; },

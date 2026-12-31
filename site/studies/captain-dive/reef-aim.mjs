@@ -4,7 +4,7 @@ import { deltaAngle, STEERING, smooth, blend } from "./reef-motion.mjs?v=kid71";
 const rad = Math.PI / 180;
 export const AIM = Object.freeze({
   deadPixels: 7, swim: 22 / STICK_RANGE, resumeTurn: 22 * .33 / .40 / STICK_RANGE,
-  assistDegrees: 5, assistRate: 18,
+  assistDegrees: 3, assistRate: 12,
 });
 
 export function stickMode(length, swimming = false, pursuing = false) {
@@ -46,7 +46,7 @@ export function steerFine(p, x, z, dt, pursuing = false) {
     return false;
   }
   const u = (length - AIM.deadPixels) / (STICK_RANGE * AIM.swim - AIM.deadPixels);
-  const speed = (STEERING.slowDegrees + u * (STEERING.fastDegrees - STEERING.slowDegrees)) * rad * p.aimRise;
+  const speed = (STEERING.slowDegrees + u ** 2 * (STEERING.fastDegrees - STEERING.slowDegrees)) * rad * p.aimRise;
   const target = Math.atan2(x,-z);
   const base = p.aimBase ?? p.heading;
   const angle = deltaAngle(base, target);

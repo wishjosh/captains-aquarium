@@ -38,7 +38,7 @@ import {
 } from "./reef-record.mjs?v=kid71";
 import {
   bottom, audio, dist, entry, cover, $, talk, terrain, cliffs, boatRoute, waterPose, canvas, enableTap, calls, keys, stick,
-  routeDepth, guideBuoy, guideMemo, chart, ui, steering, holdButton, over, lostMessage,
+  routeDepth, guideBuoy, guideMemo, chart, ui, steering, holdButton, over, lostMessage, say,
 } from "./reef-page.mjs?v=kid71";
 import {
   layoutCover, closeCover, showIntro, dressPage, clearInput, SEAL_SECONDS, GIFT_SEAL_SECONDS, draw, placeStick, pause, resume,
@@ -232,13 +232,19 @@ function updateAnimals(dt) {
         return !room || room.clear({ x: p.x, z: p.z, y }, .86, margin);
       };
       stepGurnard(gurnard, f.e, f.node.userData, active ? sea.player : null, dt, { visible, clear, teach: !gurnardGuideSeen });
-      if (gurnard.plan?.guide) gurnardGuideSeen = true;
+      if (gurnard.plan?.guide && !gurnardGuideSeen) {
+        gurnardGuideSeen = true;
+        say("성대가 기우는 쪽으로 먼저 가요. 내려앉을 때 곁에 있으면 한 칸이 차요.", 3.5);
+      }
       f.node.position.copy(gurnard.position);
       f.node.rotation.order = "YXZ";
       f.node.rotation.y = f.heading = gurnard.position.heading;
       f.node.rotation.z = gurnard.bank;
       if (gurnard.caught) capture(f);
-      else if (gurnard.progress > progress) audio.cue("secured");
+      else if (gurnard.progress > progress) {
+        audio.cue("secured");
+        say("성대가 앉을 때 곁에 있었어요. " + gurnard.progress + "/3", 2.2);
+      }
       continue;
     }
     if (f.catshark) {
@@ -628,7 +634,8 @@ function frame(stamp) {
   sea.world.setRangeMode("duel", hunt.shownReach, hunt.shownAngle, chapters.compare?.shining);
   const lion = !hunt.tracked && lionBeside();
   const gurnard = !hunt.tracked && gurnardBeside();
-  const habit = [lion, gurnard].find(f => f && !f.lionBusy && !f.gurnardBusy && canMeet(f.s) && !f.label.hidden);
+  const habit = gurnard?.gurnard.plan ? gurnard
+    : [lion, gurnard].find(f => f && !f.lionBusy && !f.gurnardBusy && canMeet(f.s) && !f.label.hidden);
   showFishHabit(habit, sea.world.project, ui);
   meter.hidden = !hunt.tracked || sea.stage !== "diving";
   if (!meter.hidden) {

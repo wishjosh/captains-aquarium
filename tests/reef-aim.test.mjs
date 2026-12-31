@@ -22,8 +22,8 @@ test("a thumb has a dead zone and a hysteresis band between aiming and swimming"
   swimFromBoat(b,1,0,1/60);
   assert.ok(b.x>0 && b.x<.1);
 });
-test("turn speed ramps up to 36 to 138 degrees per second across 15 pixels", () => {
-  for(const [pixels,degrees] of [[7,36],[14.5,87],[21.99,137.932]]){
+test("stationary aim starts slower and builds speed near the swim threshold", () => {
+  for(const [pixels,degrees] of [[7,16],[14.5,38.25],[21.99,104.8814]]){
     const p=swimmer();
     steerFine(p,pixels/STICK_RANGE,0,1/60);
     assert.ok(p.heading>0 && p.heading*60/rad<degrees*.3);
@@ -32,7 +32,7 @@ test("turn speed ramps up to 36 to 138 degrees per second across 15 pixels", () 
       p.aimBase=0;
       steerFine(p,pixels/STICK_RANGE,0,1/60);
     }
-    assert.ok(Math.abs(p.heading*60/rad-degrees)<.001);
+    assert.ok(Math.abs(p.heading*60/rad-degrees)<.004);
     assert.equal(p.fastTurn,degrees>75);
   }
 });
@@ -53,17 +53,17 @@ test("a short rear flick outside the aiming band still backs away", () => {
   assert.ok(steerFine(q,0,10/STICK_RANGE,.1));
   assert.ok(Math.abs(q.heading)>0 && !q.reverse && q.z===-4);
 });
-test("edge help respects the species angle, stops at five degrees and does not chase", () => {
+test("edge help respects the species angle, stops at three degrees and does not chase", () => {
   for(const half of [12,13,21])for(const sign of [1,-1]){
     const p={heading:Math.PI, aimBase:Math.PI};
     const aim=angle=>nudge(p,Math.PI+sign*angle*rad,half*rad,1/60);
-    aim(half-.5);aim(half+5.1);
+    aim(half-.5);aim(half+3.1);
     assert.equal(p.heading,Math.PI);
-    for(let i=0;i<25;i++)aim(half+3);
+    for(let i=0;i<25;i++)aim(half+2);
     const d=deltaAngle(Math.PI,p.heading)*sign/rad;
-    assert.ok(d>=3 && d<=3.16);
-    for(let i=0;i<160;i++)aim(half+3+i*.1);
-    assert.ok(Math.abs(deltaAngle(Math.PI,p.heading))<=5*rad+1e-8);
+    assert.ok(d>=2-1e-8 && d<=2.16);
+    for(let i=0;i<160;i++)aim(half+2+i*.1);
+    assert.ok(Math.abs(deltaAngle(Math.PI,p.heading))<=3*rad+1e-8);
     const q={heading:0,aimBase:0,fastTurn:true};
     nudge(q,(half+2)*rad,half*rad,.1);
     assert.equal(q.heading,0);

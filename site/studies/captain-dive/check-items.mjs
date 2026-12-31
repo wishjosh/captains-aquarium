@@ -91,7 +91,7 @@ play("1", "앞바다에서 수집하기", reef, { seed: { shore: true }, enter: 
 talk("1", "큰 물방울 이야기", "gift", reef, { seed: { gift: true }, done: over(keys.journey, value => value?.giftSeen) });
 
 play("2", "감태숲 너머", reef, { seed: { beyond: true }, enter: "#start", verify: { sea: true }, done: mapStep("c2-beyond") });
-talk("3", "감태 박사님의 사진 부탁", "request", reef, { seed: { note: 0 }, done: overNote(value => value?.asked) });
+talk("3", "감태 박사님의 사진 부탁", "request", reef, { title: "할아버지의 사진 부탁", seed: { note: 0 }, done: overNote(value => value?.asked) });
 play("3", "하얀 바위 사진 찍기", reef, { seed: { note: 1 }, enter: "#start", verify: { sea: true }, done: overNote(value => !!value?.seen?.white) });
 const forestPhoto = "감태숲 사진 찍기";
 play("3", forestPhoto, reef, { seed: { note: 1, compared: ["white"] }, enter: "#start", verify: { sea: true }, done: overNote(value => !!value?.seen?.forest) });

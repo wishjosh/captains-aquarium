@@ -13,7 +13,7 @@ import {
   DUEL_SEARCH_ANGLE, duelStation, rockBlocksTrack, newDuel, makeDuelPlan, duelSignal, puffShown, advanceDuel, baitDuel, duelRefuge,
   grouperRetreat, duelChase, steersAway, inTrackRange, LAP, RANGE,
 } from "./reef-motion.mjs?v=kid71";
-import { FOREST_EDGE } from "./reef-story.mjs?v=kid71";
+import { FOREST_EDGE, forestSpecies } from "./reef-story.mjs?v=kid71";
 import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid71";
 import { readRecord, saveRecord } from "./reef-record.mjs?v=kid71";
 import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid71";
@@ -83,7 +83,8 @@ export function capture(f) {
   chart.joined(f.s,sea.player,sea.world.portrait,sea.outing.full);
   refreshGuide(true);
   updateCount();
-  say(caughtText(species[f.s]), sea.outing.full ? 1.25 : 3.5);
+  const landing = f.gurnard ? "내려앉을 때 세 번 곁에 있었어요. " : "";
+  say(landing + caughtText(species[f.s]), sea.outing.full && !f.gurnard ? 1.25 : 3.5);
   tips.noticeUntil = tips.tipUntil;
   sea.world.bubble.visible = false;
   audio.cue("impact");
@@ -134,7 +135,8 @@ function beginDuel(fish) {
   hunt.station = (fish.stingray && stingrayStation(fish.node.position, sea.player)) || duelStation(fish.node.position, sea.player);
   hunt.chase = species[fish.s].tell === "burrow"
     ? duelChase(hunt.station, fish.node.position, fish.refuge) : { x: 0, z: 0 };
-  hunt.duel = newDuel(makeDuelPlan(Math.random, null, DUEL_PROFILES[species[fish.s].tell]));
+  const fillSeconds = forestSpecies.includes(fish.s) ? DUEL.fillSeconds : 3.65;
+  hunt.duel = newDuel(makeDuelPlan(Math.random, null, DUEL_PROFILES[species[fish.s].tell]), fillSeconds);
   wandFace(photoOnly(sea.record, fish.s));
   holdButton.disabled = false;
   $("duel-bait").hidden = !baitOn;
@@ -260,7 +262,7 @@ export const runsFast = f => !!f && (!!FOLLOW_SWIM[f.s] || !!f.e.lap);
 // A fish on a lap can keep the progress it gave the captain on an earlier pass.
 const lostRange = f => f.e.lap ? 2 * f.e.radiusX : FOLLOW_TRACK.lost;
 export const trackThreshold = f => isHoldDuel(f) ? DUEL.hookSeconds
-  : f.e.lap ? LAP.seconds : runsFast(f) ? FOLLOW_TRACK.seconds : TRACK_SECONDS;
+  : f.e.lap ? LAP.seconds : runsFast(f) ? FOLLOW_TRACK.seconds : forestSpecies.includes(f.s) ? TRACK_SECONDS : 1.85;
 export function updateTracking(dt) {
   const active = waterPose(sea.player.x, sea.player.z) > 0.97 && sea.stage === "diving";
   const gurnard = gurnardBeside(), lion = lionBeside();
