@@ -1,5 +1,5 @@
-import { blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid69";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid69";
+import { blade, bounded, loft, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid70";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid70";
 
 const assets = new WeakMap();
 const SHELL = [

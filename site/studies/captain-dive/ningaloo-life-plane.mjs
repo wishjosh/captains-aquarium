@@ -1,7 +1,7 @@
 // The small plane that looks for the great shadows from the air: a wing above the cabin, so that those inside can look down, a strut on each side, three
 // wheels, one propeller. No letters and no signs on it. One mesh, one draw.
-import { T, sculpt, skinMaterial, costOf } from "./ningaloo-life-shape.mjs?v=kid69";
-import { paint } from "./palette.mjs?v=kid69";
+import { T, sculpt, skinMaterial, costOf } from "./ningaloo-life-shape.mjs?v=kid70";
+import { paint } from "./palette.mjs?v=kid70";
 
 const LOOK = paint.ningalooLife.plane, { PI, sin } = Math;
 // One long, nose +Z, its wings 1.25 across. [z, middle height, half width, up, down, squareness].

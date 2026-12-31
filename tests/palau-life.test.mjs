@@ -2,11 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { T, PART } from "../site/studies/faceted-habitat/yaeyama3-skin.mjs?v=kid69";
-import { loadPalauLife } from "../site/studies/captain-dive/palau-life.mjs?v=kid69";
-import { CAPTAIN } from "../site/studies/captain-dive/reef-motion.mjs?v=kid69";
-import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid69";
-import { OUT, clipAt } from "../site/studies/captain-dive/palau-swim-rules.mjs?v=kid69";
+import { T, PART } from "../site/studies/faceted-habitat/yaeyama3-skin.mjs?v=kid70";
+import { loadPalauLife } from "../site/studies/captain-dive/palau-life.mjs?v=kid70";
+import { CAPTAIN } from "../site/studies/captain-dive/reef-motion.mjs?v=kid70";
+import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid70";
+import { OUT, clipAt } from "../site/studies/captain-dive/palau-swim-rules.mjs?v=kid70";
 
 // Load real, local CC0 motion tracks and the Nagi skeleton with no web server.
 globalThis.ProgressEvent ??= class extends Event {
@@ -22,7 +22,7 @@ const fish=["wrasse","snapper","bumphead","soldier","mandarin"];
 const makeInvertebrate=await loadPalauLife(["cucumber","moonjelly","anemone"]);
 assert.equal(fetched.length,0);
 const make=await loadPalauLife(fish);
-const {makeSils,makeGrandma}=await import("../site/studies/captain-dive/palau-people.mjs?v=kid69");
+const {makeSils,makeGrandma}=await import("../site/studies/captain-dive/palau-people.mjs?v=kid70");
 const seen=fetched.length;
 const captain=await new GLTFLoader().loadAsync(new URL("../site/studies/faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb",import.meta.url).href);
 globalThis.fetch=original;
@@ -49,8 +49,8 @@ function verifyCost(model) {
 
 test("Palau shares one swimming clip asset and one child rig across the cast",()=>{
   assert.equal(seen,2);
-  assert.match(fetched[0],/RedSnapper-source\.glb\?v=kid69$/);
-  assert.match(fetched[1],/nagi-rigged\.glb\?v=kid69$/);
+  assert.match(fetched[0],/RedSnapper-source\.glb\?v=kid70$/);
+  assert.match(fetched[1],/nagi-rigged\.glb\?v=kid70$/);
   assert.throws(()=>makeInvertebrate("snapper"),/Not loaded/);
   assert.throws(()=>make("cucumber"),/Not loaded/);
   assert.throws(()=>make("snapper",{count:0}),RangeError);

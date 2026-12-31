@@ -2,7 +2,7 @@
 // are left out; the new hats, hair, sleeves, trousers, collars and freckles are cut here in broad flat faces and join the same skin, so a person is one draw.
 // The two of Palau (palau-people-clothes.mjs) are cut with the same tools.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid69";
+import { paint } from "./palette.mjs?v=kid70";
 
 const LOOK = paint.ningalooPeople, { PI, sin, cos, abs, hypot, min, max } = Math;
 export const mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

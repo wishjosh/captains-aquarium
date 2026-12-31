@@ -1,6 +1,6 @@
 // What stands on the beach and is the beach's own: the marker for a nest, and the soft shade under someone who stands there.
-import { T, LOOK } from "./ningaloo-shore-view.mjs?v=kid69";
-import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid69";
+import { T, LOOK } from "./ningaloo-shore-view.mjs?v=kid70";
+import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid70";
 
 const ball = (r, n = 1) => new T.IcosahedronGeometry(r, n);
 

@@ -1,16 +1,16 @@
-import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid69";
+import { zAt, zones, WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, DEN, jambs, offshoreRocks, seaweedRocks, corals } from "./reef-sea.mjs?v=kid70";
 export { WHITE_Z, DEEP_Z, FOOT_Z, LIMIT_Z, reef, rocks, GROTTO, EAVE, jambs, offshoreRocks, seaweedRocks };
-import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid69";
-import { DINGHY_LAYOUT, nearGunwale } from "./reef-dinghy-layout.mjs?v=kid69";
-import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs?v=kid69";
-import { clamp } from "./rules.mjs?v=kid69";
-import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId, YELLOWTAIL_ID, GREATER_AMBERJACK_ID } from "./reef-species.mjs?v=kid69";
+import { HOME, DEEP_BUOY, nearestBuoy } from "./reef-buoys.mjs?v=kid70";
+import { DINGHY_LAYOUT, nearGunwale } from "./reef-dinghy-layout.mjs?v=kid70";
+import { SHORT, strokeLead, strokeStep } from "./kid-stroke.mjs?v=kid70";
+import { clamp } from "./rules.mjs?v=kid70";
+import { HABITATS, HALF_WIDTH, homeOf, contains, reefSpecies, SPECIES_COUNT, isSpeciesId, YELLOWTAIL_ID, GREATER_AMBERJACK_ID } from "./reef-species.mjs?v=kid70";
 
-import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid69";
-import { gurnardResidents } from "./reef-gurnard.mjs?v=kid69";
-import { stingrayResidents } from "./reef-stingray.mjs?v=kid69";
-import { catsharkResidents } from "./reef-catshark.mjs?v=kid69";
-import { lionfishResidents } from "./reef-lionfish.mjs?v=kid69";
+import { reefSizes, schoolSize } from "./reef-size.mjs?v=kid70";
+import { gurnardResidents } from "./reef-gurnard.mjs?v=kid70";
+import { stingrayResidents } from "./reef-stingray.mjs?v=kid70";
+import { catsharkResidents } from "./reef-catshark.mjs?v=kid70";
+import { lionfishResidents } from "./reef-lionfish.mjs?v=kid70";
 
 export const SPEED = Object.freeze({ factor: 1.15, shore: 2.25, water: 3.05, flee: 1.6 });
 export const BRAKE = Object.freeze({ band: 1.25, stop: 0.005, rope: 3.3, ring: 1.16, slow: 0.14 });

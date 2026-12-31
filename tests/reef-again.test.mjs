@@ -7,12 +7,12 @@ import { readFileSync } from "node:fs";
 const saved = globalThis.location;
 globalThis.location = { search: "?who=kid" };
 const at = "../site/studies/captain-dive/";
-const { Outing } = await import(at + "reef-companions.mjs?v=kid69");
-const { duelEntries } = await import(at + "reef-motion.mjs?v=kid69");
-const { riddles, fishOf } = await import(at + "reef-today.mjs?v=kid69");
-const { GROUPER, createChapterChase, refuges } = await import(at + "reef-chase.mjs?v=kid69");
-const { guideFor, words } = await import(at + "reef-guide.mjs?v=kid69");
-const { T } = await import(at + "reef-world.mjs?v=kid69");
+const { Outing } = await import(at + "reef-companions.mjs?v=kid70");
+const { duelEntries } = await import(at + "reef-motion.mjs?v=kid70");
+const { riddles, fishOf } = await import(at + "reef-today.mjs?v=kid70");
+const { GROUPER, createChapterChase, refuges } = await import(at + "reef-chase.mjs?v=kid70");
+const { guideFor, words } = await import(at + "reef-guide.mjs?v=kid70");
+const { T } = await import(at + "reef-world.mjs?v=kid70");
 if (saved === undefined) delete globalThis.location;
 else globalThis.location = saved;
 

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { access, readFile } from "node:fs/promises";
-import { openSeas, seas } from "../site/studies/captain-dive/seas.mjs?v=kid69";
-import { chapter5Key, normalizeFar, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid69";
-import { againRecord as okinawa, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid69";
-import { finish4, found } from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid69";
-import * as P from "../site/studies/captain-dive/palau-rules.mjs?v=kid69";
-import * as M from "../site/studies/captain-dive/mariana-record.mjs?v=kid69";
-import * as N from "../site/studies/captain-dive/ningaloo-rules.mjs?v=kid69";
+import { openSeas, seas } from "../site/studies/captain-dive/seas.mjs?v=kid70";
+import { chapter5Key, normalizeFar, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid70";
+import { againRecord as okinawa, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid70";
+import { finish4, found } from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid70";
+import * as P from "../site/studies/captain-dive/palau-rules.mjs?v=kid70";
+import * as M from "../site/studies/captain-dive/mariana-record.mjs?v=kid70";
+import * as N from "../site/studies/captain-dive/ningaloo-rules.mjs?v=kid70";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url), text = name => readFile(new URL(name, dir), "utf8");
 const jeju = { [chapter5Key]: JSON.stringify(normalizeFar(null, stage.done)) }, moon = { [yaeyamaKey]: JSON.stringify(finish4(found(okinawa("summer")))) }, day = { [P.palauKey]: JSON.stringify(P.againRecord("done")) };

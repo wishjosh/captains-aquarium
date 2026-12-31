@@ -3,7 +3,7 @@
 // drawn by the tail; a loggerhead pushes with one after the other, so its comma-shaped marks alternate, and there is no tail line.
 // Where eggs were laid the turtle has dug, thrown the sand back over its own way up, and gone down from the place where it dug last.
 // Only numbers: nothing is drawn here.
-import { seed, SHORE } from "./ningaloo-shore.mjs?v=kid69";
+import { seed, SHORE } from "./ningaloo-shore.mjs?v=kid70";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 // Half the width of a track, and how far apart its rows lie.

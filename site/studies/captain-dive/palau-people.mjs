@@ -1,14 +1,14 @@
 // Import this module with sceneModule when the scene needs people. Both factories are synchronous.
-import { strokes, turnChest } from "./palau-people-motion.mjs?v=kid69";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid69";
-import { createVillager } from "./yaeyama4-villager.mjs?v=kid69";
-import { createStance } from "./people-stance.mjs?v=kid69";
-import { T } from "./yaeyama-view.mjs?v=kid69";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid69";
-import { PEOPLE, makeBasket } from "./palau-people-clothes.mjs?v=kid69";
-import { dressed, lengthen } from "./ningaloo-people-clothes.mjs?v=kid69";
+import { strokes, turnChest } from "./palau-people-motion.mjs?v=kid70";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid70";
+import { createVillager } from "./yaeyama4-villager.mjs?v=kid70";
+import { createStance } from "./people-stance.mjs?v=kid70";
+import { T } from "./yaeyama-view.mjs?v=kid70";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid70";
+import { PEOPLE, makeBasket } from "./palau-people-clothes.mjs?v=kid70";
+import { dressed, lengthen } from "./ningaloo-people-clothes.mjs?v=kid70";
 
-const asset=await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid69",import.meta.url).href);
+const asset=await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/nagi-rigged.glb?v=kid70",import.meta.url).href);
 const { sin }=Math;
 const shapes=new Map();
 function shapeOf(who) {

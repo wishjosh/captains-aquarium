@@ -1,7 +1,7 @@
 // The pictures of a sea's cards: each animal's own model in a small studio, taken with the renderer of whoever shows it.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { make, pause, pictureTurns } from "./sea-note.mjs?v=kid69";
-import { paint } from "./palette.mjs?v=kid69";
+import { make, pause, pictureTurns } from "./sea-note.mjs?v=kid70";
+import { paint } from "./palette.mjs?v=kid70";
 
 // `view`: { warm(scene, lens), still(canvas, lens, scene) }. `load(id)`: a promise of () => its model. `turn(id)`: how it is turned to the lens.
 export function seaPortraits(view, load, turn = () => 1.12) {

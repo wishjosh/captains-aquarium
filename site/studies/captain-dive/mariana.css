@@ -33,7 +33,7 @@ body.mariana { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
   font-size: 1.05rem; font-weight: 700; line-height: 1.4; word-break: keep-all; text-align: center; text-wrap: balance; }
 
 #stick { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: .82; transform: translate(50vw, 50vh); }
-#stick::before { content: ""; position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; background: url("reef-stick.svg?v=kid69") center / contain no-repeat; }
+#stick::before { content: ""; position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; background: url("reef-stick.svg?v=kid70") center / contain no-repeat; }
 #stick i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; box-sizing: border-box; border: 2px solid var(--text); border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, var(--paper), var(--cloud) 62%, var(--cloud-edge)); box-shadow: inset 0 0 0 2px var(--paper); }
 

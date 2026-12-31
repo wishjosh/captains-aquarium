@@ -1,4 +1,4 @@
-import { STINGRAY_ID } from "./reef-species.mjs?v=kid69";
+import { STINGRAY_ID } from "./reef-species.mjs?v=kid70";
 
 export const CATSHARK_LENGTH = 1.75;
 export const STINGRAY_WIDTH = 1.4;

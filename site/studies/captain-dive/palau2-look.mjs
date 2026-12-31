@@ -2,8 +2,8 @@
 // its cleft edge, the wall below it and the blue it goes down into. The same place is drawn by day, by night with a lamp, and at dawn:
 // one rule says what the water does to every colour in it, also to the fish, which bring materials of their own (`wet`).
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid69";
-import { CORALS, FANS, FROM, OUT, WALL, bottom, ease, edge, flat, seed, spot } from "./palau2-land.mjs?v=kid69";
+import { paint } from "./palette.mjs?v=kid70";
+import { CORALS, FANS, FROM, OUT, WALL, bottom, ease, edge, flat, seed, spot } from "./palau2-land.mjs?v=kid70";
 
 const DAY = paint.palauReef, NIGHT = paint.palauReefNight, DAWN = paint.palauReefDawn;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, low, high) => Math.max(low, Math.min(high, v));

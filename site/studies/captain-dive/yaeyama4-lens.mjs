@@ -2,12 +2,12 @@
 // comes up: pink algae, small shells and grains of sand have come to live there, and between them sit young corals no bigger
 // than millet. The finger draws a magnifying glass along; over a young coral it comes nearer, the small arms open, and it is counted.
 // What the glass shows is the same scene set down a second time, larger, inside the glass's round: no second picture is taken.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid69";
-import { bits, colour, pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid69";
-import { clamp, mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid69";
-import { GLASS, YOUNG, newSearch, newTurn, nextYoung, searchStep, searchTake, searchTo, turnStep } from "./yaeyama4-hands-rules.mjs?v=kid69";
-import { LOOK4, REST, algaePatch, restShape, shellBit, youngCorals } from "./yaeyama4-hands-shapes.mjs?v=kid69";
-import { paint, glsl } from "./palette.mjs?v=kid69";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid70";
+import { bits, colour, pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid70";
+import { clamp, mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid70";
+import { GLASS, YOUNG, newSearch, newTurn, nextYoung, searchStep, searchTake, searchTo, turnStep } from "./yaeyama4-hands-rules.mjs?v=kid70";
+import { LOOK4, REST, algaePatch, restShape, shellBit, youngCorals } from "./yaeyama4-hands-shapes.mjs?v=kid70";
+import { paint, glsl } from "./palette.mjs?v=kid70";
 
 const words = { turn: "받침을 끌어 뒤집어요.", look: "돋보기로 홈 사이를 살펴요.", more: n => `새 산호 ${["", "하나", "둘", "셋", "넷", "다섯"][n]}! 또 있을까요?`, still: "동그란 점 위에서 멈춰 봐요.", done: n => `새 산호가 ${["", "하나", "둘", "셋", "넷", "다섯"][n]}이에요!` };
 const WIDE = 2, BOWL = 2.62, PITCH = 1.14, SIZE = .1, FLOOR = REST.plain * WIDE * .5, TOP = REST.ridge * WIDE * .5, TALL = .5;

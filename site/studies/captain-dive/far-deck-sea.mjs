@@ -2,18 +2,18 @@
 // to four: the captain walks the deck, the dolphins pass in the water beside it, and the view
 // follows the captain without ever turning. At the rail the camera is raised, and the far sea
 // of `far-deck-lens.mjs` takes the screen until the photograph is taken.
-import { T } from "./reef-world.mjs?v=kid69";
-import { createShip, cross, stations } from "./far-ship.mjs?v=kid69";
-import { createDolphin } from "./far-dolphin.mjs?v=kid69";
-import { brighten } from "./far-mesh.mjs?v=kid69";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid69";
-import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid69";
-import { softLight } from "./far-turtle-sea.mjs?v=kid69";
-import { viewTall } from "./far-hull-swim.mjs?v=kid69";
-import { lensSea } from "./far-deck-lens.mjs?v=kid69";
-import { SHIP, VIEW, deckAt, deckSlope, footing, leanFor, shadeRoom } from "./far-deck-rules.mjs?v=kid69";
-import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid69";
-import { paint, glsl } from "./palette.mjs?v=kid69";
+import { T } from "./reef-world.mjs?v=kid70";
+import { createShip, cross, stations } from "./far-ship.mjs?v=kid70";
+import { createDolphin } from "./far-dolphin.mjs?v=kid70";
+import { brighten } from "./far-mesh.mjs?v=kid70";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid70";
+import { foam as makeFoam, light, mesh, vec } from "./far-sea.mjs?v=kid70";
+import { softLight } from "./far-turtle-sea.mjs?v=kid70";
+import { viewTall } from "./far-hull-swim.mjs?v=kid70";
+import { lensSea } from "./far-deck-lens.mjs?v=kid70";
+import { SHIP, VIEW, deckAt, deckSlope, footing, leanFor, shadeRoom } from "./far-deck-rules.mjs?v=kid70";
+import { cameraGesture, hideHandCamera } from "./hand-gestures.mjs?v=kid70";
+import { paint, glsl } from "./palette.mjs?v=kid70";
 
 // The dolphins are as long beside the boat as they are in life.
 export const DOLPHIN = 1.6;

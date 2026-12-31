@@ -1,6 +1,6 @@
 // A phone with no room left keeps nothing, and the lake has a page of its own: the day then goes along in the tab from page to page, and is written
 // down as soon as it can be. Where a browser allows not even that, it goes along in the name of the tab. A journey begun afresh leaves it behind.
-import { journeyGeneration } from "./reef-settings.mjs?v=kid69";
+import { journeyGeneration } from "./reef-settings.mjs?v=kid70";
 
 const key = "captain-palau-along";
 const tabNow = {

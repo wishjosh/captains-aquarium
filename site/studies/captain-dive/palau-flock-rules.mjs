@@ -1,10 +1,10 @@
 // The golden jellyfish as one flock: each goes to the sun, stops before the shade, keeps a little room about it, and is turned over by
 // a great ring. Nothing here is hurt and nothing is lost: whoever is turned over finds the sun again. No page, no drawing.
-import { JELLY, DAY } from "./palau-values.mjs?v=kid69";
-import { middle, halfWidth, beforeShade, shadeAt, dappled, LAKE } from "./palau-lake.mjs?v=kid69";
-import { strengthAt, passes } from "./palau-ripple-rules.mjs?v=kid69";
-import { RIPPLE } from "./palau-values.mjs?v=kid69";
-import { ease } from "./yaeyama-sea.mjs?v=kid69";
+import { JELLY, DAY } from "./palau-values.mjs?v=kid70";
+import { middle, halfWidth, beforeShade, shadeAt, dappled, LAKE } from "./palau-lake.mjs?v=kid70";
+import { strengthAt, passes } from "./palau-ripple-rules.mjs?v=kid70";
+import { RIPPLE } from "./palau-values.mjs?v=kid70";
+import { ease } from "./yaeyama-sea.mjs?v=kid70";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const mix = (a, b, t) => a + (b - a) * t;

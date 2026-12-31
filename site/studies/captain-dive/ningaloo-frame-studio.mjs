@@ -1,10 +1,10 @@
 // The pictures of the cards of Ningaloo. The page itself draws nothing in three dimensions, so a small renderer is made for them and given back
 // when no picture has been asked for in a while.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { seaPortraits } from "./sea-studio.mjs?v=kid69";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid69";
-import { VISITOR } from "./ningaloo-cast.mjs?v=kid69";
-import { paint } from "./palette.mjs?v=kid69";
+import { seaPortraits } from "./sea-studio.mjs?v=kid70";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid70";
+import { VISITOR } from "./ningaloo-cast.mjs?v=kid70";
+import { paint } from "./palette.mjs?v=kid70";
 
 const WIDE = 640, TALL = 400;
 function studio() {
@@ -30,7 +30,7 @@ const give = root => () => root.traverse(node => { node.geometry?.dispose(); for
 const own = {
   // The one of the first meeting, from a little ahead of its left side.
   async shark() {
-    const { createShark } = await load("./ningaloo-shark-view.mjs?v=kid69");
+    const { createShark } = await load("./ningaloo-shark-view.mjs?v=kid70");
     return () => {
       const root = new T.Group(), shark = createShark({ pattern: VISITOR });
       shark.userData.draw({ x: 0, y: 0, z: 0, phase: .6, bank: 0, pitch: 0, small: 1, sunk: 0, roll: 0 }, { glow: [0, 0], gill: 0, scar: 0, eye: 0, side: 1, net: .2 }, 1.8, 1);
@@ -61,7 +61,7 @@ const own = {
   },
   // Those that ride with the whale shark are its own, held still: the sucker fish from the side, and three of the young golden ones.
   async remora() {
-    const { createRemoras } = await load("./ningaloo-company.mjs?v=kid69");
+    const { createRemoras } = await load("./ningaloo-company.mjs?v=kid70");
     return () => {
       const root = new T.Group(), one = createRemoras(1, 2), still = new T.Matrix4().makeScale(2, 2, 2);
       for (const mesh of one.children) { mesh.setMatrixAt(0, still); mesh.computeBoundingBox(); mesh.computeBoundingSphere(); }
@@ -71,7 +71,7 @@ const own = {
     };
   },
   async goldfish() {
-    const [{ createFry }, { GLTFLoader }] = await Promise.all([load("./ningaloo-company.mjs?v=kid69"), load("../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid69")]);
+    const [{ createFry }, { GLTFLoader }] = await Promise.all([load("./ningaloo-company.mjs?v=kid70"), load("../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid70")]);
     const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/RedSnapper-source.glb", import.meta.url).href);
     return () => {
       const root = new T.Group(), three = createFry(asset, 3, 1), o = new T.Object3D(), box = new T.Box3();
@@ -89,6 +89,6 @@ export const makeCard = id => own[id];
 // How each is turned to the lens, what it does there, and how far off the lens stands.
 const far = { turtle: 3.5, crab: 5.4, dugong: 3 }, states = { turtle: { crawl: 1 }, crab: { hide: 0 }, krill: { count: 1 } }, turns = { manta: .5, humpback: 1.25, dugong: 1.1, turtle: .8, crab: -.5 };
 export function ningalooPortraits() {
-  const life = async id => { const make = await (await load("./ningaloo-life.mjs?v=kid69")).loadNingalooLife([id]); return () => { const node = make(id); node.userData.studio ??= { state: states[id], ...(far[id] && { margin: far[id] }) }; return node; }; };
+  const life = async id => { const make = await (await load("./ningaloo-life.mjs?v=kid70")).loadNingalooLife([id]); return () => { const node = make(id); node.userData.studio ??= { state: states[id], ...(far[id] && { margin: far[id] }) }; return node; }; };
   return seaPortraits(studio(), async id => own[id] ? own[id]() : life(id), id => turns[id] ?? 1.12);
 }

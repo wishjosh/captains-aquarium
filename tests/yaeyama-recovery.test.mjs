@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { againRecord, findBlue, yaeyamaKey, yaeyamaStore } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid69";
-import { meet2 } from "../site/studies/captain-dive/yaeyama2-rules.mjs?v=kid69";
-import { meet3 } from "../site/studies/captain-dive/yaeyama3-rules.mjs?v=kid69";
-import { journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid69";
-import { retrySceneLoad, sceneLoadOnce } from "../site/studies/captain-dive/yaeyama-load.mjs?v=kid69";
+import { againRecord, findBlue, yaeyamaKey, yaeyamaStore } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid70";
+import { meet2 } from "../site/studies/captain-dive/yaeyama2-rules.mjs?v=kid70";
+import { meet3 } from "../site/studies/captain-dive/yaeyama3-rules.mjs?v=kid70";
+import { journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid70";
+import { retrySceneLoad, sceneLoadOnce } from "../site/studies/captain-dive/yaeyama-load.mjs?v=kid70";
 
 test("a required scene shares an attempt, forgets each failure, and keeps its one success", async () => {
   let attempts = 0;

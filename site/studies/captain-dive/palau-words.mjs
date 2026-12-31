@@ -1,6 +1,6 @@
 // All that is said and written in Palau, but for the lines of the hand scenes themselves. Jin asks; Sils says a word or two and points; the grandmother
 // speaks softly to the children; everyone else is polite. The lines name what is to be reached, never the answer first.
-import { COUNTED } from "./palau-rules.mjs?v=kid69";
+import { COUNTED } from "./palau-rules.mjs?v=kid70";
 
 export const names = Object.freeze({ kid: "진", sils: "실스", grandma: "할머니", ranger: "레인저", researcher: "호수 연구자", fisher: "어부", morgan: "감태 박사님" });
 const count = n => ["영", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"][n] ?? n;

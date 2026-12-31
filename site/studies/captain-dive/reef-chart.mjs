@@ -1,10 +1,10 @@
 import { zones, HALF_WIDTH, LIMIT_Z, FOREST_EDGE, offshore, rocks, forests, corals,
-  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid69";
-import { BUOYS } from "./reef-buoys.mjs?v=kid69";
-import { HABITATS, homeOf, reefSpecies as species, storyIds, collectionProgress, collectionText } from "./reef-species.mjs?v=kid69";
-import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid69";
-import { paint } from "./palette.mjs?v=kid69";
-import { SEASON } from "./reef-season.mjs?v=kid69";
+  pool, sargassum, wall, DEEP_Z, FOOT_Z } from "./reef-sea.mjs?v=kid70";
+import { BUOYS } from "./reef-buoys.mjs?v=kid70";
+import { HABITATS, homeOf, reefSpecies as species, storyIds, collectionProgress, collectionText } from "./reef-species.mjs?v=kid70";
+import { forestSpecies, GOAL, shoreDone, story } from "./reef-story.mjs?v=kid70";
+import { paint } from "./palette.mjs?v=kid70";
+import { SEASON } from "./reef-season.mjs?v=kid70";
 
 const width = HALF_WIDTH * 2, length = offshore(LIMIT_Z);
 const yAt = d => length - d;

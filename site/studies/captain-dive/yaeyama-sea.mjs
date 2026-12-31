@@ -4,8 +4,8 @@
 // North (-z) is out to sea and up the screen; the beach lies south (+z).
 // `level` is how high the water stands: 0 at spring low tide, the height everything is measured
 // from. Every rule that asks about the water takes it, and none keeps a height of its own.
-import { strokeStep } from "./kid-stroke.mjs?v=kid69";
-import { comeRound } from "./reef-motion.mjs?v=kid69";
+import { strokeStep } from "./kid-stroke.mjs?v=kid70";
+import { comeRound } from "./reef-motion.mjs?v=kid70";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 // 0 at `a`, 1 at `b`, eased; `a` may be the larger.

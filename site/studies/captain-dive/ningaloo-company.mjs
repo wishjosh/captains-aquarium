@@ -1,11 +1,11 @@
 // Those that go along with the whale shark: the sucker fish on its flanks and the young golden trevallies before its head.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid69";
-import { createFish } from "./yaeyama4-fish.mjs?v=kid69";
-import { paint } from "./palette.mjs?v=kid69";
-import { SHARK } from "./ningaloo-shark.mjs?v=kid69";
-import { remoraAt } from "./ningaloo-meeting.mjs?v=kid69";
-import { placeOn, skin } from "./ningaloo-shark-view.mjs?v=kid69";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid70";
+import { createFish } from "./yaeyama4-fish.mjs?v=kid70";
+import { paint } from "./palette.mjs?v=kid70";
+import { SHARK } from "./ningaloo-shark.mjs?v=kid70";
+import { remoraAt } from "./ningaloo-meeting.mjs?v=kid70";
+import { placeOn, skin } from "./ningaloo-shark-view.mjs?v=kid70";
 
 const { sin, cos, PI, max, min, hypot } = Math, LOOK = paint.ningaloo;
 const mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
