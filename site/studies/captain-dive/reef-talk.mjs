@@ -48,8 +48,10 @@ export function talkBox(dialog) {
     else next.click();
   };
   return (scene, onFinish, onLine) => {
-    advance = conversation(scene, ([side, expression, text, speaker], index) => {
+    advance = conversation(scene, ([side, expression, text, speaker, shot], index) => {
       dialog.dataset.side = side;
+      if (shot) dialog.dataset.shot = shot;
+      else delete dialog.dataset.shot;
       get("left").src = scene.left[expression] + "?v=kid72";
       get("right").src = scene.right.radio + "?v=kid72";
       get("speaker").textContent = speaker ?? scene[side].name;
@@ -65,6 +67,7 @@ export function talkBox(dialog) {
       advance = null;
       afterKeyPress(next, () => {
         dialog.close();
+        delete dialog.dataset.shot;
         dialog.classList.remove("reveal");
         onFinish();
       });

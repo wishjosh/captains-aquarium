@@ -6,9 +6,9 @@ import { needsGift, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?
 import { opening, giftCall } from "../site/studies/captain-dive/reef-lines.mjs?v=kid72";
 import { conversation, needsOpening, remember, lessons } from "../site/studies/captain-dive/reef-talk.mjs?v=kid72";
 
-test("첫 무전은 진과 부이 소개 수정본, 선물 무전은 대사.md 원문과 일치한다", () => {
+test("첫 무전은 진의 탐험 이야기, 선물 무전은 대사.md 원문과 일치한다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");
-  assert.equal(hash(opening), "8b54ae2e7dbcecd5afb546ed5d2af6586a5015248ecce44d7c6be92f7ad2c741");
+  assert.equal(hash(opening), "b6b935e765aab7e50f8a05c5a9a59c400ce6ea393b8cc37b407eb9942b72c417");
   assert.equal(hash(giftCall), "c07ce6fc7296b517e452d514965d0b9567fca5a497637af46700542de16b6ccf");
   for (const scene of [opening,giftCall]) scene.lines.forEach(([side, face],i) => {
     assert.equal(side, i%2 ? "left" : "right");

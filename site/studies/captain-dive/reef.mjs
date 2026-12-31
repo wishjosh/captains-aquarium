@@ -102,6 +102,19 @@ function stepDen(f, dt) {
   if (event === "missed") missed(f);
   else if (event?.hit) bump(event.hit, g.heading, g.y);
 }
+// Leave room for the lighthouse above the boat and the chapter title below it.
+function frameJejuShore() {
+  const dialog = $("talk");
+  if (!dialog.open || dialog.dataset.shot !== "shore" || sea.stage !== "ready") return;
+  const { width, height } = canvas.getBoundingClientRect();
+  const room = dialog.querySelector(".talk-label").getBoundingClientRect().top;
+  if (!width || !height || room <= 0) return;
+  const zoom = Math.min(1.05, 1.9 * width / height, 2 * room / height);
+  sea.world.follow(sea.player, 0, true, {
+    width, height, zoom, weight: 1, dx: 0, dy: room * .60 - height / 2,
+  });
+}
+
 // Fetch and decode during world loading, before the first line can be opened.
 const artReady = Promise.all(Object.values(portraits).flatMap(({ name, ...poses }) =>
   Object.values(poses).map(src => {
@@ -131,15 +144,15 @@ if (entry.cover && !(habitsTrial && query.has("deck"))) {
     if (yearOnDeck()) readyOnDeck();
     else if (giftDue() || needsGift(sea.record)) beginGift("ready");
     else if (needsOpening(sea.record)) {
-      const buoyPortrait = $("talk-buoy");
       showIntro(false);
+      const shore = new ResizeObserver(frameJejuShore);
+      shore.observe(canvas);
       talk(opening, () => {
-        buoyPortrait.hidden = true;
+        shore.disconnect();
         saveRecord(remember(readRecord(), "opening"));
         readyOnDeck();
       }, index => {
-        // Keep Buoy in view from Grandpa's introduction through the captain's greeting.
-        buoyPortrait.hidden = index !== 2 && index !== 3;
+        if (index === 0) requestAnimationFrame(frameJejuShore);
       });
     } else readyOnDeck();
   };

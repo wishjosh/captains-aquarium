@@ -23,7 +23,7 @@
   backdrop-filter: blur(4px);
   background: linear-gradient(180deg, transparent 30%, var(--veil) 80%);
 }
-#talk.reveal::backdrop {
+#talk.reveal::backdrop, #talk[data-shot="shore"]::backdrop {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: linear-gradient(transparent 58%, var(--veil));
@@ -47,16 +47,31 @@
   overflow: hidden;
 }
 .talk-art img { position: absolute; filter: drop-shadow(0 5px 6px var(--cast)); }
-#talk-buoy {
+#talk[data-shot="shore"] .talk-art,
+#talk[data-shot="wish"] #talk-right,
+#talk:is([data-shot="shore"], [data-shot="wish"]) .talk-label svg,
+#talk[data-shot="buoy"] .talk-art img { display: none; }
+#talk[data-shot="shore"] .talk-label {
+  right: 50%;
+  transform: translateX(50%);
+  width: max-content;
+  font-size: clamp(15px, 4.5vw, 18px);
+}
+#talk[data-shot="wish"] #talk-left {
+  left: 50%;
+  transform: translate(-50%, 15.6%);
+}
+#talk[data-shot="buoy"] .talk-art::before {
+  content: "";
+  position: absolute;
   left: 50%;
   bottom: 8px;
-  width: auto;
+  width: 86%;
   height: 90%;
-  max-width: 86%;
-  object-fit: contain;
+  background: url("talk-buoy.webp?v=kid72") center / contain no-repeat;
+  filter: drop-shadow(0 5px 6px var(--cast));
   transform: translateX(-50%);
 }
-#talk-buoy:not([hidden]) ~ img { display: none; }
 #talk-left { width: min(39.6%, 23.3dvh); left: 2.1%; bottom: 0; transform: translateY(15.6%); }
 #talk-right { width: min(56%, 31dvh); right: 2%; bottom: 27px; }
 #talk[data-side="left"] #talk-right, #talk[data-side="right"] #talk-left {

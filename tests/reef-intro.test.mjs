@@ -41,17 +41,17 @@ test("가로판은 상자 오른쪽을 쓰고 비교용 선장도 화면 안에 
   }
 });
 
-test("첫 대화는 진과 부이를 소개하고 노트의 빈칸을 채우러 앞바다 물고기를 만나게 한다", () => {
-  assert.deepEqual(opening.lines.slice(0, 7), [
-    ["right", "smile", "진아, 내 말 들리니? 여기는 등대 집이다."],
-    ["left", "smile", "네, 할아버지! 저도 오늘부터 이 배의 선장이에요?"],
-    ["right", "smile", "그럼. 이 친구는 부이야. 작은 로봇 선원이지. 네가 잠수하는 동안 배를 몰아 줄 거란다."],
-    ["left", "smile", "반가워, 부이!"],
-    ["right", "smile", "꼬마 선장, 배에 내 바다 생물 노트가 보이니?"],
-    ["left", "curious", "어? 그림이 비어 있는 칸이 많아요."],
-    ["right", "curious", "내가 제주 바다를 다니며 적은 노트란다. 빈칸은 네가 만난 생물로 채워 보렴."],
+test("제주 전경과 진의 궁금증으로 시작하고 부이는 소개와 인사에서만 보인다", () => {
+  const shots = opening.lines.filter(row => row[4]);
+  assert.deepEqual(shots.map(([side, , , , shot]) => [side, shot]), [
+    ["right", "shore"], ["left", "wish"], ["right", "buoy"], ["left", "buoy"],
   ]);
-  assert.equal(opening.lines.at(-2)[2], "먼저 바닷속에 익숙해져야 한단다. 앞바다에 사는 물고기들을 모두 만나 보겠니? 그러고 나면 더 많은 바다 생물을 만날 힘이 생길 거다.");
+  assert.match(opening.lines[0][2], /제주도.*진이/);
+  assert.match(opening.lines[1][2], /바위 밑.*뭐가 있을까/);
+  assert.match(shots[2][2], /부이.*배를 몰아/);
+  assert.match(shots[3][2], /반가워, 부이/);
+  assert.ok(opening.lines.some(([side, , text]) => side === "left" && text.includes("빈칸은 제가 채워도 돼요?")));
+  assert.match(opening.lines.at(-2)[2], /앞바다에 사는 물고기들을 모두 만나/);
 });
 
 test("수집 알림은 데려오는 이유를 함께 말하고, 지키는 물고기는 자바리부터 표시한다", async () => {
