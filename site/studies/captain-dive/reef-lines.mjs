@@ -6,13 +6,13 @@ export const portraits = {
 // Each row gives the speaker, the left portrait and the exact spoken line.
 export const opening = {
   left: portraits.kid, right: portraits.grandpa, lines: [
-    ["right", "smile", "꼬마 선장, 내 말 들리니? 여기는 등대 집이다."],
-    ["left", "smile", "네, 할아버지! 이 배, 정말 제가 타도 돼요?"],
+    ["right", "smile", "진아, 내 말 들리니? 여기는 등대 집이다."],
+    ["left", "smile", "네, 할아버지! 저도 오늘부터 이 배의 선장이에요?"],
     ["right", "smile", "그럼. 이 친구는 부이야. 작은 로봇 선원이지. 네가 잠수하는 동안 배를 몰아 줄 거란다."],
     ["left", "smile", "반가워, 부이!"],
-    ["right", "smile", "이제 네 배란다. 배에 내 바다 생물 노트도 있지?"],
+    ["right", "smile", "꼬마 선장, 배에 내 바다 생물 노트가 보이니?"],
     ["left", "curious", "어? 그림이 비어 있는 칸이 많아요."],
-    ["right", "curious", "적어만 두고 다 채우지 못한 노트란다. 나머지는 네가 직접 보고 채워 다오."],
+    ["right", "curious", "내가 제주 바다를 다니며 적은 노트란다. 빈칸은 네가 만난 생물로 채워 보렴."],
     ["left", "curious", "제가요? 그런데 바닷속에서 숨은 어떻게 쉬어요?"],
     ["right", "curious", "목에 건 물방울 목걸이 덕분이란다. 목걸이가 만든 물방울 안에서 숨을 쉬면 돼."],
     ["left", "curious", "물고기를 물방울에 담아 데려와도 돼요?"],
