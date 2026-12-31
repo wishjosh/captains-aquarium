@@ -5,10 +5,10 @@
 // The resting shape is the free Manta ray by Quaternius (CC0). Its wings are drawn out wide, its faces are made finer, and the
 // wings bend in the shader: every point keeps its distance along the wing, so that a wing that folds is seen to grow shorter.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid71";
-import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid71";
-import { paint } from "./palette.mjs?v=kid71";
-import { PATTERNS } from "./yaeyama3-patterns.mjs?v=kid71";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid72";
+import { seaEyeGeometry, seaEyeMaterial } from "../faceted-habitat/sea-eye.mjs?v=kid72";
+import { paint } from "./palette.mjs?v=kid72";
+import { PATTERNS } from "./yaeyama3-patterns.mjs?v=kid72";
 
 const { PI, sin, cos, abs, min, max, hypot, floor } = Math;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -303,7 +303,7 @@ export function createManta({ pattern = 0, span = 5.2, colours = LOOK, start = 0
 }
 
 export async function loadManta() {
-  const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/manta-rest.glb?v=kid71", import.meta.url).href);
+  const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/manta-rest.glb?v=kid72", import.meta.url).href);
   return (id, options = {}) => {
     if (id !== "manta") throw Error("Not loaded: " + id);
     return createManta(options, asset);

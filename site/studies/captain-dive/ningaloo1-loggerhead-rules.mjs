@@ -1,6 +1,6 @@
 // One among five was another kind of turtle: a loggerhead pushes with one front flipper after the other. Only numbers and words.
-import { crawl } from "./ningaloo-shore-tracks.mjs?v=kid71";
-import { seed } from "./ningaloo-shore.mjs?v=kid71";
+import { crawl } from "./ningaloo-shore-tracks.mjs?v=kid72";
+import { seed } from "./ningaloo-shore.mjs?v=kid72";
 
 const PLACES = [-12.6, -6.3, 0, 6.3, 12.6], SHAPES = ["turn", "wander", "nest", "dig", "turn"];
 export function mixedTracks(salt = 0) {

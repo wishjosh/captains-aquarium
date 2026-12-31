@@ -2,20 +2,20 @@
 // the place, the scene opens behind it, the talks lie over the scene while it waits, and what was met goes into the notebook. Between two scenes, and for
 // whoever leaves one, there is the coast (ningaloo-frame-coast.mjs): from it a scene is taken up again, and after the last every one can be done again.
 // Which file plays a scene, and where in it the talks lie, is said in ningaloo-frame-scenes.mjs.
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid71";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid71";
-import { enableTap } from "./sea-cover.mjs?v=kid71";
-import { seaShell } from "./sea-shell.mjs?v=kid71";
-import { ningalooTalk } from "./ningaloo-frame-talk.mjs?v=kid71";
-import { ningalooCoast } from "./ningaloo-frame-coast.mjs?v=kid71";
-import { ningalooPortraits } from "./ningaloo-frame-studio.mjs?v=kid71";
-import { markPicture } from "./ningaloo-frame-pictures.mjs?v=kid71";
-import { cardOf, mapPage, ningalooNote } from "./ningaloo-note.mjs?v=kid71";
-import { atMoment, files } from "./ningaloo-frame-scenes.mjs?v=kid71";
-import { morganPicture } from "./ningaloo-photo.mjs?v=kid71";
-import { marianaKey, finished as marianaOver, normalize as normalizeMariana } from "./mariana-record.mjs?v=kid71";
-import { asides, book as words, moments, months, names, offers, places, prologue, talks, tasks, times } from "./ningaloo-words.mjs?v=kid71";
-import * as R from "./ningaloo-rules.mjs?v=kid71";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid72";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid72";
+import { enableTap } from "./sea-cover.mjs?v=kid72";
+import { seaShell } from "./sea-shell.mjs?v=kid72";
+import { ningalooTalk } from "./ningaloo-frame-talk.mjs?v=kid72";
+import { ningalooCoast } from "./ningaloo-frame-coast.mjs?v=kid72";
+import { ningalooPortraits } from "./ningaloo-frame-studio.mjs?v=kid72";
+import { markPicture } from "./ningaloo-frame-pictures.mjs?v=kid72";
+import { cardOf, mapPage, ningalooNote } from "./ningaloo-note.mjs?v=kid72";
+import { atMoment, files } from "./ningaloo-frame-scenes.mjs?v=kid72";
+import { morganPicture } from "./ningaloo-photo.mjs?v=kid72";
+import { marianaKey, finished as marianaOver, normalize as normalizeMariana } from "./mariana-record.mjs?v=kid72";
+import { asides, book as words, moments, months, names, offers, places, prologue, talks, tasks, times } from "./ningaloo-words.mjs?v=kid72";
+import * as R from "./ningaloo-rules.mjs?v=kid72";
 
 const $ = id => document.getElementById(id), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, wait = ms => new Promise(done => setTimeout(done, ms));
 const audio = new CaptureAudio(), portrait = ningalooPortraits(), HOME = "ningaloo.html";

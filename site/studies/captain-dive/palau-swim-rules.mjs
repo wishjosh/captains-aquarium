@@ -1,7 +1,7 @@
 // Swimming on the lake: the same thumb, turn and stroke clock as in Okinawa, but he lies on the water and keeps his way.
 // One short pull is one stroke and a long glide. A held pull strokes again and again.
-import { SHORT } from "./kid-stroke.mjs?v=kid71";
-import { STROKE } from "./palau-values.mjs?v=kid71";
+import { SHORT } from "./kid-stroke.mjs?v=kid72";
+import { STROKE } from "./palau-values.mjs?v=kid72";
 
 export const STEP = 1 / 120;
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));

@@ -1,5 +1,5 @@
-import { filmed } from "./far-animals.mjs?v=kid71";
-import { farStore, stage } from "./far-gate.mjs?v=kid71";
+import { filmed } from "./far-animals.mjs?v=kid72";
+import { farStore, stage } from "./far-gate.mjs?v=kid72";
 
 const slots = [["ship","배 밑"],["turtle","바다거북"],["dolphin","남방큰돌고래"]];
 export const farMemo = "큰 배를 고쳐 더 먼 바다로 나갔다. 바다거북과 남방큰돌고래를 떨어져서 만났다.";
@@ -13,7 +13,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="far-tank.css"]')) return;
   const sheet=make("link");
   sheet.rel="stylesheet";
-  sheet.href="far-tank.css?v=kid71";
+  sheet.href="far-tank.css?v=kid72";
   document.head.append(sheet);
 }
 // The page after chapter 4 in the shared notebook, once the voyage is over.
@@ -124,7 +124,7 @@ export function connectFarTank() {
     close.onclick=()=>dialog.close();
     document.body.append(dialog);
     dialog.showModal();
-    const {digitalTank}=await import("./far-exhibit.mjs?v=kid71");
+    const {digitalTank}=await import("./far-exhibit.mjs?v=kid72");
     if (!dialog.open) { dialog.remove(); return; }
     display=digitalTank(screen,{ onSelect(kind) {
       dialog.classList.toggle("with-card",!!kind);

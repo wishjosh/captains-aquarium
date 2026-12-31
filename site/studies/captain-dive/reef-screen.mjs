@@ -1,26 +1,26 @@
 // The page around the sea: the cover, the deck's dressing, the picture, the stick's place,
 // pausing, and the screen for a lost connection.
-import { SEASON } from "./reef-season.mjs?v=kid71";
-import { dress } from "./reef-guide-view.mjs?v=kid71";
-import { bindSettings, clearJourney } from "./reef-settings.mjs?v=kid71";
-import { lessons } from "./reef-talk.mjs?v=kid71";
-import { entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid71";
-import { edgeFrame } from "./reef-edge.mjs?v=kid71";
-import { reefSizes } from "./reef-size.mjs?v=kid71";
-import { GROUPER_ID } from "./reef-grouper.mjs?v=kid71";
-import { stickCenter } from "./reef-controls.mjs?v=kid71";
-import { BOAT, CAPTAIN, RETURN, fitIntro } from "./reef-motion.mjs?v=kid71";
-import { story, LARGE, giftScale, tremble } from "./reef-story.mjs?v=kid71";
-import { sea, hunt, tips, hand, chapters, gift, task } from "./reef-state.mjs?v=kid71";
-import { chapter, sessionOnly, restoreTrial, urlQuery, habitsTrial } from "./reef-record.mjs?v=kid71";
+import { SEASON } from "./reef-season.mjs?v=kid72";
+import { dress } from "./reef-guide-view.mjs?v=kid72";
+import { bindSettings, clearJourney } from "./reef-settings.mjs?v=kid72";
+import { lessons } from "./reef-talk.mjs?v=kid72";
+import { entryLayout, bindIntroReview } from "./reef-entry.mjs?v=kid72";
+import { edgeFrame } from "./reef-edge.mjs?v=kid72";
+import { reefSizes } from "./reef-size.mjs?v=kid72";
+import { GROUPER_ID } from "./reef-grouper.mjs?v=kid72";
+import { stickCenter } from "./reef-controls.mjs?v=kid72";
+import { BOAT, CAPTAIN, RETURN, fitIntro } from "./reef-motion.mjs?v=kid72";
+import { story, LARGE, giftScale, tremble } from "./reef-story.mjs?v=kid72";
+import { sea, hunt, tips, hand, chapters, gift, task } from "./reef-state.mjs?v=kid72";
+import { chapter, sessionOnly, restoreTrial, urlQuery, habitsTrial } from "./reef-record.mjs?v=kid72";
 import {
   $, cover, canvas, chart, enableTap, deckName, stick, card, tools, tankTool, noteTool, boatReturn, keys, holdButton, ui, boatRoute,
   steering, guideBox, noteBook, over, strip,
-} from "./reef-page.mjs?v=kid71";
-import { baitOn, releaseHold, endDuel } from "./reef-collect.mjs?v=kid71";
-import { refreshGuide, openNote, openTank } from "./reef-task.mjs?v=kid71";
-import { returnToBoat } from "./reef-trip.mjs?v=kid71";
-import { loadChapter } from "./reef-chapters.mjs?v=kid71";
+} from "./reef-page.mjs?v=kid72";
+import { baitOn, releaseHold, endDuel } from "./reef-collect.mjs?v=kid72";
+import { refreshGuide, openNote, openTank } from "./reef-task.mjs?v=kid72";
+import { returnToBoat } from "./reef-trip.mjs?v=kid72";
+import { loadChapter } from "./reef-chapters.mjs?v=kid72";
 
 export const SEAL_SECONDS = 0.8, GIFT_SEAL_SECONDS = 1.4;
 export function showIntro(visible) {

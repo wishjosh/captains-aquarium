@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
-import { animalsOf, lost, seas } from "../site/studies/captain-dive/check-life.mjs?v=kid71";
-import { byName, groups, items, lifeGroup, listItem, placeName, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid71";
-import { fixText, readMarks } from "../site/studies/captain-dive/check-marks.mjs?v=kid71";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid71";
-import { filmed } from "../site/studies/captain-dive/far-animals.mjs?v=kid71";
-import { reefWords } from "../site/studies/captain-dive/palau2-words.mjs?v=kid71";
+import { animalsOf, lost, seas } from "../site/studies/captain-dive/check-life.mjs?v=kid72";
+import { byName, groups, items, lifeGroup, listItem, placeName, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid72";
+import { fixText, readMarks } from "../site/studies/captain-dive/check-marks.mjs?v=kid72";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid72";
+import { filmed } from "../site/studies/captain-dive/far-animals.mjs?v=kid72";
+import { reefWords } from "../site/studies/captain-dive/palau2-words.mjs?v=kid72";
 
 const game = new URL("../site/studies/captain-dive/", import.meta.url), files = readdirSync(game).filter(name => /\.(?:mjs|html|css)$/u.test(name)), read = name => readFileSync(new URL(name, game), "utf8");
 const plain = name => name.replaceAll("\u200b", ""), textOf = ({ text }) => text.map(line => Array.isArray(line) ? line[1] : line);
@@ -16,7 +16,7 @@ async function cardLists() {
   const found = [];
   for (const name of files.filter(name => /-(?:rules|words)\.mjs$/u.test(name))) {
     if (!/^export const (?:species\d*|KINDS|cards\d*) = /mu.test(read(name))) continue;
-    const module = await import(new URL(name + "?v=kid71", game).href);
+    const module = await import(new URL(name + "?v=kid72", game).href);
     for (const [key, value] of Object.entries(module)) if (/^(?:species\d*|KINDS|cards\d*)$/u.test(key) && !Array.isArray(value) && Object.values(value).every(card => card?.name || card?.text)) found.push({ name, key, value });
   }
   return found;

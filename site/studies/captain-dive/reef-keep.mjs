@@ -1,24 +1,24 @@
 // Carrying the captain's record to another phone: one file out, one file in.
 // Only the journey's own keys travel, Jeju's and those of the seas after it, and every value passes the reader the game itself uses.
 // Nothing here touches the page. A store is handed in; the file never leaves the phone by itself.
-import { isRecordName, journeyResetKey } from "./reef-settings.mjs?v=kid71";
-import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid71";
-import { initialRecord } from "./reef-motion.mjs?v=kid71";
-import { normalizeGuide } from "./reef-guide.mjs?v=kid71";
-import { storedProgress } from "./reef-compare.mjs?v=kid71";
-import { normalizeRestore } from "./reef-restore-state.mjs?v=kid71";
-import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid71";
-import { normalizeUrchin } from "./urchin-rules.mjs?v=kid71";
-import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid71";
-import { collectionProgress } from "./reef-species.mjs?v=kid71";
-import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid71";
+import { isRecordName, journeyResetKey } from "./reef-settings.mjs?v=kid72";
+import { chapterOf, chapters, jejuProgress, keys, readRecords, steps } from "./jeju-rules.mjs?v=kid72";
+import { initialRecord } from "./reef-motion.mjs?v=kid72";
+import { normalizeGuide } from "./reef-guide.mjs?v=kid72";
+import { storedProgress } from "./reef-compare.mjs?v=kid72";
+import { normalizeRestore } from "./reef-restore-state.mjs?v=kid72";
+import { normalizeFar, stage as farStage } from "./far-gate.mjs?v=kid72";
+import { normalizeUrchin } from "./urchin-rules.mjs?v=kid72";
+import { guests, normalizeForest, photoKey } from "./forest-rules.mjs?v=kid72";
+import { collectionProgress } from "./reef-species.mjs?v=kid72";
+import { todayKey, todayPhotoKey, subjects, normalizeToday } from "./reef-today.mjs?v=kid72";
 
-import { yearKey, normalizeYear, isYearPhoto } from "./reef-year.mjs?v=kid71";
-import { careKey, normalizeCare } from "./care-rules.mjs?v=kid71";
-import { yaeyamaKey, normalize as normalizeYaeyama, finished as yaeyamaOver } from "./yaeyama-rules.mjs?v=kid71";
-import { palauKey, normalize as normalizePalau, finished as palauOver, chapters as palauTimes, sceneOf as palauScene } from "./palau-rules.mjs?v=kid71";
-import { ningalooKey, ningalooPhotoKey, normalize as normalizeNingaloo, finished as ningalooOver, sceneOf as ningalooScene } from "./ningaloo-rules.mjs?v=kid71";
-import { marianaKey, normalize as normalizeMariana, finished as marianaOver, begun as marianaBegun } from "./mariana-record.mjs?v=kid71";
+import { yearKey, normalizeYear, isYearPhoto } from "./reef-year.mjs?v=kid72";
+import { careKey, normalizeCare } from "./care-rules.mjs?v=kid72";
+import { yaeyamaKey, normalize as normalizeYaeyama, finished as yaeyamaOver } from "./yaeyama-rules.mjs?v=kid72";
+import { palauKey, normalize as normalizePalau, finished as palauOver, chapters as palauTimes, sceneOf as palauScene } from "./palau-rules.mjs?v=kid72";
+import { ningalooKey, ningalooPhotoKey, normalize as normalizeNingaloo, finished as ningalooOver, sceneOf as ningalooScene } from "./ningaloo-rules.mjs?v=kid72";
+import { marianaKey, normalize as normalizeMariana, finished as marianaOver, begun as marianaBegun } from "./mariana-record.mjs?v=kid72";
 
 export const fileApp = "captain-aquarium-jeju-record";
 export const fileVersion = 1;

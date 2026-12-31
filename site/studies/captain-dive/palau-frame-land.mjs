@@ -1,14 +1,14 @@
 // Where Palau's own page stands between the scenes: the grandmother's boat, over the sea grass or over the deep water off the reef, and the
 // sand beside it. The meadow, its water and its light are those of the sandfish scenes, so that a talk and what follows it are one place.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { shadow, shallows } from "./palau1-meadow.mjs?v=kid71";
-import { stones } from "./palau1-grass-rules.mjs?v=kid71";
-import { builder } from "./reef-boat.mjs?v=kid71";
-import { dinghyHull } from "./reef-dinghy.mjs?v=kid71";
-import { lantern } from "./yaeyama3-lantern.mjs?v=kid71";
-import { paint } from "./palette.mjs?v=kid71";
-import { clear } from "./palau-frame-view.mjs?v=kid71";
-import { newStance, stand as standing } from "./palau-friend-rules.mjs?v=kid71";
+import { shadow, shallows } from "./palau1-meadow.mjs?v=kid72";
+import { stones } from "./palau1-grass-rules.mjs?v=kid72";
+import { builder } from "./reef-boat.mjs?v=kid72";
+import { dinghyHull } from "./reef-dinghy.mjs?v=kid72";
+import { lantern } from "./yaeyama3-lantern.mjs?v=kid72";
+import { paint } from "./palette.mjs?v=kid72";
+import { clear } from "./palau-frame-view.mjs?v=kid72";
+import { newStance, stand as standing } from "./palau-friend-rules.mjs?v=kid72";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), P = Math.PI;
 const WATER = .55, SIZE = [2.15, 1.7, 1.62], SHORE = { x: 0, z: 5.7 }, DECK = WATER + .08 * SIZE[1];

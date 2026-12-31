@@ -1,28 +1,28 @@
 // The beach as a place to walk and work in: the picture over the whole of its host, the captain on his feet with the same pad under the thumb as in
 // Okinawa's walks, one line of words, the finger that shows how, and everything given back when it is closed. A scene on it only says what a finger
 // that comes down takes hold of; whatever it does not want walks the captain.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid71";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid71";
-import { createShore, T, LOOK } from "./ningaloo-shore-view.mjs?v=kid71";
-import { SHORE, height, shoreGround, wash } from "./ningaloo-shore.mjs?v=kid71";
-import { shoreSound } from "./ningaloo-shore-sound.mjs?v=kid71";
-import { KidCaptain } from "./kid-captain.mjs?v=kid71";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid71";
-import { WALK, drawn, newWalker, walk, walkIntent } from "./harbor-rules.mjs?v=kid71";
-import { landBody, newTurn, stepTurn, TURN } from "./land-body.mjs?v=kid71";
-import { shallowSteps } from "./shallow-steps.mjs?v=kid71";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid71";
-import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid71";
-import { pullVibration } from "./far-pull-rules.mjs?v=kid71";
-import "./button.mjs?v=kid71";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid72";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid72";
+import { createShore, T, LOOK } from "./ningaloo-shore-view.mjs?v=kid72";
+import { SHORE, height, shoreGround, wash } from "./ningaloo-shore.mjs?v=kid72";
+import { shoreSound } from "./ningaloo-shore-sound.mjs?v=kid72";
+import { KidCaptain } from "./kid-captain.mjs?v=kid72";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid72";
+import { WALK, drawn, newWalker, walk, walkIntent } from "./harbor-rules.mjs?v=kid72";
+import { landBody, newTurn, stepTurn, TURN } from "./land-body.mjs?v=kid72";
+import { shallowSteps } from "./shallow-steps.mjs?v=kid72";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid72";
+import { finger as drawnFinger } from "./gesture-finger.mjs?v=kid72";
+import { pullVibration } from "./far-pull-rules.mjs?v=kid72";
+import "./button.mjs?v=kid72";
 
 export { T, LOOK };
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
-const rigFile = new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid71", import.meta.url).href;
+const rigFile = new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid72", import.meta.url).href;
 const words = { leave: "돌아가기" };
 
 function sheet() {
-  const href = "ningaloo-shore.css?v=kid71", address = new URL(href, import.meta.url).href;
+  const href = "ningaloo-shore.css?v=kid72", address = new URL(href, import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === address)) return Promise.resolve();
   const link = document.createElement("link");
   link.rel = "stylesheet";

@@ -1,6 +1,6 @@
 // What lies over the sea of a page: the sheet with its keys, the paper that hides a jump, the curtain between two times with its wait
 // for the connection, and the hand scenes. Yaeyama and Palau share them; each page says what waits meanwhile.
-import { retrySceneLoad, sceneModule } from "./yaeyama-load.mjs?v=kid71";
+import { retrySceneLoad, sceneModule } from "./yaeyama-load.mjs?v=kid72";
 
 export const wait = ms => new Promise(done => setTimeout(done, ms));
 // A touch that ends on a button is a press even while another finger rests on the sea.

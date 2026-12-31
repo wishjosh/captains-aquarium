@@ -9,7 +9,7 @@ globalThis.document ??= { ...stub, documentElement: { style: {}, classList: { ad
 if (saved === undefined) globalThis.location = { href: "file:///x", search: "" };
 globalThis.matchMedia ??= () => ({ matches: false });
 globalThis.addEventListener ??= () => {};
-const v = "?v=kid71", dir = "../site/studies/captain-dive/", { GLTFLoader } = await import("../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js" + v);
+const v = "?v=kid72", dir = "../site/studies/captain-dive/", { GLTFLoader } = await import("../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js" + v);
 const T = await import("../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1");
 const load = name => import(dir + name + ".mjs" + v);
 const [S, S2, S4, L5, L3, H3] = await Promise.all(["yaeyama-sea", "yaeyama2-sea", "yaeyama4-sea", "yaeyama5-land", "yaeyama3-land", "yaeyama3-habits"].map(load));

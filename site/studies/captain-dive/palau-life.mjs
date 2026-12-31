@@ -1,13 +1,13 @@
 // +Z forward, +Y up. Share the clip, never a live animal's geometry or playback state.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid71";
-import { sceneLoadOnce } from "./yaeyama-load.mjs?v=kid71";
-import { fish, makeFish } from "./palau-life-fish.mjs?v=kid71";
-import { makeCucumber } from "./palau-life-cucumber.mjs?v=kid71";
-import { makeAnemone, makeMoon } from "./palau-life-lake.mjs?v=kid71";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid72";
+import { sceneLoadOnce } from "./yaeyama-load.mjs?v=kid72";
+import { fish, makeFish } from "./palau-life-fish.mjs?v=kid72";
+import { makeCucumber } from "./palau-life-cucumber.mjs?v=kid72";
+import { makeAnemone, makeMoon } from "./palau-life-lake.mjs?v=kid72";
 
 const local = { cucumber: makeCucumber, anemone: makeAnemone, moonjelly: makeMoon };
 const loadRig = sceneLoadOnce(() => new GLTFLoader().loadAsync(
-  new URL("../faceted-habitat/assets/RedSnapper-source.glb?v=kid71", import.meta.url).href
+  new URL("../faceted-habitat/assets/RedSnapper-source.glb?v=kid72", import.meta.url).href
 ));
 
 export async function loadPalauLife(ids) {

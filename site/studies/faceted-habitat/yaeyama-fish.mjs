@@ -3,10 +3,10 @@
 // lines, the way seasonal-fish-models.mjs does for Jeju's. Nose +Z, up +Y, like every fish of the game.
 // Colours come in from captain-dive/palette.mjs (okinawaLife).
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {createRockBream} from './rock-bream-model.mjs?v=kid71';
-import {colourSnapper} from './snapper-appearance.mjs?v=kid71';
-import {createCoastalSchool} from './coastal-fish-school.mjs?v=kid71';
-import {createSeasonalFish} from './seasonal-fish-models.mjs?v=kid71';
+import {createRockBream} from './rock-bream-model.mjs?v=kid72';
+import {colourSnapper} from './snapper-appearance.mjs?v=kid72';
+import {createCoastalSchool} from './coastal-fish-school.mjs?v=kid72';
+import {createSeasonalFish} from './seasonal-fish-models.mjs?v=kid72';
 
 const Y0=-.020,Y1=.0225,SPAN=Y1-Y0;
 // Body stations, snout 0 to tail base 1; the lines are in thousandths of the source unit (the snapper is 51.6 long).

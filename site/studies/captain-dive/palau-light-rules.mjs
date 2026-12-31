@@ -2,10 +2,10 @@
 // stop before the shade, keep a little room about each, and find the sun again after a stir. Here the sun is in the hand: it goes round the
 // room, and once round is a day. Nothing is counted, nothing is won, and the record is only read. No page, no drawing.
 // The room is a round, X to the right and Y up, R from its middle to its rim. The sun rises at the right, stands highest at the top.
-import { newFlock, stepFlock, phaseOf } from "./palau-flock-rules.mjs?v=kid71";
-import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid71";
-import { beforeShade } from "./palau-lake.mjs?v=kid71";
-import { ease } from "./yaeyama-sea.mjs?v=kid71";
+import { newFlock, stepFlock, phaseOf } from "./palau-flock-rules.mjs?v=kid72";
+import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid72";
+import { beforeShade } from "./palau-lake.mjs?v=kid72";
+import { ease } from "./yaeyama-sea.mjs?v=kid72";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const mix = (a, b, t) => a + (b - a) * t;

@@ -1,8 +1,8 @@
 // How the people of Palau keep Jin company, reckoned without a page and without a drawing. On the sand and in the boat they look first and turn after,
 // and they never come to a stop looking past him. In the lake Sils swims beside him, by strokes of her own.
-import { newSwimmer, swimOn, stirs } from "./palau-swim-rules.mjs?v=kid71";
-import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid71";
-import { halfWidth, middle, keepAfloat } from "./palau-lake.mjs?v=kid71";
+import { newSwimmer, swimOn, stirs } from "./palau-swim-rules.mjs?v=kid72";
+import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid72";
+import { halfWidth, middle, keepAfloat } from "./palau-lake.mjs?v=kid72";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), { abs, hypot, sign, PI } = Math;
 export const near = a => Math.atan2(Math.sin(a), Math.cos(a));

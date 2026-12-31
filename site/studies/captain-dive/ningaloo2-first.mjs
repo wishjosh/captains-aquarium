@@ -1,11 +1,11 @@
 // The first meeting with the whale shark: looking round a body too big for one look. No list and no arrow; the small pictures at the foot of the screen come only once a thing has been seen.
 //   open(host, { pattern = VISITOR, reduced, again, audio, onDone, onLeave, onMoment }) -> { close(), state }
 //   onDone({ seen: [ids], brightened, partings }). Moments: "drop" before he may swim, "onward" once it has gone ahead, with the result as its second value.
-import { swimStage, smooth, toward } from "./ningaloo-swim.mjs?v=kid71";
-import { newOuting, drop, stepOuting, steer, boatSide } from "./ningaloo-outing.mjs?v=kid71";
-import { iconOf } from "./ningaloo-icons.mjs?v=kid71";
-import { VISITOR } from "./ningaloo-cast.mjs?v=kid71";
-import { words } from "./ningaloo-words.mjs?v=kid71";
+import { swimStage, smooth, toward } from "./ningaloo-swim.mjs?v=kid72";
+import { newOuting, drop, stepOuting, steer, boatSide } from "./ningaloo-outing.mjs?v=kid72";
+import { iconOf } from "./ningaloo-icons.mjs?v=kid72";
+import { VISITOR } from "./ningaloo-cast.mjs?v=kid72";
+import { words } from "./ningaloo-words.mjs?v=kid72";
 
 export async function open(host, { pattern = VISITOR, reduced = false, again = false, audio, onDone, onLeave, onMoment } = {}) {
   const says = words.first, stage = await swimStage(host, { name: says.name, reduced, audio, pattern, onLeave }), { look, him, say, once, sound } = stage;

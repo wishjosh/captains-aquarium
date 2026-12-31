@@ -1,9 +1,9 @@
 // The red snappers and the humphead wrasses of the outer reef as they are seen: the models of palau-life-fish.mjs, moved by the rules of
 // palau2-rules.mjs. Every wrasse is made to be known again: its length, the height of its brow, the lines about its mouth, its tint.
-import { loadPalauLife } from "./palau-life.mjs?v=kid71";
-import { T } from "./yaeyama-hands-stage.mjs?v=kid71";
-import { paint } from "./palette.mjs?v=kid71";
-import { clear } from "./palau2-rules.mjs?v=kid71";
+import { loadPalauLife } from "./palau-life.mjs?v=kid72";
+import { T } from "./yaeyama-hands-stage.mjs?v=kid72";
+import { paint } from "./palette.mjs?v=kid72";
+import { clear } from "./palau2-rules.mjs?v=kid72";
 
 const tone = hex => ({ value: new T.Color(hex) });
 export async function reefFish(reef, scene, ids = ["wrasse", "snapper"]) {

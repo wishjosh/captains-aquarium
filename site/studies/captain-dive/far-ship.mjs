@@ -1,5 +1,5 @@
-import { blade, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid71";
-import { paint as tone } from "./palette.mjs?v=kid71";
+import { blade, marker, meshBuilder, modelMaterial } from "./far-mesh.mjs?v=kid72";
+import { paint as tone } from "./palette.mjs?v=kid72";
 
 const assets = new WeakMap();
 const PROPELLER = [-6.90,-1.84,0];

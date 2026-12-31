@@ -1,10 +1,10 @@
 // A line from the bow to a floating mooring, over a living reef.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid71";
-import { closeCoral, colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid71";
-import { clamp, mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid71";
-import { crossing, distance, eyeAt, haul, newLine } from "./yaeyama3-hands-rules.mjs?v=kid71";
-import { dinghyHull } from "./reef-dinghy.mjs?v=kid71";
-import { paint } from "./palette.mjs?v=kid71";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid72";
+import { closeCoral, colour, pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid72";
+import { clamp, mix, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid72";
+import { crossing, distance, eyeAt, haul, newLine } from "./yaeyama3-hands-rules.mjs?v=kid72";
+import { dinghyHull } from "./reef-dinghy.mjs?v=kid72";
+import { paint } from "./palette.mjs?v=kid72";
 
 const words = {
   hook: "고리가 올라오면 갈고리를 걸어요.", slip: "고리가 올라올 때 다시 걸어요.",

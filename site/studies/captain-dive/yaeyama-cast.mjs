@@ -1,16 +1,16 @@
 // Who and what is about in the weir besides the captain: the animals drawn from the rules of yaeyama-habits.mjs,
 // Nagi, and the few things a scene needs (the mark on the floor, the wrapping bubble, the sand a goatfish stirs up, the bowl).
-import { T, LOOK } from "./yaeyama-view.mjs?v=kid71";
-import { loadReefModels } from "./reef-fish.mjs?v=kid71";
-import { reefSizes } from "./reef-size.mjs?v=kid71";
-import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid71";
-import { createTurtle } from "./far-turtle.mjs?v=kid71";
-import { paint } from "./palette.mjs?v=kid71";
-import { makeBreath } from "./reef-world.mjs?v=kid71";
-import { headingTo, turnRound, TURN } from "./yaeyama-heed.mjs?v=kid71";
-import { loadLife } from "./yaeyama-life.mjs?v=kid71";
-import { bottom, depthAt, solids, FISH, NOOKS, PLACES, POOL, POSTS, TIDE, fishAt, seed } from "./yaeyama-sea.mjs?v=kid71";
-import * as H from "./yaeyama-habits.mjs?v=kid71";
+import { T, LOOK } from "./yaeyama-view.mjs?v=kid72";
+import { loadReefModels } from "./reef-fish.mjs?v=kid72";
+import { reefSizes } from "./reef-size.mjs?v=kid72";
+import { createCoastalSchool } from "../faceted-habitat/coastal-fish-school.mjs?v=kid72";
+import { createTurtle } from "./far-turtle.mjs?v=kid72";
+import { paint } from "./palette.mjs?v=kid72";
+import { makeBreath } from "./reef-world.mjs?v=kid72";
+import { headingTo, turnRound, TURN } from "./yaeyama-heed.mjs?v=kid72";
+import { loadLife } from "./yaeyama-life.mjs?v=kid72";
+import { bottom, depthAt, solids, FISH, NOOKS, PLACES, POOL, POSTS, TIDE, fishAt, seed } from "./yaeyama-sea.mjs?v=kid72";
+import * as H from "./yaeyama-habits.mjs?v=kid72";
 
 export const SHOAL_COUNT = 20;
 const TURTLE = 1.55, SHADE = .2;
