@@ -41,7 +41,6 @@
       <div class="step-title">
         <span id="position"></span>
         <strong id="step-name"></strong>
-        <span id="finished" role="status" hidden>이 부분은 끝났어요</span>
       </div>
       <button type="button" id="next" class="key quiet-key compact">다음 ▶</button>
       <div class="actions">
@@ -52,7 +51,7 @@
         <button type="button" id="hide-bar" class="key quiet-key compact">줄 숨기기</button>
       </div>
       <section id="note" aria-label="고칠 점 적기" hidden>
-        <label for="note-text">무엇을 고칠까요?</label>
+        <label for="note-text" id="note-target"></label>
         <textarea id="note-text" rows="3" placeholder="예: 할아버지 말이 너무 길어요"></textarea>
         <div class="note-actions">
           <button type="button" id="unmark" class="key quiet-key compact">표시와 글 지우기</button>
@@ -62,6 +61,18 @@
     </header>
     <button type="button" id="handle" class="key quiet-key compact" aria-label="점검 줄 보이기" hidden>⌄ 점검</button>
     <div id="game"></div>
+    <section id="finished" hidden aria-labelledby="review-name">
+      <div class="review-card">
+        <p id="review-status" role="status"></p>
+        <h2 id="review-name" tabindex="-1"></h2>
+        <p id="review-feedback" hidden></p>
+        <div class="review-actions">
+          <button type="button" class="key sky compact" id="review-fix">고칠 점 적기</button>
+          <button type="button" class="key sky compact" id="review-again">다시 점검</button>
+        </div>
+        <button type="button" class="key primary compact" id="review-next"></button>
+      </div>
+    </section>
   </main>
 </body>
 </html>

@@ -9,6 +9,8 @@ const titleOf = it => it.title ?? it.name;
 const hash = name => "#" + encodeURIComponent(name);
 const linkTo = name => "check.html" + hash(name);
 let last, active, frame, records, watcher, completed, prepared, seenTalk;
+let nextItem, seenPanel, feedbackTimer;
+const itemLabel = it => placeName(it) + " · " + it.order + "번 · " + titleOf(it);
 let kept = readMarks(null, edition, []);
 try { kept = readMarks(localStorage.getItem(markKey), edition, items.map(it => it.name), playsAs); }
 catch { /* Marks still work for the current visit. */ }
@@ -51,11 +53,15 @@ function tabs(parent, options, selected, select) {
 }
 function clearFrame() {
   clearInterval(watcher);
+  clearTimeout(feedbackTimer);
+  feedbackTimer = null;
+  const old = frame;
+  frame = null;
   life?.room?.close();
   life = null;
-  frame?.remove();
+  old?.remove();
   $("game").replaceChildren();
-  frame = records = null;
+  records = null;
 }
 
 // ---- The animals ----
@@ -117,6 +123,8 @@ function meet(it) {
 
 function list(restoreFocus = false) {
   active = null;
+  $("finished").hidden = true;
+  $("game").hidden = false;
   const alive = place.chapter[place.stage] === lifeGroup(place.stage);
   if (alive) {
     lifePage(place.stage).room?.rest();
@@ -229,7 +237,8 @@ function refreshBar() {
   const total = items.filter(it => it.group === active.group).length;
   $("position").textContent = place + " " + active.order + "/" + total;
   $("step-name").textContent = titleOf(active);
-  $("finished").hidden = !completed;
+  $("note-target").textContent = itemLabel(active);
+  $("review-fix").textContent = notes[active.name]?.trim() ? "메모 확인·수정" : "고칠 점 적기";
   $("next").classList.toggle("finished", completed && !$("next").disabled);
   for (const action of ["good", "fix"]) $(action).setAttribute("aria-pressed", String(marks[active.name] === action));
 }
@@ -307,6 +316,52 @@ function exposed(view) {
   if (doc.readyState !== "loading" && !view.contentWindow.captainPractice) return true;
   return [...doc.querySelectorAll("iframe")].some(exposed);
 }
+// The practice frame can advance on its own, including while a note is open.
+// Keep the reviewed item and its address until the reviewer explicitly leaves.
+function stopHere(owner, left = false, feedback = "") {
+  if (owner !== frame || !active || completed || life) return;
+  completed = true;
+  clearFrame();
+  $("bar").hidden = false;
+  $("handle").hidden = true;
+  $("hide-bar").hidden = true;
+  $("game").hidden = true;
+  $("review-status").textContent = placeName(active) + " · " + active.order + "번 · " + (left ? "여기서 점검을 멈췄어요" : "이 부분은 끝났어요");
+  $("review-name").textContent = titleOf(active);
+  $("review-feedback").textContent = feedback;
+  $("review-feedback").hidden = !feedback;
+  $("review-next").textContent = nextItem ? "다음  ›  " + itemLabel(nextItem) : "목록으로 돌아가기";
+  $("finished").hidden = false;
+  $("finished").scrollTop = 0;
+  refreshBar();
+  if ($("note").hidden) $("review-name").focus({ preventScroll: true });
+}
+
+function checkBoundary(it, owner, doc) {
+  if (!it || completed || owner !== frame || life || feedbackTimer) return;
+  if (it.untilClosed) {
+    if (doc.querySelector(it.untilClosed + "[open]")) seenPanel = true;
+    else if (seenPanel) stopHere(owner);
+    return;
+  }
+  const line = talkLine(doc);
+  if (it.talk && line === pastEntry(it.talk).first) seenTalk = true;
+  const nextTalk = it.talk === "dolphinGrandpa" && line === pastEntry("dolphinMorgan").first;
+  const finishedTalk = it.endOnTalk && seenTalk && (!line || nextTalk);
+  if (!finishedTalk && !it.done?.(records)) return;
+  // A radio is saved when it opens. Let the reviewer read and dismiss it.
+  if (it.waitForCall && doc.querySelector("#reef-call[open]")) return;
+  const message = it.feedback && doc.querySelector(it.feedback);
+  if (message && shown(message) && message.textContent.trim()) {
+    const copy = message.cloneNode(true);
+    copy.querySelectorAll("button").forEach(button => button.remove());
+    const words = [...copy.childNodes].map(node => node.textContent.trim()).filter(Boolean).join(" ");
+    owner.inert = true;
+    owner.blur();
+    feedbackTimer = setTimeout(() => stopHere(owner, false, words), 2200);
+  } else stopHere(owner);
+}
+
 function watch(it, owner) {
   if (owner !== frame) return;
   const doc = frame.contentDocument;
@@ -323,15 +378,7 @@ function watch(it, owner) {
   if (life) { if (it) positionHandle(doc); return; }
   if (!prepared) entryStep(doc, it);
   positionHandle(doc);
-  if (completed) return;
-  const line = talkLine(doc);
-  if (it.talk && line === pastEntry(it.talk).first) seenTalk = true;
-  const nextTalk = it.talk === "dolphinGrandpa" && line === pastEntry("dolphinMorgan").first;
-  const finishedTalk = it.endOnTalk && seenTalk && (!line || nextTalk);
-  if (finishedTalk || it.done?.(records)) {
-    completed = true;
-    refreshBar();
-  }
+  checkBoundary(it, owner, doc);
 }
 
 async function open(it) {
@@ -346,14 +393,18 @@ async function open(it) {
   $("list").hidden = true;
   $("practice").hidden = false;
   $("practice").classList.remove("behind");
-  prepared = completed = seenTalk = false;
+  prepared = completed = seenTalk = seenPanel = false;
+  $("finished").hidden = true;
+  $("game").hidden = false;
+  $("hide-bar").hidden = false;
   // Fish encounters remain reachable in sequence without repeating their cards in the stage list.
   const ordered = items.filter(other => stageOf(other) === place.stage && (from || visible(other)));
   const index = ordered.indexOf(it);
   $("previous").disabled = index === 0;
-  $("next").disabled = index === ordered.length - 1;
+  nextItem = ordered[index + 1];
+  $("next").disabled = !nextItem;
   $("previous").onclick = () => choose(ordered[index - 1]);
-  $("next").onclick = () => choose(ordered[index + 1]);
+  $("next").onclick = () => { if (nextItem) choose(nextItem); };
   refreshBar();
   if (it.life) {
     const mine = lifePage(place.stage), room = await mine.ready;
@@ -364,12 +415,17 @@ async function open(it) {
   const owner = document.createElement("iframe");
   frame = owner;
   owner.name = "captain-check";
-  owner.title = it.name;
+  owner.title = titleOf(it);
   if (it.farPicture) owner.dataset.farPicture = "1";
   if (it.enter === "#start") owner.dataset.dive = "1";
   const assets = it.seed ? await photos().catch(() => ({})) : {};
   if (owner !== frame) return;
   records = makeRecords(it, assets);
+  // Handle links in free exploration pages too. No new game can inherit this title.
+  records.leaveCheck = () => stopHere(owner, true);
+  records.checkProgress = () => {
+    if (owner === frame && owner.contentDocument) checkBoundary(it, owner, owner.contentDocument);
+  };
   const address = new URL(it.address, location.href);
   address.searchParams.set("v", edition);
   owner.src = address.href;
@@ -377,6 +433,9 @@ async function open(it) {
   watcher = setInterval(() => watch(it, owner), 100);
 }
 
+$("review-next").onclick = () => nextItem ? choose(nextItem) : exit();
+$("review-again").onclick = () => open(active);
+$("review-fix").onclick = openNote;
 $("to-list").onclick = exit;
 $("restart").onclick = () => open(active);
 $("good").onclick = () => {
@@ -413,7 +472,7 @@ $("handle").onclick = () => {
 };
 $("copy").onclick = async () => {
   const summary = fixText(kept, items, edition, it => {
-    return [placeName(it), it.order + "번", titleOf(it), new URL(linkTo(it.name), location.href).href].join(" · ");
+    return itemLabel(it) + " · " + new URL(linkTo(it.name), location.href).href;
   });
   try {
     await navigator.clipboard.writeText(summary);

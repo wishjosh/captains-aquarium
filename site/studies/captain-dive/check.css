@@ -74,9 +74,24 @@ textarea { width: 100%; min-height: 9rem; padding: 8px; color: var(--text); back
 .step-title { text-align: center; font-size: .74rem; line-height: 1.2; }
 .step-title > * { display: block; }
 .step-title strong { font-size: .83rem; }
-#finished { color: var(--butter); }
-/* The bar keeps its height, so the game below keeps its size. */
-.step-title:has(#finished:not([hidden])) #position { display: none; }
+#finished { flex: 1; min-height: 0; display: grid; overflow: auto; padding: 12px; }
+.review-card {
+  margin: auto; width: min(100%, 26rem); text-align: center; padding: 20px 14px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--paper);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+#review-status { margin: 0; color: var(--text-soft); font-size: .86rem; }
+#review-name { font-size: 1.12rem; line-height: 1.35; margin: 5px 0 14px; }
+#review-name:focus { outline: none; }
+#review-feedback { margin: 0 0 14px; font-size: .91rem; }
+.review-actions { display: flex; gap: 8px; }
+#finished .key { margin: 0; flex: 1; min-height: 42px; white-space: normal; line-height: 1.35; }
+#finished #review-next { margin-top: 11px; width: 100%; }
+@media (max-height: 340px) {
+  #finished { padding: 6px; }
+  .review-card { padding-block: 10px; }
+  #review-name, #review-feedback { margin-bottom: 7px; }
+}
 #blocked { margin: 0; padding: 32px 24px; text-align: center; word-break: keep-all; }
 .actions { grid-column: 1 / -1; display: flex; gap: 5px; }
 #bar .key, #handle {

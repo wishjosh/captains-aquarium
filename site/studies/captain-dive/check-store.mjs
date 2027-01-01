@@ -32,10 +32,21 @@
     }
   }
 
+  // A single game action can update several keys. Inspect the final state before
+  // another tap, and retain the host's periodic check for non-storage signals.
+  let queued = false;
+  function changed() {
+    if (!records.checkProgress || queued) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      records.checkProgress();
+    });
+  }
   function storage(map) {
     const methods = {
       getItem(key) { return map.get(String(key)) ?? null; },
-      setItem(key, value) { map.set(String(key), String(value)); },
+      setItem(key, value) { map.set(String(key), String(value)); changed(); },
       removeItem(key) { map.delete(String(key)); },
       clear() { map.clear(); },
       key(index) { return Array.from(map.keys())[index >>> 0] ?? null; },
@@ -60,12 +71,20 @@
     Object.defineProperty(window, area, { configurable: false, get: () => practice });
   }
 
+  // Only the outer game page ends a check. Embedded panels may come and go.
+  const leave = frame === window && records.leaveCheck;
+  if (leave) addEventListener("pagehide", () => queueMicrotask(leave), { once: true });
   // Keep the outer list as the previous history entry while the exercise plays on.
   if (window.navigation) {
     navigation.addEventListener("navigate", event => {
       const url = new URL(event.destination.url);
       if (!["push", "replace"].includes(event.navigationType) || !event.cancelable || event.hashChange ||
           event.destination.sameDocument || event.downloadRequest !== null || event.formData || url.origin !== location.origin) return;
+      if (leave) {
+        event.preventDefault();
+        queueMicrotask(leave);
+        return;
+      }
       const next = fresh(url.href);
       if (event.navigationType === "replace" && next === url.href) return;
       event.preventDefault();
@@ -80,7 +99,13 @@
   for (const name of ["click", "auxclick"]) addEventListener(name, event => {
     const link = inner(event);
     const aside = name === "auxclick" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-    if (!link || !aside && window.navigation) return;
+    if (!link) return;
+    if (leave && !link.getAttribute("href").startsWith("#")) {
+      event.preventDefault();
+      if (name === "click") queueMicrotask(leave);
+      return;
+    }
+    if (!aside && window.navigation) return;
     event.preventDefault();
     if (name === "click") location.replace(fresh(link.href));
   });

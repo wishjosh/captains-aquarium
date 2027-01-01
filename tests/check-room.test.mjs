@@ -45,6 +45,47 @@ test("each game page installs practice storage before other scripts", () => {
   }
 });
 
+test("only a change of scene in the outer practice frame stops the check", async () => {
+  const events = {}, moves = [], writes = [];
+  const records = {
+    localStorage: new Map(), sessionStorage: new Map(),
+    leaveCheck: () => moves.push("stop"),
+    checkProgress: () => writes.push(records.localStorage.get("stage")),
+  };
+  const frame = {
+    name: "captain-check", frameElement: {}, URL, queueMicrotask,
+    parent: { captainCheckRecords: () => records },
+    location: { href: "https://game.test/check", origin: "https://game.test" },
+    navigation: { addEventListener(type, fn) { events[type] = fn; } }, addEventListener() {},
+  };
+  frame.window = frame;
+  runInNewContext(start, frame);
+  frame.localStorage.setItem("stage", "before");
+  frame.localStorage.setItem("stage", "after");
+  await Promise.resolve();
+  assert.deepEqual(writes, ["after"]);
+  const navigate = { navigationType: "push", cancelable: true, downloadRequest: null,
+    destination: { url: "https://game.test/next.html" }, preventDefault() { moves.push("blocked"); } };
+  events.navigate({ ...navigate, hashChange: true });
+  assert.deepEqual(moves, []);
+  events.navigate(navigate);
+  await Promise.resolve();
+  assert.deepEqual(moves, ["blocked", "stop"]);
+  const nested = { ...frame, name: "", parent: frame, navigation: { addEventListener(type, fn) { events[type] = fn; } } };
+  nested.window = nested;
+  runInNewContext(start, nested);
+  events.navigate({ ...navigate, navigationType: "replace" });
+  await Promise.resolve();
+  assert.deepEqual(moves, ["blocked", "stop"]);
+});
+
+test("chapter checks have a stopping point, except the map, tank and exhibitions with free navigation", () => {
+  const open = items.filter(it => !it.life && !it.done && !it.untilClosed && !it.endOnTalk);
+  assert.deepEqual(open.map(it => it.address), ["tank.html", "jeju.html?check=1", "palau-light.html", "mariana-window.html", "ningaloo-film.html"]);
+  assert.equal(items.filter(it => it.untilClosed).length, 3);
+  assert.equal(items.filter(it => it.waitForCall).length, 2);
+});
+
 test("ordinary games keep the original storage objects", () => {
   const { frame, real } = bootstrap();
   assert.equal(frame.localStorage, real.localStorage);

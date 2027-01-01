@@ -26,7 +26,9 @@ export function addPhotoSteps({ defs, play }) {
     const answered = camera.done;
     camera.done = shot(id);
     if (id === "forest") {
-      before("감태숲 사진 찍기 · 옛 그림과 비교하기").title = "감태숲 옛 그림과 비교하기";
+      const comparison = before("감태숲 사진 찍기 · 옛 그림과 비교하기");
+      comparison.title = "감태숲 옛 그림과 비교하기";
+      comparison.feedback = "#compare-writing";
       before("감태숲 사진 찍기 · 노트 확인하기").title = "감태숲 노트 확인하기";
       continue;
     }
@@ -35,7 +37,7 @@ export function addPhotoSteps({ defs, play }) {
     // Coral is the discovery outside the old notebook. It has no comparison question.
     const row = id === "coral" ? camera : after(camera, subject + " 옛 그림과 비교하기", {
       ...enter, seed: { ...seed, photoCheck: { id, mode: "compare" } },
-      verify: { selector: "#compare-prompt:not([hidden])" }, done: answered,
+      verify: { selector: "#compare-prompt:not([hidden])" }, feedback: "#compare-writing", done: answered,
     });
     after(row, subject + " 노트 확인하기", {
       ...enter, seed: { ...seed, photoCheck: { id, mode: "note" } },

@@ -95,6 +95,7 @@ function encounter(group, id, title) {
   play(group, fish.name, address, { title: title ?? fish.name + " 수집하기",
     seed: season ? { year: true, day: season === "winter" ? 3 : 2, fish: id, heard: true } : { beyond: group !== "1", practiceFish: true, fish: id },
     enter: "#start", verify: { sea: true, target: id, ...(season && { season }) },
+    ...(!season && { feedback: "#note" }),
     done: season ? over(yearKey, value => value?.sea?.[season]?.done)
       : records => records.caught === id,
   });
@@ -102,25 +103,25 @@ function encounter(group, id, title) {
 
 scene("1", "첫 화면", "reef.html", { title: "시작 화면에서 배에 오르기", verify: { image: "#entry-sea", file: "entry-sea.webp" }, done: records => !!records.embarked });
 talk("1", "할아버지와 첫 이야기", "opening", "reef.html", { title: "제주 바닷가에서 진이가 품은 궁금증", seed: { openingRange: [0, 2] }, enter: "#embark", done: over(keys.journey, value => value?.tutorial?.opening) });
-// The first screen still leads into the uninterrupted conversation.
+// Each topic begins with its own first line.
 for (const [name, from, to] of [
   ["진이 고른 까만 바위", 2, 4], ["로봇 선원 부이와 인사", 4, 6], ["바다 생물 노트 받기", 6, 9],
   ["물방울로 숨 쉬는 법", 9, 11], ["물고기를 데려오는 이유와 출발", 11, 16],
 ]) add("1", "talk", name, "reef.html", { enter: "#embark", seed: { openingRange: [from, to] },
   done: over(keys.journey, value => value?.tutorial?.opening) });
 play("1", "갑판에서 뛰어들어 첫 무전 듣기", reef, { seed: { shore: true }, enter: "#start", verify: { sea: true },
-  done: records => !!records.heardDive });
+  waitForCall: true, done: records => !!records.heardDive });
 scene("1", "앞바다에서 수집하기", reef, { title: "첫 수집 안내 보기", seed: { shore: true, approach: true }, enter: "#start", verify: { sea: true },
-  done: over(keys.journey, value => value?.tutorial?.near || value?.tutorial?.joined) });
+  feedback: "#note", done: over(keys.journey, value => value?.tutorial?.near || value?.tutorial?.joined) });
 for (const id of forestSpecies) encounter("1", id);
 play("1", "첫 물고기를 데리고 배로 돌아오기", reef, { seed: { shore: true, returnFish: true }, enter: "#start", verify: { sea: true },
-  done: over(keys.journey, value => !!value?.tutorial?.bowl) });
+  feedback: "#transfer-text", done: over(keys.journey, value => !!value?.tutorial?.bowl) });
 play("1", "하얀 바위에서 할아버지 메모 읽기", reef, { seed: { shore: true, byRock: true }, enter: "#start", verify: { sea: true },
-  done: over(keys.journey, value => value?.rockMemoSeen) });
+  feedback: "#white-memo", done: over(keys.journey, value => value?.rockMemoSeen) });
 talk("1", "큰 물방울 이야기", "gift", reef, { seed: { gift: true }, done: over(keys.journey, value => value?.giftSeen) });
 
 play("2", "감태숲 너머", reef, { title: "감태숲을 지나 할아버지 무전 듣기", seed: { beyond: true, byKelp: true }, enter: "#start", verify: { sea: true },
-  done: over(keys.journey, value => value?.kelpRadioSeen) });
+  waitForCall: true, done: over(keys.journey, value => value?.kelpRadioSeen) });
 for (const id of storyIds) if (!forestSpecies.includes(id) && id !== YELLOWTAIL_ID) encounter("2", id);
 encounter("2", GREATER_AMBERJACK_ID);
 encounter("2", LIONFISH_ID);
@@ -221,7 +222,7 @@ talk("5", "노트 표지 이야기", "cover", reef, { seed: { year: true }, repl
 farScene("바다 생물 노트 표지", stage.cover, { image: "#far-art img", file: "note-cover.webp" }, { farPicture: true });
 farScene("세계 지도", stage.map, { image: "#far-art img", file: "world-map.webp" }, { farPicture: true });
 scene("5", "수조", "tank.html", { seed: { year: true }, verify: { selector: "#catalog" } });
-scene("5", "노트", reef, { seed: { year: true, albums: true }, enter: "#deck-note", verify: { selector: "#guide-note[open] .guide-pages img" } });
+scene("5", "노트", reef, { seed: { year: true, albums: true }, enter: "#deck-note", untilClosed: "#guide-note", verify: { selector: "#guide-note[open] .guide-pages img" } });
 scene("5", "모두 열린 제주도 지도", "jeju.html?check=1", { verify: { selector: "#jeju" } });
 
 for (const season of yearSeasons) {
@@ -317,6 +318,8 @@ for (const [name, at, from] of [["물 위에서 바닥까지", "top"], ["빛이 
 for (const [name, at, address, selector] of [["다시 물 위로", "up", "mariana.html", "#mariana canvas"], ["노트의 세로 그림", "done", "mariana.html?note", "#mariana canvas"], ["수족관의 어두운 창", "done", "mariana-window.html", "#film"]])
   scene("trench", "마리아나 해구 · " + name, address, {
     title: name, changed: "kid63", seed: { mariana: at }, verify: { selector },
+    ...(address.includes("?note") && { untilClosed: "#guide-note" }),
+    ...(at === "up" && { done: over(marianaKey, value => value?.told) }),
   });
 
 // The season at Ningaloo: every scene from its curtain, in a record of the season up to there.
@@ -324,7 +327,7 @@ for (const { id, chapter, short } of ningalooScenes) add("ningaloo" + chapter, "
   changed: "kid64", seed: { ningaloo: id }, verify: { selector: "#ningaloo canvas" }, done: over(ningalooKey, value => !!value && ningalooStepOver(value, id)),
 });
 for (const [name, address, selector] of [["닝갈루 노트와 다시 하기", "ningaloo.html?note=scenes", "#ningaloo canvas"], ["수족관 · 고래상어의 영상", "ningaloo-film.html", "#film"]])
-  scene("ningaloo5", name, address, { changed: "kid64", seed: { ningaloo: "done" }, verify: { selector } });
+  scene("ningaloo5", name, address, { changed: "kid64", seed: { ningaloo: "done" }, verify: { selector }, ...(address.includes("?note") && { untilClosed: "#guide-note" }) });
 
 addSeaSteps({ defs, over });
 
