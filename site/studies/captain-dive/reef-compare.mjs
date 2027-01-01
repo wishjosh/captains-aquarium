@@ -3,7 +3,7 @@ import { portraits } from "./reef-lines.mjs?v=kid76";
 import { bottom, zAt } from "./reef-sea.mjs?v=kid76";
 
 import { abaloneIn, coralHint, coralSite, crevices, denSite, fieldMemos, fieldScenery, newFieldState, stepSchool } from "./reef-field-memos.mjs?v=kid76";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid76";
+import { journeyGeneration, journeyKey, rememberGame } from "./reef-settings.mjs?v=kid76";
 import { visitNow, visitWords } from "./jeju-rules.mjs?v=kid76";
 import { storyCollected } from "./reef-species.mjs?v=kid76";
 import { handPhoto } from "./hand-photo.mjs?v=kid76";
@@ -154,6 +154,7 @@ export function storedProgress(storage = () => sessionStorage, key = chapterNote
         const seen = Object.fromEntries(Object.keys(value.seen).map(id => [id, true]));
         store.setItem(key, JSON.stringify({ ...value, seen }));
       }
+      rememberGame(store);
     } catch { /* Preserve this page's observations even if storage is unavailable. */ }
   },
   };

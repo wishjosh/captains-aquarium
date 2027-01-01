@@ -1,4 +1,4 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid76";
+import { journeyGeneration, journeyKey, rememberGame } from "./reef-settings.mjs?v=kid76";
 import { bottom, brightRock, zAt, HALF_WIDTH, LIMIT_Z, rocks } from "./reef-sea.mjs?v=kid76";
 import { BOAT, CAPTAIN, slideRocks } from "./reef-motion.mjs?v=kid76";
 
@@ -111,7 +111,7 @@ export function restoreStore(storage, mode = { trial: false }) {
     save(state) {
       try {
         const store = storage();
-        if (belongs(store)) write(store, key, JSON.stringify(mergeRestore(current(store), state)));
+        if (belongs(store) && write(store, key, JSON.stringify(mergeRestore(current(store), state))) && !mode.trial) rememberGame(store);
       } catch { /* Progress remains playable in memory. */ }
     },
     photo(slot, value, state) {

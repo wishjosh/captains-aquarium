@@ -1,4 +1,4 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid76";
+import { journeyGeneration, journeyKey, rememberGame } from "./reef-settings.mjs?v=kid76";
 import { reefSpecies } from "./reef-species.mjs?v=kid76";
 import { restoreKey } from "./reef-restore-state.mjs?v=kid76";
 import { own, plain, whole } from "./yaeyama-values.mjs?v=kid76";
@@ -169,12 +169,13 @@ export const yaeyamaStore = storage => recordStore({ key: yaeyamaKey, normalize,
 export function recordStore({ key, normalize, together, replay }, storage = () => localStorage) {
   let record = null, kept = true, stale = false, began;
   const generation = () => { try { return journeyGeneration(storage()); } catch { return null; } };
-  function put(value) {
+  function put(value, progress = false) {
     const text = JSON.stringify(value);
     try {
       const store = storage();
       store.setItem(key, text);
       kept = store.getItem(key) === text;
+      if (progress && kept) rememberGame(store, key);
     } catch { kept = false; }
   }
   return {
@@ -193,7 +194,7 @@ export function recordStore({ key, normalize, together, replay }, storage = () =
         const there = JSON.parse(storage().getItem(key));
         if (there) record = together(normalize(there), record);
       } catch { /* Nothing there that can be read: this page's own record is written. */ }
-      put(record);
+      put(record, true);
       return record;
     },
     writeReplaySightings(before, after) {

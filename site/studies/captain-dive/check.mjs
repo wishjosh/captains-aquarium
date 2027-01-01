@@ -1,7 +1,23 @@
 import { items, stages, groups, stageOf, placeName, lifeGroup, byName, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid76";
 import { words, noteLength, readMarks, readPlace, toFix, fixText } from "./check-marks.mjs?v=kid76";
+import { returnChoices } from "./check-return.mjs?v=kid76";
 
 const $ = id => document.getElementById(id);
+$("return-game").onclick = () => {
+  const choices = returnChoices();
+  if (choices.length === 1) {
+    location.href = choices[0].page;
+    return;
+  }
+  $("resume-choices").replaceChildren(...choices.map(({ name, page }) => {
+    const link = document.createElement("a");
+    link.className = "key compact sky";
+    link.href = page;
+    link.textContent = name;
+    return link;
+  }));
+  $("resume").showModal();
+};
 const markKey = "captain-check-marks", placeKey = "captain-check-place";
 const kinds = { talk: "대화", play: "동작", scene: "장면" };
 const filters = { all: "모두", ...kinds, changed: "이번에 바뀐 것" };

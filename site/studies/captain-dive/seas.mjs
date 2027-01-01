@@ -13,10 +13,10 @@ const parsed = text => { try { return JSON.parse(text); } catch { return null; }
 const by = (key, over) => read => { const text = read(key); return !text ? "new" : over(text) ? "done" : "on"; };
 export const seas = Object.freeze([
   { id: "jeju", name: "제주", to: "제주도로", page: "jeju.html", open: () => true, stand: read => normalizeFar(parsed(read(chapter5Key))).stage === stage.done ? "done" : "on" },
-  { id: "yaeyama", name: "야에야마", to: "야에야마로", page: "yaeyama.html", open: at => at.jeju === "done", stand: by(yaeyamaKey, okinawaOver) },
-  { id: "palau", name: "팔라우", to: "팔라우로", page: "palau.html", open: at => at.yaeyama === "done", stand: by(palauKey, text => palauOver(normalizePalau(parsed(text)))) },
-  { id: "mariana", name: "마리아나 해구", to: "마리아나 해구로", page: "mariana.html", open: at => at.palau === "done", stand: by(marianaKey, text => marianaOver(normalizeMariana(parsed(text)))) },
-  { id: "ningaloo", name: "닝갈루", to: "닝갈루로", page: "ningaloo.html", open: at => at.palau === "done", stand: by(ningalooKey, text => ningalooOver(normalizeNingaloo(parsed(text)))) },
+  { id: "yaeyama", recordKey: yaeyamaKey, name: "야에야마", to: "야에야마로", page: "yaeyama.html", open: at => at.jeju === "done", stand: by(yaeyamaKey, okinawaOver) },
+  { id: "palau", recordKey: palauKey, name: "팔라우", to: "팔라우로", page: "palau.html", open: at => at.yaeyama === "done", stand: by(palauKey, text => palauOver(normalizePalau(parsed(text)))) },
+  { id: "mariana", recordKey: marianaKey, name: "마리아나 해구", to: "마리아나 해구로", page: "mariana.html", open: at => at.palau === "done", stand: by(marianaKey, text => marianaOver(normalizeMariana(parsed(text)))) },
+  { id: "ningaloo", recordKey: ningalooKey, name: "닝갈루", to: "닝갈루로", page: "ningaloo.html", open: at => at.palau === "done", stand: by(ningalooKey, text => ningalooOver(normalizeNingaloo(parsed(text)))) },
 ].map(Object.freeze));
 
 /** The seas to be shown to whoever is in `here`: those he has been to and those he may go to. */

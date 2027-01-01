@@ -6,6 +6,10 @@ body { margin: 0; font: 15px/1.4 system-ui, sans-serif; }
 .list-head { background: var(--paper); border-bottom: 1px solid var(--cloud-edge); padding: 12px 14px 10px; }
 .list-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 h1 { margin: 0; font-size: 1.35rem; }
+#resume { background: var(--paper); color: var(--text); border: 0; border-radius: 18px; text-align: center; }
+#resume::backdrop { background: #00233c88; }
+#resume-title { margin: 0; font-size: 1.05rem; }
+#resume-choices { display: grid; gap: 10px; margin: 16px 0; }
 #stages, #groups, #filters { display: flex; flex-wrap: wrap; gap: 6px; }
 /* As wide as their names, and on to another row when a row is full. */
 #stages .key { min-height: 42px; }

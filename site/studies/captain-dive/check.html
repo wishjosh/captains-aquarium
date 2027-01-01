@@ -18,7 +18,7 @@
     <header class="list-head">
       <div class="list-title">
         <h1>점검실</h1>
-        <a class="key compact quiet-key" href="reef.html?deck=1">제주 갑판으로 돌아가기</a>
+        <button type="button" id="return-game" class="key compact quiet-key">게임으로 돌아가기</button>
       </div>
       <nav id="stages" aria-label="스테이지"></nav>
       <nav id="groups" aria-label="장"></nav>
@@ -35,6 +35,11 @@
       <textarea id="copy-text" aria-label="고칠 항목" readonly hidden></textarea>
     </footer>
   </main>
+  <dialog id="resume" aria-labelledby="resume-title">
+    <h2 id="resume-title">어느 바다에서 이어갈까요?</h2>
+    <div id="resume-choices"></div>
+    <form method="dialog"><button class="key compact quiet-key">닫기</button></form>
+  </dialog>
   <main id="practice" hidden>
     <header id="bar" aria-label="점검 도구">
       <button type="button" id="previous" class="key quiet-key compact">◀ 이전</button>

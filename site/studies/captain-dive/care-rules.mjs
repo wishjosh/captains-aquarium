@@ -1,5 +1,5 @@
 import { homeRecord } from "./homecoming-rules.mjs?v=kid76";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid76";
+import { journeyGeneration, journeyKey, rememberGame } from "./reef-settings.mjs?v=kid76";
 
 export const careKey = journeyKey + "-care";
 export const meal = 5;
@@ -152,7 +152,10 @@ export function careStore(storage) {
       memory = record;
       try {
         const store = storage();
-        if (belongs(store)) store.setItem(careKey, JSON.stringify(record));
+        if (belongs(store)) {
+          store.setItem(careKey, JSON.stringify(record));
+          rememberGame(store);
+        }
       } catch { fault = true; }
       return record;
     },

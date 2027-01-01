@@ -6,6 +6,25 @@ const berthKey = journeyKey + "-berth";
 export const journeyResetKey = "reset-" + journeyKey;
 export const journeyGeneration = store => store.getItem(journeyResetKey);
 
+// A local navigation hint, never a URL or a part of a transferred journey.
+const lastGameKey = "captain-last-game";
+export function rememberGame(store, key = journeyKey, host = globalThis) {
+  try {
+    if (host.captainPractice || store === host.sessionStorage || store !== host.localStorage) return;
+    const kume = new URLSearchParams(host.location?.search).get("sea") === "kume";
+    const hint = JSON.stringify({ generation: journeyGeneration(store), key, kume });
+    if (store.getItem(lastGameKey) !== hint) store.setItem(lastGameKey, hint);
+  } catch { /* A full store must not turn a successful save into a failure. */ }
+}
+
+export function lastGame(store) {
+  try {
+    const hint = JSON.parse(store.getItem(lastGameKey));
+    if (hint && hint.generation === journeyGeneration(store)) return hint;
+  } catch { /* An older journey has no reliable last sea. */ }
+  return null;
+}
+
 export function readBerth(allowed, count, host = window) {
   if (!allowed) return 0;
   try {

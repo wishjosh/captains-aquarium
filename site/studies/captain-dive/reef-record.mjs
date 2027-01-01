@@ -1,7 +1,7 @@
 // Which record this address plays with, and reading and writing it.
 import { restoreKey, restoreMode } from "./reef-restore-state.mjs?v=kid76";
 import { chapterKey, chapterRecord, comparisonMode, memoTrial } from "./reef-compare.mjs?v=kid76";
-import { journeyKey as key, journeyGeneration, readBerth } from "./reef-settings.mjs?v=kid76";
+import { journeyKey as key, journeyGeneration, readBerth, rememberGame } from "./reef-settings.mjs?v=kid76";
 import { BUOYS } from "./reef-buoys.mjs?v=kid76";
 import { reefSpecies as species, speciesIdFrom } from "./reef-species.mjs?v=kid76";
 import { initialRecord } from "./reef-motion.mjs?v=kid76";
@@ -60,6 +60,7 @@ export function saveRecord(next) {
     if (journeyGeneration(store) !== loadedGeneration) return;
     if (!sessionOnly) memory = sea.record = withYearCollection(next, readYearRecords(store).year);
     store.setItem(recordKey, JSON.stringify(sea.record));
+    if (!sessionOnly) rememberGame(store);
   } catch {
     storageOK = false;
   }

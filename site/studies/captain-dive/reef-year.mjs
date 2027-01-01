@@ -1,4 +1,4 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid76";
+import { journeyGeneration, journeyKey, rememberGame } from "./reef-settings.mjs?v=kid76";
 import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid76";
 import { HORSE_MACKEREL_ID, YELLOWTAIL_ID } from "./reef-species.mjs?v=kid76";
 import { careKey, normalizeCare } from "./care-rules.mjs?v=kid76";
@@ -109,7 +109,10 @@ export function yearStore(storage) {
       memory = normalizeYear(change(latest));
       try {
         const store = storage();
-        if (generation && generation.mark === journeyGeneration(store)) store.setItem(yearKey, JSON.stringify(memory));
+        if (generation && generation.mark === journeyGeneration(store)) {
+          store.setItem(yearKey, JSON.stringify(memory));
+          rememberGame(store);
+        }
       } catch { fault = true; }
       return memory;
     },

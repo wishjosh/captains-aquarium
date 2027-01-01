@@ -1,4 +1,4 @@
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid76";
+import { journeyGeneration, journeyKey, rememberGame } from "./reef-settings.mjs?v=kid76";
 
 export const chapter4Key = journeyKey + "-chapter-4";
 export const chapter5Key = journeyKey + "-chapter-5";
@@ -122,7 +122,9 @@ export function farStore(storage, mode) {
     save(value) {
       try {
         const store=storage();
-        if (belongs(store)) write(store,key,JSON.stringify(mode.revisit ? value : mergeFar(current(store),value)));
+        if (!belongs(store)) return;
+        const saved = write(store,key,JSON.stringify(mode.revisit ? value : mergeFar(current(store),value)));
+        if (saved && !mode.trial && !mode.revisit) rememberGame(store);
       } catch { /* Keep the current record in memory. */ }
     },
     photo(slot,data) {
