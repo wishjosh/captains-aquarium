@@ -1,6 +1,6 @@
 // The one finger of the dive: it steers when it slides, holds the lamp on when it rests on the submersible, and takes hold of a
 // thing that can be drawn (the drop, the bag) when it begins there. Every touch is one of these. No page and no clock in here; places are in pixels, times in seconds.
-import { stickAxes } from "./reef-controls.mjs?v=kid76";
+import { stickAxes } from "./reef-controls.mjs?v=kid77";
 
 export const PRESS = Object.freeze({
   after: .16,        // a rest this long on the submersible lights the lamp

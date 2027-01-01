@@ -1,23 +1,23 @@
-import { afterKeyPress } from "./button.mjs?v=kid76";
+import { afterKeyPress } from "./button.mjs?v=kid77";
 import {
   advanceRestore, distance, farFromRestoration, outcrops, phase, PLANT_SECONDS,
   restoreApproach, restoreBerthPhase, restoreSites, restoreStore, safeRestoreMove,
-} from "./reef-restore-state.mjs?v=kid76";
-import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid76";
-import { restoreScenery } from "./reef-robot.mjs?v=kid76";
-import { setBuoyAboard } from "./reef-boat.mjs?v=kid76";
-import { sailingSignal } from "./reef-boat-light.mjs?v=kid76";
-import { showNursery } from "./reef-nursery.mjs?v=kid76";
-import { bedLights, revisitShoal, steadySite } from "./reef-restore-near.mjs?v=kid76";
-import { faceSubject, nearStep } from "./reef-compare.mjs?v=kid76";
+} from "./reef-restore-state.mjs?v=kid77";
+import { restoreTalk, restoreWords as words } from "./reef-restore-lines.mjs?v=kid77";
+import { restoreScenery } from "./reef-robot.mjs?v=kid77";
+import { setBuoyAboard } from "./reef-boat.mjs?v=kid77";
+import { sailingSignal } from "./reef-boat-light.mjs?v=kid77";
+import { showNursery } from "./reef-nursery.mjs?v=kid77";
+import { bedLights, revisitShoal, steadySite } from "./reef-restore-near.mjs?v=kid77";
+import { faceSubject, nearStep } from "./reef-compare.mjs?v=kid77";
 import {
   ARC, BODY, DWELL, HELD, SHOT, stayStep, EDGE, ROOT, WAYS, dwellStep, glideStep, partOf, reachPose, rootStep,
   seedlingLean, shoalSpread, shotStand, standFor, standOff, waveAt, wayRound, workOf,
-} from "./reef-restore-hands.mjs?v=kid76";
-import { handWork } from "./reef-restore-work.mjs?v=kid76";
-import { HOME } from "./reef-buoys.mjs?v=kid76";
+} from "./reef-restore-hands.mjs?v=kid77";
+import { handWork } from "./reef-restore-work.mjs?v=kid77";
+import { HOME } from "./reef-buoys.mjs?v=kid77";
 
-const asset = name => name + ".webp?v=kid76";
+const asset = name => name + ".webp?v=kid77";
 const total = list => list.filter(Boolean).length;
 const all = list => total(list) === restoreSites.length;
 const nearest = (p, allowed) => restoreSites.reduce((best, site, i) =>
@@ -76,7 +76,7 @@ function loadStyles() {
   if (document.querySelector('link[href^="reef-restore.css"]')) return;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "reef-restore.css?v=kid76";
+  css.href = "reef-restore.css?v=kid77";
   document.head.append(css);
 }
 function pictureScene(dialog, image, text, enableTap, next) {
@@ -126,8 +126,8 @@ function pictureScene(dialog, image, text, enableTap, next) {
   button.focus({ preventScroll: true });
 }
 
-import { flagGrip, flagImpact } from "./reef-flag.mjs?v=kid76";
-import { FLAG_SIZE, FLAG_WAY, flagStand } from "./reef-flag-rules.mjs?v=kid76";
+import { flagGrip, flagImpact } from "./reef-flag.mjs?v=kid77";
+import { FLAG_SIZE, FLAG_WAY, flagStand } from "./reef-flag-rules.mjs?v=kid77";
 
 const POLE_HEIGHT = .79;
 const SET = .40, HAND = .6, BLOOM = 1.15, SEED = .68;

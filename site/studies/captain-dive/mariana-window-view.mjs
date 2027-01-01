@@ -1,12 +1,12 @@
 // The picture in the dark window: what the submersible filmed at three depths, seen straight from the side as in the dive. The animals, the water and
 // the lamp are those of the dive; here the lamp lights the whole picture, and nobody flees from it.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid76";
-import { retrySceneLoad } from "./yaeyama-load.mjs?v=kid76";
-import { T, LOOK, shared, raw } from "./mariana-look.mjs?v=kid76";
-import { createWater } from "./mariana-water.mjs?v=kid76";
-import { MADE, createLife } from "./mariana-life.mjs?v=kid76";
-import { loadMarianaLife } from "./mariana-life2.mjs?v=kid76";
-import { smooth } from "./mariana-rules.mjs?v=kid76";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid77";
+import { retrySceneLoad } from "./yaeyama-load.mjs?v=kid77";
+import { T, LOOK, shared, raw } from "./mariana-look.mjs?v=kid77";
+import { createWater } from "./mariana-water.mjs?v=kid77";
+import { MADE, createLife } from "./mariana-life.mjs?v=kid77";
+import { loadMarianaLife } from "./mariana-life2.mjs?v=kid77";
+import { smooth } from "./mariana-rules.mjs?v=kid77";
 
 const FAR = 26, WIDE = 3.5, TALL = 3.6; // at least this much is seen to each side, and up and down
 // Each film: how deep, how many small lights far off, and who is where. `sway`: how far one drifts about its place.
@@ -18,7 +18,7 @@ export const FILMS = Object.freeze([
 
 export async function windowView(canvas, { reduced = false, signal, onWaiting } = {}) {
   const assets = await retrySceneLoad(async () => {
-    const [made, angler] = await Promise.all([loadMarianaLife(MADE), new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/Anglerfish-source.glb?v=kid76", import.meta.url).href)]);
+    const [made, angler] = await Promise.all([loadMarianaLife(MADE), new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/Anglerfish-source.glb?v=kid77", import.meta.url).href)]);
     return { made, angler };
   }, { signal, onWaiting });
   if (!assets) return;

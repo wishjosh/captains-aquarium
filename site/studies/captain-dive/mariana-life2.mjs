@@ -5,14 +5,14 @@
 // They look along +X, up is +Y, and they stand about their own middle. `lit` 0: only the light they make themselves; 1: the body in the lamp.
 // The round edge of the lamp (`shared.lamp` of mariana-look) cuts them too; `make(id, { round: false })` leaves that out, for a card or a tank.
 const files = {
-  hatchet: () => import("./mariana-life2-shoal.mjs?v=kid76"),
-  lantern: () => import("./mariana-life2-shoal.mjs?v=kid76"),
-  atolla: () => import("./mariana-life2-atolla.mjs?v=kid76"),
-  snailfish: () => import("./mariana-life2-snail.mjs?v=kid76"),
-  amphipod: () => import("./mariana-life2-amphipod.mjs?v=kid76"),
-  bag: () => import("./mariana-life2-bag.mjs?v=kid76"),
-  holothurian: () => import("./mariana-life2-floor.mjs?v=kid76"),
-  xeno: () => import("./mariana-life2-floor.mjs?v=kid76"),
+  hatchet: () => import("./mariana-life2-shoal.mjs?v=kid77"),
+  lantern: () => import("./mariana-life2-shoal.mjs?v=kid77"),
+  atolla: () => import("./mariana-life2-atolla.mjs?v=kid77"),
+  snailfish: () => import("./mariana-life2-snail.mjs?v=kid77"),
+  amphipod: () => import("./mariana-life2-amphipod.mjs?v=kid77"),
+  bag: () => import("./mariana-life2-bag.mjs?v=kid77"),
+  holothurian: () => import("./mariana-life2-floor.mjs?v=kid77"),
+  xeno: () => import("./mariana-life2-floor.mjs?v=kid77"),
 };
 export const lifeIds = Object.freeze(Object.keys(files));
 

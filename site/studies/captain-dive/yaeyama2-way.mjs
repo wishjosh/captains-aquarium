@@ -1,7 +1,7 @@
 // The way there in chapter two. The corals may stand between the captain and the place he is sent to; the arrow and the mark
 // then show the next open place on the way round them, and the place itself as soon as nothing stands between. No page, no drawing.
 // yaeyama-sea.mjs has the same for the wall alone, which was enough in chapter one.
-import { FIELD, keepClear } from "./yaeyama-sea.mjs?v=kid76";
+import { FIELD, keepClear } from "./yaeyama-sea.mjs?v=kid77";
 
 const CELL = .4, wide = Math.ceil((FIELD.east - FIELD.west) / CELL) + 1, long = Math.ceil((FIELD.shore - FIELD.north) / CELL) + 1;
 const TURNS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];

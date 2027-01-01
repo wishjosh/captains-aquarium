@@ -1,18 +1,18 @@
 // The closing dawn. From the grandmother's boat at the edge of the resting sea the three of them watch the great bumphead parrotfish gather
 // in the water below, rise together and go. There is little to do: point to where they come from, and take one picture while the school rises. It ends
 // with the sun.
-import { T, reefStage } from "./palau2-swim.mjs?v=kid76";
-import { reefFish } from "./palau2-fish.mjs?v=kid76";
-import { ease } from "./palau2-land.mjs?v=kid76";
-import { BOAT_AT, DAWN, MIDDLE, allSeen, canShoot, lightAt, nearness, newDawn, pointTo, stepDawn } from "./palau5-rules.mjs?v=kid76";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid76";
-import { KidCaptain } from "./kid-captain.mjs?v=kid76";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid76";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid76";
-import { seaCamera } from "./yaeyama-photo.mjs?v=kid76";
-import { boat } from "./palau-frame-land.mjs?v=kid76";
-import { newStance, stand } from "./palau-friend-rules.mjs?v=kid76";
-import { reefWords } from "./palau2-words.mjs?v=kid76";
+import { T, reefStage } from "./palau2-swim.mjs?v=kid77";
+import { reefFish } from "./palau2-fish.mjs?v=kid77";
+import { ease } from "./palau2-land.mjs?v=kid77";
+import { BOAT_AT, DAWN, MIDDLE, allSeen, canShoot, lightAt, nearness, newDawn, pointTo, stepDawn } from "./palau5-rules.mjs?v=kid77";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid77";
+import { KidCaptain } from "./kid-captain.mjs?v=kid77";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid77";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid77";
+import { seaCamera } from "./yaeyama-photo.mjs?v=kid77";
+import { boat } from "./palau-frame-land.mjs?v=kid77";
+import { newStance, stand } from "./palau-friend-rules.mjs?v=kid77";
+import { reefWords } from "./palau2-words.mjs?v=kid77";
 
 const words = reefWords.dawn;
 // How far the boat lies back from its place and to the side of it, being longer than the one the place was reckoned for.
@@ -42,8 +42,8 @@ export async function open(host, { reduced = false, audio, onDone, onLeave, onSu
   const release = () => { fish?.close(); sils?.userData.dispose(); grandma?.userData.dispose(); camera?.dispose(); };
   let asset, people;
   [asset, people, fish] = await Promise.all([
-    new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid76", import.meta.url).href),
-    sceneModule(new URL("./palau-people.mjs?v=kid76", import.meta.url)),
+    new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid77", import.meta.url).href),
+    sceneModule(new URL("./palau-people.mjs?v=kid77", import.meta.url)),
     reefFish(reef, scene, ["bumphead"]),
   ]);
   const hull = boat(), rig = new KidCaptain(asset, scene), land = new LandCaptain(asset, scene, rig), dawn = newDawn(), school = fish.enter(fish.make("bumphead", { count: DAWN.count, length: 1 }));

@@ -1,6 +1,6 @@
-import { items, stages, groups, stageOf, placeName, lifeGroup, byName, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid76";
-import { words, noteLength, readMarks, readPlace, fixScopes, markCopied, fixText } from "./check-marks.mjs?v=kid76";
-import { returnChoices } from "./check-return.mjs?v=kid76";
+import { items, stages, groups, stageOf, placeName, lifeGroup, byName, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid77";
+import { words, noteLength, readMarks, readPlace, fixScopes, markCopied, fixText } from "./check-marks.mjs?v=kid77";
+import { returnChoices } from "./check-return.mjs?v=kid77";
 
 const $ = id => document.getElementById(id);
 $("return-game").onclick = () => {
@@ -227,7 +227,7 @@ let photographs;
 function photos() {
   photographs ??= Promise.all(photoFiles.map(async name => {
     const image = new Image();
-    image.src = name + "?v=kid76";
+    image.src = name + "?v=kid77";
     await image.decode();
     const scale = Math.min(1, 384 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");

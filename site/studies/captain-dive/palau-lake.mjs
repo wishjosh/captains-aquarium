@@ -1,6 +1,6 @@
 // The lie of the jellyfish lake. No page, no drawing. East (-z) is up the screen and west (+z) is down it, all day long.
 // The sun is in the east in the morning and in the west in the late afternoon, and the wood on that shore throws its shade on the water.
-import { ease } from "./yaeyama-sea.mjs?v=kid76";
+import { ease } from "./yaeyama-sea.mjs?v=kid77";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 export const LAKE = Object.freeze({ half: 6.5, east: -78, west: 78, round: 7 });

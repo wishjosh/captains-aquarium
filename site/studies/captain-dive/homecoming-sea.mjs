@@ -1,13 +1,13 @@
-import { createWorld } from "./reef-world.mjs?v=kid76";
-import { bareRocks } from "./reef-compare.mjs?v=kid76";
-import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid76";
-import { boatPlace, CAPTAIN, newPatrol, newSwimmer, rocks, slideRocks } from "./reef-motion.mjs?v=kid76";
-import { outcrops, restoreSites } from "./reef-restore-state.mjs?v=kid76";
-import { restoreScenery } from "./reef-robot.mjs?v=kid76";
-import { courseOf, coveRock, makeCove } from "./reef-homecoming.mjs?v=kid76";
-import { strokeStep } from "./kid-stroke.mjs?v=kid76";
-import { route } from "./homecoming-rules.mjs?v=kid76";
-import { paint } from "./palette.mjs?v=kid76";
+import { createWorld } from "./reef-world.mjs?v=kid77";
+import { bareRocks } from "./reef-compare.mjs?v=kid77";
+import { BoatRoute, HOME } from "./reef-buoys.mjs?v=kid77";
+import { boatPlace, CAPTAIN, newPatrol, newSwimmer, rocks, slideRocks } from "./reef-motion.mjs?v=kid77";
+import { outcrops, restoreSites } from "./reef-restore-state.mjs?v=kid77";
+import { restoreScenery } from "./reef-robot.mjs?v=kid77";
+import { courseOf, coveRock, makeCove } from "./reef-homecoming.mjs?v=kid77";
+import { strokeStep } from "./kid-stroke.mjs?v=kid77";
+import { route } from "./homecoming-rules.mjs?v=kid77";
+import { paint } from "./palette.mjs?v=kid77";
 
 const ease = v => { const u = Math.min(1, Math.max(0, v)); return u * u * (3 - 2 * u); };
 const lerp = (a,b,t) => a + (b-a)*t;

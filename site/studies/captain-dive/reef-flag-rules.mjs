@@ -1,4 +1,4 @@
-import { BODY, placeAt } from "./reef-restore-hands.mjs?v=kid76";
+import { BODY, placeAt } from "./reef-restore-hands.mjs?v=kid77";
 
 const TAP_PART = .22;
 const TAP_MS = 340;

@@ -12,10 +12,10 @@
 //           as seconds behind and metres aside; passing: shoals crossing the water, which nobody collects
 // The species keep their numbers and the record keeps its shape: what a season holds is listed here, apart from both.
 // An address can select an open season or visit a locked season without changing the journey.
-import { readYearRecords, seasonVisit } from "./reef-year.mjs?v=kid76";
-import { paint } from "./palette.mjs?v=kid76";
+import { readYearRecords, seasonVisit } from "./reef-year.mjs?v=kid77";
+import { paint } from "./palette.mjs?v=kid77";
 
-import { YELLOWTAIL_ID as YELLOWTAIL, GREATER_AMBERJACK_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid76";
+import { YELLOWTAIL_ID as YELLOWTAIL, GREATER_AMBERJACK_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid77";
 
 const DAMSEL = 0;
 const tones = id => Object.freeze({ ...paint, ...paint.seasons[id] });

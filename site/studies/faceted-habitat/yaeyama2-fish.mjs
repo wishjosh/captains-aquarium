@@ -3,8 +3,8 @@
 // markings are painted from where a point lies on the resting body, and the eyes take the breams' white, pupil and glint.
 // Body and eyes: two draws a fish. Nose +Z, up +Y, like every fish of the game. The colours come from outside.
 import * as T from "./runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { clone } from "./runtime/vendor/SkeletonUtils.js?v=kid76";
-import { colourSnapper } from "./snapper-appearance.mjs?v=kid76";
+import { clone } from "./runtime/vendor/SkeletonUtils.js?v=kid77";
+import { colourSnapper } from "./snapper-appearance.mjs?v=kid77";
 
 const { sin, cos, abs, min, max, exp, PI } = Math;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => max(a, min(b, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

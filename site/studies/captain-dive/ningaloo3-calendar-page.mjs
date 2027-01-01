@@ -2,7 +2,7 @@
 // `number`: which bundle. The frame of the stage will open the scenes themselves in the same way.
 const query = new URLSearchParams(location.search), host = document.getElementById("nin-room"), name = query.get("scene") ?? "calendar";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, log = [];
-const load = { calendar: () => import("./ningaloo3-calendar.mjs?v=kid76"), bundle: () => import("./ningaloo3-calendar-bundle.mjs?v=kid76"), slow: () => import("./ningaloo1-slow.mjs?v=kid76") }[name] ?? (() => import("./ningaloo3-calendar.mjs?v=kid76"));
+const load = { calendar: () => import("./ningaloo3-calendar.mjs?v=kid77"), bundle: () => import("./ningaloo3-calendar-bundle.mjs?v=kid77"), slow: () => import("./ningaloo1-slow.mjs?v=kid77") }[name] ?? (() => import("./ningaloo3-calendar.mjs?v=kid77"));
 const { open } = await load();
 let play = null;
 async function start(again = false) {

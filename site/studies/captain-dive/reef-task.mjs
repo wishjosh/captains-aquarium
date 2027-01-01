@@ -1,29 +1,29 @@
 // What to do now: the task strip, where it points, its card, the notebook and the aquarium.
-import { yearOnDeck, seasonalGuide, seasonalAim } from "./reef-year-play.mjs?v=kid76";
-import { yearPages, readYearRecords } from "./reef-year.mjs?v=kid76";
-import { leadKey } from "./button.mjs?v=kid76";
-import { farStore } from "./far-gate.mjs?v=kid76";
-import { guideFor, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid76";
-import { guideLabel } from "./reef-guide-view.mjs?v=kid76";
-import { pastEntry } from "./reef-past.mjs?v=kid76";
-import { places as memoPlaces } from "./reef-compare.mjs?v=kid76";
-import { crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid76";
-import { habitatOval } from "./reef-chart.mjs?v=kid76";
-import { reefSpecies as species, notebookCollection, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid76";
-import { SEASON, seasonalVisit } from "./reef-season.mjs?v=kid76";
-import { placeName, FOLLOW_TRACK } from "./reef-motion.mjs?v=kid76";
-import { FOREST_EDGE } from "./reef-story.mjs?v=kid76";
-import { sea, task, tips, chapters, hunt } from "./reef-state.mjs?v=kid76";
-import { restorePlan, restoreTrial, recordStorage, habitsTrial, urlQuery, readRecord } from "./reef-record.mjs?v=kid76";
+import { yearOnDeck, seasonalGuide, seasonalAim } from "./reef-year-play.mjs?v=kid77";
+import { yearPages, readYearRecords } from "./reef-year.mjs?v=kid77";
+import { leadKey } from "./button.mjs?v=kid77";
+import { farStore } from "./far-gate.mjs?v=kid77";
+import { guideFor, pastTalks, words as guideWords, STUCK } from "./reef-guide.mjs?v=kid77";
+import { guideLabel } from "./reef-guide-view.mjs?v=kid77";
+import { pastEntry } from "./reef-past.mjs?v=kid77";
+import { places as memoPlaces } from "./reef-compare.mjs?v=kid77";
+import { crevices, meadow, coralSite, denSite, fieldHints } from "./reef-field-memos.mjs?v=kid77";
+import { habitatOval } from "./reef-chart.mjs?v=kid77";
+import { reefSpecies as species, notebookCollection, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid77";
+import { SEASON, seasonalVisit } from "./reef-season.mjs?v=kid77";
+import { placeName, FOLLOW_TRACK } from "./reef-motion.mjs?v=kid77";
+import { FOREST_EDGE } from "./reef-story.mjs?v=kid77";
+import { sea, task, tips, chapters, hunt } from "./reef-state.mjs?v=kid77";
+import { restorePlan, restoreTrial, recordStorage, habitsTrial, urlQuery, readRecord } from "./reef-record.mjs?v=kid77";
 import {
   portraitCache, say, chart, guideMemo, strip, cover, $, guideBuoy, dist, tools, boatReturn, back,
   guideBox, noteBook, talk, over,
-} from "./reef-page.mjs?v=kid76";
-import { draw, holdGame, releaseGame, showIntro, pause, resume } from "./reef-screen.mjs?v=kid76";
-import { runsFast } from "./reef-collect.mjs?v=kid76";
-import { whereIs, chapterRadio, fishRadio } from "./reef-cues.mjs?v=kid76";
-import { returnToBoat, beginGift, readyOnDeck, resultOnDeck, chooseSurface, wanted } from "./reef-trip.mjs?v=kid76";
-import { readyRestoration, syncChapterButtons } from "./reef-chapters.mjs?v=kid76";
+} from "./reef-page.mjs?v=kid77";
+import { draw, holdGame, releaseGame, showIntro, pause, resume } from "./reef-screen.mjs?v=kid77";
+import { runsFast } from "./reef-collect.mjs?v=kid77";
+import { whereIs, chapterRadio, fishRadio } from "./reef-cues.mjs?v=kid77";
+import { returnToBoat, beginGift, readyOnDeck, resultOnDeck, chooseSurface, wanted } from "./reef-trip.mjs?v=kid77";
+import { readyRestoration, syncChapterButtons } from "./reef-chapters.mjs?v=kid77";
 
 export function portraitOf(id, target) {
   if (!sea.world) return;

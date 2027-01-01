@@ -1,6 +1,6 @@
 // The floor of the trench: fine pale mud, two who live on it, and one plastic bag. It is lit first, to see that nobody lives on it,
 // and drawn into the basket slowly. A slow pull is followed; a sudden one stirs the mud, and everything waits until it has settled.
-import { LAMP, clamp, ease, look, moment, reachOf, smooth } from "./mariana-rules-kit.mjs?v=kid76";
+import { LAMP, clamp, ease, look, moment, reachOf, smooth } from "./mariana-rules-kit.mjs?v=kid77";
 
 export const FLOOR = Object.freeze({
   over: 3.0,             // how high over the mud the submersible hangs

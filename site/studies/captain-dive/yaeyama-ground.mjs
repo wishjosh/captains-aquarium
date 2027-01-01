@@ -1,7 +1,7 @@
 // A separate stretch of sea. The weir's swimmer resolves that particular wall and its gap inside
 // every substep. On another ground use the same stroke and timing, against its own edges and floor.
-import { SWIM, TIDE, newFloater, afloat as floats, giveRoom, feelsHeld, quickly } from "./yaeyama-sea.mjs?v=kid76";
-import { strokeStep } from "./kid-stroke.mjs?v=kid76";
+import { SWIM, TIDE, newFloater, afloat as floats, giveRoom, feelsHeld, quickly } from "./yaeyama-sea.mjs?v=kid77";
+import { strokeStep } from "./kid-stroke.mjs?v=kid77";
 
 // `people`: who else is in the water, each { x, z } where they are now. `deep`: the sea stands far over his head here.
 // `turns`: how he comes round to where the thumb points; Okinawa has `gently` of yaeyama-sea.mjs, Ningaloo is as it was.

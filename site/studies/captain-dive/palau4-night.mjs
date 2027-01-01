@@ -1,12 +1,12 @@
 // The night at the outer reef. The light goes, the fish of the day slip into the corals, and the big-eyed red ones come out. He goes along the
 // edge with the lamp and touches one; its picture is laid beside the three that were taken at noon, and by the corals he finds which place
 // this is: who was here by day, and who has come instead.
-import { T, reefStage, swimmer } from "./palau2-swim.mjs?v=kid76";
-import { reefFish } from "./palau2-fish.mjs?v=kid76";
-import { loadLife2 } from "./yaeyama2-life.mjs?v=kid76";
-import { ease, placeOf, spot } from "./palau2-land.mjs?v=kid76";
-import { NIGHT, PLACES, choose, complete, darkAt, dayOut, lit, newMatch, newNight, show, stepNight, warmAt } from "./palau4-night-rules.mjs?v=kid76";
-import { reefWords } from "./palau2-words.mjs?v=kid76";
+import { T, reefStage, swimmer } from "./palau2-swim.mjs?v=kid77";
+import { reefFish } from "./palau2-fish.mjs?v=kid77";
+import { loadLife2 } from "./yaeyama2-life.mjs?v=kid77";
+import { ease, placeOf, spot } from "./palau2-land.mjs?v=kid77";
+import { NIGHT, PLACES, choose, complete, darkAt, dayOut, lit, newMatch, newNight, show, stepNight, warmAt } from "./palau4-night-rules.mjs?v=kid77";
+import { reefWords } from "./palau2-words.mjs?v=kid77";
 
 const words = reefWords.night, START = { ...spot(4.4, -.6), heading: .43 };
 

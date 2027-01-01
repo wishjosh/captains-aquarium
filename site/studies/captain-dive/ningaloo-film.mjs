@@ -1,11 +1,11 @@
 // The digital tank of the aquarium: the film of the whale sharks he met at Ningaloo. A finger on it holds the film, and its pattern shines; drawn
 // sideways, the film runs back or on. It only reads the record.
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid76";
-import { finger as drawnHand } from "./gesture-finger.mjs?v=kid76";
-import { LONG, filmView } from "./ningaloo-film-view.mjs?v=kid76";
-import { PHOTO, VISITOR } from "./ningaloo-cast.mjs?v=kid76";
-import { finished, ningalooStore } from "./ningaloo-rules.mjs?v=kid76";
-import { film as words } from "./ningaloo-words.mjs?v=kid76";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid77";
+import { finger as drawnHand } from "./gesture-finger.mjs?v=kid77";
+import { LONG, filmView } from "./ningaloo-film-view.mjs?v=kid77";
+import { PHOTO, VISITOR } from "./ningaloo-cast.mjs?v=kid77";
+import { finished, ningalooStore } from "./ningaloo-rules.mjs?v=kid77";
+import { film as words } from "./ningaloo-words.mjs?v=kid77";
 
 const $ = id => document.getElementById(id), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canvas = $("film"), hand = $("film-hand"), hall = $("film-hall"), says = $("film-say"), run = $("film-run");

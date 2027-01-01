@@ -2,11 +2,11 @@
 // shallows, the deep and a little sky at its head. One land, five lights: a light is a set of colours and a place for the sun, and one may pass
 // slowly into another. The marks in the sand come from ningaloo-shore-sand.mjs as slopes and are lit from low down, so they are read by day and by
 // night alike. The sea and its sky are one flat sheet, the land another; nothing is drawn twice.
-import { T, VIEW } from "./yaeyama-view.mjs?v=kid76";
-import { pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid76";
-import { paint } from "./palette.mjs?v=kid76";
-import { SHORE, height, redEdge, ease, seed, wash } from "./ningaloo-shore.mjs?v=kid76";
-import { newSand } from "./ningaloo-shore-sand.mjs?v=kid76";
+import { T, VIEW } from "./yaeyama-view.mjs?v=kid77";
+import { pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid77";
+import { paint } from "./palette.mjs?v=kid77";
+import { SHORE, height, redEdge, ease, seed, wash } from "./ningaloo-shore.mjs?v=kid77";
+import { newSand } from "./ningaloo-shore-sand.mjs?v=kid77";
 
 export { T, VIEW };
 export const LOOK = paint.ningalooShore;
