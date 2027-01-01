@@ -1,5 +1,5 @@
 // A small round picture for each thing seen at the whale shark. The two patterns are drawn from its own spots, so a different shark leaves a different picture.
-import { spotsOf, girth } from "./ningaloo-spots.mjs?v=kid74";
+import { spotsOf, girth } from "./ningaloo-spots.mjs?v=kid75";
 
 const wrap = inner => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--water-deep)"/>${inner}</svg>`;
 function stars(pattern, side) {

@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BESIDE, STANCE, near, newStance, placeFriend, stand, swimBeside } from "../site/studies/captain-dive/palau-friend-rules.mjs?v=kid74";
-import { newSwimmer, swimOn, swumTo, stirs } from "../site/studies/captain-dive/palau-swim-rules.mjs?v=kid74";
-import { newWater, stepWater, strike } from "../site/studies/captain-dive/palau-ripple-rules.mjs?v=kid74";
-import { halfWidth, keepAfloat, middle } from "../site/studies/captain-dive/palau-lake.mjs?v=kid74";
-import { talks } from "../site/studies/captain-dive/palau-words.mjs?v=kid74";
+import { BESIDE, STANCE, near, newStance, placeFriend, stand, swimBeside } from "../site/studies/captain-dive/palau-friend-rules.mjs?v=kid75";
+import { newSwimmer, swimOn, swumTo, stirs } from "../site/studies/captain-dive/palau-swim-rules.mjs?v=kid75";
+import { newWater, stepWater, strike } from "../site/studies/captain-dive/palau-ripple-rules.mjs?v=kid75";
+import { halfWidth, keepAfloat, middle } from "../site/studies/captain-dive/palau-lake.mjs?v=kid75";
+import { talks } from "../site/studies/captain-dive/palau-words.mjs?v=kid75";
 
 const DT = 1 / 60, P = Math.PI, facing = s => near(s.turn + s.look);
 

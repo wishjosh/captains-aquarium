@@ -4,19 +4,19 @@
 // still stands; `result` is what onDone will bring. The talk after it, the new pages and the next curtain are laid over it, and it is closed behind that.
 const swim = file => ({ file, first: file.includes("first") ? "drop" : "start" });
 export const files = Object.freeze({
-  tracks: { file: "./ningaloo1-tracks.mjs?v=kid74", first: "dark", last: "end" },
-  loggerhead: { file: "./ningaloo1-loggerhead.mjs?v=kid74", first: "start", last: "end" },
-  slow: { file: "./ningaloo1-slow.mjs?v=kid74", first: "start", last: "radio" },
-  first: { ...swim("./ningaloo2-first.mjs?v=kid74"), last: "onward" },
-  nestcheck: { file: "./ningaloo-shore-nestcheck.mjs?v=kid74", first: "start", last: "water" },
-  left: { ...swim("./ningaloo2-left.mjs?v=kid74"), last: "given" },
-  calendar: { file: "./ningaloo3-calendar.mjs?v=kid74", first: "start", last: "end" },
-  bundle: { file: "./ningaloo3-calendar-bundle.mjs?v=kid74", first: "start", last: "bundle" },
-  hatch: { file: "./ningaloo3-hatch.mjs?v=kid74", first: "stir", last: "sea" },
-  farewell: { ...swim("./ningaloo4-farewell.mjs?v=kid74"), last: "gone" },
-  quiet: { ...swim("./ningaloo4-quiet.mjs?v=kid74"), last: "gone" },
+  tracks: { file: "./ningaloo1-tracks.mjs?v=kid75", first: "dark", last: "end" },
+  loggerhead: { file: "./ningaloo1-loggerhead.mjs?v=kid75", first: "start", last: "end" },
+  slow: { file: "./ningaloo1-slow.mjs?v=kid75", first: "start", last: "radio" },
+  first: { ...swim("./ningaloo2-first.mjs?v=kid75"), last: "onward" },
+  nestcheck: { file: "./ningaloo-shore-nestcheck.mjs?v=kid75", first: "start", last: "water" },
+  left: { ...swim("./ningaloo2-left.mjs?v=kid75"), last: "given" },
+  calendar: { file: "./ningaloo3-calendar.mjs?v=kid75", first: "start", last: "end" },
+  bundle: { file: "./ningaloo3-calendar-bundle.mjs?v=kid75", first: "start", last: "bundle" },
+  hatch: { file: "./ningaloo3-hatch.mjs?v=kid75", first: "stir", last: "sea" },
+  farewell: { ...swim("./ningaloo4-farewell.mjs?v=kid75"), last: "gone" },
+  quiet: { ...swim("./ningaloo4-quiet.mjs?v=kid75"), last: "gone" },
   // He walks to Joey first. The talk is heard and the `leaves` change hands while the two of them stand there: a scene of paper laid over this one.
-  sunset: { file: "./ningaloo-shore-sunset.mjs?v=kid74", last: "together", leaves: "./ningaloo-frame-swap.mjs?v=kid74" },
+  sunset: { file: "./ningaloo-shore-sunset.mjs?v=kid75", last: "together", leaves: "./ningaloo-frame-swap.mjs?v=kid75" },
 });
 /** What the frame does when a scene names a moment: "begin" (the opening talk), "leaves" (they change hands, then it is over), "finish", or "say" (what
  *  is said there, if anything). A scene with leaves is not over at its last moment, whether it brings a result or not. */

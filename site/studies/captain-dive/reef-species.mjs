@@ -1,4 +1,4 @@
-import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid74";
+import { HALF_WIDTH, FOREST_EDGE, zAt } from "./reef-sea.mjs?v=kid75";
 export { HALF_WIDTH, FOREST_EDGE };
 const habitat = (name, x, near, far, ...ids) => ({name,x,z:[zAt(far),zAt(near)],ids});
 export const YELLOWTAIL_ID = 9;

@@ -1,7 +1,7 @@
 // A cloud of krill near the surface, what the whale sharks come for. Each is a small bent body with feelers, legs and a fan at its tail, much larger than it
 // is so that a child can see what the cloud is made of. All of them are one draw; they drift and dart in the vertex shader.
-import { T, sculpt, skinMaterial, costOf, clamp } from "./ningaloo-life-shape.mjs?v=kid74";
-import { paint } from "./palette.mjs?v=kid74";
+import { T, sculpt, skinMaterial, costOf, clamp } from "./ningaloo-life-shape.mjs?v=kid75";
+import { paint } from "./palette.mjs?v=kid75";
 
 const LOOK = paint.ningalooLife.krill, { PI, sin, cos, sqrt } = Math;
 // One long, nose +Z, bent down toward the tail.

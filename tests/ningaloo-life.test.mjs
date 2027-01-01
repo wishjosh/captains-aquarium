@@ -14,10 +14,10 @@ globalThis.fetch = async request => {
   return new Response(readFileSync(fileURLToPath(url.split('?')[0])));
 };
 const game = '../site/studies/captain-dive/';
-const { CAPTAIN } = await import(game + 'reef-motion.mjs?v=kid74');
-const { NINGALOO_LIFE, loadNingalooLife } = await import(game + 'ningaloo-life.mjs?v=kid74');
+const { CAPTAIN } = await import(game + 'reef-motion.mjs?v=kid75');
+const { NINGALOO_LIFE, loadNingalooLife } = await import(game + 'ningaloo-life.mjs?v=kid75');
 const make = await loadNingalooLife(NINGALOO_LIFE), firstRead = [...opened];
-const { makeJoey, makeRanger, makeVolunteer } = await import(game + 'ningaloo-people.mjs?v=kid74');
+const { makeJoey, makeRanger, makeVolunteer } = await import(game + 'ningaloo-people.mjs?v=kid75');
 const PEOPLE = { joey: makeJoey, ranger: makeRanger, volunteer: makeVolunteer };
 
 const run = (node, state, seconds = 2) => { for (let t = 0; t < seconds; t += 1 / 30) node.userData.update(1 / 30, state); node.updateMatrixWorld(true); return node; };

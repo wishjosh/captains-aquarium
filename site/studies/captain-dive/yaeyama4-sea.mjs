@@ -1,8 +1,8 @@
 // The same sea in the fourth chapter: the spring day the village comes down to the water, the full moon of May, and early
 // summer again. How each coral does by then, the rocks in the pool, the frame of plates, where everyone is, and the ways
 // the water runs over the sand at night. The lie of the land is yaeyama-sea.mjs's own. No page, no drawing.
-import { CORALS, PLACES, POSTS, STARTS, bottom, seed } from "./yaeyama-sea.mjs?v=kid74";
-import { CORALS_LATE, STATE } from "./yaeyama2-sea.mjs?v=kid74";
+import { CORALS, PLACES, POSTS, STARTS, bottom, seed } from "./yaeyama-sea.mjs?v=kid75";
+import { CORALS_LATE, STATE } from "./yaeyama2-sea.mjs?v=kid75";
 
 // Over the winter most of the paled ones took their colour again. The lost ones stay lost.
 export const CORALS_SPRING = Object.freeze(CORALS_LATE.map((state, i) => state === STATE.lost ? state : state === STATE.white || state === STATE.pale && seed(i * 6.7 + 4) < .3 ? STATE.pale : STATE.well));

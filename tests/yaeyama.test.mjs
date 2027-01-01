@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid74";
-import { steps, taskOf, againRecord, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid74";
-import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid74";
-import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid74";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid74";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid75";
+import { steps, taskOf, againRecord, yaeyamaKey } from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid75";
+import { items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid75";
+import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid75";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid75";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url);
 const LEVELS = [S.TIDE.low, S.TIDE.evening, S.TIDE.full];

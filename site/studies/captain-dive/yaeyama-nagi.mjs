@@ -2,9 +2,9 @@
 // Nagi stands and walks as the captain does (people-stance.mjs) and is posed here with no clip: 'stand', 'wave', 'point' or 'down' (at the
 // ground ahead), on the sand or afloat. Where Nagi turns or is moved along on the ground, one foot after the other is lifted and set down.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { clone } from "../faceted-habitat/runtime/vendor/SkeletonUtils.js?v=kid74";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid74";
-import { createStance } from "./people-stance.mjs?v=kid74";
+import { clone } from "../faceted-habitat/runtime/vendor/SkeletonUtils.js?v=kid75";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid75";
+import { createStance } from "./people-stance.mjs?v=kid75";
 
 const { clamp, lerp, smoothstep } = T.MathUtils;
 const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1);

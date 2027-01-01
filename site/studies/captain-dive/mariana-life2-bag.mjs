@@ -1,6 +1,6 @@
 // A thin plastic bag, with nothing written on it. It lies on the mud and stirs in the water; drawn up by its handles, it follows softly.
-import { T, animal, clamp, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid74";
-import { paint } from "./palette.mjs?v=kid74";
+import { T, animal, clamp, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid75";
+import { paint } from "./palette.mjs?v=kid75";
 
 const { PI, sin, cos, min, max, abs } = Math, ink = Object.fromEntries(Object.entries(paint.mariana.bag).map(([k, v]) => [k, glslRaw(v)]));
 const TALL = 1.75, TOP = 1.06; // its height in the sea, and where its handles meet, in heights of the bag

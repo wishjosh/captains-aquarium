@@ -1,20 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { CATSHARK_ID, GURNARD_ID, HABITATS, contains, homeOf, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid74";
-import { CATSHARK_LENGTH, reefSizes, bubbleFishScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid74";
+import { CATSHARK_ID, GURNARD_ID, HABITATS, contains, homeOf, reefSpecies, speciesIdFrom } from "../site/studies/captain-dive/reef-species.mjs?v=kid75";
+import { CATSHARK_LENGTH, reefSizes, bubbleFishScale } from "../site/studies/captain-dive/reef-size.mjs?v=kid75";
 import {
   initialRecord, duelEntries, fishPlace, shyFish, fishBodyClear, deltaAngle, blend, FOLLOW_SWIM,
   inTrackRange, rockBlocksTrack, swim, newSwimmer, DUEL_REACH, DUEL_HALF_ANGLES, TRACK_SECONDS,
   schoolFormation, schoolMember, stepSchoolAnchor, youngBodyClear, comparisonRocks,
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid74";
-import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid74";
-import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid74";
-import { CATSHARK, catsharkClear, catsharkResidents, newCatshark, stepCatshark } from "../site/studies/captain-dive/reef-catshark.mjs?v=kid74";
-import { SHARK_ROCK, bottom, corals, offshore, offshoreRocks, rocks, routeDepth } from "../site/studies/captain-dive/reef-sea.mjs?v=kid74";
-import { createCatshark } from "../site/studies/faceted-habitat/catshark-model.mjs?v=kid74";
-import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid74";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid74";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid75";
+import { GOAL, forestSpecies, seaOpen } from "../site/studies/captain-dive/reef-story.mjs?v=kid75";
+import { openingTank, tankCollection, tanks, tankSummary } from "../site/studies/captain-dive/tank-rules.mjs?v=kid75";
+import { CATSHARK, catsharkClear, catsharkResidents, newCatshark, stepCatshark } from "../site/studies/captain-dive/reef-catshark.mjs?v=kid75";
+import { SHARK_ROCK, bottom, corals, offshore, offshoreRocks, rocks, routeDepth } from "../site/studies/captain-dive/reef-sea.mjs?v=kid75";
+import { createCatshark } from "../site/studies/faceted-habitat/catshark-model.mjs?v=kid75";
+import { Outing, companionSize, JOIN_SECONDS } from "../site/studies/captain-dive/reef-companions.mjs?v=kid75";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid75";
 
 test("the 12th notebook slot accepts exact species ID 11 and preserves 10- and 11-species records", () => {
   assert.equal(CATSHARK_ID, 11);

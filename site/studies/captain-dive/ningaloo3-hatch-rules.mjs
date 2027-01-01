@@ -1,6 +1,6 @@
 // A night in May: young turtles come up out of the sand and go to whatever is brightest. While a lamp burns that is the lamp; when none is left it is the
 // open sea. Which lamp still burns is told only by the way they turn. Only numbers and words: nothing is drawn here.
-import { seed, SHORE, wash } from "./ningaloo-shore.mjs?v=kid74";
+import { seed, SHORE, wash } from "./ningaloo-shore.mjs?v=kid75";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), near = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const HATCH = Object.freeze({ first: 9, count: 36, length: .6,

@@ -1,12 +1,12 @@
 // Young giant clams go into the holes made for them in a flat rock: each is carried to a hole, rolled until its
 // lips are up, and opens. Three by hand, seven by Nagi. Then the net is drawn over them and its corners pressed down.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid74";
-import { LOOK, bits, colour, fitted, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid74";
-import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, newPins, pinStep, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid74";
-import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid74";
-import { kelpFeedback } from "./reef-restore-feedback.mjs?v=kid74";
-import { loadLife } from "./yaeyama-life.mjs?v=kid74";
-import { paint } from "./palette.mjs?v=kid74";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid75";
+import { LOOK, bits, colour, fitted, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid75";
+import { carryStep, carryTake, carryTo, clamp, closeness, mix, newCarry, newPins, pinStep, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid75";
+import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid75";
+import { kelpFeedback } from "./reef-restore-feedback.mjs?v=kid75";
+import { loadLife } from "./yaeyama-life.mjs?v=kid75";
+import { paint } from "./palette.mjs?v=kid75";
 
 const words = {
   put: "어린 조개를 구멍에 넣어요.", roll: "입이 위로 오게 돌려요.", open: "입을 벌렸어요!", others: "나머지는 나기가 넣어요.",

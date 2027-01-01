@@ -1,9 +1,9 @@
 // Sils and Grandma, dressed on the body of Nagi's model with the tools of the Ningaloo people: the same cheeks, chin and ears as the other friends,
 // told apart by the skin, the brows, the breadth of the cheeks and new hair. Their colours follow the talking pictures.
-import { T } from "./yaeyama-view.mjs?v=kid74";
-import { paint as P } from "./palette.mjs?v=kid74";
-import { meshBuilder } from "./far-mesh.mjs?v=kid74";
-import { brim, ease, folded, hairline, lathe, lock, mass, mix, setHat } from "./ningaloo-people-clothes.mjs?v=kid74";
+import { T } from "./yaeyama-view.mjs?v=kid75";
+import { paint as P } from "./palette.mjs?v=kid75";
+import { meshBuilder } from "./far-mesh.mjs?v=kid75";
+import { brim, ease, folded, hairline, lathe, lock, mass, mix, setHat } from "./ningaloo-people-clothes.mjs?v=kid75";
 
 const color = tint => new T.Color(tint);
 const fabric = P.okinawaLife;

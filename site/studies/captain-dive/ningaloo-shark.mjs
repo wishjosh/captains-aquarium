@@ -2,7 +2,7 @@
 // how it shows that someone is too close, and how it goes down into the deep. No page, no drawing: later chapters build on this file.
 // It always swims north (-z, up the screen). Along the body a place is `u`: 0 at the snout, 1 at the tips of the tail; below 0 is
 // ahead of it and above 1 behind it. `side` is 1 on its right (east) and -1 on its left (west).
-import { SWIM } from "./yaeyama-sea.mjs?v=kid74";
+import { SWIM } from "./yaeyama-sea.mjs?v=kid75";
 
 const { PI, abs, min, max, sin, cos, hypot, exp } = Math;
 const clamp = (v, low, high) => max(low, min(high, v)), mix = (a, b, t) => a + (b - a) * t;

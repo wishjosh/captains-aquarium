@@ -1,8 +1,8 @@
 // The one key that leads to the other seas, on the map of Jeju and in every sea. With one other sea to go to, it leads straight there;
 // with more, it opens a sheet with a picture of each. Which seas those are is said in seas.mjs.
-import { openSeas } from "./seas.mjs?v=kid74";
-import { enableTap } from "./sea-cover.mjs?v=kid74";
-import { afterKeyPress } from "./button.mjs?v=kid74";
+import { openSeas } from "./seas.mjs?v=kid75";
+import { enableTap } from "./sea-cover.mjs?v=kid75";
+import { afterKeyPress } from "./button.mjs?v=kid75";
 
 export const pickWords = Object.freeze({ key: "다른 바다", title: "어느 바다로 갈까요?", close: "닫기", here: "지금 여기", new: "처음 가는 바다", on: "이어서 해요", done: "다녀온 바다" });
 const stored = key => { try { return localStorage.getItem(key); } catch { return null; } };
@@ -56,7 +56,7 @@ export function seaPick({ key, here, go = address => { location.href = address; 
       choice.dataset.sea = sea.id;
       choice.dataset.state = sea.state;
       picture.alt = "";
-      picture.src = "sea-pick/" + sea.id + ".webp?v=kid74";
+      picture.src = "sea-pick/" + sea.id + ".webp?v=kid75";
       name.textContent = sea.name;
       state.textContent = pickWords[sea.state];
       choice.append(picture, name, state);

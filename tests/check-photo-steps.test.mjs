@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byName, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid74";
-import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid74";
+import { byName, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid75";
+import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid75";
 
 test("제주 3장 바위틈 세 곳은 한 번씩 따로 찍는다", () => {
   const rows = ["바위틈 사진 찍기", "두 번째 바위틈 찍기", "바위틈 사진 찍기 · 마지막 바위틈 찍기"].map(byName);

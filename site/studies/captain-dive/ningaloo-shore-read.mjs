@@ -1,9 +1,9 @@
 // Reading what is written on the sand, by hand: a finger follows a trail and every mark gives under it with a small crunch and keeps a warm light;
 // then a foot is drawn over it, a deep line across both tracks, so that nobody counts it again. For the turtles' crawls, and for any other trail
 // that has the same parts (marks, legs, gait, box).
-import { T, LOOK } from "./ningaloo-shore-view.mjs?v=kid74";
-import { bits } from "./yaeyama-hands-shapes.mjs?v=kid74";
-import { crossing, follow, FOLLOW, lineOver, nearestMark } from "./ningaloo-shore-tracks.mjs?v=kid74";
+import { T, LOOK } from "./ningaloo-shore-view.mjs?v=kid75";
+import { bits } from "./yaeyama-hands-shapes.mjs?v=kid75";
+import { crossing, follow, FOLLOW, lineOver, nearestMark } from "./ningaloo-shore-tracks.mjs?v=kid75";
 
 const inBox = (c, p, more) => p.x > c.box.west - more && p.x < c.box.east + more && p.z > c.box.north - more && p.z < c.box.south + more;
 export function reader(stage, trails, { lines = true, onMet, onFollowed, onLined } = {}) {

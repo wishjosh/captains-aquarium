@@ -1,6 +1,6 @@
 /* What lies over the outer reef of Palau. The way out, the line of words and the finger are those of yaeyama-hands.css, the keys those of button.css. */
 .reef-play { background: linear-gradient(var(--sky), var(--water-deep)); }
-.reef-stick { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; background: url("reef-stick.svg?v=kid74") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
+.reef-stick { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; background: url("reef-stick.svg?v=kid75") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
 .reef-stick i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box; border: 2px solid var(--text); border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, var(--paper), var(--butter) 58%, var(--butter-edge)); box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }
 /* What he has counted, and the key that ends it. */

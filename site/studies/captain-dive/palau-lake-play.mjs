@@ -1,23 +1,23 @@
 // The jellyfish lake in the day of Palau: in the morning across it to the other pier, among a few jellyfish; late in the afternoon back again with
 // all of them, and once more, for whoever likes, without turning one over. Nothing is counted against anyone, and nobody says how it is done.
 // The record, the talks, the curtain and the notebook are those of palau-frame-shell.mjs, as on Palau's other page.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid74";
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid74";
-import { createView } from "./palau-lake-view.mjs?v=kid74";
-import { KidCaptain } from "./kid-captain.mjs?v=kid74";
-import { walkIntent } from "./harbor-rules.mjs?v=kid74";
-import { seaStick } from "./sea-stick.mjs?v=kid74";
-import { seaPictures } from "./sea-eye.mjs?v=kid74";
-import { palauShell } from "./palau-frame-shell.mjs?v=kid74";
-import { sceneOf } from "./palau-rules.mjs?v=kid74";
-import { TIMES, middle, keepAfloat, beforeShade } from "./palau-lake.mjs?v=kid74";
-import { newSwimmer, swimOn, swumTo, stirs, clipAt, OUT } from "./palau-swim-rules.mjs?v=kid74";
-import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid74";
-import { newFlock, stepFlock, carried, paceAt, phaseOf } from "./palau-flock-rules.mjs?v=kid74";
-import { DAY, QUIET, HINT } from "./palau-values.mjs?v=kid74";
-import { lakeLife } from "./palau-lake-life.mjs?v=kid74";
-import { lakeSound } from "./palau-sound.mjs?v=kid74";
-import { words } from "./palau-words.mjs?v=kid74";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid75";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid75";
+import { createView } from "./palau-lake-view.mjs?v=kid75";
+import { KidCaptain } from "./kid-captain.mjs?v=kid75";
+import { walkIntent } from "./harbor-rules.mjs?v=kid75";
+import { seaStick } from "./sea-stick.mjs?v=kid75";
+import { seaPictures } from "./sea-eye.mjs?v=kid75";
+import { palauShell } from "./palau-frame-shell.mjs?v=kid75";
+import { sceneOf } from "./palau-rules.mjs?v=kid75";
+import { TIMES, middle, keepAfloat, beforeShade } from "./palau-lake.mjs?v=kid75";
+import { newSwimmer, swimOn, swumTo, stirs, clipAt, OUT } from "./palau-swim-rules.mjs?v=kid75";
+import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid75";
+import { newFlock, stepFlock, carried, paceAt, phaseOf } from "./palau-flock-rules.mjs?v=kid75";
+import { DAY, QUIET, HINT } from "./palau-values.mjs?v=kid75";
+import { lakeLife } from "./palau-lake-life.mjs?v=kid75";
+import { lakeSound } from "./palau-sound.mjs?v=kid75";
+import { words } from "./palau-words.mjs?v=kid75";
 
 const $ = id => document.getElementById(id);
 const canvas = $("water"), hud = $("hud"), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,7 +32,7 @@ const pictures = seaPictures({ renderer: view.renderer, scene: view.scene, eye: 
 const shell = palauShell({ pictures, audio, letGo, skip });
 if (shell.elsewhere("palau-lake.html")) await new Promise(() => {});
 $("later").onclick = () => { if (playable()) skip(); };
-const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid74", import.meta.url).href);
+const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid75", import.meta.url).href);
 const rig = new KidCaptain(asset, view.scene), life = lakeLife(view.scene, asset.animations);
 
 // ---- The two times of the day ----

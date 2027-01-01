@@ -1,6 +1,6 @@
 // How the animals of the deeper water are made and painted: the same light as everything in the trench (mariana-look.mjs),
 // but each carries its own `lit`, and where the lamp does not reach there is nothing at all, whatever stands behind it.
-import { T, shared, uniforms, head, raw, glslRaw } from "./mariana-look.mjs?v=kid74";
+import { T, shared, uniforms, head, raw, glslRaw } from "./mariana-look.mjs?v=kid75";
 export { T, raw, glslRaw };
 
 export const clamp = (v, low = 0, high = 1) => Math.max(low, Math.min(high, v));

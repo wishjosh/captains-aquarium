@@ -1,16 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid74";
-import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale, puffBubble, puffRadius } from "../site/studies/captain-dive/reef-size.mjs?v=kid74";
-import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid74";
-import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid74";
-import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid74";
-import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid74";
-import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid74";
-import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid74";
-import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid74";
+import { STINGRAY_TUCKED_RADIUS } from "../site/studies/captain-dive/reef-size.mjs?v=kid75";
+import { reefSizes, schoolSize, bubbleFishScale, holdBubbleScale, puffBubble, puffRadius } from "../site/studies/captain-dive/reef-size.mjs?v=kid75";
+import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid75";
+import { duelEntries, fishPlace, fishBodyClear, clearResident, grouperRetreat } from "../site/studies/captain-dive/reef-motion.mjs?v=kid75";
+import { denPull } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid75";
+import { bowlSlot } from "../site/studies/captain-dive/reef-delivery.mjs?v=kid75";
+import { transfer } from "../site/studies/captain-dive/reef-companions.mjs?v=kid75";
+import { createGurnard } from "../site/studies/faceted-habitat/gurnard-model.mjs?v=kid75";
+import { newGurnard, stepGurnard, gurnardSpread, gurnardResidents } from "../site/studies/captain-dive/reef-gurnard.mjs?v=kid75";
 
-import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid74";
+import { bottom, rocks, corals, offshore } from "../site/studies/captain-dive/reef-sea.mjs?v=kid75";
 import { Vector3 } from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
 
 test("sea lengths apply the approved multipliers and keep the tank sizes independent", () => {

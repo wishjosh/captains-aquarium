@@ -1,9 +1,9 @@
 // The day in Palau: its thirteen scenes in order, what each leaves in the record, and what to do now. No page and no drawing.
 // The record has one key of its own. Those of Jeju and Yaeyama are only read, and not here.
-import { own, plain, whole } from "./yaeyama-values.mjs?v=kid74";
-import { recordStore } from "./yaeyama-rules.mjs?v=kid74";
-import { along } from "./palau-along.mjs?v=kid74";
-import { sequence } from "./yaeyama-later.mjs?v=kid74";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid75";
+import { recordStore } from "./yaeyama-rules.mjs?v=kid75";
+import { along } from "./palau-along.mjs?v=kid75";
+import { sequence } from "./yaeyama-later.mjs?v=kid75";
 
 export const palauKey = "captain-palau-v1";
 
