@@ -86,7 +86,11 @@ textarea { width: 100%; min-height: 9rem; padding: 8px; color: var(--text); back
 #review-feedback { margin: 0 0 14px; font-size: .91rem; }
 .review-actions { display: flex; gap: 8px; }
 #finished .key { margin: 0; flex: 1; min-height: 42px; white-space: normal; line-height: 1.35; }
-#finished #review-next { margin-top: 11px; width: 100%; }
+.review-actions + .review-actions { margin-top: 11px; }
+#finished #review-good { flex: 0 0 78px; }
+#review-good[aria-pressed=true] { --key-face: var(--mint); --key-side: var(--mint-text); color: var(--mint-text); }
+#review-good[aria-pressed=true]::before { content: "✓"; }
+#finished #review-next { padding-block: 6px; text-wrap: balance; }
 @media (max-height: 340px) {
   #finished { padding: 6px; }
   .review-card { padding-block: 10px; }

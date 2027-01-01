@@ -240,7 +240,8 @@ function refreshBar() {
   $("note-target").textContent = itemLabel(active);
   $("review-fix").textContent = notes[active.name]?.trim() ? "메모 확인·수정" : "고칠 점 적기";
   $("next").classList.toggle("finished", completed && !$("next").disabled);
-  for (const action of ["good", "fix"]) $(action).setAttribute("aria-pressed", String(marks[active.name] === action));
+  for (const id of ["good", "review-good"]) $(id).setAttribute("aria-pressed", String(marks[active.name] === "good"));
+  $("fix").setAttribute("aria-pressed", String(marks[active.name] === "fix"));
 }
 // The words stay when the mark turns to good, in case that was a slip; only 표시와 글 지우기 drops them.
 function updateMark(mark) {
@@ -438,7 +439,7 @@ $("review-again").onclick = () => open(active);
 $("review-fix").onclick = openNote;
 $("to-list").onclick = exit;
 $("restart").onclick = () => open(active);
-$("good").onclick = () => {
+$("good").onclick = $("review-good").onclick = () => {
   closeNote();
   updateMark(marks[active.name] === "good" ? null : "good");
 };
