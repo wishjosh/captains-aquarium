@@ -107,7 +107,21 @@ test("only a missing species with a clue replaces its chart target with a memo, 
   assert.match(cards[9].tip,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid75";
+import { noticeSlots, dartObservation, trimDart, fishHabitTarget } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid75";
+
+test("tracking a damselfish skips special cues and restores them after tracking ends", () => {
+  const unexpected = () => assert.fail("should not look for other fish while tracking");
+  assert.equal(fishHabitTarget({ s: 0 }, unexpected, unexpected, unexpected), null);
+  const lion = { s: 13, label: { hidden: false } };
+  const gurnard = { s: 10, gurnard: { plan: {} }, label: { hidden: false } };
+  const nearby = () => fishHabitTarget(null, () => lion, () => gurnard, () => true);
+  assert.equal(nearby(), gurnard);
+  gurnard.gurnard.plan = null;
+  assert.equal(nearby(), lion);
+  lion.lionBusy = true;
+  assert.equal(nearby(), gurnard);
+  assert.equal(fishHabitTarget(null, () => null, () => null, () => true), null);
+});
 
 test("an urgent instruction and a memo share the available slots", () => {
   const busy = { urgent: true, memo: true, buoy: true, note: true };

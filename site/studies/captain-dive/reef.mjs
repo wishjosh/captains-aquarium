@@ -7,7 +7,7 @@ import { opening, portraits } from "./reef-lines.mjs?v=kid75";
 import { needsOpening, remember } from "./reef-talk.mjs?v=kid75";
 import { createChapterChase, refuges } from "./reef-chase.mjs?v=kid75";
 import { edgeContact } from "./reef-edge.mjs?v=kid75";
-import { dartObservation, habitRoom, trimDart, showFishHabit } from "./reef-habit-cues.mjs?v=kid75";
+import { dartObservation, habitRoom, trimDart, fishHabitTarget, showFishHabit } from "./reef-habit-cues.mjs?v=kid75";
 import { reefSizes } from "./reef-size.mjs?v=kid75";
 import { stepGurnard } from "./reef-gurnard.mjs?v=kid75";
 import { stepStingray } from "./reef-stingray.mjs?v=kid75";
@@ -653,10 +653,7 @@ function frame(stamp) {
   hunt.shownReach += (reach - hunt.shownReach) * blend(9, dt);
   if (Math.abs(reach-hunt.shownReach)<.001) hunt.shownReach = reach;
   sea.world.setRangeMode("duel", hunt.shownReach, hunt.shownAngle, chapters.compare?.shining);
-  const lion = !hunt.tracked && lionBeside();
-  const gurnard = !hunt.tracked && gurnardBeside();
-  const habit = gurnard?.gurnard.plan ? gurnard
-    : [lion, gurnard].find(f => f && !f.lionBusy && !f.gurnardBusy && canMeet(f.s) && !f.label.hidden);
+  const habit = fishHabitTarget(hunt.tracked, lionBeside, gurnardBeside, canMeet);
   showFishHabit(habit, sea.world.project, ui);
   meter.hidden = !hunt.tracked || sea.stage !== "diving";
   if (!meter.hidden) {

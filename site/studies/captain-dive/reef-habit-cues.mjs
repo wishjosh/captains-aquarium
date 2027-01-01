@@ -63,6 +63,14 @@ export function habitRoom(world, player, helmetRadius) {
   };
 }
 
+// The tracking meter takes precedence over nearby fish's special cues.
+export function fishHabitTarget(tracked, lionBeside, gurnardBeside, canMeet) {
+  if (tracked) return null;
+  const lion = lionBeside(), gurnard = gurnardBeside();
+  if (gurnard?.gurnard.plan) return gurnard;
+  return [lion, gurnard].find(f => f && !f.lionBusy && !f.gurnardBusy && canMeet(f.s) && !f.label.hidden) ?? null;
+}
+
 // A compact progress strip leaves the fish and its fins visible. The short
 // arrow echoes the lean, then the sand mark shows where the glide will end.
 export function showFishHabit(fish, project, place) {
