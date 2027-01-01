@@ -1,11 +1,11 @@
-import { PLANT_SECONDS, restoreSites } from "./reef-restore-state.mjs?v=kid75";
-import { GROWTH_PER_STAGE } from "./reef-nursery-rules.mjs?v=kid75";
-import { JOBS, finishJob, jobDone } from "./far-hull-swim.mjs?v=kid75";
-import { finCount } from "./far-gate.mjs?v=kid75";
-import { forestAfter, guests, planVisit } from "./forest-rules.mjs?v=kid75";
-import { randomFrom } from "./urchin-rules.mjs?v=kid75";
-import { careKey } from "./care-rules.mjs?v=kid75";
-import { notes, route } from "./homecoming-rules.mjs?v=kid75";
+import { PLANT_SECONDS, restoreSites } from "./reef-restore-state.mjs?v=kid76";
+import { GROWTH_PER_STAGE } from "./reef-nursery-rules.mjs?v=kid76";
+import { JOBS, finishJob, jobDone } from "./far-hull-swim.mjs?v=kid76";
+import { finCount } from "./far-gate.mjs?v=kid76";
+import { forestAfter, guests, planVisit } from "./forest-rules.mjs?v=kid76";
+import { randomFrom } from "./urchin-rules.mjs?v=kid76";
+import { careKey } from "./care-rules.mjs?v=kid76";
+import { notes, route } from "./homecoming-rules.mjs?v=kid76";
 
 const careStepKey = "check-care-step";
 

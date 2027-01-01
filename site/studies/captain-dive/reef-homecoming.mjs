@@ -1,11 +1,11 @@
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid75";
-import { brightenEyesAndHead } from "./care-view.mjs?v=kid75";
-import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid75";
-import { loadReefModels } from "./reef-fish.mjs?v=kid75";
-import { bottom, routeDepth } from "./reef-sea.mjs?v=kid75";
-import { careKey } from "./care-rules.mjs?v=kid75";
-import { paint } from "./palette.mjs?v=kid75";
-import { cove } from "./homecoming-rules.mjs?v=kid75";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid76";
+import { brightenEyesAndHead } from "./care-view.mjs?v=kid76";
+import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid76";
+import { loadReefModels } from "./reef-fish.mjs?v=kid76";
+import { bottom, routeDepth } from "./reef-sea.mjs?v=kid76";
+import { careKey } from "./care-rules.mjs?v=kid76";
+import { paint } from "./palette.mjs?v=kid76";
+import { cove } from "./homecoming-rules.mjs?v=kid76";
 
 // Where a swimmer keeps to, well clear of the bed. The stones of the cove stand on the bed itself.
 export const courseOf = (x, z) => -routeDepth(z, x);

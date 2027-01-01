@@ -3,12 +3,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as T from '../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import { GLTFLoader } from '../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid75';
-import { createGrouper, GROUPER_LENGTH, GROUPER_PALETTE, GROUPER_SOURCE } from '../site/studies/faceted-habitat/grouper-model.mjs?v=kid75';
-import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid75';
-import { reefSizes } from '../site/studies/captain-dive/reef-size.mjs?v=kid75';
-import { GROUPER_ID } from '../site/studies/captain-dive/reef-grouper.mjs?v=kid75';
-import { layBlow } from '../site/studies/captain-dive/kid-brace.mjs?v=kid75';
+import { GLTFLoader } from '../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid76';
+import { createGrouper, GROUPER_LENGTH, GROUPER_PALETTE, GROUPER_SOURCE } from '../site/studies/faceted-habitat/grouper-model.mjs?v=kid76';
+import { createCoastalFish } from '../site/studies/faceted-habitat/coastal-fish-models.mjs?v=kid76';
+import { reefSizes } from '../site/studies/captain-dive/reef-size.mjs?v=kid76';
+import { GROUPER_ID } from '../site/studies/captain-dive/reef-grouper.mjs?v=kid76';
+import { layBlow } from '../site/studies/captain-dive/kid-brace.mjs?v=kid76';
 
 const here = path => new URL(path, import.meta.url);
 const read = name => {

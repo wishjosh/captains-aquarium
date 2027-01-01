@@ -1,7 +1,7 @@
 // How the living things of Ningaloo are cut: faces laid one by one, each in a colour of its own, and round smooth eyes, all in one mesh.
 // The mesh, its eyes and its light are those of yaeyama3-skin.mjs; here every corner also carries its colour, and a few plain tools make
 // a body out of rings, a flipper out of an outline.
-import { T, PART, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid75";
+import { T, PART, corners, livingMaterial } from "../faceted-habitat/yaeyama3-skin.mjs?v=kid76";
 export { T, PART };
 
 const { PI, sin, cos, sign, abs, pow } = Math;

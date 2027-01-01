@@ -3,15 +3,15 @@
 //   open(host, { pattern = VISITOR, reduced, again, audio, onDone, onLeave, onMoment }) -> { close(), state }
 //   onDone({ photos: [{ pattern, side, straight, whole, from }], chosen: one of them, picture: that one as a data address, brightened, partings }).
 //   Moments: "start" before he may swim, "first-photo" after the first picture of the left side, "given" when he has chosen, with the result as its second value.
-import { swimStage, T, toward, smooth } from "./ningaloo-swim.mjs?v=kid75";
-import { SHARK, cruisingShark, reach, needAt } from "./ningaloo-shark.mjs?v=kid75";
-import { drop, steer } from "./ningaloo-meeting.mjs?v=kid75";
-import { LENS, newLeft, stepLeft, canLift, goodFor, boatSide, sight, photograph } from "./ningaloo2-left-rules.mjs?v=kid75";
-import { VISITOR, LEFT, RIGHT } from "./ningaloo-cast.mjs?v=kid75";
-import { handPhoto } from "./hand-photo.mjs?v=kid75";
-import { cameraGesture } from "./hand-gestures.mjs?v=kid75";
-import { camera as cameraFace } from "./far-turtle-view.mjs?v=kid75";
-import { words } from "./ningaloo-words.mjs?v=kid75";
+import { swimStage, T, toward, smooth } from "./ningaloo-swim.mjs?v=kid76";
+import { SHARK, cruisingShark, reach, needAt } from "./ningaloo-shark.mjs?v=kid76";
+import { drop, steer } from "./ningaloo-meeting.mjs?v=kid76";
+import { LENS, newLeft, stepLeft, canLift, goodFor, boatSide, sight, photograph } from "./ningaloo2-left-rules.mjs?v=kid76";
+import { VISITOR, LEFT, RIGHT } from "./ningaloo-cast.mjs?v=kid76";
+import { handPhoto } from "./hand-photo.mjs?v=kid76";
+import { cameraGesture } from "./hand-gestures.mjs?v=kid76";
+import { camera as cameraFace } from "./far-turtle-view.mjs?v=kid76";
+import { words } from "./ningaloo-words.mjs?v=kid76";
 
 // With the camera up he drifts on at this part of its pace, and its body passes him slowly from the head to the tail.
 const DRIFT = .5, SHOWN = 1.9;

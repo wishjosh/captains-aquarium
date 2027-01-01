@@ -1,10 +1,10 @@
 // The dots of a whale shark when nothing else of it is left: each a point of light that keeps its place on the body, bends with it and never grows smaller than a star.
 // The nine or so that make its figure are a little warmer and stay longest. createStars(whale) hangs them on a drawn shark (ningaloo-shark-view.mjs).
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid75";
-import { spotsOf, dice, girth } from "./ningaloo-spots.mjs?v=kid75";
-import { flankScars, scarField } from "./ningaloo-scars.mjs?v=kid75";
-import { BEND, put, skin } from "./ningaloo-shark-view.mjs?v=kid75";
+import { paint } from "./palette.mjs?v=kid76";
+import { spotsOf, dice, girth } from "./ningaloo-spots.mjs?v=kid76";
+import { flankScars, scarField } from "./ningaloo-scars.mjs?v=kid76";
+import { BEND, put, skin } from "./ningaloo-shark-view.mjs?v=kid76";
 
 const mix = (a, b, t) => a + (b - a) * t, { sin, PI, pow } = Math;
 export function createStars(whale, { side = -1 } = {}) {

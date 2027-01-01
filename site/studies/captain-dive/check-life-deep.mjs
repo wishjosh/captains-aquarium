@@ -1,10 +1,10 @@
 // The animals of the trench for the check room: the game's own bodies, painted by the game's own rule (mariana-look.mjs), as on the two halves of a card.
 // In the sea they are always seen from the side. Here one of them turns under the hand, so its lights are turned with it.
-import { T, LOOK, raw, shared } from "./mariana-look.mjs?v=kid75";
-import { createWater } from "./mariana-water.mjs?v=kid75";
-import { createLife } from "./mariana-life.mjs?v=kid75";
-import { loadMarianaLife } from "./mariana-life2.mjs?v=kid75";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid75";
+import { T, LOOK, raw, shared } from "./mariana-look.mjs?v=kid76";
+import { createWater } from "./mariana-water.mjs?v=kid76";
+import { createLife } from "./mariana-life.mjs?v=kid76";
+import { loadMarianaLife } from "./mariana-life2.mjs?v=kid76";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid76";
 
 const FAR = 26, BEHIND = -1.8, SHINE = .9, TURNED = 1.35;
 // Where the middle of each is, and how far it goes from there to the side and up; then what the game is asked for.
@@ -17,7 +17,7 @@ const empty = () => { const node = new T.Group(); node.userData = { update() {},
 // The three that are made with the dive itself, once for as long as the page is open: the file of the anglerfish is changed as it is read.
 async function made(kit) {
   return kit.once("deep-own", async () => {
-    const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/Anglerfish-source.glb?v=kid75", import.meta.url).href), hold = new T.Group();
+    const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/assets/Anglerfish-source.glb?v=kid76", import.meta.url).href), hold = new T.Group();
     const life = createLife(hold, asset, empty), { mesh } = life.pool.angler[0], part = mesh.geometry.attributes.part, bulb = [];
     for (let i = 0; i < part.count; i++) if (part.getX(i) === 2) bulb.push(i);
     return { hold, life, mesh, bulb };

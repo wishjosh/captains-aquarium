@@ -1,5 +1,5 @@
 // The three pieces of handwork in winter, independent of the view and its frame rate.
-import { clamp, smooth } from "./yaeyama-hands-rules.mjs?v=kid75";
+import { clamp, smooth } from "./yaeyama-hands-rules.mjs?v=kid76";
 
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export function crossing(a, b, p, radius) {

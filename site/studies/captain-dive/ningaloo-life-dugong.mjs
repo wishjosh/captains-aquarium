@@ -1,7 +1,7 @@
 // A dugong grazing in the shallow lagoon: a round body with no back fin, two paddles, a tail like a whale's with a notch in it, and a broad snout bent
 // down to the sea grass (Australian Museum; see ningaloo-attribution.md). One mesh, one draw. Its eyes are drawn larger than they are, as all eyes here.
-import { T, sculpt, skinMaterial, costOf, clamp, between } from "./ningaloo-life-shape.mjs?v=kid75";
-import { paint } from "./palette.mjs?v=kid75";
+import { T, sculpt, skinMaterial, costOf, clamp, between } from "./ningaloo-life-shape.mjs?v=kid76";
+import { paint } from "./palette.mjs?v=kid76";
 
 const LOOK = paint.ningalooLife.dugong, { PI, sin, cos, max } = Math;
 // One long from snout to tail, nose +Z. [z, middle height, half width, up, down, squareness].

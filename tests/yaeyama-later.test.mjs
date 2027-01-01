@@ -1,15 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid75";
-import * as W from "../site/studies/captain-dive/yaeyama3-rules.mjs?v=kid75";
-import * as S from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid75";
-import { cards3, seen3, talks3 } from "../site/studies/captain-dive/yaeyama3-words.mjs?v=kid75";
-import { cards4, seen4, talks4 } from "../site/studies/captain-dive/yaeyama4-words.mjs?v=kid75";
-import { laterNoteLines } from "../site/studies/captain-dive/yaeyama-note.mjs?v=kid75";
-import { otherGround } from "../site/studies/captain-dive/yaeyama-ground.mjs?v=kid75";
-import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid75";
-import { clearJourney } from "../site/studies/captain-dive/reef-settings.mjs?v=kid75";
-import { collect, pack, unpack, replace, snapshot, summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid75";
+import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid76";
+import * as W from "../site/studies/captain-dive/yaeyama3-rules.mjs?v=kid76";
+import * as S from "../site/studies/captain-dive/yaeyama4-rules.mjs?v=kid76";
+import { cards3, seen3, talks3 } from "../site/studies/captain-dive/yaeyama3-words.mjs?v=kid76";
+import { cards4, seen4, talks4 } from "../site/studies/captain-dive/yaeyama4-words.mjs?v=kid76";
+import { laterNoteLines } from "../site/studies/captain-dive/yaeyama-note.mjs?v=kid76";
+import { otherGround } from "../site/studies/captain-dive/yaeyama-ground.mjs?v=kid76";
+import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid76";
+import { clearJourney } from "../site/studies/captain-dive/reef-settings.mjs?v=kid76";
+import { collect, pack, unpack, replace, snapshot, summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid76";
 
 const { three, ...autumn } = R.againRecord("moor"), key = R.yaeyamaKey;
 const winter = [

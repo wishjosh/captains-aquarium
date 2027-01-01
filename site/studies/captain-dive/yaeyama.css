@@ -33,7 +33,7 @@ body.yaeyama { font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", s
 #call b { margin-right: 6px; color: var(--coral-text); }
 
 .yaeyama #stick { position: absolute; transform: translate(-50%, -50%); width: 140px; height: 140px; pointer-events: none; border: 0; border-radius: 0; box-shadow: none;
-  background: url("reef-stick.svg?v=kid75") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
+  background: url("reef-stick.svg?v=kid76") center / contain no-repeat; filter: drop-shadow(0 2px 3px var(--cast)); }
 .yaeyama #stick i { position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; box-sizing: border-box;
   border: 2px solid var(--text); border-radius: 50%; background: radial-gradient(circle at 35% 25%, var(--paper), var(--cloud) 62%, var(--cloud-edge));
   box-shadow: inset 0 0 0 2px var(--paper), 0 2px 4px var(--cast); }

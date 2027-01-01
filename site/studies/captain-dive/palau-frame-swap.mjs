@@ -1,8 +1,8 @@
 // Two leaves change hands in the boat at night. Sils' leaf is the lake through the day: its last cell, the night, is drawn here by hand. Then Jin's
 // leaf, the tides of Yaeyama, goes over to Sils, and the four cells laid on one another are leafed through: the golden flock goes round the lake.
-import { paperStage, leaf, font } from "./sea-paper.mjs?v=kid75";
-import { drawLake, inLake } from "./palau-frame-lake.mjs?v=kid75";
-import { paint } from "./palette.mjs?v=kid75";
+import { paperStage, leaf, font } from "./sea-paper.mjs?v=kid76";
+import { drawLake, inLake } from "./palau-frame-lake.mjs?v=kid76";
+import { paint } from "./palette.mjs?v=kid76";
 
 const NOTE = paint.palauNote, clamp = (v, low, high) => Math.max(low, Math.min(high, v)), smooth = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 const words = { draw: "밤의 호수에 해파리를 그려요", more: "호수 곳곳에 콕콕 찍어요", drawn: "다 그렸어요", give: "내 물때 그림을 실스에게 건네요", flip: "그림을 옆으로 넘겨 봐요", turned: "해파리의 하루가 한 바퀴 돌았어요!", go: "다음으로",

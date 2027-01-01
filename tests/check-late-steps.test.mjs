@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byName, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid75";
-import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid75";
-import { normalizeRestore } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid75";
-import { normalizeFar } from "../site/studies/captain-dive/far-gate.mjs?v=kid75";
-import { careKey, normalizeCare } from "../site/studies/captain-dive/care-rules.mjs?v=kid75";
-import { doJob, normalizeForest } from "../site/studies/captain-dive/forest-rules.mjs?v=kid75";
+import { byName, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid76";
+import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid76";
+import { normalizeRestore } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid76";
+import { normalizeFar } from "../site/studies/captain-dive/far-gate.mjs?v=kid76";
+import { careKey, normalizeCare } from "../site/studies/captain-dive/care-rules.mjs?v=kid76";
+import { doJob, normalizeForest } from "../site/studies/captain-dive/forest-rules.mjs?v=kid76";
 
 function run(name, length) {
   const first = items.indexOf(byName(name));

@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { careExhibit, normalizeYear, readYearRecords, seasonVisit, withYearCollection, yearKey, yearProgress, yearStore } from "../site/studies/captain-dive/reef-year.mjs?v=kid75";
-import { careKey, careStore, finishCare, normalizeCare, meal, algae } from "../site/studies/captain-dive/care-rules.mjs?v=kid75";
-import { chapter5Key, normalizeFar, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid75";
-import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid75";
-import { collect, pack, replace, snapshot, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid75";
-import { HORSE_MACKEREL_ID, YELLOWTAIL_ID, collectionProgress, notebookCollection, storyIds } from "../site/studies/captain-dive/reef-species.mjs?v=kid75";
+import { careExhibit, normalizeYear, readYearRecords, seasonVisit, withYearCollection, yearKey, yearProgress, yearStore } from "../site/studies/captain-dive/reef-year.mjs?v=kid76";
+import { careKey, careStore, finishCare, normalizeCare, meal, algae } from "../site/studies/captain-dive/care-rules.mjs?v=kid76";
+import { chapter5Key, normalizeFar, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid76";
+import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid76";
+import { collect, pack, replace, snapshot, unpack } from "../site/studies/captain-dive/reef-keep.mjs?v=kid76";
+import { HORSE_MACKEREL_ID, YELLOWTAIL_ID, collectionProgress, notebookCollection, storyIds } from "../site/studies/captain-dive/reef-species.mjs?v=kid76";
 
 function storage() {
   const data = new Map();

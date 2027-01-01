@@ -1,7 +1,7 @@
 // The few fish about the great rock off Kume Island. All of them swim in the chapters before too.
-import { T } from "./yaeyama-view.mjs?v=kid75";
-import { loadLife2 } from "./yaeyama2-life.mjs?v=kid75";
-import { HEIGHT, wallAt } from "./yaeyama5-land.mjs?v=kid75";
+import { T } from "./yaeyama-view.mjs?v=kid76";
+import { loadLife2 } from "./yaeyama2-life.mjs?v=kid76";
+import { HEIGHT, wallAt } from "./yaeyama5-land.mjs?v=kid76";
 
 const FEW = 11;
 export async function kumeFish(cast) {

@@ -5,10 +5,10 @@
 // its name and steps) is marked under the card's cells; one earlier picture alone is laid over the corals of now at the end.
 // The thermometer can also be dipped by itself (`dipOnly`): then nothing else is there, and what it says is the whole result.
 // A step is kept as 0 (deepest) to 5 (white); the card is numbered as divers number it, 6 deepest and 1 white.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid75";
-import { LOOK, bits, closeCoral, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid75";
-import { CARD, cardCell, cardMove, cardStep, carryStep, carryTake, carryTo, clamp, closeness, mix, newCard, newCarry, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid75";
-import { paint } from "./palette.mjs?v=kid75";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid76";
+import { LOOK, bits, closeCoral, colour, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid76";
+import { CARD, cardCell, cardMove, cardStep, carryStep, carryTake, carryTo, clamp, closeness, mix, newCard, newCarry, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid76";
+import { paint } from "./palette.mjs?v=kid76";
 
 const KINDS = ["branch", "table", "mound"];
 const names = { branch: "가지 산호", table: "탁자 산호", mound: "둥근 산호" };

@@ -1,6 +1,6 @@
 // The way into the room of light: one more card among the tanks, for a captain who has seen the whole day in Palau. It only reads the record.
-import { finished, normalize } from "./palau-rules.mjs?v=kid75";
-import { paint } from "./palette.mjs?v=kid75";
+import { finished, normalize } from "./palau-rules.mjs?v=kid76";
+import { paint } from "./palette.mjs?v=kid76";
 
 const LOOK = paint.palauLight, W = 320, H = 104;
 // The room in small: the round, the sun beside it and the lights on their way there.

@@ -1,11 +1,11 @@
 // What the turtle's sea puts on the page: the name, the one button, the print and the
 // arrow at the edge, with the same shapes and places as the camera of chapter three.
-import { NEAR, LEAVE, TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid75";
-import { handPhoto } from "./hand-photo.mjs?v=kid75";
-import { newSwimmer } from "./reef-motion.mjs?v=kid75";
-import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid75";
+import { NEAR, LEAVE, TAG, cameraWords, nearStep, faceSubject, edgeMark } from "./reef-compare.mjs?v=kid76";
+import { handPhoto } from "./hand-photo.mjs?v=kid76";
+import { newSwimmer } from "./reef-motion.mjs?v=kid76";
+import { TURTLE_SIZE } from "./far-turtle-sea.mjs?v=kid76";
 import { newTurtle, nextPart, photosTaken, recordPhoto, shutter, sideOf, startFor, stepTurtle, swimStep,
-  turtleWords as words } from "./far-turtle-swim.mjs?v=kid75";
+  turtleWords as words } from "./far-turtle-swim.mjs?v=kid76";
 
 export { NEAR, LEAVE };
 const PRINT_TIME = 2.2, FAREWELL = 1.7;

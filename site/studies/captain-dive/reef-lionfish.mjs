@@ -1,7 +1,7 @@
 // The luna lionfish hovers before a rock below the coral wall. The irregular
 // approach, warning and stop rhythm is play choreography for collection.
-import { LIONFISH_ID, contains, homeOf, storyCollected } from "./reef-species.mjs?v=kid75";
-import { bottom, zAt, rocks, swimFoot, plungeAt, cliffPitch } from "./reef-sea.mjs?v=kid75";
+import { LIONFISH_ID, contains, homeOf, storyCollected } from "./reef-species.mjs?v=kid76";
+import { bottom, zAt, rocks, swimFoot, plungeAt, cliffPitch } from "./reef-sea.mjs?v=kid76";
 
 export const LION = Object.freeze({
   seen: 6,

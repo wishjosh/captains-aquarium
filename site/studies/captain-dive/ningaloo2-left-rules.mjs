@@ -1,9 +1,9 @@
 // The picture of its left flank: what the camera sees from where he is, how straight it is, and which clue is due. No page and no drawing.
 // A photograph tells who a whale shark is when it is taken straight from the side and holds the whole pattern above the breast fin.
-import { SHARK, LOOK, halfWidth } from "./ningaloo-shark.mjs?v=kid75";
-import { spotsOf } from "./ningaloo-spots.mjs?v=kid75";
-import { newMeeting, stepMeeting } from "./ningaloo-meeting.mjs?v=kid75";
-import { LEFT } from "./ningaloo-cast.mjs?v=kid75";
+import { SHARK, LOOK, halfWidth } from "./ningaloo-shark.mjs?v=kid76";
+import { spotsOf } from "./ningaloo-spots.mjs?v=kid76";
+import { newMeeting, stepMeeting } from "./ningaloo-meeting.mjs?v=kid76";
+import { LEFT } from "./ningaloo-cast.mjs?v=kid76";
 
 const { abs, max, min, hypot, atan2, PI } = Math;
 const clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t;

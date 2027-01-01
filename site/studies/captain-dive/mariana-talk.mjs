@@ -1,10 +1,10 @@
 // The talks of the dive. Jin sits in the submersible; whoever answers is on the ship, and the voice has to come down to him.
 // So an answer comes later the deeper he is: his own words stay, sound goes up and comes down, and only then the answer is there.
-import { seaTalk } from "./sea-talk.mjs?v=kid75";
-import { portraits } from "./reef-lines.mjs?v=kid75";
-import { names } from "./mariana-words.mjs?v=kid75";
+import { seaTalk } from "./sea-talk.mjs?v=kid76";
+import { portraits } from "./reef-lines.mjs?v=kid76";
+import { names } from "./mariana-words.mjs?v=kid76";
 
-const art = name => name + "?v=kid75";
+const art = name => name + "?v=kid76";
 const near = { sils: { calm: "talk-sils.webp", smile: "talk-sils-smile.webp" } }, radio = { morgan: "talk-morgan.webp" };
 const LEAST = .3; // an answer that is quicker than this comes at once
 /** How long the line at `i` is on its way: an answer to Jin, and nothing that he says himself. */
