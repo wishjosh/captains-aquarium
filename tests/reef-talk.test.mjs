@@ -8,7 +8,10 @@ import { conversation, needsOpening, remember, lessons } from "../site/studies/c
 
 test("첫 무전의 바위와 큰 물방울을 받은 진의 다음 탐험이 이어진다", () => {
   const hash = scene => createHash("sha256").update(scene.lines.map(row => row[2]).join("\n")).digest("hex");
-  assert.equal(hash(opening), "760b6415bb88dd23eea94a36aceabb07023365613d9d7056c295e76d99642799");
+  assert.equal(hash(opening), "863d73a6d39245ebf039c7fa24eddaa2c10da615c4f50f9867aa031c21e47794");
+  assert.equal(opening.lines.length, 16); // 제주 도입 두 화면과 첫 무전 열네 마디
+  assert.match(opening.lines[2][2], /진아.*선장.*어디부터/);
+  assert.ok(opening.lines.some(([,, line]) => line.includes("줄어드는 물고기를 지킬 때만")));
   assert.equal(hash(giftCall), "66c7b89c4f7d7a8181f616a282b9aa1886b559d9a8e026f34525b035f9e58e8e");
   assert.ok(opening.lines.some(([who,, line]) => who === "left" && line.includes("왜 날마다 저기 모이는지")));
   assert.ok(giftCall.lines.some(([who,, line]) => who === "left" && line.includes("감태숲 너머")));
