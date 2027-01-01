@@ -1,9 +1,9 @@
 // What is kept of the dive into the Mariana Trench: how deep he has been, the two faces of every card, the one challenge, the bag, the line he drew
 // where no fish is seen any more, and the place of a dive he is in the middle of. One key of its own; no page and no drawing.
 // How the dive itself goes is in mariana-rules.mjs, which knows nothing of this.
-import { own, plain, whole } from "./yaeyama-values.mjs?v=kid73";
-import { recordStore } from "./yaeyama-rules.mjs?v=kid73";
-import { KINDS, ZONES, ids, zoneOf } from "./mariana-rules.mjs?v=kid73";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid74";
+import { recordStore } from "./yaeyama-rules.mjs?v=kid74";
+import { KINDS, ZONES, ids, zoneOf } from "./mariana-rules.mjs?v=kid74";
 
 export const marianaKey = "captain-mariana-v1";
 export const FLOOR = ZONES.at(-1).from;

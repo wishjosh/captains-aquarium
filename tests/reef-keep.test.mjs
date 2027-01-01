@@ -1,16 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { MAX_FILE, carries, clean, collect, fileApp, fileName, fileVersion, keepWords, pack, replace, snapshot, summary, unpack,
-} from "../site/studies/captain-dive/reef-keep.mjs?v=kid73";
-import { clearJourney, journeyKey as K, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid73";
-import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid73";
-import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid73";
-import { guideStore } from "../site/studies/captain-dive/reef-guide.mjs?v=kid73";
-import { storedProgress } from "../site/studies/captain-dive/reef-compare.mjs?v=kid73";
-import { normalizeRestore, phase, restoreStore } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid73";
-import { farStore, normalizeFar, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid73";
-import { urchinStore } from "../site/studies/captain-dive/urchin-rules.mjs?v=kid73";
-import { forestAfter, forestStore, guests, photoKey } from "../site/studies/captain-dive/forest-rules.mjs?v=kid73";
+} from "../site/studies/captain-dive/reef-keep.mjs?v=kid74";
+import { clearJourney, journeyKey as K, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid74";
+import { keys } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid74";
+import { initialRecord } from "../site/studies/captain-dive/reef-motion.mjs?v=kid74";
+import { guideStore } from "../site/studies/captain-dive/reef-guide.mjs?v=kid74";
+import { storedProgress } from "../site/studies/captain-dive/reef-compare.mjs?v=kid74";
+import { normalizeRestore, phase, restoreStore } from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid74";
+import { farStore, normalizeFar, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid74";
+import { urchinStore } from "../site/studies/captain-dive/urchin-rules.mjs?v=kid74";
+import { forestAfter, forestStore, guests, photoKey } from "../site/studies/captain-dive/forest-rules.mjs?v=kid74";
 
 const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBw==";
 // A store like the browser's, with room for `limit` letters when one is given.

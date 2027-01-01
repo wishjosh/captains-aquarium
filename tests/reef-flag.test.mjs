@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { flagPull, flagStand, flagTap } from "../site/studies/captain-dive/reef-flag-rules.mjs?v=kid73";
+import { flagPull, flagStand, flagTap } from "../site/studies/captain-dive/reef-flag-rules.mjs?v=kid74";
 
 test("the flag follows each downward push and resumes from the part already in the rock", () => {
   assert.equal(flagPull(0, 0, 36), 0);

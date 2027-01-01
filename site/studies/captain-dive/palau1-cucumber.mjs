@@ -1,9 +1,9 @@
-import { T } from "./yaeyama-hands-stage.mjs?v=kid73";
-import { smooth, mix, seed } from "./yaeyama-hands-rules.mjs?v=kid73";
-import { bits } from "./yaeyama-hands-shapes.mjs?v=kid73";
-import { paint } from "./palette.mjs?v=kid73";
-import { closeView, basket, action, tally, juveniles } from "./palau1-hands.mjs?v=kid73";
-import { bed, gap, hide, place } from "./palau1-grass-rules.mjs?v=kid73";
+import { T } from "./yaeyama-hands-stage.mjs?v=kid74";
+import { smooth, mix, seed } from "./yaeyama-hands-rules.mjs?v=kid74";
+import { bits } from "./yaeyama-hands-shapes.mjs?v=kid74";
+import { paint } from "./palette.mjs?v=kid74";
+import { closeView, basket, action, tally, juveniles } from "./palau1-hands.mjs?v=kid74";
+import { bed, gap, hide, place } from "./palau1-grass-rules.mjs?v=kid74";
 
 export async function open(host, { count = 8, onDone, ...options } = {}) {
   const make = await juveniles();

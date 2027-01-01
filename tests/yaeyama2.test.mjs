@@ -2,14 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid73";
-import * as Two from "../site/studies/captain-dive/yaeyama2-rules.mjs?v=kid73";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid73";
-import * as Sea from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid73";
-import { talks2, calls2, cards2, hints2, seen2, words2 } from "../site/studies/captain-dive/yaeyama2-words.mjs?v=kid73";
-import { nagiFaces } from "../site/studies/captain-dive/yaeyama-talk.mjs?v=kid73";
-import { summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid73";
-import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid73";
+import * as R from "../site/studies/captain-dive/yaeyama-rules.mjs?v=kid74";
+import * as Two from "../site/studies/captain-dive/yaeyama2-rules.mjs?v=kid74";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid74";
+import * as Sea from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid74";
+import { talks2, calls2, cards2, hints2, seen2, words2 } from "../site/studies/captain-dive/yaeyama2-words.mjs?v=kid74";
+import { nagiFaces } from "../site/studies/captain-dive/yaeyama-talk.mjs?v=kid74";
+import { summary } from "../site/studies/captain-dive/reef-keep.mjs?v=kid74";
+import { groups, items, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid74";
 
 const dir = new URL("../site/studies/captain-dive/", import.meta.url), full = S.TIDE.full;
 const again = value => R.normalize(JSON.parse(JSON.stringify(value)));

@@ -1,6 +1,6 @@
 // The two silver fishes of the dusk. The hatchetfish has a row of blue lamps along its keel; the lanternfishes carry small ones here and there.
-import { T, animal, along, clamp, eyeInk, facing, flock, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid73";
-import { paint } from "./palette.mjs?v=kid73";
+import { T, animal, along, clamp, eyeInk, facing, flock, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid74";
+import { paint } from "./palette.mjs?v=kid74";
 
 const { PI, sin, cos, min } = Math;
 const inks = look => Object.fromEntries(Object.entries(look).map(([k, v]) => [k, glslRaw(v)]));

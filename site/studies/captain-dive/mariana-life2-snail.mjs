@@ -1,7 +1,7 @@
 // The Mariana snailfish: pinkish white, with a skin so clear that what is inside shows through it. It makes no light.
 // Its measures are from the paper that named it (mariana-attribution.md); only its eyes are larger than they are.
-import { T, animal, along, clamp, eyeInk, facing, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid73";
-import { paint } from "./palette.mjs?v=kid73";
+import { T, animal, along, clamp, eyeInk, facing, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid74";
+import { paint } from "./palette.mjs?v=kid74";
 
 const { PI, sin, cos, min, max } = Math, look = paint.mariana.snail, ink = Object.fromEntries(Object.entries(look).map(([k, v]) => [k, glslRaw(v)]));
 export const LONG = 3.2;

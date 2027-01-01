@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { moonlight } from "../site/studies/captain-dive/yaeyama3-night.mjs?v=kid73";
-import { carryLamp, GRANDFATHER, LAMP, lantern, shoreLamp } from "../site/studies/captain-dive/yaeyama3-lantern.mjs?v=kid73";
-import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid73";
-import { CAPTAIN } from "../site/studies/captain-dive/reef-motion.mjs?v=kid73";
+import { moonlight } from "../site/studies/captain-dive/yaeyama3-night.mjs?v=kid74";
+import { carryLamp, GRANDFATHER, LAMP, lantern, shoreLamp } from "../site/studies/captain-dive/yaeyama3-lantern.mjs?v=kid74";
+import { bottom, TIDE } from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid74";
+import { CAPTAIN } from "../site/studies/captain-dive/reef-motion.mjs?v=kid74";
 
 // The page fetches its models; here the same addresses are read off the disk.
 globalThis.ProgressEvent ??= class extends Event { constructor(type, more) { super(type); Object.assign(this, more); } };
@@ -15,7 +15,7 @@ globalThis.fetch = async request => {
   const url = request.url ?? String(request);
   return url.startsWith("file:") ? new Response(readFileSync(fileURLToPath(url.split("?")[0]))) : web(request);
 };
-const { loadLife } = await import("../site/studies/captain-dive/yaeyama-life.mjs?v=kid73");
+const { loadLife } = await import("../site/studies/captain-dive/yaeyama-life.mjs?v=kid74");
 const make = await loadLife(["grandpa"]), elder = () => make("grandpa");
 
 test("Night keeps the original material hooks, even after a new animal enters, and returns daylight intact", () => {

@@ -1,10 +1,10 @@
 // What the great rock off Kume Island looks like (its lie is in yaeyama5-land.mjs): a wall grown over in reds and pinks that rises out of
 // deep blue water, a shelf before it, a dark cleft with white dots in it, and on all of it what the current moves to and fro.
 // Everything that grows is one mesh for each kind. What sways is bent where it is drawn, so that it costs no work of the page.
-import { T } from "./yaeyama-view.mjs?v=kid73";
-import { seed } from "./yaeyama-sea.mjs?v=kid73";
-import { paint } from "./palette.mjs?v=kid73";
-import { bottom, CLEFT, DEEP, DOTS, NAGI, ease, ends, inCleft, lipAt, wallAt } from "./yaeyama5-land.mjs?v=kid73";
+import { T } from "./yaeyama-view.mjs?v=kid74";
+import { seed } from "./yaeyama-sea.mjs?v=kid74";
+import { paint } from "./palette.mjs?v=kid74";
+import { bottom, CLEFT, DEEP, DOTS, NAGI, ease, ends, inCleft, lipAt, wallAt } from "./yaeyama5-land.mjs?v=kid74";
 
 const LOOK = paint.okinawaKume;
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, low, high) => Math.max(low, Math.min(high, v));

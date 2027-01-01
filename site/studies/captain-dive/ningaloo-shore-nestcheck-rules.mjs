@@ -1,6 +1,6 @@
 // April, evening, at the nest he marked: who has been here since? Two trails go by it, each to the one who left it. Only numbers and words.
-import { wayThrough } from "./ningaloo-shore-tracks.mjs?v=kid73";
-import { SHORE } from "./ningaloo-shore.mjs?v=kid73";
+import { wayThrough } from "./ningaloo-shore-tracks.mjs?v=kid74";
+import { SHORE } from "./ningaloo-shore.mjs?v=kid74";
 
 // Everything lies round the nest. The crab's hole and the other's place are the ends of the trails.
 export const HOLE = Object.freeze({ x: -3.5, z: 4.2 });

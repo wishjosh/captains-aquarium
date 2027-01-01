@@ -1,23 +1,23 @@
 // The fourth chapter of Yaeyama as it is played: the spring day the village comes down to the sea, the plates for the young
 // corals, the full moon of May, and early summer again. The captain, the talk, the task line, the camera and the hand scenes are
 // the page's (yaeyama-play.mjs); how the creatures, the eggs and the water behave is in yaeyama4-habits.mjs.
-import { CORALS, PLACES, STARTS, TIDE, WALL, bottom, setBreach } from "./yaeyama-sea.mjs?v=kid73";
-import { CORALS_AUTUMN, CORALS_LATE, CORALS_SUMMER, MENDED, PUFFER2, RUBBLE } from "./yaeyama2-sea.mjs?v=kid73";
-import * as R2 from "./yaeyama2-rules.mjs?v=kid73";
-import { words2 } from "./yaeyama2-words.mjs?v=kid73";
-import { newWay } from "./yaeyama2-way.mjs?v=kid73";
-import { CORALS_SPRING, GROUNDS, PLACES4, POSTS4, STARTS4 } from "./yaeyama4-sea.mjs?v=kid73";
-import * as R from "./yaeyama4-rules.mjs?v=kid73";
-import * as H from "./yaeyama4-habits.mjs?v=kid73";
-import { createCast4 } from "./yaeyama4-cast.mjs?v=kid73";
-import { carryLamp } from "./yaeyama3-lantern.mjs?v=kid73";
-import { lampKey } from "./yaeyama4-cover.mjs?v=kid73";
-import { remembersJeju } from "./yaeyama-rules.mjs?v=kid73";
-import { hints4, plateTalk, talks4, words4 } from "./yaeyama4-words.mjs?v=kid73";
-import { words5 } from "./yaeyama5-words.mjs?v=kid73";
+import { CORALS, PLACES, STARTS, TIDE, WALL, bottom, setBreach } from "./yaeyama-sea.mjs?v=kid74";
+import { CORALS_AUTUMN, CORALS_LATE, CORALS_SUMMER, MENDED, PUFFER2, RUBBLE } from "./yaeyama2-sea.mjs?v=kid74";
+import * as R2 from "./yaeyama2-rules.mjs?v=kid74";
+import { words2 } from "./yaeyama2-words.mjs?v=kid74";
+import { newWay } from "./yaeyama2-way.mjs?v=kid74";
+import { CORALS_SPRING, GROUNDS, PLACES4, POSTS4, STARTS4 } from "./yaeyama4-sea.mjs?v=kid74";
+import * as R from "./yaeyama4-rules.mjs?v=kid74";
+import * as H from "./yaeyama4-habits.mjs?v=kid74";
+import { createCast4 } from "./yaeyama4-cast.mjs?v=kid74";
+import { carryLamp } from "./yaeyama3-lantern.mjs?v=kid74";
+import { lampKey } from "./yaeyama4-cover.mjs?v=kid74";
+import { remembersJeju } from "./yaeyama-rules.mjs?v=kid74";
+import { hints4, plateTalk, talks4, words4 } from "./yaeyama4-words.mjs?v=kid74";
+import { words5 } from "./yaeyama5-words.mjs?v=kid74";
 
 // The hand scenes there are. One that is not here yet is passed over, and what it would have kept is kept.
-export const hands4 = { wash: "./yaeyama4-wash.mjs?v=kid73", coral: "./yaeyama-coral.mjs?v=kid73", plates: "./yaeyama4-plates.mjs?v=kid73", lens: "./yaeyama4-lens.mjs?v=kid73", sheet: "./yaeyama2-sheet.mjs?v=kid73", clam: "./yaeyama-measure.mjs?v=kid73", swap: "./yaeyama4-swap.mjs?v=kid73" };
+export const hands4 = { wash: "./yaeyama4-wash.mjs?v=kid74", coral: "./yaeyama-coral.mjs?v=kid74", plates: "./yaeyama4-plates.mjs?v=kid74", lens: "./yaeyama4-lens.mjs?v=kid74", sheet: "./yaeyama2-sheet.mjs?v=kid74", clam: "./yaeyama-measure.mjs?v=kid74", swap: "./yaeyama4-swap.mjs?v=kid74" };
 const SPRING = { season: "spring", level: TIDE.low }, HIGH = { ...SPRING, level: TIDE.full }, MORNING = { ...HIGH, season: "morning" }, NIGHT = { season: "moon", level: TIDE.full }, SUMMER = { season: "first", level: TIDE.low };
 const times = { village: SPRING, measure: SPRING, plates: HIGH, gather: MORNING, moon: NIGHT, drift: NIGHT, summer: SUMMER, done: SUMMER };
 const curtains = { village: [words4.season, words4.heat], plates: [words4.plates, words4.platesHeat], gather: [words4.gather, words4.gatherHeat], moon: [words4.moon, words4.moonHeat], summer: [words4.summer, words4.summerHeat] };

@@ -1,6 +1,6 @@
 // Sils' drawing of the lake through the day: four cells of one lake seen from above, east to the right, with the sun and the flock where they
 // are at that time. The fourth is drawn by hand. Also the four small marks of the challenges. Flat drawing with a pen, for the notebook and the hand scenes.
-import { paint } from "./palette.mjs?v=kid73";
+import { paint } from "./palette.mjs?v=kid74";
 
 const LOOK = paint.palauNote, seed = i => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
 export const CELL = Object.freeze({ w: 300, h: 190 });

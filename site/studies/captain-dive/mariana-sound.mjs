@@ -1,7 +1,7 @@
 // The sound of the dive. Every animal that shines has its own small bells, heard only in the dark; the lamp has a warm breath
 // instead. On the slope there is only the soft rustle of many small feet, and where the snailfish is, almost nothing.
-import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid73";
-import { nearest } from "./mariana-rules.mjs?v=kid73";
+import { CaptureAudio } from "../faceted-habitat/audio.mjs?v=kid74";
+import { nearest } from "./mariana-rules.mjs?v=kid74";
 
 const LOW = .0001;
 // [seconds between two calls, notes: (from, to, seconds, loudness, delay)]

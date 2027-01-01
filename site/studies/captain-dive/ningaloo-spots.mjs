@@ -1,8 +1,8 @@
 // The white spots of a whale shark: a checkerboard of dots between pale lines, never twice the same. A pattern has a number, and each of
 // its two sides is another. Among the dots behind the gills, the place by which whale sharks are told apart, some stand out as a figure of stars.
 // Places are { u, v }: u along the body (see ningaloo-shark.mjs), v round it from the spine (0) to the middle of the belly (1); sizes in body lengths.
-import { along, halfWidth, SHARK, TOP, BELLY } from "./ningaloo-shark.mjs?v=kid73";
-import { flankScars, scarField } from "./ningaloo-scars.mjs?v=kid73";
+import { along, halfWidth, SHARK, TOP, BELLY } from "./ningaloo-shark.mjs?v=kid74";
+import { flankScars, scarField } from "./ningaloo-scars.mjs?v=kid74";
 
 const { PI, min, max, abs, sin, hypot, sqrt, floor, round } = Math;
 const mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

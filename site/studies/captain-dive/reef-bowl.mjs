@@ -1,9 +1,9 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid73";
+import { BOWL_SWELL, bowlPlace, bowlRadius, bowlSlot } from "./reef-delivery.mjs?v=kid74";
 
-import { bubbleFishScale } from "./reef-size.mjs?v=kid73";
-import { paint } from "./palette.mjs?v=kid73";
-import { DINGHY_LAYOUT } from "./reef-dinghy-layout.mjs?v=kid73";
+import { bubbleFishScale } from "./reef-size.mjs?v=kid74";
+import { paint } from "./palette.mjs?v=kid74";
+import { DINGHY_LAYOUT } from "./reef-dinghy-layout.mjs?v=kid74";
 
 // One floating tank. Use the actual fish on the surface and one instanced
 // silhouette per arrival in the submerged view.

@@ -1,5 +1,5 @@
 // The thumb on the sea: the same pad, travel and dead centre as in Jeju. One finger holds it, and the arrow keys do the same.
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid73";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid74";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };

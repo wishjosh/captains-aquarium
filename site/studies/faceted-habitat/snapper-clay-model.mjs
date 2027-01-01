@@ -1,6 +1,6 @@
-import {colourSnapper} from './snapper-appearance.mjs?v=kid73';
+import {colourSnapper} from './snapper-appearance.mjs?v=kid74';
 import * as T from './runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {clone} from './runtime/vendor/SkeletonUtils.js?v=kid73';
+import {clone} from './runtime/vendor/SkeletonUtils.js?v=kid74';
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
 export function reshapeBodyPoint(x,y,z){
  // Preserve lateral volume; only adjust the side profile, smoothly fading at the eyes and tail.

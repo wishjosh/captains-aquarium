@@ -1,8 +1,8 @@
 // Each peach-pink grain represents a buoyant bundle. The current gathers the grains at the surface.
 // 'rise' is a seekable 0..1 sequence, independent of frame rate. Only the current and sway use dt.
-import { T } from "./yaeyama-view.mjs?v=kid73";
-import { CORALS, seed } from "./yaeyama-sea.mjs?v=kid73";
-import { paint } from "./palette.mjs?v=kid73";
+import { T } from "./yaeyama-view.mjs?v=kid74";
+import { CORALS, seed } from "./yaeyama-sea.mjs?v=kid74";
+import { paint } from "./palette.mjs?v=kid74";
 
 // Each blunt twig in branchingCoral ends in a fan of four triangles sharing their centre.
 // Read the mesh once, so the beads follow the real planted branches and their varying heights.

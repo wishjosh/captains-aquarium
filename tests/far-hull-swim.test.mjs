@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { NEAR, nearStep } from "../site/studies/captain-dive/reef-compare.mjs?v=kid73";
-import { newSwimmer, SPEED } from "../site/studies/captain-dive/reef-motion.mjs?v=kid73";
-import { SwimCamera } from "../site/studies/captain-dive/kid-camera.mjs?v=kid73";
-import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid73";
+import { NEAR, nearStep } from "../site/studies/captain-dive/reef-compare.mjs?v=kid74";
+import { newSwimmer, SPEED } from "../site/studies/captain-dive/reef-motion.mjs?v=kid74";
+import { SwimCamera } from "../site/studies/captain-dive/kid-camera.mjs?v=kid74";
+import { normalizeFar, shipDone, stage } from "../site/studies/captain-dive/far-gate.mjs?v=kid74";
 import { VIEW, SEA, SHIP, JOBS, LAST, REACH, captainStart, jobDone, finishJob, openJobs, shipFill, reachStep, viewOf, viewTall, screenPoint,
-  levelImage, standFor, steer, pushFor, swimStep, followStep, SHADE, shadeFor, hullWords } from "../site/studies/captain-dive/far-hull-swim.mjs?v=kid73";
+  levelImage, standFor, steer, pushFor, swimStep, followStep, SHADE, shadeFor, hullWords } from "../site/studies/captain-dive/far-hull-swim.mjs?v=kid74";
 
 const W = 390, H = 844, REST = .56 * Math.abs(Math.sin(VIEW.pitch)) * H / viewTall(W, H);
 const captain = (more = {}) => ({ ...newSwimmer(), ...captainStart, z: 0, driveX: 0, driveZ: 0, ...more });

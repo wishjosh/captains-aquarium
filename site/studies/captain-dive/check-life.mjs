@@ -7,31 +7,31 @@
 // A body is { node, run, back, turn, high, wide }: its model, what moves it by dt seconds, the colour behind it and how it first stands to the eye;
 // `widest(on)` puts it in the largest of its looks for a moment, where all of them are to be shown at one scale;
 // or { print: node } or { draw(canvas) }, the picture of the notebook for what has no body; or { deep }, one of the dark water (check-life-deep.mjs).
-import { reefSpecies } from "./reef-species.mjs?v=kid73";
-import { filmed } from "./far-animals.mjs?v=kid73";
-import { fieldMemos } from "./reef-field-memos.mjs?v=kid73";
-import { restoreTalk } from "./reef-restore-lines.mjs?v=kid73";
-import { lines as urchinLines } from "./urchin-rules.mjs?v=kid73";
-import { melWords } from "./reef-meldrive.mjs?v=kid73";
-import { yearSeasons } from "./reef-year.mjs?v=kid73";
-import { JOBS } from "./far-hull-swim.mjs?v=kid73";
-import { species } from "./yaeyama-rules.mjs?v=kid73";
-import { DRAWINGS, species2 } from "./yaeyama2-rules.mjs?v=kid73";
-import { species3 } from "./yaeyama3-rules.mjs?v=kid73";
-import { species4, SPRING } from "./yaeyama4-rules.mjs?v=kid73";
-import { species5 } from "./yaeyama5-rules.mjs?v=kid73";
-import { cards, talks } from "./yaeyama-words.mjs?v=kid73";
-import { cards2, talks2, words2 } from "./yaeyama2-words.mjs?v=kid73";
-import { cards3 } from "./yaeyama3-words.mjs?v=kid73";
-import { cards4, talks4, words4 } from "./yaeyama4-words.mjs?v=kid73";
-import { cards5 } from "./yaeyama5-words.mjs?v=kid73";
-import { species as palauSpecies } from "./palau-rules.mjs?v=kid73";
-import { cards as palauCards } from "./palau-words.mjs?v=kid73";
-import { reefWords } from "./palau2-words.mjs?v=kid73";
-import { KINDS } from "./mariana-rules.mjs?v=kid73";
-import { book as marianaBook, cards as marianaCards } from "./mariana-words.mjs?v=kid73";
-import { species as ningalooSpecies } from "./ningaloo-rules.mjs?v=kid73";
-import { book as ningalooBook, cards as ningalooCards, film as ningalooFilm } from "./ningaloo-words.mjs?v=kid73";
+import { reefSpecies } from "./reef-species.mjs?v=kid74";
+import { filmed } from "./far-animals.mjs?v=kid74";
+import { fieldMemos } from "./reef-field-memos.mjs?v=kid74";
+import { restoreTalk } from "./reef-restore-lines.mjs?v=kid74";
+import { lines as urchinLines } from "./urchin-rules.mjs?v=kid74";
+import { melWords } from "./reef-meldrive.mjs?v=kid74";
+import { yearSeasons } from "./reef-year.mjs?v=kid74";
+import { JOBS } from "./far-hull-swim.mjs?v=kid74";
+import { species } from "./yaeyama-rules.mjs?v=kid74";
+import { DRAWINGS, species2 } from "./yaeyama2-rules.mjs?v=kid74";
+import { species3 } from "./yaeyama3-rules.mjs?v=kid74";
+import { species4, SPRING } from "./yaeyama4-rules.mjs?v=kid74";
+import { species5 } from "./yaeyama5-rules.mjs?v=kid74";
+import { cards, talks } from "./yaeyama-words.mjs?v=kid74";
+import { cards2, talks2, words2 } from "./yaeyama2-words.mjs?v=kid74";
+import { cards3 } from "./yaeyama3-words.mjs?v=kid74";
+import { cards4, talks4, words4 } from "./yaeyama4-words.mjs?v=kid74";
+import { cards5 } from "./yaeyama5-words.mjs?v=kid74";
+import { species as palauSpecies } from "./palau-rules.mjs?v=kid74";
+import { cards as palauCards } from "./palau-words.mjs?v=kid74";
+import { reefWords } from "./palau2-words.mjs?v=kid74";
+import { KINDS } from "./mariana-rules.mjs?v=kid74";
+import { book as marianaBook, cards as marianaCards } from "./mariana-words.mjs?v=kid74";
+import { species as ningalooSpecies } from "./ningaloo-rules.mjs?v=kid74";
+import { book as ningalooBook, cards as ningalooCards, film as ningalooFilm } from "./ningaloo-words.mjs?v=kid74";
 
 // The line of the game that holds these words, wherever it stands in one of its lists. `lost`: those the game no longer says (tests/check-life.test.mjs).
 export const lost = [];
@@ -46,7 +46,7 @@ const fromCards = (names, texts) => Object.keys(names).map(id => ({ id, name: te
 const rows = one => [["크기", one.size], ["사는 곳", one.livesIn], ["특징", one.trait], ["할아버지의 메모", one.memo], ["데려온 이유", one.why]].filter(([, text]) => text);
 
 // ---- How a body is called for ----
-const snapper = kit => kit.once("snapper", () => kit.glb("../faceted-habitat/assets/RedSnapper-source.glb?v=kid73"));
+const snapper = kit => kit.once("snapper", () => kit.glb("../faceted-habitat/assets/RedSnapper-source.glb?v=kid74"));
 const still = () => {};
 // One of the makers that load by a list of names: `make(id, options)` once its file is there.
 const life = (kit, file, id, load) => kit.once(file + id, async () => (await kit.mod(file))[load]([id]));
@@ -87,9 +87,9 @@ const jeju = {
     const { T, paint } = kit;
     if (id.startsWith("fish")) {
       const n = Number(id.slice(4)), sea = n === 11 && look === "sea";
-      const make = await kit.once("reef" + id + sea, async () => (await kit.mod("./reef-fish.mjs?v=kid73")).loadReefModels([n], { sea })), node = make(n), own = node.userData;
+      const make = await kit.once("reef" + id + sea, async () => (await kit.mod("./reef-fish.mjs?v=kid74")).loadReefModels([n], { sea })), node = make(n), own = node.userData;
       let time = 0;
-      if (n === 8 && look === "young") (await kit.mod("./care-view.mjs?v=kid73")).brightenEyesAndHead(node);
+      if (n === 8 && look === "young") (await kit.mod("./care-view.mjs?v=kid74")).brightenEyesAndHead(node);
       const wide = look === "wide" || look === "lift" ? 1 : 0;
       const run = n === 10 ? dt => own.setTime(time += dt, wide) : n === 12 ? dt => own.setPose(time += dt, wide, 0, 1) : n === 13 ? dt => own.setPose(time += dt, wide, 0, .2) : dt => own.update(dt);
       if (n === 1) {
@@ -102,8 +102,8 @@ const jeju = {
     }
     if (id === "turtle" || id === "dolphin") {
       const node = new T.Group(), fin = Number(look) || 0;
-      const animal = id === "turtle" ? (await kit.mod("./far-turtle.mjs?v=kid73")).createTurtle(T)
-        : (await kit.mod("./far-dolphin.mjs?v=kid73")).createDolphin(T, { fin, tone: .24 + fin * .085, scale: fin === 4 ? .83 : .94 + fin * .023 });
+      const animal = id === "turtle" ? (await kit.mod("./far-turtle.mjs?v=kid74")).createTurtle(T)
+        : (await kit.mod("./far-dolphin.mjs?v=kid74")).createDolphin(T, { fin, tone: .24 + fin * .085, scale: fin === 4 ? .83 : .94 + fin * .023 });
       let time = 0;
       animal.root.rotation.y = -spin;
       node.add(animal.root);
@@ -111,14 +111,14 @@ const jeju = {
     }
     const node = new T.Group();
     if (id === "urchin" || (id === "abalone" && look)) {
-      const field = (await kit.mod("./urchin-view.mjs?v=kid73")).urchinField({ scene: node, T });
+      const field = (await kit.mod("./urchin-view.mjs?v=kid74")).urchinField({ scene: node, T });
       let time = 0;
       const run = dt => field.draw({ things: [{ kind: look, x: 0, y: 0, z: 0, size: 1, turn: .3 }] }, dt, time += dt);
       run(.1);
       return { node, run, high: .6 };
     }
     if (["abalone", "young", "coral"].includes(id)) {
-      const memos = await kit.mod("./reef-field-memos.mjs?v=kid73"), all = memos.fieldScenery({ scene: node, T }), show = ["abalone", "young", "coral"].indexOf(id);
+      const memos = await kit.mod("./reef-field-memos.mjs?v=kid74"), all = memos.fieldScenery({ scene: node, T }), show = ["abalone", "young", "coral"].indexOf(id);
       all.show(show);
       if (id === "coral") return { node, run: still, high: .5 };
       if (id === "abalone") {
@@ -138,12 +138,12 @@ const jeju = {
       } };
     }
     if (id === "kelp") {
-      const kelp = (await kit.mod("./reef-robot.mjs?v=kid73")).restorationKelp(T), clock = kelp.clock;
+      const kelp = (await kit.mod("./reef-robot.mjs?v=kid74")).restorationKelp(T), clock = kelp.clock;
       kelp.shrub(node, 1);
       return { node, run(dt) { clock.value += dt; }, high: .35 };
     }
     if (id === "mel") {
-      const [asset, { createSeasonalSchool }] = await Promise.all([snapper(kit), kit.mod("../faceted-habitat/seasonal-fish-models.mjs?v=kid73")]);
+      const [asset, { createSeasonalSchool }] = await Promise.all([snapper(kit), kit.mod("../faceted-habitat/seasonal-fish-models.mjs?v=kid74")]);
       const time = { value: 0 }, count = 9, school = createSeasonalSchool(asset, { kind: "anchovy", count, time, length: 1, light: true }), at = new T.Object3D();
       node.add(school.group);
       return { node, turn: 1.2, high: .3, dispose: () => school.dispose(), run(dt) {
@@ -159,7 +159,7 @@ const jeju = {
       } };
     }
     // The barnacles as they sit on the boat's bottom, turned up to the eye.
-    const [{ barnacle, SHELLS }, { modelMaterial }] = await Promise.all([kit.mod("./far-hull-sea.mjs?v=kid73"), kit.mod("./far-mesh.mjs?v=kid73")]), skin = modelMaterial(T);
+    const [{ barnacle, SHELLS }, { modelMaterial }] = await Promise.all([kit.mod("./far-hull-sea.mjs?v=kid74"), kit.mod("./far-mesh.mjs?v=kid74")]), skin = modelMaterial(T);
     SHELLS.slice(0, 9).forEach(([x, z, r], i) => {
       const one = new T.Mesh(barnacle(r, r * 1.15, i % 3 === 0), skin);
       one.position.set(x, 0, z);
@@ -200,14 +200,14 @@ const okinawa = {
     branch: "산호 색 첫 그림", table: "산호 색 첫 그림", mound: "산호 색 첫 그림", anemones: "말미잘 속 흰동가리", getto: "월도 심기", eggs: "산호가 알을 낳는 밤",
   },
   async body(kit, id, look) {
-    const { T, paint } = kit, first = (name, options) => life(kit, "./yaeyama-life.mjs?v=kid73", name, "loadLife").then(make => make(name, options));
-    const second = (name, options) => life(kit, "./yaeyama2-life.mjs?v=kid73", name, "loadLife2").then(make => make(name, options));
-    const third = (name, options) => life(kit, "./yaeyama3-life.mjs?v=kid73", name, "loadLife3").then(make => make(name, options));
-    const fourth = (name, options) => life(kit, "./yaeyama4-life.mjs?v=kid73", name, "loadLife4").then(make => make(name, options));
+    const { T, paint } = kit, first = (name, options) => life(kit, "./yaeyama-life.mjs?v=kid74", name, "loadLife").then(make => make(name, options));
+    const second = (name, options) => life(kit, "./yaeyama2-life.mjs?v=kid74", name, "loadLife2").then(make => make(name, options));
+    const third = (name, options) => life(kit, "./yaeyama3-life.mjs?v=kid74", name, "loadLife3").then(make => make(name, options));
+    const fourth = (name, options) => life(kit, "./yaeyama4-life.mjs?v=kid74", name, "loadLife4").then(make => make(name, options));
     const by = (node, state, more) => ({ node, run: dt => node.userData.update(dt, state), ...more });
     if (id === "porcupine") return jeju.body(kit, "fish1", look);
     if (id === "turtle") return jeju.body(kit, "turtle");
-    if (id === "coelestis") return by((await kit.mod("../faceted-habitat/coastal-fish-models.mjs?v=kid73")).createCoastalFish(await snapper(kit), { kind: "blue" }), undefined, { turn: 1.5 });
+    if (id === "coelestis") return by((await kit.mod("../faceted-habitat/coastal-fish-models.mjs?v=kid74")).createCoastalFish(await snapper(kit), { kind: "blue" }), undefined, { turn: 1.5 });
     if (id === "cyanea") return by(await first("cyanea", { female: look === "female" }));
     if (id === "linckia") return by(await first("linckia"), undefined, { turn: .7, high: .85 });
     if (id === "clam") return by(await first("clam", { young: true }), { open: look === "open" ? 1 : 0 }, { turn: 0, high: 2.6, ready: 40 });
@@ -220,15 +220,15 @@ const okinawa = {
     if (id === "lionfish") { const node = await third("lionfish2"), spread = look === "wide" ? 1 : 0; node.userData.setPose({ spread }, 0); return by(node, { spread }); }
     if (id === "octopus") { const node = await third(id), stone = look === "stone"; node.userData.setPose(stone ? "stone" : "awake", 2); return by(node, stone ? "stone" : "awake", { high: .45 }); }
     if (id === "manta") return ((node) => { node.rotation.x = Math.PI; const own = new T.Group(); own.add(node); return { node: own, run: dt => node.userData.update(dt), turn: 0, high: 4.8, dispose: () => node.userData.dispose() }; })(
-      (await kit.once("manta", async () => (await kit.mod("./yaeyama3-manta.mjs?v=kid73")).loadManta()))("manta", { pattern: Number(look) || 0 }));
+      (await kit.once("manta", async () => (await kit.mod("./yaeyama3-manta.mjs?v=kid74")).loadManta()))("manta", { pattern: Number(look) || 0 }));
     if (id === "eggs") return by(await fourth("eggs"), { rise: .55 }, { high: .2 });
     if (Object.hasOwn(species4, id)) return by(await fourth(id));
     if (id === "panda") {
-      const node = (await kit.once("panda", async () => (await kit.mod("./yaeyama5-card.mjs?v=kid73")).pandaPrint()))(), { back, middle, eye } = node.userData.studio;
+      const node = (await kit.once("panda", async () => (await kit.mod("./yaeyama5-card.mjs?v=kid74")).pandaPrint()))(), { back, middle, eye } = node.userData.studio;
       return { node, back, run: dt => node.children[1].userData.update?.(dt, { open: 1 }), view: { middle, eye }, swing: .7 };
     }
     // A coral in the colour it had each time it was drawn.
-    const { closeCoral, LOOK } = await kit.mod("./yaeyama-hands-shapes.mjs?v=kid73"), steps = look === "4" ? SPRING : look === "1" ? { branch: 1, table: 0, mound: 1 } : DRAWINGS[look];
+    const { closeCoral, LOOK } = await kit.mod("./yaeyama-hands-shapes.mjs?v=kid74"), steps = look === "4" ? SPRING : look === "1" ? { branch: 1, table: 0, mound: 1 } : DRAWINGS[look];
     return { node: closeCoral(id, LOOK.ramps[id][steps[id]]), run: still, turn: 0, high: .5 };
   },
 };
@@ -245,13 +245,13 @@ const palau = {
   },
   async body(kit, id, look) {
     if (id === "dugong" || id === "golden") {
-      const node = (await kit.mod("./palau-frame-cards.mjs?v=kid73")).makeCard(id)();
+      const node = (await kit.mod("./palau-frame-cards.mjs?v=kid74")).makeCard(id)();
       if (id === "dugong") return { print: node };
       const { clock } = node.getObjectByName("jellyfish").material.uniforms;
       return { node, run(dt) { clock.value += dt; }, back: node.userData.studio.back, turn: 0, high: .5 };
     }
     if (Object.hasOwn(species2, id)) return okinawa.body(kit, id);
-    const make = await life(kit, "./palau-life.mjs?v=kid73", id, "loadPalauLife"), node = make(id, { snapper: { count: 7 }, bumphead: { count: 3 } }[id]);
+    const make = await life(kit, "./palau-life.mjs?v=kid74", id, "loadPalauLife"), node = make(id, { snapper: { count: 7 }, bumphead: { count: 3 } }[id]);
     return { node, run: dt => node.userData.update(dt, id === "cucumber" ? { [look]: look === "bury" ? .55 : 1 } : {}), ...({ snapper: { turn: 1.2 }, bumphead: { turn: 1.2 }, cucumber: { high: .5, ready: 30 } })[id] };
   },
 };
@@ -266,7 +266,7 @@ const mariana = {
   async body(kit, id, look) {
     // Those with no light of their own are a sign on the dark half of the card, and no body.
     if (look === "dark" && ["amphipod", "snailfish", "holothurian", "xeno"].includes(id)) {
-      const { drawHalf } = await kit.mod("./mariana-cards.mjs?v=kid73");
+      const { drawHalf } = await kit.mod("./mariana-cards.mjs?v=kid74");
       return { draw: canvas => drawHalf(canvas, id, null, "dark", true), ratio: 96 / 62 };
     }
     return { deep: id, lit: look !== "dark" };
@@ -287,9 +287,9 @@ const ningaloo = {
   },
   async body(kit, id, look) {
     const { T, paint } = kit;
-    if (id === "loggerhead" || id === "eggs") return { print: (await (await kit.mod("./ningaloo-frame-studio.mjs?v=kid73")).makeCard(id)())() };
+    if (id === "loggerhead" || id === "eggs") return { print: (await (await kit.mod("./ningaloo-frame-studio.mjs?v=kid74")).makeCard(id)())() };
     if (id === "shark") {
-      const shark = (await kit.mod("./ningaloo-shark-view.mjs?v=kid73")).createShark({ pattern: Number(look) }), node = new T.Group();
+      const shark = (await kit.mod("./ningaloo-shark-view.mjs?v=kid74")).createShark({ pattern: Number(look) }), node = new T.Group();
       let time = 1.8;
       node.add(shark);
       return { node, turn: 1.25, high: .3, back: paint.ningaloo.far, dispose: () => shark.userData.dispose(), run(dt) {
@@ -298,14 +298,14 @@ const ningaloo = {
       } };
     }
     if (id === "remora" || id === "goldfish") {
-      const node = (await (await kit.mod("./ningaloo-frame-studio.mjs?v=kid73")).makeCard(id)())(), body = node.children[0];
+      const node = (await (await kit.mod("./ningaloo-frame-studio.mjs?v=kid74")).makeCard(id)())(), body = node.children[0];
       if (id === "goldfish") return { node, back: node.userData.studio.back, turn: 1.2, high: .15, run: dt => body.userData.update(dt, "hold") };
       // Its beat is a number of its own shader.
       const shader = { uniforms: {}, vertexShader: "", fragmentShader: "" };
       body.children[0].material.onBeforeCompile(shader);
       return { node, turn: 1.1, high: .5, run(dt) { shader.uniforms.beat.value.x += dt * 4; } };
     }
-    const make = await life(kit, "./ningaloo-life.mjs?v=kid73", id, "loadNingalooLife"), node = make(id, id === "hatchling" ? { count: 1, length: 1 } : {});
+    const make = await life(kit, "./ningaloo-life.mjs?v=kid74", id, "loadNingalooLife"), node = make(id, id === "hatchling" ? { count: 1, length: 1 } : {});
     const state = { turtle: { [look]: 1 }, crab: { hide: 0 } }[id] ?? (id === "manta" ? undefined : {}), way = { turtle: { turn: .8 }, crab: { turn: -.5 }, dugong: { turn: 1.1 }, humpback: { turn: 1.25 }, manta: { turn: .5 }, hatchling: { turn: .7, high: .7 } }[id];
     return { node, run: dt => node.userData.update(dt, state), ...way };
   },

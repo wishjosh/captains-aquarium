@@ -1,7 +1,7 @@
-import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid73";
-import { GROWTH_PER_STAGE, nurseryStage, stirGrowth } from "./reef-nursery-rules.mjs?v=kid73";
-import { nurseryView } from "./reef-nursery-view.mjs?v=kid73";
-import { kelpFeedback } from "./reef-restore-feedback.mjs?v=kid73";
+import { GROW_SECONDS } from "./reef-restore-state.mjs?v=kid74";
+import { GROWTH_PER_STAGE, nurseryStage, stirGrowth } from "./reef-nursery-rules.mjs?v=kid74";
+import { nurseryView } from "./reef-nursery-view.mjs?v=kid74";
+import { kelpFeedback } from "./reef-restore-feedback.mjs?v=kid74";
 
 const actions = ["수조의 물을 살살 저어요.", "물을 좌우로 넓게 저어요.", "물결이 이어지게 저어요."];
 const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
