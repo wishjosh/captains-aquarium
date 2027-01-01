@@ -596,6 +596,8 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
   function capture(spot, photo, stop, sound, fieldPhoto = false) {
     stop();
     signals.hidden = true;
+    if (window.captainPractice && !window.captainPractice.records.photoCheck && !window.captainPractice.records.forestCheck)
+      sessionStorage.setItem("captain-check-shot-" + spot.id, "1");
     note.showCapture(spot, photo, () => {
       if (fieldPhoto) recordMemo(state, spot.id, photo);
       else state.seen[spot.id] = hasPhoto(photo) ? photo : true;
@@ -685,8 +687,11 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       if (index !== fieldIndex) {
         fieldIndex = index;
         field = newFieldState();
-        if (index === 0 && startMemo === 1 && window.captainPractice?.records.lastCrevice)
-          for (const hole of crevices.slice(0, -1)) field.seen.add(hole);
+        if (index === 0 && startMemo === 1) {
+          const practice = window.captainPractice?.records;
+          const count = practice?.lastCrevice ? crevices.length - 1 : practice?.secondCrevice ? 1 : 0;
+          for (const hole of crevices.slice(0, count)) field.seen.add(hole);
+        }
         previousCenter = null;
         encounter = null;
         rest();
@@ -710,6 +715,7 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
         flash();
         const photo = photograph(world, hole, 1.75);
         field.seen.add(hole);
+        if (window.captainPractice) sessionStorage.setItem("captain-check-shot-crevice-" + field.seen.size, "1");
         encounter = null;
         if (field.seen.size === crevices.length) return capture(fieldMemos[0], photo, stop, sound, true);
         if (photo) printed.src = photo;
@@ -764,15 +770,33 @@ export function createCompare(hud, talk, enableTap, trial, startMemo = 0, { fixt
       return met;
     },
     cancelPhoto(borrower) { if (manual && borrowedBy === borrower) rest(); },
-    openForestCheck(kind, world, stop, sound) {
+    openPhotoCheck({ id, mode, image }, world, stop, sound) {
       if (!window.captainPractice) return;
-      const forest = places.find(place => place.id === "forest");
-      const photo = photograph(world, forest);
-      if (kind === "compare") capture(forest, photo, stop, sound);
-      else if (kind === "note") {
-        if (hasPhoto(photo)) state.seen.forest = photo;
+      const spot = startMemo ? fieldMemos[startMemo - 1] : places.find(place => place.id === id);
+      if (!spot || spot.id !== id) return;
+      // Render the normal subject for the comparison without requiring another dive.
+      // The moving grouper is only at the camera after a chase, so use its existing album image.
+      let photo = image;
+      if (!startMemo) photo = photograph(world, spot);
+      else if (id !== "grouper") {
+        scenery ??= fieldScenery(world);
+        scenery.show(startMemo - 1);
+        if (id === "abalone") {
+          scenery.abalone(crevices.at(-1));
+          photo = photograph(world, crevices.at(-1), 1.75);
+        } else if (id === "young") {
+          const school = newFieldState();
+          const { members } = stepSchool(school, { x: 0, z: 0 }, 0);
+          scenery.school(members, school.school);
+          photo = photograph(world, school.school, 2.4);
+        } else photo = photograph(world, coralSite, 2.7);
+      }
+      if (mode === "compare" && spot.answer) capture(spot, photo, stop, sound, !!startMemo);
+      else if (mode === "note") {
+        state.seen[id] = hasPhoto(photo) ? photo : true;
         progress.save(state);
-        note.showNote(() => sessionStorage.setItem(forestNoteChecked, "1"));
+        note.showNote(() => sessionStorage.setItem("captain-check-" + id + "-note-closed", "1"),
+          { spot, pictures: pictures(spot, photo) });
       }
     },
     captureGrouper(photo, stop, sound) {

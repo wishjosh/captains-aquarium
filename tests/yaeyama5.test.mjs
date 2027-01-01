@@ -109,7 +109,7 @@ test("what is said keeps to the paper, tells no dive spot and frightens nobody",
 
 test("the check room opens each step of Kume, and its styles and pictures keep to their own names", () => {
   assert.ok(groups.some(g => g.id === "kume"));
-  const mine = items.filter(item => item.group === "kume");
+  const mine = items.filter(item => !item.seed?.seaStep && item.group === "kume");
   assert.equal(mine.length, K.steps5.length);
   for (const [i, item] of mine.entries()) {
     assert.match(item.path ?? item.url ?? item.page ?? JSON.stringify(item), /yaeyama\.html\?sea=kume/);

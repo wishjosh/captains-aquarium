@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { animalsOf, lost, seas } from "../site/studies/captain-dive/check-life.mjs?v=kid74";
-import { byName, groups, items, lifeGroup, listItem, placeName, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid74";
+import { byName, groups, items, lifeGroup, placeName, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid74";
 import { fixText, readMarks } from "../site/studies/captain-dive/check-marks.mjs?v=kid74";
 import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid74";
 import { filmed } from "../site/studies/captain-dive/far-animals.mjs?v=kid74";
@@ -74,10 +74,10 @@ test("each stage ends its row with its animals, and each animal is one item with
 });
 
 test("Jeju fish encounters each have one visible animal card", () => {
-  const encounters = items.filter(it => it.group === "fish");
+  const encounters = items.filter(it => it.seed?.fish !== undefined);
   assert.equal(encounters.length, reefSpecies.length);
-  assert.equal(groups.find(group => group.id === "fish").listAs, lifeGroup("jeju"));
-  const cards = encounters.map(listItem);
+  assert.ok(!groups.some(group => group.id === "fish"));
+  const cards = encounters.map(it => items.find(card => card.group === lifeGroup("jeju") && card.meet === it.name));
   assert.equal(new Set(cards).size, encounters.length);
   encounters.forEach((encounter, i) => {
     assert.equal(cards[i].group, lifeGroup("jeju"));

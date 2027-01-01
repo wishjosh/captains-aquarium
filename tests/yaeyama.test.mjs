@@ -181,7 +181,7 @@ test("only the chapter's own record is written, from one file; Jeju's pages lead
 });
 
 test("the check room opens each of the nine scenes at its own step, in a record that holds nothing of Jeju", () => {
-  const mine = items.filter(item => item.group === "yaeyama");
+  const mine = items.filter(item => !item.seed?.seaStep && item.group === "yaeyama");
   assert.deepEqual(mine.map(item => item.seed.yaeyama), steps.map(step => step.id));
   for (const item of mine) {
     const { localStorage, sessionStorage } = makeRecords(item);

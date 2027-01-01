@@ -1,4 +1,4 @@
-import { items, stages, groups, groupOf, stageOf, placeName, lifeGroup, byName, listItem, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid74";
+import { items, stages, groups, stageOf, placeName, lifeGroup, byName, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid74";
 import { words, noteLength, readMarks, readPlace, toFix, fixText } from "./check-marks.mjs?v=kid74";
 
 const $ = id => document.getElementById(id);
@@ -21,7 +21,7 @@ function keepMarks() {
 let place = null, scrolled = null;
 try { place = localStorage.getItem(placeKey); } catch { /* It starts at the first chapter. */ }
 place = readPlace(place, stages, groups, Object.keys(filters), items.map(it => it.name));
-last = listItem(byName(place.last));
+last = byName(place.last);
 function keepPlace() {
   try { localStorage.setItem(placeKey, JSON.stringify(place)); }
   catch { /* The place still holds until the room closes. */ }
@@ -129,10 +129,11 @@ function list(restoreFocus = false) {
   $("list").hidden = false;
   const { stage, chapter, filter } = place, group = chapter[stage];
   tabs("stages", stages.map(({ id, label }) => [id, label]), stage, id => { place.stage = id; });
-  tabs("groups", groups.filter(it => it.stage === stage && !it.listAs).map(({ id, label }) => [id, label]), group, id => { chapter[stage] = id; });
+  tabs("groups", groups.filter(it => it.stage === stage).map(({ id, label }) => [id, label]), group, id => { chapter[stage] = id; });
   tabs("filters", Object.entries(filters).filter(([id]) => !alive || !Object.hasOwn(kinds, id)), filter, id => { place.filter = id; });
   $("group-title").textContent = placeName({ group }, "title");
-  const rows = items.filter(it => !it.parent && it.group === group && (visible(it) || items.some(child => child.parent === it.name && visible(child))));
+  const rows = items.filter(it => it.group === group && visible(it));
+  let flow;
   if (alive) {
     const all = items.filter(it => it.group === group), bare = all.filter(it => !it.noted).length;
     $("group-title").textContent += " · " + all.length + "종" + (bare ? " (노트에 없음 " + bare + "종)" : "");
@@ -141,6 +142,10 @@ function list(restoreFocus = false) {
   $("items").classList.toggle("animals", alive);
   function makeRow(it) {
     const row = document.createElement("li"), anchor = document.createElement("a"), kind = document.createElement("span");
+    if (!alive && flow !== it.flow) {
+      flow = it.flow;
+      row.append(Object.assign(document.createElement("h3"), { textContent: flow }));
+    }
     anchor.href = linkTo(it.name);
     anchor.className = "row key card compact";
     anchor.dataset.item = it.name;
@@ -159,7 +164,7 @@ function list(restoreFocus = false) {
       picture.setAttribute("aria-hidden", "true");
       anchor.append(picture, title);
       if (!it.noted) anchor.append(Object.assign(document.createElement("span"), { className: "unlisted", textContent: "노트에 없음" }));
-    } else anchor.append(kind, title);
+    } else anchor.append(Object.assign(document.createElement("span"), { className: "number", textContent: it.order }), kind, title);
     if (marks[it.name]) {
       const badge = document.createElement("span");
       badge.className = "mark " + marks[it.name];
@@ -172,20 +177,6 @@ function list(restoreFocus = false) {
       choose(it);
     };
     row.append(anchor);
-    const children = items.filter(child => child.parent === it.name && visible(child));
-    if (children.length) {
-      const details = document.createElement("details");
-      details.className = "sub-missions";
-      details.open = filter !== "all" || last === it || last?.parent === it.name;
-      const summary = document.createElement("summary");
-      summary.className = "key compact";
-      summary.textContent = "하위 미션 " + children.length + "개";
-      summary.setAttribute("aria-label", titleOf(it) + " " + summary.textContent);
-      const sublist = document.createElement("ul");
-      sublist.replaceChildren(...children.map(makeRow));
-      details.append(summary, sublist);
-      row.append(details);
-    }
     return row;
   }
   $("items").replaceChildren(...rows.map(makeRow));
@@ -234,8 +225,8 @@ function exit() {
 }
 function refreshBar() {
   // The same number the list and the copied text use, whatever is filtered.
-  const place = active.parent ?? placeName(active);
-  const total = items.filter(it => it.group === active.group && it.parent === active.parent).length;
+  const place = placeName(active);
+  const total = items.filter(it => it.group === active.group).length;
   $("position").textContent = place + " " + active.order + "/" + total;
   $("step-name").textContent = titleOf(active);
   $("finished").hidden = !completed;
@@ -347,7 +338,7 @@ async function open(it) {
   // Met through an animal: the list stays with the animal.
   const from = byName(history.state?.from);
   active = it;
-  last = from ?? listItem(it);
+  last = from ?? it;
   if (!from) moveTo(last);
   drawing++;
   if (!it.life) clearFrame();
@@ -357,9 +348,7 @@ async function open(it) {
   $("practice").classList.remove("behind");
   prepared = completed = seenTalk = false;
   // Fish encounters remain reachable in sequence without repeating their cards in the stage list.
-  const ordered = it.parent ? items.filter(other => other.parent === it.parent && (from || visible(other)))
-    : groupOf(it).listAs ? items.filter(other => other.group === it.group)
-      : items.filter(other => !other.parent && !groupOf(other).listAs && stageOf(other) === place.stage && (from || visible(other)));
+  const ordered = items.filter(other => stageOf(other) === place.stage && (from || visible(other)));
   const index = ordered.indexOf(it);
   $("previous").disabled = index === 0;
   $("next").disabled = index === ordered.length - 1;
@@ -424,7 +413,7 @@ $("handle").onclick = () => {
 };
 $("copy").onclick = async () => {
   const summary = fixText(kept, items, edition, it => {
-    return [placeName(it), ...(it.parent ? [it.parent] : []), it.order + "번", titleOf(it), new URL(linkTo(it.name), location.href).href].join(" · ");
+    return [placeName(it), it.order + "번", titleOf(it), new URL(linkTo(it.name), location.href).href].join(" · ");
   });
   try {
     await navigator.clipboard.writeText(summary);

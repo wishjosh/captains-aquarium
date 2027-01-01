@@ -395,6 +395,7 @@ test("the digital tank stands only for a captain whose season is over, writes no
 });
 test("the check room opens every scene at its own step, in a record that stands there", () => {
   const mine = items.filter(item => /^ningaloo\d/u.test(item.group));
+  assert.deepEqual(mine.filter(item => item.seed.seaStep).map(item => item.seed.ningaloo), N.scenes.map(scene => scene.id));
   assert.deepEqual(groups.filter(group => group.stage === "ningaloo").map(group => group.id), ["ningaloo1", "ningaloo2", "ningaloo3", "ningaloo4", "ningaloo5", "ningaloo-life"]);
   for (const scene of N.scenes) assert.ok(mine.some(item => item.group === "ningaloo" + scene.chapter && item.seed.ningaloo === scene.id), scene.id);
   for (const item of mine) {

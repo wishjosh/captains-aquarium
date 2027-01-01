@@ -147,7 +147,10 @@ if (entry.cover && !(habitsTrial && query.has("deck"))) {
       showIntro(false);
       const shore = new ResizeObserver(frameJejuShore);
       shore.observe(canvas);
-      talk(opening, () => {
+      const practice = window.captainPractice?.records;
+      if (practice) practice.embarked = true;
+      const range = practice?.openingRange;
+      talk(range ? { ...opening, lines: opening.lines.slice(...range) } : opening, () => {
         shore.disconnect();
         saveRecord(remember(readRecord(), "opening"));
         readyOnDeck();
@@ -356,7 +359,7 @@ function update(dt) {
       chapters.restore?.dive();
       calls.reset();
       if (!firstDiveCall && !sea.record.runs && !sea.record.counts.some(Boolean) && !seasonalWater && !sessionOnly) {
-        chapterRadio("진아, 아까 말한 바위가 보이니?", { shown: () => { firstDiveCall = true; } });
+        chapterRadio("진아, 아까 말한 바위가 보이니?", { shown: () => { firstDiveCall = true; if (window.captainPractice) window.captainPractice.records.heardDive = true; } });
       }
       if (!bedsCall && chapters.restore?.seekingBeds) {
         chapterRadio("하얀 바위에 다섯 자리가 있단다.", {

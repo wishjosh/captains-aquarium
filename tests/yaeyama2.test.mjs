@@ -203,7 +203,7 @@ test("at low water the ground under him is the floor it was", () => {
 });
 test("the check room has chapter two by itself, one top-level item for each of the eight scenes", () => {
   assert.equal(groups.filter(group => group.id === "yaeyama2").length, 1);
-  const mine = items.filter(item => item.group === "yaeyama2" && !item.parent);
+  const mine = items.filter(item => !item.seed?.seaStep && item.group === "yaeyama2" && !item.seed.yaeyamaAfter);
   assert.deepEqual(mine.map(item => item.seed.yaeyama), Two.steps2.map(step => step.id));
   for (const item of mine) {
     const { localStorage, sessionStorage } = makeRecords(item);

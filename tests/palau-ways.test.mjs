@@ -58,7 +58,7 @@ test("one file alone writes the day, and it names no record of the seas before",
   }
 });
 test("the check room opens every scene of the day at its own step, in a record that holds nothing else", () => {
-  const all = items.filter(item => item.kind !== "life" && groups.find(group => group.id === item.group).stage === "palau");
+  const all = items.filter(item => !item.seed?.seaStep && item.kind !== "life" && groups.find(group => group.id === item.group).stage === "palau");
   // The room of light in the aquarium comes last: it opens with the whole day done, and is no scene of the day.
   const mine = all.filter(item => item.seed.palau !== "done"), rooms = all.filter(item => item.seed.palau === "done");
   assert.deepEqual(rooms.map(item => item.address), ["palau-light.html"]);

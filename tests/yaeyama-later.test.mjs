@@ -120,7 +120,7 @@ test("a journey file includes the chapter, fourth drawing and exchanged page, a 
 test("practice copies have exactly one scene apiece and no player keys", () => {
   for (const [id, seq, name, next] of [["yaeyama3", W.steps3, "three", W.nextOf3], ["yaeyama4", S.steps4, "four", S.nextOf4]]) {
     assert.equal(groups.filter(g => g.id === id).length, 1);
-    const group = items.filter(it => it.group === id);
+    const group = items.filter(it => !it.seed?.seaStep && it.group === id);
     assert.deepEqual(group.map(it => it.seed.yaeyama), seq.map(s => s.id));
     for (const item of group) {
       const copy = makeRecords(item);

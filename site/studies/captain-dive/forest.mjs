@@ -54,6 +54,8 @@ async function open() {
   css.href = new URL("./forest-hands.css?v=kid74", import.meta.url);
   document.head.append(css);
   const store = forestStore(storage), audio = new CaptureAudio();
+  const practice = window.captainPractice?.records?.localStorage;
+  const check = JSON.parse(practice?.get("check-forest-step") ?? "null");
   // A later day of the forest, straight from the address. Trials only.
   if (trial && /^\d{1,2}$/u.test(query.get("visits") ?? "")) store.put(forestAfter(Number(query.get("visits"))));
   let record = store.read();
@@ -161,7 +163,7 @@ async function open() {
   function begin() {
     result.hidden = veil.hidden = true;
     record = store.read();
-    plan = planVisit(record);
+    plan = check?.plan ?? planVisit(record);
     since = plan.jobs.map(() => null);
     fresh = [];
     newcomers = [];
@@ -173,6 +175,16 @@ async function open() {
     plant.press.hide();
     rootBeds.forEach((bed, i) => { bed.visible = false; plant.roots(i, 0); });
     shown = levelsOf(record);
+    // Recreate the earlier jobs without asking the reviewer to play them again.
+    for (let i = 0; i < (check?.skip ?? 0); i++) {
+      const job = plan.jobs[i], out = store.job(plan, job, !began);
+      record = out.record;
+      began = true;
+      since[i] = 9;
+      if (job.kind === "p") planted++;
+      fresh.push(...out.grew);
+      if (out.arrived) newcomers.push(out.arrived);
+    }
     forest.show(shown);
     player = Object.assign(newSwimmer(), { x: -.6, z: zAt(18.6), heading: 0, air: 1 });
     player.y = depth(player);
@@ -229,6 +241,7 @@ async function open() {
     if (doing.path) parting = { ...doing, ramp: 1 };
     doing = null;
     const out = store.job(plan, job, !began);
+    if (check) practice.set("check-forest-job-" + i, "1");
     began = true;
     record = out.record;
     since[i] = 0;

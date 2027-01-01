@@ -48,6 +48,11 @@ async function open(opened = 1) {
   let day = seasonDay(trial && /^[1-4]$/u.test(fixture ?? "") ? Number(fixture) : opened);
   let record = trial ? store.update(current => trialDay(current, day)) : store.read();
   let layout = record.rocks.map(p => ({ ...p })), visit = freshJobs(), plan, tries = 0;
+  // Jobs within one visit normally live only in memory. Share their count only with a practice frame.
+  const practice = window.captainPractice?.records?.localStorage;
+  const startJob = Number(practice?.get("check-care-step")) || 0;
+  if (startJob >= 1) visit.bites.fill(meal);
+  if (startJob >= 2) visit.wiped = algae.map((_, i) => i);
   let residents = startingFish(), pellets = [], particles = [], ripples = [], trail = [];
   let clock = 0, previous, gesture, den, pending, result, growthAt, paused = false;
   let nextPellet = 0, cheer = null, cheerUntil = 0;
@@ -85,6 +90,7 @@ async function open(opened = 1) {
   }
   function jobsUI() {
     const done = jobsDone(visit), parts = jobParts(visit), step = active() ? careStep(visit, day) : null;
+    if (practice?.has("check-care-step")) practice.set("check-care-step", String(done.filter(Boolean).length));
     const said = cheer ? [cheer] : step ? [step.why, step.words] : [];
     $("step").hidden = !said.length;
     if ($("step").dataset.said !== said.join()) {
@@ -609,7 +615,7 @@ async function open(opened = 1) {
   $("jobs").hidden = $("pause").hidden = false;
   jobsUI();
   resize();
-  if (day === 1 && firstCare(record, day)) speak(welcome(!trial && yearRecords.year.heard.summer), () => { previous = undefined; lastTry = clock - 4; });
+  if (!startJob && day === 1 && firstCare(record, day)) speak(welcome(!trial && yearRecords.year.heard.summer), () => { previous = undefined; lastTry = clock - 4; });
   readied = true;
   waitingTimer();
   requestAnimationFrame(frame);

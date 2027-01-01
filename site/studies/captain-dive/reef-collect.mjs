@@ -78,6 +78,7 @@ export function updateCount() {
 }
 export function capture(f) {
   if (!sea.outing.join(f,sea.time,true)) return;
+  if (window.captainPractice) window.captainPractice.records.caught = f.s;
   f.node.rotation.order = "YXZ";
   sea.lastJoined = sea.time;
   chart.joined(f.s,sea.player,sea.world.portrait,sea.outing.full);

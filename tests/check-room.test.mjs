@@ -7,6 +7,7 @@ import { runInNewContext } from "node:vm";
 import { fixText, noteLength, readMarks, readPlace } from "../site/studies/captain-dive/check-marks.mjs?v=kid74";
 import { groupOf, groups, items, makeRecords, placeName, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid74";
 import { keys, readRecords } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid74";
+import { opening } from "../site/studies/captain-dive/reef-lines.mjs?v=kid74";
 import { talkScenes } from "../site/studies/captain-dive/reef-past.mjs?v=kid74";
 import { reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid74";
 import { clearJourney, journeyKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid74";
@@ -93,7 +94,36 @@ test("reset and record transfer omit the marks key", () => {
 test("every talk and species has exactly one direct entry", () => {
   assert.equal(new Set(items.map(item => item.name)).size, items.length);
   assert.deepEqual(items.filter(item => item.talk).map(item => item.talk).sort(), Object.keys(talkScenes).sort());
-  assert.deepEqual(items.filter(item => item.group === "fish").map(item => item.name), reefSpecies.map(species => species.name));
+  assert.deepEqual(items.filter(item => item.seed?.fish !== undefined).sort((a, b) => a.seed.fish - b.seed.fish).map(item => item.name), reefSpecies.map(species => species.name));
+});
+
+test("short opening checks cover every line once, while the start screen keeps the full opening", () => {
+  const sections = items.filter(it => it.seed?.openingRange);
+  assert.deepEqual(sections.flatMap(it => opening.lines.slice(...makeRecords(it).openingRange)), opening.lines);
+  assert.equal(makeRecords(items[0]).openingRange, undefined);
+  const buoy = sections.find(it => it.name.includes("부이"));
+  assert.ok(opening.lines.slice(...buoy.seed.openingRange).every(line => line[4] === "buoy"));
+});
+
+test("target species, return trips and radio calls can be inspected independently", () => {
+  for (const it of items.filter(i => i.seed?.practiceFish)) {
+    const records = makeRecords(it);
+    assert.equal(records.diveAt.fish, it.seed.fish);
+    records.caught = (it.seed.fish + 1) % reefSpecies.length;
+    assert.equal(it.done(records), false);
+    records.caught = it.seed.fish;
+    assert.equal(it.done(records), true);
+  }
+  for (const it of items.filter(i => i.seed?.returnFish || i.seed?.lastFish)) {
+    const records = makeRecords(it);
+    const counts = JSON.parse(records.localStorage.get(keys.journey)).counts;
+    assert.equal(counts[records.diveAt.returning], 0);
+    assert.equal(it.done(records), false);
+  }
+  const intro = items.find(i => i.name.includes("첫 무전 듣기"));
+  const records = makeRecords(intro);
+  records.heardDive = true;
+  assert.equal(intro.done(records), true);
 });
 
 test("the game's own rules read the intended starting records", () => {
@@ -115,7 +145,7 @@ test("Jeju's two comparison photos have independent completion checks", () => {
   const [white, forest] = ["하얀 바위 사진 찍기", "감태숲 사진 찍기"].map(name => items.find(item => item.name === name));
   assert.equal(white.group, "3");
   assert.equal(forest.group, "3");
-  assert.equal(white.order + 1, forest.order);
+  assert.equal(white.order + 3, forest.order);
 
   for (const [item, subject, previous] of [[white, "white", {}], [forest, "forest", { white: true }]]) {
     const records = makeRecords(item);
@@ -127,15 +157,16 @@ test("Jeju's two comparison photos have independent completion checks", () => {
     records.localStorage.set(keys.notebook, JSON.stringify({ ...note, seen: { ...previous, [subject === "white" ? "forest" : "white"]: true } }));
     assert.equal(item.done(records), false);
     records.localStorage.set(keys.notebook, JSON.stringify({ ...note, seen: { ...previous, [subject]: true } }));
+    records.sessionStorage.set("captain-check-shot-" + subject, "1");
     assert.equal(item.done(records), true);
   }
 });
 
-test("forest photo shortcuts are children of the existing exercise and have distinct starting records", () => {
+test("forest photo checks follow the camera and have distinct starting records", () => {
   const name = "감태숲 사진 찍기", parent = items.find(it => it.name === name);
-  const children = items.filter(it => it.parent === name);
+  const children = items.filter(it => it.seed?.forestCheck);
   assert.equal(makeRecords(parent).forestCheck, undefined);
-  assert.deepEqual(children.map(it => [it.group, it.order, it.seed.forestCheck]), [["3", 1, "compare"], ["3", 2, "note"]]);
+  assert.deepEqual(children.map(it => [it.group, it.order, it.seed.forestCheck]), [["3", parent.order + 1, "compare"], ["3", parent.order + 2, "note"]]);
   const [compare, note] = children.map(it => makeRecords(it));
   assert.equal(compare.forestCheck, "compare");
   assert.deepEqual(JSON.parse(compare.localStorage.get(keys.notebook)).seen, { white: true });
@@ -144,11 +175,16 @@ test("forest photo shortcuts are children of the existing exercise and have dist
   assert.equal(children[1].done(note), false);
 });
 
-test("child checks belong to a top-level item in the same chapter", () => {
-  for (const child of items.filter(it => it.parent)) {
-    const parent = items.find(it => it.name === child.parent);
-    assert.equal(parent?.group, child.group, child.name);
-    assert.equal(parent.parent, undefined, child.name);
+test("every chapter uses a single sequence with independent, named checks", () => {
+  for (const group of groups) {
+    const rows = items.filter(it => it.group === group.id);
+    assert.ok(rows.length);
+    assert.equal(new Set(rows.map(it => it.title ?? it.name)).size, rows.length, group.id);
+    rows.forEach((it, index) => {
+      assert.equal(it.parent, undefined, it.name);
+      assert.equal(it.order, index + 1);
+      if (!it.life) assert.ok(it.flow, it.name);
+    });
   }
 });
 

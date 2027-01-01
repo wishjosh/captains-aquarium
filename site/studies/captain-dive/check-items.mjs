@@ -3,7 +3,7 @@ import { keys, chapters, stepOf, beyondRecord, stepDone, readRecords } from "./j
 import { initialRecord } from "./reef-motion.mjs?v=kid74";
 import { places, storedProgress, exhibition, forestNoteChecked } from "./reef-compare.mjs?v=kid74";
 import { fieldMemos } from "./reef-field-memos.mjs?v=kid74";
-import { reefSpecies, storyIds, collectionSlot, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid74";
+import { reefSpecies, storyIds, collectionSlot, STINGRAY_ID, LIONFISH_ID, GREATER_AMBERJACK_ID, YELLOWTAIL_ID, HORSE_MACKEREL_ID } from "./reef-species.mjs?v=kid74";
 import { normalizeRestore, phase } from "./reef-restore-state.mjs?v=kid74";
 import { normalizeFar, stage } from "./far-gate.mjs?v=kid74";
 import { normalizeCare, careKey } from "./care-rules.mjs?v=kid74";
@@ -21,6 +21,11 @@ import { againRecord as palauAgain, chapters as palauChapters, palauKey, scenes 
 import { againRecord as ningalooAgain, told as ningalooTold, chapters as ningalooChapters, ningalooKey, scenes as ningalooScenes, stepOver as ningalooStepOver } from "./ningaloo-rules.mjs?v=kid74";
 import { againRecord as marianaAgain, depthOver, marianaKey, upRecord, wholeRecord } from "./mariana-record.mjs?v=kid74";
 import { pastEntry } from "./reef-past.mjs?v=kid74";
+import { assignFlows } from "./check-flow.mjs?v=kid74";
+import { forestSpecies } from "./reef-story.mjs?v=kid74";
+import { addPhotoSteps } from "./check-photo-steps.mjs?v=kid74";
+import { addSeaSteps, seedSeaStep } from "./check-sea-steps.mjs?v=kid74";
+import { addLateSteps, seedLateStep } from "./check-late-steps.mjs?v=kid74";
 import { animalsOf } from "./check-life.mjs?v=kid74";
 
 export const edition = new URL(import.meta.url).searchParams.get("v") ?? "kid74";
@@ -46,8 +51,6 @@ export const stages = Object.freeze([{ id: "jeju", label: "제주" }, { id: "oki
 const chapterGroups = [
   ...chapters.map(({ n, name }) => ({ stage: "jeju", id: String(n), label: n + "장", title: n + "장 · " + name })),
   { stage: "jeju", id: "year", label: "사계절", title: "사계절" },
-  // The old fish links still open the encounter. The animal card is its place in the list.
-  { stage: "jeju", id: "fish", label: "수집 놀이", title: "수집 놀이", listAs: "jeju-life" },
   { stage: "okinawa", id: "yaeyama", label: "1장", title: "1장 · 물 빠진 돌담" },
   { stage: "okinawa", id: "yaeyama2", label: "2장", title: "2장 · 하얘진 산호" },
   { stage: "okinawa", id: "yaeyama3", label: "3장", title: "3장 · 만타와 한밤의 돌담" },
@@ -71,8 +74,7 @@ export const placeName = (it, part = "label") => {
 const reef = "reef.html?deck=1", far = "far.html";
 const defs = [];
 function add(group, kind, name, address, options = {}) {
-  const order = defs.filter(it => it.group === group && it.parent === options.parent).length + 1;
-  defs.push({ group, kind, name, address, order, ...(changes.includes(name) && { changed: "kid54" }), ...options });
+  defs.push({ group, kind, name, address, ...(changes.includes(name) && { changed: "kid54" }), ...options });
 }
 const talk = (group, name, scene, address, options) => add(group, "talk", name, address, { ...options, talk: scene });
 const play = (group, name, address, options) => add(group, "play", name, address, options);
@@ -85,22 +87,56 @@ const over5 = at => over(keys.chapter5, value => value?.stage > at);
 const overNote = test => over(keys.notebook, test);
 const notePhotos = [...places, ...fieldMemos].map(({ id }) => id);
 
-scene("1", "첫 화면", "reef.html", { verify: { image: "#entry-sea", file: "entry-sea.webp" }, done: over(keys.journey, value => value?.tutorial?.opening) });
-talk("1", "할아버지와 첫 이야기", "opening", "reef.html", { enter: "#embark", done: over(keys.journey, value => value?.tutorial?.opening) });
-play("1", "앞바다에서 수집하기", reef, { seed: { shore: true }, enter: "#start", verify: { sea: true }, done: over(keys.journey, value => value?.counts.some(Boolean)) });
+// Encounters use their original keys both from the chapter and from a species card.
+function encounter(group, id, title) {
+  const fish = reefSpecies[id];
+  const season = id === YELLOWTAIL_ID ? "winter" : id === HORSE_MACKEREL_ID ? "autumn" : null;
+  const address = "reef.html?target=" + id + (season ? "&season=" + season : "");
+  play(group, fish.name, address, { title: title ?? fish.name + " 수집하기",
+    seed: season ? { year: true, day: season === "winter" ? 3 : 2, fish: id, heard: true } : { beyond: group !== "1", practiceFish: true, fish: id },
+    enter: "#start", verify: { sea: true, target: id, ...(season && { season }) },
+    done: season ? over(yearKey, value => value?.sea?.[season]?.done)
+      : records => records.caught === id,
+  });
+}
+
+scene("1", "첫 화면", "reef.html", { title: "시작 화면에서 배에 오르기", verify: { image: "#entry-sea", file: "entry-sea.webp" }, done: records => !!records.embarked });
+talk("1", "할아버지와 첫 이야기", "opening", "reef.html", { title: "제주 바닷가에서 진이가 품은 궁금증", seed: { openingRange: [0, 2] }, enter: "#embark", done: over(keys.journey, value => value?.tutorial?.opening) });
+// The first screen still leads into the uninterrupted conversation.
+for (const [name, from, to] of [
+  ["진이 고른 까만 바위", 2, 4], ["로봇 선원 부이와 인사", 4, 6], ["바다 생물 노트 받기", 6, 9],
+  ["물방울로 숨 쉬는 법", 9, 11], ["물고기를 데려오는 이유와 출발", 11, 16],
+]) add("1", "talk", name, "reef.html", { enter: "#embark", seed: { openingRange: [from, to] },
+  done: over(keys.journey, value => value?.tutorial?.opening) });
+play("1", "갑판에서 뛰어들어 첫 무전 듣기", reef, { seed: { shore: true }, enter: "#start", verify: { sea: true },
+  done: records => !!records.heardDive });
+scene("1", "앞바다에서 수집하기", reef, { title: "첫 수집 안내 보기", seed: { shore: true, approach: true }, enter: "#start", verify: { sea: true },
+  done: over(keys.journey, value => value?.tutorial?.near || value?.tutorial?.joined) });
+for (const id of forestSpecies) encounter("1", id);
+play("1", "첫 물고기를 데리고 배로 돌아오기", reef, { seed: { shore: true, returnFish: true }, enter: "#start", verify: { sea: true },
+  done: over(keys.journey, value => !!value?.tutorial?.bowl) });
+play("1", "하얀 바위에서 할아버지 메모 읽기", reef, { seed: { shore: true, byRock: true }, enter: "#start", verify: { sea: true },
+  done: over(keys.journey, value => value?.rockMemoSeen) });
 talk("1", "큰 물방울 이야기", "gift", reef, { seed: { gift: true }, done: over(keys.journey, value => value?.giftSeen) });
 
-play("2", "감태숲 너머", reef, { seed: { beyond: true }, enter: "#start", verify: { sea: true }, done: mapStep("c2-beyond") });
+play("2", "감태숲 너머", reef, { title: "감태숲을 지나 할아버지 무전 듣기", seed: { beyond: true, byKelp: true }, enter: "#start", verify: { sea: true },
+  done: over(keys.journey, value => value?.kelpRadioSeen) });
+for (const id of storyIds) if (!forestSpecies.includes(id) && id !== YELLOWTAIL_ID) encounter("2", id);
+encounter("2", GREATER_AMBERJACK_ID);
+encounter("2", LIONFISH_ID);
+play("2", "마지막 한 종을 수집하고 배로 돌아오기", reef, { title: "마지막 한 종과 함께 배로 돌아오기", seed: { beyond: true, lastFish: true }, enter: "#start", verify: { sea: true },
+  done: mapStep("c2-beyond") });
 talk("3", "감태 박사님의 사진 부탁", "request", reef, { title: "할아버지의 사진 부탁", seed: { note: 0 }, done: overNote(value => value?.asked) });
+add("3", "talk", "바위 메모를 못 봤을 때의 사진 부탁", reef, { seed: { note: 0, noRock: true }, done: overNote(value => value?.asked) });
 play("3", "하얀 바위 사진 찍기", reef, { seed: { note: 1 }, enter: "#start", verify: { sea: true }, done: overNote(value => !!value?.seen?.white) });
 const forestPhoto = "감태숲 사진 찍기";
 play("3", forestPhoto, reef, { seed: { note: 1, compared: ["white"] }, enter: "#start", verify: { sea: true }, done: overNote(value => !!value?.seen?.forest) });
 play("3", forestPhoto + " · 옛 그림과 비교하기", reef, {
-  parent: forestPhoto, title: "옛 그림과 비교하기", seed: { note: 1, compared: ["white"], forestCheck: "compare" },
+  title: "감태숲과 옛 그림 비교하기", seed: { note: 1, compared: ["white"], forestCheck: "compare" },
   verify: { selector: "#compare-prompt:not([hidden])" }, done: overNote(value => !!value?.seen?.forest),
 });
 play("3", forestPhoto + " · 노트 확인하기", reef, {
-  parent: forestPhoto, title: "노트 확인하기", seed: { note: 2, forestCheck: "note" },
+  title: "감태숲 사진을 노트에서 확인하기", seed: { note: 2, forestCheck: "note" },
   verify: { selector: '#compare-dialog[data-mode="note"][open]' }, done: ({ sessionStorage }) => sessionStorage.has(forestNoteChecked),
 });
 talk("3", "사진을 보여 드려요", "debrief", reef, { seed: { note: 2 }, done: overNote(value => value?.reported) });
@@ -111,7 +147,7 @@ for (const [index, [id, name]] of [["holes", "바위틈"], ["young", "어린 물
     done: over(memoKey, value => value?.seen?.[memo], "sessionStorage"),
   });
   if (id === "holes") play("3", "바위틈 사진 찍기 · 마지막 바위틈 찍기", stepAddress("c3-holes"), {
-    parent: name + " 사진 찍기", title: "마지막 바위틈 찍기", seed: { memo: 1, lastCrevice: true },
+    title: "마지막 바위틈 찍기", seed: { memo: 1, lastCrevice: true },
     verify: { sea: true, memo }, done: over(memoKey, value => value?.seen?.[memo], "sessionStorage"),
   });
 }
@@ -122,6 +158,8 @@ for (const [index, name] of ["수족관에 기록을 걸어요", "손님들이 �
     done: overNote(value => value?.ending > index + 1) });
 }
 talk("3", "박사님과 하얀 바위 이야기", "morgan", reef, { seed: { note: 3, ending: 3 }, done: overNote(value => value?.ending === 4) });
+
+addPhotoSteps({ defs, play });
 
 const part4 = [
   ["talk", "감태 박사님의 부탁", "restoreMorgan", phase.morgan],
@@ -148,7 +186,7 @@ const forestCare = "감태숲 돌보기", forestAddress = stepAddress("c4-forest
 play("4", forestCare, forestAddress, { verify: { selector: "#water" },
   done: over(keys.forest, value => value?.jobs >= forestJobs, "sessionStorage") });
 for (const [title, visits] of [["첫 물고기가 돌아온 숲", 1], ["무성해진 숲", 12]]) play("4", forestCare + " · " + title, forestAddress, {
-  parent: forestCare, title, seed: { forestVisits: visits }, verify: { selector: "#water" },
+  title, seed: { forestVisits: visits }, verify: { selector: "#water" },
   done: over(keys.forest, value => value?.jobs >= (visits + 1) * forestJobs, "sessionStorage"),
 });
 for (const [subject, name] of [["lionfish", "쏠배감펭"], ["grouper", "자바리"], ["riddle-0", "수수께끼"]]) {
@@ -188,10 +226,15 @@ scene("5", "모두 열린 제주도 지도", "jeju.html?check=1", { verify: { se
 
 for (const season of yearSeasons) {
   if (season.day > 1) {
-    play("year", ({ autumn: "가을 · 전갱이 떼", winter: "겨울 · 방어 기다리기", spring: "봄 · 멜 몰기" })[season.id],
-      seasonAddress(season.id), { seed: { year: true, day: season.day }, verify: { season: season.id, talk: season.line },
-        done: over(yearKey, value => value?.sea?.[season.id]?.done) });
+    add("year", "talk", ({ autumn: "가을 · 전갱이 떼", winter: "겨울 · 방어 기다리기", spring: "봄 · 멜 몰기" })[season.id],
+      seasonAddress(season.id), { title: season.name + " 무전 듣기", seed: { year: true, day: season.day }, verify: { season: season.id, talk: season.line },
+        done: over(yearKey, value => value?.heard?.[season.id]) });
   }
+  if (season.id === "autumn") encounter("year", HORSE_MACKEREL_ID, "전갱이 떼와 나란히 헤엄치기");
+  if (season.id === "winter") encounter("year", YELLOWTAIL_ID, "길목에서 방어 기다리기");
+  if (season.id === "spring") play("year", "멜 떼를 원담에 몰아넣기", seasonAddress(season.id), {
+    seed: { year: true, day: season.day, heard: true }, enter: "#start", verify: { season: season.id }, done: over(yearKey, value => value?.sea?.spring?.done),
+  });
   if (season.day) {
     const { day } = season;
     play("year", "돌보기 " + day + "일", "care.html?day=" + day, {
@@ -205,18 +248,20 @@ play("year", homecoming, seasonAddress("homecoming"), {
   seed: { year: true, day: 5 }, verify: { selector: "#home-note" }, done: over(careKey, value => ["sea", "release", "cover"].includes(value?.homecoming?.part)),
 });
 play("year", "자바리를 데리고 잠수해요", seasonAddress("homecoming"), {
-  parent: homecoming, seed: { year: true, day: 5, home: "sea" }, verify: { selector: "#home-water" },
+  seed: { year: true, day: 5, home: "sea" }, verify: { selector: "#home-water" },
   done: over(careKey, value => ["release", "cover"].includes(value?.homecoming?.part)),
 });
 play("year", "자바리 바다로 돌려보내기", seasonAddress("homecoming"), {
-  parent: homecoming, seed: { year: true, day: 5, home: "release" }, verify: { selector: "#home-water" }, done: over(careKey, value => value?.released),
+  seed: { year: true, day: 5, home: "release" }, verify: { selector: "#home-water" }, done: over(careKey, value => value?.released),
 });
 scene("year", "다시 여름 · 마지막 사진", seasonAddress("homecoming"), {
-  parent: homecoming, seed: { year: true, day: 5, home: "cover" }, verify: { selector: "#home-ending" },
+  seed: { year: true, day: 5, home: "cover" }, verify: { selector: "#home-ending" },
   done: over(careKey, value => value?.homecoming?.finished),
 });
 
 // The first chapter of Yaeyama. Each scene opens in a record that stands at its step.
+addLateSteps({ defs, over, keys });
+
 for (const [kind, step, name] of [
   ["scene", "arrive", "야에야마 첫 풍경"], ["play", "pool", "웅덩이의 손님"], ["play", "coral", "산호 색 첫 그림"], ["play", "getto", "월도 심기"],
   ["play", "clam", "어린 대왕조개"], ["play", "blue", "닮은 파란 물고기 둘"], ["play", "turtle", "푸른바다거북 사진 찍기"],
@@ -241,7 +286,7 @@ for (const [kind, step, name] of [
     done: over(yaeyamaKey, value => orderOf2(value?.two?.step) > orderOf2(step)),
   });
   for (const [title, part, yaeyamaAfter] of laterYaeyama[step] ?? []) play("yaeyama2", name + " · " + title, "yaeyama.html", {
-    parent: name, title, seed: { yaeyama: step, yaeyamaAfter }, verify: { selector: "#yaeyama canvas" },
+    title, seed: { yaeyama: step, yaeyamaAfter }, verify: { selector: "#yaeyama canvas" },
     done: over(yaeyamaKey, value => orderOf2(value?.two?.step) > orderOf2(step) || value?.two?.step === step && value.two.part > part),
   });
 }
@@ -252,19 +297,17 @@ for (const [group, steps, done] of [["yaeyama3", steps3, stepOver3], ["yaeyama4"
     seed: { yaeyama: id }, verify: { selector: "#yaeyama canvas" }, done: over(yaeyamaKey, value => !!value && done(value, id)),
   });
 }
-const palauChallenges = { whole: "큰 놀래기 세기", still: "떼와 함께 돌아오기", mandarin: "밤에 바뀐 자리" };
 // The day in Palau: every scene from its curtain, in a record of the day up to there. The lake has a page of its own.
 for (const { id, chapter, short, page } of palauScenes) add("palau" + chapter, "play", short, page ? "palau-lake.html" : "palau.html", {
-  changed: "kid62", parent: palauChallenges[id],
+  changed: "kid62",
   seed: { palau: id }, verify: { selector: "#yaeyama canvas" }, done: over(palauKey, value => !!value && palauStepOver(value, id)),
 });
 scene("palau5", "수족관 · 빛의 방", "palau-light.html", { changed: "kid62", seed: { palau: "done" }, verify: { selector: "#light" } });
 
 // The complete dive and direct checks at its depths share a place in the list.
-const wholeDive = "마리아나 해구 · 물 위에서 바닥까지";
 for (const [name, at, from] of [["물 위에서 바닥까지", "top"], ["빛이 사라지는 곳", "blue"], ["어스름의 빛 무늬", "dusk"], ["한밤의 작은 빛", "night"], ["눈처럼 내리는 가루", "quiet"], ["해구의 비탈", "slope"], ["꼼치를 만나는 곳", "slope", "meet"], ["물고기가 없는 깊이", "below"], ["가장 깊은 바닥", "floor"], ["비닐봉지 담기", "floor", "bag"]])
   play("trench", "마리아나 해구 · " + name, "mariana.html" + (from ? "?from=" + from : ""), {
-    ...(at !== "top" && { parent: wholeDive, title: name }), changed: "kid63", seed: { mariana: at },
+    title: at === "top" ? "잠수정으로 출발하기" : name === "물고기가 없는 깊이" ? "물고기가 안 보이는 깊이" : name, changed: "kid63", seed: { mariana: at },
     verify: { selector: "#mariana canvas" }, done: over(marianaKey, value => {
       if (from === "bag") return !!value?.bag;
       if (from === "meet") return !!value?.cards?.snailfish?.body;
@@ -273,38 +316,30 @@ for (const [name, at, from] of [["물 위에서 바닥까지", "top"], ["빛이 
   });
 for (const [name, at, address, selector] of [["다시 물 위로", "up", "mariana.html", "#mariana canvas"], ["노트의 세로 그림", "done", "mariana.html?note", "#mariana canvas"], ["수족관의 어두운 창", "done", "mariana-window.html", "#film"]])
   scene("trench", "마리아나 해구 · " + name, address, {
-    ...(at === "up" && { parent: wholeDive, title: name }), changed: "kid63", seed: { mariana: at }, verify: { selector },
+    title: name, changed: "kid63", seed: { mariana: at }, verify: { selector },
   });
 
-const ningalooChallenges = { loggerhead: "거북 자국 읽기", bundle: "조이의 벽 달력", quiet: "깊은 바다로 배웅하기" };
 // The season at Ningaloo: every scene from its curtain, in a record of the season up to there.
 for (const { id, chapter, short } of ningalooScenes) add("ningaloo" + chapter, "play", short, "ningaloo.html", {
-  changed: "kid64", parent: ningalooChallenges[id], seed: { ningaloo: id }, verify: { selector: "#ningaloo canvas" }, done: over(ningalooKey, value => !!value && ningalooStepOver(value, id)),
+  changed: "kid64", seed: { ningaloo: id }, verify: { selector: "#ningaloo canvas" }, done: over(ningalooKey, value => !!value && ningalooStepOver(value, id)),
 });
 for (const [name, address, selector] of [["닝갈루 노트와 다시 하기", "ningaloo.html?note=scenes", "#ningaloo canvas"], ["수족관 · 고래상어의 영상", "ningaloo-film.html", "#film"]])
   scene("ningaloo5", name, address, { changed: "kid64", seed: { ningaloo: "done" }, verify: { selector } });
 
-for (const [id, fish] of reefSpecies.entries()) {
-  const season = id === YELLOWTAIL_ID ? "winter" : id === HORSE_MACKEREL_ID ? "autumn" : null;
-  const address = "reef.html?target=" + id + (season ? "&season=" + season : "");
-  play("fish", fish.name, address, {
-    seed: season ? { year: true, day: season === "winter" ? 3 : 2, fish: id, heard: true } : { beyond: true, fish: id },
-    enter: "#start", verify: { sea: true, target: id, ...(season && { season }) },
-    done: season ? over(yearKey, value => value?.sea?.[season]?.done)
-      : over(keys.journey, value => value?.counts[id] > 0 || value?.photos?.[id] > 0),
-  });
-}
+addSeaSteps({ defs, over });
 
 // Every animal of a stage. `name` is its key, as one animal may live in two seas; `title` is what is read. It opens no scene of its own:
 // `life` says which animal the page of the animals is to show, and `meet` which item here is the scene where it is met.
 for (const { id: stage } of stages) for (const { id, name, noted, meet } of animalsOf(stage))
   add(lifeGroup(stage), "life", stages.find(it => it.id === stage).label + " 생물 · " + name, "check-life.html", { changed: "kid65", title: name, life: id, noted, meet });
+assignFlows(defs);
+const sizes = new Map();
+for (const it of defs) {
+  it.order = (sizes.get(it.group) ?? 0) + 1;
+  sizes.set(it.group, it.order);
+}
 export const items = Object.freeze(defs);
 export const byName = name => items.find(item => item.name === name);
-export function listItem(item) {
-  const group = item && groupOf(item)?.listAs;
-  return (group && items.find(one => one.group === group && one.meet === item.name)) || item;
-}
 export { pastEntry };
 
 const pictures = {
@@ -334,7 +369,19 @@ export function makeRecords(item, photos = {}) {
   }
   const base = later ? { ...start, counts } : beyond || gift ? { ...start } : {};
   if (beyond && fish !== undefined) base.counts[fish] = 0;
+  if (options.practiceFish && !beyond) {
+    base.tutorial = { opening: true, near: true, joined: true, bowl: true };
+    base.runs = 1;
+  }
+  if (options.lastFish) {
+    base.counts = counts;
+    base.counts[STINGRAY_ID] = 0;
+  }
+  if (options.noRock) base.rockMemoSeen = false;
   if (shore) base.tutorial = { opening: true };
+  if (options.returnFish) base.tutorial = { opening: true, near: true };
+  if (options.practiceFish || options.approach || options.returnFish) base.rockMemoSeen = true;
+  if ((options.practiceFish && beyond) || options.lastFish) base.kelpRadioSeen = true;
   if (gift) base.giftSeen = false;
   if (fish !== undefined) {
     base.target = fish;
@@ -412,5 +459,17 @@ export function makeRecords(item, photos = {}) {
     put(palauKey, palauAgain("done"));
     put(ningalooKey, ningalooTold(ningalooAgain(ningaloo)));
   }
-  return { localStorage, sessionStorage, ...(options.forestCheck && { forestCheck: options.forestCheck }), ...(options.lastCrevice && { lastCrevice: true }) };
+  seedSeaStep(options, localStorage);
+  seedLateStep(options, localStorage);
+  return { localStorage, sessionStorage,
+    ...(options.practiceFish && { diveAt: { fish } }),
+    ...(options.approach && { diveAt: { fish: 0, approach: true } }),
+    ...(options.returnFish && { diveAt: { returning: 0 } }),
+    ...(options.lastFish && { diveAt: { returning: STINGRAY_ID } }),
+    ...(options.byRock && { diveAt: { rock: true } }),
+    ...(options.byKelp && { diveAt: { kelp: true } }),
+    ...(options.openingRange && { openingRange: options.openingRange }),
+    ...(options.photoCheck && { photoCheck: { ...options.photoCheck, image: jpeg(options.photoCheck.id) } }),
+    ...(options.secondCrevice && { secondCrevice: true }),
+    ...(options.forestCheck && { forestCheck: options.forestCheck }), ...(options.lastCrevice && { lastCrevice: true }) };
 }
