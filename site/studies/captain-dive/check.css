@@ -60,6 +60,11 @@ h1 { margin: 0; font-size: 1.35rem; }
 .kind.scene { background: color-mix(in srgb, var(--paper), var(--plum) 21%); }
 .mark { margin-left: auto; }
 .list-foot p { margin: 6px 0; }
+#copy-title { margin: 0 0 8px; font-size: .95rem; }
+#copy-hint, #copy-status { color: var(--text-soft); font-size: .85rem; }
+#copy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#copy .key { padding: 7px 4px; border-radius: 14px; white-space: normal; word-break: keep-all; }
+#copy .count { color: var(--text-soft); font-weight: 600; }
 .note-line { display: block; margin-top: 2px; color: var(--text-soft); font-size: .8rem; white-space: pre-line; overflow-wrap: anywhere; }
 textarea { width: 100%; min-height: 9rem; padding: 8px; color: var(--text); background: var(--paper); font: inherit; }
 /* Kept laid out behind the list while it draws the small pictures. */

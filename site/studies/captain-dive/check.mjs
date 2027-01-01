@@ -1,5 +1,5 @@
 import { items, stages, groups, stageOf, placeName, lifeGroup, byName, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid76";
-import { words, noteLength, readMarks, readPlace, toFix, fixText } from "./check-marks.mjs?v=kid76";
+import { words, noteLength, readMarks, readPlace, fixScopes, markCopied, fixText } from "./check-marks.mjs?v=kid76";
 import { returnChoices } from "./check-return.mjs?v=kid76";
 
 const $ = id => document.getElementById(id);
@@ -206,7 +206,14 @@ function list(restoreFocus = false) {
   $("items").replaceChildren(...rows.map(makeRow));
   drawing++;
   if (alive) drawPictures([...$("items").querySelectorAll("a")]);
-  $("copy").disabled = !toFix(kept, items).length;
+  const scopes = fixScopes(kept, items, place, stageOf);
+  const stageName = stages.find(it => it.id === stage).label;
+  $("copy-hint").hidden = scopes.all.every(visible);
+  $("copy").replaceChildren(
+    copyButton(placeName({ group }), scopes.chapter),
+    copyButton(stageName + " 전체", scopes.stage),
+    copyButton("모든 스테이지", scopes.all),
+  );
   $("copy-status").textContent = "";
   $("copy-text").hidden = true;
   if (!restoreFocus) return;
@@ -487,24 +494,40 @@ $("handle").onclick = () => {
   $("handle").hidden = true;
   $("hide-bar").focus({ preventScroll: true });
 };
-$("copy").onclick = async () => {
-  const summary = fixText(kept, items, edition, it => {
+function copyButton(label, selected) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "key card compact quiet-key";
+  button.disabled = !selected.length;
+  const count = selected.length + "건";
+  button.append(label, Object.assign(document.createElement("span"), { className: "count", textContent: count }));
+  button.setAttribute("aria-label", label + " 고칠 것 " + count + " 복사");
+  button.onclick = () => copyFixes(button, label + " " + count, selected);
+  return button;
+}
+
+async function copyFixes(button, label, selected) {
+  const summary = fixText(kept, selected, edition, it => {
     return itemLabel(it) + " · " + new URL(linkTo(it.name), location.href).href;
   });
+  const snapshot = selected.map(it => [it.name, notes[it.name]]);
+  const box = $("copy-text");
+  box.hidden = true;
+  $("copy-status").textContent = "";
   try {
     await navigator.clipboard.writeText(summary);
-    kept.sent = toFix(kept, items).map(it => it.name);
+    markCopied(kept, snapshot);
     keepMarks();
-    $("copy-status").textContent = "고칠 것을 적은 글과 함께 복사했어요. 채팅에 붙여 넣어 주세요.";
+    if (button.isConnected) $("copy-status").textContent = label + "을 복사했어요. 채팅에 붙여 넣어 주세요.";
   } catch {
-    const box = $("copy-text");
+    if (!button.isConnected) return;
     box.hidden = false;
     box.value = summary;
     box.focus();
     box.select();
-    $("copy-status").textContent = "글을 골라 복사해 주세요.";
+    $("copy-status").textContent = label + "을 아래에서 직접 복사해 주세요.";
   }
-};
+}
 function sync() {
   const it = routeItem();
   if (it && active !== it) open(it);

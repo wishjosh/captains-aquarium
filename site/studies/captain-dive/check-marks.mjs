@@ -23,6 +23,24 @@ export function readMarks(text, edition, names, alike = []) {
   return kept;
 }
 export const toFix = (kept, items) => items.filter(it => kept.marks[it.name] === "fix");
+
+// A display filter never narrows a chapter or a stage.
+export function fixScopes(kept, items, place, stageOf) {
+  const all = toFix(kept, items);
+  const stage = all.filter(it => stageOf(it) === place.stage);
+  const chapter = stage.filter(it => it.group === place.chapter[place.stage]);
+  return { chapter, stage, all };
+}
+
+// Only a successful clipboard write acknowledges these notes. An edit made while waiting stays pending.
+export function markCopied(kept, snapshot) {
+  const sent = new Set(kept.sent);
+  for (const [name, note] of snapshot) {
+    if (kept.marks[name] === "fix" && kept.notes[name] === note) sent.add(name);
+  }
+  kept.sent = [...sent];
+}
+
 // The text to paste: one line for the place, the words under it. An empty arrow is left to fill in.
 export function fixText(kept, items, edition, place) {
   return ["점검실 " + edition, ...toFix(kept, items).map(it =>

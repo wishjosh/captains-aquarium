@@ -30,7 +30,9 @@
       <p id="empty" hidden>이 장에는 해당하는 항목이 없어요.</p>
     </section>
     <footer class="list-foot">
-      <button type="button" id="copy" class="key quiet-key compact">고칠 것 복사</button>
+      <h2 id="copy-title">고칠 것 복사</h2>
+      <p id="copy-hint" hidden>목록 필터로 가려진 항목도 함께 복사해요.</p>
+      <div id="copy" role="group" aria-labelledby="copy-title"></div>
       <p id="copy-status" role="status"></p>
       <textarea id="copy-text" aria-label="고칠 항목" readonly hidden></textarea>
     </footer>

@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { fixText, noteLength, readMarks, readPlace } from "../site/studies/captain-dive/check-marks.mjs?v=kid76";
-import { groupOf, groups, items, makeRecords, placeName, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid76";
+import { fixScopes, fixText, markCopied, noteLength, readMarks, readPlace } from "../site/studies/captain-dive/check-marks.mjs?v=kid76";
+import { groupOf, groups, items, makeRecords, placeName, stageOf, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid76";
 import { keys, readRecords } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid76";
 import { opening } from "../site/studies/captain-dive/reef-lines.mjs?v=kid76";
 import { talkScenes } from "../site/studies/captain-dive/reef-past.mjs?v=kid76";
@@ -291,6 +291,28 @@ test("words on what to fix are copied under their place and outlive a new editio
   for (const broken of [null, "", "{", "[]", "3", '{"marks":{"x":1},"notes":5,"sent":7}']) assert.deepEqual(readMarks(broken, "kid1", names), { marks: {}, notes: {}, sent: [] });
   const long = readMarks(JSON.stringify({ edition: "kid1", marks: { [a.name]: "fix" }, notes: { [a.name]: "가".repeat(900) } }), "kid1", names);
   assert.equal(long.notes[a.name].length, noteLength);
+});
+
+test("copy scopes include hidden fixes and animals, never good marks or another stage", () => {
+  const marks = Object.fromEntries(items.map((it, i) => [it.name, i % 3 ? "fix" : "good"]));
+  const all = items.filter(it => marks[it.name] === "fix");
+  for (const { stage, id } of groups) {
+    const place = { stage, chapter: { [stage]: id }, filter: "talk" };
+    const scopes = fixScopes({ marks }, items, place, stageOf);
+    assert.deepEqual(scopes.chapter, all.filter(it => it.group === id));
+    assert.deepEqual(scopes.stage, all.filter(it => groupOf(it).stage === stage));
+    assert.deepEqual(scopes.all, all);
+  }
+});
+
+test("partial copies accumulate without dropping unrelated or newly edited notes on upgrade", () => {
+  const kept = { edition: "old", marks: { a: "fix", b: "fix", c: "fix", d: "fix" },
+    notes: { a: "먼저", c: "바꾼 글", d: "다른 장" }, sent: ["a"] };
+  markCopied(kept, [["b", undefined], ["c", "처음 글"]]);
+  markCopied(kept, [["b", undefined]]);
+  assert.deepEqual(kept.sent, ["a", "b"]);
+  const next = readMarks(JSON.stringify(kept), "new", Object.keys(kept.marks));
+  assert.deepEqual(next.notes, { c: "바꾼 글", d: "다른 장" });
 });
 
 test("every item has its own place, and each stage lists only its own chapters", () => {
