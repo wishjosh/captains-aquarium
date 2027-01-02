@@ -214,18 +214,13 @@ function list(restoreFocus = false) {
   if (alive) drawPictures([...$("items").querySelectorAll("a")]);
   const scopes = fixScopes(kept, items, place, stageOf);
   const stageName = stages.find(it => it.id === stage).label;
-  const allVisible = scopes.all.every(visible);
-  for (const panel of document.querySelectorAll(".fix-panel")) {
-    panel.querySelector(".copy-hint").hidden = allVisible;
-    panel.querySelector(".fix-options").replaceChildren(
-      fixColumn(placeName({ group }), scopes.chapter),
-      fixColumn(stageName + " 전체", scopes.stage),
-      fixColumn("모든 스테이지", scopes.all),
-    );
-  }
-  $("copy-status").textContent = "";
-  $("copy-text").hidden = true;
-  $("copy-text").value = "";
+  document.querySelector(".copy-hint").hidden = scopes.all.every(visible);
+  $("copy").replaceChildren(
+    fixColumn(placeName({ group }), scopes.chapter),
+    fixColumn(stageName + " 전체", scopes.stage),
+    fixColumn("모든 스테이지", scopes.all),
+  );
+  clearCopyFeedback();
   if (!restoreFocus) return;
   const current = $("items").querySelector('[aria-current="true"]');
   current?.focus({ preventScroll: true });
@@ -523,13 +518,10 @@ function fixColumn(label, selected) {
   return column;
 }
 
-// Keep feedback and the manual copy field beside the controls that were used.
-function showFeedbackAt(button) {
-  const panel = button.closest(".fix-panel");
+function clearCopyFeedback() {
   $("copy-text").hidden = true;
   $("copy-text").value = "";
   $("copy-status").textContent = "";
-  panel.append($("copy-status"), $("copy-text"));
 }
 
 const deletion = $("delete-fixes");
@@ -543,7 +535,7 @@ function askDelete(button, label, selected) {
   $("delete-confirm").onclick = () => {
     deletion.close();
     if (!button.isConnected || $("list").hidden) return;
-    showFeedbackAt(button);
+    clearCopyFeedback();
     $("copy-status").textContent = deleteFixes(label, selected);
     $("copy-status").focus();
   };
@@ -569,7 +561,7 @@ async function copyFixes(button, label, selected) {
     return itemLabel(it) + " · " + new URL(linkTo(it.name), location.href).href;
   });
   const snapshot = selected.map(it => [it.name, notes[it.name]]);
-  showFeedbackAt(button);
+  clearCopyFeedback();
   const box = $("copy-text");
   try {
     await navigator.clipboard.writeText(summary);
