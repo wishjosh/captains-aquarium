@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { fixScopes, fixText, markCopied, noteLength, readMarks, readPlace } from "../site/studies/captain-dive/check-marks.mjs?v=kid77";
+import { fixScopes, fixText, markCopied, noteLength, readMarks, readPlace, withoutFixes } from "../site/studies/captain-dive/check-marks.mjs?v=kid77";
 import { groupOf, groups, items, makeRecords, placeName, stageOf, stages } from "../site/studies/captain-dive/check-items.mjs?v=kid77";
 import { keys, readRecords } from "../site/studies/captain-dive/jeju-rules.mjs?v=kid77";
 import { opening } from "../site/studies/captain-dive/reef-lines.mjs?v=kid77";
@@ -303,6 +303,33 @@ test("copy scopes include hidden fixes and animals, never good marks or another 
     assert.deepEqual(scopes.stage, all.filter(it => groupOf(it).stage === stage));
     assert.deepEqual(scopes.all, all);
   }
+});
+
+test("deleting a scope removes only its fixes, notes and copy history, including fixes with no text", () => {
+  const [a, b, good] = items.filter(it => it.group === "3").map(it => it.name);
+  const life = items.find(it => it.group === "jeju-life").name;
+  const other = items.find(it => it.group === "palau1").name;
+  const kept = {
+    marks: { [a]: "fix", [b]: "fix", [good]: "good", [life]: "fix", [other]: "fix" },
+    notes: { [a]: "바위", [good]: "보관", [life]: "생물", [other]: "다른 바다" },
+    sent: [a, life, other],
+  };
+  const before = JSON.stringify(kept);
+  const place = { stage: "jeju", chapter: { jeju: "3" }, filter: "talk" };
+  const scopes = fixScopes(kept, items, place, stageOf);
+  const chapter = withoutFixes(kept, scopes.chapter);
+  assert.deepEqual(chapter, {
+    marks: { [good]: "good", [life]: "fix", [other]: "fix" },
+    notes: { [good]: "보관", [life]: "생물", [other]: "다른 바다" }, sent: [life, other],
+  });
+  assert.deepEqual(withoutFixes(kept, scopes.stage), {
+    marks: { [good]: "good", [other]: "fix" }, notes: { [good]: "보관", [other]: "다른 바다" }, sent: [other],
+  });
+  const all = withoutFixes(kept, scopes.all);
+  assert.deepEqual(all, { marks: { [good]: "good" }, notes: { [good]: "보관" }, sent: [] });
+  assert.deepEqual(withoutFixes(kept, items), all);
+  assert.deepEqual(withoutFixes(kept, []), kept);
+  assert.equal(JSON.stringify(kept), before);
 });
 
 test("partial copies accumulate without dropping unrelated or newly edited notes on upgrade", () => {

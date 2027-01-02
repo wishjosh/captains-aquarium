@@ -30,13 +30,22 @@
       <p id="empty" hidden>이 장에는 해당하는 항목이 없어요.</p>
     </section>
     <footer class="list-foot">
-      <h2 id="copy-title">고칠 것 복사</h2>
-      <p id="copy-hint" hidden>목록 필터로 가려진 항목도 함께 복사해요.</p>
+      <h2 id="copy-title">고칠 것 복사·삭제</h2>
+      <p id="copy-hint" hidden>목록 필터로 가려진 항목도 건수에 포함돼요.</p>
       <div id="copy" role="group" aria-labelledby="copy-title"></div>
-      <p id="copy-status" role="status"></p>
+      <p id="copy-status" role="status" tabindex="-1"></p>
       <textarea id="copy-text" aria-label="고칠 항목" readonly hidden></textarea>
     </footer>
   </main>
+  <dialog id="delete-fixes" aria-labelledby="delete-title" aria-describedby="delete-info delete-hidden">
+    <h2 id="delete-title"></h2>
+    <p id="delete-info">‘고치기’ 표시와 메모를 삭제하면 되돌릴 수 없어요. ‘좋음’ 표시와 게임 기록은 그대로 남아요.</p>
+    <p id="delete-hidden" hidden></p>
+    <div class="delete-actions">
+      <button type="button" class="key compact quiet-key" id="delete-cancel" autofocus>취소</button>
+      <button type="button" class="key compact erase" id="delete-confirm">삭제</button>
+    </div>
+  </dialog>
   <dialog id="resume" aria-labelledby="resume-title">
     <h2 id="resume-title">어느 바다에서 이어갈까요?</h2>
     <div id="resume-choices"></div>

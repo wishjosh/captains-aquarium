@@ -6,9 +6,9 @@ body { margin: 0; font: 15px/1.4 system-ui, sans-serif; }
 .list-head { background: var(--paper); border-bottom: 1px solid var(--cloud-edge); padding: 12px 14px 10px; }
 .list-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 h1 { margin: 0; font-size: 1.35rem; }
-#resume { background: var(--paper); color: var(--text); border: 0; border-radius: 18px; text-align: center; }
-#resume::backdrop { background: #00233c88; }
-#resume-title { margin: 0; font-size: 1.05rem; }
+#resume, #delete-fixes { background: var(--paper); color: var(--text); border: 0; border-radius: 18px; text-align: center; }
+#resume::backdrop, #delete-fixes::backdrop { background: #00233c88; }
+#resume-title, #delete-title { margin: 0; font-size: 1.05rem; }
 #resume-choices { display: grid; gap: 10px; margin: 16px 0; }
 #stages, #groups, #filters { display: flex; flex-wrap: wrap; gap: 6px; }
 /* As wide as their names, and on to another row when a row is full. */
@@ -62,9 +62,15 @@ h1 { margin: 0; font-size: 1.35rem; }
 .list-foot p { margin: 6px 0; }
 #copy-title { margin: 0 0 8px; font-size: .95rem; }
 #copy-hint, #copy-status { color: var(--text-soft); font-size: .85rem; }
-#copy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-#copy .key { padding: 7px 4px; border-radius: 14px; white-space: normal; word-break: keep-all; }
-#copy .count { color: var(--text-soft); font-weight: 600; }
+#copy { display: grid; gap: 7px; }
+.fix-scope { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, clamp(62px, 19vw, 88px)); align-items: center; gap: 8px; padding: 8px 10px; background: var(--paper); border-radius: 14px; }
+.fix-scope strong { font-size: .9rem; word-break: keep-all; overflow-wrap: anywhere; }
+.fix-scope .count { display: block; color: var(--text-soft); font-size: .82rem; font-weight: 600; }
+.fix-scope .key { --key-depth: 3px; padding-inline: 4px; }
+#delete-fixes { width: min(350px, 92vw); word-break: keep-all; }
+#delete-hidden { color: var(--coral-text); font-weight: 700; }
+.delete-actions { display: flex; gap: 12px; }
+.delete-actions .key { flex: 1; }
 .note-line { display: block; margin-top: 2px; color: var(--text-soft); font-size: .8rem; white-space: pre-line; overflow-wrap: anywhere; }
 textarea { width: 100%; min-height: 9rem; padding: 8px; color: var(--text); background: var(--paper); font: inherit; }
 /* Kept laid out behind the list while it draws the small pictures. */

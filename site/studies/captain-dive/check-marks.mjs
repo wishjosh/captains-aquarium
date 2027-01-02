@@ -32,6 +32,17 @@ export function fixScopes(kept, items, place, stageOf) {
   return { chapter, stage, all };
 }
 
+// Prepare a separate record so a failed write leaves the current list intact.
+export function withoutFixes(kept, selected) {
+  const marks = { ...kept.marks }, notes = { ...kept.notes };
+  const removed = new Set(toFix(kept, selected).map(it => it.name));
+  for (const name of removed) {
+    delete marks[name];
+    delete notes[name];
+  }
+  return { marks, notes, sent: kept.sent.filter(name => !removed.has(name)) };
+}
+
 // Only a successful clipboard write acknowledges these notes. An edit made while waiting stays pending.
 export function markCopied(kept, snapshot) {
   const sent = new Set(kept.sent);

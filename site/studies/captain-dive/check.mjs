@@ -1,5 +1,5 @@
 import { items, stages, groups, stageOf, placeName, lifeGroup, byName, edition, changedEdition, playsAs, makeRecords, photoFiles, pastEntry } from "./check-items.mjs?v=kid77";
-import { words, noteLength, readMarks, readPlace, fixScopes, markCopied, fixText } from "./check-marks.mjs?v=kid77";
+import { words, noteLength, readMarks, readPlace, fixScopes, markCopied, fixText, withoutFixes } from "./check-marks.mjs?v=kid77";
 import { returnChoices } from "./check-return.mjs?v=kid77";
 
 const $ = id => document.getElementById(id);
@@ -27,12 +27,18 @@ const linkTo = name => "check.html" + hash(name);
 let last, active, frame, records, watcher, completed, prepared, seenTalk;
 let nextItem, seenPanel, feedbackTimer;
 const itemLabel = it => placeName(it) + " · " + it.order + "번 · " + titleOf(it);
-let kept = readMarks(null, edition, []);
-try { kept = readMarks(localStorage.getItem(markKey), edition, items.map(it => it.name), playsAs); }
+let savedMarks = null;
+try { savedMarks = localStorage.getItem(markKey); }
 catch { /* Marks still work for the current visit. */ }
-const { marks, notes } = kept;
+let kept = readMarks(savedMarks, edition, items.map(it => it.name), playsAs);
+let { marks, notes } = kept;
+function writeMarks(record) {
+  const text = JSON.stringify({ edition, ...record });
+  localStorage.setItem(markKey, text);
+  savedMarks = text;
+}
 function keepMarks() {
-  try { localStorage.setItem(markKey, JSON.stringify({ edition, ...kept })); }
+  try { writeMarks(kept); }
   catch { /* The current marks still work until the room closes. */ }
 }
 // The list stays where it was left, a closed page included. Only a tab here, or Previous and Next, moves it.
@@ -210,12 +216,13 @@ function list(restoreFocus = false) {
   const stageName = stages.find(it => it.id === stage).label;
   $("copy-hint").hidden = scopes.all.every(visible);
   $("copy").replaceChildren(
-    copyButton(placeName({ group }), scopes.chapter),
-    copyButton(stageName + " 전체", scopes.stage),
-    copyButton("모든 스테이지", scopes.all),
+    fixRow(placeName({ group }), scopes.chapter),
+    fixRow(stageName + " 전체", scopes.stage),
+    fixRow("모든 스테이지", scopes.all),
   );
   $("copy-status").textContent = "";
   $("copy-text").hidden = true;
+  $("copy-text").value = "";
   if (!restoreFocus) return;
   const current = $("items").querySelector('[aria-current="true"]');
   current?.focus({ preventScroll: true });
@@ -494,16 +501,54 @@ $("handle").onclick = () => {
   $("handle").hidden = true;
   $("hide-bar").focus({ preventScroll: true });
 };
-function copyButton(label, selected) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "key card compact quiet-key";
-  button.disabled = !selected.length;
+function fixRow(label, selected) {
+  const row = document.createElement("div"), title = document.createElement("strong");
+  row.className = "fix-scope";
   const count = selected.length + "건";
-  button.append(label, Object.assign(document.createElement("span"), { className: "count", textContent: count }));
-  button.setAttribute("aria-label", label + " 고칠 것 " + count + " 복사");
-  button.onclick = () => copyFixes(button, label + " " + count, selected);
-  return button;
+  title.append(label, Object.assign(document.createElement("span"), { className: "count", textContent: count }));
+  function action(text, style, run) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "key compact " + style;
+    button.disabled = !selected.length;
+    button.textContent = text;
+    button.setAttribute("aria-label", label + " 고칠 것 " + count + " " + text);
+    button.onclick = () => run(button, label + " " + count, selected);
+    return button;
+  }
+  row.append(title, action("복사", "sky", copyFixes), action("삭제", "erase", askDelete));
+  return row;
+}
+
+const deletion = $("delete-fixes");
+$("delete-cancel").onclick = () => deletion.close();
+function askDelete(button, label, selected) {
+  const hidden = selected.filter(it => !visible(it)).length;
+  $("delete-title").textContent = label + "을 삭제할까요?";
+  $("delete-hidden").hidden = !hidden;
+  $("delete-hidden").textContent = hidden ? "필터로 가려진 " + hidden + "건도 삭제돼요." : "";
+  $("delete-confirm").textContent = selected.length + "건 삭제";
+  $("delete-confirm").onclick = () => {
+    deletion.close();
+    if (!button.isConnected || $("list").hidden) return;
+    $("copy-status").textContent = deleteFixes(label, selected);
+    $("copy-status").focus();
+  };
+  deletion.showModal();
+}
+
+function deleteFixes(label, selected) {
+  const next = withoutFixes(kept, selected);
+  try {
+    if (localStorage.getItem(markKey) !== savedMarks) {
+      return "다른 창에서 점검 기록이 바뀌어 삭제하지 않았어요. 새로고침 후 다시 확인해 주세요.";
+    }
+    writeMarks(next);
+  } catch { return "점검 기록을 저장할 수 없어 삭제하지 않았어요."; }
+  kept = next;
+  ({ marks, notes } = kept);
+  list();
+  return label + "을 삭제했어요.";
 }
 
 async function copyFixes(button, label, selected) {
