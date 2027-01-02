@@ -23,8 +23,8 @@ h1 { margin: 0; font-size: 1.35rem; }
   --key-side: var(--butter-edge);
   border-color: var(--paper);
 }
-.group, .list-foot { padding: 10px 12px; }
-.group h2 { font-size: .93rem; margin: 0 0 9px 2px; word-break: keep-all; }
+.group, .fix-panel { padding: 10px 12px; }
+.group h2, .fix-panel h2 { font-size: .93rem; margin: 0 0 9px 2px; word-break: keep-all; }
 #items { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
 #items .row {
   min-height: 44px;
@@ -59,14 +59,26 @@ h1 { margin: 0; font-size: 1.35rem; }
 .kind.play, .mark.good { background: var(--mint); }
 .kind.scene { background: color-mix(in srgb, var(--paper), var(--plum) 21%); }
 .mark { margin-left: auto; }
-.list-foot p { margin: 6px 0; }
-#copy-title { margin: 0 0 8px; font-size: .95rem; }
-#copy-hint, #copy-status { color: var(--text-soft); font-size: .85rem; }
-#copy { display: grid; gap: 7px; }
-.fix-scope { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, clamp(62px, 19vw, 88px)); align-items: center; gap: 8px; padding: 8px 10px; background: var(--paper); border-radius: 14px; }
-.fix-scope strong { font-size: .9rem; word-break: keep-all; overflow-wrap: anywhere; }
-.fix-scope .count { display: block; color: var(--text-soft); font-size: .82rem; font-weight: 600; }
-.fix-scope .key { --key-depth: 3px; padding-inline: 4px; }
+.fix-panel p { margin: 6px 0; color: var(--text-soft); font-size: .85rem; }
+#copy-status:empty { margin: 0; }
+.fix-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.fix-scope { display: grid; grid-template-rows: 1fr auto auto; gap: 6px; padding: 7px 6px; background: var(--paper); border-radius: 14px; }
+.fix-scope strong { align-self: end; text-align: center; font-size: .83rem; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.fix-scope .count { display: block; color: var(--text-soft); font-size: .8rem; font-weight: 600; }
+.fix-scope .key { --key-depth: 3px; padding-inline: 4px; border-radius: 12px; }
+/* Leave room for the first item below the tools on short phones. */
+@media (max-height: 700px), (max-width: 360px) {
+  .list-head { padding: 8px 10px; }
+  .list-title { margin-bottom: 5px; }
+  #stages, #groups, #filters { gap: 4px; }
+  #groups, #filters { margin-top: 6px; }
+  #groups .key, #filters .key { padding-inline: 4px; }
+  #groups .key { min-width: 35px; }
+  .fix-panel, .group { padding: 6px 10px; }
+  .fix-panel h2, .group h2 { margin-bottom: 4px; }
+  .fix-panel .copy-hint { margin: 0 0 4px; }
+  .fix-scope { padding: 5px 4px; gap: 5px; }
+}
 #delete-fixes { width: min(350px, 92vw); word-break: keep-all; }
 #delete-hidden { color: var(--coral-text); font-weight: 700; }
 .delete-actions { display: flex; gap: 12px; }

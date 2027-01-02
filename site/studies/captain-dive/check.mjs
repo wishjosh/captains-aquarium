@@ -214,12 +214,15 @@ function list(restoreFocus = false) {
   if (alive) drawPictures([...$("items").querySelectorAll("a")]);
   const scopes = fixScopes(kept, items, place, stageOf);
   const stageName = stages.find(it => it.id === stage).label;
-  $("copy-hint").hidden = scopes.all.every(visible);
-  $("copy").replaceChildren(
-    fixRow(placeName({ group }), scopes.chapter),
-    fixRow(stageName + " 전체", scopes.stage),
-    fixRow("모든 스테이지", scopes.all),
-  );
+  const allVisible = scopes.all.every(visible);
+  for (const panel of document.querySelectorAll(".fix-panel")) {
+    panel.querySelector(".copy-hint").hidden = allVisible;
+    panel.querySelector(".fix-options").replaceChildren(
+      fixColumn(placeName({ group }), scopes.chapter),
+      fixColumn(stageName + " 전체", scopes.stage),
+      fixColumn("모든 스테이지", scopes.all),
+    );
+  }
   $("copy-status").textContent = "";
   $("copy-text").hidden = true;
   $("copy-text").value = "";
@@ -501,9 +504,9 @@ $("handle").onclick = () => {
   $("handle").hidden = true;
   $("hide-bar").focus({ preventScroll: true });
 };
-function fixRow(label, selected) {
-  const row = document.createElement("div"), title = document.createElement("strong");
-  row.className = "fix-scope";
+function fixColumn(label, selected) {
+  const column = document.createElement("div"), title = document.createElement("strong");
+  column.className = "fix-scope";
   const count = selected.length + "건";
   title.append(label, Object.assign(document.createElement("span"), { className: "count", textContent: count }));
   function action(text, style, run) {
@@ -516,8 +519,17 @@ function fixRow(label, selected) {
     button.onclick = () => run(button, label + " " + count, selected);
     return button;
   }
-  row.append(title, action("복사", "sky", copyFixes), action("삭제", "erase", askDelete));
-  return row;
+  column.append(title, action("복사", "sky", copyFixes), action("삭제", "erase", askDelete));
+  return column;
+}
+
+// Keep feedback and the manual copy field beside the controls that were used.
+function showFeedbackAt(button) {
+  const panel = button.closest(".fix-panel");
+  $("copy-text").hidden = true;
+  $("copy-text").value = "";
+  $("copy-status").textContent = "";
+  panel.append($("copy-status"), $("copy-text"));
 }
 
 const deletion = $("delete-fixes");
@@ -531,6 +543,7 @@ function askDelete(button, label, selected) {
   $("delete-confirm").onclick = () => {
     deletion.close();
     if (!button.isConnected || $("list").hidden) return;
+    showFeedbackAt(button);
     $("copy-status").textContent = deleteFixes(label, selected);
     $("copy-status").focus();
   };
@@ -556,9 +569,8 @@ async function copyFixes(button, label, selected) {
     return itemLabel(it) + " · " + new URL(linkTo(it.name), location.href).href;
   });
   const snapshot = selected.map(it => [it.name, notes[it.name]]);
+  showFeedbackAt(button);
   const box = $("copy-text");
-  box.hidden = true;
-  $("copy-status").textContent = "";
   try {
     await navigator.clipboard.writeText(summary);
     markCopied(kept, snapshot);

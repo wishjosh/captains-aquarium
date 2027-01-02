@@ -24,15 +24,20 @@
       <nav id="groups" aria-label="장"></nav>
       <div id="filters" role="group" aria-label="항목 거르기"></div>
     </header>
+    <section class="fix-panel" aria-label="목록 위 고칠 것">
+      <h2>고칠 것 복사·삭제</h2>
+      <p class="copy-hint" hidden>목록 필터로 가려진 항목도 건수에 포함돼요.</p>
+      <div class="fix-options" id="copy-top"></div>
+    </section>
     <section class="group">
       <h2 id="group-title"></h2>
       <ul id="items"></ul>
       <p id="empty" hidden>이 장에는 해당하는 항목이 없어요.</p>
     </section>
-    <footer class="list-foot">
-      <h2 id="copy-title">고칠 것 복사·삭제</h2>
-      <p id="copy-hint" hidden>목록 필터로 가려진 항목도 건수에 포함돼요.</p>
-      <div id="copy" role="group" aria-labelledby="copy-title"></div>
+    <footer class="fix-panel" aria-label="목록 아래 고칠 것">
+      <h2>고칠 것 복사·삭제</h2>
+      <p class="copy-hint" hidden>목록 필터로 가려진 항목도 건수에 포함돼요.</p>
+      <div class="fix-options" id="copy"></div>
       <p id="copy-status" role="status" tabindex="-1"></p>
       <textarea id="copy-text" aria-label="고칠 항목" readonly hidden></textarea>
     </footer>
