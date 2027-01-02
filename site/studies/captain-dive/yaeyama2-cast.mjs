@@ -1,11 +1,11 @@
 // The animals of chapter two in the sea, drawn from the rules of yaeyama2-habits.mjs: the three of the thicket and the
 // cleaner's guest, the two anemones with their fish and the circle round each, the glitter where the butterflyfish goes next, and
 // the small fish that come into the wall when it stands again. Each kind is there only at its own time.
-import { T, LOOK } from "./yaeyama-view.mjs?v=kid77";
-import { loadLife2 } from "./yaeyama2-life.mjs?v=kid77";
-import { BREACH, WEIR, bottom, seed } from "./yaeyama-sea.mjs?v=kid77";
-import { ANEMONES, PECKS } from "./yaeyama2-sea.mjs?v=kid77";
-import * as H from "./yaeyama2-habits.mjs?v=kid77";
+import { T, LOOK } from "./yaeyama-view.mjs?v=kid78";
+import { loadLife2 } from "./yaeyama2-life.mjs?v=kid78";
+import { BREACH, WEIR, bottom, seed } from "./yaeyama-sea.mjs?v=kid78";
+import { ANEMONES, PECKS } from "./yaeyama2-sea.mjs?v=kid78";
+import * as H from "./yaeyama2-habits.mjs?v=kid78";
 
 const face = heading => Math.PI - heading;
 const SMALL = 7, DASHES = 30;

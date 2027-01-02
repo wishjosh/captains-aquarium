@@ -1,4 +1,4 @@
-import { sequence, currentTask } from "./yaeyama-later.mjs?v=kid77";
+import { sequence, currentTask } from "./yaeyama-later.mjs?v=kid78";
 
 // The winter dive off Kume Island, a short scene that opens once all four chapters are over. It may be put off for ever: nothing waits
 // for it. Its part of the record is `kume`: { step, part, seen, photo }. Whether he is there just now the record

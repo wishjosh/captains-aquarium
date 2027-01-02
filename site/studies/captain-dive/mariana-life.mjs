@@ -1,7 +1,7 @@
 // The three animals of the trench. Each has two faces: the lights it shows in the dark, and the body that comes out in the lamp.
 // The comb jelly and the siphonophore are made here; the anglerfish is Quaternius' (CC0), with little changed (mariana-attribution.md).
-import { T, LOOK, shared, bodyMaterial, raw, glslRaw } from "./mariana-look.mjs?v=kid77";
-import { CHAIN, KINDS, chainAt, smooth } from "./mariana-rules.mjs?v=kid77";
+import { T, LOOK, shared, bodyMaterial, raw, glslRaw } from "./mariana-look.mjs?v=kid78";
+import { CHAIN, KINDS, chainAt, smooth } from "./mariana-rules.mjs?v=kid78";
 
 const { PI, sin, cos, max, min, abs } = Math;
 // They stand a little behind the submersible, so that a body that cannot be seen never cuts into it.

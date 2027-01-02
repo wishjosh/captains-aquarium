@@ -1,13 +1,13 @@
 // What is about in chapter four, drawn from the rules of yaeyama4-habits.mjs: the six of the village and their things, the
 // sergeant majors and the boxfish, the frame of plates that stays in the sea, the parrotfish and the circle that is theirs, and
 // at night the band of eggs, the foam and the grass that show which way the water runs. Each is fetched when its day comes.
-import { T, LOOK } from "./yaeyama-view.mjs?v=kid77";
-import { bottom, depthAt, solids, seed } from "./yaeyama-sea.mjs?v=kid77";
-import { FRAME, GROUNDS, HEAP, HEAP_STONES, SEAT, TUFTS, VILLAGE, WAITS } from "./yaeyama4-sea.mjs?v=kid77";
-import { pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid77";
-import { sceneLoadOnce, sceneModule } from "./yaeyama-load.mjs?v=kid77";
-import { paint } from "./palette.mjs?v=kid77";
-import * as H from "./yaeyama4-habits.mjs?v=kid77";
+import { T, LOOK } from "./yaeyama-view.mjs?v=kid78";
+import { bottom, depthAt, solids, seed } from "./yaeyama-sea.mjs?v=kid78";
+import { FRAME, GROUNDS, HEAP, HEAP_STONES, SEAT, TUFTS, VILLAGE, WAITS } from "./yaeyama4-sea.mjs?v=kid78";
+import { pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid78";
+import { sceneLoadOnce, sceneModule } from "./yaeyama-load.mjs?v=kid78";
+import { paint } from "./palette.mjs?v=kid78";
+import * as H from "./yaeyama4-habits.mjs?v=kid78";
 
 const face = heading => Math.PI - heading, TAU = Math.PI * 2;
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
@@ -108,7 +108,7 @@ export function createCast4(view, cast, signal) {
   let many = null, one = null, boxNode = null, flock = null, eggs = null;
   const need = {
     village: sceneLoadOnce(async () => {
-      const { loadLife4 } = await sceneModule(new URL("./yaeyama4-life.mjs?v=kid77", import.meta.url));
+      const { loadLife4 } = await sceneModule(new URL("./yaeyama4-life.mjs?v=kid78", import.meta.url));
       const make = await loadLife4(["sergeant", "boxfish", "villager"]);
       signal?.throwIfAborted();
       many = add(make("sergeant", { count: H.SERGEANTS.count, length: .47 }));
@@ -122,13 +122,13 @@ export function createCast4(view, cast, signal) {
       }
     }),
     parrots: sceneLoadOnce(async () => {
-      const { loadLife3 } = await sceneModule(new URL("./yaeyama3-life.mjs?v=kid77", import.meta.url));
+      const { loadLife3 } = await sceneModule(new URL("./yaeyama3-life.mjs?v=kid78", import.meta.url));
       const make3 = await loadLife3(["parrot"]);
       signal?.throwIfAborted();
       flock = add(make3("parrot", { count: H.PARROTS.count, length: 1.05 }));
     }),
     eggs: sceneLoadOnce(async () => {
-      const { loadLife4 } = await sceneModule(new URL("./yaeyama4-life.mjs?v=kid77", import.meta.url));
+      const { loadLife4 } = await sceneModule(new URL("./yaeyama4-life.mjs?v=kid78", import.meta.url));
       const make = await loadLife4(["eggs"]);
       signal?.throwIfAborted();
       eggs = add(make("eggs", { branches: scene.getObjectByName("coral-branching"), centre: { x: -3.2, z: -2.4 }, thickets: [0, 2, 4, 6], level: view.level }), 3);

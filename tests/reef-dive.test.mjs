@@ -1,9 +1,9 @@
-import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid77";
-import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid77";
-import { hullStations } from "../site/studies/captain-dive/reef-dinghy-layout.mjs?v=kid77";
+import { LEAD, plungeAt } from "../site/studies/captain-dive/reef-sea.mjs?v=kid78";
+import { BUOYS, MIDDLE_BUOY } from "../site/studies/captain-dive/reef-buoys.mjs?v=kid78";
+import { hullStations } from "../site/studies/captain-dive/reef-dinghy-layout.mjs?v=kid78";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { denPull, pullRoom } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid77";
+import { denPull, pullRoom } from "../site/studies/captain-dive/reef-grouper.mjs?v=kid78";
 import {
   HOME,
   BOAT,

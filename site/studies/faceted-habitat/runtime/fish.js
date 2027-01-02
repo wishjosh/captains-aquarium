@@ -1,8 +1,8 @@
 import * as T from './vendor/three.module.js?v=2026-10-20-jeju-rov-v1';
-import {GLTFLoader} from './vendor/GLTFLoader.js?v=kid77';
-import {clone} from './vendor/SkeletonUtils.js?v=kid77';
-import {SPECIES,SPECIES_INFO} from './species.js?v=kid77';
-import {prepareSpeciesAsset,createSpeciesFish} from './species-fish.js?v=kid77';
+import {GLTFLoader} from './vendor/GLTFLoader.js?v=kid78';
+import {clone} from './vendor/SkeletonUtils.js?v=kid78';
+import {SPECIES,SPECIES_INFO} from './species.js?v=kid78';
+import {prepareSpeciesAsset,createSpeciesFish} from './species-fish.js?v=kid78';
 const fishCache=new Map();
 async function loadOne(kind){
  if(!SPECIES.includes(kind))throw Error('Unknown fish kind');

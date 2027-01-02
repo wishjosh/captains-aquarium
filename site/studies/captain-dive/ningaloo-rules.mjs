@@ -1,9 +1,9 @@
 // The season at Ningaloo: its twelve scenes in order, what each leaves in the record, and the calendar of the years. No page and no drawing.
 // The record has one key of its own, and the photo he took another. Those of the other seas are only read, and not here.
-import { own, plain, whole } from "./yaeyama-values.mjs?v=kid77";
-import { recordStore } from "./yaeyama-rules.mjs?v=kid77";
-import { sequence } from "./yaeyama-later.mjs?v=kid77";
-import { LEFT, PHOTO, RIGHT, VISITOR } from "./ningaloo-cast.mjs?v=kid77";
+import { own, plain, whole } from "./yaeyama-values.mjs?v=kid78";
+import { recordStore } from "./yaeyama-rules.mjs?v=kid78";
+import { sequence } from "./yaeyama-later.mjs?v=kid78";
+import { LEFT, PHOTO, RIGHT, VISITOR } from "./ningaloo-cast.mjs?v=kid78";
 
 export const ningalooKey = "captain-ningaloo-v1";
 export const ningalooPhotoKey = ningalooKey + "-photo";

@@ -1,6 +1,6 @@
 // The water of the trench: its colour by depth, the light from above, the flakes that sink like snow, small lights far
 // off, the blue answer of the sea, and the lights the animals make. Each is one draw.
-import { T, LOOK, shared, uniforms, head, raw, glslRaw } from "./mariana-look.mjs?v=kid77";
+import { T, LOOK, shared, uniforms, head, raw, glslRaw } from "./mariana-look.mjs?v=kid78";
 
 // The line of the waves: low, slow and even.
 export const wave = "(.075 * sin(here().x * 1.05 + time * .8) + .045 * sin(here().x * 2.6 - time * 1.15))";

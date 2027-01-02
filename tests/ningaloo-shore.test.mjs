@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const game = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site/studies/captain-dive"), from = name => import(new URL("../site/studies/captain-dive/" + name + "?v=kid77", import.meta.url));
+const game = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site/studies/captain-dive"), from = name => import(new URL("../site/studies/captain-dive/" + name + "?v=kid78", import.meta.url));
 const read = name => fs.readFileSync(path.join(game, name), "utf8");
 const [land, tracks, sand, dawn, mixed, visit, hatch, { reader }] = await Promise.all(["ningaloo-shore.mjs", "ningaloo-shore-tracks.mjs", "ningaloo-shore-sand.mjs", "ningaloo1-tracks-rules.mjs", "ningaloo1-loggerhead-rules.mjs", "ningaloo-shore-nestcheck-rules.mjs", "ningaloo3-hatch-rules.mjs", "ningaloo-shore-read.mjs"].map(from));
 const SALTS = Array.from({ length: 40 }, (_, i) => i * 7 + 1);

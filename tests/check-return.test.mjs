@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byName, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid77";
-import { returnChoices } from "../site/studies/captain-dive/check-return.mjs?v=kid77";
-import { journeyResetKey, rememberGame, lastGame } from "../site/studies/captain-dive/reef-settings.mjs?v=kid77";
-import { marianaKey } from "../site/studies/captain-dive/mariana-record.mjs?v=kid77";
-import { ningalooKey } from "../site/studies/captain-dive/ningaloo-rules.mjs?v=kid77";
+import { byName, makeRecords } from "../site/studies/captain-dive/check-items.mjs?v=kid78";
+import { returnChoices } from "../site/studies/captain-dive/check-return.mjs?v=kid78";
+import { journeyResetKey, rememberGame, lastGame } from "../site/studies/captain-dive/reef-settings.mjs?v=kid78";
+import { marianaKey } from "../site/studies/captain-dive/mariana-record.mjs?v=kid78";
+import { ningalooKey } from "../site/studies/captain-dive/ningaloo-rules.mjs?v=kid78";
 
 function player(...names) {
   const data = new Map(names.flatMap(name => [...makeRecords(byName(name)).localStorage]));

@@ -5,11 +5,11 @@
 //   look: the head's turn to his left, nod: down, in radians. hold: a place in the world that his right hand keeps closed on, as on a lamp's ring.
 // Import it where the villagers can be (it waits for their module): not from a page's first files.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { clone } from "../faceted-habitat/runtime/vendor/SkeletonUtils.js?v=kid77";
-import { createVillager } from "./yaeyama4-villager.mjs?v=kid77";
-import { CAPTAIN } from "./reef-motion.mjs?v=kid77";
-import { createStance } from "./people-stance.mjs?v=kid77";
-import { paint } from "./palette.mjs?v=kid77";
+import { clone } from "../faceted-habitat/runtime/vendor/SkeletonUtils.js?v=kid78";
+import { createVillager } from "./yaeyama4-villager.mjs?v=kid78";
+import { CAPTAIN } from "./reef-motion.mjs?v=kid78";
+import { createStance } from "./people-stance.mjs?v=kid78";
+import { paint } from "./palette.mjs?v=kid78";
 
 const LOOK = paint.grandfather, { PI, sin, cos, abs, min, max, hypot, sqrt, exp } = Math, { clamp } = T.MathUtils;
 // To the captain's height as 1: his own, the size of his head, his shoulders and his arms (a grown-up's: see the haenyeo).

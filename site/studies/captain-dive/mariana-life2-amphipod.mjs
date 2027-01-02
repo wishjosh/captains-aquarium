@@ -1,6 +1,6 @@
 // The amphipods of the trench: small curled bodies in a loose cloud. They make no light. When they rush, all go one way.
-import { T, animal, along, clamp, eyeInk, flock, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid77";
-import { paint } from "./palette.mjs?v=kid77";
+import { T, animal, along, clamp, eyeInk, flock, glslRaw, shape } from "./mariana-life2-skin.mjs?v=kid78";
+import { paint } from "./palette.mjs?v=kid78";
 
 const { PI, sin, cos } = Math, look = paint.mariana.amphipod, ink = Object.fromEntries(Object.entries(look).map(([k, v]) => [k, glslRaw(v)]));
 const LONG = .66;

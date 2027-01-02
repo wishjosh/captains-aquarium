@@ -1,9 +1,9 @@
 // What shallow water shows of someone who walks in it: a round ripple and a few small drops at every footfall, and, when he stands, the water's face closed
 // round his legs with a slow ring going out from him, as round Nagi in the sea of Okinawa. All of it is one picture of little squares on the graphics card,
 // drawn in one call, made once and used again; while he is on dry ground nothing is drawn.
-import { T } from "./yaeyama-view.mjs?v=kid77";
-import { paint } from "./palette.mjs?v=kid77";
-import { shoreSound } from "./ningaloo-shore-sound.mjs?v=kid77";
+import { T } from "./yaeyama-view.mjs?v=kid78";
+import { paint } from "./palette.mjs?v=kid78";
+import { shoreSound } from "./ningaloo-shore-sound.mjs?v=kid78";
 
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v)), MOST = 40;
 // Seconds a ripple goes out and how wide it gets, at a walk and at a run; the ring of someone who stands is that of Nagi (yaeyama-cast.mjs).

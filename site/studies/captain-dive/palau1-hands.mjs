@@ -1,8 +1,8 @@
-import { T, handStage } from "./yaeyama-hands-stage.mjs?v=kid77";
-import { paint } from "./palette.mjs?v=kid77";
-import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid77";
-import { loadPalauLife } from "./palau-life.mjs?v=kid77";
-import { shadow, shallows } from "./palau1-meadow.mjs?v=kid77";
+import { T, handStage } from "./yaeyama-hands-stage.mjs?v=kid78";
+import { paint } from "./palette.mjs?v=kid78";
+import { pieces, put } from "./yaeyama-hands-shapes.mjs?v=kid78";
+import { loadPalauLife } from "./palau-life.mjs?v=kid78";
+import { shadow, shallows } from "./palau1-meadow.mjs?v=kid78";
 
 export function action(stage, text, run) {
   const button = stage.el("button", "key compact");

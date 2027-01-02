@@ -1,19 +1,19 @@
 // Swimming over the outer reef: the thumb of Okinawa, the stroke and the glide of the jellyfish lake (palau-swim-rules.mjs), the rings a stroke
 // sends out (palau-ripple-rules.mjs), and the view that goes along with him and does nothing else. The scenes of the reef by day and by night share it.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid77";
-import { VIEW } from "./yaeyama-view.mjs?v=kid77";
-import { KidCaptain } from "./kid-captain.mjs?v=kid77";
-import { walkIntent } from "./harbor-rules.mjs?v=kid77";
-import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid77";
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid77";
-import { rings } from "./palau-lake-view.mjs?v=kid77";
-import { newSwimmer, swimOn, swumTo, stirs, clipAt, OUT as STRETCHED } from "./palau-swim-rules.mjs?v=kid77";
-import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid77";
-import { lakeSound } from "./palau-sound.mjs?v=kid77";
-import { createReef } from "./palau2-look.mjs?v=kid77";
-import { bottom, ease, keepClear, placeOf } from "./palau2-land.mjs?v=kid77";
-import { lantern } from "./yaeyama3-lantern.mjs?v=kid77";
-import { paint } from "./palette.mjs?v=kid77";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid78";
+import { VIEW } from "./yaeyama-view.mjs?v=kid78";
+import { KidCaptain } from "./kid-captain.mjs?v=kid78";
+import { walkIntent } from "./harbor-rules.mjs?v=kid78";
+import { STICK_RANGE, stickAxes } from "./reef-controls.mjs?v=kid78";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid78";
+import { rings } from "./palau-lake-view.mjs?v=kid78";
+import { newSwimmer, swimOn, swumTo, stirs, clipAt, OUT as STRETCHED } from "./palau-swim-rules.mjs?v=kid78";
+import { newWater, strike, stepWater } from "./palau-ripple-rules.mjs?v=kid78";
+import { lakeSound } from "./palau-sound.mjs?v=kid78";
+import { createReef } from "./palau2-look.mjs?v=kid78";
+import { bottom, ease, keepClear, placeOf } from "./palau2-land.mjs?v=kid78";
+import { lantern } from "./yaeyama3-lantern.mjs?v=kid78";
+import { paint } from "./palette.mjs?v=kid78";
 
 export { T };
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
@@ -21,7 +21,7 @@ const MOVED = 9; // a finger that has gone less than this, in pixels, was a tap
 
 // A style sheet of the reef, once.
 function styled() {
-  const href = new URL("palau2.css?v=kid77", import.meta.url).href;
+  const href = new URL("palau2.css?v=kid78", import.meta.url).href;
   if ([...document.styleSheets].some(css => css.href === href)) return;
   return new Promise(done => { const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href }); link.onload = link.onerror = done; document.head.append(link); });
 }
@@ -93,7 +93,7 @@ export async function reefStage(host, { name, reduced, audio, onLeave, pitch = V
 
 export async function swimmer(stage, { start, onStroke, onTap, lit = false }) {
   const { reef, scene, audio, box } = stage;
-  const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid77", import.meta.url).href);
+  const asset = await new GLTFLoader().loadAsync(new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid78", import.meta.url).href);
   const rig = new KidCaptain(asset, scene), sound = lakeSound(audio);
   reef.wet(rig.root, { keep: .6 });
   const him = newSwimmer(start.x, start.z, start.heading), water = newWater(), layRings = rings(scene, reef.shared);

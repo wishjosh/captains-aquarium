@@ -4,13 +4,13 @@ import {
   LAP, LAP_SECONDS, FOLLOW_TRACK, HIDE, SPEED, CAPTAIN, lapAt, duelEntries, fishPlace,
   DUEL, DUEL_PROFILES, DUEL_HALF_ANGLES, inTrackRange,
   makeDuelPlan, newDuel, advanceDuel, rockBlocksTrack, initialRecord
-} from "../site/studies/captain-dive/reef-motion.mjs?v=kid77";
-import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid77";
-import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid77";
-import { homeOf, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid77";
-import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid77";
-import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid77";
-import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid77";
+} from "../site/studies/captain-dive/reef-motion.mjs?v=kid78";
+import { DEN, reef } from "../site/studies/captain-dive/reef-sea.mjs?v=kid78";
+import { reefSizes } from "../site/studies/captain-dive/reef-size.mjs?v=kid78";
+import { homeOf, reefSpecies } from "../site/studies/captain-dive/reef-species.mjs?v=kid78";
+import { forestSpecies } from "../site/studies/captain-dive/reef-story.mjs?v=kid78";
+import { expedition, chartTarget } from "../site/studies/captain-dive/reef-chart.mjs?v=kid78";
+import { tankCollection } from "../site/studies/captain-dive/tank-rules.mjs?v=kid78";
 
 const entry = id => duelEntries.find(e => e.s === id);
 const distance = (a,b) => Math.hypot(a.x-b.x, a.z-b.z);
@@ -107,7 +107,7 @@ test("only a missing species with a clue replaces its chart target with a memo, 
   assert.match(cards[9].tip,/길목/);
 });
 
-import { noticeSlots, dartObservation, trimDart, fishHabitTarget } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid77";
+import { noticeSlots, dartObservation, trimDart, fishHabitTarget } from "../site/studies/captain-dive/reef-habit-cues.mjs?v=kid78";
 
 test("tracking a damselfish skips special cues and restores them after tracking ends", () => {
   const unexpected = () => assert.fail("should not look for other fish while tracking");

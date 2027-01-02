@@ -1,14 +1,14 @@
 // The winter dive off Kume Island as it is played: over the water behind a curtain, along the great rock to the cleft where white dots
 // shine, the search by hand (yaeyama5-look.mjs), and back. He may leave at any time and come again; Yaeyama is as he left it.
-import { STARTS } from "./yaeyama-sea.mjs?v=kid77";
-import { createKume } from "./yaeyama5-rock.mjs?v=kid77";
-import { kumeFish } from "./yaeyama5-fish.mjs?v=kid77";
-import { DOTS, LEVEL, LOOK_IN, NAGI, START, bottom, ease, ground } from "./yaeyama5-land.mjs?v=kid77";
-import { retrySceneLoad, sceneModule } from "./yaeyama-load.mjs?v=kid77";
-import * as R from "./yaeyama5-rules.mjs?v=kid77";
-import { hints5, talks5, words5 } from "./yaeyama5-words.mjs?v=kid77";
+import { STARTS } from "./yaeyama-sea.mjs?v=kid78";
+import { createKume } from "./yaeyama5-rock.mjs?v=kid78";
+import { kumeFish } from "./yaeyama5-fish.mjs?v=kid78";
+import { DOTS, LEVEL, LOOK_IN, NAGI, START, bottom, ease, ground } from "./yaeyama5-land.mjs?v=kid78";
+import { retrySceneLoad, sceneModule } from "./yaeyama-load.mjs?v=kid78";
+import * as R from "./yaeyama5-rules.mjs?v=kid78";
+import { hints5, talks5, words5 } from "./yaeyama5-words.mjs?v=kid78";
 
-const hands = { look: "./yaeyama5-look.mjs?v=kid77" };
+const hands = { look: "./yaeyama5-look.mjs?v=kid78" };
 // Where he is: here, or back in Yaeyama with this still to be done. The record does not say it, for that is shared by every page that is
 // open and never goes back. The address of the page does, so that a page opened again shows the sea it showed before.
 function whereabouts(again) {
@@ -49,7 +49,7 @@ export function bonusChapter(page) {
     if (!trip) {
       trip = new AbortController();
       const { signal } = trip;
-      if (!glass) page.loadScene(() => Promise.all([sceneModule(new URL(hands.look, import.meta.url)), styled("yaeyama5-look.css?v=kid77"), styled("yaeyama5.css?v=kid77")]), signal).then(got => { glass ||= !!got; });
+      if (!glass) page.loadScene(() => Promise.all([sceneModule(new URL(hands.look, import.meta.url)), styled("yaeyama5-look.css?v=kid78"), styled("yaeyama5.css?v=kid78")]), signal).then(got => { glass ||= !!got; });
       if (!fish) trip.fish = retrySceneLoad(() => kumeFish(cast), { signal }).then(made => { if (made && !fish) { fish = made; rock.root.add(...made.nodes); } });
     }
     return Promise.race([trip.fish, new Promise(done => setTimeout(done, 4000))]);

@@ -1,9 +1,9 @@
 // How he turns to whoever speaks, and what shallow water shows of his feet.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { near, newTurn, stepTurn, TURN } from "../site/studies/captain-dive/land-body.mjs?v=kid77";
-import { RIPPLE, shallowSteps } from "../site/studies/captain-dive/shallow-steps.mjs?v=kid77";
-import { T } from "../site/studies/captain-dive/yaeyama-view.mjs?v=kid77";
+import { near, newTurn, stepTurn, TURN } from "../site/studies/captain-dive/land-body.mjs?v=kid78";
+import { RIPPLE, shallowSteps } from "../site/studies/captain-dive/shallow-steps.mjs?v=kid78";
+import { T } from "../site/studies/captain-dive/yaeyama-view.mjs?v=kid78";
 
 const turnTo = (to, from = 0, how = {}, seconds = 3) => {
   const t = newTurn(), walker = { heading: from, fromHeading: from }, rows = [];

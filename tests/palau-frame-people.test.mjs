@@ -8,7 +8,7 @@ globalThis.addEventListener ??= () => {};
 globalThis.window ??= globalThis;
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 globalThis.document ??= { addEventListener() {}, querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, documentElement: { style: {} }, body: {}, createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => pen }), createElementNS: () => ({ style: {} }) };
-const { palauLand } = await import("../site/studies/captain-dive/palau-frame-land.mjs?v=kid77");
+const { palauLand } = await import("../site/studies/captain-dive/palau-frame-land.mjs?v=kid78");
 
 const person = () => { const node = new T.Group(); node.userData.update = () => {}; return node; };
 

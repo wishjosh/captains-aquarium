@@ -1,16 +1,16 @@
 // A choice of ways, with no compass pointing out the answer. Look for
 // the short stems, cross two gaps and stop where the floor falls away.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid77";
-import { LandCaptain } from "./harbor-captain.mjs?v=kid77";
-import { drawn, newWalker, walk, walkIntent } from "./harbor-rules.mjs?v=kid77";
-import { stickAxes, stickCenter, STICK_RANGE } from "./reef-controls.mjs?v=kid77";
-import { handStage } from "./yaeyama-hands-stage.mjs?v=kid77";
-import { action } from "./palau1-hands.mjs?v=kid77";
-import { edge, end, follow, gap, nextPrint } from "./palau1-grass-rules.mjs?v=kid77";
-import { shallows, shadow } from "./palau1-meadow.mjs?v=kid77";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid78";
+import { LandCaptain } from "./harbor-captain.mjs?v=kid78";
+import { drawn, newWalker, walk, walkIntent } from "./harbor-rules.mjs?v=kid78";
+import { stickAxes, stickCenter, STICK_RANGE } from "./reef-controls.mjs?v=kid78";
+import { handStage } from "./yaeyama-hands-stage.mjs?v=kid78";
+import { action } from "./palau1-hands.mjs?v=kid78";
+import { edge, end, follow, gap, nextPrint } from "./palau1-grass-rules.mjs?v=kid78";
+import { shallows, shadow } from "./palau1-meadow.mjs?v=kid78";
 
 export async function open(host, { onDone, ...options } = {}) {
-  const file = new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid77", import.meta.url);
+  const file = new URL("../faceted-habitat/runtime/assets/pirate/kid-captain-rigged.glb?v=kid78", import.meta.url);
   const asset = await new GLTFLoader().loadAsync(file.href);
   const stage = await handStage(host, { ...options, name: "듀공의 길", pitch: .91, flat: true });
   const sea = shallows(stage, { trail: true });
@@ -19,7 +19,7 @@ export async function open(host, { onDone, ...options } = {}) {
   const done = action(stage, "다음으로", () => onDone?.({ trail: true }));
   done.hidden = true;
   const pad = stage.el("div"), grip = stage.el("i", "", pad);
-  const art = new URL("./reef-stick.svg?v=kid77", import.meta.url);
+  const art = new URL("./reef-stick.svg?v=kid78", import.meta.url);
   pad.style.cssText = "position:absolute;width:140px;height:140px;transform:translate(-50%,-50%);background:center/contain no-repeat url(" + art + ")";
   grip.style.cssText = "position:absolute;left:46px;top:46px;width:48px;height:48px;border-radius:50%;box-sizing:border-box;border:2px solid var(--text);background:radial-gradient(circle at 35% 25%,var(--paper),var(--cloud) 62%,var(--cloud-edge))";
   pad.hidden = true;

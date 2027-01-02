@@ -1,6 +1,6 @@
 // The strip, its opened card, the two round-trip buttons and the notebook.
 // All of them draw what reef-guide.mjs decided; none of them decides anything.
-import { faces, words } from "./reef-guide.mjs?v=kid77";
+import { faces, words } from "./reef-guide.mjs?v=kid78";
 
 const svg = {
   tank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15v9.5a2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5Z" fill="var(--cloud)" stroke="var(--text)" stroke-width="1.6"/><path d="M3 7.6h18" stroke="var(--text)" stroke-width="1.6" stroke-linecap="round"/><path d="M8.6 14c1.9-2.3 4.4-2.3 6.3 0-1.9 2.3-4.4 2.3-6.3 0Zm6.3 0 2.1-1.7v3.4Z" fill="var(--coral)" stroke="var(--text)" stroke-width=".8" stroke-linejoin="round"/></svg>',
@@ -34,7 +34,7 @@ function picture(guide, portrait) {
     frame.classList.add("face");
     const img = new Image();
     img.alt = "";
-    img.src = faces[guide.speaker] + "?v=kid77";
+    img.src = faces[guide.speaker] + "?v=kid78";
     frame.append(img);
   } else if (guide.icon === "fish" && portrait) {
     const canvas = make("canvas");
@@ -222,7 +222,7 @@ export function seasonNotebook(seasons) {
       const image = make("img");
       image.alt = "";
       image.addEventListener("error", () => {
-        if (season.id === "summer") image.src = "home-note-young.webp?v=kid77";
+        if (season.id === "summer") image.src = "home-note-young.webp?v=kid78";
         else image.remove();
       }, { once: true });
       image.src = season.photo;

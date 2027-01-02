@@ -1,8 +1,8 @@
 // The first meeting with the whale shark: what there is to see and from where, what is waking now, and when it goes on its way. No page and no drawing.
 // The animal is in ningaloo-shark.mjs, being beside it in ningaloo-meeting.mjs.
-import { SHARK, PLACES, LOOK, sees, startOnward } from "./ningaloo-shark.mjs?v=kid77";
-import { newMeeting, stepMeeting, remoraAt } from "./ningaloo-meeting.mjs?v=kid77";
-export { drop, putAhead, remoraAt, steer, MEETING } from "./ningaloo-meeting.mjs?v=kid77";
+import { SHARK, PLACES, LOOK, sees, startOnward } from "./ningaloo-shark.mjs?v=kid78";
+import { newMeeting, stepMeeting, remoraAt } from "./ningaloo-meeting.mjs?v=kid78";
+export { drop, putAhead, remoraAt, steer, MEETING } from "./ningaloo-meeting.mjs?v=kid78";
 
 const { max, min } = Math;
 // `other`: the spots of the side seen second.
