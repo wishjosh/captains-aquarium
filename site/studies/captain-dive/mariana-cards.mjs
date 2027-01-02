@@ -1,8 +1,8 @@
 // The small cards of the dive. The upper half of a card is what an animal shows in the dark, the lower half its body in the lamp.
 // Those that make no light are known in the dark by what they do to the water and the mud.
-import { paint } from "./palette.mjs?v=kid78";
-import { KINDS, ids, idsOf, full } from "./mariana-rules.mjs?v=kid78";
-import { words } from "./mariana-words.mjs?v=kid78";
+import { paint } from "./palette.mjs?v=kid79";
+import { KINDS, ids, idsOf, full } from "./mariana-rules.mjs?v=kid79";
+import { words } from "./mariana-words.mjs?v=kid79";
 
 const look = paint.mariana, faces = ["dark", "body"];
 const blank = { dark: look.water.at(-1)[2], body: look.cardLit };

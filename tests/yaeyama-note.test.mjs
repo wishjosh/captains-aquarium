@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { portraits, pictureOf } from "../site/studies/captain-dive/yaeyama-note.mjs?v=kid78";
-import { T } from "../site/studies/captain-dive/yaeyama-view.mjs?v=kid78";
+import { portraits, pictureOf } from "../site/studies/captain-dive/yaeyama-note.mjs?v=kid79";
+import { T } from "../site/studies/captain-dive/yaeyama-view.mjs?v=kid79";
 
 // A page with just enough in it for the pictures of the notebook.
 globalThis.innerHeight = 700;

@@ -1,11 +1,11 @@
 // The shoal game in the sea: the fish drawn as one school, the glint on each, the bubble for the one that
 // comes, the name over the shoal and the lines it says. The rules are in reef-mackerel.mjs.
 // Made only in the season that has the game; every other sea never loads a thing of it.
-import { SHOAL, places, newShoal, stepShoal, shoalNear, shoalWords, shoalEase } from "./reef-mackerel.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
-import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid78";
-import { $, say, audio, calls, ui, canvas, bottom, waterPose, boatRoute } from "./reef-page.mjs?v=kid78";
-import { sameWater } from "./reef-collect.mjs?v=kid78";
+import { SHOAL, places, newShoal, stepShoal, shoalNear, shoalWords, shoalEase } from "./reef-mackerel.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
+import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid79";
+import { $, say, audio, calls, ui, canvas, bottom, waterPose, boatRoute } from "./reef-page.mjs?v=kid79";
+import { sameWater } from "./reef-collect.mjs?v=kid79";
 
 const KIND = "horseMackerel";
 // Height of the shoal over the floor: the level the captain swims at, so that beside is beside on the screen.

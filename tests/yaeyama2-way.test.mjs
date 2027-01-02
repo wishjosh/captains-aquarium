@@ -1,9 +1,9 @@
 // The arrow of chapter two leads round the corals: whoever goes where it points comes there.
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid78";
-import * as Q from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid78";
-import { newWay, standsFree } from "../site/studies/captain-dive/yaeyama2-way.mjs?v=kid78";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid79";
+import * as Q from "../site/studies/captain-dive/yaeyama2-sea.mjs?v=kid79";
+import { newWay, standsFree } from "../site/studies/captain-dive/yaeyama2-way.mjs?v=kid79";
 
 // A hand that does nothing but push to where the arrow points.
 function follow(from, goal, level, reach) {

@@ -1,7 +1,7 @@
 // The golden ghost crab of this coast (Ocypode convexa) at the mouth of its burrow: a golden shell, eyes on tall stalks, one claw larger than the
 // other, eight legs that carry it sideways. One mesh, one draw, with the burrow and the heap of sand it has thrown out.
-import { T, sculpt, skinMaterial, costOf, clamp, ease } from "./ningaloo-life-shape.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
+import { T, sculpt, skinMaterial, costOf, clamp, ease } from "./ningaloo-life-shape.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
 
 const LOOK = paint.ningalooLife.crab, { PI, sin, cos, abs, max } = Math;
 // Its shell is one wide; it faces +Z and stands on y 0.

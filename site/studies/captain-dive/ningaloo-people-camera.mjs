@@ -1,6 +1,6 @@
 // Joey's camera on its strap. It hangs before the chest and rises to the eye, and the strap follows it: one small mesh whose corners are set again each time.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { paint } from "./palette.mjs?v=kid78";
+import { paint } from "./palette.mjs?v=kid79";
 
 const LOOK = paint.ningalooPeople.camera, mix = (a, b, t) => a + (b - a) * t;
 const BODY = [.128, .078, .040], STEPS = 7, WIDE = .0085;

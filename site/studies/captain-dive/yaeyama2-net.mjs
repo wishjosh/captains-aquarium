@@ -1,11 +1,11 @@
 // The net comes off the young clams a month later: each corner is pressed until its peg lets go, then the hand draws
 // the net back. The rock and its holes are the first chapter's (yaeyama-clam.mjs); three of the ten holes are empty.
-import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid78";
-import { LOOK, bits, colour, fitted, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid78";
-import { carryStep, carryTake, carryTo, clamp, mix, newCarry, newPins, pinStep, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid78";
-import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid78";
-import { loadLife } from "./yaeyama-life.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
+import { handStage, T } from "./yaeyama-hands-stage.mjs?v=kid79";
+import { LOOK, bits, colour, fitted, pieces, put, stone } from "./yaeyama-hands-shapes.mjs?v=kid79";
+import { carryStep, carryTake, carryTo, clamp, mix, newCarry, newPins, pinStep, seed, smooth, toward } from "./yaeyama-hands-rules.mjs?v=kid79";
+import { helpPull, newPullHelp } from "./far-pull-rules.mjs?v=kid79";
+import { loadLife } from "./yaeyama-life.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
 
 const words = { free: "귀퉁이를 꾹 눌러 풀어요.", peel: "그물을 위로 끌어 걷어요.", open: "조개가 입을 벌려요!" };
 // The holes of the rock in the first chapter's order, and the ones no clam is left in.

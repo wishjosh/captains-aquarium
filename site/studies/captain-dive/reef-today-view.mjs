@@ -7,31 +7,31 @@ import {
   finish, working, kindOf, fishOf, riddleOf, riddles, captionOf, doneLine, tagFor,
   LION_SHOW, newShow, stepShow, showShot, showDrawn,
   DEN_SHOT, denMouth, newDen, stepDen, denShot, denFace, RIDDLE_SHOT, riddleShot, faceSides,
-} from "./reef-today.mjs?v=kid78";
-import { lionfishLean } from "./reef-lionfish.mjs?v=kid78";
-import { GROUPER_ID } from "./reef-grouper.mjs?v=kid78";
-import { reefSpecies as species } from "./reef-species.mjs?v=kid78";
-import { reefSizes } from "./reef-size.mjs?v=kid78";
-import { layBlow } from "./kid-brace.mjs?v=kid78";
-import { cameraModel } from "./reef-restore-work.mjs?v=kid78";
-import { DWELL, dwellStep, HELD, stayStep, SHOT, shotStand, wayRound, glideStep } from "./reef-restore-hands.mjs?v=kid78";
-import { safeRestoreMove } from "./reef-restore-state.mjs?v=kid78";
-import { faceSubject } from "./reef-compare.mjs?v=kid78";
-import { portraits } from "./reef-lines.mjs?v=kid78";
-import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid78";
-import { recordStorage } from "./reef-record.mjs?v=kid78";
-import { $, talk, enableTap, audio, say, dist } from "./reef-page.mjs?v=kid78";
-import { clearInput, showIntro, measureIntro, pause, holdGame, releaseGame } from "./reef-screen.mjs?v=kid78";
-import { flashPhoto, sameWater } from "./reef-collect.mjs?v=kid78";
-import { chapterRadio } from "./reef-cues.mjs?v=kid78";
-import { refreshGuide } from "./reef-task.mjs?v=kid78";
+} from "./reef-today.mjs?v=kid79";
+import { lionfishLean } from "./reef-lionfish.mjs?v=kid79";
+import { GROUPER_ID } from "./reef-grouper.mjs?v=kid79";
+import { reefSpecies as species } from "./reef-species.mjs?v=kid79";
+import { reefSizes } from "./reef-size.mjs?v=kid79";
+import { layBlow } from "./kid-brace.mjs?v=kid79";
+import { cameraModel } from "./reef-restore-work.mjs?v=kid79";
+import { DWELL, dwellStep, HELD, stayStep, SHOT, shotStand, wayRound, glideStep } from "./reef-restore-hands.mjs?v=kid79";
+import { safeRestoreMove } from "./reef-restore-state.mjs?v=kid79";
+import { faceSubject } from "./reef-compare.mjs?v=kid79";
+import { portraits } from "./reef-lines.mjs?v=kid79";
+import { sea, hunt, tips, chapters } from "./reef-state.mjs?v=kid79";
+import { recordStorage } from "./reef-record.mjs?v=kid79";
+import { $, talk, enableTap, audio, say, dist } from "./reef-page.mjs?v=kid79";
+import { clearInput, showIntro, measureIntro, pause, holdGame, releaseGame } from "./reef-screen.mjs?v=kid79";
+import { flashPhoto, sameWater } from "./reef-collect.mjs?v=kid79";
+import { chapterRadio } from "./reef-cues.mjs?v=kid79";
+import { refreshGuide } from "./reef-task.mjs?v=kid79";
 
 function loadStyles() {
   for (const name of ["reef-restore.css", "reef-today.css"]) {
     if (document.querySelector('link[href^="' + name + '"]')) continue;
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = name + "?v=kid78";
+    css.href = name + "?v=kid79";
     document.head.append(css);
   }
 }

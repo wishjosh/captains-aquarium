@@ -1,7 +1,7 @@
-import { lastGame } from "./reef-settings.mjs?v=kid78";
-import { keys, readRecords, chapter4Over } from "./jeju-rules.mjs?v=kid78";
-import { readYearRecords, yearProgress } from "./reef-year.mjs?v=kid78";
-import { seas } from "./seas.mjs?v=kid78";
+import { lastGame } from "./reef-settings.mjs?v=kid79";
+import { keys, readRecords, chapter4Over } from "./jeju-rules.mjs?v=kid79";
+import { readYearRecords, yearProgress } from "./reef-year.mjs?v=kid79";
+import { seas } from "./seas.mjs?v=kid79";
 
 function record(text) {
   try {

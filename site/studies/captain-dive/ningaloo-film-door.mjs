@@ -1,8 +1,8 @@
 // The way to the digital tank: one more card among the tanks, for a captain whose season at Ningaloo is over. It only reads the record.
-import { finished, normalize } from "./ningaloo-rules.mjs?v=kid78";
-import { film as words } from "./ningaloo-words.mjs?v=kid78";
-import { sharkSide } from "./ningaloo-frame-pictures.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
+import { finished, normalize } from "./ningaloo-rules.mjs?v=kid79";
+import { film as words } from "./ningaloo-words.mjs?v=kid79";
+import { sharkSide } from "./ningaloo-frame-pictures.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
 
 const LOOK = paint.ningaloo, W = 320, H = 104;
 // The wall in small: a screen of panels with a whale shark on its way through it, and the sign of a film.

@@ -1,4 +1,4 @@
-import { cameraModel } from "./reef-restore-work.mjs?v=kid78";
+import { cameraModel } from "./reef-restore-work.mjs?v=kid79";
 
 const cameras = new WeakMap(), arms = new WeakMap();
 const smooth = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };

@@ -1,11 +1,11 @@
 // One rule for "what to do now", from the first deck to the last revisit.
 // Every screen shows the value this module returns and writes no sentence of its own.
-import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected, collectionProgress } from "./reef-species.mjs?v=kid78";
-import { SEASON } from "./reef-season.mjs?v=kid78";
-import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid78";
-import { phase } from "./reef-restore-state.mjs?v=kid78";
-import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid78";
-import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid78";
+import { reefSpecies as species, homeOf, FOREST_EDGE, storyIds, laterIds, storyCollected, collectionProgress } from "./reef-species.mjs?v=kid79";
+import { SEASON } from "./reef-season.mjs?v=kid79";
+import { forestSpecies, GOAL, seaOpen } from "./reef-story.mjs?v=kid79";
+import { phase } from "./reef-restore-state.mjs?v=kid79";
+import { stage as farStage, finCount, shipDone, turtleDone } from "./far-gate.mjs?v=kid79";
+import { journeyGeneration, journeyKey } from "./reef-settings.mjs?v=kid79";
 
 export const guideKey = journeyKey + "-guide";
 // Buoy returns that come before the shortcut back to the boat is offered.

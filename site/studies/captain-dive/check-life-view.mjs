@@ -1,10 +1,10 @@
 // The page of the check room that shows one animal, and draws the small pictures of the list. One renderer does both, and goes when the page is closed.
 // It keeps nothing and reads no record. The check room holds it in a frame and is handed { show, picture, rest } once it is ready.
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid78";
-import { animalsOf, bodyOf } from "./check-life.mjs?v=kid78";
-import { sceneModule } from "./yaeyama-load.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid79";
+import { animalsOf, bodyOf } from "./check-life.mjs?v=kid79";
+import { sceneModule } from "./yaeyama-load.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
 
 const $ = id => document.getElementById(id);
 const FOV = 24, HIGH = .25, TURN = 1.12, NOTE = 1.6; // the lens of the notebook's pictures, how they stand to it, and how wide they are
@@ -167,7 +167,7 @@ async function made(stage, id, look, wide) {
     body.draw(canvas);
     return { canvas };
   }
-  const view = body.deep ? await (await kit.mod("./check-life-deep.mjs?v=kid78")).deepView(kit, lit(), body) : modelView(body);
+  const view = body.deep ? await (await kit.mod("./check-life-deep.mjs?v=kid79")).deepView(kit, lit(), body) : modelView(body);
   await lit().compileAsync?.(view.scene, view.lens).catch(() => {});
   return { view };
 }

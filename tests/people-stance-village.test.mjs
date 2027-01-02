@@ -3,15 +3,15 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid78";
+import { GLTFLoader } from "../site/studies/faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid79";
 
 // The page fetches its models; here the same addresses are read off the disk.
 globalThis.ProgressEvent ??= class extends Event { constructor(type, more) { super(type); Object.assign(this, more); } };
 const web = globalThis.fetch;
 globalThis.fetch = async request => { const url = request.url ?? String(request); return url.startsWith("file:") ? new Response(readFileSync(fileURLToPath(url.split("?")[0]))) : web(request); };
-const { loadLife4 } = await import("../site/studies/captain-dive/yaeyama4-life.mjs?v=kid78");
-const { createVillager } = await import("../site/studies/captain-dive/yaeyama4-villager.mjs?v=kid78");
-const { lightVisitors } = await import("../site/studies/captain-dive/palau-light-visitors.mjs?v=kid78");
+const { loadLife4 } = await import("../site/studies/captain-dive/yaeyama4-life.mjs?v=kid79");
+const { createVillager } = await import("../site/studies/captain-dive/yaeyama4-villager.mjs?v=kid79");
+const { lightVisitors } = await import("../site/studies/captain-dive/palau-light-visitors.mjs?v=kid79");
 const load = await loadLife4(["villager"]), make = who => load("villager", { who });
 const rig = await new GLTFLoader().loadAsync(new URL("../site/studies/faceted-habitat/assets/nagi-rigged.glb", import.meta.url).href);
 
@@ -84,7 +84,7 @@ test("whenever they stop in a stride and go on again, no joint and no foot jumps
 });
 
 test("whoever walks on again a moment after stopping, village or not, has no foot that jumps", async () => {
-  const [{ loadLife }, { makeSils, makeGrandma }, { makeJoey, makeRanger, makeVolunteer }] = await Promise.all([import("../site/studies/captain-dive/yaeyama-life.mjs?v=kid78"), import("../site/studies/captain-dive/palau-people.mjs?v=kid78"), import("../site/studies/captain-dive/ningaloo-people.mjs?v=kid78")]);
+  const [{ loadLife }, { makeSils, makeGrandma }, { makeJoey, makeRanger, makeVolunteer }] = await Promise.all([import("../site/studies/captain-dive/yaeyama-life.mjs?v=kid79"), import("../site/studies/captain-dive/palau-people.mjs?v=kid79"), import("../site/studies/captain-dive/ningaloo-people.mjs?v=kid79")]);
   const others = { grandpa: (await loadLife(["grandpa"]))("grandpa"), sils: makeSils(), grandma: makeGrandma(), joey: makeJoey(), ranger: makeRanger(), volunteer: makeVolunteer() };
   for (const [name, n] of [...all.map(who => [who, make(who)]), ...Object.entries(others)]) {
     const H = n.userData.height, feet = [];

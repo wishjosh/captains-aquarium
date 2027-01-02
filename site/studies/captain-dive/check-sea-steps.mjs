@@ -1,11 +1,11 @@
 // Check-room copies only. The game itself reopens these checkpoints through its usual save reader.
-import * as Y from "./yaeyama-rules.mjs?v=kid78";
-import * as Two from "./yaeyama2-rules.mjs?v=kid78";
-import * as Three from "./yaeyama3-rules.mjs?v=kid78";
-import * as Four from "./yaeyama4-rules.mjs?v=kid78";
-import * as Kume from "./yaeyama5-rules.mjs?v=kid78";
-import * as P from "./palau-rules.mjs?v=kid78";
-import * as N from "./ningaloo-rules.mjs?v=kid78";
+import * as Y from "./yaeyama-rules.mjs?v=kid79";
+import * as Two from "./yaeyama2-rules.mjs?v=kid79";
+import * as Three from "./yaeyama3-rules.mjs?v=kid79";
+import * as Four from "./yaeyama4-rules.mjs?v=kid79";
+import * as Kume from "./yaeyama5-rules.mjs?v=kid79";
+import * as P from "./palau-rules.mjs?v=kid79";
+import * as N from "./ningaloo-rules.mjs?v=kid79";
 
 const keyOf = options => options.palau ? P.palauKey : options.ningaloo ? N.ningalooKey : Y.yaeyamaKey;
 export function seedSeaStep(options, localStorage) {

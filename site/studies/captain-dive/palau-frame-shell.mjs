@@ -1,11 +1,11 @@
 // What the two pages of Palau share, its own and that of the lake, over what every later sea has (sea-shell.mjs): the sun's way over the curtain,
 // and the lake and its marks among the new pages. Each page brings its sea and says what waits.
-import { palauTalk } from "./palau-frame-talk.mjs?v=kid78";
-import { seaShell } from "./sea-shell.mjs?v=kid78";
-import { palauNote, palauPortraits, cardOf } from "./palau-note.mjs?v=kid78";
-import { lakeCell, markPicture } from "./palau-frame-lake.mjs?v=kid78";
-import { offers, places, talks, tasks, times, words } from "./palau-words.mjs?v=kid78";
-import * as R from "./palau-rules.mjs?v=kid78";
+import { palauTalk } from "./palau-frame-talk.mjs?v=kid79";
+import { seaShell } from "./sea-shell.mjs?v=kid79";
+import { palauNote, palauPortraits, cardOf } from "./palau-note.mjs?v=kid79";
+import { lakeCell, markPicture } from "./palau-frame-lake.mjs?v=kid79";
+import { offers, places, talks, tasks, times, words } from "./palau-words.mjs?v=kid79";
+import * as R from "./palau-rules.mjs?v=kid79";
 
 const $ = id => document.getElementById(id);
 export const pageOf = id => R.sceneOf(id)?.page ? "palau-lake.html" : "palau.html";

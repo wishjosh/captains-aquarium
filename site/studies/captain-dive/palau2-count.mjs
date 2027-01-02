@@ -1,11 +1,11 @@
 // Counting at the outer reef, at noon. He swims over the edge with a short stroke and a long glide; great wrasses go slowly to and fro behind
 // a dense school of red snappers. A touch counts one, and a faint mark stays on it. He says himself when he has them all, and lays his
 // number beside the fisherman's. `whole`: the challenge, all of them without once breaking up the school.
-import { reefStage, swimmer } from "./palau2-swim.mjs?v=kid78";
-import { reefFish } from "./palau2-fish.mjs?v=kid78";
-import { START, ease, placeOf } from "./palau2-land.mjs?v=kid78";
-import { COUNT, SCHOOL, clear, compare, free, mark, newCount, newSchool, newWrasses, open as openTo, stepSchool, stepWrasses } from "./palau2-rules.mjs?v=kid78";
-import { reefWords } from "./palau2-words.mjs?v=kid78";
+import { reefStage, swimmer } from "./palau2-swim.mjs?v=kid79";
+import { reefFish } from "./palau2-fish.mjs?v=kid79";
+import { START, ease, placeOf } from "./palau2-land.mjs?v=kid79";
+import { COUNT, SCHOOL, clear, compare, free, mark, newCount, newSchool, newWrasses, open as openTo, stepSchool, stepWrasses } from "./palau2-rules.mjs?v=kid79";
+import { reefWords } from "./palau2-words.mjs?v=kid79";
 
 const words = reefWords.count;
 export const wrasseIcon = `<svg viewBox="0 0 46 28" aria-hidden="true"><path d="M43 15c-1 5-8 9-17 9-7 0-12-2-16-6l-7 5c-1-3-1-5 1-8-2-3-2-6-1-8l7 5c3-3 7-5 12-6 1-3 4-5 9-5 6 0 8 4 9 8 2 2 3 4 3 6z" fill="var(--sea-soft, #4fa79c)"/><path d="M22 6c1-3 4-5 9-5 6 0 8 4 9 8-6-3-12-4-18-3z" fill="#2f8f8a"/><circle cx="34" cy="13" r="2.8" fill="#fff"/><circle cx="34.7" cy="13" r="1.5" fill="#20303a"/><path d="M42 17c-2 1-4 1-6 0" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round"/></svg>`;

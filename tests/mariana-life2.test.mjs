@@ -3,8 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as T from "../site/studies/faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { lifeIds, loadMarianaLife } from "../site/studies/captain-dive/mariana-life2.mjs?v=kid78";
-import { paint } from "../site/studies/captain-dive/palette.mjs?v=kid78";
+import { lifeIds, loadMarianaLife } from "../site/studies/captain-dive/mariana-life2.mjs?v=kid79";
+import { paint } from "../site/studies/captain-dive/palette.mjs?v=kid79";
 
 const make = await loadMarianaLife(), glowing = ["hatchet", "lantern", "atolla"];
 const run = (node, state, seconds = 2) => { for (let t = 0; t < seconds; t += 1 / 30) node.userData.update(1 / 30, state); };

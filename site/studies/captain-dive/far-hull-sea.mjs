@@ -1,19 +1,19 @@
 // The water under grandpa's big boat. The picture is what a diver sees looking up at the boat,
 // held the other way up: the boat's bottom lies below like the sea floor of chapters one to four,
 // the captain swims over it with his back to the view, and the view follows without ever turning.
-import { T, makeBreath } from "./reef-world.mjs?v=kid78";
-import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid78";
-import { SwimCamera } from "./kid-camera.mjs?v=kid78";
-import { createShip } from "./far-ship.mjs?v=kid78";
-import { softLight } from "./far-turtle-sea.mjs?v=kid78";
-import { makeRobot } from "./reef-robot.mjs?v=kid78";
-import { meshBuilder } from "./far-mesh.mjs?v=kid78";
-import { flat, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid78";
-import { SEA, SHADE, SHIP, VIEW, followStep, levelImage, shadeFor, standFor, viewOf, viewTall } from "./far-hull-swim.mjs?v=kid78";
-import { HAUL, lifting, swell } from "./far-hull-work.mjs?v=kid78";
-import { bracePullFeet } from "./far-pull-pose.mjs?v=kid78";
-import { palmReach } from "./hand-gestures.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
+import { T, makeBreath } from "./reef-world.mjs?v=kid79";
+import { CAPTAIN, blend } from "./reef-motion.mjs?v=kid79";
+import { SwimCamera } from "./kid-camera.mjs?v=kid79";
+import { createShip } from "./far-ship.mjs?v=kid79";
+import { softLight } from "./far-turtle-sea.mjs?v=kid79";
+import { makeRobot } from "./reef-robot.mjs?v=kid79";
+import { meshBuilder } from "./far-mesh.mjs?v=kid79";
+import { flat, light, mesh, rocks, vec } from "./far-sea.mjs?v=kid79";
+import { SEA, SHADE, SHIP, VIEW, followStep, levelImage, shadeFor, standFor, viewOf, viewTall } from "./far-hull-swim.mjs?v=kid79";
+import { HAUL, lifting, swell } from "./far-hull-work.mjs?v=kid79";
+import { bracePullFeet } from "./far-pull-pose.mjs?v=kid79";
+import { palmReach } from "./hand-gestures.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
 
 const noise = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = u => { const t = Math.max(0, Math.min(1, u)); return t * t * (3 - 2 * t); };

@@ -1,10 +1,10 @@
 // Going along with the one from the picture, and letting it go. How the hour and the depth change on the way, what happens on it, how he comes with it when its head
 // goes down, and how the water lifts him again. No page and no drawing. The animal is in ningaloo-shark.mjs, being beside it in ningaloo-meeting.mjs.
-import { ease, startBow, BOW, SHARK } from "./ningaloo-shark.mjs?v=kid78";
-import { newMeeting, stepMeeting, steer, MEETING } from "./ningaloo-meeting.mjs?v=kid78";
-import { LEFT } from "./ningaloo-cast.mjs?v=kid78";
-import { spotsOf } from "./ningaloo-spots.mjs?v=kid78";
-import { flankScars } from "./ningaloo-scars.mjs?v=kid78";
+import { ease, startBow, BOW, SHARK } from "./ningaloo-shark.mjs?v=kid79";
+import { newMeeting, stepMeeting, steer, MEETING } from "./ningaloo-meeting.mjs?v=kid79";
+import { LEFT } from "./ningaloo-cast.mjs?v=kid79";
+import { spotsOf } from "./ningaloo-spots.mjs?v=kid79";
+import { flankScars } from "./ningaloo-scars.mjs?v=kid79";
 
 const { max, min, exp, sin, PI, atan2 } = Math;
 const clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t;

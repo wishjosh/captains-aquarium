@@ -1,11 +1,11 @@
 // The lagoon of Ningaloo seen from above, at the slant of all the captain's seas: sand, sea grass and corals under a little water, the reef's gap and
 // the deep blue behind it. Over it lies the face of the water: still, it lets everything be seen; stirred by the boat it breaks into bright shards.
-import { T } from "./yaeyama-view.mjs?v=kid78";
-import { pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid78";
-import { dinghyHull } from "./reef-dinghy.mjs?v=kid78";
-import { DINGHY_LAYOUT } from "./reef-dinghy-layout.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
-import { BEDS, bottom, clamp, grassAt, HEADS, laneAt, mix, seed, seenZ, smooth, WAY } from "./ningaloo1-slow-rules.mjs?v=kid78";
+import { T } from "./yaeyama-view.mjs?v=kid79";
+import { pieces, put, rough } from "./yaeyama-hands-shapes.mjs?v=kid79";
+import { dinghyHull } from "./reef-dinghy.mjs?v=kid79";
+import { DINGHY_LAYOUT } from "./reef-dinghy-layout.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
+import { BEDS, bottom, clamp, grassAt, HEADS, laneAt, mix, seed, seenZ, smooth, WAY } from "./ningaloo1-slow-rules.mjs?v=kid79";
 
 export const LOOK = paint.ningalooLagoon;
 export const HULL = 1.25, DECK = DINGHY_LAYOUT.deck * HULL;

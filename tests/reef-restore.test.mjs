@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid78";
-import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid78";
-import { nurseryStage, stirGrowth } from "../site/studies/captain-dive/reef-nursery-rules.mjs?v=kid78";
-import { kelpFeedback } from "../site/studies/captain-dive/reef-restore-feedback.mjs?v=kid78";
-import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid78";
+import { clearJourney, journeyResetKey } from "../site/studies/captain-dive/reef-settings.mjs?v=kid79";
+import { restoreTalk } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid79";
+import { nurseryStage, stirGrowth } from "../site/studies/captain-dive/reef-nursery-rules.mjs?v=kid79";
+import { kelpFeedback } from "../site/studies/captain-dive/reef-restore-feedback.mjs?v=kid79";
+import { brightRock, reef, LIMIT_Z, HALF_WIDTH } from "../site/studies/captain-dive/reef-sea.mjs?v=kid79";
 import {
   advanceRestore, clearedUrchin, farFromRestoration, GROW_SECONDS, normalizeRestore, outcrops, phase,
   restoreKey, restoreMode, restoreSites, restoreStore, safeRestoreMove,
-} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid78";
-import { DIM, FAINT, FAR, lightAt, revisitShoal, steadySite, SWITCH } from "../site/studies/captain-dive/reef-restore-near.mjs?v=kid78";
-import { nearJobs } from "../site/studies/captain-dive/reef-restore-jobs.mjs?v=kid78";
-import { LEAVE, NEAR, nearStep, SHOT_TIME } from "../site/studies/captain-dive/reef-compare.mjs?v=kid78";
-import { jobNames, SECONDS } from "../site/studies/captain-dive/forest-rules.mjs?v=kid78";
-import { restoreWords } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid78";
+} from "../site/studies/captain-dive/reef-restore-state.mjs?v=kid79";
+import { DIM, FAINT, FAR, lightAt, revisitShoal, steadySite, SWITCH } from "../site/studies/captain-dive/reef-restore-near.mjs?v=kid79";
+import { nearJobs } from "../site/studies/captain-dive/reef-restore-jobs.mjs?v=kid79";
+import { LEAVE, NEAR, nearStep, SHOT_TIME } from "../site/studies/captain-dive/reef-compare.mjs?v=kid79";
+import { jobNames, SECONDS } from "../site/studies/captain-dive/forest-rules.mjs?v=kid79";
+import { restoreWords } from "../site/studies/captain-dive/reef-restore-lines.mjs?v=kid79";
 
 class Storage {
   data = new Map();

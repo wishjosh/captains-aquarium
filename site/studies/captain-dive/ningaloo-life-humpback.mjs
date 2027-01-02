@@ -1,9 +1,9 @@
 // A humpback passing at the edge of the deep: long pale flippers, a third of its body, with bumps along the front edge; knobs on its head; furrows from the
 // chin to the belly; a low fin far back (sources in ningaloo-attribution.md). The body is the whale of Quaternius (CC0) with its flippers and tail drawn out.
 // One mesh, one draw.
-import { T, sculpt, skinMaterial, costOf, clamp, mix, ease } from "./ningaloo-life-shape.mjs?v=kid78";
-import { points, back, jaw } from "./ningaloo-life-whale-shape.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
+import { T, sculpt, skinMaterial, costOf, clamp, mix, ease } from "./ningaloo-life-shape.mjs?v=kid79";
+import { points, back, jaw } from "./ningaloo-life-whale-shape.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
 
 const LOOK = paint.ningalooLife.humpback, { PI, sin, cos, abs, sign, hypot } = Math;
 const ROOT = [.070, -.070, .205], WAY = [[0, 0], [-.10, 0], [-.20, .030], [-.30, .055], [-.37, .075], [-.45, .100], [-.50, .110]];

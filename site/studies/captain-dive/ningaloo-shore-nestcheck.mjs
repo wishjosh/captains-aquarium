@@ -1,12 +1,12 @@
 // April, evening: a look at the nest that was marked. Two small trails go by it; each leads to the one who left it. Then back to the water, round the nest,
 // where the waves take his own footprints away.
-import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid78";
-import { reader } from "./ningaloo-shore-read.mjs?v=kid78";
-import { stake } from "./ningaloo-shore-props.mjs?v=kid78";
-import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid78";
-import { company } from "./ningaloo-shore-company.mjs?v=kid78";
-import { height, SHORE, wash } from "./ningaloo-shore.mjs?v=kid78";
-import { atWater, HELP, helpAt, HOLE, JOEY, SAY, START, visitors } from "./ningaloo-shore-nestcheck-rules.mjs?v=kid78";
+import { shoreStage } from "./ningaloo-shore-stage.mjs?v=kid79";
+import { reader } from "./ningaloo-shore-read.mjs?v=kid79";
+import { stake } from "./ningaloo-shore-props.mjs?v=kid79";
+import { loadNingalooLife } from "./ningaloo-life.mjs?v=kid79";
+import { company } from "./ningaloo-shore-company.mjs?v=kid79";
+import { height, SHORE, wash } from "./ningaloo-shore.mjs?v=kid79";
+import { atWater, HELP, helpAt, HOLE, JOEY, SAY, START, visitors } from "./ningaloo-shore-nestcheck-rules.mjs?v=kid79";
 
 /** `nest` { x, z } as `tracks` gave it. onDone({ read: ["crab", "feet"] }). `onMoment(id, result)`: "start", "crab", "feet", "water" (with the result). */
 export async function open(host, { reduced = false, again = false, audio, onDone, onLeave, onMoment, nest = { x: 12, z: 8 }, people = true } = {}) {

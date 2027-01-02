@@ -2,9 +2,9 @@
 // late, one that only taps, one that chases, one that flails and one that does nothing.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid78";
-import * as H from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid78";
-import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid78";
+import * as S from "../site/studies/captain-dive/yaeyama-sea.mjs?v=kid79";
+import * as H from "../site/studies/captain-dive/yaeyama-habits.mjs?v=kid79";
+import { walk, newWalker, WALK } from "../site/studies/captain-dive/harbor-rules.mjs?v=kid79";
 
 const FULL = 1, SOFT = .42;
 const weir = { depthAt: S.depthAt, shelves: S.wallShut }, floats = (was, p, level) => S.afloat(was, S.wadingOut(weir, p, level), level);

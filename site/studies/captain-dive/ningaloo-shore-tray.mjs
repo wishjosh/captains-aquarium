@@ -1,7 +1,7 @@
 // The marker in its place at the foot of the screen: it is drawn out onto the sand and waits, pale, where the finger lets it go, or goes back by itself.
 // Where it is right he comes, takes it in both hands and presses it into the sand.
-import { stake } from "./ningaloo-shore-props.mjs?v=kid78";
-import { height } from "./ningaloo-shore.mjs?v=kid78";
+import { stake } from "./ningaloo-shore-props.mjs?v=kid79";
+import { height } from "./ningaloo-shore.mjs?v=kid79";
 
 const picture = `<svg viewBox="0 0 48 64" aria-hidden="true"><path d="M21 12h6v46l-3 5-3-5z" fill="var(--sand)" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/><path d="M21 24h6v7h-6z" fill="var(--coral)"/><path d="M27 10l17 7-17 7z" fill="var(--butter)" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="8" r="5" fill="var(--butter)" stroke="var(--text)" stroke-width="2"/></svg>`;
 const LIFT = 34; // how far above the finger it is held

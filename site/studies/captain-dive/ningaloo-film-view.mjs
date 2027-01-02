@@ -1,12 +1,12 @@
 // The film in the digital tank: a whale shark goes by, seen straight from its left as Joey's photographs are. The whole of it follows from one moment
 // of the film, so that it can be held, and run back, by hand. The animals are those of the swim.
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid78";
-import { retrySceneLoad } from "./yaeyama-load.mjs?v=kid78";
-import { T } from "./yaeyama-view.mjs?v=kid78";
-import { createShark } from "./ningaloo-shark-view.mjs?v=kid78";
-import { createFry, createRemoras } from "./ningaloo-company.mjs?v=kid78";
-import { SHARK, WAVE } from "./ningaloo-shark.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid79";
+import { retrySceneLoad } from "./yaeyama-load.mjs?v=kid79";
+import { T } from "./yaeyama-view.mjs?v=kid79";
+import { createShark } from "./ningaloo-shark-view.mjs?v=kid79";
+import { createFry, createRemoras } from "./ningaloo-company.mjs?v=kid79";
+import { SHARK, WAVE } from "./ningaloo-shark.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
 
 const LOOK = paint.ningaloo, tone = hex => ({ value: new T.Color(hex) });
 export const LONG = 34; // seconds a whale shark takes to go by

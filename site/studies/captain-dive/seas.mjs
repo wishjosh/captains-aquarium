@@ -3,11 +3,11 @@
 //   open(at)   may he go there? `at`: how he stands in each sea of the list, by its id. One he has begun is always open
 //   stand(read) "new" (nothing done there yet), "on" (in the middle of it) or "done". `read(key)`: the text of a record, or null
 //   coming     its page is not made yet: it is never shown
-import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid78";
-import { okinawaOver, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid78";
-import { palauKey, normalize as normalizePalau, finished as palauOver } from "./palau-rules.mjs?v=kid78";
-import { ningalooKey, normalize as normalizeNingaloo, finished as ningalooOver } from "./ningaloo-rules.mjs?v=kid78";
-import { marianaKey, normalize as normalizeMariana, finished as marianaOver } from "./mariana-record.mjs?v=kid78";
+import { chapter5Key, normalizeFar, stage } from "./far-gate.mjs?v=kid79";
+import { okinawaOver, yaeyamaKey } from "./yaeyama-rules.mjs?v=kid79";
+import { palauKey, normalize as normalizePalau, finished as palauOver } from "./palau-rules.mjs?v=kid79";
+import { ningalooKey, normalize as normalizeNingaloo, finished as ningalooOver } from "./ningaloo-rules.mjs?v=kid79";
+import { marianaKey, normalize as normalizeMariana, finished as marianaOver } from "./mariana-record.mjs?v=kid79";
 
 const parsed = text => { try { return JSON.parse(text); } catch { return null; } };
 const by = (key, over) => read => { const text = read(key); return !text ? "new" : over(text) ? "done" : "on"; };

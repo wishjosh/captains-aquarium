@@ -1,10 +1,10 @@
 import * as T from "../faceted-habitat/runtime/vendor/three.module.js?v=2026-10-20-jeju-rov-v1";
-import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid78";
-import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid78";
-import { loadReefModels } from "./reef-fish.mjs?v=kid78";
-import { habitatFloor } from "./tank-habitat.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
-import { algae, clamp, floorLine, rocks, rockScale } from "./care-rules.mjs?v=kid78";
+import { GLTFLoader } from "../faceted-habitat/runtime/vendor/GLTFLoader.js?v=kid79";
+import { GROUPER_LENGTH } from "../faceted-habitat/grouper-model.mjs?v=kid79";
+import { loadReefModels } from "./reef-fish.mjs?v=kid79";
+import { habitatFloor } from "./tank-habitat.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
+import { algae, clamp, floorLine, rocks, rockScale } from "./care-rules.mjs?v=kid79";
 
 const scales = [.232, .264, .304, .348, .398];
 const low = (p, h, unit) => h * floorLine - p.bottom * unit;

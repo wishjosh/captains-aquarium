@@ -1,23 +1,23 @@
 // Collecting: following a fish until it joins, the hold for the strong ones, and photographs.
-import { holdBubbleScale, puffBubble } from "./reef-size.mjs?v=kid78";
-import { GURNARD } from "./reef-gurnard.mjs?v=kid78";
-import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid78";
-import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid78";
-import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid78";
-import { sameLayer } from "./reef-sea.mjs?v=kid78";
-import { AIM, nudge } from "./reef-aim.mjs?v=kid78";
-import { clamp } from "./rules.mjs?v=kid78";
-import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid78";
+import { holdBubbleScale, puffBubble } from "./reef-size.mjs?v=kid79";
+import { GURNARD } from "./reef-gurnard.mjs?v=kid79";
+import { stingrayCanTrack, stingrayDuelPose, stingrayStation, STINGRAY_NEAR, STINGRAY_SEEN } from "./reef-stingray.mjs?v=kid79";
+import { LION, lionfishDistance } from "./reef-lionfish.mjs?v=kid79";
+import { denPull, pullRoom, releaseGrouper } from "./reef-grouper.mjs?v=kid79";
+import { sameLayer } from "./reef-sea.mjs?v=kid79";
+import { AIM, nudge } from "./reef-aim.mjs?v=kid79";
+import { clamp } from "./rules.mjs?v=kid79";
+import { reefSpecies as species, tells, asSubject, caughtText, photoText, photoOnly } from "./reef-species.mjs?v=kid79";
 import {
   blend, TRACK_RADIUS, TRACK_SECONDS, FOLLOW_TRACK, FOLLOW_SWIM, followTrackStep, DUEL, DUEL_PROFILES, DUEL_REACH, DUEL_HALF_ANGLES,
   DUEL_SEARCH_ANGLE, duelStation, rockBlocksTrack, newDuel, makeDuelPlan, duelSignal, puffShown, advanceDuel, baitDuel, duelRefuge,
   grouperRetreat, duelChase, steersAway, inTrackRange, LAP, RANGE,
-} from "./reef-motion.mjs?v=kid78";
-import { FOREST_EDGE, forestSpecies } from "./reef-story.mjs?v=kid78";
-import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid78";
-import { readRecord, saveRecord } from "./reef-record.mjs?v=kid78";
-import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid78";
-import { setPick, refreshGuide } from "./reef-task.mjs?v=kid78";
+} from "./reef-motion.mjs?v=kid79";
+import { FOREST_EDGE, forestSpecies } from "./reef-story.mjs?v=kid79";
+import { sea, hunt, task, tips, hand, chapters } from "./reef-state.mjs?v=kid79";
+import { readRecord, saveRecord } from "./reef-record.mjs?v=kid79";
+import { say, audio, $, hinted, pendingHints, chart, holdButton, keys, stick, waterPose, dist, cliffs } from "./reef-page.mjs?v=kid79";
+import { setPick, refreshGuide } from "./reef-task.mjs?v=kid79";
 
 // Bait waits for the stage where gear is earned; its rules stay in reef-motion.
 export const baitOn = false;

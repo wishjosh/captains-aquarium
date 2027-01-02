@@ -1,6 +1,6 @@
 // Hand scenes with paper are drawn flat, with a pen, on the stage of the others: its way out, its line, its finger and its sounds stay the same.
-import { handStage } from "./yaeyama-hands-stage.mjs?v=kid78";
-import { paint } from "./palette.mjs?v=kid78";
+import { handStage } from "./yaeyama-hands-stage.mjs?v=kid79";
+import { paint } from "./palette.mjs?v=kid79";
 
 const LOOK = paint.palauPromise;
 // The planks of a boat's deck.
